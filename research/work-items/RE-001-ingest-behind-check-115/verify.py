@@ -193,7 +193,18 @@ def check_model_tests():
         fail("model tests failed:\n%s" % result.stdout[-2000:])
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocation and stored-pointer scan for RE-001-ingest-behind-check-115.', '', 'Method (reproduced by census.py in this packet):', '  * Whole-file scan for an 8-byte little-endian qword equal to each', '    window address.', '  * Parse of `readelf -r` output for R_X86_64_RELATIVE records whose', '    addend equals each window address.', '', 'Result for the digest-verified node #115 work binary', '(SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301):', '  * Gate 0x5ebd1c0: 0 stored qwords, 0 RELATIVE addends.', '  * Wrapper 0x5ebd130: 0 stored qwords, 0 RELATIVE addends.', '  * Reporter 0x61cf670: 0 stored qwords, 0 RELATIVE addends.', '', 'None of the three windows is reached through a stored pointer or a', 'relocation addend; every reference is a direct call site listed in', 'callers.tsv.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
