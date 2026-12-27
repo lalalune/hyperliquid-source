@@ -630,6 +630,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x5D and opsize and not rep and not repne:
+            # Packed-double minimum; bare minps and the scalar
+            # F3/F2 minss/minsd forms are decoded elsewhere.
+            reg, rm = modrm(True)
+            return finish("minpd", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1213,6 +1218,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "minpd":
+            def pd_lane(one_bits, two_bits):
+                one = to_float(one_bits & MASK[8])
+                two = to_float(two_bits & MASK[8])
+                for bits in (one_bits, two_bits):
+                    if (bits >> 52) & 0x7FF == 0x7FF and \
+                            bits & ((1 << 52) - 1):
+                        return bits | (1 << 51)
+                result = two if two < one or math.isnan(two) else one
+                if one == two == 0.0:
+                    result = two
+                return to_bits(result)
+            dest = self.xmm[row.a[1]]
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                pd_lane(dest >> (64 * lane), source >> (64 * lane))
+                << (64 * lane) for lane in range(2))
         else:
             self.step_vector(row, op)
         return row.next
