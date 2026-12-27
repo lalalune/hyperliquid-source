@@ -1,0 +1,108 @@
+{
+  "rustc": "1.95.0",
+  "target": "x86_64-unknown-linux-gnu",
+  "records": [
+    {
+      "start": 84623648,
+      "end": 84623931,
+      "bytes": 283,
+      "source_offset": 0,
+      "source_length": 283,
+      "source_body_sha256": "6508973e0d5dda65d5f28dff5949e5ebd7a7b049b1534ef8ff3bfd9b1861e20b",
+      "target_body_sha256": "9b7f7ed7df5801b91b5c92d09fc37bb0cc32f2d3054b3d964dd241e04d58a208",
+      "raw_equal_bytes": 245,
+      "non_relocation_bytes": 243,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "13write_address",
+          "target_va": 84423200
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.",
+          "target_va": 9692724
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "15serialize_entry",
+          "target_va": 84362256
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.",
+          "target_va": 4563288
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "11write_bytes",
+          "target_va": 84387008
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "21do_reserve_and_handle",
+          "target_va": 93731344
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.",
+          "target_va": 9552465
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "rel.ro.",
+          "target_va": 105520848
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "9panicking5panic",
+          "target_va": 105772848
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "21do_reserve_and_handle",
+          "target_va": 93731344
+        }
+      ],
+      "calls": [
+        84428656,
+        84428757
+      ],
+      "keys": [
+        "address",
+        "topics",
+        "data"
+      ]
+    }
+  ]
+}
