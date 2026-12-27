@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKETS = 'research/work-items'
 MANIFEST_NAMES = ('MANIFEST.sha256', 'manifest.sha256')
 UNLISTED = 'research/packets-with-unlisted-files.txt'
-ENTRY = re.compile(r'^([0-9a-f]{64})  (\S.*)$')
+ENTRY = re.compile('^([0-9a-f]{64})  (\\S.*)\\Z', flags=re.ASCII)
 
 
 def digest(path):
