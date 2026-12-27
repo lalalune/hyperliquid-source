@@ -34,6 +34,25 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -178,7 +197,7 @@ def memcpy_slot(data):
                 continue
             if info & 0xffffffff != 6:
                 raise ValueError('slot 0x64df508 is not a GLOB_DAT relocation')
-            name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * (info >> 32))[0]
+            name_off = _unpack_from_strict('<I', data, dynsym['offset'] + 24 * (info >> 32))[0]
             start = dynstr['offset'] + name_off
             name = data[start:data.index(b'\0', start)].decode()
             if name != 'memcpy':
