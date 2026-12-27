@@ -4,6 +4,17 @@
 The x86 recognizers deliberately accept only the fixed forms in this packet.
 This is static analysis: it does not execute the input or invoke other tools.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import csv
@@ -302,9 +313,9 @@ class Image:
         names = [s['name'] for s in self.sections]
         if len(names) != len(set(names)):
             raise ValueError('duplicate ELF section names')
-        self.by_name = {s['name']: s for s in self.sections}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.sections))
         _, index = unwind_index(data)
-        self.index = {r['start']: r for r in index}
+        self.index = strict_dict_comp(((r['start']), (r)) for r in (index))
         if len(self.index) != len(index):
             raise ValueError('duplicate unwind starts')
         _, fdes = eh_frame_records(data, self.sections)
