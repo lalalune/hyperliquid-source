@@ -194,7 +194,14 @@ def element_reset(obj, node_callback):
     node = lst["head"]
     while not _is_null_ptr(node):
         node_calls.append(node["callee_arg"])
-        node_callback(node["callee_arg"])
+        try:
+            node_callback(node["callee_arg"])
+        except BaseException:
+            # The node was already handed to the callee; leaving
+            # the head on it made a retry re-call and re-delete
+            # it. Resume past it instead.
+            lst["head"] = node["next"]
+            raise
         deletes.append((node["id"], 0x30))
         node = node["next"]
     lst["head"] = None
