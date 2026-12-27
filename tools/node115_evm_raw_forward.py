@@ -7,6 +7,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -363,7 +382,7 @@ def relative_target(image, site, opcode, length):
     raw = image.read(site, length, 4)
     if raw[:len(opcode)] != opcode or len(opcode) + 4 != length:
         raise EvidenceError('unexpected relative instruction')
-    return site + length + struct.unpack_from('<i', raw, len(opcode))[0]
+    return site + length + _unpack_from_strict('<i', raw, len(opcode))[0]
 
 
 def decode_branch(image, site, lower, upper):
@@ -413,7 +432,7 @@ def find_relocations(image, specifications=RELOCATIONS):
         raise EvidenceError('duplicate requested relocation')
     found = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', image.data, off)
+        address, info, addend = _unpack_from_strict('<QQq', image.data, off)
         if address in want:
             if address in found:
                 raise EvidenceError('duplicate relocation for requested slot')
