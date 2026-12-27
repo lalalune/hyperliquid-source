@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Static #115 finite-ratio certificate; Python 3.10+ stdlib, no target execution."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -143,10 +154,9 @@ def certify_body(body):
     rows = decode(body, START)
     require(len(body) == END - START, 'body extent changed')
     require([r['mnemonic'] for r in rows] == ORDER, 'instruction rule changed')
-    observed = {r['va'] - START: (r['mnemonic'], r['target'] - START)
-                for r in rows if 'target' in r}
+    observed = strict_dict_comp(((r['va'] - START), ((r['mnemonic'], r['target'] - START))) for r in (rows) if ('target' in r))
     require(observed == BRANCHES, 'branch topology changed')
-    by_offset = {r['va'] - START: r for r in rows}
+    by_offset = strict_dict_comp(((r['va'] - START), (r)) for r in (rows))
     require([by_offset[o]['immediate'] for o in (0xa, 0x17, 0x81)] ==
             [ABS, MAX_FINITE, INF], 'finite masks or bounds changed')
     require([(r['va'] - START, r['memory_va']) for r in rows if 'memory_va' in r] ==
@@ -168,7 +178,7 @@ def certify_body(body):
         require(all(v in starts for v in dest), 'control flow escapes body')
         edges.append({'va': row['va'], 'successors': dest})
     seen, pending = set(), [START]
-    graph = {r['va']: r['successors'] for r in edges}
+    graph = strict_dict_comp(((r['va']), (r['successors'])) for r in (edges))
     while pending:
         va = pending.pop()
         if va not in seen:
@@ -535,7 +545,7 @@ def payloads(record):
 
 def manifest_bytes(files):
     hashes = {name: sha(value) for name, value in files.items()}
-    hashes.update({name: sha((ROOT / name).read_bytes()) for name in SOURCE_FILES})
+    hashes.update(strict_dict_comp(((name), (sha((ROOT / name).read_bytes()))) for name in (SOURCE_FILES)))
     return ''.join(f'{hashes[name]}  {name}\n' for name in sorted(hashes)).encode('ascii')
 
 
