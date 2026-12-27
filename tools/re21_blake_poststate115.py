@@ -4,6 +4,14 @@
 Only pinned ELF data is read.  No machine instructions are executed and the
 small instruction recognizers accept only the shapes used by this packet.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -672,7 +680,7 @@ def collect(data):
     functions, fdes = selected_frames(data, sec)
     windows = []
     for label, va, expected in WINDOWS:
-        raw, off, name = match_window(data, sec, va, bytes.fromhex(expected))
+        raw, off, name = match_window(data, sec, va, strict_fromhex(expected))
         windows.append({'label': label, 'va': hex(va), 'file_offset': hex(off),
                         'section': name, 'byte_count': len(raw), 'raw_hex': raw.hex()})
     edges = []
@@ -683,7 +691,7 @@ def collect(data):
                       'raw_hex': raw.hex(), 'target_va': hex(actual)})
     rip_rows = []
     for label, va, prefix, expected in RIP:
-        bprefix = bytes.fromhex(prefix)
+        bprefix = strict_fromhex(prefix)
         raw, off, name = read_va(data, sec, va, len(bprefix) + 4)
         target = rip_destination(va, raw, bprefix)
         if target != expected:
@@ -699,7 +707,7 @@ def collect(data):
     rels['symbol'] = symbol_relocation(data, sec, 0x64dfb50, 'memcmp')
     literal_rows, constants = [], {}
     for label, va, expected in LITERALS:
-        raw, off, name = match_window(data, sec, va, bytes.fromhex(expected))
+        raw, off, name = match_window(data, sec, va, strict_fromhex(expected))
         constants[label] = raw
         literal_rows.append({'label': label, 'va': hex(va), 'file_offset': hex(off),
                              'section': name, 'raw_hex': raw.hex()})
