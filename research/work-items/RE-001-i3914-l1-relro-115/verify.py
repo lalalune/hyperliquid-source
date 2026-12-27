@@ -22,6 +22,18 @@ TLS = HERE.parent / "RE-002-node115-clap-randomstate-tls-link"
 sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as uc
 
+EXPECTED_OFFLINE_LOG_EXACT = ['LocalKey pointer _ZN4core3ops8function6FnOnce9call_once17h90416117c121c5aaE _RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h2720c716eefb1e5fE __tls_get_addr', 'bc3323e68d7cb73ad3cf32c7af2b3e5ca331d0f04e7b66fb56625763461a9fa4 probe.bin', 'f5c98257c6638d4190bfc27ae64ced7e9d4f254f77fdd06af479ceba01b8a8e1 records.json', 'node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7', '0x643b520 1 sites [0, 12, 4, 0] 32 raw bytes equal', '0x646eb38 5 sites [0, 24, 8, 0] 32 raw bytes equal', '0x649dbb8 1 sites [0, 24, 8, 0] 32 raw bytes equal', '0x641ce88 7 sites 0x1879450 45 raw bytes equal', '0x6420040 5 sites 0x1d92440 45 raw bytes equal', '0x64624c8 7 sites 0x3000c80 45 raw bytes equal', '0x647b330 1 sites 0x3f1a8a0 44 raw bytes equal', '0x64978f0 7 sites 0x484e0a0 45 raw bytes equal', 'test_inventory (test_l1_shared_relro_115.L1Relro.test_inventory) ... ok', 'test_layout_and_method_corruption (test_l1_shared_relro_115.L1Relro.test_layout_and_method_corruption) ... ok', 'test_other_accessor_with_same_slow_path (test_l1_shared_relro_115.L1Relro.test_other_accessor_with_same_slow_path) ... ok', '', '----------------------------------------------------------------------', 'Ran 3 tests in 0.724s', '', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TABLES = {
     # probe offset, drop (if present), Debug::fmt
