@@ -57,6 +57,46 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 SLUG = "RE-001-node115-lu-opt-leaves-bin-cleanup"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -990,7 +1030,7 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_ascii_ws_strip(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -1373,7 +1413,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
                 raise ValueError("continuation does not tile: %r" % line)
-            cont_bytes = line.split("\t")[1].strip().split(" ")
+            cont_bytes = _ascii_ws_strip(line.split("\t")[1]).split(" ")
             strict[-1] = (addr_text, " ".join(shown + cont_bytes),
                           mnemonic, operands)
             continue
@@ -1941,7 +1981,7 @@ def main():
     ok = check("call   63bf680" in text, "bin_cleanup: wait-helper call missing") and ok
     ok = check("lock add" in text, "bin_cleanup: lock-add path missing") and ok
     ok = check("movq   $0x0" in text, "bin_cleanup: slot-clear missing") and ok
-    ok = check(any(l.strip().endswith("\tret") for l in lines),
+    ok = check(any(_ascii_ws_strip(l).endswith("\tret") for l in lines),
                "bin_cleanup: ret missing") and ok
 
     # bin_setup_52f60 checks.
@@ -1971,7 +2011,7 @@ def main():
     ok = check("cmp    $0x3800,%rdx" in text, "65150: 0x3800 threshold missing") and ok
     ok = check("cmp    $0x1000,%rdx" in text, "65150: 0x1000 threshold missing") and ok
     ok = check("67277c0" in text, "65150: class-table lea missing") and ok
-    ok = check(any(l.strip().endswith("\tret") for l in
+    ok = check(any(_ascii_ws_strip(l).endswith("\tret") for l in
                    exhibits["bin_alloc_65150_fastpath"][1]),
                "65150: fastpath ret missing") and ok
 
