@@ -226,6 +226,12 @@ def main():
         print('build reproduces bodies.bin and census.json')
     doc, bodies = json.loads((HERE / 'census.json').read_text()), (HERE / 'bodies.bin').read_bytes()
     need(len(doc['records']) == len(spec['windows']), 'record count')
+    need(doc['node_sha256'] == SHA, 'census node digest')
+    need([(r['start'], r['role']) for r in doc['records']] == [(int(w['start'], 16), w['role']) for w in spec['windows']],
+         'census records are not exactly the specs.json windows')
+    need([r['source_offset'] for r in doc['records']] ==
+         [sum(x['end'] - x['start'] for x in doc['records'][:i]) for i in range(len(doc['records']))], 'record offsets')
+    need(len(bodies) == sum(r['end'] - r['start'] for r in doc['records']), 'bodies.bin length')
     for r in doc['records']:
         va, n = r['start'], r['end'] - r['start']
         need(node.end(va) == r['end'], 'extent')
