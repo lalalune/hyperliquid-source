@@ -9,6 +9,31 @@ import sys
 
 import capstone
 from capstone import x86_const as xc
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -129,8 +154,8 @@ def analyze(data):
             decoded[insn.address] = insn
             cursor += insn.size
         require(cursor == end, f'{label}: incomplete FDE decode')
-        fde_rows.append({'label': label, 'start': hex(start), 'end_exclusive': hex(end),
-                         'file_offset': hex(off), 'size': end - start,
+        fde_rows.append({'label': label, 'start': _hex_strict(start), 'end_exclusive': _hex_strict(end),
+                         'file_offset': _hex_strict(off), 'size': end - start,
                          'sha256': hashlib.sha256(body).hexdigest()})
 
     # These anchors pin the allocation-size request, copy, and storage of the
@@ -180,7 +205,7 @@ def analyze(data):
         insn = decoded.get(va)
         require(insn is not None and insn.bytes == raw,
                 f'anchor is not an instruction at {va:#x}')
-        anchors.append({'va': hex(va), 'file_offset': hex(file_offset), 'bytes': raw.hex()})
+        anchors.append({'va': _hex_strict(va), 'file_offset': _hex_strict(file_offset), 'bytes': raw.hex()})
 
     # The parent loads the existing owner into RSI, then the separately
     # allocated owner into RDX. Neither argument register is overwritten before
@@ -282,8 +307,8 @@ def analyze(data):
         'coordinates': 'ELF link-time virtual addresses before rebasing',
         'fdes': fde_rows,
         'anchors': anchors,
-        'constructor_call': {'site': hex(call.address), 'got_slot': hex(slot),
-                             'relative_relocation_addend': hex(relocation)},
+        'constructor_call': {'site': _hex_strict(call.address), 'got_slot': _hex_strict(slot),
+                             'relative_relocation_addend': _hex_strict(relocation)},
         'owner_origins': {
             'root_apply_owner': {
                 'parent_slot': '0x840', 'constructor_argument': 'rsi',
@@ -296,12 +321,12 @@ def analyze(data):
                 'copy_site': '0x2cb8687', 'save_site': '0x2cb868d'},
         },
         'allocator': {
-            'call_site': hex(allocation_call.address), 'got_slot': hex(alloc_slot),
-            'relative_relocation_addend': hex(alloc_target),
+            'call_site': _hex_strict(allocation_call.address), 'got_slot': _hex_strict(alloc_slot),
+            'relative_relocation_addend': _hex_strict(alloc_target),
             'fast_path': 'size-class cursor selects a pointer and advances the cursor',
-            'slow_refill_target': hex(slow_target),
+            'slow_refill_target': _hex_strict(slow_target),
         },
-        'copy_helper': {'call_site': hex(copy_call.address), 'got_slot': hex(copy_slot),
+        'copy_helper': {'call_site': _hex_strict(copy_call.address), 'got_slot': _hex_strict(copy_slot),
                         'relocation_type': 'R_X86_64_GLOB_DAT', 'symbol': copy_symbol,
                         'dynamic_symbol_index': symbol_index},
         'conclusion': (
