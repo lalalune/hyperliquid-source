@@ -1,6 +1,21 @@
 #!/usr/bin/env python3
 """Recover a selected node-115 state read, outer decode, and failure path."""
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import csv
 import hashlib
@@ -1131,7 +1146,7 @@ def analyse(data):
             item['role'] = name
             unwind.append(item)
     witnesses = selected_unwind_witnesses(unwind)
-    field = next(item for item in constants['literals'] if item['role'] == 'exchange')
+    field = _next_required((item for item in constants['literals'] if item['role'] == 'exchange'), "item matching item['role'] == 'exchange'")
     models = synthetic_models(int(constants['whitespace_mask'], 16), bytes.fromhex(field['bytes']),
                               constants['decimal_threshold'])
     summary = {'target': 'linux-x86_64-node-115', 'target_sha256': TARGET_SHA256,
