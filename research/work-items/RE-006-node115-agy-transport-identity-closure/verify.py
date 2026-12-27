@@ -116,8 +116,8 @@ def load_all_code_windows(root: Path) -> list:
     ws = list(bw.get("windows", []))
     for sh in bw["shards"]:
         p = root / sh
-        if p.exists():
-            ws.extend(json.loads(p.read_text(encoding="utf-8")).get("windows", []))
+        check(p.is_file(), f"listed byte-window shard is missing: {sh}")
+        ws.extend(json.loads(p.read_text(encoding="utf-8")).get("windows", []))
     return ws
 
 
@@ -126,9 +126,9 @@ def load_all_data_spans(root: Path) -> list:
     spans = [(w["address"], w["address"] + w["size"]) for w in dw.get("data_windows", [])]
     for sh in dw["shards"]:
         p = root / sh
-        if p.exists():
-            for w in json.loads(p.read_text(encoding="utf-8")).get("data_windows", []):
-                spans.append((w["address"], w["address"] + w["size"]))
+        check(p.is_file(), f"listed data-window shard is missing: {sh}")
+        for w in json.loads(p.read_text(encoding="utf-8")).get("data_windows", []):
+            spans.append((w["address"], w["address"] + w["size"]))
     return spans
 
 
@@ -141,6 +141,8 @@ def read_window_source(root: Path, w: dict, cache: dict) -> bytes:
     data = cache[rel]
     off = src.get("offset", 0)
     ln = src.get("length", w["end"] - w["start"])
+    check(type(off) is int and type(ln) is int and 0 <= off and 0 <= ln and off + ln <= len(data),
+          f"source slice outside its file: offset={off} length={ln}")
     return data[off : off + ln]
 
 
@@ -153,6 +155,7 @@ def load_pinned_inventory(root: Path) -> list:
     bin_rows = read_tsv(root / "research/work-items/RE-012-i3911-transport-binary-inventory/transport.tsv")
     counted = sorted(int(r["start"], 0) for r in bin_rows if r["counted"] == "yes")
     check(len(counted) == 238, f"expected 238 counted transport functions, got {len(counted)}")
+    check(len(set(counted)) == len(counted), "duplicate counted transport function in transport.tsv")
 
     led_rows = read_tsv(root / "research/work-items/RE-006-node115-transport-4of4-dec24-identity-ledger/ledger.tsv")
     led_vas = sorted(int(r["start"], 0) for r in led_rows)
