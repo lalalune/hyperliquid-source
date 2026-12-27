@@ -4,6 +4,17 @@
 Static parsing/disassembly only. This is not a target interpreter or a CLI API.
 Capstone supplies instruction boundaries; retained GNU output cross-checks them.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -203,7 +214,7 @@ def style_chunks(image, byva):
 def observe(image):
     from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
     primary = instructions(image, PRIMARY, RANGES[0][1])
-    byva = {i.address: i for i in primary}
+    byva = strict_dict_comp(((i.address), (i)) for i in (primary))
     queries = []
     for index, i in enumerate(primary):
         if i.mnemonic != 'call' or i.operands[0].type != X86_OP_IMM:
