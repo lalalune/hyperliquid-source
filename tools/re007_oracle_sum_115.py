@@ -416,6 +416,23 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x0F and ((opsize and not rep and not repne
+            and window[pos] in (0x78, 0x79)
+            and (window[pos] == 0x79 or (window[pos + 1] >> 6 == 3
+                 and not (window[pos + 1] >> 3) & 7)))
+            or (repne and not opsize and not rep and window[pos] == 0x78)):
+        sse4a_op = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        if opsize and sse4a_op == 0x78:
+            length = immediate(1) & 0xFF
+            index = immediate(1) & 0xFF
+            return finish("extrq", rm, ("i", length | (index << 8)), 16)
+        if opsize:
+            return finish("extrq", ("x", reg), rm, 16, cc=1)
+        length = immediate(1) & 0xFF
+        index = immediate(1) & 0xFF
+        return finish("insertq", ("x", reg), rm, 16, cc=length | (index << 8))
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1232,6 +1249,29 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("extrq", "insertq"):
+            if op == "extrq" and row.cc == 1:
+                control = self.low(row.b)
+                length, index = (control >> 8) & 63, control & 63
+                source = self.xmm[row.a[1]] & MASK[8]
+                dest = row.a[1]
+            elif op == "extrq":
+                length, index = row.b[1] & 63, (row.b[1] >> 8) & 63
+                source = self.xmm[row.a[1]] & MASK[8]
+                dest = row.a[1]
+            else:
+                length, index = row.cc & 63, (row.cc >> 8) & 63
+                source = self.low(row.b)
+                dest = row.a[1]
+            if length == 0:
+                length = 64
+            field_mask = (1 << length) - 1 if length < 64 else MASK[8]
+            if op == "extrq":
+                self.xmm[dest] = (source >> index) & field_mask
+            else:
+                kept = self.xmm[dest] & ~(field_mask << index) & MASK[8]
+                inserted = ((source & field_mask) << index) & MASK[8]
+                self.xmm[dest] = (self.xmm[dest] & ~MASK[8]) | kept | inserted
         else:
             self.step_vector(row, op)
         return row.next
