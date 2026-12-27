@@ -111,6 +111,8 @@ class DescbuildTests(unittest.TestCase):
                       "../../../tools/node115_lu_descbuild.py",
                       "../../../tests/test_node115_lu_descbuild.py"):
             self.assertIn(extra, names)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-descbuild/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../tests/test_node115_lu_descbuild.py', '../../../tests/test_node115_lu_descbuild_identity.py', '../../../tools/node115_lu_descbuild.py', 'EVIDENCE.md', 'README.md', 'db_entry.hex', 'db_entry.objdump.txt', 'db_final.hex', 'db_final.objdump.txt', 'db_first.hex', 'db_first.objdump.txt', 'db_main.hex', 'db_main.objdump.txt', 'db_thunk.hex', 'db_thunk.objdump.txt', 'records.json'])
         self.assertNotIn("MANIFEST.sha256", names)
 
     def test_strict_counts(self):
