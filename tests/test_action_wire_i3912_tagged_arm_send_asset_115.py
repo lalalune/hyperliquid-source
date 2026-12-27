@@ -17,6 +17,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 
 class TestActionWireI3912TaggedArmSendAsset115(unittest.TestCase):
     def test_manifest(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'build.sh', 'controls.py', 'driver.rs', 'offline.log', 'rebuilt.bin', 'records.json', 'verify.py'])
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
         self.assertEqual(len(lines), 8)
         for line in lines:
