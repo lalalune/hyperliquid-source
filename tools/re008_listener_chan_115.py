@@ -422,6 +422,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF):
+        name = {0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
+                0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
+                0xAE: "scas", 0xAF: "scas"}[byte]
+        return finish(name, w=1 if byte & 1 == 0 else width,
+                      cc=2 if repne and name in ("cmps", "scas") else 1 if rep or repne else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1235,6 +1241,35 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("movs", "cmps", "stos", "lods", "scas"):
+            step = -width if getattr(self, "df", False) else width
+            while True:
+                if row.cc and self.regs[RCX] == 0:
+                    break
+                if op == "movs":
+                    self.memory.write(self.regs[RDI], width, self.memory.read(self.regs[RSI], width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "stos":
+                    self.memory.write(self.regs[RDI], width, self.regs[RAX] & MASK[width])
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                elif op == "lods":
+                    self.put(("r", RAX), width, self.memory.read(self.regs[RSI], width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                elif op == "cmps":
+                    self.add_sub(self.memory.read(self.regs[RSI], width),
+                                 self.memory.read(self.regs[RDI], width), 0, width, True)
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                else:
+                    self.add_sub(self.regs[RAX] & MASK[width],
+                                 self.memory.read(self.regs[RDI], width), 0, width, True)
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                if not row.cc:
+                    break
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if op in ("cmps", "scas") and bool(self.zf) != (row.cc == 1):
+                    break
         else:
             self.step_vector(row, op)
         return row.next
