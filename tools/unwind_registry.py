@@ -359,8 +359,12 @@ def import_ledgers(target, root=ROOT, exclude=()):
             continue
         if kind == "json":
             doc = json.loads(p.read_text())
+            # The three verdicts are named (cie / fde_instructions /
+            # lsda in every such ledger): any three true values under
+            # other keys attested an equal unwind nobody compared.
             vas = [int(r[col], 16) for r in doc.get("records", [])
-                   if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
+                   if isinstance(r.get("equal"), dict)
+                   and set(r["equal"]) == {"cie", "fde_instructions", "lsda"}
                    and all(v is True for v in r["equal"].values())]
         else:
             lines = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
