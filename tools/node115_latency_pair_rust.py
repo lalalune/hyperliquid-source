@@ -1,6 +1,7 @@
 """Authorized offline node115 signed-pair numeric projections and Rust comparison.
 Selected CVTSI2SD widths are corrected locally; no helper or captured process runs.
 """
+import os
 import sys,json,hashlib,struct
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -134,5 +135,21 @@ def build(binary,rustc,output):
  report={'rows':result['rows'],'profiles':profiles,'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(raw),'source_sha256':sha(source.encode()),'compiler':version,'commands':commands,'captured_process_executed':False,'offline_python_instruction_evaluation_authorized':True}
  (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n');return report
 if __name__=='__main__':
- import argparse
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=native.TARGET);p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);args=p.parse_args();r=build(args.binary,args.rustc,args.output);print(json.dumps({k:r[k] for k in ('rows','compiled_mutants','raw_own_rlib_equal')}))
+    try:
+     import argparse
+     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=native.TARGET);p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);args=p.parse_args();r=build(args.binary,args.rustc,args.output);print(json.dumps({k:r[k] for k in ('rows','compiled_mutants','raw_own_rlib_equal')}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
