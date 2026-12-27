@@ -94,7 +94,18 @@ def read_json_gzip(path):
     return json.loads(gzip.decompress(Path(path).read_bytes()), object_pairs_hook=c.unique)
 
 
+EXPECTED_CALLBACK_DIRECT_GNU_TXT_EXACT = ['', '<authenticated-node115>:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '0000000002c7bb70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30cc8c0>:', ' 2c7bb70:\t50                                              \tpush   rax', ' 2c7bb71:\tff d7                                           \tcall   rdi', ' 2c7bb73:\t58                                              \tpop    rax', ' 2c7bb74:\tc3                                              \tret']
+
+def callback_direct_gnu_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLBACK_DIRECT_GNU_TXT_EXACT else 'callback_direct.gnu.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callback_direct_gnu_txt_exact_mismatch(open(_exact_dir / 'callback_direct.gnu.txt').read().splitlines()):
+        raise AssertionError('callback_direct.gnu.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=c.TARGET)
     parser.add_argument('--native-output', type=Path)
