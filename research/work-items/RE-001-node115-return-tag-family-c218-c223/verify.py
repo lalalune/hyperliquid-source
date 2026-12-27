@@ -11,7 +11,18 @@ def rows():
   m=p.match(line)
   if m:out[int(m.group(1),16)]=bytes.fromhex(m.group(2))
  return out
+EXPECTED_EVIDENCE_MD_EXACT = ['# Evidence: node115 sibling return-tag family c218–c223', '', '`records.json` and `excerpts.objdump.txt` are digest-bound observations. `verify.py` checks exact FDE/unwind entries, call targets, terminal bytes, and boundary controls. No captured binary is executed.']
+
+def evidence_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_EVIDENCE_MD_EXACT else 'EVIDENCE.md'
+
+
 def main():
+ from pathlib import Path as _ExactPath
+ import json as _exact_json
+ _exact_dir = _ExactPath(__file__).resolve().parent
+ if evidence_md_exact_mismatch(open(_exact_dir / 'EVIDENCE.md').read().splitlines()):
+     raise AssertionError('EVIDENCE.md exact mismatch')
  d=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(d).hexdigest()==TARGET
  s,h=unwind_index(d);_,f=eh_frame_records(d,s);b={(x['start'],x['end']):x for x in f};hb={x['start']:x['fde'] for x in h};q=rows();assert len(R)==6
  for r in R:
