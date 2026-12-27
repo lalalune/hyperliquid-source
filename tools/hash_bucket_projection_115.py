@@ -56,6 +56,11 @@ def scaled_count(span_bytes):
     64-bit difference, shifted arithmetically by 3, then multiplied
     by MAGIC with only the low 64 bits kept.
     """
+    # MAGIC/MASK64 scale the span: rebound, the bucket
+    # count came from a foreign multiplier/width.
+    if globals().get("MAGIC") != 0x6DB6DB6DB6DB6DB7 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("bucket constants are not pinned")
     units = _signed64(span_bytes) >> 3
     return (units * MAGIC) & MASK64
 
@@ -102,6 +107,10 @@ def _checked_span(span_bytes):
     (end before base) bucketed near 2**64, and a span past
     2**64 aliased its low qword. Refuse those spellings instead.
     """
+    # ENTRY_BYTES is the entry quantum: rebound, spans no
+    # whole-entry table can spell passed the gate.
+    if globals().get("ENTRY_BYTES") != 56:
+        raise ValueError("ENTRY_BYTES constant is not pinned")
     span = _exact(span_bytes, "span")
     if span < 0 or span > (1 << 63) - 1 or span % ENTRY_BYTES:
         raise ValueError("span must be a positive whole-entry span")
