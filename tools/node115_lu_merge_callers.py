@@ -65,6 +65,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-merge-callers")
@@ -1539,7 +1564,7 @@ def _check_packet(packet):
                  "%s objdump count is not exact" % name)
         calls, jumps, rets = _parse_body(lines, claimed, start, end)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(calls == [site for site, _t in DIRECT_CALLS[name]],
                  "%s exhibited call sites are not exact" % name)
         for site, target in DIRECT_CALLS[name]:
@@ -1557,7 +1582,7 @@ def _check_packet(packet):
     internal = sorted({target for name in EXHIBIT_NAMES[1:]
                        for _site, target in JUMPS[name]
                        if CALLER_B[0] <= target < CALLER_B[1]})
-    _require([hex(x) for x in internal]
+    _require([_hex_strict(x) for x in internal]
              == records["internal_jumps_B"],
              "internal jump targets are not exact")
     return records, exhibits
@@ -1623,21 +1648,21 @@ def main():
         for site, tgt in [(0x63B920C, 0x63F17B0), (0x63B9247, 0x63F17B0),
                           (0x63B92E3, 0x63BF680), (0x63B92FB, 0x63BF680),
                           (0x63B92B7, 0x63F0B70)]:
-            check("call %s -> %s" % (hex(site), hex(tgt)),
+            check("call %s -> %s" % (_hex_strict(site), _hex_strict(tgt)),
                   rel32(site, raw, "call") == tgt)
         for site in (0x63B9190, 0x63B9272):
-            check("merge call %s -> 0x63d8b20" % hex(site),
+            check("merge call %s -> 0x63d8b20" % _hex_strict(site),
                   rel32(site, raw, "call") == 0x63D8B20)
         for name in EXHIBIT_NAMES[1:]:
             for site, target in JUMPS[name]:
-                check("jump target internal %s" % hex(target),
+                check("jump target internal %s" % _hex_strict(target),
                       b_lo <= target < b_hi or target == 0x63F0B70,
-                      hex(target))
+                      _hex_strict(target))
         for addr, hexs in BYTE_CHECKS:
             check("pinned bytes %#x" % addr,
                   _txt(addr, len(hexs.split()), raw).hex(" ") == hexs)
         for site, target in E8_CENSUS.items():
-            check("census E8 rel32 %s" % hex(site),
+            check("census E8 rel32 %s" % _hex_strict(site),
                   rel32(site, raw, "call") == target)
         check("census E9 empty", records["census"]["e9_to_callers"] == [])
         check("census LEA empty",
@@ -1669,7 +1694,7 @@ def main():
         for flo, fhi in (CALLER_A, CALLER_B):
             for a, b in ranges2:
                 if a < fhi and flo < b:
-                    over.append((hex(a), hex(b)))
+                    over.append((_hex_strict(a), _hex_strict(b)))
         check("no neighbour overlap", over == [], over[:3])
         print("note: disjointness ranges checked %d" % len(ranges2))
         check("MANIFEST 16 entries", check_manifest(packet) == 16)
