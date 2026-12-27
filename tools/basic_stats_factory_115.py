@@ -311,6 +311,8 @@ def submatch(mode, pattern, query, pos):
             return -1
     else:
         found = pos + 1
+        if found > len(query):
+            return -1
     if mode == 3 or mode == 4:
         # Validate the token before the record text
         # (0x61f8330 integer / 0x61f82d9 float): optional '-'
