@@ -751,3 +751,11 @@ at registry commit `92d195d997`:
 dependency tag. Their receivers are a `Book` (`0x23fdb60`) and a `TwapTracker` (the other four). The decisions, their evidence and the review are in
 [RE-001-i11362-double-listed-owners](../RE-001-i11362-double-listed-owners/README.md); the rows are the tail of `moved-windows.tsv`. Ids, labels,
 extents, bodies and evidence did not change. A move is no match and changes no gate.
+
+## One transport row that is consensus code (2026-12-27)
+
+`0x595ec00` (1,751 bytes, the byte limiter per validator that consensus/server.rs:530 calls) goes from transport to consensus, without a dependency
+tag. Its window was registered with the owner of an older packet, [RE-001-foundation-peer-tracker](../RE-001-foundation-peer-tracker/README.md). The
+reviewed ruling in [RE-001-node115-open-lead-rulings](../RE-001-node115-open-lead-rulings/README.md) and the function list of
+[RE-008-node115-consensus-binary-inventory](../RE-008-node115-consensus-binary-inventory/README.md) give it to consensus, and the transport list does
+not count it. The row is the last one of `moved-windows.tsv`. Id, label, extent, body and evidence did not change. A move is no match and changes no gate.
