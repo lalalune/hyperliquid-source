@@ -4,6 +4,17 @@
 Byte reads only; never executes the target binary. Run from the worktree root.
 Exit 0 only when every check passes; each failure is printed with FAIL.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -959,7 +970,7 @@ def main(argv=()):
                    "objdump exhibit"),
         "objdump exhibit").splitlines()
     strict = _strict_tuples(txt)
-    by_addr = {a: (mn, op) for a, _b, mn, op in strict}
+    by_addr = strict_dict_comp(((a), ((mn, op))) for a, _b, mn, op in (strict))
 
     def jump_target(op):
         target = op.split(" ", 1)[0] if op else ""
