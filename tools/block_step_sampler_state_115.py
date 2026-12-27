@@ -35,6 +35,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -255,23 +280,23 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'setter_values': {
-            'size': hex(STATE_SIZE),
+            'size': _hex_strict(STATE_SIZE),
             'set': {'+0x0': '0 (ring capacity)', '+0x8': '8 (ring buffer, empty)', '+0x10': '0', '+0x18': '0',
                     '+0x20': 'f64 15.0 (gate interval)', '+0x28': 'dword 0 (gate stored date: empty)'},
-            'clear': {'+0x0': hex(NONE) + ' (None)'},
+            'clear': {'+0x0': _hex_strict(NONE) + ' (None)'},
             'branch': hex(0x51d0856) + ' cmp byte [rsp+0x13], 0',
         },
         'samplers': {
-            hex(SAMPLER_A): {'direct_calls': len(calls_a), 'caller_frames': [hex(v) for v in frames_a],
+            _hex_strict(SAMPLER_A): {'direct_calls': len(calls_a), 'caller_frames': [_hex_strict(v) for v in frames_a],
                              'gate_call': hex(0x5b29a0a)},
-            hex(SAMPLER_B): {'direct_calls': len(calls_b), 'caller_frames': [hex(v) for v in frames_b],
+            _hex_strict(SAMPLER_B): {'direct_calls': len(calls_b), 'caller_frames': [_hex_strict(v) for v in frames_b],
                              'gate_call': hex(0x5b2a26a), 'gate_closed_exit': hex(0x5b2a9e2),
                              'ring_item_stride': '0x268'},
             'shared': {
-                'observer': 'slot %s -> %s, Location %s:%d:%d' % (hex(OBSERVER_SLOT), hex(OBSERVER),
+                'observer': 'slot %s -> %s, Location %s:%d:%d' % (_hex_strict(OBSERVER_SLOT), _hex_strict(OBSERVER),
                                                                   SOURCE[1].decode(), line, column),
-                'clock': 'slot %s -> %s' % (hex(CLOCK_SLOT), hex(CLOCK)),
-                'gate': 'slot %s -> %s with rdi = state +0x20, rsi = now' % (hex(GATE_SLOT), hex(GATE)),
+                'clock': 'slot %s -> %s' % (_hex_strict(CLOCK_SLOT), _hex_strict(CLOCK)),
+                'gate': 'slot %s -> %s with rdi = state +0x20, rsi = now' % (_hex_strict(GATE_SLOT), _hex_strict(GATE)),
             },
         },
         'second_value': {
@@ -317,7 +342,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     s = result['samplers']
-    print(f"sampler_a_calls={s[hex(SAMPLER_A)]['direct_calls']} sampler_b_calls={s[hex(SAMPLER_B)]['direct_calls']}")
+    print(f"sampler_a_calls={s[_hex_strict(SAMPLER_A)]['direct_calls']} sampler_b_calls={s[_hex_strict(SAMPLER_B)]['direct_calls']}")
     return 0
 
 
