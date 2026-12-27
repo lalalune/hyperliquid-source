@@ -522,7 +522,7 @@ def decode_body(data, start, end, cache):
     return cache[key]
 
 
-_LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
+_LINE = re.compile('^\\s+([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
 
 
 def text_instructions(text):
