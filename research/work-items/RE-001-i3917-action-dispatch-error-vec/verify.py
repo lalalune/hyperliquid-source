@@ -117,7 +117,18 @@ def rows_for_registry(document):
                  relocations=dict(path=f"{here}/records.json", pointer=["records", 0, "relocations"]))]
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 verify.py --write', 'two clean builds agree, 153 compiled bytes', '0x420cba0 153 bytes, 133 equal outside 5 operands, raw differences at [17, 18, 19, 20, 122, 123, 124, 125, 135, 136, 137, 143, 144, 145, 146, 149, 150, 151, 152]: vec![error] for the shared 0x70-byte Error: never-inlined helper from another crate, called through the GOT slot 0x64e7b10 by the action-dispatch function 0x2c28f20', "{'byte_flips_rejected': 153, 'omitted_operands_rejected': 5}", '', '$ python3 verify.py', '0x420cba0 153 bytes, 133 equal outside 5 operands, raw differences at [17, 18, 19, 20, 122, 123, 124, 125, 135, 136, 137, 143, 144, 145, 146, 149, 150, 151, 152]: vec![error] for the shared 0x70-byte Error: never-inlined helper from another crate, called through the GOT slot 0x64e7b10 by the action-dispatch function 0x2c28f20', "{'byte_flips_rejected': 153, 'omitted_operands_rejected': 5}", '', '$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*(64e7b10|64df480|64df490|64df4c0) "', '00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830', '00000000064df490  0000000000000008 R_X86_64_RELATIVE                         141e251', '00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab', '00000000064e7b10  0000000000000008 R_X86_64_RELATIVE                         420cba0', '', '$ objdump -d --no-show-raw-insn -M intel --start-address=0x2c2991b --stop-address=0x2c29938 artifacts/node/115/hl-node', ' 2c2991b:\tmov    WORD PTR [rsp+0x70],0x6e', ' 2c29922:\tlea    rsi,[rsp+0x70]', ' 2c29927:\tmov    r12,QWORD PTR [rsp+0x220]', ' 2c2992f:\tmov    rdi,r12', ' 2c29932:\tcall   QWORD PTR [rip+0x38be1d8]        # 64e7b10 <__register_atfork@plt+0xf5f80>', '', '$ objdump -d --no-show-raw-insn -M intel --start-address=0x2c29d70 --stop-address=0x2c29d8f artifacts/node/115/hl-node', ' 2c29d70:\tcmp    DWORD PTR [rbp+0x0],0x2', ' 2c29d74:\tjne    2c2a8b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x311db79>', ' 2c29d7a:\tmov    WORD PTR [rsp+0x70],0x6e', ' 2c29d81:\tlea    rsi,[rsp+0x70]', ' 2c29d86:\tmov    rdi,r12', ' 2c29d89:\tcall   QWORD PTR [rip+0x38bdd81]        # 64e7b10 <__register_atfork@plt+0xf5f80>']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(argv=None):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--write", action="store_true")
