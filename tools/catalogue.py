@@ -316,10 +316,15 @@ def implementation_inventory(root):
     else:
         paths = [p.relative_to(root).parts for area in ('src', 'research/work-items') for p in (root / area).rglob('*') if p.is_file()]
     rust_paths = {f'src/{p[1]}' for p in paths if p[0] == 'src' and len(p) >= 3 and p[-1].endswith('.rs')}
+    work_items = {p[2] for p in paths if tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] == 'README.md'}
+    # The manifest count is the numerator over work_items, so a manifest in
+    # a directory with no README is not a work item carrying one; counting
+    # it could push the published share past the denominator.
+    manifests = {p[2] for p in paths if tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] in ('MANIFEST.sha256', 'manifest.sha256')}
     return {'rust_areas': len(rust_paths), 'rust_paths': rust_paths,
             'cargo_manifests': sum(p[0] == 'src' and len(p) == 3 and p[-1] == 'Cargo.toml' for p in paths),
-            'work_items': sum(tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] == 'README.md' for p in paths),
-            'work_item_manifests': len({p[2] for p in paths if tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] in ('MANIFEST.sha256', 'manifest.sha256')})}
+            'work_items': len(work_items),
+            'work_item_manifests': len(manifests & work_items)}
 
 
 def unwind_start_coverage(index, windows, target):
