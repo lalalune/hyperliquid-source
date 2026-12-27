@@ -24,6 +24,7 @@ def load_verify_module():
 
 class AbciL1MapDropsWave7Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'abci_drops_harness/Cargo.lock', 'abci_drops_harness/Cargo.toml', 'abci_drops_harness/src/main.rs', 'bodies.bin', 'records.json', 'verify.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 7)
