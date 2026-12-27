@@ -210,7 +210,7 @@ def decode(code, va):
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
-                0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f55, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
         p = modrm(p)
@@ -980,8 +980,8 @@ class Machine:
                     fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
                 b = self.load(at, 16)
             self.xmm[f["reg"]] |= b
-        elif op in (0x0f54, 0x0f56):  # andps / orps
-            if f["p66"]:
+        elif op in (0x0f54, 0x0f55, 0x0f56):  # andps/andpd, andnps/andnpd, orps/orpd
+            if f["rep"] or f.get("f2"):
                 fail(f"unsupported {op:#x} form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -991,12 +991,22 @@ class Machine:
                 if at % 16:
                     fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
                 b = self.load(at, 16)
-            self.xmm[f["reg"]] = self.xmm[f["reg"]] & b if op == 0x0f54 else self.xmm[f["reg"]] | b
-        elif op == 0x0f50:  # movmskps
-            if f["p66"] or f["rm"][0] != "r":
+            a = self.xmm[f["reg"]]
+            # The 66 forms are the double-precision spellings of the
+            # same bitwise operations, so only andn (0f55, previously
+            # undecodable in either spelling) changes the result.
+            self.xmm[f["reg"]] = (a & b if op == 0x0f54 else
+                                  ~a & b & ((1 << 128) - 1) if op == 0x0f55
+                                  else a | b)
+        elif op == 0x0f50:  # movmskps / movmskpd (66)
+            if f["rep"] or f.get("f2") or f["rm"][0] != "r":
                 fail(f"unsupported 0f50 form at {va:#x}")
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            if f["p66"]:  # movmskpd: the two double-precision sign bits
+                mask = int(bool(v >> 63 & 1)) | int(bool(v >> 127 & 1)) << 1
+            else:
+                mask = sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1)
+            self.set_reg(f["reg"], 32, mask, f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
         else:
