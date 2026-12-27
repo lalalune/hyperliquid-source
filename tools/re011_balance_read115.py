@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Regenerate selected static node 115 balance-read evidence without executing it."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -477,7 +485,7 @@ def decode_transfer(va, raw):
 
 
 def checked_transfer(va, raw, expected_raw, expected_target, expected_kind):
-    check_witness(raw, bytes.fromhex(expected_raw))
+    check_witness(raw, strict_fromhex(expected_raw))
     kind, target = decode_transfer(va, raw)
     require((kind, target) == (expected_kind, expected_target), 'transfer changed')
     return kind, target
@@ -772,7 +780,7 @@ def array_output_stores(image):
                        (0x2695418, '44887305'))
     for ordinal, (va, frozen) in enumerate(register_writes):
         raw = image.read(va, 4, executable=True)
-        check_witness(raw, bytes.fromhex(frozen))
+        check_witness(raw, strict_fromhex(frozen))
         require(raw[-1] == ordinal + 1, 'register output offset changed')
         result.append((ordinal, hex(va), hex(image.offset(va, 4, executable=True)),
                        raw.hex(), 'register', '', raw[-1]))
@@ -871,7 +879,7 @@ def selected_layout(image):
         (0x477214a, 'f00fb00b'),
     )
     for va, expected in patterns:
-        check_witness(image.read(va, len(bytes.fromhex(expected)), executable=True), bytes.fromhex(expected))
+        check_witness(image.read(va, len(strict_fromhex(expected)), executable=True), strict_fromhex(expected))
     dword = lambda va: struct.unpack('<I', image.read(va, 4, executable=True))[0]
     sbyte = lambda va: struct.unpack('<b', image.read(va, 1, executable=True))[0]
     return {
@@ -1079,7 +1087,7 @@ def collect(data):
 
     window_rows = []
     for label, va, expected in WINDOWS:
-        frozen = bytes.fromhex(expected)
+        frozen = strict_fromhex(expected)
         actual = image.read(va, len(frozen), executable=True)
         check_witness(actual, frozen)
         owner = next((role for a, b, role in selected if a <= va and va + len(actual) <= b), None)
@@ -1089,7 +1097,7 @@ def collect(data):
 
     transfer_rows = []
     for label, va, expected, target, kind in TRANSFERS:
-        actual = image.read(va, len(bytes.fromhex(expected)), executable=True)
+        actual = image.read(va, len(strict_fromhex(expected)), executable=True)
         actual_kind, actual_target = checked_transfer(va, actual, expected, target, kind)
         image.offset(actual_target, 1, executable=actual_kind != 'indirect')
         owner = next((role for a, b, role in selected if a <= va and va + len(actual) <= b), None)
