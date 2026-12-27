@@ -110,6 +110,29 @@ def _shard_paths(index):
     return shards
 
 
+def _require_json_keys(value, window_id):
+    """Refuse replacement data JSON would respell into duplicate keys.
+
+    json.dumps turns a non-string dict key into its string spelling
+    (1 -> "1", True -> "true", None -> "null"), so an entry carrying
+    both spellings was written with that key twice: a registry this
+    module's own duplicate-key reader then refuses whole. Only exact
+    string keys, at any depth, spell the entry that was validated.
+    """
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if type(item) is dict:
+            for key, nested in item.items():
+                if type(key) is not str:
+                    raise ValueError(
+                        "replacement for %r has a non-string key: %r"
+                        % (window_id, key))
+                stack.append(nested)
+        elif type(item) in (list, tuple):
+            stack.extend(item)
+
+
 def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # A replacement filed under one id but carrying another (or no id)
     # would silently rename the registry entry it lands on, so refuse
@@ -130,6 +153,7 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
             raise ValueError(
                 "replacement for %r must be an entry with that id" % (window_id,)
             )
+        _require_json_keys(entry, window_id)
     if evidence_sha256 is not None and (
             type(evidence_sha256) is not dict
             or not all(type(path) is str and type(digest) is str
