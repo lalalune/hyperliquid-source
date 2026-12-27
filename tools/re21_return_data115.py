@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Extract selected node-115 return-data and output-action evidence offline."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -292,10 +303,10 @@ def selected_fdes(data, sec):
     cies, fdes = eh_frame_records(data, sec)
     starts = {item[1] for item in FUNCTIONS}
     found = [f for f in fdes if f['start'] in starts]
-    table = {x['start']: x for x in index if x['start'] in starts}
+    table = strict_dict_comp(((x['start']), (x)) for x in (index) if (x['start'] in starts))
     if len(found) != len(starts) or len(table) != len(starts):
         raise ValueError('missing or duplicate selected FDE')
-    bystart = {f['start']: f for f in found}
+    bystart = strict_dict_comp(((f['start']), (f)) for f in (found))
     if len(bystart) != len(starts):
         raise ValueError('duplicate selected FDE start')
     rows = []
