@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Bind node #115's tuple-gated saturating threshold using static bytes only (MIT)."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -206,7 +217,7 @@ CONTRACT = (
 
 def rule_from_instructions(rows):
     """Extract operative fields before certification, including counterfactuals."""
-    by = {r['offset']: r for r in rows}
+    by = strict_dict_comp(((r['offset']), (r)) for r in (rows))
     demand(all(p in by for p in (0, 3, 7, 13, 18, 21, 27, 32, 35, 49, 51,
                                  60, 67, 74, 76, 89, 96)), 'Missing semantic site')
     return {
@@ -246,7 +257,7 @@ def certify_body(body):
         demand(all(e in addresses for e in edges), 'Control edge leaves instruction boundary')
         graph.append({'address': r['address'], 'successors': edges})
     reached, pending = set(), [START]
-    by = {r['address']: r['successors'] for r in graph}
+    by = strict_dict_comp(((r['address']), (r['successors'])) for r in (graph))
     while pending:
         p = pending.pop()
         if p not in reached:
