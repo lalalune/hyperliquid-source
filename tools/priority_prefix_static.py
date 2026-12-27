@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-003-node115-priority-prefix'
@@ -66,7 +91,7 @@ def numeric_certificate(prefix):
             shifted = ((bits + addend) & ((1 << 64) - 1)) >> shift
             if ((bits >> 63 == 0) and shifted < threshold) or bits == 0:
                 accepted.append(value)
-        gates.append({'addend': hex(addend), 'shift': shift, 'threshold': threshold,
+        gates.append({'addend': _hex_strict(addend), 'shift': shift, 'threshold': threshold,
                       'accepted_u8': accepted})
     return gates
 
@@ -127,17 +152,17 @@ def analyze(data):
             code = body[relative:relative+7]
             if code[:3] != b'\x48\x8d\x15' or start+relative+7+struct.unpack_from('<i',code,3)[0] != slot:
                 raise ValueError('priority diagnostic LEA changed')
-            diagnostic_leas.append(hex(start+relative))
+            diagnostic_leas.append(_hex_strict(start+relative))
         raw_frames = {}
         for kind in ['fde', 'cie']:
             va = frames[(start, end)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            raw_frames[kind] = {'va': hex(va), 'bytes_hex': read(data, va, n)[1].hex()}
-        owners.append({'start': hex(start), 'end': hex(end), 'file_offset': hex(off),
+            raw_frames[kind] = {'va': _hex_strict(va), 'bytes_hex': read(data, va, n)[1].hex()}
+        owners.append({'start': _hex_strict(start), 'end': _hex_strict(end), 'file_offset': _hex_strict(off),
                        'bytes': len(body), 'body_sha256': hashlib.sha256(body).hexdigest(),
-                       'diagnostic_slot': hex(slot), 'diagnostic_string_va': hex(string_va),
+                       'diagnostic_slot': _hex_strict(slot), 'diagnostic_string_va': _hex_strict(string_va),
                        'diagnostic_leas': diagnostic_leas, 'frames': raw_frames,
-                       'numeric_gates': [{k:v for k,v in g.items() if k != 'accepted_u8'} | {'accepted_u8_count':len(g['accepted_u8']), 'accepted_u8_range':[0,255]} for g in gates], 'transfers_relative_to_start': {hex(a):hex(b) for a,b in edges.items()}})
+                       'numeric_gates': [{k:v for k,v in g.items() if k != 'accepted_u8'} | {'accepted_u8_count':len(g['accepted_u8']), 'accepted_u8_range':[0,255]} for g in gates], 'transfers_relative_to_start': {_hex_strict(a):_hex_strict(b) for a,b in edges.items()}})
     return {'target_sha256': SHA, 'owners': owners, 'prefix_sha256': PREFIX_SHA,
             'input_form': 'non-null cursor p; end p+3; finite item counter <= u64::MAX-3; valid nonaliasing buffers',
             'number_of_three_u8_value_combinations': 256**3,
