@@ -195,7 +195,18 @@ def controls(image, objects, build, name, start, target, source, masks, bindings
     print("Rejected mutated opcode, redirected literal and redirected Location.")
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['Rejected mutated opcode, redirected literal and redirected Location.', '225/227 distinct insertion and removal targets, 71550 bytes', "Counter({'10insert_mut': 111, '12insert_entry': 111, '9remove_kv': 3})", '231 additional second-level target bodies, 391619 bytes total', '152 new, 304 checked again', '    Finished `release` profile [optimized] target(s) in 2m 03s', 'Rejected mutated opcode, redirected literal and redirected Location.', '225/227 distinct insertion and removal targets, 71550 bytes', "Counter({'10insert_mut': 111, '12insert_entry': 111, '9remove_kv': 3})", '231 additional second-level target bodies, 391619 bytes total', '152 new, 304 checked again', '    Finished `release` profile [optimized] target(s) in 2m 04s']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("deps", type=Path)
     parser.add_argument("--save", action="store_true")
