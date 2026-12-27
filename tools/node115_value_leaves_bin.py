@@ -37,6 +37,17 @@ import struct
 import subprocess
 import sys
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 FAILURES = []
 
 
@@ -119,7 +130,7 @@ def main():
         else:
             ok("exhibit %s bytes %d" % (name, len(raw)))
         txt = open(os.path.join(pkt, name + ".objdump.txt")).read()
-        strict = sum(1 for l in txt.splitlines() if STRICT_RE.match(l))
+        strict = sum(1 for l in _evidence_lines(txt) if STRICT_RE.match(l))
         if strict != ex["strict"]:
             fail("exhibit %s strict %d != %d" % (name, strict, ex["strict"]))
         else:
@@ -129,7 +140,7 @@ def main():
              "--stop-address=%s" % hex(e), binary],
             capture_output=True, text=True).stdout
         strip = lambda t: "\n".join(
-            l for l in t.splitlines() if "file format" not in l)
+            l for l in _evidence_lines(t) if "file format" not in l)
         if strip(regen) != strip(txt):
             fail("exhibit %s objdump regeneration differs" % name)
         else:
