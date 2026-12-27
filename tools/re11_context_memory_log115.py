@@ -3343,7 +3343,7 @@ def generate(out, full=False):
                                   "negative_controls": {"total": row[2], "detected": row[3]}}
         for name_ in LISTINGS:
             path = out / f"{slug}-{name_}"
-            if path.exists():
+            if path.is_file():
                 pin = (sample_listing(path) if not full else
                        {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                         "rows": len(path.read_bytes().split(b"\n")) - 2})
