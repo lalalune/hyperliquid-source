@@ -134,7 +134,7 @@ def deleting_destroy(obj, events, member_destroy):
     the array delete, so the self delete runs after it in all cases.
     """
     destroy(obj, events, member_destroy)
-    events.append(("sized_delete_self", OBJECT_SIZE))
+    events.append(("sized_delete_self", 0x9B0))  # pinned size
     obj.freed = True
-    obj.freed_size = OBJECT_SIZE
+    obj.freed_size = 0x9B0
     return None
