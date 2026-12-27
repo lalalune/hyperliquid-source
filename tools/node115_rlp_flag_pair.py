@@ -9,6 +9,37 @@ import struct
 import subprocess
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-rlp-flag-pair"
@@ -47,7 +78,7 @@ def decoded(data, secs, start, end):
 
 def gnu_rows(text):
     rows=[]
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         parts=line.split("\t")
         if len(parts)>=3 and re.fullmatch(r"\s*[0-9a-f]+:",parts[0]):
             if not re.fullmatch(r"(?:[0-9a-f]{2} +)+",parts[1]+" "):
@@ -154,7 +185,7 @@ def collect(artifact, packet, objdump):
         if p.stderr: raise ValueError("Unexpected GNU stderr")
     records={"targetSha256":TARGET,"coordinates":"linked ELF VA before load bias",
              "relocations":slots,"directCalls":[[hex(a),hex(t)] for a,t in CALLS],
-             "gnuVersion":version.splitlines()[0],"capstoneBindingVersion":capstone.__version__,
+             "gnuVersion":_split_ascii_lines(version)[0],"capstoneBindingVersion":capstone.__version__,
              "sourceBase":"05bc2de303c05525b71e7e257426e741bc66a390",
              "normalizationMasks":[],"capturedCodeExecuted":False}
     (packet/"records.json").write_bytes((json.dumps(records,indent=2)+"\n").encode())
