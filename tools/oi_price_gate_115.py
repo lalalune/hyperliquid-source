@@ -416,6 +416,24 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 2 and vex_pp == 1 and vex_l and not vex_w
+                and vex_op in (0x1A, 0x5A) and vex_v == 0):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("vbroadcast128 register operand at %#x" % va)
+            name = "vbroadcastf128" if vex_op == 0x1A else "vbroadcasti128"
+            return finish(name, ("x", reg), rm, 32)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1243,6 +1261,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vbroadcastf128", "vbroadcasti128"):
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = list(self.xmm)
+            value = self.vector(row.b)
+            ymm[row.a[1]] = value | value << 128
+            self.xmm[row.a[1]] = value
         else:
             self.step_vector(row, op)
         return row.next
