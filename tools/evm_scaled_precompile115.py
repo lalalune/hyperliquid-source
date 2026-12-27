@@ -754,13 +754,60 @@ def collect(data: bytes) -> dict[str, object]:
             'summary.json':summary}
 
 
+
+def _exact_evidence(value, active=()):
+    # Evidence is the plain JSON shape bind() returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (float/NaN/Infinity, tuple, int key, bytes, subclass)
+    # would be silently rewritten by json.dumps or emitted as invalid
+    # JSON, as the hardened sibling digest_quorum_store_115 render notes.
+    if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text') from None
+        return
+    if type(value) is list:
+        if id(value) in active:
+            raise ValueError('render requires exact evidence values')
+        for item in value:
+            _exact_evidence(item, active + (id(value),))
+        return
+    if type(value) is dict:
+        if id(value) in active:
+            raise ValueError('render requires exact evidence values')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact evidence values')
+            _exact_evidence(key, active)
+            _exact_evidence(item, active + (id(value),))
+        return
+    raise ValueError('render requires exact evidence values')
+
 def render(name, item):
-    if name.endswith('.json'):
-        return (json.dumps(item, indent=2, ensure_ascii=True) + '\n').encode('ascii')
-    if not name.endswith('.tsv') or not item:
+    if type(name) is not str:
         raise ValueError('unknown output format')
+    if name.endswith('.json'):
+        _exact_evidence(item)
+        return (json.dumps(item, indent=2, ensure_ascii=True,
+                           allow_nan=False) + '\n').encode('ascii')
+    if not name.endswith('.tsv') or type(item) is not list or not item:
+        raise ValueError('unknown output format')
+    # Every row must carry exactly the header fields: DictWriter
+    # silently blanks a missing field, truncating the census row.
+    if any(type(row) is not dict for row in item):
+        raise ValueError('tsv rows must be exact dicts')
+    fieldnames = list(item[0])
+    if any(type(key) is not str for key in fieldnames) or any(
+            set(row) != set(fieldnames) for row in item):
+        raise ValueError('tsv row fields differ from the header')
+    for row in item:
+        for value in row.values():
+            if type(value) not in (str, int, bool, type(None)):
+                raise ValueError('tsv cell is not exact evidence')
     output = io.StringIO(newline='')
-    writer = csv.DictWriter(output, fieldnames=list(item[0]), delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(output, fieldnames=fieldnames, delimiter='\t', lineterminator='\n')
     writer.writeheader()
     writer.writerows(item)
     return output.getvalue().encode('ascii')
