@@ -9,7 +9,7 @@ use crate::{
     Address,
 };
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
-use action_wire::user::nested::global::{FKey, FValue, GlobalVote, UpperBb, VoteF, VoteFff};
+use action_wire::user::nested::global::{FKey, FValue, GlobalVote, UpperBb, VoteF, VoteFff, VoteQqq};
 use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
@@ -21,6 +21,17 @@ const MAX_SECONDS: u64 = 172_800;
 pub struct AnnualPeriod {
     pub interval_ms: NonZeroU64,
     pub periods_per_year: u64,
+}
+
+impl AnnualPeriod {
+    fn from_seconds(seconds: u64) -> Result<Self, GlobalActionError> {
+        let millis = checked(seconds)?.min(MAX_SECONDS) * 1_000;
+        let interval_ms = NonZeroU64::new(millis).ok_or(GlobalActionError::DivisionByZero)?;
+        Ok(Self {
+            interval_ms,
+            periods_per_year: 31_536_000_000 / interval_ms,
+        })
+    }
 }
 
 /// Vote F also initializes the token at +0x30, unused by the restart step.
@@ -80,6 +91,13 @@ impl DeployAuction {
 pub struct GlobalSettings {
     /// Register token, perp deployment, spot pair, in begin-block address order.
     pub deploy_auctions: [Option<DeployAuction>; 3],
+    /// N updates each period independently at +0xdf8 and +0xf00.
+    pub upper_n_s: Option<NonZeroU64>,
+    pub upper_n_j: Option<NonZeroU64>,
+    /// gg, indexed by i. The two period pairs start at +0x3370 and +0x3720.
+    pub gg: [Option<AnnualPeriod>; 2],
+    /// qqq uses a zero m word as the absent value at +0x660.
+    pub qqq: Option<VoteQqq>,
     pub spot_disabled: bool,                    // +0x42ac
     pub upper_e: bool,                          // +0x3e8
     pub evm_enabled: bool,                      // +0x42ad
@@ -464,14 +482,44 @@ impl Exchange {
                     settings.upper_y = v;
                 }
             }
-            V::bb(seconds) => {
-                let millis = checked(seconds)?.min(MAX_SECONDS) * 1_000;
-                let interval_ms =
-                    NonZeroU64::new(millis).ok_or(GlobalActionError::DivisionByZero)?;
-                settings.bb = Some(AnnualPeriod {
-                    interval_ms,
-                    periods_per_year: 31_536_000_000 / interval_ms,
-                });
+            V::N(ref periods) => {
+                // The s store precedes validation of j, including the error exit.
+                if let Some(s) = periods.s {
+                    checked(s.get())?;
+                    settings.upper_n_s = Some(s);
+                }
+                if let Some(j) = periods.j {
+                    checked(j.get())?;
+                    settings.upper_n_j = Some(j);
+                }
+            }
+            V::bb(seconds) => settings.bb = Some(AnnualPeriod::from_seconds(seconds)?),
+            V::gg(ref period) => {
+                settings.gg[usize::from(period.i)] = Some(AnnualPeriod::from_seconds(period.s)?);
+            }
+            V::pp(scan_all) => {
+                // Only +0x140 changes in the node. Keep the +0x110 set across mode changes.
+                for index in 0..self.dex_registry.len() {
+                    let slot = self
+                        .dex_registry
+                        .get_mut(dex_registry::registry::Pdi(index))
+                        .expect("index within the clearinghouse vector");
+                    let row = &mut slot.clearinghouse;
+                    if scan_all {
+                        if let Some(active) = row.funding.active_users.take() {
+                            row.risk.active = active;
+                        }
+                    } else if row.funding.active_users.is_none() {
+                        row.funding.active_users = Some(std::mem::take(&mut row.risk.active));
+                    }
+                }
+            }
+            V::qqq(ref pair) => {
+                if let Some(value) = pair {
+                    checked(value.n)?;
+                    checked(value.m.get())?;
+                }
+                settings.qqq = pair.clone();
             }
             V::cc(seconds) => {
                 if !(1..=MAX_SECONDS).contains(&checked(seconds)?) {
