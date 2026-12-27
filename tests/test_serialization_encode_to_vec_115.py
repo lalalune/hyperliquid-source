@@ -13,6 +13,7 @@ STARTS = [0x232baa0, 0x5823210, 0x5823bc0]
 
 class SerializationEncodeToVecTests(unittest.TestCase):
     def test_manifest_and_records(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/batch.rs', 'harness/jem_shim.rs', 'harness/lib.rs', 'harness/wrappers.rs', 'offline.log', 'rebuild.py', 'records.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
