@@ -13,6 +13,46 @@ import re
 import shutil
 import subprocess
 import unittest
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 
 # One validated identity reader for the whole family: the tool name, the
@@ -47,7 +87,7 @@ def validated_banner(name, text):
     # attesting a tool whose --version text never said so.
     if _validated_name(name) is None or type(text) is not str:
         return None
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in text.splitlines() if _ascii_ws_strip(candidate)]
     if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
         return None
     return lines[0]
@@ -83,7 +123,7 @@ def gnu_tool(name):
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
     text = (proc.stdout or "") + (proc.stderr or "")
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in text.splitlines() if _ascii_ws_strip(candidate)]
     line = lines[0] if lines else "(empty --version)"
     # The canonical banner of the named GNU program, read whole: not any
     # line mentioning "GNU" (LLVM's banner, a negation, or the sibling
