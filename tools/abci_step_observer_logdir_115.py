@@ -222,7 +222,9 @@ def lea_rdi(window, j):
     if k + width > len(window):
         return None
     disp = struct.unpack_from('<i' if width == 4 else '<b', window, k)[0]
-    on_stack = rm == 4 and (window[j + 3] & 7) == 4 and not rex & 1
+    # Only SIB 0x24 (scale 0, no index, base rsp) is a pure stack disp;
+    # an indexed SIB form is rsp+index*scale+disp, not a stack offset.
+    on_stack = rm == 4 and window[j + 3] == 0x24 and not rex & 1
     return disp, on_stack
 
 
