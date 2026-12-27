@@ -644,6 +644,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # Carry-less multiplication; other 66 0F3A forms stay
+            # undecodable here.
+            three = window[pos]
+            if three == 0x44:
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("pclmulqdq", ("x", reg), rm, 16,
+                              target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1327,6 +1337,21 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pclmulqdq":
+            # imm8 bit 0 selects the destination qword half and bit 4
+            # the source half; the selected 64-bit polynomials are
+            # multiplied carry-lessly into a full 128-bit result.
+            left = (self.xmm[row.a[1]] >> (64 if row.target & 1 else 0)) \
+                & MASK[8]
+            right = (self.vector(row.b)
+                     >> (64 if row.target & 0x10 else 0)) & MASK[8]
+            result = 0
+            while right:
+                if right & 1:
+                    result ^= left
+                left <<= 1
+                right >>= 1
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
