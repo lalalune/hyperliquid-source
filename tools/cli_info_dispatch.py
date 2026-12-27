@@ -397,20 +397,25 @@ def parse_fdes(data, section):
             if any(data[pos:limit]):
                 raise AssertionError('non-zero bytes after .eh_frame terminator')
             break
-        if length == 0xFFFFFFFF:
+        extended = length == 0xFFFFFFFF
+        if extended:
             if pos + 8 > limit:
                 raise AssertionError('truncated 64-bit record length at 0x%x' % record)
             length = struct.unpack_from('<Q', data, pos)[0]
             pos += 8
-        if length < 4:
+        # DWARF64 records carry an eight-byte CIE_id (all ones for a
+        # CIE, the CIE offset for an FDE); reading only its low word
+        # rejected every DWARF64 CIE as an unknown CIE reference.
+        id_size = 8 if extended else 4
+        if length < id_size:
             raise AssertionError('record at 0x%x is shorter than its CIE pointer' % record)
         record_end = pos + length
         if record_end > limit:
             raise AssertionError('FDE record at 0x%x overruns .eh_frame' % record)
-        cie_pointer = struct.unpack_from('<I', data, pos)[0]
+        cie_pointer = struct.unpack_from('<Q' if extended else '<I', data, pos)[0]
         field = pos
-        pos += 4
-        if cie_pointer == 0:
+        pos += id_size
+        if cie_pointer == ((1 << 64) - 1 if extended else 0):
             if record in cies:
                 raise AssertionError('duplicate CIE record at 0x%x' % record)
             cies[record] = parse_cie(data, pos, record_end, section_va, base)
