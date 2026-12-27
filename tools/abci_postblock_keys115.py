@@ -4,6 +4,21 @@
 Only the Python standard library and the repository ELF/unwind readers are used.
 Addresses identify fixed instruction windows; this is not a general x86 decoder.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import csv
 import hashlib
@@ -538,7 +553,7 @@ def select_relocations(data, secs):
 
 
 def location_record(data, secs, relocs):
-    relocation = next(r for r in relocs if r['label'] == 'state_location_path')
+    relocation = _next_required((r for r in relocs if r['label'] == 'state_location_path'), "r matching r['label'] == 'state_location_path'")
     address, path = 0x64767a8, int(relocation['addend'], 16)
     raw = read_va(data, secs, address, 24)
     length, line, column = struct.unpack_from('<QII', raw, 8)
