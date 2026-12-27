@@ -109,12 +109,20 @@ def model(value,count):
  if count>cpu.U64-length:return f'P\t{count+1}'
  return f'O\t{count+length}'
 if __name__=='__main__':
- data=TARGET.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA;image=cpu.Image(data)
+ data=TARGET.read_bytes()
+ if not (hashlib.sha256(data).hexdigest()==SHA):
+     raise AssertionError('hashlib.sha256(data).hexdigest()==SHA')
+ image=cpu.Image(data)
  for which,(_,_,width,_) in enumerate(SITES):
   for value in [0,250,251,65535,65536,(1<<width)-1]:
    for count in [0,cpu.U64-1,cpu.U64-2,cpu.U64-8,cpu.U64]:
-    result,_=evaluate(image,which,value,count);assert result==model(value,count),(which,value,count,result)
+    result,_=evaluate(image,which,value,count)
+    if not (result==model(value,count)):
+        raise AssertionError((which,value,count,result))
  print('five node115 physical ABI paths: marker precommit and overflow projection PASS')
  for a,b,width,abi in SITES:
-  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
+  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7]
+  if not (op[:3]==bytes.fromhex('488d3d')):
+      raise AssertionError("op[:3]==bytes.fromhex('488d3d')")
+  location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
   print(json.dumps({'owner':hex(a),'end':hex(b),'abi':abi,'location':hex(location),'relative_addend':hex(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
