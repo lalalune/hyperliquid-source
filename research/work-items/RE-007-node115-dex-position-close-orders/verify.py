@@ -153,12 +153,23 @@ def check():
     node = Node()
     doc = json.loads((HERE / 'census.json').read_text())
     bodies = (HERE / 'bodies.bin').read_bytes()
+    need(doc.get('node_sha256') == SHA, 'census node digest')
+    need([(r['role'], r['start'], r['build']) for r in doc['records']] ==
+         [(role, va, build) for role, va, build, _ in WINDOWS], 'census record set')
+    need(all(needle in r['symbol'] for r, (*_, needle) in zip(doc['records'], WINDOWS)), 'census symbol')
+    offsets, total = [], 0
+    for r in doc['records']:
+        offsets.append(total)
+        total += r['end'] - r['start']
+    need([r['source_offset'] for r in doc['records']] == offsets and len(bodies) == total, 'bodies extent')
     for r in doc['records']:
         n = r['end'] - r['start']
         code, target = bodies[r['source_offset']:][:n], node.read(r['start'], n)
         need(node.fde(r['start'])['end'] == r['end'] and sha(code) == r['source_body_sha256'] and sha(target) == r['target_body_sha256'], 'extent and digests')
         got = compare(code, target, [{k: x[k] for k in ('offset', 'kind', 'addend')} for x in r['relocations']])
         need(got['relocation_qualified'], f"{r['start']:#x} differs")
+        need(r['comparison'] == {k: v for k, v in got.items() if not k.endswith('offsets')}, 'census comparison')
+        need(r['frame'] == node.fde(r['start']), 'census frame')
         for x in r['relocations']:
             field, = struct.unpack('<i', target[x['offset']:][:4])
             need(r['start'] + x['offset'] - x['addend'] + field == x['target_destination'], 'destination')
