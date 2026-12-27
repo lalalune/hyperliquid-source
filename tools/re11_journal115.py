@@ -19,6 +19,21 @@ concrete x86-64 evaluator of tools/re11_transient_storage115.py (no external pro
 compares every case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted
 code bytes are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -520,7 +535,7 @@ def run_write(m, c, base, slots, mem, coff):
     clobber = (0, 1, 2, 6, 7, 8, 9, 10, 11)
 
     def grow(mc):
-        jsb = next(buf for lo, hi, buf in mc.regions if lo == JS_AT)
+        jsb = _next_required((buf for lo, hi, buf in mc.regions if lo == JS_AT), 'buf matching lo == JS_AT')
         cap = int.from_bytes(jsb[J_JCAP:J_JCAP + 8], "little")
         ln = int.from_bytes(jsb[J_JLEN:J_JLEN + 8], "little")
         ev.append(("grow", mc.regs[7] - JS_AT + J_JCAP - 0x18, cap, ln))
