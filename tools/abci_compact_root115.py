@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Extract a selected node 115 compact-state result path without executing the node."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -602,10 +610,10 @@ def selected_copies(read):
     result = {}
     for name, width, load, load_op, load_fmt, store, store_op, store_fmt in specs:
         if load_fmt == 'zero':
-            source, load_raw = 0, require_bytes(read, load, bytes.fromhex(load_op))
+            source, load_raw = 0, require_bytes(read, load, strict_fromhex(load_op))
         else:
-            source, load_raw = immediate(read, load, bytes.fromhex(load_op), load_fmt)
-        destination, store_raw = immediate(read, store, bytes.fromhex(store_op), store_fmt)
+            source, load_raw = immediate(read, load, strict_fromhex(load_op), load_fmt)
+        destination, store_raw = immediate(read, store, strict_fromhex(store_op), store_fmt)
         result[name] = (source, destination, width, load, store, load_raw, store_raw)
     return result
 
@@ -854,8 +862,8 @@ def generate(data):
     ]
     literal_rows = []
     for label, ref_site, ref_opcode, length_site, length_opcode, expected in literal_specs:
-        literal_va, ref_raw = rip_target(read, ref_site, bytes.fromhex(ref_opcode))
-        length, length_raw = immediate(read, length_site, bytes.fromhex(length_opcode), '<I')
+        literal_va, ref_raw = rip_target(read, ref_site, strict_fromhex(ref_opcode))
+        length, length_raw = immediate(read, length_site, strict_fromhex(length_opcode), '<I')
         raw = read_va(data, secs, literal_va, length)
         if raw != expected:
             raise ValueError('selected literal differs: ' + label)
@@ -935,7 +943,7 @@ def generate(data):
     ]
     field_rows, fields = [], {}
     for name, site, opcode, fmt in field_specs:
-        value, raw = immediate(read, site, bytes.fromhex(opcode), fmt)
+        value, raw = immediate(read, site, strict_fromhex(opcode), fmt)
         func, scope, _ = owner(site, len(raw))
         fields[name] = value
         field_rows.append((name, func, scope, hex(site), fmt, hex(value), raw.hex()))
@@ -972,7 +980,7 @@ def generate(data):
     ]
     pattern_rows = []
     for name, site, encoded in patterns:
-        raw = require_bytes(read, site, bytes.fromhex(encoded))
+        raw = require_bytes(read, site, strict_fromhex(encoded))
         func, scope, _ = owner(site, len(raw))
         pattern_rows.append((name, func, scope, hex(site), raw.hex()))
 
@@ -1008,7 +1016,7 @@ def generate(data):
     ]
     context_rows, context = [], {}
     for name, site, opcode, fmt in context_specs:
-        value, raw = immediate(read, site, bytes.fromhex(opcode), fmt)
+        value, raw = immediate(read, site, strict_fromhex(opcode), fmt)
         _, off = mapping(secs, site, len(raw), True)
         context[name] = value
         context_rows.append((name, 'previously mapped boundary', hex(site), hex(off), hex(value), raw.hex()))
