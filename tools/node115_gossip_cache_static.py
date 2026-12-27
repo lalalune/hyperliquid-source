@@ -13,6 +13,17 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 import capstone
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-014-gossip-cache-update-115'
@@ -126,7 +137,7 @@ def observe(data):
         command = ['objdump', '-d', '-Mintel', '--insn-width=16', f'--start-address={lo}', f'--stop-address={hi}', str(TARGET.relative_to(ROOT))]
         text = subprocess.check_output(command, cwd=ROOT, text=True)
         gnu = []
-        for line in text.splitlines():
+        for line in _evidence_lines(text):
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)', line)
             if match:
                 gnu.append((int(match[1],16), bytes.fromhex(match[2])))
@@ -160,7 +171,7 @@ def observe(data):
     result.update(primary_bytes=sum(x['bytes'] for x in result['bodies']),
                   primary_instructions=sum(x['instructions'] for x in result['bodies']),
                   callers=callers, captured_process_executed=False, helper_execution=False,
-                  tools={'capstone':capstone.__version__, 'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0]})
+                  tools={'capstone':capstone.__version__, 'objdump':_evidence_lines(subprocess.check_output(['objdump','--version'],text=True))[0]})
     exports['instructions.json'] = encoded(all_rows)
     return result,exports
 
