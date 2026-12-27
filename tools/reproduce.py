@@ -117,6 +117,10 @@ def validate_inventory(value, source):
         _check(kind, value[field], source, field)
     if value['file_size'] == 0:
         _fail(source, 'file_size is zero')
+    # The writer derives has_symtab from the section table itself
+    # ('.symtab' in sec), so the two must agree.
+    if value['has_symtab'] != ('.symtab' in value['sections']):
+        _fail(source, 'has_symtab disagrees with sections')
     for field, kind in _OPTIONAL.items():
         if field in value:
             _check(kind, value[field], source, field)
