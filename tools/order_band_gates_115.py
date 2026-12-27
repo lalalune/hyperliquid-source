@@ -330,33 +330,29 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x56, 0x57) and (window[pos + 3] == 0x57 or window[pos + 1] & 0x78 == 0x78):
-        # AVX512DQ/VL range reduction, 128-bit unmasked
-        # (EVEX.128.0F3A: 56 vreduceps/pd, 57 vreducess/sd,
-        # W=0 single / W=1 double, imm8): dest in ModRM reg
-        # (EVEX.R/R'), source in r/m, scalar first source in
-        # EVEX.vvvv/V' (cc; packed vvvv must be 1111).  Only
-        # aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08) and imm8
-        # rounding modes 0-3 (nearest-even/floor/ceil/
-        # truncate in imm8[3:0], fractional bits imm8[7:4])
-        # are accepted; current-direction/SAE encodings and
-        # registers above xmm15 raise EvidenceError (no k
-        # registers or MXCSR state).  Disp8 scaled by 16;
-        # imm8 after ModRM/SIB/disp, carried in target.
-        op = {(0x56, 0): "vreduceps", (0x56, 1): "vreducepd",
-              (0x57, 0): "vreducess", (0x57, 1): "vreducesd"}[
-                  (window[pos + 3], window[pos + 1] >> 7)]
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x56:
+        # AVX512DQ/VL reduce, 128-bit unmasked
+        # (EVEX.128.66.0F3A 56 /r ib: W=0
+        # vreduceps, W=1 vreducepd): dest in
+        # ModRM reg (EVEX.R/R'), source in r/m,
+        # EVEX.vvvv unused (must be 1111b,
+        # checked in the P1 mask), imm8 after
+        # the operand (carried in cc).  Only
+        # aaa=0, z=0, b=0, L'L=00 accepted (P2
+        # exactly 0x08); registers above xmm15
+        # raise EvidenceError (no k registers).
+        # Disp8 scaled by 16 (m128 source).
+        op = "vreducepd" if window[pos + 1] & 0x80 else "vreduceps"
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_x = 0 if window[pos] & 0x40 else 8
         evex_b = 0 if window[pos] & 0x20 else 8
         evex_rr = 0 if window[pos] & 0x10 else 16
-        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
         pos += 4
         mod_rm = window[pos]
         pos += 1
         mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
         dest = reg | evex_r | evex_rr
-        if dest > 15 or src > 15:
+        if dest > 15:
             raise EvidenceError("vreduce register at %#x" % va)
         operand = None
         if mod == 3:
@@ -393,12 +389,9 @@ def decode(read, va):
                     disp = struct.unpack_from("<i", window, pos)[0]
                     pos += 4
                 operand = ("m", base, index, scale, disp, rip)
-        value = immediate(1) & 0xFF
-        if value & 0x0F > 3:
-            raise EvidenceError("vreduce rounding mode at %#x" % va)
-        return finish(op, ("x", dest), operand, 16,
-                      cc=src if op in ("vreducess", "vreducesd") else None,
-                      target=value)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,51 +1426,86 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
-        elif op in ("vreduceps", "vreducepd", "vreducess", "vreducesd"):
-            # AVX512DQ/VL range reduction, 128-bit unmasked
-            # (EVEX.128.0F3A 56/57 imm8): result per element
-            # is x - round(x * 2^n) / 2^n, n = imm8[7:4],
-            # rounding imm8[3:0]: 0 nearest-even, 1 floor,
-            # 2 ceil, 3 truncate (others rejected at
-            # decode).  Scalar forms take the low element
-            # from r/m and preserve upper bits of the vvvv
-            # source (row.cc).  Native-verified (imm8=0:
-            # 10.5 -> 0.5, 0.75 -> -0.25; imm8=16: 10.5 -> 0,
-            # 0.75 -> -0.25; imm8=32: 12345.678f ->
-            # -0.0722656).  Non-finite gives NaN; magnitudes
-            # already a multiple of 2^-n give 0.
-            double = op in ("vreducepd", "vreducesd")
-            scalar = op in ("vreducess", "vreducesd")
-            bits = 64 if double else 32
-            fmt = "<d" if double else "<f"
-            pack_fmt = "<Q" if double else "<I"
-            count = 1 if scalar else 128 // bits
-            frac = row.target >> 4
-            mode = row.target & 3
-            src = self.vector(row.b)
-            result = (self.xmm[row.cc] & ~((1 << bits) - 1)
-                      if scalar else 0)
-            for lane in range(count):
-                elem = (src >> (bits * lane)) & ((1 << bits) - 1)
-                value = struct.unpack(fmt, struct.pack(pack_fmt, elem))[0]
-                if math.isnan(value) or math.isinf(value):
-                    reduced = math.nan
-                elif abs(value) >= 2.0 ** ((53 if double else 24) - frac):
-                    reduced = 0.0
+        elif op in ("vreduceps", "vreducepd"):
+            # AVX512DQ/VL reduce, 128-bit unmasked
+            # (EVEX.128.66.0F3A 56 /r ib, W=0
+            # vreduceps / W=1 vreducepd): per lane
+            # the result is the source minus the
+            # source rounded to a multiple of
+            # 2**-(imm8[7:4]).  Rounding mode is
+            # imm8[1:0] (0 nearest-even, 1 floor,
+            # 2 ceil, 3 trunc) unless imm8[2] is
+            # set, which selects MXCSR rounding;
+            # this model has no MXCSR state
+            # (ldmxcsr is undecodable), so the
+            # MXCSR default nearest-even is used.
+            # imm8[3] is ignored.  Exact rational
+            # arithmetic is used; a nonzero result
+            # below the step in magnitude is
+            # capped at the largest float below
+            # the step (native behaviour for a
+            # tiny source rounded away from zero,
+            # e.g. floor of -1e-40 gives the
+            # largest float below 1).  An exact
+            # multiple gives +0, except floor
+            # mode gives -0; infinities give +0
+            # and NaNs are returned quieted with
+            # sign and payload preserved.  The
+            # source is read before dest is
+            # written, so dest may alias it.
+            from fractions import Fraction
+            source = self.vector(row.b)
+            imm8 = row.cc
+            mode = 0 if imm8 & 4 else imm8 & 3
+            frac_bits = imm8 >> 4
+            bits = 64 if op == "vreducepd" else 32
+            sign_bit = 1 << (bits - 1)
+            exp_mask = 0x7FF if bits == 64 else 0xFF
+            exp_shift = 52 if bits == 64 else 23
+            step_bits = ((1023 if bits == 64 else 127)
+                         - frac_bits) << exp_shift
+            result = 0
+            for lane in range(128 // bits):
+                a = (source >> (bits * lane)) & ((1 << bits) - 1)
+                if (a >> exp_shift) & exp_mask == exp_mask:
+                    chosen = (a | (1 << (exp_shift - 1))
+                              if a & ((1 << exp_shift) - 1) else 0)
                 else:
-                    scaled = value * float(1 << frac)
-                    if mode == 0:
-                        rounded = round(scaled)
-                    elif mode == 1:
-                        rounded = math.floor(scaled)
-                    elif mode == 2:
-                        rounded = math.ceil(scaled)
+                    if bits == 64:
+                        value = struct.unpack(
+                            "<d", struct.pack("<Q", a))[0]
                     else:
-                        rounded = math.trunc(scaled)
-                    reduced = value - rounded / float(1 << frac)
-                result |= (struct.unpack(pack_fmt,
-                                         struct.pack(fmt, reduced))[0]
-                           << (bits * lane))
+                        value = struct.unpack(
+                            "<f", struct.pack("<I", a))[0]
+                    scaled = Fraction(value) * (1 << frac_bits)
+                    floor = scaled.numerator // scaled.denominator
+                    if mode == 1:
+                        rounded = floor
+                    elif mode == 2:
+                        rounded = -((-scaled.numerator)
+                                    // scaled.denominator)
+                    elif mode == 3:
+                        rounded = int(scaled)
+                    else:
+                        rem = scaled - floor
+                        rounded = floor + (1 if rem > Fraction(1, 2)
+                                           or (rem == Fraction(1, 2)
+                                               and floor % 2) else 0)
+                    diff = (scaled - rounded) / (1 << frac_bits)
+                    if not diff:
+                        chosen = sign_bit if mode == 1 else 0
+                    else:
+                        approx = float(diff)
+                        if bits == 64:
+                            chosen = struct.unpack(
+                                "<Q", struct.pack("<d", approx))[0]
+                        else:
+                            chosen = struct.unpack(
+                                "<I", struct.pack("<f", approx))[0]
+                        if chosen & ~sign_bit >= step_bits:
+                            chosen = ((chosen & sign_bit)
+                                      | (step_bits - 1))
+                result |= chosen << (bits * lane)
             self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
