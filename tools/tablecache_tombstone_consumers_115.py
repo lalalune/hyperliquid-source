@@ -116,10 +116,18 @@ class FragmentedTombstoneIterator:
             raise ValueError("fragments must be exact Fragment records")
         self.fragment = None
         self.seq_index = None
-        for frag in self.fragments:
-            if frag.start_key <= user_key < frag.end_key:
-                self.fragment = frag
-                break
+        # Fragmented tombstone fragments are disjoint, so at most
+        # one covers a key. Taking the first of two overlapping
+        # fragments reported its seqnum as the max covering
+        # seqnum even when the second fragment held a larger
+        # one; refuse the ambiguous overlap instead.
+        covering = [frag for frag in self.fragments
+                    if frag.start_key <= user_key < frag.end_key]
+        if len(covering) > 1:
+            raise ValueError(
+                "multiple tombstone fragments cover the key")
+        if covering:
+            self.fragment = covering[0]
         if self.fragment is None:
             return (0, None, None)
         # Fields may have been mutated since construction.
