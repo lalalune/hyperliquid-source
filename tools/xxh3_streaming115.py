@@ -522,12 +522,23 @@ def create_state_align(malloc_ptr):
     """createState's alignment: malloc(0x280), round the pointer up to
     the next 64-byte boundary (always advancing 1..64 bytes), and the
     delta byte stored at -1(aligned). Returns (aligned, delta)."""
+    # malloc_ptr is a native pointer word: bool aliased address 1,
+    # floats crashed raw in the mask, and a negative pointer
+    # produced a delta for an address that cannot exist.
+    if type(malloc_ptr) is not int or not 0 <= malloc_ptr < (1 << 64):
+        raise ValueError('malloc_ptr must be an exact u64 int')
     delta = 0x40 - (malloc_ptr & 0x3F)
     return malloc_ptr + delta, delta
 
 
 def free_state_base(aligned_ptr, delta_byte):
     """freeState's recovery of the malloc base from the delta byte."""
+    # The delta byte create_state_align stores is always 1..64;
+    # 0/65+/bool/float spellings silently recovered a wrong base.
+    if type(aligned_ptr) is not int or not 0 <= aligned_ptr < (1 << 64):
+        raise ValueError('aligned_ptr must be an exact u64 int')
+    if type(delta_byte) is not int or not 1 <= delta_byte <= 64:
+        raise ValueError('delta_byte must be an exact int in 1..64')
     return aligned_ptr - delta_byte
 
 
