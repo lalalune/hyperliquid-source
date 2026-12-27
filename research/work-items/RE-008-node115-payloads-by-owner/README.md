@@ -12,7 +12,7 @@ rows of an ordered map behind a `filter_map`.
 
 ## Observed
 
-* The iterator is the node's two-form ordered map (a sorted ring or a B-tree) with a 20-byte key and a 64-byte row, and one captured reference.
+* The iterator is the node's two-form ordered map (a sorted ring or a B-tree) with entries of 64 bytes (a 20-byte key and a 40-byte value at +0x18), and one captured reference.
 * Every row goes through the search 0x53d78c0, which gives nothing or 32 bytes: the 20-byte key and a reference. The first allocation has room for four.
 * The search itself is registered as an exact copy of 0x292dff0; the harness gives a body of the same length (561 bytes) that is equal outside its fields.
 

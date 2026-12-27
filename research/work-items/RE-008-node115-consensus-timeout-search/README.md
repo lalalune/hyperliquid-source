@@ -37,7 +37,7 @@ step 0x2448aa0 is compiled into it.
 
 `harness/Cargo.toml`, release profile (opt-level 3, overflow checks, thin LTO), 5 codegen units, v0 symbol names. `harness/jem` declares the calls of
 tikv-jemallocator without the C library, because the objects are compared and never linked. The harness has two more functions that walk the same
-two trees; without them, or at 2, 3, 4, 6, 7 or 8 units, one of the steps is compiled into the search. The unit count is a finding about this harness,
+two trees. At 2, 4, 7, 8 or 16 units the search has another length (1,451 or 1,353 bytes); at 3 or 6 units, or without the two functions, it is compiled into its caller. The unit count is a finding about this harness,
 not about the node's crate. The caller 0x2351d60 is not equal in this build and is not claimed here.
 
 ## Check

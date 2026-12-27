@@ -1,5 +1,6 @@
 //! Shapes of the action types and stand-ins for the timestamp source 0x15064f0 and the signer 0x38d9c60.
-//! Sizes, tags and offsets are read from the node; all names are inferred. The stand-in bodies are not compared.
+//! Sizes, tags and offsets are read from the node; `CSignerAction::VoteJail` is variant 2 of the
+//! action with the tag 0xc2 (src/action-wire); the other names are inferred. The stand-in bodies are not compared.
 use std::hint::black_box;
 
 pub type Address = [u8; 20];
@@ -13,11 +14,10 @@ pub struct Time {
 
 pub struct Wallet(pub [u64; 8]);
 
-pub enum ValidatorAction {
-    A,
-    B(Address),
-    Jail(Address, Time),
-    D(u8),
+pub enum SignerAction {
+    UnjailSelf,
+    JailSelf,
+    VoteJail(Address, Time),
 }
 
 /// 0xf0 bytes, the first word is the tag; some variants own memory.
@@ -25,7 +25,7 @@ pub enum ValidatorAction {
 pub enum Action {
     Rows(Box<[u64]>, [u64; 27]) = 0,
     Text(String) = 7,
-    Validator(ValidatorAction) = 0xc2,
+    Signer(SignerAction) = 0xc2,
     Other(u8) = 0xc3,
 }
 
