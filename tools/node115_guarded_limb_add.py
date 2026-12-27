@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Regenerate a static #115 guarded four-limb addition certificate (stdlib only)."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -101,7 +116,7 @@ def collect(data, authenticate=True):
     if hashlib.sha256(body).hexdigest() != BODY_SHA:
         raise ValueError('Changed body')
     cies, fdes = eh_frame_records(data, secs)
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
+    frame = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     def frame_bytes(va):
         at = frame['offset'] + va - frame['address']
         length = struct.unpack_from('<I', data, at)[0] + 4
