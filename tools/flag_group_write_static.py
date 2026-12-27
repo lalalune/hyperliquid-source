@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-write-target'
@@ -73,7 +98,7 @@ def slot_bindings(data):
     by_offset,_=relocations(data)
     if by_offset.get(SLOT_WRITE)!=[(8,WRITE)]:
         raise ValueError('slot binding changed')
-    return {hex(SLOT_WRITE):hex(WRITE)}
+    return {_hex_strict(SLOT_WRITE):_hex_strict(WRITE)}
 
 
 def table_method(data,table):
@@ -92,7 +117,7 @@ def table_methods(data):
         got=table_method(data,table)
         if got!=expected:
             raise ValueError('table method changed')
-        out[hex(table)]=hex(got)
+        out[_hex_strict(table)]=_hex_strict(got)
     return out
 
 
@@ -536,19 +561,19 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,
             'write_target':write_target_trace(data),
             'slot_bindings':bindings,
             'table_methods':methods,
             'call_census':{'direct':0,'via_slot_ff15':len(ff15),
-                           'via_slot_ff25':[hex(s) for s in ff25],
-                           'via_slot_loads':[hex(s) for s in loads],
+                           'via_slot_ff25':[_hex_strict(s) for s in ff25],
+                           'via_slot_loads':[_hex_strict(s) for s in loads],
                            'distinct_fdes_ff15':distinct,
-                           'chain_call_site':hex(CHAIN_CALL_SITE),
-                           'chain_jump_site':hex(CHAIN_JUMP_SITE),
-                           'relocation_references':[hex(s) for s in target_hits],
+                           'chain_call_site':_hex_strict(CHAIN_CALL_SITE),
+                           'chain_jump_site':_hex_strict(CHAIN_JUMP_SITE),
+                           'relocation_references':[_hex_strict(s) for s in target_hits],
                            'address_as_data':0},
             'tag_model':{'rule':'bit 0 of the fourth argument selects the inline path; on the scan '
                                 'path a template byte below 0x80 is a literal run of that length, '
