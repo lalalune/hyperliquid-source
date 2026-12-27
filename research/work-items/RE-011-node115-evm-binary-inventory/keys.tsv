@@ -1,0 +1,43 @@
+type	how	keys	starts
+BlockBodyWire	parts	transactions ommers withdrawals	0x18034b0 0x2f87980 0x47da7c0
+BuildBlockContext	read	mempool bucket_guard latest_block	0x1834e90 0x2fbb210 0x480d290
+EvmBlockWire	parts	Reth115	0x22dc350 0x22dc420 0x22eb000 0x22eb9a0 0x4212780 0x4212b50 0x4212c50 0x4440a70 0x4440b40 0x5ae1da0 0x5ae1e70 0x5af7a60 0x5af82c0
+EvmDbSerde	parts	NoEvmDb	0x25adba0 0x25cf130 0x25cf200 0x3899400 0x38994d0 0x38c3aa0 0x50978d0 0x50b6850 0x50b6920
+HyperEvm	read	state2 latest_block2 small_block_context big_block_context is_initialized l1_to_evm_native_token_queue l1_to_evm_erc20_queue l1_transfers_enabled disabled_core_writer_actions	0x299c930 0x4339e20 0x5472610
+L1ToEvmErc20Transfer	packed	token system_address contract wei user	0x22ea250 0x38c1280 0x5af6ea0
+L1ToEvmErc20Transfer	parts	token system_address contract wei user	0x184d3d0 0x22ea5f0 0x22ea830 0x2fd3c00 0x38c1040 0x38c1620 0x48249d0 0x5af6bb0 0x5af7240
+L1ToEvmNativeTokenTransfer	packed	wei user	0x22eae20 0x38c1980 0x5af76d0
+L1ToEvmNativeTokenTransfer	parts	wei user	0x22eab20 0x22eacf0 0x38c1b60 0x38c1e50 0x5af7500 0x5af78b0
+LtHash	parts	hash n_elements n_bytes	0x2f94570 0x326a460 0x40833f0
+LtHashes	parts	accounts_hash contracts_hash storage_hash	0x2f8e520 0x3332c00 0x411f770
+ReadPrecompileInput	packed	input gas_limit	0x5af53e0
+ReadPrecompileInput	parts	input gas_limit	0x5af51a0 0x5af52c0
+ReadPrecompileResult	packed	Ok OutOfGas Error UnexpectedError	0x5af5570
+ReadPrecompileResult	parts	Ok OutOfGas Error UnexpectedError	0x2692850 0x2692a20 0x5af5b00 0x5af5ee0
+ReceiptWire	read	tx_type success cumulative_gas_used logs	0x1802650
+SealedBlockWire	parts	header body	0x22eb100 0x22eb590 0x44ef190 0x5af7b60 0x5af7fd0
+SealedHeaderWire	parts	hash header	0x2336090 0x44f1570 0x5b63c30 0x5b63d50
+SendToEvmData	packed	destination_recipient destination_chain_id gas_limit nonce data	0x22f2c20 0x44da780 0x5b051f0
+SendToEvmData	parts	destination_recipient destination_chain_id gas_limit nonce data	0x184ac40 0x2fd1470 0x48221d0
+SignedAuthorizationWire	packed	chainId address nonce yParity r s	0x23372c0 0x44f27e0 0x5b64c50
+SignedAuthorizationWire	written	chainId address nonce yParity r s	0x2337060 0x44f2580 0x44f2b90 0x5b64580 0x5b647e0 0x5b64ad0
+SystemTxWire	parts	tx receipt from	0x5af6460 0x5af6710 0x5af6860
+TransactionSignedWire	packed	signature transaction	0x5b64380
+TransactionSignedWire	parts	signature transaction	0x180c7c0 0x2f91570 0x4212d60 0x44f2240 0x47e3f70 0x5b63fb0 0x5b640d0 0x5b64260
+TransactionWire	parts	Legacy Eip2930 Eip1559 Eip4844 Eip7702	0x22dc0f0 0x22dc290 0x22dde20 0x2336410 0x2336a80 0x44456f0 0x44458a0 0x4445960 0x44f18f0 0x44f1bd0 0x5ae3e10 0x5ae3fc0
+TxEip1559Wire	parts	chainId nonce gas maxFeePerGas maxPriorityFeePerGas to value accessList input	0x22dc980 0x4441960 0x5ae23e0
+TxEip2930Wire	parts	chainId nonce gasPrice gas to value accessList input	0x22dcd90 0x4441c40 0x5ae2550
+TxEip4844Wire	parts	chainId nonce gas maxFeePerGas maxPriorityFeePerGas to value accessList blobVersionedHashes maxFeePerBlobGas input	0x22dd520 0x2335b90 0x4442330 0x44f0fe0 0x5ae2b10
+TxEip7702Wire	parts	chainId nonce gas maxFeePerGas maxPriorityFeePerGas to value accessList authorizationList input	0x22ddac0 0x4442c50 0x5ae30b0
+TxLegacyWire	packed	chainId nonce gasPrice gas to value input	0x2331e60 0x2332ac0 0x44ecc50 0x44edc30 0x5b5ecf0 0x5b5fd50
+TxLegacyWire	parts	chainId nonce gasPrice gas to value input	0x22dc460 0x2331bf0 0x2332eb0 0x4440c80 0x44ec9f0 0x44ed9b0 0x5ae1eb0 0x5b5ea70 0x5b5faa0 0x5b61290 0x5b62270
+TxLegacyWire	parts	chainId gas	0x1803310 0x2f877e0 0x47da620
+TxEip2930Wire	parts	chainId gas accessList	0x18035b0 0x2f87a80 0x47da8c0
+SignedAuthorizationWire	read	chainId address yParity	0x180dd00 0x2f92ce0 0x47e5620
+TxEip1559Wire	parts	chainId gas maxFeePerGas maxPriorityFeePerGas accessList	0x22dc660 0x4441640 0x5ae20c0
+TxEip4844Wire	parts	chainId gas maxFeePerGas maxPriorityFeePerGas accessList blobVersionedHashes maxFeePerBlobGas	0x22dcec0 0x4441ea0 0x5ae2680
+TxEip7702Wire	parts	chainId gas maxFeePerGas maxPriorityFeePerGas accessList authorizationList	0x22dd6f0 0x44426d0 0x5ae2ce0
+TxEip1559Wire	parts	chainId maxFeePerGas maxPriorityFeePerGas value input	0x2332430 0x23326f0 0x44ed300 0x44ed5b0 0x5b5f410 0x5b5f6d0
+TxEip4844Wire	parts	chainId maxFeePerGas maxPriorityFeePerGas value input	0x2333150 0x2333450 0x44ee010 0x44ee450 0x5b60150 0x5b60450
+TxEip7702Wire	parts	chainId maxFeePerGas maxPriorityFeePerGas value input	0x2333850 0x2333c30 0x44ee730 0x44eeb50 0x5b60850 0x5b60c30
+TxTypeWire	parts	Legacy Eip2930	0x5b5de10

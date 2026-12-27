@@ -1,0 +1,72 @@
+start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
+0x146b4b0	25	evm	foundation/vendored-crates	now	R2	probable	25-byte writer of the text `Failed to buffer the request body`, which belongs to axum
+0x1809b50	537	foundation	evm	now	R1	probable	names Mempool
+0x1846450	480	foundation/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of L1ToEvmErc20Transfer
+0x1934080	4863	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x1d9a320	116	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x1e08c10	882	foundation/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of EvmDbSerde
+0x1e848c0	3567	foundation	evm	now	R1	probable	names Mempool
+0x1f16c30	2447	foundation	evm	now	R1	strong	visitor code with the expecting text of EvmUserState
+0x22a4950	437	foundation/vendored-crates	evm	now	R1	strong	uses the names of SendToEvmData: destination_recipient destination_chain_id gas_limit
+0x233a4f0	178	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
+0x233aa80	278	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
+0x233b630	204	evm	foundation/vendored-crates	now	R2	strong	writer of one key (`to` or `accessList`) that hands the value on: rule R2, whoever calls it
+0x26786e0	678	foundation/vendored-crates	evm	now	R1	strong	uses the names of L1ToEvmErc20Transfer: send_to_evm_data system_address
+0x267b7b0	416	foundation/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of TransactionSignedWire
+0x267e7a0	406	evm/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of SignedAuthorizationWire
+0x26831d0	408	foundation/vendored-crates	evm	now	R1	probable	visitor code with the expecting text of ReceiptWire
+0x268bf30	424	foundation/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of L1ToEvmErc20Transfer
+0x268ce90	396	foundation/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of L1ToEvmNativeTokenTransfer
+0x275d6d0	516	abci	evm	now	R1	probable	uses the names of Mempool: address_to_txs len
+0x2773b30	25	consensus	evm	now	R1	probable	names Mempool
+0x2780d80	903	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x292c7f0	25	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x2993bd0	1042	evm	foundation/vendored-crates	now	R2	probable	revm_interpreter::instructions::host::sload for a context type: a generic of the crate; the call of the storage load is the only thing of the node in it
+0x2993ff0	1042	evm	foundation/vendored-crates	now	R2	probable	revm_interpreter::instructions::host::sload for a context type: a generic of the crate; the call of the storage load is the only thing of the node in it
+0x29a67c0	844	abci	evm	now	R1	strong	uses the names of HyperEvm: small_block_context big_block_context
+0x29b0530	25	consensus	evm	now	R1	probable	names BuildBlockContext
+0x29e94b0	218	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x29ede50	419	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x2a1d030	431	abci	evm	now	R1	probable	uses the names of BuildBlockContext: mempool latest_block
+0x3033dc0	273	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x3033ee0	257	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x318b410	4863	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x36c5b50	405	abci	evm	now	R1	strong	uses the names of LtHash: n_elements n_bytes
+0x36c6060	17	evm	foundation	now	R3	probable	passes the newtype name RawHash, a base type
+0x38af760	678	foundation/vendored-crates	evm	now	R1	strong	uses the names of L1ToEvmErc20Transfer: send_to_evm_data system_address
+0x391ae30	278	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
+0x3f23530	154	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x3fa4850	926	foundation/vendored-crates	evm	now	R1	strong	visitor code with the expecting text of EvmDbSerde
+0x3fdede0	2527	foundation	evm	now	R1	strong	visitor code with the expecting text of EvmUserState
+0x403d680	5156	foundation/vendored-crates	evm	now	R1	strong	names SendToEvmData
+0x406a210	1761	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x4229500	25	consensus	evm	now	R1	probable	names Mempool
+0x422e730	901	evm	foundation	now	R3	probable	file reader and writer by extension of base for LtHashes: a base generic, effects.tsv says the same
+0x422f030	740	evm	foundation	now	R3	probable	file reader and writer by extension of base for LtHashes: a base generic, effects.tsv says the same
+0x4230dc0	90	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x43512c0	25	consensus	evm	now	R1	probable	names BuildBlockContext
+0x4355680	218	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x43566c0	903	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x43cb480	333	evm	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key mrb and hands the value on; only serializers of evm call it
+0x43cbbf0	96	evm	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key l1_to_evm_native_token_queue and hands the value on; only serializers of evm call it
+0x43cc010	280	evm	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key put and hands the value on; only serializers of evm call it
+0x43cc390	96	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
+0x43cc910	96	evm	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key disabled_core_writer_actions and hands the value on; only serializers of evm call it
+0x44fa6c0	92	evm	foundation/vendored-crates	now	R2	strong	writer of one key (`to` or `accessList`) that hands the value on: rule R2, whoever calls it
+0x44fbeb0	92	evm	foundation/vendored-crates	now	R2	strong	writer of one key (`to` or `accessList`) that hands the value on: rule R2, whoever calls it
+0x451c070	437	foundation/vendored-crates	evm	now	R1	strong	uses the names of SendToEvmData: destination_recipient destination_chain_id gas_limit
+0x46dda50	25	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x47e1260	537	foundation	evm	now	R1	probable	names Mempool
+0x4b4b0e0	4863	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x518cc60	516	abci	evm	now	R1	probable	uses the names of Mempool: address_to_txs len
+0x51ad920	25	consensus	evm	now	R1	probable	names Mempool
+0x53d5ed0	25	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x5616930	25	consensus	evm	now	R1	probable	names BuildBlockContext
+0x5673ff0	919	abci	evm	now	R1	strong	uses the names of HyperEvm: small_block_context big_block_context
+0x5678810	431	abci	evm	now	R1	probable	uses the names of BuildBlockContext: mempool latest_block
+0x5adf700	428	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
+0x5af60d0	533	evm	storage	now	R1	probable	writes the five names of EvmArchiveBlock (block receipts system_txs read_precompile_calls highest_precompile_address): a type of storage by a reviewed row
+0x5af62f0	355	evm	storage	now	R1	probable	writes the five names of EvmArchiveBlock (block receipts system_txs read_precompile_calls highest_precompile_address): a type of storage by a reviewed row
+0x5b688a0	278	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
+0x5b69620	178	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
+0x5b6bf30	313	evm	foundation/vendored-crates	now	R2	strong	writer of one key (`to` or `accessList`) that hands the value on: rule R2, whoever calls it
