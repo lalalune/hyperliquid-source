@@ -395,6 +395,13 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0xC7 and window[pos + 1] >> 6 == 3
+            and (window[pos + 1] >> 3) & 7 in (6, 7)):
+        name = "rdrand" if (window[pos + 1] >> 3) & 7 == 6 else "rdseed"
+        pos += 1
+        reg, rm = modrm()
+        return finish(name, rm, w=8 if wide else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1217,6 +1224,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdrand", "rdseed"):
+            entropy = getattr(self, "entropy", None)
+            if entropy:
+                self.put(row.a, width, entropy.pop(0))
+                self.cf = True
+            else:
+                self.put(row.a, width, 0)
+                self.cf = False
+            self.of = self.sf = self.zf = self.pf = False
         else:
             self.step_vector(row, op)
         return row.next
