@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Static Node115 Decimal96 scalar relation. Never executes or emulates captures."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -288,7 +290,23 @@ def validate(binary):
             'fixture_sha256': digest(expected), 'captured_execution_or_emulation': False}
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--binary', type=Path, default=ROOT/'artifacts/node/115/hl-node')
-    args = p.parse_args()
-    print(json.dumps(validate(args.binary), indent=2))
+    try:
+        p = argparse.ArgumentParser(description=__doc__)
+        p.add_argument('--binary', type=Path, default=ROOT/'artifacts/node/115/hl-node')
+        args = p.parse_args()
+        print(json.dumps(validate(args.binary), indent=2))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
