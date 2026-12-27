@@ -420,6 +420,27 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 1 and evex_pp in (0, 2)
+                and not evex_ll and not evex_w
+                and evex_op in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            stem = {0x58: "add", 0x59: "mul", 0x5C: "sub",
+                    0x5D: "min", 0x5E: "div", 0x5F: "max"}[evex_op]
+            return finish("v" + stem + ("sh" if evex_pp == 2 else "ph"),
+                          ("x", reg), rm, 16, cc=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1291,6 +1312,41 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vaddph", "vsubph", "vmulph", "vdivph", "vmaxph",
+                    "vminph", "vaddsh", "vsubsh", "vmulsh", "vdivsh",
+                    "vmaxsh", "vminsh"):
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            count = 1 if op.endswith("sh") else 8
+            result = first & ~0xFFFF if count == 1 else 0
+            for lane in range(count):
+                left_bits = first >> (16 * lane) & 0xFFFF
+                right_bits = second >> (16 * lane) & 0xFFFF
+                left = struct.unpack("<e", struct.pack("<H", left_bits))[0]
+                right = struct.unpack("<e", struct.pack("<H", right_bits))[0]
+                if op[1:4] == "add":
+                    value = left + right
+                elif op[1:4] == "sub":
+                    value = left - right
+                elif op[1:4] == "mul":
+                    value = left * right
+                elif op[1:4] == "div":
+                    value = (left / right if right else
+                             math.copysign(math.inf, left)
+                             * math.copysign(1.0, right)
+                             if left == left and left else float("nan"))
+                elif op[1:4] == "max":
+                    value = left if left > right else right
+                else:
+                    value = left if left < right else right
+                if value != value:
+                    bits = 0x7E00
+                elif abs(value) >= 65520.0:
+                    bits = 0xFC00 if value < 0 else 0x7C00
+                else:
+                    bits = struct.unpack("<H", struct.pack("<e", value))[0]
+                result |= bits << (16 * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
