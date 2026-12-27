@@ -8,6 +8,14 @@ bytes only. It never executes the captured program or calls external tools.
 """
 from __future__ import annotations
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import bisect
 import csv
@@ -331,7 +339,7 @@ def _digest(value, what='SHA-256 digest'):
 def _hexbytes(value, what):
     if type(value) is not str or not value or len(value) % 2 or not _HEX_RE.match(value):
         raise ValueError('expected canonical lowercase hex %s' % what)
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _data(value, what='data', exact=False):
@@ -1028,7 +1036,7 @@ def transport_record(data, secs, relocations, selected):
         raise ValueError('stored constructor differs from the anchored FDE')
 
     def d(site, opcode, width):
-        return displacement(data, secs, site, bytes.fromhex(opcode), width)
+        return displacement(data, secs, site, strict_fromhex(opcode), width)
 
     # The final stack slot may already have changed during the map merge.
     stack_map = d(0x2e38127, '660f6f4424', 1)
