@@ -119,7 +119,19 @@ def target(image):
     return data(START, END - START)
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '92bfa7ac11339bf5a901ebc2000478e3204ccbedddf57278e20d6d767939a507'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--register", action="store_true")
     args = parser.parse_args()
