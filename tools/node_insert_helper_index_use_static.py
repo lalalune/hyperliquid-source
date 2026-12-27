@@ -89,6 +89,21 @@ This tool authenticates the whole capture, pins those facts in
 bytes, and regenerates the packet.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import os
@@ -699,7 +714,7 @@ def analyze(data, binary=TARGET):
     require(not addend_refs,
             'An owner, caller or downstream body is reached through an '
             'unrecorded relocation')
-    text = next(section for section in section_list if section['name'] == '.text')
+    text = _next_required((section for section in section_list if section['name'] == '.text'), "section matching section['name'] == '.text'")
     text_body = data[text['offset']:text['offset'] + text['size']]
 
     def census(opcode, targets):
