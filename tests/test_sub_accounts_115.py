@@ -11,6 +11,7 @@ PACKET = ROOT / "research/work-items/RE-010-i11358-sub-accounts"
 
 class SubAccountsTest(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['research/work-items/RE-010-i11358-sub-accounts/README.md', 'research/work-items/RE-010-i11358-sub-accounts/check.py', 'research/work-items/RE-010-i11358-sub-accounts/offline.log', 'research/work-items/RE-010-i11358-sub-accounts/readers.tsv', 'research/work-items/RE-010-i11358-sub-accounts/vectors.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
