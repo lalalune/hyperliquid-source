@@ -16,6 +16,17 @@ with a small concrete x86-64 evaluator (no external programs, the binary is neve
 compares every case with one pure-Python reconstruction.  Negative controls show that wrong
 reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1185,7 +1196,7 @@ def setup(m, c):
 def run_case(m, c):
     m.reset()
     events = setup(m, c)
-    keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (HOST_AT, PARAMS_AT, STK_AT)}
+    keep = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in (HOST_AT, PARAMS_AT, STK_AT)))
     before = bytes(next(buf for lo, hi, buf in m.regions if lo == INTERP_AT))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
@@ -1201,7 +1212,7 @@ def run_case(m, c):
     got["regs_ok"] = [m.regs[k] for k in (3, 12, 13, 14, 15, 5)] == SAVED and m.regs[4] == STACK_TOP - 0x100
     got["state"] = {"len": u(it, I_STACK_LEN, 8), "gas": u(it, I_GAS, 8), "reserve": u(it, I_RESERVE, 8),
                     "reserved": u(it, I_RESERVED, 8), "refund": u(it, I_REFUND, 8)}
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in keep}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in keep))
     rest = bytearray(it)
     for f in (I_STACK_LEN, I_GAS, I_RESERVE, I_RESERVED, I_REFUND):
         rest[f:f + 8] = before[f:f + 8]
@@ -1241,7 +1252,7 @@ def rand_u64(s, scale):
 
 
 def make_case(s, mode):
-    params = {off: s.below(30000) + 1 for off in PARAM_OFFS}
+    params = strict_dict_comp(((off), (s.below(30000) + 1)) for off in (PARAM_OFFS))
     if s.below(4) == 0:
         params[0x150] = 0
     if mode == "edge":
