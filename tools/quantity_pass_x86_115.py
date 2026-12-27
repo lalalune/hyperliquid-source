@@ -370,6 +370,72 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0xFD and window[pos + 2] == 0x08 and window[pos + 3] == 0x1F:
+        # AVX512F/VL VPABSQ (EVEX.128.66.0F38
+        # 1F /r, W=1 required, pp=66,
+        # m-mmmm=0F38), unmasked only: dest xmm
+        # is ModRM reg (EVEX.R inverted; R'
+        # must be 1, dest xmm0-15); source is
+        # ModRM r/m xmm or mem128, disp8 scaled
+        # by 16. No first source: vvvv=1111,
+        # V'=1 (native #UD otherwise). Only
+        # unmasked accepted: aaa!=0 (native-
+        # valid masked variant), L'L!=00 (ymm/
+        # zmm native-valid; L'L=11 native #UD),
+        # R'=0 / X=0 mod=3 (xmm16-31 native-
+        # valid), z aaa=0 (native #UD), EVEX.b
+        # register (native #UD; memory b is
+        # native-valid qword broadcast variant),
+        # W=0 (native #UD), pp!=66 (none/F2/F3
+        # native #UD), m-mmmm!=0F38 (0F native
+        # #UD; 0F3A different encoding), other
+        # opcode (1C vpabsb, 1D vpabsw, 1E
+        # vpabsd), legacy/REX before EVEX and
+        # VEX form (native #UD) all rejected.
+        opcode = window[pos + 3]
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpabsq src xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpabsq", ("x", reg | vex_r), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1520,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpabsq":
+            # AVX512F/VL VPABSQ, EVEX.128.66.0F38
+            # 1F /r W=1 unmasked, no first source:
+            # dest xmm gets absolute value of each
+            # of 2 signed source qwords (INT64_MIN
+            # maps to itself, 0x8000...); source
+            # xmm or mem128, disp8 x16. Source
+            # read before dest written (aliasing
+            # ok). Native-verified: -5 and
+            # INT64_MIN, mem128 disp8 x16; #UD
+            # W=0, vvvv!=1111, V'=0, EVEX.b reg,
+            # z aaa=0, L'L=11, pp none/F2/F3,
+            # m-mmmm 0F, legacy/REX before EVEX,
+            # VEX; aaa!=0, L'L=01/10, xmm16-31,
+            # EVEX.b mem broadcast native-valid
+            # variants; 1C/1D/1E vpabsb/w/d.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                value = src >> (64 * lane) & ((1 << 64) - 1)
+                if value & (1 << 63):
+                    value = -value & ((1 << 64) - 1)
+                result |= value << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
