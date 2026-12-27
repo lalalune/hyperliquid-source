@@ -1101,7 +1101,10 @@ def _va2off(secs, va):
 
 def _read_va(data, secs, va, size):
     _require_fields('_va2off')
-    return data[_va2off(secs, va):_va2off(secs, va) + size]
+    off = _va2off(secs, va)
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError("mapped range is truncated")
+    return data[off:off + size]
 
 
 def _fde_hashes(data, secs):
@@ -1137,6 +1140,8 @@ def _caller_scan(data, secs):
     import bisect
     import capstone
     tva, toff, tsize = secs[".text"]
+    if toff < 0 or tsize < 0 or toff + tsize > len(data):
+        raise ValueError(".text section is truncated")
     text = data[toff:toff + tsize]
     out = subprocess.check_output(
         ["readelf", "--debug-dump=frames-interp", str(_bin_path())]).decode()
