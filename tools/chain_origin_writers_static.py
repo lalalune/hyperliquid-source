@@ -49,6 +49,17 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read
 from the authenticated node #115 artifact.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -427,7 +438,7 @@ def _lea_target(body, base, va, insn_len=7):
 def _fde_owner(data):
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
@@ -453,8 +464,8 @@ def call_census(data, targets):
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
-    by_va = {va: role for role, va in targets.items()}
-    found = {role: [] for role in targets}
+    by_va = strict_dict_comp(((va), (role)) for role, va in (targets.items()))
+    found = strict_dict_comp(((role), ([])) for role in (targets))
     for opcode in (b'\xe8', b'\xe9'):
         idx = blob.find(opcode)
         while idx != -1:
@@ -599,7 +610,7 @@ def registration_census(data, rels):
     secs = sections(data)
     dr = next(s for s in secs if s['name'] == '.data.rel.ro')
     text = next(s for s in secs if s['name'] == '.text')
-    rel = {r['slot']: r for r in rels if r['type'] == 8}
+    rel = strict_dict_comp(((r['slot']), (r)) for r in (rels) if (r['type'] == 8))
 
     def eff(va):
         raw = read(data, va, 8)
@@ -833,8 +844,7 @@ def analyze(data):
             hits.append(idx)
             idx = data.find(pat, idx + 1)
         require(hits == want, f'{label} raw qword census changed')
-    rip = {hex(t): rip_relative_census(data, t)
-           for t in (Z[0], Z_RECORD, Z_SLOT, Z_LOCATION)}
+    rip = strict_dict_comp(((hex(t)), (rip_relative_census(data, t))) for t in ((Z[0], Z_RECORD, Z_SLOT, Z_LOCATION)))
     require(rip[hex(Z[0])] == [], 'Z RIP-relative census changed')
     require(rip[hex(Z_RECORD)] == [], 'registration record RIP-relative census changed')
     require(rip[hex(Z_SLOT)] == [], 'registration slot RIP-relative census changed')
