@@ -225,7 +225,15 @@ def main():
             need((HERE / name).read_bytes() == data, name + ' is not reproduced')
         print('build reproduces bodies.bin and census.json')
     doc, bodies = json.loads((HERE / 'census.json').read_text()), (HERE / 'bodies.bin').read_bytes()
-    need(len(doc['records']) == len(spec['windows']), 'record count')
+    need(doc.get('node_sha256') == SHA, 'census node digest')
+    need([(r['start'], r['role']) for r in doc['records']] ==
+         [(int(w['start'], 16), w['role']) for w in spec['windows']], 'census record set')
+    need(all(w['symbol'] in r['symbol'] for r, w in zip(doc['records'], spec['windows'])), 'census symbol')
+    offsets, total = [], 0
+    for r in doc['records']:
+        offsets.append(total)
+        total += r['end'] - r['start']
+    need([r['source_offset'] for r in doc['records']] == offsets and len(bodies) == total, 'bodies extent')
     for r in doc['records']:
         va, n = r['start'], r['end'] - r['start']
         need(node.end(va) == r['end'], 'extent')
@@ -233,6 +241,7 @@ def main():
         need(sha(code) == r['source_body_sha256'] and sha(target) == r['target_body_sha256'], 'digest')
         ok, got = judge(code, target, r['relocations'])
         need(ok, f'{va:#x} differs outside its fields')
+        need(r['comparison'] == {k: v for k, v in got.items() if not k.endswith('offsets')}, 'census comparison')
         print(f"{va:#x} {r['role']}: {n} bytes, raw equal {got['raw_equal_bytes']}, outside fields "
               f"{got['equal_non_relocation_bytes']}/{got['non_relocation_bytes']}, "
               f"{flips(code, target, r['relocations'])} byte changes rejected")
