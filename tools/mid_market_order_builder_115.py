@@ -14,6 +14,21 @@ migration) on #115 bytes and records where #115 differs. No objdump or readelf o
 the binary is never executed. Standard library only.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import bisect
 import collections
@@ -2119,7 +2134,7 @@ def builder_pins(image):
         values = tuple(struct.unpack_from("<d", image.blob, image.offset(at))[0] for at in loads)
         if values != factors:
             raise EvidenceError("price factors at %#x: %r" % (start, values))
-        tail = next(index for index, row in enumerate(rows) if row.op == "ret")
+        tail = _next_required((index for index, row in enumerate(rows) if row.op == "ret"), 'index matching row.op == "ret"')
         calls = [row.target for row in rows[:tail] if row.op == "call"]
         if calls[0] != DROP_ERROR or calls[1] != best or calls[2] != tick or calls[3] != insert:
             raise EvidenceError("callees at %#x: %s" % (start, [hex(c) for c in calls]))
