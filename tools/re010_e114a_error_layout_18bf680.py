@@ -6,6 +6,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -105,7 +136,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     literal = read_at(data, rodata, RODATA_WITNESS[0], len(RODATA_WITNESS[1]))
     require(literal == RODATA_WITNESS[1], 'rodata witness mismatch at 0x44f07a')
     relocation_evidence = relocations(data, all_sections)
-    arm_lines = DISPATCH_ARMS.read_text(encoding='utf-8').splitlines()
+    arm_lines = _split_ascii_lines(DISPATCH_ARMS.read_text(encoding='utf-8'))
     e114a_helper_variants = sorted({int(line.split('\t')[1]) for line in arm_lines[1:]
                                     if line.split('\t')[0] == 'E114A' and '18bf680~' in line})
     expected_variants = [2, 7, 8, 12, 14, 16, 17, 19, 20, 21, 70, 71, 75, 92, 100, 102, 109]
