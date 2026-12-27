@@ -81,7 +81,10 @@ def frame(data, pos, cie, linked):
 def live(path):
     data = path.read_bytes()
     require(sha(data) == SHA, "node #115 SHA-256")
-    table = {s["name"]: s for s in sections(data)}
+    table = {}
+    for sec in sections(data):
+        require(sec["name"] not in table, "duplicate section name")
+        table[sec["name"]] = sec
 
     def read(name, va, length):
         sec = table[name]
@@ -99,8 +102,13 @@ def live(path):
     caller = read(".text", CALL, 5)
     require(caller[0] == 0xE8 and rel32(caller, 1, CALL) == START, "caller")
     sec = table[".rela.dyn"]
-    dyn = {a: v for a, k, v in struct.iter_unpack(
-        "<QQq", read(".rela.dyn", sec["address"], sec["size"])) if k == 8}
+    require(sec["size"] % 24 == 0, ".rela.dyn entry size")
+    dyn = {}
+    for slot, kind, dest in struct.iter_unpack(
+            "<QQq", read(".rela.dyn", sec["address"], sec["size"])):
+        if kind == 8:
+            require(slot not in dyn, "duplicate RELATIVE relocation slot")
+            dyn[slot] = dest
     for slot, dest in GOT.items():
         require(dyn.get(slot) == dest, "GOT target")
     for va, (name, line, col) in LOCATIONS.items():
