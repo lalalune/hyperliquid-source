@@ -28,10 +28,11 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x29e94b0	218	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
 0x29ede50	419	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
 0x2a1d030	431	abci	evm	now	R1	probable	uses the names of BuildBlockContext: mempool latest_block
+0x2a1dd50	3617	evm	action-dispatch	now	R1	strong	the three handlers of the action evm_raw_tx (selector 8): the action routers lead to them, and the action-dispatch list counts them as strong (its rule D2)
 0x3033dc0	273	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
 0x3033ee0	257	evm	foundation/rust-core	now	R2	strong	drop glue: rule R2 of the ownership rules, effects.tsv says the same
 0x318b410	4863	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
-0x36c5b50	405	abci	evm	now	R1	strong	uses the names of LtHash: n_elements n_bytes
+0x36c5b50	405	abci	evm	now	R1	probable	writer of LtHash: every path up its call graph ends in 0x38c2580, whose Location is l1/src/evm/hash.rs. The type row is a split between abci and evm
 0x36c6060	17	evm	foundation	now	R3	probable	passes the newtype name RawHash, a base type
 0x38af760	678	foundation/vendored-crates	evm	now	R1	strong	uses the names of L1ToEvmErc20Transfer: send_to_evm_data system_address
 0x391ae30	278	evm	foundation/vendored-crates	now	R2	strong	writer of one key that hands the value on: rule R2, effects.tsv says the same
@@ -58,6 +59,8 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x46dda50	25	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
 0x47e1260	537	foundation	evm	now	R1	probable	names Mempool
 0x4b4b0e0	4863	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)
+0x4fb7b60	3617	evm	action-dispatch	now	R1	strong	the three handlers of the action evm_raw_tx (selector 8): the action routers lead to them, and the action-dispatch list counts them as strong (its rule D2)
+0x4fb8990	3617	evm	action-dispatch	now	R1	strong	the three handlers of the action evm_raw_tx (selector 8): the action routers lead to them, and the action-dispatch list counts them as strong (its rule D2)
 0x518cc60	516	abci	evm	now	R1	probable	uses the names of Mempool: address_to_txs len
 0x51ad920	25	consensus	evm	now	R1	probable	names Mempool
 0x53d5ed0	25	evm	action-wire	peer	R1	probable	reads EvmEscrowLimits or passes its expecting text: the only holder of the type is an action (T3, types.tsv of the ownership rules)

@@ -1,19 +1,28 @@
-$ python3 -B inventory.py --check
+$ python3 -B research/work-items/RE-011-node115-evm-binary-inventory/inventory.py --check
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
-ok    6514 decisions are reproduced from the binary, decisions.tsv and the recorded owners
+ok    6522 decisions are reproduced from the binary, decisions.tsv and the recorded owners
 ok    summary.json follows from inventory.tsv
 ok    open.tsv is the owned functions without an exact or relocation-qualified window
 ok    moves.tsv follows from inventory.tsv
 ok    weak.tsv is the counted functions whose owner nothing in the body shows
+note  other landed lists count 13 of these functions too; contested.tsv is up to date
 ok    no weak row is decided as evm
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
-ok    30 functions without a window that use an owned one are decided
+ok    28 functions without a window that use an owned one are decided
 ok    a function that leaves evm and is reached from evm alone is library or base code, or shows a type of its own
 ok    27 writers with a key set of an evm type are reached from evm alone, or are only probable
-ok    the 19 read precompile handlers stand in the table at 0x646e4f8, which only the provider loads
-ok    differences.tsv lists all 16 functions on which effects.tsv and this table differ
+ok    the 21 read precompile handlers are exactly the functions of the table at 0x646e4f8, which only the provider loads
+ok    differences.tsv lists all 15 functions on which effects.tsv and this table differ
+ok    0x2f87e00 is reached from l1/src/evm/evm_db.rs alone
+ok    0x2f8fb40 is reached from l1/src/evm/evm_db.rs alone
+ok    0x326a460 is reached from l1/src/evm/evm_db.rs alone
+ok    0x3332c00 is reached from l1/src/evm/evm_db.rs alone
+ok    0x40833f0 is reached from l1/src/evm/evm_db.rs alone
+ok    0x411f770 is reached from l1/src/evm/evm_db.rs alone
+ok    0x36c5b50 is reached from l1/src/evm/hash.rs alone
+ok    control: a reader of another evm type is not reached from evm_db.rs alone
 ok    control: without derive texts 191 readers and writers of evm types are no longer found
 ok    control: without Locations 0x3915d30 (l1/src/evm/) is not found
 ok    control: without the field names 0x275d6d0 is not a writer of Mempool
@@ -21,12 +30,16 @@ ok    control: without the slots of the table the read precompile handlers are r
 ok    control: a key that the body does not have is not found, in all four ways
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
+view: 1e40ca309933ee2fcb4eac3fc96f024ddcc32c9c; 3 files read from the commit instead of the checkout; modules that differ from it: []
+exit 0
 
-$ python3 -B measure.py --check
-ok    the two decodes of the 617 owned functions find the same addresses, 224 operands of instructions with a 0x66 prefix included
-ok    1402 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    2184 called or referenced functions are reproduced
-ok    measure.json follows from the three tables and the binary
+$ python3 -B research/work-items/RE-011-node115-evm-binary-inventory/measure.py --check
+ok    the two decodes of the 616 owned functions find the same addresses, 222 operands of instructions with a 0x66 prefix included
+ok    the destinations of 289 open relocation fields are reproduced; 0 sit on no operand
+ok    control: a field moved by one byte sits on no operand
+ok    1390 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    2169 called or referenced functions are reproduced
+ok    measure.json follows from the four tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
 ok    every owned function has an unwind row
@@ -34,9 +47,13 @@ ok    control: one missing function changes the call table
 ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
+view: 1e40ca309933ee2fcb4eac3fc96f024ddcc32c9c; 8 files read from the commit instead of the checkout; modules that differ from it: []
+exit 0
 
-$ python3 -B operands.py --check
-audit: 602 windows, 6402 data operands, {"nothing stored": 4407, "judged again": 1983, "stored content without a verdict": 12}
+$ python3 -B research/work-items/RE-011-node115-evm-binary-inventory/operands.py --check
+placed: {'windows': 599, 'windows without a relocation record': 29, 'fields': 16460, 'good fields': 16458, 'windows with a field that is not good': 2}
+controls: a field moved by one byte is refused in each of 568 windows
+audit: 599 windows, 6387 data operands, {"nothing stored": 4392, "judged again": 1983, "stored content without a verdict": 12}
 {
  "evm": {
   "differs": {
@@ -48,8 +65,8 @@ audit: 602 windows, 6402 data operands, {"nothing stored": 4407, "judged again":
    "windows": 212
   },
   "not recorded in the evidence": {
-   "fields": 4419,
-   "windows": 381
+   "fields": 4404,
+   "windows": 378
   },
   "only a path or line difference": {
    "fields": 23,
@@ -64,3 +81,6 @@ reuse: 34 rows that carry the body of another window
   evm          a text or constant agrees                            18
   evm          no witness: only shape                               10
 controls: the 4 known wrong transport copies are refused
+view: 1e40ca309933ee2fcb4eac3fc96f024ddcc32c9c; 0 files read from the commit instead of the checkout; modules that differ from it: []
+exit 0
+

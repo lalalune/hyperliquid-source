@@ -1,8 +1,8 @@
 {
-  "owned_functions": 617,
+  "owned_functions": 616,
   "unwind": {
     "equal": 569,
-    "no verdict": 47,
+    "no verdict": 46,
     "padding": 1
   },
   "unwind_not_equal": {
@@ -14,14 +14,15 @@
       "0x26831d0",
       "0x275dbc0",
       "0x29a6b90",
-      "0x2a1dd50",
       "0x3879900",
       "0x38bf120",
       "0x38c2580",
       "0x38c2a40",
+      "0x38e06a0",
       "0x38e1060",
       "0x38e1760",
       "0x38e23a0",
+      "0x38e2e10",
       "0x38e3b40",
       "0x38e41f0",
       "0x38e5070",
@@ -50,8 +51,6 @@
       "0x434bda0",
       "0x434d2c0",
       "0x434daa0",
-      "0x4fb7b60",
-      "0x4fb8990",
       "0x547e630",
       "0x5ae6250"
     ],
@@ -59,30 +58,41 @@
       "0x176cc20"
     ]
   },
+  "open_fields": {
+    "fields": 289,
+    "windows": 13,
+    "destination_in": {
+      ".data.rel.ro": 45,
+      ".rodata": 35,
+      "function": 193,
+      "import": 16
+    },
+    "destination_not_in_a_window": 2
+  },
   ".rodata": {
-    "referenced_addresses": 1029,
-    "in_a_data_window": 1003,
-    "without": 26,
-    "owned_functions_with_one_without": 9
+    "referenced_addresses": 1017,
+    "in_a_data_window": 898,
+    "without": 119,
+    "owned_functions_with_one_without": 96
   },
   ".data.rel.ro": {
     "referenced_addresses": 354,
-    "in_a_data_window": 335,
-    "without": 19,
-    "owned_functions_with_one_without": 22
+    "in_a_data_window": 279,
+    "without": 75,
+    "owned_functions_with_one_without": 34
   },
   ".data": {
     "referenced_addresses": 19,
-    "in_a_data_window": 16,
-    "without": 3,
-    "owned_functions_with_one_without": 1
+    "in_a_data_window": 8,
+    "without": 11,
+    "owned_functions_with_one_without": 2
   },
   "call_targets": {
-    "functions_called_or_jumped_to": 2167,
+    "functions_called_or_jumped_to": 2152,
     "states": {
-      "none": 21,
-      "raw-equal": 1329,
-      "relocation-qualified": 815,
+      "none": 19,
+      "raw-equal": 1318,
+      "relocation-qualified": 813,
       "unmatched": 2
     },
     "without_a_window": [
@@ -94,7 +104,6 @@
       "0x3fbb420",
       "0x3fd2880",
       "0x42100c0",
-      "0x4210fa0",
       "0x421b2e0",
       "0x433dc40",
       "0x433e7a0",
@@ -105,8 +114,7 @@
       "0x44ef480",
       "0x52e0e50",
       "0x54647c0",
-      "0x547e630",
-      "0x563a360"
+      "0x547e630"
     ]
   },
   "functions_only_taken_by_address": {
@@ -125,8 +133,8 @@
     "memmove",
     "memset"
   ],
-  "calls_through_a_pointer": 1073,
+  "calls_through_a_pointer": 1061,
   "other_places": {
-    ".bss": 22
+    ".bss": 24
   }
 }

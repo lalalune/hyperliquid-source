@@ -1,7 +1,7 @@
 target	functions	first_user	how	owner	compare_state	label
 0x141ca00	10	0x22dc0f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy
 0x141e251	7	0x1769260	call	foundation/rust-alloc	raw-equal	alloc::alloc::handle_alloc_error
-0x141e264	39	0x176ed40	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x141e264	41	0x176ed40	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
 0x141e3a0	7	0x38c0450	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
 0x141eda0	1	0x4345010	call	foundation/vendored-crates	relocation-qualified	alloy-chains 0.2.37 NamedChain::from_chain_id, the EIP-155 chain ID table (0.2.36 builds the same body) (0x141eda0)
 0x1426dc0	1	0x29a6b90	call	foundation/vendored-crates	raw-equal	alloy-consensus (2.1.1) _ZN15alloy_consensus5block6header6Header9hash_slow17h74bdb88fff68386eE
@@ -18,12 +18,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x14502d0	5	0x38e1760	call	evm/rust-alloc	raw-equal	RawVec::grow_one for 32-byte elements in the Alloy probe (0x14502d0)
 0x14b7aa0	7	0x1bd6460	call	foundation/vendored-crates	raw-equal	rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h6ab5f8d878f58a36E
 0x14bae70	3	0x1a7f5d0	call	foundation/vendored-crates	raw-equal	rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h71cf3d5fcffdf5dbE
-0x1560a40	21	0x269f5c0	call	foundation	raw-equal	foundation cached argument summary (0x1560a40)
+0x1560a40	23	0x269f5c0	call	foundation	raw-equal	foundation cached argument summary (0x1560a40)
 0x1567990	3	0x183b090	call	foundation	raw-equal	Foundation UTC unix_millis
 0x15ed960	1	0x42106a0	call	foundation	raw-equal	foundation duration from seconds (0x15ed960)
 0x161bbf0	4	0x38e1760	call	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN4core3ptr41drop_in_place$LT$bytes..bytes..Shared$GT$17h10380c4dcaca39eeE.llvm.18085345603840139774
-0x161c3f0	13	0x38df640	address	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN5bytes5bytes19promotable_odd_drop17h21dde654b53623d1E
-0x161c4c0	13	0x38df640	address	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN5bytes5bytes20promotable_even_drop17h8841555ba454a868E
+0x161c3f0	15	0x38df640	address	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN5bytes5bytes19promotable_odd_drop17h21dde654b53623d1E
+0x161c4c0	15	0x38df640	address	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN5bytes5bytes20promotable_even_drop17h8841555ba454a868E
 0x161cc70	3	0x38e5d00	call	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN92_$LT$bytes..bytes..Bytes$u20$as$u20$core..convert..From$LT$alloc..vec..Vec$LT$u8$GT$$GT$$GT$4from17h64f75e574fced78cE
 0x16290d0	1	0x42106a0	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4date9NaiveDate8add_days17h231c8ee5e3dae09fE
 0x1629690	3	0x3d48af0	call	foundation/vendored-crates	raw-equal	chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
@@ -31,8 +31,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x1680b70	1	0x547e630	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core4cell22panic_already_borrowed
 0x1680bd0	5	0x38e23a0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
 0x1680c10	3	0x38e5070	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
-0x1680c30	10	0x1769260	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
-0x1680cab	188	0x176a1f0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x1680c30	12	0x1769260	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+0x1680cab	187	0x176a1f0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x1680cbf	5	0x38e0100	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
 0x1680e60	40	0x22ea830	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
 0x1680e80	6	0x176a1f0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
@@ -429,7 +429,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x22dd6f0	1	0x1bf4160	call	evm	raw-equal	TxEip7702Wire field identifier visit_bytes (0x22dd6f0)
 0x22ddac0	1	0x1bf4160	call	evm	raw-equal	TxEip7702Wire field identifier visit_str (0x22ddac0)
 0x22ddc70	1	0x1e856b0	call	foundation/vendored-crates	relocation-qualified	alloy-consensus (1.7.3,2.1.1) _ZN220_$LT$alloy_consensus..transaction..eip7702.._..$LT$impl$u20$serde_core..de..Deserialize$u2 (one of 2 identical bod
-0x22def80	1	0x2a1dd50	call	evm	raw-equal	recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x22def80)
 0x22e2140	6	0x1939560	call	foundation/vendored-crates	relocation-qualified	alloy_eips 2.1.1 _ZN257_$LT$$LT$alloy_eips..eip4895.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$..dese
 0x22e2200	5	0x1939560	call	foundation/vendored-crates	relocation-qualified	alloy_consensus 2.1.1 _ZN292_$LT$$LT$alloy_consensus..transaction..eip1559.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..t
 0x22e3e00	1	0x29a0a50	call	foundation/vendored-crates	relocation-qualified	serde_core 1.0.229 [T; 3] pretty JSON, 24-byte layout carrier, element writer 0x2569470 unreproduced here, caller 0x29a0a50
@@ -511,7 +510,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x24221d0	1	0x29a6b90	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h420b2b194879c0edE (RE-001-node115-foundation-l1-map-byte-matches)
 0x2422420	1	0x29a6b90	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b1f59733e1ccd38E (RE-001-node115-foundation-l1-map-byte-matches)
 0x2422eb0	1	0x29a6b90	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h10c22e00e4d29048E (RE-001-node115-foundation-l1-map-byte-matches)
-0x2424400	1	0x2a1dd50	call	foundation	raw-equal	foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)
 0x2442b80	1	0x29a6b90	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x2445350	1	0x1e95b10	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x2446970	4	0x183b090	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
@@ -666,12 +664,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x29a1290	2	0x29a9e60	call		none	
 0x29a5fd0	1	0x29a6350	call	evm	raw-equal	evm struct serialize EvmBlockTracker (0x29a5fd0)
 0x29a62d0	1	0x183b090	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h8e336e604f1776eeE
-0x29b07e0	1	0x2a1dd50	call	action-dispatch/vendored-crates	relocation-qualified	EVM four-limb product via ruint addmul
 0x29e1170	1	0x29a6b90	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x29e12d0	1	0x29a6b90	call	foundation/vendored-crates	relocation-qualified	revm_context_interface relocation-qualified match: _ZN4core3ptr94drop_in_place$LT$revm_context_interface..result..EVMError$LT$core..convert..Infall
 0x29e1750	1	0x29a6b90	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x160, align 8, out-of-line drop of the field at offset 0x10 [layout-equivalent representati
 0x29e3460	1	0x29a6b90	call	foundation/rust-core	relocation-qualified	map drop (executed rows, 0x29e3460)
-0x29e3f40	2	0x29a6b90	call	evm-rpc/rust-core	relocation-qualified	RPC receipt envelope (0x29e3f40)
+0x29e3f40	1	0x29a6b90	call	evm-rpc/rust-core	relocation-qualified	RPC receipt envelope (0x29e3f40)
 0x29e5520	1	0x29a6b90	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x29e5db0	1	0x29a6b90	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x150, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x29e67d0	1	0x29a6b90	call	storage/rust-core	raw-equal	exact copy of node115-rust-core-storage-archive-value-ownership-26ac2d0 (0x26ac2d0); every callee and data referent is equivalent. Source window: Rang
@@ -685,7 +682,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x29f0370	1	0x29a6b90	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr68drop_in_place$LT$revm_context_interface..result..ExecutionResult$GT$17h7ac37abf73c15491E
 0x29f11c0	1	0x29a6b90	call	foundation/vendored-crates	relocation-qualified	Relocation-qualified drop layout (concrete type unverified) 0x29f11c0
 0x29f2dc0	1	0x29a6b90	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified: same compiled body as 0x2312560, 4 of 4 destinations equal
-0x29fc880	1	0x2a1dd50	call	foundation/vendored-crates	raw-equal	ruint Uint<256,4>::overflowing_add
 0x29fe6a0	3	0x22ea5f0	call	foundation/vendored-crates	raw-equal	ruint (1.18.0) _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C
 0x29fe7f0	3	0x22ea250	call	foundation/vendored-crates	raw-equal	ruint (1.21.1) _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C
 0x29fe9c0	6	0x2331bf0	call	foundation/vendored-crates	relocation-qualified	ruint 1.21.1 _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$9serialize17he09902bdf06e5e84E
@@ -715,7 +711,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2a1ec90	1	0x29a6b90	call	evm/vendored-crates	relocation-qualified	Clone of a sealed block with the header clone inlined (0x2a1ec90)
 0x2bad4a0	1	0x1902940	call	foundation	raw-equal	MessagePack action reader family (0x2bad4a0)
 0x2bad4c0	1	0x1841970	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x2c6f7c0	1	0x2a1dd50	call	abci	raw-equal	State quote account predicate for checks 0x81 and 0x15c (0x2c6f7c0)
 0x2c7db50	1	0x29a5fd0	call	foundation	raw-equal	foundation struct serialize BucketGuard (0x2c7db50)
 0x2c7dd90	1	0x2a1d030	call	abci	raw-equal	ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x2c7dd90
 0x2cf1300	17	0x1e475f0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
@@ -732,11 +727,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x2d5e8a0	1	0x1e95b10	call	foundation	raw-equal	JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d5e8a0)
 0x2d6b990	1	0x1f8aeb0	call	foundation	raw-equal	JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d6b990)
 0x2d83c40	1	0x1e848c0	call	foundation	raw-equal	JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d83c40)
-0x2db04b0	1	0x2a1dd50	call	foundation	raw-equal	foundation L1Map get or get_mut (0x2db04b0)
 0x2db27d0	1	0x29a6b90	call	foundation	raw-equal	foundation L1Map entry (0x2db27d0)
 0x2db3010	1	0x29a6b90	call	foundation	raw-equal	foundation L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>::entry [global entry; src/node115-base/src/l1_map.rs unchanged; layout-equivalent K/V (valu
 0x2db4d10	1	0x29a6b90	call	foundation	raw-equal	foundation L1Map entry wide (0x2db4d10, layout witnesses)
-0x2db5da0	1	0x2a1dd50	call	foundation	raw-equal	foundation L1Map entry (0x2db5da0)
 0x2dc89a0	1	0x29a6b90	call	foundation	raw-equal	foundation L1Map<[u8; 20], u64>::insert [layout stand-in types] (0x2dc89a0)
 0x2dd20c0	1	0x29a6b90	call	foundation	raw-equal	L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x2dd20c0) [layout stand-in value type]
 0x2de6d90	1	0x29a6b90	call	foundation/rust-core	relocation-qualified	Header and tail release: tail +768 via 0x2de7700
@@ -928,7 +921,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x36c6060	1	0x326a460	call	evm	raw-equal	same compiled body as node115-risk-newtype-de-3c04a00 (0x3c04a00), but 2 of 2 callee/data referents differ: +0x3 0x7bb1d0->0x79daa5, +0xd 0x2f48380->0
 0x36c6080	1	0x2f8fb40	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817hd23a45c2794035c8E
 0x36c6100	6	0x3c27a20	call	abci	raw-equal	LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row
-0x36c8430	3	0x2a1dd50	call	staking	raw-equal	staking is_active_validator complete function (0x36c8430)
 0x36e2350	1	0x4212270	call	foundation/rust-core	relocation-qualified	Rust core driftsort_main layout 0x36e2350 (payload unknown)
 0x36ef0f0	1	0x42119d0	call	foundation/rust-core	relocation-qualified	Rust core driftsort_main layout 0x36ef0f0 (payload unknown)
 0x36fc1d0	1	0x42124c0	call	foundation/rust-core	relocation-qualified	Rust core driftsort_main layout 0x36fc1d0 (payload unknown)
@@ -974,6 +966,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x38983b0	4	0x38df640	call	foundation/vendored-crates	relocation-qualified	alloy-sol-types type-check failure (address) (0x38983b0)
 0x38984a0	1	0x38e1060	call	foundation/vendored-crates	relocation-qualified	alloy-sol-types type-check failure (address,uint16) (0x38984a0)
 0x38988b0	1	0x38e41f0	call	foundation/vendored-crates	relocation-qualified	alloy-sol-types type-check failure (address,uint32) (0x38988b0)
+0x3898ab0	1	0x38e06a0	call	foundation/vendored-crates	relocation-qualified	alloy-sol-types type-check failure (address,address) (0x3898ab0)
+0x3898cd0	1	0x38e2e10	call	foundation/vendored-crates	relocation-qualified	alloy-sol-types type-check failure (uint32,address) (0x3898cd0)
 0x38b3830	1	0x3915d30	call	storage	raw-equal	Prepare owned EVM home for restore (0x38b3830)
 0x38b3ad0	1	0x3915d30	call	storage	raw-equal	EVM shard database hub construction (0x38b3ad0)
 0x38be4a0	1	0x2a6b7a0	call	evm	raw-equal	l1/evm read_precompile_addresses_set (0x38be4a0)
@@ -1010,11 +1004,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x38f74f0	1	0x38bf120	call	action-wire	raw-equal	drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)
 0x38f85e0	1	0x38c2690	call	storage/rust-core	raw-equal	Drop the three loaded EVM tables and hub (0x38f85e0)
 0x38f9130	2	0x38ec5b0	call	foundation	raw-equal	Drop of the rolling record writer, with its last flush, copy (0x38f9130)
-0x38f9750	19	0x38bf120	call	foundation/vendored-crates	raw-equal	alloy-sol-types Error drop glue (0x38f9750)
+0x38f9750	21	0x38bf120	call	foundation/vendored-crates	raw-equal	alloy-sol-types Error drop glue (0x38f9750)
 0x38fa050	5	0x38e1760	call	foundation/rust-core	relocation-qualified	Two Rust buffer drops at 0x38fa050 (layout representative)
 0x38fb070	1	0x38e93e0	call	foundation/vendored-crates	raw-equal	matchit (0.8.4) _ZN4core3ptr52drop_in_place$LT$matchit..escape..UnescapedRoute$GT$17he9fb8e3cf8a4b806E
 0x38fe5f0	1	0x3915d30	call	storage/rust-core	raw-equal	EVM owned directory input drop (0x38fe5f0)
-0x38fec20	18	0x38df640	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3mem4drop17hed2e3b0d2fb1af42E [layout-equivalent type parameters; original node types unknown; profile release]
+0x38fec20	20	0x38df640	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3mem4drop17hed2e3b0d2fb1af42E [layout-equivalent type parameters; original node types unknown; profile release]
 0x38fef20	1	0x38af760	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<alloc::vec::Vec<alt_evm_decode::node::L1ToEvmErc20Transfer>> (0x38fef20)
 0x3904b80	1	0x42119d0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x3905690	2	0x4044ce0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
@@ -1049,6 +1043,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x3b6ebe0	5	0x2f82070	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAcce
 0x3b6faf0	4	0x2f82960	call	foundation/vendored-crates	relocation-qualified	serde_core relocation-qualified match: _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAcce
 0x3b719d0	1	0x2fc0e20	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17hc5986
+0x3beb980	1	0x38e2e10	call	risk	raw-equal	Margin totals over positions, totals
 0x3bf1e20	1	0x38bf120	call	foundation	raw-equal	foundation L1Map get or get_mut (0x3bf1e20)
 0x3c048f0	1	0x38e6d40	call	risk	raw-equal	IndexMap<u64, u64>::get(&key).copied() returning Option<u64> (0x3c048f0)
 0x3c087b0	1	0x38e23a0	call	risk	raw-equal	id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise
@@ -1129,7 +1124,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x3d51450	3	0x38c1280	call	foundation/vendored-crates	raw-equal	rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
 0x3d517e0	6	0x36c5b50	call	foundation/vendored-crates	raw-equal	rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter> (0x3d517e0)
 0x3d54580	10	0x3d47d20	call	foundation/rust-core	raw-equal	core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin 
-0x3d57b80	13	0x38bebf0	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
+0x3d57b80	15	0x38bebf0	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x3d57fc0	6	0x3d48180	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h1134ad4f9362449fE [layout-equivalent type parameters; original 
 0x3d580a0	3	0x3d48180	call	foundation/vendored-crates	raw-equal	rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h32387b4118e731a8E
 0x3d5ce90	1	0x29a6b90	call	evm/rust-alloc	relocation-qualified	alloc from_iter_in_place: Vec<ReceiptWire> -> Vec<Receipt> in place (40-byte EVM receipt: Vec<Log>, gas u64, tx type u8, success bool), forget_allocat
@@ -1246,7 +1241,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x3fb7210	1	0x44f0fe0	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12
 0x3fb8550	1	0x4212d60	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12
 0x3fbb420	1	0x29a6b90	call		none	
-0x3fc1c70	1	0x4044ce0	call	foundation	relocation-qualified	set of (u8, u64) pairs read from JSON (0x3fc1c70)
+0x3fc1c70	1	0x4044ce0	call	foundation	raw-equal	set of (u8, u64) pairs read from JSON (0x3fc1c70)
 0x3fc2320	1	0x40e4060	call	foundation/vendored-crates	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq (0x3fc2320): 26 of 27 references agree
 0x3fc4dd0	1	0x4044ce0	call	foundation/vendored-crates	relocation-qualified	StrRead JSON ERC20-deque (0x3fc4dd0)
 0x3fc63d0	1	0x4077e60	call	foundation/vendored-crates	relocation-qualified	StrRead JSON Authorization-list (0x3fc63d0)
@@ -1302,7 +1297,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x4210c50	1	0x2fae280	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817ha1637711a95a5abcE
 0x4210ce0	1	0x29a6b90	call	evm	raw-equal	EVM pool counted replacement of a per-address transaction vector
 0x4210e00	1	0x434daa0	call	evm	raw-equal	EVM pool address and cached transaction hash membership (0x4210e00)
-0x4210fa0	3	0x2a1dd50	call		none	
 0x42114e0	1	0x29a6b90	call	evm	raw-equal	EVM pool prune by inclusive per-address nonce limit
 0x42119d0	1	0x434daa0	call	evm	raw-equal	evm_pool::trim: rebuild a pool from its best 5,000 transactions (0x42119d0)
 0x4212270	2	0x42119d0	call	evm	raw-equal	EVM pool insertion with conditional expiry, sort, deduplication and limit
@@ -1373,8 +1367,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x434bda0	1	0x29a6b90	call		none	
 0x434cff0	2	0x29620e0	call	evm	raw-equal	EVM account-gated slot lookup (storage)
 0x434d2c0	1	0x434bda0	call	evm	raw-equal	Install one system contract in the EVM state, with the wrapped HYPE slots (0x434d2c0)
-0x434d930	3	0x2a1dd50	call	evm	raw-equal	EVM account view: nonce, balance and code hash, None for empty code
-0x434daa0	3	0x2a1dd50	call	evm	raw-equal	EVM small/big pool insertion, conditional trim and membership status
 0x4350478	2	0x38c2a40	call	foundation/rust-std	relocation-qualified	std (1.95.0) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h2a89cf9824688868E
 0x435059c	3	0x433c5d0	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h07ce149fed6705f1E
 0x4353990	1	0x3d6bc30	call		none	
@@ -1514,10 +1506,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x4469be0	1	0x3284240	call	foundation	raw-equal	MessagePack action reader family (0x4469be0)
 0x4469c20	1	0x2fc83f0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x446bdd0	1	0x38df640	call	assets	raw-equal	available balance: flag = self+0x509; cfg = map@0x60.get(&user copy).unwrap_or(&LazyLock default 0x64fda80); p = GOT 0x64e6d20(cfg, 0, 4, flag, &self+
+0x44ab020	1	0x38e06a0	call	vaults	raw-equal	vaults follower_equity (RE-007 i3925-b4 reconstruction; lead l1/src/vault/mod.rs)
+0x44acdc0	1	0x38e06a0	call	vaults	raw-equal	vaults Vault::lockup_until (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)
 0x44caa00	1	0x44daad0	call	evm	raw-equal	Pretty JSON destination_chain_id newtype (0x44caa00)
 0x44cabb0	1	0x2fc83f0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x44cac30	1	0x3284240	call	evm	raw-equal	serde_derive Deserialize for newtype struct DestinationChainId, instantiated for &mut rmp_serde::Deserializer: tail call to rmp_serde Deserializer::de
-0x44e0810	5	0x38bebf0	call	action-wire/rust-core	relocation-qualified	Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810
+0x44e0810	7	0x38bebf0	call	action-wire/rust-core	relocation-qualified	Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810
 0x44e1540	1	0x44f0fe0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h0d3dea60905bacb4E.llvm.17814043642161245554
 0x44e15b0	1	0x44f0fe0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x44e15b0)
 0x44ec9f0	1	0x44f18f0	call	evm	raw-equal	Reth115 Legacy wire payload MessagePack writer (0x44ec9f0)
@@ -1567,11 +1561,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x452a200	1	0x3d49a60	call	foundation	raw-equal	Rolling record writer, one per record type (0x452a200)
 0x452a3e0	1	0x3d48af0	call	foundation	raw-equal	Rolling record writer, one per record type (0x452a3e0)
 0x452a5c0	1	0x3d49270	call	foundation	raw-equal	Rolling record writer, one per record type (0x452a5c0)
-0x452a890	20	0x269f5c0	call	foundation	raw-equal	Boxed panic payload to owned string (0x452a890)
+0x452a890	22	0x269f5c0	call	foundation	raw-equal	Boxed panic payload to owned string (0x452a890)
 0x452d3a0	1	0x3bca9b0	call	foundation/rust-core	raw-equal	Rust drop_in_place for callback slice
 0x4545820	1	0x42124c0	call	foundation/rust-alloc	raw-equal	exact copy of node115-heap-rows-24b94d0 (0x24b94d0); every callee and data referent is equivalent. Source window: alloc BinaryHeap::push (64-byte rows
 0x4551930	1	0x38e1760	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4551930)
 0x4551fd0	2	0x29a6b90	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4551fd0)
+0x4553090	1	0x38e06a0	call	action-dispatch/rust-alloc	raw-equal	masked twin of FDE 0x24cd450 (0x4553090)
 0x4556410	2	0x38e5d00	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) binary_search_by for a probe row layout [stand-in types; caller not shown to be L1Map] (0x4556410)
 0x45584b0	1	0x38e4880	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x45584b0)
 0x4559810	1	0x43c8b20	call	foundation/rust-alloc	raw-equal	alloc VecDeque::binary_search_by on wide key, 64-byte row (0x4559810)
@@ -1608,17 +1603,16 @@ target	functions	first_user	how	owner	compare_state	label
 0x46aac00	3	0x38e0100	call	assets	raw-equal	resolve::asset (RE-004 i3908-b19 reconstruction; lead l1/src/spot_meta.rs)
 0x46dc450	1	0x38bf120	call	foundation/vendored-crates	relocation-qualified	indexmap 2.5.0 IndexMap<K, V, RandomState>::contains_key with a 20-byte key and a 64-byte value (stand-in types User([u8; 20]) / Val([u64; 8]); built 
 0x46dd7f0	39	0x306e0f0	address	action-wire/rust-core	raw-equal	action-wire SendMultiSig Display reference (0x46dd7f0)
-0x46de430	13	0x38bebf0	call	action-wire	raw-equal	Action error reply converter (0x46de430)
+0x46de430	15	0x38bebf0	call	action-wire	raw-equal	Action error reply converter (0x46de430)
 0x46df170	1	0x38e5d00	call	assets	raw-equal	BOLE scaled balance halves (0x46df170)
 0x46df5c0	1	0x38e0100	call	orderbook	raw-equal	l1/book best price of both sides, through SmallMap::first (0x46df5c0)
 0x46ec470	5	0x38bebf0	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x46ef2f0	1	0x433bcf0	call	evm/rust-core	raw-equal	core () _ZN4core4hash11BuildHasher8hash_one17h0c05074ab5210fa1E
 0x46f32c0	20	0x3fdcc90	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h8d2e9ae6a27e54bfE
 0x46f3570	1	0x4212d60	call	action-wire/vendored-crates	relocation-qualified	same compiled body as node115-aw-twap-custom-2e325b0 (0x2e325b0), but 2 of 12 callee/data referents differ: +0x79 0x2df6730->0x46ec470, +0xd2 0x2df673
-0x46f3eb0	4	0x2a1dd50	call	evm	raw-equal	HyperEVM chain spec by network: match over a 4-variant enum returning one of four LazyLock<Arc<ChainSpec>> statics (forced through Once::call_once_for
-0x46f3fc0	3	0x2a1dd50	call	l1-shared	raw-equal	l1-shared ChainExt::chain_config (RE-010-node115-action-logic-byte-matches)
+0x46f3eb0	1	0x433dc40	call	evm	raw-equal	HyperEVM chain spec by network: match over a 4-variant enum returning one of four LazyLock<Arc<ChainSpec>> statics (forced through Once::call_once_for
 0x4713ba0	14	0x366c510	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13s
-0x4716be0	1	0x38bebf0	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h669d320be41f4025E
+0x4716be0	2	0x38bebf0	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h669d320be41f4025E
 0x4716cc0	1	0x38e4880	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h5ca06024f73ed116E
 0x47172c0	1	0x38e6d40	call	foundation/vendored-crates	raw-equal	indexmap (1.9.3,2.5.0) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h19dee1044d70422fE.llvm.15758350166072848562 (one of 2 identical bodies)
 0x4717440	1	0x38e3cf0	call	action-dispatch/rust-std	raw-equal	action-dispatch RandomState / DefaultHasher address hash
@@ -1750,9 +1744,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x4d44f80	1	0x4bf7ee0	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option1
 0x4d45840	1	0x4a81810	call	foundation/vendored-crates	relocation-qualified	<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_option::<serde_core::de::i
 0x4d6dbd0	1	0x492a500	call	consensus	raw-equal	<Nonce as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x4d6dbd0)
-0x4da56b0	2	0x4fb7b60	call	foundation	raw-equal	foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)
-0x4dc0680	2	0x4fb7b60	call	foundation	raw-equal	foundation L1Map get or get_mut (0x4dc0680)
-0x4dc91f0	2	0x4fb7b60	call	foundation	raw-equal	foundation L1Map entry (0x4dc91f0)
 0x4e105f0	1	0x47d63d0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h8416c
 0x4e10e40	1	0x47d6d00	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h14d8e
 0x4e13d50	1	0x48132d0	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h6025f
@@ -1796,10 +1787,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4f016e0	1	0x49f8310	call	foundation/vendored-crates	relocation-qualified	serde::__private::de::missing_field::<Signature, E>: Err through the y_parity bool niche (2 at +0x40), field name from the caller; sole caller 0x49f83
 0x4f01740	1	0x49f8310	call	foundation/vendored-crates	relocation-qualified	alloy_primitives 1.7.3 _ZN16alloy_primitives9signature3sig15signature_serde101_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..
 0x4f01960	1	0x47df990	call	foundation/vendored-crates	relocation-qualified	alloy_primitives 1.7.3 _ZN16alloy_primitives9signature3sig15signature_serde101_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..
-0x4f0dfb0	2	0x4fb7b60	call	action-dispatch/vendored-crates	relocation-qualified	EVM four-limb product via ruint addmul
-0x4f30850	2	0x4fb7b60	call	storage/rust-core	raw-equal	exact copy of node115-rust-core-storage-archive-value-ownership-176fa90 (0x176fa90); every callee and data referent is equivalent. Source window: Conv
 0x4f32b70	1	0x547e630	call	foundation/vendored-crates	relocation-qualified	exact copy of node115-i3929-hse2-29ecb50 (0x29ecb50); every callee and data referent is equivalent. Source window: revm_context relocation-qualified m
-0x4fb12f0	2	0x4fb7b60	call	foundation/vendored-crates	raw-equal	ruint Uint<256,4>::overflowing_add
 0x4fb2950	6	0x5b5ecf0	call	evm/vendored-crates	relocation-qualified	ruint Uint<64,1> via Vec MessagePack (0x4fb2950)
 0x4fb2b40	3	0x5af6ea0	call	foundation/vendored-crates	raw-equal	ruint (1.21.1) _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C
 0x4fb2d10	6	0x5b5ea70	call	foundation/vendored-crates	relocation-qualified	ruint 1.21.1 _ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$9serialize17he09902bdf06e5e84E
@@ -1918,7 +1906,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x547e630	2	0x5480200	call		none	
 0x547f9e0	1	0x547fd60	call	evm	raw-equal	evm struct serialize EvmBlockTracker (0x547f9e0)
 0x547fce0	1	0x48132d0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h8e336e604f1776eeE
-0x55ffa50	2	0x4fb7b60	call	abci	raw-equal	ABCI state account check over quote rows (0x55ffa50)
 0x5616320	17	0x489d540	address	abci/rust-core	raw-equal	Rust 1.95.0 core, capture string formatting (0x5616320)
 0x5617020	1	0x5678810	call	abci	raw-equal	ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x5617020
 0x5617130	1	0x547f9e0	call	foundation	raw-equal	foundation struct serialize BucketGuard (0x5617130)
@@ -1926,7 +1913,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x562bc00	1	0x547e630	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a byte-tagged two-variant enum whose payloads are dropped by the functions bound to revm ExecutionResult and EVMErro
 0x5632360	1	0x547e630	call	foundation/vendored-crates	relocation-qualified	exact copy of node115-i3929-hse2-29ecb50 (0x29ecb50); every callee and data referent is equivalent. Source window: revm_context relocation-qualified m
 0x5632ee0	1	0x547e630	call	evm/vendored-crates	raw-equal	evm node115-dep-i3918-evm-logdata-drop-5632ee0 (0x5632ee0)
-0x563a360	1	0x547e630	call		none	
+0x563a360	1	0x547e630	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place for a context container with shared parameters, local message and frame stack, layout model (0x563a360)
 0x563b090	1	0x547e630	call	foundation/rust-core	relocation-qualified	exact copy of node115-w20-unattributed-a-29f0370 (0x29f0370); every callee and data referent is equivalent. Source window: core (rustc-1.95.0-sysroot)
 0x563bd10	1	0x547e630	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alloc::vec::Vec<alt_state_decode::spot_evm::AlloyLog>> (0x563bd10)
 0x56705f0	1	0x547fd60	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field
@@ -2076,7 +2063,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x5ae2b10	1	0x4af5c80	call	evm	raw-equal	<<alt_evm_decode::TxEip4844Wire as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decod
 0x5ae2ce0	1	0x4905bb0	call	evm	raw-equal	masked twin of FDE 0x22dd6f0 (0x5ae2ce0)
 0x5ae30b0	1	0x4905bb0	call	evm	raw-equal	<<alt_evm_decode::TxEip7702Wire as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decod
-0x5ae6250	2	0x4fb7b60	call	evm	raw-equal	recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x5ae6250, second copy)
 0x5aea250	6	0x48b4770	call	foundation/vendored-crates	relocation-qualified	alloy_eips 2.1.1 _ZN257_$LT$$LT$alloy_eips..eip4895.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$..dese
 0x5aea2c0	5	0x48b4770	call	foundation/vendored-crates	relocation-qualified	alloy_consensus 2.1.1 _ZN292_$LT$$LT$alloy_consensus..transaction..eip1559.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..t
 0x5af7a60	2	0x5673ff0	call	evm	raw-equal	<evm_ser::evm::m_evmblock::EvmBlock as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWri
@@ -2144,7 +2130,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5b7b0e0	1	0x5480650	call	assets/rust-alloc	relocation-qualified	alloc (rustc 1.95.0 sysroot) Vec<[u64; 4]>::from_iter over GenericShunt<array::IntoIter<Option<[u64; 4]>, 1>, Option<Infallible>> (Option<Vec<_>> coll
 0x5b883e0	1	0x5480200	call	assets/rust-alloc	relocation-qualified	alloc (rustc 1.95.0 sysroot) Vec<[u64; 4]>::from_iter over GenericShunt<array::IntoIter<Option<[u64; 4]>, 2>, Option<Infallible>> (Option<Vec<_>> coll
 0x5ba73c0	3	0x5af7a60	call	foundation/vendored-crates	relocation-qualified	Reth sealed block Clone before Reth115 conversion (layout probe) (0x5ba73c0)
-0x5bb19f0	20	0x269f5c0	call	foundation/rust-std	raw-equal	Rust _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+0x5bb19f0	22	0x269f5c0	call	foundation/rust-std	raw-equal	Rust _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
 0x5bc3d60	4	0x38e23a0	call	evm/rust-alloc	raw-equal	alloc () _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hc8021089d094c382E
 0x5bcc8d0	1	0x4345010	call	foundation/vendored-crates	relocation-qualified	reth-chainspec builder inserts Paris and Shanghai (0x5bcc8d0)
 0x5bccf90	1	0x4345010	call	evm/vendored-crates	relocation-qualified	reth-chainspec fork ChainSpecBuilder::build: Paris TTD lookup, genesis/chain expects, ..Default spec
@@ -2155,7 +2141,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x5bdfa50	1	0x547e630	call	foundation/vendored-crates	relocation-qualified	revm-context (18.0.3) _ZN12revm_context2tx12TxEnvBuilder5build17h484d49d1b93934a9E
 0x5be0aa0	1	0x433dc40	call	foundation/vendored-crates	relocation-qualified	revm-context-interface 19.0.3/41.0.0/43.0.2: one of 6 identical bodies, e.g. _ZN22revm_context_interface3cfg10gas_params9GasParams8new_spec17hb7e9f9ba
 0x5be3400	1	0x547e630	address	evm/vendored-crates	relocation-qualified	revm-context-interface (41.0.0) <JournalEntry as JournalEntryTr>::revert: undo one journal entry on the EvmState and transient storage maps (hashbrown
-0x5be3cd0	3	0x2a1dd50	call	foundation/vendored-crates	relocation-qualified	revm-context-interface 19.0.3/41.0.0: one of 3 identical bodies, e.g. _ZN22revm_context_interface3cfg3gas24calculate_initial_tx_gas17h60ff46730a2f41da
 0x5be3ec0	4	0x29a6b90	call	foundation/rust-alloc	relocation-qualified	alloc::sync::Arc<T, A>::drop_slow, references unconfirmed (0x5be3ec0): 1 of 1 references agree
 0x5be4f10	3	0x3879900	call	foundation/vendored-crates	raw-equal	hashbrown (0.12.3,0.17.2) _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h7de5b2c6bcaf7451E
 0x5be7910	1	0x547e630	call	foundation/vendored-crates	relocation-qualified	revm_handler::MainContext::mainnet for Context (0x5be7910)
@@ -2170,7 +2155,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5c56b60	40	0x1e08c10	call	foundation/vendored-crates	raw-equal	serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT
 0x5c84210	1	0x42119d0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
 0x5c842e0	4	0x3d48af0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
-0x5c87d50	6	0x38bebf0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+0x5c87d50	7	0x38bebf0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
 0x5d34a00	3	0x3d48af0	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_create
 0x5d34a50	3	0x3d48af0	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_put
 0x5d35010	4	0x38c2a40	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_pinnableslice_destroy
@@ -2178,8 +2163,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x5d3a910	3	0x3d48af0	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_destroy
 0x633a380	3	0x29620e0	call	foundation/native-libraries	raw-equal	sha3-asm (0.1.9) KECCAK_ASM_SHA3_absorb
 0x633a460	3	0x29620e0	call	foundation/native-libraries	raw-equal	sha3-asm (0.1.9) KECCAK_ASM_SHA3_squeeze
-0x6355830	41	0x176ed40	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+0x6355830	43	0x176ed40	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
 0x63577f0	1	0x3ec4290	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx
 0x635a7a0	1	0x1769260	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_realloc
-0x635de30	187	0x1769260	address call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x635de30	189	0x1769260	address call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
 0x63efec0	2	0x38c2000	call	foundation/compiler-builtins	raw-equal	Rust 1.95.0 compiler-builtins __udivti3

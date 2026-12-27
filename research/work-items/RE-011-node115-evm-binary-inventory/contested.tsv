@@ -1,0 +1,14 @@
+start	bytes	owner_on_main	rule	strength	also_counted_by	evidence_here
+0x275d6d0	516	abci	R1	probable	abci	uses the names of Mempool: address_to_txs len
+0x29a67c0	844	abci	R1	strong	abci	uses the names of HyperEvm: small_block_context big_block_context
+0x2a1d030	431	abci	R1	probable	abci	uses the names of BuildBlockContext: mempool latest_block
+0x2f87e00	739	evm	R1	probable	abci	reader of LtHash or LtHashes: every path up its call graph ends in 0x38c2690, whose Location is l1/src/evm/evm_db.rs. The type row is a split between abci and evm
+0x2f8fb40	499	evm	R1	probable	abci	reader of LtHash or LtHashes: every path up its call graph ends in 0x38c2690, whose Location is l1/src/evm/evm_db.rs. The type row is a split between abci and evm
+0x326a460	6358	evm	R1	probable	abci	reader of LtHash or LtHashes: every path up its call graph ends in 0x38c2690, whose Location is l1/src/evm/evm_db.rs. The type row is a split between abci and evm
+0x3332c00	5670	evm	R1	probable	abci	reader of LtHash or LtHashes: every path up its call graph ends in 0x38c2690, whose Location is l1/src/evm/evm_db.rs. The type row is a split between abci and evm
+0x36c5b50	405	abci	R1	probable	abci	writer of LtHash: every path up its call graph ends in 0x38c2580, whose Location is l1/src/evm/hash.rs. The type row is a split between abci and evm
+0x40833f0	2972	evm	R1	probable	abci	reader of LtHash or LtHashes: every path up its call graph ends in 0x38c2690, whose Location is l1/src/evm/evm_db.rs. The type row is a split between abci and evm
+0x411f770	2989	evm	R1	probable	abci	reader of LtHash or LtHashes: every path up its call graph ends in 0x38c2690, whose Location is l1/src/evm/evm_db.rs. The type row is a split between abci and evm
+0x518cc60	516	abci	R1	probable	abci	uses the names of Mempool: address_to_txs len
+0x5673ff0	919	abci	R1	strong	abci	uses the names of HyperEvm: small_block_context big_block_context
+0x5678810	431	abci	R1	probable	abci	uses the names of BuildBlockContext: mempool latest_block

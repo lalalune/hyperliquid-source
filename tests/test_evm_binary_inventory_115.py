@@ -104,6 +104,24 @@ class EvmBinaryInventory115Test(unittest.TestCase):
         called = [r for r in rows("calls.tsv") if r["how"] != "address"]
         self.assertEqual([r["target"] for r in called if r["compare_state"] == "none"], self.measure["call_targets"]["without_a_window"])
 
+    def test_open_relocation_fields_have_a_destination(self) -> None:
+        fields, state = rows("fields.tsv"), {r["start"]: r["compare_state"] for r in self.owned}
+        self.assertEqual({r["start"] for r in fields}, {a for a, s in state.items() if s == "relocation-qualified"})
+        self.assertTrue(all(r["destination"] for r in fields))
+        self.assertEqual(len(fields), self.measure["open_fields"]["fields"])
+        self.assertEqual(sum(not r["covered_by"] for r in fields), self.measure["open_fields"]["destination_not_in_a_window"])
+
+    def test_all_21_read_precompile_handlers_are_counted(self) -> None:
+        """0x38e06a0 and 0x38e2e10 hold a Location of another component and were missing in the first version."""
+        found = [r for r in self.owned if r["evidence"].startswith("read precompile handler")]
+        self.assertEqual(len(found), 21)
+        self.assertLessEqual({"0x38e06a0", "0x38e2e10"}, {r["start"] for r in found})
+
+    def test_functions_counted_twice_stand_on_a_sign(self) -> None:
+        by = {r["start"]: r for r in self.owned}
+        for r in rows("contested.tsv"):
+            self.assertIn(by[r["start"]]["strength"], ("strong", "probable"), r["start"])
+
     def test_corrupted_rows_are_noticed(self) -> None:
         for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "none"), ("strength", "none")):
             changed = [dict(r) for r in self.rows]
@@ -115,7 +133,7 @@ class EvmBinaryInventory115Test(unittest.TestCase):
 
         doc = json.loads(lzma.decompress((PKT / "evidence.json.xz").read_bytes()))
         held = {hex(w["start"]) for w in doc["windows"]}
-        self.assertEqual(held, {r["start"] for r in self.owned if r["compare_state"] != "none"})
+        self.assertEqual(held, {r["start"] for r in self.owned if r["compare_state"] not in ("none", "other-extent")})
         self.assertEqual(doc["target_sha256"], self.summary["target_sha256"])
 
     def test_one_fixstr_header_introduces_one_written_key(self) -> None:
