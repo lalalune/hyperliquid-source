@@ -81,6 +81,8 @@ class CtxFeedTests(unittest.TestCase):
             self.assertEqual(site + 5 + rel, 0x6363560, hex(site))
 
     def test_manifest_coverage(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-ctxfeed/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_ctxfeed.py', '../../../tests/test_node115_lu_ctxfeed_identity.py', '../../../tools/node115_lu_ctxfeed.py', 'EVIDENCE.md', 'README.md', 'ctx_entry.hex', 'ctx_entry.objdump.txt', 'ctx_gate.hex', 'ctx_gate.objdump.txt', 'ctx_gen.hex', 'ctx_gen.objdump.txt', 'ctx_site1.hex', 'ctx_site1.objdump.txt', 'ctx_site3.hex', 'ctx_site3.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [l.split() for l in f if l.strip()]
         paths = {p for _, p in entries}
