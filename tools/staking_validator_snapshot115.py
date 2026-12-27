@@ -602,6 +602,13 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x52, 0x53) and not opsize and not repne:
+            # Packed (bare) and scalar (F3) reciprocal / reciprocal
+            # square root of packed singles; 66/F2 forms are invalid.
+            reg, rm = modrm(True)
+            name = ("rsqrt" if two == 0x52 else "rcp") + \
+                ("ss" if rep else "ps")
+            return finish(name, ("x", reg), rm, 4 if rep else 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1232,6 +1239,35 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("rsqrtps", "rcpps", "rsqrtss", "rcpss"):
+            def approx_lane(bits):
+                value = struct.unpack("<f", struct.pack(
+                    "<I", bits & MASK[4]))[0]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                if value == 0.0:
+                    result = math.inf
+                elif op.startswith("rsqrt"):
+                    if value < 0:
+                        return 0xFFC00000
+                    result = 1.0 / math.sqrt(value)
+                else:
+                    result = 1.0 / value
+                if value == 0.0 and bits >> 31:
+                    result = -result
+                return struct.unpack("<I", struct.pack(
+                    "<f", result))[0]
+            if op.endswith("ss"):
+                src = self.xmm[row.b[1]] & MASK[4] \
+                    if row.b[0] == "x" else self.memory.read(
+                        self.address(row.b), 4)
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) \
+                    | approx_lane(src)
+            else:
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    approx_lane((src >> (32 * lane)) & MASK[4])
+                    << (32 * lane) for lane in range(4))
         else:
             self.step_vector(row, op)
         return row.next
