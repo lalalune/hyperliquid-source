@@ -5,7 +5,11 @@ use l1_shared::bole_quote::{Deposit, Leg, Reserve, Side};
 fn compare_deposit_quotes() {
     let data = include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/vectors.txt");
     assert_eq!(data.lines().skip(1).count(), 384);
-    for row in data.lines().skip(1) {
+    let trials =
+        include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/settlement.txt");
+    assert_eq!(trials.lines().skip(1).count(), 1514);
+    let mut trials = trials.lines().skip(1).peekable();
+    for (i, row) in data.lines().skip(1).enumerate() {
         let f: Vec<_> = row.split_ascii_whitespace().collect();
         let value = |i: usize| f[i].parse::<u64>().unwrap();
         let leg = Leg {
@@ -44,34 +48,50 @@ fn compare_deposit_quotes() {
             let expected = f[15].split(',').next().unwrap().parse::<u64>().ok();
             assert_eq!(capped.ok(), expected, "{row}");
         }
+        let project = |change: l1_shared::bole_quote::Change| {
+            let r = change.reserve;
+            let total = match op {
+                Deposit::Supply(_) => {
+                    assert_eq!(r.borrow, other);
+                    r.supply.total_shares
+                }
+                Deposit::Repay(_) => {
+                    assert_eq!(r.supply, other);
+                    r.borrow.total_shares
+                }
+            };
+            let words = [
+                change.moved,
+                change.leg.shares,
+                change.leg.carried,
+                total,
+                r.cash,
+                r.realized_fees,
+                r.pending_fees,
+            ];
+            words.map(|v| v.to_string()).join(",")
+        };
         let (tag, result) = match op.quote_same_time(registered, leg, min) {
             Err(_) => (3, String::from("-")),
             Ok(None) => (2, String::from("-")),
-            Ok(Some(change)) => {
-                let r = change.reserve;
-                let total = match op {
-                    Deposit::Supply(_) => {
-                        assert_eq!(r.borrow, other);
-                        r.supply.total_shares
-                    }
-                    Deposit::Repay(_) => {
-                        assert_eq!(r.supply, other);
-                        r.borrow.total_shares
-                    }
-                };
-                let words = [
-                    change.moved,
-                    change.leg.shares,
-                    change.leg.carried,
-                    total,
-                    r.cash,
-                    r.realized_fees,
-                    r.pending_fees,
-                ];
-                (0, words.map(|v| v.to_string()).join(","))
-            }
+            Ok(Some(change)) => (0, project(change)),
         };
+        let prefix = format!("{i} ");
+        let mut found = false;
+        while let Some(trial) = trials.next_if(|line| line.starts_with(&prefix)) {
+            let fields: Vec<_> = trial.split_ascii_whitespace().collect();
+            let supplied = (fields[1] != "None").then(|| fields[1].parse().unwrap());
+            let actual = match op.settle_same_time(registered, leg, min, supplied) {
+                Err(e) => format!("3 {} -", e as u8),
+                Ok(None) => "2 - -".to_owned(),
+                Ok(Some(change)) => format!("0 - {}", project(change)),
+            };
+            assert_eq!(actual, fields[2..].join(" "), "{row} / {trial}");
+            found = true;
+        }
+        assert!(found, "{row}");
         assert_eq!(tag, value(19), "{row}");
         assert_eq!(result, f[20], "{row}");
     }
+    assert!(trials.next().is_none());
 }

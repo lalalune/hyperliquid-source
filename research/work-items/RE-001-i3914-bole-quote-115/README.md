@@ -128,3 +128,45 @@ The second probe in second.log spans 8570 bytes against 8338, frame
 0x608 against 0x9d8. Both probe builds use the earlier harness's opaque
 helpers. The paired replay compares the two target functions directly.
 It does not establish either full Rust probe's identity.
+
+## Nested settlement at 0x2bb7270
+
+The FDE [0x2bb7270, 0x2bb9893) has an independent optional quantity
+at request +0/+8 and a separate operation and request bound at +0x10/+0x18.
+The wrapper at 0x2762570 copies both pairs at 0x276258b, 0x276258e,
+0x276267b and 0x276268f before calling at 0x27626a6. The simulation
+reserve map adds one level of indirection here. The outermost two
+overrides are empty in the fixtures.
+
+* Without the optional quantity, the registered cases match the first
+  quote's limits, retries, initial equity counts, alerts and projections
+  in both modes. With no reserve, the inner function returns tag 3,
+  code 12. The portfolio entry checks the registry first and returns 2.
+* A supplied quantity branches from 0x2bb7489 to 0x2bb8040 on the
+  first pass. There is no initial price conversion or cap computation.
+  At 0x2bb7df8 the quantity tag ends the loop even on refusal. Reserve
+  updates and minimum checks still run for nonzero deposits. Setting
+  the supplied quantity to the request bound changed 53 of 384 projected
+  results relative to the portfolio quote.
+* The check at 0x2bb8ddb uses the amount **after** the reserve update.
+  An increase beyond the bound gives code 8. On success the extra bytes
+  include the input address at +0xf0, movement at +0x108 and inflow
+  at +0x110. These differ from the shorter portfolio return layout.
+
+Run `python3 -B "$q/settlement.py"` and the Rust test above.
+[settlement.txt](settlement.txt) indexes the first file's cases from zero.
+Each uses the calculated path and distinct supplied quantities from zero,
+the bound and its saturating successor. Both modes give the same 1514
+records. The Rust test compares every tag, refusal byte and seven-value
+success projection. The three controls in [settlement.log](settlement.log)
+change retry termination, the bound comparison and the refusal byte.
+The log includes hashes for the extended Rust implementation and test,
+superseding only the earlier source hashes in offline.log.
+
+The two selector pairs come from the [caller study](../RE-001-i3914-bole-levels-115/).
+Deposit tags and optional amounts here are direct synthetic inputs.
+The observed two-leg caller passes withdraw and borrow. No claim is
+made that the caller supplies every tested combination. Access checks
+and the balance check after return to the wrapper are outside this
+replay. The Rust projection omits address and direction fields, inactive
+bytes and alert side effects. No byte window is claimed.

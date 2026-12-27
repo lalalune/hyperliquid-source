@@ -27,6 +27,10 @@ class Quote(cpu.Machine):
     entry = ENTRY
     conversion, equity, cap_site, scale_site = 0x2C62DD1, 0x2C63D85, 0x2C632E2, 0x2C639C5
     mode = 0
+    moved_offset = 0xF0
+    quantity_reg = cpu.R10
+    capped_reg = cpu.RBX
+    copies = (255, 223, 167, 40, 176)
 
     def __init__(self, image, patches=None):
         super().__init__(image, patches)
@@ -63,7 +67,7 @@ class Quote(cpu.Machine):
 
     def copy(self):
         r = self.regs
-        require(r[cpu.RDX] in (255, 223, 167, 40, 176), f"payload size {r[cpu.RDX]}")
+        require(r[cpu.RDX] in self.copies, f"payload size {r[cpu.RDX]}")
         self.memory.copy(r[cpu.RDI], r[cpu.RSI], r[cpu.RDX])
         r[cpu.RAX] = r[cpu.RDI]
 
@@ -73,9 +77,9 @@ class Quote(cpu.Machine):
         if row.va == self.equity:
             self.equities += 1
         if row.va == self.cap_site:
-            self.capped.append(self.regs[cpu.RBX])
+            self.capped.append(self.regs[self.capped_reg])
         if row.va == self.scale_site:
-            self.quantities.append(self.regs[cpu.R10])
+            self.quantities.append(self.regs[self.quantity_reg])
         return super().step(row)
 
     def evaluate(self, op, requested, shares, carried, total, cap, user_cap, index,
@@ -111,7 +115,7 @@ class Quote(cpu.Machine):
             require(mem.read(OUT + 0xE8, 8) == TOKEN and mem.read(OUT + 0xB8, 8) == CLONE, "result")
             require(mem.read(CLONE, 8) == TOKEN, "cloned key")
             result = [mem.read(at, 8) for at in (
-                OUT + 0xF0, CLONE + leg + 8, CLONE + leg, OUT + side,
+                OUT + self.moved_offset, CLONE + leg + 8, CLONE + leg, OUT + side,
                 OUT + 24, OUT + 32, OUT + 40)]
         else:
             result = []
