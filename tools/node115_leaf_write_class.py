@@ -15,6 +15,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
@@ -220,9 +231,9 @@ def main():
 
     # disjointness vs all prior packets (merged tree + prior worktrees)
     paths = set()
-    for p in glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json")):
+    for p in _sorted_paths(glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json"))):
         paths.add(os.path.realpath(p))
-    for p in glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json"):
+    for p in _sorted_paths(glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json")):
         paths.add(os.path.realpath(p))
     paths.discard(os.path.realpath(RECORDS))
     claimed = []
