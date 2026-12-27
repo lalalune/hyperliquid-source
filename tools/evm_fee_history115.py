@@ -4,6 +4,21 @@
 All records are read from ELF file bytes. No target execution or external tool
 is used. Captured code windows are evidence only; they are never executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -1132,7 +1147,7 @@ def collect(data):
     forks = image.forks()
     constants = image.constants()
     field_gates = image.field_gate_rows()
-    upper = next(row['binary64'] for row in constants['binary64_constants'] if row['label'] == 'percentile_upper')
+    upper = _next_required((row['binary64'] for row in constants['binary64_constants'] if row['label'] == 'percentile_upper'), "row['binary64'] matching row['label'] == 'percentile_upper'")
     pcap = constants['percentile_count_cap']
     cap = constants['block_count_cap']
     cases = [
