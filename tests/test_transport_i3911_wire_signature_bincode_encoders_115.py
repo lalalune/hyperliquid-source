@@ -55,6 +55,7 @@ class TransportI3911WireSignatureBincodeEncodersTest(unittest.TestCase):
         cls.text = next(s for s in sections(cls.target) if s["name"] == ".text")
 
     def test_manifest_sha256_integrity_and_forbid_unsafe(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'comparison.json', 'link.rs', 'placed.bin', 'unlinked.bin', 'verify.py', 'wire_sig_lib.rs'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [
             ln.strip()
