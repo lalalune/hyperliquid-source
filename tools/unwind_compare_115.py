@@ -168,6 +168,16 @@ class Image:
         for name in ('.eh_frame', '.text', '.gcc_except_table', '.symtab',
                      '.strtab', '.dynsym', '.dynstr', '.rela.dyn'):
             require(sum(s['name'] == name for s in secs) <= 1, f'duplicate section: {name}')
+        _want_types = {'.eh_frame': 1, '.text': 1,
+                       '.gcc_except_table': 1, '.symtab': 2,
+                       '.strtab': 3, '.dynsym': 11, '.dynstr': 3,
+                       '.rela.dyn': 4}
+        for s in secs:
+            want = _want_types.get(s['name'])
+            if want is not None:
+                require(s['type'] == want,
+                        f"section {s['name']} has wrong type "
+                        f"{s['type']}, want {want}")
         self.secs = {s['name']: s for s in secs}
         self.cies, fdes = eh_frame_records(data, list(self.secs.values()))
         self.fdes = {f['start']: f for f in fdes}
