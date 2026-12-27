@@ -18,7 +18,7 @@ class AgySerializationIdentityClosure115Tests(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         lines = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
-        self.assertGreaterEqual(len(lines), 3)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines if ln.strip()}, {'README.md', 'records.json', 'verify.py'})
         for line in lines:
             want, name = line.split("  ", 1)
             got = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
