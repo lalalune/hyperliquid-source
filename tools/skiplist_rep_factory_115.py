@@ -224,6 +224,15 @@ def _field(obj, name):
     raise ValueError("%s is missing field %r"
                      % (type(obj).__name__, name)) from None
 
+def _exact_int(value, name):
+    # A native register/dword operand: True aliases 1, an int
+    # subclass masks through its own __and__, and a str/float/None
+    # spelling crashed raw on the mask instead of refusing.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 class Memory:
     """A flat byte-addressable stand-in for the target's memory."""
 
@@ -306,7 +315,7 @@ def huge_align(value):
     (ja at 0x605cfb0, jae at 0x605cfc1) and rounded up to a 16-byte
     boundary. The upper bound is 0x1000 + 0x7ffff000, added to rax at
     0x605cfb8 before the compare and return."""
-    value = value & 0xFFFFFFFFFFFFFFFF
+    value = _exact_int(value, "value") & 0xFFFFFFFFFFFFFFFF
     if value <= 0x1000:
         return 0x1000
     if value >= 0x1000 + 0x7FFFF000:
@@ -321,7 +330,7 @@ def shard_bits(hardware_concurrency):
     3 when s32(hw) <= 8, else the smallest ecx >= 4 with
     s32(1 << (ecx & 31)) >= s32(hw). For s32(hw) > (1 << 30), the
     32-bit shift loop wraps to -2**31 at ecx=31 and diverges."""
-    hw = hardware_concurrency & 0xFFFFFFFF
+    hw = _exact_int(hardware_concurrency, "hardware_concurrency") & 0xFFFFFFFF
     if hw >= 0x80000000:
         hw -= 0x100000000
     if hw <= 8:
@@ -337,7 +346,7 @@ def shard_bits(hardware_concurrency):
 def arena_block_size(rsi):
     """0x605e010: unsigned 64-bit shr $3 (0x605e03e), capped at 0x20000
     when u64(rsi) >= 0x100000 (cmp + cmovae at 0x605e042..0x605e051)."""
-    rsi = rsi & 0xFFFFFFFFFFFFFFFF
+    rsi = _exact_int(rsi, "rsi") & 0xFFFFFFFFFFFFFFFF
     if rsi >= ARENA_BLOCK_CAP_INPUT:
         return ARENA_BLOCK_CAP
     return rsi >> 3
