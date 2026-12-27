@@ -231,6 +231,24 @@ def test_metaclass_lying_payload_refused():
     assert hash_entry(bytearray(b"abc"), 0) == 0xAC7E1F42
 
 
+def test_non_byte_format_memoryview_refused():
+    # A bool-format view has itemsize 1, so it slipped past the
+    # width check and hashed as its 0/1 storage; prefixed byte
+    # spellings are likewise not the plain formats sibling models
+    # accept. Only None/"B"/"b"/"c" spell the char span.
+    for view in (memoryview(b"\x01\x00\x02").cast("?"),
+                 memoryview(b"abc").cast("@B")):
+        try:
+            hash_entry(view, 0)
+        except ValueError:
+            continue
+        raise AssertionError("non-byte-format view accepted: %r"
+                             % (view.format,))
+    for fmt in ("B", "b", "c"):
+        assert hash_entry(memoryview(b"abc").cast(fmt), 0) == 0xAC7E1F42
+    assert hash_entry(memoryview(b"abc"), 0) == 0xAC7E1F42
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
