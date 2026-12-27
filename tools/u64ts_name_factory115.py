@@ -126,6 +126,17 @@ sequences, with every constant verified against the binary by
 are checked against each other and against the binary's bytes.
 """
 
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -667,8 +678,8 @@ def verify(binary_path):
         "k_class_name_len": len(k_class_name_internal()),
         "name_cache_first": NameCache().name(),
         "factory_object_size": FACTORY_OBJECT_SIZE,
-        "factory_timestamp_size": dict(
-            (o, v) for o, _s, v, _n in FACTORY_LAYOUT)[0x28],
+        "factory_timestamp_size": strict_dict((
+            (o, v) for o, _s, v, _n in FACTORY_LAYOUT))[0x28],
         "forwarder_target": hex(forwarder_target()),
     }
     expected = {
