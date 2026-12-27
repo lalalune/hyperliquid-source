@@ -1,0 +1,6 @@
+0x2c4efa0..0x2c4fa23 [SimAux, perp_dexs+0x7c0]: 2691 B, raw_equal=2522/2691, non_reloc=2519/2519 (0 diffs), relocs=43/43 bound, caller=0x2c490a3 in 0x2c47660, unwind=equal (3ed8dcdf28eefe5b, FDE=84B, LSDA=69B)
+0x55bbaf0..0x55bc573 [LiveAux, perp_dexs+0x1330]: 2691 B, raw_equal=2541/2691, non_reloc=2519/2519 (0 diffs), relocs=43/43 bound, caller=0x55ae463 in 0x55aca20, unwind=padding (c005f7c389f25ac4, FDE=84B, LSDA=69B)
+0x55bc580..0x55bd003 [SimAux, perp_dexs+0x7c0]: 2691 B, raw_equal=2541/2691, non_reloc=2519/2519 (0 diffs), relocs=43/43 bound, caller=0x55b4163 in 0x55b2720, unwind=equal (3ed8dcdf28eefe5b, FDE=84B, LSDA=69B)
+rebuild: PASS (2/2 clean offline builds byte-identical, bodies.bin=c8ea759502caa12b.., unwind_compare_115=[0x2c4efa0:equal, 0x55bbaf0:padding, 0x55bc580:equal], object .eh_frame/LSDA mutations rejected)
+controls: PASS (7557 exhaustive non-reloc byte flips rejected; extent/reloc/cross-twin-swap/rodata/GOT/unwind/LFS-stub/SHA controls all rejected)
+source controls: PASS (wrong_live_aux_offset(0xb78):rejected(diffs=1); wrong_min_cap(1_000_001):rejected(diffs=1))
