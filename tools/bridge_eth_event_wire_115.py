@@ -586,6 +586,13 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x0B, 0x04):
+            # SSSE3 pmulhrsw / pmaddubsw.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmulhrsw" if third == 0x0B else "pmaddubsw",
+                          ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1198,6 +1205,29 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pmulhrsw", "pmaddubsw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def signed(value, bits):
+                return value - (1 << bits) if value >> (bits - 1) & 1 else value
+            def saturate16(value):
+                return max(-32768, min(32767, value)) & 0xFFFF
+            if op == "pmulhrsw":
+                words = []
+                for lane in range(8):
+                    one = signed((left >> (16 * lane)) & 0xFFFF, 16)
+                    two_ = signed((right >> (16 * lane)) & 0xFFFF, 16)
+                    words.append(saturate16((one * two_ + 0x4000) >> 15))
+            else:
+                words = []
+                for lane in range(8):
+                    total = 0
+                    for half in range(2):
+                        at = 16 * lane + 8 * half
+                        total += ((left >> at) & 0xFF) * signed(
+                            (right >> at) & 0xFF, 8)
+                    words.append(saturate16(total))
+            self.xmm[row.a[1]] = sum(
+                word << (16 * lane) for lane, word in enumerate(words))
         else:
             self.step_vector(row, op)
         return row.next
