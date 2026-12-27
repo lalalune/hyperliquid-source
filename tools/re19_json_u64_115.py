@@ -81,6 +81,10 @@ def _exact_int(name, value):
 
 def _exact_index(value):
     value = _exact_int("idx", value)
+    if value > M64:
+        # The decoder index is a qword: 2**64 reads as index 0
+        # in the harness, not as an EOF position.
+        raise ToolError("case idx must fit a qword")
     if value < 0:
         # A negative index would read data from the end in the
         # model while the harness packs it as a huge u64 offset.
@@ -98,7 +102,8 @@ def _exact_data(data):
         # only, as in the sibling buffer models.
         raise ToolError("case data must be bytes-like")
     if type(data) is memoryview and (data.ndim != 1
-                                         or not data.c_contiguous):
+                                         or not data.c_contiguous
+                                         or data.itemsize != 1):
         # bytes() would compact a strided view (every other byte)
         # or flatten a multi-dimensional one, so the model would
         # parse digit bytes that exist nowhere contiguous in the
@@ -110,7 +115,15 @@ def _exact_data(data):
 def _exact_pair(name, pair):
     if type(pair) is not tuple or len(pair) != 2:
         raise ToolError("case %s must be an exact (tag, value) pair" % name)
-    return _exact_int(name + " tag", pair[0]), _exact_int(name + " value", pair[1])
+    tag = _exact_int(name + " tag", pair[0])
+    value = _exact_int(name + " value", pair[1])
+    # The pn tag/value are qwords and the long flag is stored
+    # as one byte: wider spellings alias in the harness while
+    # the model reads them whole.
+    tag_max = 0xff if name == "long" else M64
+    if not 0 <= tag <= tag_max or not 0 <= value <= M64:
+        raise ToolError("case %s pair outside machine width" % name)
+    return tag, value
 
 
 def _exact_case(case):
@@ -119,7 +132,8 @@ def _exact_case(case):
             raise ToolError("case %s is required" % name)
     case["data"] = _exact_data(case["data"])
     _exact_index(case["idx"])
-    _exact_int("positive", case["positive"])
+    if _exact_int("positive", case["positive"]) not in (0, 1):
+        raise ToolError("case positive must be a 0/1 flag")
     _exact_pair("pn", case["pn"])
     _exact_pair("long", case["long"])
 
@@ -229,6 +243,8 @@ def model_number(env, data, idx, positive, k, mut=frozenset()):
     data = _exact_data(data)
     idx = _exact_index(idx)
     positive = _exact_int("positive", positive)
+    if positive not in (0, 1):
+        raise ToolError("case positive must be a 0/1 flag")
     n = len(data)
     if idx >= n:
         code = k["number_eof_code"] + (1 if "eof_code" in mut else 0)
@@ -592,6 +608,7 @@ def generate(out):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise ToolError("generate requires an exact out path")
+    out = pathlib.Path(out)
     image = mat.Image(BINARY.read_bytes())
     k = constants(image)
     constants_cache[0] = k
