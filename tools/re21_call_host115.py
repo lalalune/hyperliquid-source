@@ -307,6 +307,8 @@ def relative_relocations(data, secs, wanted):
     if len(matches) != 1 or matches[0]["size"] % 24:
         raise ValueError("invalid relative relocation section")
     sec = matches[0]
+    if sec["offset"] < 0 or sec["offset"] + sec["size"] > len(data):
+        raise ValueError("invalid relative relocation section")
     result = {}
     for off in range(sec["offset"], sec["offset"] + sec["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", data, off)
@@ -657,6 +659,8 @@ def decode_lsda(data, secs, fde):
     if sec["name"] != ".gcc_except_table":
         raise ValueError("LSDA outside exception section")
     limit = sec["offset"] + sec["size"]
+    if sec["offset"] < 0 or limit > len(data):
+        raise ValueError("LSDA section is truncated")
     pos = offset
     if pos + 2 > limit or data[pos] != 0xff or data[pos + 1] not in (0xff, 0x9b):
         raise ValueError("unsupported LSDA header")
