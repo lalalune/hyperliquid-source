@@ -1,0 +1,40 @@
+"""#3912 data coverage, anchored by archived Rust PC32 table entries."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT / 'research/work-items/RE-010-i3912-action-wire-jump-tables'
+SHARD = ROOT / 'research/data-windows/fp-action-wire-jump-tables.json'
+
+
+class ActionWireJumpTables(unittest.TestCase):
+    def test_target_and_corruptions(self):
+        run = subprocess.run([sys.executable, '-B', str(P / 'verify.py')], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, (P / 'offline.log').read_text())
+        self.assertIn('19 arrays, 676 bytes, 76 controls rejected', run.stdout)
+
+    def test_user_and_table_bases(self):
+        index = json.loads((ROOT / 'research/data-windows.json').read_bytes())
+        self.assertEqual(index['shards'].count(SHARD.relative_to(ROOT).as_posix()), 1)
+        for path in (SHARD, P / 'tables.json', P / 'tables.bin'):
+            self.assertEqual(index['evidence_sha256'][path.relative_to(ROOT).as_posix()], sha256(path.read_bytes()).hexdigest())
+        rows = json.loads((P / 'tables.json').read_bytes())['tables']
+        windows = json.loads(SHARD.read_bytes())['data_windows']
+        raw = (P / 'tables.bin').read_bytes()
+        self.assertEqual([r['address'] for r in rows[10:13]], [0x5ec7f0, 0x5ec840, 0x5eca14])
+        self.assertEqual([len(r['entries']) for r in rows], [15, 15] + [15, 15, 5] * 2 + [15, 6] + [4] * 5 + [7] * 4)
+        at = 0
+        for row, w in zip(rows, windows, strict=True):
+            self.assertEqual((w['component'], w['section'], w['address']), ('action-wire', '.rodata', row['address']))
+            self.assertEqual((row['offset'], w['source']['offset']), (at, at))
+            data = raw[at:at+w['size']]
+            self.assertEqual(sha256(data).hexdigest(), w['target_body_sha256'])
+            self.assertEqual([w['address'] + delta - row['user'] for delta, in struct.iter_unpack('<i', data)], row['entries'])
+            at += len(data)
+        self.assertEqual(at, len(raw))
