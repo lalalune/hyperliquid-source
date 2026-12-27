@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Bind the #115 four-limb subtraction leaf by static ELF inspection."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -119,7 +134,7 @@ def model(a, b):
 
 def source_locations(data, secs, text):
     """Bind caller RIP-relative LEAs to RELATIVE-relocated Rust Locations."""
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     wanted = {0x64aa398: ('l1/src/qtys/mod.rs', 835, 1),
               0x6487478: ('l1/src/qtys/impl_wei.rs', 6, 1)}
     refs = {0x56004c4: 0x64aa398, 0x5600a84: 0x6487478, 0x5600aab: 0x6487478}
@@ -157,7 +172,7 @@ def source_locations(data, secs, text):
         raw = data[off:off + 7]
         if raw[:3] != bytes.fromhex('488d35') or va + 7 + struct.unpack_from('<i', raw, 3)[0] != location:
             raise ValueError('Caller location reference changed')
-        next(r for r in records if r['va'] == location)['references'].append({'va': va, 'bytes': raw.hex()})
+        _next_required((r for r in records if r['va'] == location), "r matching r['va'] == location")['references'].append({'va': va, 'bytes': raw.hex()})
     return records
 
 
@@ -165,7 +180,7 @@ def extract(data):
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node #115 digest mismatch')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     if (text['address'], text['offset'], text['size']) != (0x1419300, 0x1418300, 0x4fd7700):
         raise ValueError('Unexpected .text mapping')
     cies, fdes = eh_frame_records(data, secs)
