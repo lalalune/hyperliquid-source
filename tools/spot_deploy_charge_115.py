@@ -949,9 +949,13 @@ class FloatMachine(Machine):
                 self.put(reg, width, int(value) & ((1 << width) - 1))
             return
         if two == 0x4b:
-            taken = not self.pf
+            # CMOVNP reads PF from the shared flags (set by
+            # cmp/test/ucomisd alike), not the ucomisd-only
+            # self.pf, which goes stale after any other
+            # flag-setting instruction; unknown PF stays unknown.
+            pf = self.flags[4]
             src, old = self.read(self.operand(insn), bits), self.get(reg, bits)
-            self.put(reg, bits, src if taken else old)
+            self.put(reg, bits, None if pf is None else src if not pf else old)
             return
         super().two_byte(insn, key, bits, rexr, here)
 
