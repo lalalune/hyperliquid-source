@@ -62772,31 +62772,51 @@
     },
     {
       "id": "node115-dcopy-17a08d0",
-      "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x4992d8, +0x11 0x7bd948->0x499428. Owner from this copy's own enum-names. Concrete type not established",
+      "label": "Debug formatter for the 42 variants of std::io::ErrorKind",
       "component": "foundation",
       "target": "node115",
       "start": 24774864,
       "end": 24774908,
       "target_body_sha256": "ab1c25aa24a1f2a01df0e3dd8c71b9ed926d79afcac91d657ba6ff4678b7492d",
       "source": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-raw-equal/placed.bin",
+        "path": "research/work-items/RE-002-i3929-error-kind-debug-115/placed.bin",
         "encoding": "binary",
-        "offset": 6682,
+        "offset": 0,
         "length": 44,
-        "body_sha256": "be26d8cb831eb68dac752292bf0416fd6303a387db988975b2740be1521b4a43"
+        "body_sha256": "ab1c25aa24a1f2a01df0e3dd8c71b9ed926d79afcac91d657ba6ff4678b7492d"
       },
-      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
-      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-        "pointer": [
-          "records",
-          1414,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-std"
+      "source_kind": "Rust 1.95.0 ThinLTO object, signed offset and length tables predicted from disjoint formatters",
+      "boundary_basis": "Entire .eh_frame FDE 0xcd07c8 and 44-byte compiled Debug function selected by a typed static",
+      "evidence": "research/work-items/RE-002-i3929-error-kind-debug-115/records.json",
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-dcopy-17a08d0",
+        "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x4992d8, +0x11 0x7bd948->0x499428. Owner from this copy's own enum-names. Concrete type not established",
+        "component": "foundation",
+        "target": "node115",
+        "start": 24774864,
+        "end": 24774908,
+        "target_body_sha256": "ab1c25aa24a1f2a01df0e3dd8c71b9ed926d79afcac91d657ba6ff4678b7492d",
+        "source": {
+          "path": "research/work-items/RE-009-i3910-storage-relocations-raw-equal/placed.bin",
+          "encoding": "binary",
+          "offset": 6682,
+          "length": 44,
+          "body_sha256": "be26d8cb831eb68dac752292bf0416fd6303a387db988975b2740be1521b4a43"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            1414,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-dcopy-24e6c80",

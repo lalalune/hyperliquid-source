@@ -6,26 +6,45 @@
    "target": "node115",
    "component": "assets",
    "label": "Vec collector: every perp of every dex, then every spot pair, as an asset (0x23446c0)",
-   "source_kind": "first-party clean-room rebuild",
+   "source_kind": "Rust object with 14 relocation fields predicted from independent collectors and location records",
    "start": 36980416,
    "end": 36982128,
    "target_body_sha256": "045c9c8545c5b1c098d97294a085c8251d89253a8713f9014a0de7b9f2b53325",
-   "evidence": "research/work-items/RE-004-node115-universe-assets/census.json",
+   "evidence": "research/work-items/RE-004-node115-assets-collector-dec27/records.json",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "source": {
-    "path": "research/work-items/RE-004-node115-universe-assets/bodies.bin",
+    "path": "research/work-items/RE-004-node115-assets-collector-dec27/placed.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 1712,
-    "body_sha256": "1adf0eb855af9af5b667bb40d710be4ee849b9542520c427e41b4df643aacd50"
+    "body_sha256": "045c9c8545c5b1c098d97294a085c8251d89253a8713f9014a0de7b9f2b53325"
    },
-   "relocations": {
-    "path": "research/work-items/RE-004-node115-universe-assets/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "prior_candidate": {
+    "id": "node115-i3908-universe-assets-23446c0",
+    "target": "node115",
+    "component": "assets",
+    "label": "Vec collector: every perp of every dex, then every spot pair, as an asset (0x23446c0)",
+    "source_kind": "first-party clean-room rebuild",
+    "start": 36980416,
+    "end": 36982128,
+    "target_body_sha256": "045c9c8545c5b1c098d97294a085c8251d89253a8713f9014a0de7b9f2b53325",
+    "evidence": "research/work-items/RE-004-node115-universe-assets/census.json",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "source": {
+     "path": "research/work-items/RE-004-node115-universe-assets/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1712,
+     "body_sha256": "1adf0eb855af9af5b667bb40d710be4ee849b9542520c427e41b4df643aacd50"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-004-node115-universe-assets/census.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   },
   {
