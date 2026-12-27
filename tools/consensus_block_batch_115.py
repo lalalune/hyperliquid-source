@@ -1021,8 +1021,8 @@ class Machine:
                 result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
             else:
                 result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
-            self.put(row.a, width, result)
             if count:
+                self.put(row.a, width, result)
                 # CF is the last bit rotated; OF is defined for count 1.
                 # SF/ZF/PF are not affected by rotates.
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
@@ -1116,7 +1116,7 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
-            self.put(row.a, width, result)
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
