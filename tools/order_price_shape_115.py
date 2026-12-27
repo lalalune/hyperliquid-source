@@ -16,6 +16,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2655,7 +2680,7 @@ def copy_rows(image):
         for x, y in zip(base, other):
             if len(base) == len(other) and key(x, first_start) != key(y, start):
                 different += 1
-        rows.append((copy["name"], hex(start), hex(end), len(other), len(base) == len(other), different))
+        rows.append((copy["name"], _hex_strict(start), _hex_strict(end), len(other), len(base) == len(other), different))
     return rows
 
 
@@ -2708,34 +2733,34 @@ def render(result, image):
     functions = []
     for copy in COPIES:
         start, end = image.exact_fde(copy["start"])
-        functions.append(dict(copy=copy["name"], start=hex(start), end=hex(end), bytes=end - start, instructions=len(decode_range(image, start, end)),
-                              reference_lookup=hex(copy["ref"]), second_lookup=hex(copy["look"]), tick=hex(copy["tick"]), third_drop=hex(copy["drop_third"]),
-                              market_list=hex(copy["layout"].ptr), market_count=hex(copy["layout"].count), second_count=hex(copy["layout"].second),
-                              time_triple=hex(copy["layout"].tri), limit=hex(copy["layout"].lim), band_p=hex(copy["layout"].band)))
+        functions.append(dict(copy=copy["name"], start=_hex_strict(start), end=_hex_strict(end), bytes=end - start, instructions=len(decode_range(image, start, end)),
+                              reference_lookup=_hex_strict(copy["ref"]), second_lookup=_hex_strict(copy["look"]), tick=_hex_strict(copy["tick"]), third_drop=_hex_strict(copy["drop_third"]),
+                              market_list=_hex_strict(copy["layout"].ptr), market_count=_hex_strict(copy["layout"].count), second_count=_hex_strict(copy["layout"].second),
+                              time_triple=_hex_strict(copy["layout"].tri), limit=_hex_strict(copy["layout"].lim), band_p=_hex_strict(copy["layout"].band)))
     outcome_counts = {"%s: %s" % key: value for key, value in sorted(result["counts"].items())}
     evidence = dict(
         target=dict(node=115, sha256=SHA256), functions=functions, runs=runs, group_counts=dict(sorted(group_counts.items())),
-        outcomes=outcome_counts, status_names={hex(k): v for k, v in sorted(STATUS_NAMES.items())},
-        slots={"exempt": hex(SLOT_EXEMPT), "available": hex(SLOT_AVAIL), "gate": hex(SLOT_GATE), "band_exempt": hex(SLOT_BAND), "stamp": hex(SLOT_STAMP),
-               "round": hex(SLOT_ROUND), "panic_text": hex(SLOT_PANIC_A), "panic_bounds": hex(SLOT_PANIC_B)},
-        slot_targets={hex(s): hex(image.relative()[s]) for s in (SLOT_EXEMPT, SLOT_AVAIL, SLOT_GATE, SLOT_BAND, SLOT_STAMP, SLOT_ROUND, SLOT_PANIC_A, SLOT_PANIC_B)},
-        constants={hex(va): name for va, size, name in CONSTANTS},
+        outcomes=outcome_counts, status_names={_hex_strict(k): v for k, v in sorted(STATUS_NAMES.items())},
+        slots={"exempt": _hex_strict(SLOT_EXEMPT), "available": _hex_strict(SLOT_AVAIL), "gate": _hex_strict(SLOT_GATE), "band_exempt": _hex_strict(SLOT_BAND), "stamp": _hex_strict(SLOT_STAMP),
+               "round": _hex_strict(SLOT_ROUND), "panic_text": _hex_strict(SLOT_PANIC_A), "panic_bounds": _hex_strict(SLOT_PANIC_B)},
+        slot_targets={_hex_strict(s): _hex_strict(image.relative()[s]) for s in (SLOT_EXEMPT, SLOT_AVAIL, SLOT_GATE, SLOT_BAND, SLOT_STAMP, SLOT_ROUND, SLOT_PANIC_A, SLOT_PANIC_B)},
+        constants={_hex_strict(va): name for va, size, name in CONSTANTS},
         system_users=[u.hex() for u in SYSTEM_USERS],
-        limits=dict(notional_cap=hex(NOTIONAL_CAP), size_cap=hex(SIZE_CAP), min_notional=hex(MIN_NOTIONAL), fraction=FRACTION),
+        limits=dict(notional_cap=_hex_strict(NOTIONAL_CAP), size_cap=_hex_strict(SIZE_CAP), min_notional=_hex_strict(MIN_NOTIONAL), fraction=FRACTION),
         totals=dict(undetected=undetected, cases=total_cases, negative_controls=controls, detected=detected, equivalent=equivalent, mutants_made=len(mutants),
                     mutants_killed=killed, not_mutated=len(NOT_MUTATED)),
     )
     files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True) + "\n"
     files["runs.tsv"] = "copy\tcase\tgroup\tlabel\toutcome\n" + "\n".join(result["listing"]) + "\n"
     files["mutations.tsv"] = "address\tkind\tbyte_address\tkilled_by_case\tcases_tried\tstatus\n" + tsv(
-        (hex(va), kind, hex(at), "" if k is None else k, tried, "killed" if k is not None else ("equivalent" if va in EQUIVALENT else "SURVIVED"))
+        (_hex_strict(va), kind, _hex_strict(at), "" if k is None else k, tried, "killed" if k is not None else ("equivalent" if va in EQUIVALENT else "SURVIVED"))
         for va, kind, at, k, tried in mutants)
     files["wrong-implementations.tsv"] = "wrong_rule\tfirst_case_that_separates\n" + tsv(flaws)
     files["corrupted-constants.tsv"] = "address\tconstant\tbyte_flipped\tfirst_case_that_separates\tstatus\n" + tsv(
-        (hex(a), n, f, "" if k is None else k, "separated" if k is not None else ("equivalent" if (a, f) in EQUIVALENT_CONSTANTS else "NOT SEPARATED")) for a, n, f, k in constants)
+        (_hex_strict(a), n, f, "" if k is None else k, "separated" if k is not None else ("equivalent" if (a, f) in EQUIVALENT_CONSTANTS else "NOT SEPARATED")) for a, n, f, k in constants)
     files["rejected-inputs.tsv"] = "input\trejected\n" + tsv(rejected)
-    files["not-mutated.tsv"] = "address\treason\n" + tsv((hex(a), r) for a, r in sorted(NOT_MUTATED.items()))
-    files["equivalent-mutants.tsv"] = "mutant\taddress\treason\n" + tsv([(name, hex(va), reason) for va, (name, reason) in sorted(EQUIVALENT.items())] + [("constant " + EQUIVALENT_CONSTANTS_NAME(va), hex(va), reason) for (va, flip), reason in sorted(EQUIVALENT_CONSTANTS.items())])
+    files["not-mutated.tsv"] = "address\treason\n" + tsv((_hex_strict(a), r) for a, r in sorted(NOT_MUTATED.items()))
+    files["equivalent-mutants.tsv"] = "mutant\taddress\treason\n" + tsv([(name, _hex_strict(va), reason) for va, (name, reason) in sorted(EQUIVALENT.items())] + [("constant " + EQUIVALENT_CONSTANTS_NAME(va), _hex_strict(va), reason) for (va, flip), reason in sorted(EQUIVALENT_CONSTANTS.items())])
     files["copies.tsv"] = "copy\tstart\tend\tinstructions\tsame_length_as_first\trows_that_differ\n" + tsv(result["copy_rows"])
     files["measure.json"] = json.dumps(dict(cases=total_cases, negative_controls=controls, negative_detected=detected, equivalent=equivalent,
                                             mutants_made=len(mutants), mutants_killed=killed), indent=1, sort_keys=True) + "\n"
@@ -2757,13 +2782,13 @@ def main(argv=None):
     print(json.dumps(totals, sort_keys=True))
     bad = [m for m in result["mutants"] if m[3] is None and m[0] not in EQUIVALENT]
     for va, kind, at, k, tried in bad:
-        print("survivor", hex(va), kind, hex(at), tried)
+        print("survivor", _hex_strict(va), kind, _hex_strict(at), tried)
     for row in result["flaws"]:
         if row[1] is None:
             print("flaw not separated", row[0])
     for row in result["constants"]:
         if row[3] is None and (row[0], row[2]) not in EQUIVALENT_CONSTANTS:
-            print("constant not separated", hex(row[0]), row[1], row[2])
+            print("constant not separated", _hex_strict(row[0]), row[1], row[2])
     return 0 if not bad and all(r["mismatches"] == 0 for r in result["runs"].values()) else 1
 
 
