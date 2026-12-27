@@ -28,6 +28,21 @@ returned value. This tool binds the slot target 0x595b1a0:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 import re
@@ -113,8 +128,8 @@ def glob_dat_symbol(data, slot):
         raise ValueError('glob dat symbol requires exact bytes data and int slot')
     """Name of the dynamic symbol a GLOB_DAT slot points at, or None."""
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = _next_required((s for s in secs if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
+    dynstr = _next_required((s for s in secs if s['name'] == '.dynstr'), "s matching s['name'] == '.dynstr'")
     for sec in secs:
         if sec['type'] != 4:
             continue
