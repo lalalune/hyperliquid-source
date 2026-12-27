@@ -146,8 +146,12 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
@@ -159,7 +163,12 @@ def location(data, va):
 
 def scan(data):
     """One pass over .text: slot calls, and RIP-relative refs into the lazy cell."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    secs = [s for s in sections(data) if s['name'] == '.text' and s['type'] != 8]
+    if len(secs) != 1:
+        raise ValueError('expected one .text section')
+    sec = secs[0]
+    if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated .text section')
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     slots = {LINE_COUNT_SLOT: [], SECOND_SLOT: [], TOLERANCE_SLOT: []}
     for m in re.finditer(rb'\xff\x15', code):
