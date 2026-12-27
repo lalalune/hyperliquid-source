@@ -15,6 +15,17 @@ the bytes show. Standard library only.
     python3 tools/bole_user_reply115.py --out <dir> [--vectors N] [--no-mutants]
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -349,7 +360,7 @@ class Layout:
         case = self.case
         self.user_at[key] = at
         if key == case.addr:
-            entries = {token: (other_value(token) if token != case.token() else case.value) for token in case.umap_keys}
+            entries = strict_dict_comp(((token), (other_value(token) if token != case.token() else case.value)) for token in (case.umap_keys))
             self.build_map(at, case.umap, entries)
         else:
             seed = int.from_bytes(key[-4:], "little")
@@ -397,7 +408,7 @@ class Layout:
 def lazy_statics(initialised):
     """The lazy static as the interpreter's static memory: before init the first word holds the init function, after it the default."""
     _require_fields('DEFAULT_WRITES', 'LAZY', 'LAZY_INIT')
-    words = {LAZY + offset: 0 for offset in range(0, 0x38, 8)}
+    words = strict_dict_comp(((LAZY + offset), (0)) for offset in (range(0, 0x38, 8)))
     if initialised:
         for offset, size, value in DEFAULT_WRITES:
             at = LAZY + (offset & ~7)
@@ -848,7 +859,7 @@ class Harness:
                 raise Halt("result pointer")
         except Panicked:
             panicked = True
-        statics = {addr: memory.statics[addr] for addr in lazy_statics(True)}
+        statics = strict_dict_comp(((addr), (memory.statics[addr])) for addr in (lazy_statics(True)))
         statics_state = memory.statics[LAZY_STATE]
         return layout, before, bytes(memory.heap[:USED]), list(self.events), (statics, statics_state), panicked
 
@@ -1239,7 +1250,7 @@ def variant_counts(harnesses, cases):
     """For every wrong reading: how many cases give a real disagreement, and the first one. The bytes run once per case; an exception in the
     rule list is an error of the tool, never a detection."""
     _require_fields('EvidenceError', 'VARIANTS', 'injected', 'judge', 'spec')
-    counts = {name: [0, None, 0] for name in VARIANTS}
+    counts = strict_dict_comp(((name), ([0, None, 0])) for name in (VARIANTS))
     for case in cases:
         run = harnesses[injected(case)].run(case)
         if judge(run, case) is not None:
@@ -1655,7 +1666,7 @@ def analyse(image, vectors=12000, mutate=True):
         injected_count += injected(case)
     seen_plain = set(harnesses[False].machine.seen)
     seen_all = seen_plain | set(harnesses[True].machine.seen)
-    rows_by_function = {name: decode_range(image, start, end) for start, end, name in FUNCTIONS}
+    rows_by_function = strict_dict_comp(((name), (decode_range(image, start, end))) for start, end, name in (FUNCTIONS))
     unreached, injected_only = [], []
     for name, rows in rows_by_function.items():
         for row in rows:
@@ -1739,7 +1750,7 @@ def render(result):
         "binary": "artifacts/node/115/hl-node", "sha256": SHA256,
         "function": {"address": "%#x" % start, "fde_end": "%#x" % end, "fde_bytes": end - start, "body_end": "%#x" % BODY_END, "body_bytes": BODY_END - start,
                      "body_instructions": len(rows["body"]), "landing_pad_bytes_not_run": end - BODY_END},
-        "real_callees": {name: {"address": "%#x" % s, "end": "%#x" % e, "instructions": len(rows[name])} for s, e, name in FUNCTIONS if name != "body"},
+        "real_callees": strict_dict_comp(((name), ({"address": "%#x" % s, "end": "%#x" % e, "instructions": len(rows[name])})) for s, e, name in (FUNCTIONS) if (name != "body")),
         "table": {"slot": "%#x" % TABLE_SLOT, "address_bytes": result["table"][1][1]},
         "named_cases": len(result["cases"]), "named_cases_with_injected_answers": result["named_injected"],
         "vector_cases": result["vector_count"], "vector_cases_with_injected_answers": result["injected_vectors"],
