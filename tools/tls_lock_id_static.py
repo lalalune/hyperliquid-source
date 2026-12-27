@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-001: node115 TLS identity probe and two lazy-mutex-associated callers."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -76,7 +91,7 @@ def analyze(data):
         raise ValueError('analyze requires exact image bytes')
     _,fs,_=fde_extents(data)
     fdes={(f['start'],f['end']):f for f in fs}
-    secs=sections(data);rs=next(s for s in secs if s['name']=='.rela.dyn')
+    secs=sections(data);rs=_next_required((s for s in secs if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[rs['offset']:rs['offset']+rs['size']])}
     body=read(data,0x154cd10,299)[1]
     layout=probe_layout(body)
@@ -89,7 +104,7 @@ def analyze(data):
     # Resolve the imported comparison through actual ELF symbol metadata.
     if rels.get(0x64df9f8)!=((11<<32)|6,0):
         raise ValueError('bcmp dynamic relocation changed')
-    syms=next(s for s in secs if s['name']=='.dynsym');strings=next(s for s in secs if s['name']=='.dynstr')
+    syms=_next_required((s for s in secs if s['name']=='.dynsym'), "s matching s['name']=='.dynsym'");strings=_next_required((s for s in secs if s['name']=='.dynstr'), "s matching s['name']=='.dynstr'")
     sym=read(data,syms['address']+11*24,24)[1]
     if sym!=bytes.fromhex('930000001200000000000000000000000000000000000000') or read(data,strings['address']+0x93,5)[1]!=b'bcmp\0':
         raise ValueError('bcmp dynamic symbol changed')
