@@ -284,7 +284,19 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_ACCOUNT_DECODER_GNU_TXT_SHA256 = '6b080ec664bb9ab463b99b509c3fb1377ea5e81e1aadacb2a79b99dfa6df804b'
+
+def account_decoder_gnu_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_ACCOUNT_DECODER_GNU_TXT_SHA256 else 'account_decoder.gnu.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if account_decoder_gnu_txt_exact_mismatch(open(_exact_dir / 'account_decoder.gnu.txt', 'rb').read()):
+        raise AssertionError('account_decoder.gnu.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
