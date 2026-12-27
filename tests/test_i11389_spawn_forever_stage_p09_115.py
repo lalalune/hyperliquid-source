@@ -17,6 +17,7 @@ SHARD = REPO_ROOT / "research/byte-windows/vendored-crates-i11389-spawn-forever-
 
 class TestI11389SpawnForeverStage115(unittest.TestCase):
     def test_manifest_digests(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'bodies.json', 'build.py', 'census.json', 'config.json', 'harness/Cargo.lock', 'harness/Cargo.toml.in', 'harness/base-probe.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
