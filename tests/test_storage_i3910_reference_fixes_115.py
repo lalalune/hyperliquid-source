@@ -36,6 +36,7 @@ def _has_rustc_195() -> bool:
 
 class StorageI3910ReferenceFixes115Test(unittest.TestCase):
     def test_manifest_hygiene_and_pinned_records(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/build_mode.rs', 'harness/base/src/fu.rs', 'harness/base/src/lib.rs', 'harness/base/src/limited.rs', 'harness/base/src/shell.rs', 'harness/base/src/static_config.rs', 'harness/base/src/word.rs', 'harness/db/src/db_home.rs', 'harness/db/src/db_hub.rs', 'harness/home_main.rs', 'harness/hub_main.rs', 'harness/json_err_main.rs', 'harness/shards/Cargo.toml', 'harness/shards/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(MANIFEST)
         self.assertGreaterEqual(len(entries), 15)
         for expected_digest, rel in entries:
