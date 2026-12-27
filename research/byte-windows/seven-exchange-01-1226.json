@@ -108,6 +108,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-s1226-exchange-01-235f5f0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 37090800,
+   "end": 37091612,
+   "label": "<Vec<(Address, &[u32; 3])> as SpecFromIterNested>::from_iter: every outer key of an L1 map whose nested table has a row for one user, with a reference to that row (0x235f5f0) [build device: an iterator wrapper passes each item by reference to a function that is empty after linking]",
+   "target_body_sha256": "185535b84285fed10445a5c48678f9e3d7a92b5db0f44bb654552d05a431c39c",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-user-row-collect-235f5f0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 812,
+    "body_sha256": "bcde5b7030e0c2398bd1c37c9a1d0abfe75a0732f5551b5629897f34e7af5c66"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness; an iterator wrapper with an empty function after linking is a build device",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-user-row-collect-235f5f0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-user-row-collect-235f5f0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

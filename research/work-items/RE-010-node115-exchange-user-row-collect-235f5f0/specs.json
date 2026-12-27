@@ -1,0 +1,7 @@
+{"title": "Collected rows of one user over a nested L1 map of node #115: 0x235f5f0.",
+ "windows": [
+  {"start": "0x235f5f0", "symbol": "7rows_of0EEE9from_iter", "role": "Vec::from_iter over the filtered rows of a nested L1 map",
+   "label": "<Vec<(Address, &[u32; 3])> as SpecFromIterNested>::from_iter: every outer key of an L1 map whose nested table has a row for one user, with a reference to that row (0x235f5f0) [build device: an iterator wrapper passes each item by reference to a function that is empty after linking]",
+   "source_kind": "Independent Rust 1.95.0 harness; an iterator wrapper with an empty function after linking is a build device"}],
+ "operands": {"0x238ecb0": "next of the B-tree map iterator, 40-byte values", "0x292dff0": "the filter closure: the user's row in the nested table",
+  "0x231e050": "RawVec growth"}}
