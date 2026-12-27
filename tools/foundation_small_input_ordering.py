@@ -91,10 +91,10 @@ LIMITS = (
     "padding. The FDE limits are compared with the recorded window constants and "
     "are not re-parsed from .eh_frame by the checker."
 )
-_HEX_INT = re.compile(r"^0x(?:0|[1-9a-f][0-9a-f]*)$")
-_HEX_BYTES = re.compile(r"^(?:[0-9a-f]{2})+$")
-_DIGEST = re.compile(r"^[0-9a-f]{64}$")
-_MANIFEST_LINE = re.compile(r"^([0-9a-f]{64})  (README\.md|evidence\.json)$")
+_HEX_INT = re.compile('^0x(?:0|[1-9a-f][0-9a-f]*)\\Z', flags=re.ASCII)
+_HEX_BYTES = re.compile('^(?:[0-9a-f]{2})+\\Z', flags=re.ASCII)
+_DIGEST = re.compile('^[0-9a-f]{64}\\Z', flags=re.ASCII)
+_MANIFEST_LINE = re.compile('^([0-9a-f]{64})  (README\\.md|evidence\\.json)\\Z', flags=re.ASCII)
 _U64 = 1 << 64
 
 
