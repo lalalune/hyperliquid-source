@@ -9,6 +9,17 @@ conditional jump of each body and checks that the comparison catches the change,
 runs deliberately wrong reconstructions as negative controls. The target is read, never
 executed. Every number in the output comes from ELF bytes or from these runs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -106,7 +117,7 @@ def slot_of(image, insn):
 
 def call_rows(image, start):
     """Direct and slot calls, plus rip-relative lea of tracker Locations, in byte order."""
-    locs = {slot: (line, col) for slot, line, col in locations(image)}
+    locs = strict_dict_comp(((slot), ((line, col))) for slot, line, col in (locations(image)))
     rows = []
     for insn in body_insns(image, start)[2]:
         if insn.key == 0xE8:
@@ -163,7 +174,7 @@ class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
         super().__init__(image)
         self.case, self.roles, self.log = case, roles, []
-        self.by_target = {t: r for r, t in roles.items()}
+        self.by_target = strict_dict_comp(((t), (r)) for r, t in (roles.items()))
 
     def step(self):
         insn = self.image.fetch(self.pc)
@@ -706,7 +717,7 @@ def generate(out_dir):
     summary["mismatches"] = mismatches
     summary["twins_agree"] = len(set(digests.values())) == 1
     vrows = variant_rows(image, all_cases, base_consts, real_base)
-    summary["negative_controls"] = {v: {"caught_cases": t, "first_case": f} for v, t, f in vrows}
+    summary["negative_controls"] = strict_dict_comp(((v), ({"caught_cases": t, "first_case": f})) for v, t, f in (vrows))
     mut_lines = ["body\tjcc_va\tfile_offset_flipped\tverdict\tfirst_killing_case"]
     killed = survived = unreached = 0
     for start in BODIES:
