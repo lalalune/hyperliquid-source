@@ -15,6 +15,7 @@ import math
 import pathlib
 import struct
 import sys
+from fractions import Fraction
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -368,6 +369,77 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x81 and window[pos + 2] == 0x98:
+        # AVX VEX.128 fused multiply-add
+        # of packed double-precision
+        # floats, 132 form (VEX.NDS.128
+        # .66.0F38.W1 98 /r vfmadd132pd,
+        # pp=66, m-mmmm=0F38, W must be
+        # 1): dest xmm is ModRM reg
+        # (VEX.R inverted) and is also
+        # the first multiplicand, the
+        # addend xmm is VEX.vvvv
+        # (inverted, carried in cc), and
+        # the second multiplicand is
+        # r/m (xmm or mem128, VEX.B
+        # inverted).  Only the VEX.128
+        # form is accepted here: L=1
+        # (the 256-bit ymm form), W=0
+        # (vfmadd132ps), pp other than
+        # 66, m-mmmm other than 0F38,
+        # opcode 99 (vfmadd132sd), A8
+        # (vfmadd213pd), B8 (vfmadd231pd),
+        # 9C (vfnmadd132pd) or other
+        # opcodes, the 2-byte VEX form,
+        # any legacy prefix or REX before
+        # the VEX prefix, and the EVEX
+        # form are all rejected.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32; the
+        # memory source is 16 bytes.
+        op = "vfmadd132pd"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1512,75 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfmadd132pd":
+            # AVX VEX.128 fused multiply-
+            # add of packed doubles, 132
+            # form (VEX.NDS.128.66.0F38.W1
+            # 98 /r): per 64-bit lane the
+            # result is dest * row.b +
+            # addend, where dest is row.a
+            # (also the first multiplicand),
+            # the addend xmm index is cc
+            # (VEX.vvvv) and row.b is the
+            # second multiplicand (xmm or
+            # mem128).  The product and sum
+            # are computed exactly (Fraction)
+            # and rounded once to nearest
+            # even, as the CPU does; overflow
+            # gives signed infinity and
+            # underflow a subnormal or signed
+            # zero.  A NaN source wins in
+            # order dest, row.b, addend and
+            # is quieted; an invalid operation
+            # (inf times zero, or an infinite
+            # product plus an opposite-sign
+            # infinity) gives the indefinite
+            # QNaN.  All sources are read
+            # before dest is written, so dest
+            # may alias either source.
+            # Native-verified incl. single
+            # rounding, NaN order, inf*0,
+            # overflow, subnormal underflow,
+            # signed zeros, high registers,
+            # mem128 source, and pp other
+            # than 66 / m-mmmm other than
+            # 0F38 raising #UD (W=0 is
+            # vfmadd132ps, L=1 the ymm form).
+            dest_old = self.xmm[row.a[1]]
+            addend = self.xmm[row.cc & 15]
+            right = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                shift = 64 * lane
+                d_bits = (dest_old >> shift) & 0xFFFFFFFFFFFFFFFF
+                a_bits = (addend >> shift) & 0xFFFFFFFFFFFFFFFF
+                r_bits = (right >> shift) & 0xFFFFFFFFFFFFFFFF
+                lane_bits = None
+                for bits in (d_bits, r_bits, a_bits):
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        lane_bits = bits | (1 << 51)
+                        break
+                if lane_bits is None:
+                    d_val = struct.unpack("<d", struct.pack("<Q", d_bits))[0]
+                    a_val = struct.unpack("<d", struct.pack("<Q", a_bits))[0]
+                    r_val = struct.unpack("<d", struct.pack("<Q", r_bits))[0]
+                    if d_val in (math.inf, -math.inf) or r_val in (math.inf, -math.inf) or a_val in (math.inf, -math.inf):
+                        value = d_val * r_val + a_val
+                        lane_bits = (0xFFF8000000000000 if value != value
+                                     else struct.unpack("<Q", struct.pack("<d", value))[0])
+                    else:
+                        exact = Fraction(d_val) * Fraction(r_val) + Fraction(a_val)
+                        if exact == 0:
+                            negative = (d_val == 0 or r_val == 0) and bool((d_bits ^ r_bits) >> 63) and a_bits == 0x8000000000000000
+                            lane_bits = 0x8000000000000000 if negative else 0
+                        else:
+                            try:
+                                value = float(exact)
+                            except OverflowError:
+                                value = math.inf if exact > 0 else -math.inf
+                            lane_bits = struct.unpack("<Q", struct.pack("<d", value))[0]
+                result |= lane_bits << shift
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
