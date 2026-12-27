@@ -1,0 +1,15 @@
+{
+ "title": "Filter of a user's resting order ids after a perp fill (node #115 0x2346ea0).",
+ "windows": [
+  {
+   "start": "0x2346ea0",
+   "symbol": "SpecFromIterNested",
+   "role": "collect the order ids of a user that still reduce the position",
+   "label": "Exchange reduce-only queue: keep the resting order ids that still reduce the position, move the others to the cancellation list (0x2346ea0)",
+   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 6 codegen units"
+  }
+ ],
+ "operands": {
+  "0x44895f0": "stand-in `signed`; only the boundary of the position query is modelled (matched elsewhere in risk)"
+ }
+}

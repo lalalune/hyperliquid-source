@@ -1,0 +1,19 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x2346ea0 collect the order ids of a user that still reduce the position: 1158 bytes, raw equal 1102, outside fields 1098/1098, 1098 byte changes rejected
+  +0x05c 0x2427bc0 body equal outside its fields (297 bytes)
+  +0x0a0 0x2427bc0 body equal outside its fields (297 bytes)
+  +0x0b2 0x6355830 defined outside the build
+  +0x167 0x141e264 body equal outside its fields (21 bytes)
+  +0x1de 0x26f5c10 body equal outside its fields (244 bytes)
+  +0x258 0x44895f0 other body: node 253 bytes, build 27 (stand-in `signed`; only the boundary of the position query is modelled (matched elsewhere in risk))
+  +0x284 0x43bbcd0 body equal outside its fields (100 bytes)
+  +0x2fe 0x26f5c10 body equal outside its fields (244 bytes)
+  +0x378 0x44895f0 other body: node 253 bytes, build 27 (stand-in `signed`; only the boundary of the position query is modelled (matched elsewhere in risk))
+  +0x3a0 0x43bbcd0 body equal outside its fields (100 bytes)
+  +0x3e2 0x231e050 body equal outside its fields (142 bytes)
+  +0x445 0x644ac08 location src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map.rs:762:26 in the build [/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26]
+  +0x454 0x1680cbf body equal outside its fields (61 bytes)
+  +0x47a 0x635de30 defined outside the build
+  +0x482 0x63f0a50 defined outside the build

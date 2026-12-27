@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-s1226-exchange-02-2346ea0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36990624,
+   "end": 36991782,
+   "label": "Exchange reduce-only queue: keep the resting order ids that still reduce the position, move the others to the cancellation list (0x2346ea0)",
+   "target_body_sha256": "74fbcec1b9bc038aeca9104d4b5cad47ae73bcf1d7ce02db8bccfc488838e707",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-reduce-queue-filter-2346ea0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1158,
+    "body_sha256": "9ddfc10d35787870c83bf90d23f79062bfcc4be683953951e19fd23fdfd31eee"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 6 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-reduce-queue-filter-2346ea0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-reduce-queue-filter-2346ea0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
