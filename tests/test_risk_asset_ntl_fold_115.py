@@ -67,6 +67,8 @@ class AssetNtlFold115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-asset-ntl-fold/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-asset-ntl-fold/README.md', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/bodies.bin', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/offline.log', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/packet.json', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/records.json', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/register.py', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/shape.py', 'research/work-items/RE-007-node115-risk-asset-ntl-fold/verify.py', 'src/node115-risk-asset-ntl-fold/Cargo.lock', 'src/node115-risk-asset-ntl-fold/Cargo.toml', 'src/node115-risk-asset-ntl-fold/bin/Cargo.toml', 'src/node115-risk-asset-ntl-fold/bin/src/main.rs', 'src/node115-risk-asset-ntl-fold/fold/Cargo.toml', 'src/node115-risk-asset-ntl-fold/fold/src/lib.rs', 'src/node115-risk-asset-ntl-fold/l1map/Cargo.toml', 'src/node115-risk-asset-ntl-fold/l1map/src/lib.rs', 'tests/test_risk_asset_ntl_fold_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 12)
         for digest, name in rows:
