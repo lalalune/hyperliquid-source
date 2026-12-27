@@ -1,4 +1,6 @@
 """Qualified packed-word preparation and CAS retry. Captured code stays inert."""
+import os
+import sys
 from pathlib import Path
 import hashlib
 import itertools
@@ -309,11 +311,27 @@ def verify(rustc, output):
 
 
 if __name__ == '__main__':
-    import argparse
+    try:
+        import argparse
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rustc', required=True)
-    parser.add_argument('--out', required=True)
-    args = parser.parse_args()
-    result = verify(args.rustc, args.out)
-    print(json.dumps({k: result[k] for k in ('initialization_cases', 'step_cases', 'observed_failed_cas', 'mismatches')}))
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--rustc', required=True)
+        parser.add_argument('--out', required=True)
+        args = parser.parse_args()
+        result = verify(args.rustc, args.out)
+        print(json.dumps({k: result[k] for k in ('initialization_cases', 'step_cases', 'observed_failed_cas', 'mismatches')}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
