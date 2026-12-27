@@ -50,7 +50,7 @@ LOAD_CHECKS = {
 }
 
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
-ADDR_RE = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+)\t(\S.*)$")
+ADDR_RE = re.compile('^\\s*([0-9a-f]+):\\t([0-9a-f ]+)\\t(\\S.*)\\Z', flags=re.ASCII)
 
 passes = []
 failures = []
