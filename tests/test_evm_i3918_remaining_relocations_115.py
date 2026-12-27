@@ -90,6 +90,8 @@ class TestEvmRemainingRelocations115(unittest.TestCase):
             proof.check_focus(registry, bytes(altered))
 
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-evm-remaining-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py'])
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 6)
         for digest, rel_path in entries:
