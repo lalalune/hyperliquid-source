@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-001: node115 capacity guard, encoded state and conditional CAS step."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -104,7 +119,7 @@ def analyze(data):
     code=read(data,0x4770f8c,2)[1]
     if code[0]!=0x75 or 0x4770f8e+struct.unpack('<b',code[1:])[0]!=0x4770f70:
         raise ValueError('CAS retry transfer changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     rels={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         # A second record for one slot silently shadowed the
