@@ -93,11 +93,14 @@ def guard_release(slot, mem):
     # __getitem__ about the owns byte (releasing a guard that
     # is not held) and drop the owns store through
     # __setitem__ after the lock byte is already cleared.
-    if type(slot) is not bytearray or len(slot) < SLOT_SIZE:
+    # The modelled slot is exactly the 16-byte stack lock slot:
+    # a longer buffer was accepted and released as if its extra
+    # bytes were part of that slot no caller lays out.
+    if type(slot) is not bytearray or len(slot) != SLOT_SIZE:
         # No repr of the rejected slot (exploding __repr__ on a
         # subclass would replace this refusal).
         raise ValueError(
-            "slot must be a bytearray of at least %#x bytes"
+            "slot must be a bytearray of exactly %#x bytes"
             % SLOT_SIZE)
     if slot[OWNS_OFFSET] == 0:
         raise SystemErrorThrow(THROW_CODE)
