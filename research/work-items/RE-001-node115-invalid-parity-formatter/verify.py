@@ -13,6 +13,18 @@ sys.path.insert(0, str(Path("tools").resolve()))
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+EXPECTED_FRAME_TXT_EXACT = ['00006c28 0000000000000040 00006c2c FDE cie=00000000 pc=00000000014c2530..00000000014c2658', '  DW_CFA_advance_loc: 2 to 00000000014c2532', '  DW_CFA_def_cfa_offset: 16', '  DW_CFA_advance_loc: 2 to 00000000014c2534', '  DW_CFA_def_cfa_offset: 24', '  DW_CFA_advance_loc: 2 to 00000000014c2536', '  DW_CFA_def_cfa_offset: 32', '  DW_CFA_advance_loc: 2 to 00000000014c2538', '  DW_CFA_def_cfa_offset: 40', '  DW_CFA_advance_loc: 1 to 00000000014c2539', '  DW_CFA_def_cfa_offset: 48', '  DW_CFA_advance_loc: 4 to 00000000014c253d', '  DW_CFA_def_cfa_offset: 112', '  DW_CFA_offset: r3 (rbx) at cfa-48']
+
+def frame_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAME_TXT_EXACT else 'frame.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if frame_txt_exact_mismatch(open(_exact_dir / 'frame.txt').read().splitlines()):
+    raise AssertionError('frame.txt exact mismatch')
+
+
 artifact = Path("artifacts/node/115/hl-node")
 start, end = 0x14c2530, 0x14c2658
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
