@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-out-buffer-owner'
@@ -136,15 +161,15 @@ def slot_bindings(data):
     for role,(slot,rtype,addend) in SLOT_BINDINGS.items():
         if by_offset.get(slot,[])!=[(rtype,0,addend)]:
             raise ValueError('slot binding changed')
-        out[role]={'slot':hex(slot),'type':rtype,
-                   'type_name':'R_X86_64_RELATIVE','addend':hex(addend)}
+        out[role]={'slot':_hex_strict(slot),'type':rtype,
+                   'type_name':'R_X86_64_RELATIVE','addend':_hex_strict(addend)}
     entries=by_offset.get(MEMCPY_SLOT,[])
     if len(entries)!=1 or entries[0][0]!=MEMCPY_RELOCATION[0] or \
        entries[0][1]!=MEMCPY_RELOCATION[1] or entries[0][2]!=0:
         raise ValueError('memcpy binding changed')
     if dynsym_name(data,MEMCPY_RELOCATION[1])!=MEMCPY_NAME:
         raise ValueError('memcpy binding changed')
-    out['memcpy']={'slot':hex(MEMCPY_SLOT),'section':'.got',
+    out['memcpy']={'slot':_hex_strict(MEMCPY_SLOT),'section':'.got',
                    'relocation_type':MEMCPY_RELOCATION[0],
                    'relocation_type_name':'R_X86_64_GLOB_DAT',
                    'symbol_index':MEMCPY_RELOCATION[1],
@@ -210,7 +235,7 @@ def access_census(body):
             index=body.find(pat,index+1)
         if len(sites)!=count:
             raise ValueError('out slot access census changed')
-        census[role]=[hex(s) for s in sites]
+        census[role]=[_hex_strict(s) for s in sites]
     direct={}
     for op in (b'\xe8',):
         sites=[];index=body.find(op)
@@ -225,8 +250,8 @@ def access_census(body):
         raise ValueError('callee call census changed')
     if [s for s,_ in direct if _==MAP_INSERT]!=INSERT_CALLS:
         raise ValueError('insert call census changed')
-    census['callee_direct_calls']=[hex(s) for s in CALLEE_CALLS]
-    census['insert_direct_calls']=[hex(s) for s in INSERT_CALLS]
+    census['callee_direct_calls']=[_hex_strict(s) for s in CALLEE_CALLS]
+    census['insert_direct_calls']=[_hex_strict(s) for s in INSERT_CALLS]
     return census
 
 
@@ -251,8 +276,8 @@ def owner_trace(data):
         pin(args,'488d9424c0000000','callee arguments argument')
         if _call_target(body,OWNER,call)!=CALLEE:
             raise ValueError('callee call target changed')
-        setups.append({'out_lea':hex(lea),'arguments_lea':hex(args),
-                       'call':hex(call)})
+        setups.append({'out_lea':_hex_strict(lea),'arguments_lea':_hex_strict(args),
+                       'call':_hex_strict(call)})
     pin(0x15a3f5f,'e8cca40000','callee call A1')
     pin(0x15a401e,'e80da40000','callee call A2')
     pin(0x15a4263,'e8c8a10000','callee call B1')
@@ -275,13 +300,13 @@ def owner_trace(data):
         pin(stores[0],'4889bc2458010000','prefill capacity store')
         pin(stores[1],'48899c2460010000','prefill pointer store')
         pin(stores[2],'4889bc2468010000','prefill length store')
-        prefill.append({'size_load':hex(size_load),
-                        'alloc_call':hex(alloc_call),
-                        'alloc_slot':hex(ALLOC_SLOT),
-                        'source_load':hex(src_load),
-                        'memcpy_call':hex(memcpy_call),
-                        'memcpy_slot':hex(MEMCPY_SLOT),
-                        'triple_stores':[hex(s) for s in stores],
+        prefill.append({'size_load':_hex_strict(size_load),
+                        'alloc_call':_hex_strict(alloc_call),
+                        'alloc_slot':_hex_strict(ALLOC_SLOT),
+                        'source_load':_hex_strict(src_load),
+                        'memcpy_call':_hex_strict(memcpy_call),
+                        'memcpy_slot':_hex_strict(MEMCPY_SLOT),
+                        'triple_stores':[_hex_strict(s) for s in stores],
                         'triple':'{capacity=size, pointer=allocation, length=size}'})
     pin(0x15a3f8b,'488bbc2400020000','prefill A size load')
     pin(0x15a3fb4,'488bb42490020000','prefill A source load')
@@ -296,9 +321,9 @@ def owner_trace(data):
     for root_load,count_load in ((0x15a4055,0x15a4081),(0x15a4353,0x15a437f)):
         pin(root_load,'488b842478010000','map root load')
         pin(count_load,'0fb7b012010000','map node count load')
-        walks.append({'root_load':hex(root_load),
+        walks.append({'root_load':_hex_strict(root_load),
                       'root_stack_offset':'0x178',
-                      'count_load':hex(count_load)})
+                      'count_load':_hex_strict(count_load)})
     pin(0x15a4066,'488b8c2480010000','map companion load')
     pin(0x15a40aa,'440fb68c1015010000','map key byte load')
     pin(0x15a40c7,'4983c018','map entry step')
@@ -320,12 +345,12 @@ def owner_trace(data):
         pin(len_store,'49894010','hit length store')
         pin(head_load,'0f10842458010000','hit head load')
         pin(head_store,'410f1100','hit head store')
-        hits.append({'old_capacity_load':hex(old_cap),
-                     'old_pointer_load':hex(old_ptr),
-                     'length_load':hex(len_load),
-                     'length_store':hex(len_store),
-                     'head_load':hex(head_load),
-                     'head_store':hex(head_store)})
+        hits.append({'old_capacity_load':_hex_strict(old_cap),
+                     'old_pointer_load':_hex_strict(old_ptr),
+                     'length_load':_hex_strict(len_load),
+                     'length_store':_hex_strict(len_store),
+                     'head_load':_hex_strict(head_load),
+                     'head_store':_hex_strict(head_store)})
     pin(0x15a412f,'48b80200000000000080','hit A sentinel bound')
     pin(0x15a4139,'4839c6','hit A sentinel compare')
     pin(0x15a4143,'31d2','hit A free align')
@@ -358,18 +383,18 @@ def owner_trace(data):
         pin(head_store,'0f298424d0010000','miss head store')
         if _call_target(body,OWNER,call)!=MAP_INSERT:
             raise ValueError('miss insert target changed')
-        misses.append({'record_root_lea':hex(root_lea),
-                       'flag_store':hex(flag_store),
-                       'length_load':hex(len_load),
-                       'length_store':hex(len_store),
-                       'head_load':hex(head_load),
-                       'head_store':hex(head_store),
-                       'insert_call':hex(call)})
+        misses.append({'record_root_lea':_hex_strict(root_lea),
+                       'flag_store':_hex_strict(flag_store),
+                       'length_load':_hex_strict(len_load),
+                       'length_store':_hex_strict(len_store),
+                       'head_load':_hex_strict(head_load),
+                       'head_store':_hex_strict(head_store),
+                       'insert_call':_hex_strict(call)})
     pin(0x15a41a8,'c68424e000000001','miss A flag byte')
     pin(0x15a4482,'c68424e000000000','miss B flag byte')
     pin(0x15a41eb,'e85096fcff','miss A insert call')
     pin(0x15a44c8,'e87393fcff','miss B insert call')
-    return {'out_slot':{'stack_offset':hex(OUT_OFFSET),
+    return {'out_slot':{'stack_offset':_hex_strict(OUT_OFFSET),
                         'layout':OUT_LAYOUT,
                         'role':'the callee\'s out argument at all four call sites; written in full by the callee on the format paths and by the consumer itself on the prefill paths; read only after the calls, by the consumption windows'},
             'callee_call_setups':setups,
@@ -385,7 +410,7 @@ def owner_trace(data):
                         'child_load':'0x15a40fd'},
             'map_hit':{'hits':hits,
                        'segment_a_free':{'pointer_load':'0x15a406e',
-                                         'slot':hex(DEALLOC_SLOT),
+                                         'slot':_hex_strict(DEALLOC_SLOT),
                                          'sentinel_bound':'0x15a412f',
                                          'compare':'0x15a4139',
                                          'call':'0x15a4145',
@@ -393,10 +418,10 @@ def owner_trace(data):
                        'segment_b_free':{'branch':'0x15a443b',
                                          'shared_block':'0x15a3f03',
                                          'call':'0x15a3f05',
-                                         'slot':hex(DEALLOC_SLOT)},
+                                         'slot':_hex_strict(DEALLOC_SLOT)},
                        'free_guard':'skip when the replaced capacity is 0 or signed-less-than 0x8000000000000002 (the sentinel values 0x8000000000000000/0x8000000000000001); otherwise free (pointer, capacity, 0) through the dealloc slot'},
             'map_miss':{'misses':misses,
-                        'insert_target':hex(MAP_INSERT),
+                        'insert_target':_hex_strict(MAP_INSERT),
                         'value_record':'the out triple copied verbatim into a stack value record at [rsp+0x1d0] (head) / [rsp+0x1e0] (length)',
                         'arguments':{'rdi':'map handle register (set before the segments; not traced)',
                                      'rsi':'stack record at [rsp+0xc0] built around the root slot address',
@@ -443,13 +468,13 @@ def boundary_citations(data):
                                    'zero':'0x141e466',
                                    'double':'0x141e46b'},
                   'alloc':{'argument':'0x141e479','call':'0x141e47c',
-                           'slot':hex(ALLOC_SLOT)},
+                           'slot':_hex_strict(ALLOC_SLOT)},
                   'triple_stores':{'capacity':'0x141e49d',
                                    'pointer':'0x141e4a1',
                                    'length':'0x141e4a5',
                                    'values':'{capacity, allocation pointer, 0}'},
                   'write_call':{'out_lea':'0x141e4b4','call':'0x141e4be',
-                                'slot':hex(WRITE_SLOT)},
+                                'slot':_hex_strict(WRITE_SLOT)},
                   'success_copy':{'length_load':'0x141e4c8',
                                   'length_store':'0x141e4cc',
                                   'head_load':'0x141e4d0',
@@ -485,7 +510,7 @@ def boundary_citations(data):
                                  'out_slot':'callee stack [rsp+0x28]'},
                                 {'out_lea':'0x15ae4eb','call':'0x15ae4f5',
                                  'out_slot':'callee stack [rsp+0x10]'}],
-              'consumer_slot':hex(CONSUMER_SLOT),
+              'consumer_slot':_hex_strict(CONSUMER_SLOT),
               'delivery_stores':{'length_load':'0x15ae4fb',
                                  'length_store':'0x15ae500',
                                  'head_load':'0x15ae504',
@@ -513,9 +538,9 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        return {'role':role,'start':hex(a),'end':hex(b),
-                'file_offset':hex(offset),'bytes':b-a,'sha256':sha,
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        return {'role':role,'start':_hex_strict(a),'end':_hex_strict(b),
+                'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,
                 'frames':records}
     owners=[frame_records(a,b,sha,role) for role,(a,b,sha) in OWNERS.items()]
     boundaries=[frame_records(a,b,sha,role) for role,(a,b,sha) in BOUNDARIES.items()]
