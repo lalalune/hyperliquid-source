@@ -378,6 +378,75 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 3 and window[pos + 1] & 0x7B == 0x79 and window[pos + 2] & 0x68 == 0x08 and window[pos + 2] & 7 and window[pos + 3] in (0x04, 0x05) and bool(window[pos + 1] & 0x80) == (window[pos + 3] == 0x05):
+        # AVX512F/VL masked in-lane permute
+        # imm8, 128-bit (EVEX.128.66.0F3A
+        # 04 /r ib W=0 vpermilps, 05 /r ib
+        # W=1 vpermilpd): dest in ModRM reg
+        # (EVEX.R/R'), source in r/m,
+        # writemask k1-k7 in EVEX.aaa and
+        # zeroing z carried in cc (imm8 low,
+        # aaa bits 8-10, z bit 16, broadcast
+        # bit 17).  Only the masked form is
+        # decoded here (aaa=0 unmasked is a
+        # separate form); only L'L=00, EVEX
+        # .vvvv=1111 and V' set accepted.
+        # Broadcast {1to4}/{1to2} memory
+        # source accepted (b=1, mod!=3).
+        # Dest or source register above
+        # xmm15 raises EvidenceError.  Disp8
+        # scaled by 16 (m128), 4 (broadcast
+        # ps m32) or 8 (broadcast pd m64).
+        op = "vpermilpd" if window[pos + 3] == 0x05 else "vpermilps"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        bcast = bool(window[pos + 2] & 0x10)
+        cc = ((window[pos + 2] & 7) << 8) | ((window[pos + 2] & 0x80) << 9) | (bcast << 17)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or (bcast and mod == 3):
+            raise EvidenceError("vpermil register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpermil register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * (4 if bcast and op == "vpermilps" else 8 if bcast else 16)
+                    pos += 1
+                elif mod == 2 or rip:
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        cc |= window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1460,6 +1529,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermilps", "vpermilpd"):
+            # AVX512F/VL masked in-lane permute
+            # imm8, 128-bit (EVEX.128.66.0F3A
+            # 04 vpermilps / 05 vpermilpd):
+            # writemask k in cc bits 8-10, z cc
+            # bit 16, broadcast cc bit 17, imm8
+            # cc low.  Ps: 4 dword lanes, lane
+            # select imm8 bits 2*lane..+1.  Pd:
+            # 2 qword lanes, lane select imm8
+            # bit lane.  Set mask bit takes the
+            # permuted lane, clear keeps old
+            # dest (merging) or zero (z).
+            # Broadcast replicates the low
+            # dword/qword of the memory source.
+            # Machine carries self.k[0..7].
+            # Native-verified AVX512F/VL.
+            # Source, mask and old dest read
+            # before dest written (alias-safe).
+            source = self.vector(row.b)
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = self.k[(row.cc >> 8) & 7]
+            bits = 64 if op == "vpermilpd" else 32
+            lanes = 128 // bits
+            lane_mask = (1 << bits) - 1
+            if row.cc >> 17 & 1:
+                source = sum((source & lane_mask) << (bits * i)
+                             for i in range(lanes))
+            old = self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                if mask >> lane & 1:
+                    if op == "vpermilpd":
+                        pick = row.cc >> lane & 1
+                    else:
+                        pick = row.cc >> (2 * lane) & 3
+                    value = (source >> (bits * pick)) & lane_mask
+                elif row.cc >> 16 & 1:
+                    value = 0
+                else:
+                    value = (old >> (bits * lane)) & lane_mask
+                result |= value << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
