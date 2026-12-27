@@ -231,7 +231,7 @@ def locate(secs, va, size):
     # (size=True reads one byte) the caller never named as ints.
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid file-backed span')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    matches = [s for s in secs if s['type'] not in (0, 8) and s['size'] and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('span is not uniquely file-backed')
