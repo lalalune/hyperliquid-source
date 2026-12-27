@@ -7,6 +7,21 @@ and a later packet can replace a row by a better comparison of the same
 function and keep the old row as its `prior_candidate`. None of that is a
 defect of the older packet, so registry files are compared by content.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import json
 from pathlib import Path
 
@@ -40,7 +55,7 @@ def _records(path):
 def _target(row):
     key = NODE, 'text'
     if key not in _cache:
-        _cache[key] = next(s for s in sections(_read(NODE)) if s['name'] == '.text')
+        _cache[key] = _next_required((s for s in sections(_read(NODE)) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     text = _cache[key]
     begin = text['offset'] + row['start'] - text['address']
     body = _read(NODE)[begin:begin + row['end'] - row['start']]
