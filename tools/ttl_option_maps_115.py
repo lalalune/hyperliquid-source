@@ -96,6 +96,10 @@ def pack_source(map_addr: int) -> str:
         return "got:0x4594e8"
     if map_addr in MAP_ENTRIES:
         return "got:0x458f68"
+    # The fifth map is known and empty (entry_for/lookup say
+    # so): it has no pack source, which is not an unknown map.
+    if map_addr == EMPTY_MAP:
+        return "none"
     raise KeyError(f"unknown map {map_addr:#x}")
 
 
