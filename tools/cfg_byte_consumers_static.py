@@ -55,6 +55,7 @@ full in records.json. After the drop call the wrappers reuse
 the bcfg stack slot for unrelated values; those later stores
 are recorded separately and cannot reach the build.
 """
+import os
 
 import hashlib
 import json
@@ -738,7 +739,23 @@ def verify():
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == 'generate':
-        generate(TARGET, PACKET)
-    else:
-        sys.exit(verify())
+    try:
+        if len(sys.argv) > 1 and sys.argv[1] == 'generate':
+            generate(TARGET, PACKET)
+        else:
+            sys.exit(verify())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
