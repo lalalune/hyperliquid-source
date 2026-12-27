@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-fanout-setup-57e7b00",
+      "component": "consensus",
+      "target": "node115",
+      "start": 92175104,
+      "end": 92176154,
+      "label": "Set up a common timestamp and walk outgoing links (188 fixed bytes differ)",
+      "boundary_basis": "Complete node FDE and complete Rust broadcast symbol; unwind equal, code unequal",
+      "target_body_sha256": "423eeb2122301e4f9f4010f988847a5f81e824d88e4d2379274993f9bafca411",
+      "source": {
+        "path": "research/work-items/RE-002-i11364-unwind-sweep-link-fanout/constructor.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1050,
+        "body_sha256": "01caa3a5d13f30eea8f8f8b939d5609017702ed4a096ffa58f3c6e0126d26fee"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO constructor from RE-002-i11364-unwind-sweep-link-fanout",
+      "evidence": "research/work-items/RE-008-i3926-fanout-setup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-fanout-setup/records.json",
+        "pointer": [
+          "fields"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "b4e030fa3b684aeb",
+        "fde_bytes": 84,
+        "lsda_bytes": 49,
+        "evidence": "research/work-items/RE-002-i11364-unwind-sweep-link-fanout/frame.json",
+        "harness": "research/work-items/RE-008-i3926-link-fanout/measure.py",
+        "symbol": "net::table::broadcast"
+      }
+    }
+  ]
+}
