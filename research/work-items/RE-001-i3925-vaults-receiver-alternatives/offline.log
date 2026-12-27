@@ -1,0 +1,70 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+128 simulation prefixes and 64 whole vault_amount calls
+0x5491190 4772 bytes, 190 PCs
+0x548f430 3191 bytes, 0 PCs
+0x36a0040 441 bytes, 0 PCs
+0x35bf460 146 bytes, 25 PCs
+0x369a210 434 bytes, 83 PCs
+0x44a9430 895 bytes, 125 PCs
+0x3694920 649 bytes, 145 PCs
+0x54911f4 0x38 -> 0x30 simulation mismatch detected
+0x54912dc 0x20 -> 0x18 simulation mismatch detected
+0x3694a3f 0x58 -> 0x38 vault mismatch detected
+0x3694b1b 0x8 -> 0x0 vault mismatch detected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+free _ZN7i3925ca13vault_address17hdf3e3802fd3c4fabE 399 5e096163da766ff574d0cc5aaf5f44c864bf6cf03ed5a4de6186045c00e29df5 13 matches outside relocation fields True
+   58 9 -4 _rjem_malloc 0x6355830
+   85 9 -4 memcpy 0x64df508
+   111 9 -4 _rjem_malloc 0x6355830
+   139 9 -4 memcpy 0x64df508
+   231 4 -4 .text._ZN7i3925ca4hash 0x38d2ef0
+   250 9 -4 _rjem_sdallocx 0x635de30
+   269 9 -4 _rjem_sdallocx 0x635de30
+   328 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+   342 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+   366 9 -4 _rjem_sdallocx 0x635de30
+   374 4 -4 _Unwind_Resume 0x63f0a50
+   387 4 -4 .text._ZN4core3ptr65drop_in_place$LT$$LP$i3925ca..H160$C$i3925ca..CreateVault$RP$$GT$ 0x46eebb0
+   395 4 -4 _Unwind_Resume 0x63f0a50
+creator _ZN7i3925ca4H16013vault_address17h4bb9920f42ce9008E 399 5e096163da766ff574d0cc5aaf5f44c864bf6cf03ed5a4de6186045c00e29df5 13 matches outside relocation fields True
+associated _ZN7i3925ca11CreateVault13vault_address17h4bb9920f42ce9008E 399 5e096163da766ff574d0cc5aaf5f44c864bf6cf03ed5a4de6186045c00e29df5 13 matches outside relocation fields True
+request _ZN7i3925ca11CreateVault13vault_address17h01781d8f97d7955aE 399 0adc0b350407c4382fb76ac532e780f29b959426225ec354dcce19569408a83e 13 matches outside relocation fields False
+different offsets outside fields 0x13 0x14 0x15 0x16 0x17 0x18 0x1e
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prefix 0x3694920 649 759c861cc43263df399c4a3d74c10e0c5353a0cef2005f1fb54039f5fe4ab22f raw equal 639 outside fields 637
+   186 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by
+   428 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by
+   543 9 -4 __udivti3
+one-bit changes rejected 637
+prefix 0x44a9430 895 50b58779cf4ee96b34cc79e23ba22f0ab3833c56049889d88c16d0e0ca596545 raw equal 791 outside fields 787
+   48 4 -4
+   54 2 116
+   72 2 -4
+   111 9 -4 _ZN16hl_i3925_b3_base11PerpAccount6totals
+   155 4 -4
+   161 2 76
+   179 2 -4
+   326 2 -4 .Lanon.2
+   334 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by
+   428 9 -4 _ZN16hl_i3925_b3_base8Holdings2of
+   550 2 -4 .Lanon.2
+   558 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by
+   600 4 -4
+   684 2 -4
+   706 2 116
+   713 2 -4
+   720 2 -4
+   739 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+   754 2 -4
+   776 2 76
+   783 2 -4
+   790 2 -4
+   809 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+   824 2 -4
+   835 9 -4 _ZN16hl_i3925_b3_base6report
+   864 2 -4
+   872 9 -4 _ZN16hl_i3925_b3_base6report
+one-bit changes rejected 787
+outer 0x3694920 649 759c861cc43263df399c4a3d74c10e0c5353a0cef2005f1fb54039f5fe4ab22f raw equal 639 outside fields 637
+outer 0x44a9430 895 50b58779cf4ee96b34cc79e23ba22f0ab3833c56049889d88c16d0e0ca596545 raw equal 791 outside fields 787
+Both bodies and their relocation descriptors agree between hypotheses.

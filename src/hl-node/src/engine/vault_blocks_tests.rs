@@ -99,11 +99,20 @@ fn run(dir: &Path, world: &mut World, fields: &[&str]) -> Option<String> {
         // Break the pair immediately before the full withdrawal. The block
         // must fail without committing the partial withdrawal or cancellations.
         let child = engine.ledgers.triggers.cancel(&world.who("v0"), 109).unwrap();
+        if let Some(cloid) = child.cloid {
+            // An orphaned client ID fails checkpoint decoding before the
+            // withdrawal sees the missing peer. Isolate the broken link.
+            let book = engine.ledgers.books.get_mut(&0).unwrap();
+            assert!(book.untrack_cloid(child.user, cloid, child.oid));
+        }
         let prior = engine.ledgers.encode();
         let error = engine.apply_block(block(tx_payload.clone())).unwrap_err();
-        assert!(matches!(error, super::EngineError::BlockActions(ref why) if why.contains("these links")));
+        assert!(matches!(error, super::EngineError::BlockActions(ref why) if why.contains("these links")), "{error:?}");
         assert_eq!(engine.latest_height() + 1, height);
         assert_eq!(engine.ledgers.encode(), prior);
+        if let Some(cloid) = child.cloid {
+            engine.ledgers.books.get_mut(&0).unwrap().track_cloid(child.user, cloid, child.oid);
+        }
         engine.ledgers.triggers.insert(child);
     }
     engine.apply_block(block(tx_payload)).unwrap();
@@ -182,6 +191,56 @@ fn vault_withdrawal_unlinks_the_surviving_trigger_peer_across_restart() {
         assert_eq!(counts, [1, 24]);
         assert_eq!(checked, 1);
         assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn vault_withdrawal_removes_only_the_cancelled_triggers_client_mapping() {
+    // RE-010-i3925-vaults-trigger-client records the two index maps before
+    // and after each withdrawal. Order 109 takes a reused client ID from 108.
+    let peers = include_str!("../../tests/data/vault_trigger_peer_115.tsv");
+    let dir = std::env::temp_dir().join(format!("hl-vault-client-{}", std::process::id()));
+    for (sequence, vectors, distinct, shared) in [
+        ("child_108", peers, [None, Some(109)], Some(109)),
+        ("child_109", peers, [Some(108), None], None),
+        ("stored_child", LINKED, [None, None], None),
+    ] {
+        for reuse in [false, true] {
+            let named = |text: &str| text.starts_with(&format!("{sequence}\t"));
+            let path = dir.join(format!("{sequence}-{reuse}"));
+            let mut inserted = 0;
+            let mut checked = 0;
+            let (counts, differs) = replay_with(vectors, THREE_MARKETS, named, |world, fields| {
+                let result = run(&path, world, fields);
+                if fields[0] == "trigger" {
+                    let id = 108 + inserted;
+                    let mut row = world.triggers.get(id).unwrap().clone();
+                    let cloid = [if reuse || id == 108 { 1 } else { 2 }; 16];
+                    row.cloid = Some(cloid);
+                    world.books.get_mut(&0).unwrap().track_cloid(row.user, cloid, id);
+                    world.triggers.insert(row);
+                    inserted += 1;
+                }
+                if fields == ["transfer", "a1", "v0", "0", "100000000"] || fields == ["transfer", "a1", "v0", "0", "0"] {
+                    let book = world.books.get(&0).unwrap();
+                    let user = world.who("v0");
+                    let found = [1, 2].map(|byte| book.cloid_oid(&user, [byte; 16]));
+                    let expected = match (fields[4], reuse) {
+                        ("0", true) => [shared, None],
+                        ("0", false) => distinct,
+                        (_, true) => [Some(109), None],
+                        (_, false) => [Some(108), Some(109)],
+                    };
+                    assert_eq!(found, expected, "{sequence} {reuse}");
+                    checked += 1;
+                }
+                result
+            });
+            assert_eq!(counts, [1, 24]);
+            assert_eq!((inserted, checked), (2, 2));
+            assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+        }
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
