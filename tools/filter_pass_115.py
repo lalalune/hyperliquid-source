@@ -171,7 +171,12 @@ def _append_scan(obj, record):
     if type(obj.scan_inline) is not list or type(
             obj.scan_heap) is not list:
         raise ValueError("scan lists must be exact lists")
-    if len(obj.scan_inline) <= 7:
+    # The native arm is chosen by the total scan count (inline
+    # while count <= 7, heap after), not by inline occupancy: a
+    # scan list already holding heap records appends to the heap
+    # even when the inline array has room, otherwise the record
+    # lands before the heap records in scan order.
+    if len(obj.scan_inline) + len(obj.scan_heap) <= 7:
         obj.scan_inline.append(record)
         return
     if len(obj.scan_heap) >= _wrap64(obj.scan_heap_capacity):
