@@ -12,6 +12,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -454,7 +475,7 @@ def read_field(raw, expected, offset, width, signed=False):
         raise ValueError('read_field requires exact bytes/str/int/int/bool operands')
     if raw != bytes.fromhex(expected) or width < 1 or offset < 0 or offset + width > len(raw):
         raise ValueError('selected operand instruction changed')
-    return int.from_bytes(raw[offset:offset + width], 'little', signed=signed)
+    return _int_from_bytes_strict(raw[offset:offset + width], 'little', signed=signed, _expected_width=(width))
 
 
 def check_pattern(raw, expected):
@@ -486,7 +507,7 @@ def decode_transfer(raw, site):
         raise ValueError('unsupported selected transfer opcode')
     if len(raw) < length:
         raise ValueError('truncated selected transfer')
-    displacement = int.from_bytes(raw[length - (1 if length == 2 else 4):length], 'little', signed=True)
+    displacement = _int_from_bytes_strict(raw[length - (1 if length == 2 else 4):length], 'little', signed=True, _expected_width=((length) - (length - (1 if length == 2 else 4))))
     target = site + length + displacement
     if (type(site) is not int or not 0 <= site < (1 << 64)
             or site + length > (1 << 64) or not 0 <= target < (1 << 64)):
