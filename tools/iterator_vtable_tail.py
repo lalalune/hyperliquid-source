@@ -32,7 +32,7 @@ from enum import IntEnum
 def _require_fields(*names):
     for name in names:
         if name not in globals():
-            raise ValueError("state is missing field %r" % name)
+            raise ValueError("state is missing field")
 
 # Status codes (rocksdb::Status::Code).
 STATUS_OK = 0
@@ -45,7 +45,7 @@ def _exact_bool(value, name):
     # C++ bool: only the exact True/False spellings are that byte,
     # so 2 / "yes" / 1.0 must not leak out of a bool slot.
     if type(value) is not bool:
-        raise ValueError(f"{name} must be an exact bool")
+        raise ValueError(f"{name if type(name) is str else 'value'} must be an exact bool")
     return value
 
 
