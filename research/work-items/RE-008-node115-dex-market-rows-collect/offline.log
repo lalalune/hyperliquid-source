@@ -1,0 +1,16 @@
+tests pairs.rs test result: ok. 2 passed
+1 builds, each made twice: 11 identical objects
+0x3db7110 market-rows-collect: 761 bytes, raw-equal 714, outside fields 713/713, 12 operands, exception table 32 bytes equal, 713 bit flips rejected
+  +0x030 -> 0x37c20f0 callee 1433/1286 bytes, different
+  +0x0d8 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x1af -> 0x37c20f0 callee 1433/1286 bytes, different
+  +0x263 -> 0x43bd910 callee 142/142 bytes, equal outside fields
+  +0x2aa -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x2b9 -> 0x3d881d0 callee 48/48 bytes, equal outside fields
+  +0x2c1 -> 0x63f0a50 external callee, not compared
+  +0x2ce -> 0x3d881d0 callee 48/48 bytes, equal outside fields
+  +0x2d8 -> 0x3d95b10 callee 140/140 bytes, equal outside fields
+  +0x2e0 -> 0x63f0a50 external callee, not compared
+  +0x2ed -> 0x3d95b10 callee 140/140 bytes, equal outside fields
+  +0x2f5 -> 0x63f0a50 external callee, not compared
+packet reproduced

@@ -1,0 +1,19 @@
+tests orders.rs test result: ok. 3 passed
+1 builds, each made twice: 2 identical objects
+0x5b845f0 close-orders-a: 603 bytes, raw-equal 579, outside fields 575/575, 7 operands, exception table 20 bytes equal, 575 bit flips rejected
+  +0x021 -> 0x543e990 callee 744/744 bytes, equal outside fields
+  +0x087 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x18b -> 0x543e990 callee 744/744 bytes, equal outside fields
+  +0x1eb -> 0x5963a10 callee 117/142 bytes, different
+  +0x231 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x24f -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x257 -> 0x63f0a50 external callee, not compared
+0x5b90e10 close-orders-b: 603 bytes, raw-equal 579, outside fields 575/575, 7 operands, exception table 20 bytes equal, 575 bit flips rejected
+  +0x021 -> 0x543e990 callee 744/744 bytes, equal outside fields
+  +0x087 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x18b -> 0x543e990 callee 744/744 bytes, equal outside fields
+  +0x1eb -> 0x5963a10 callee 117/142 bytes, different
+  +0x231 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x24f -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x257 -> 0x63f0a50 external callee, not compared
+packet reproduced
