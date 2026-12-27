@@ -18,6 +18,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -199,7 +218,7 @@ def rip_target(data, va, prefix, length):
     _, raw = read_va(data, va, length)
     if len(raw) < len(prefix) + 4 or raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    target = va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + length + _unpack_from_strict('<i', raw, len(prefix))[0]
     if not 0 <= target < (1 << 64):
         raise ValueError(f'rip target at {va:#x} outside u64 address space')
     return target
@@ -290,7 +309,7 @@ def text_census(data, target, slot):
                 break
             start = index + 1
             site = text['address'] + index
-            if site + width + struct.unpack_from('<i', raw, index + len(opcode))[0] == dest:
+            if site + width + _unpack_from_strict('<i', raw, index + len(opcode))[0] == dest:
                 out.append((site, opcode.hex()))
     return sorted(direct), sorted(through_slot)
 
