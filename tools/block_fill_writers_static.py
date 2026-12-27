@@ -662,14 +662,19 @@ def read(va, data, size=None):
     if type(va) is not int or type(data) is not bytes or (size is not None and (type(size) is not int or size <= 0)):
         raise ValueError('read requires exact int va, exact bytes data and positive exact int size')
     for section in sections(data):
-        if section.get('type') == 8 or not (section.get('flags', 2) & 2):
+        # SHT_NULL (0) and SHT_NOBITS (8) have no file bytes.
+        if section.get('type') in (0, 8) or not (section.get('flags', 2) & 2):
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
             offset = section['offset'] + va - section['address']
-            end = (section['offset'] + section['size'] if size is None
-                   else offset + size)
-            return offset, bytes(data[offset:end])
+            want = (section['address'] + section['size'] - va
+                    if size is None else size)
+            if va + want > section['address'] + section['size']:
+                continue
+            end = offset + want
+            if end <= len(data):
+                return offset, bytes(data[offset:end])
     raise ValueError(hex(va))
 
 
@@ -821,6 +826,8 @@ def caller_census(data):
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
     while i != -1:
+        if i + 5 > len(body):
+            break
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -830,6 +837,8 @@ def caller_census(data):
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
     while i != -1:
+        if i + 5 > len(body):
+            break
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -839,7 +848,7 @@ def caller_census(data):
     for prefix in (b'\x48\x8d', b'\x4c\x8d'):
         j = body.find(prefix)
         while j != -1:
-            if j + 7 <= size:
+            if j + 7 <= len(body):
                 target = (base + j + 7 +
                           struct.unpack_from('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:
@@ -866,9 +875,9 @@ def rip_references(data, target):
     body = bytes(data[text_sec['offset']:
                       text_sec['offset'] + text_sec['size']])
     hits = []
-    for i in range(len(body) - 7):
+    for i in range(max(0, len(body) - 5)):
         byte = body[i]
-        if byte in (0x48, 0x4C, 0x49, 0x4D) and body[i + 1] in RIP_OPS \
+        if i + 7 <= len(body) and byte in (0x48, 0x4C, 0x49, 0x4D) and body[i + 1] in RIP_OPS \
                 and (body[i + 2] & 0xC7) == 0x05:
             disp = struct.unpack_from('<i', body, i + 3)[0]
             if base + i + 7 + disp == target:
@@ -877,7 +886,7 @@ def rip_references(data, target):
             disp = struct.unpack_from('<i', body, i + 2)[0]
             if base + i + 6 + disp == target:
                 hits.append(base + i)
-        elif byte == 0x48 and body[i + 1] == 0xC7 and body[i + 2] == 0x05:
+        elif i + 11 <= len(body) and byte == 0x48 and body[i + 1] == 0xC7 and body[i + 2] == 0x05:
             disp = struct.unpack_from('<i', body, i + 3)[0]
             if base + i + 11 + disp == target:
                 hits.append(base + i)
