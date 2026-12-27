@@ -17,6 +17,17 @@ Four comparisons, all offline on the ELF bytes (the binary is never executed):
     python3 tools/re003_x86_115_check.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import collections
 import contextlib
@@ -231,13 +242,13 @@ def recording(machine_cls, memory_cls, rec):
 @contextlib.contextmanager
 def bound(module, shared):
     """Point a merged tool at the shared interpreter: Machine, Memory, decode and the exception classes it catches."""
-    saved = {name: getattr(module, name) for name in SHARED_NAMES}
+    saved = strict_dict_comp(((name), (getattr(module, name))) for name in (SHARED_NAMES))
     old_memory = module.Memory
     swapped = []
     for name, value in list(vars(module).items()):
         if isinstance(value, type) and value is not old_memory and old_memory in value.__bases__:
             swapped.append((value, value.__bases__))
-    saved_errors = {name: getattr(shared, name) for name in RAISED}
+    saved_errors = strict_dict_comp(((name), (getattr(shared, name))) for name in (RAISED))
     for name in RAISED:
         setattr(shared, name, getattr(module, name))
     for name in SHARED_NAMES:
@@ -530,7 +541,7 @@ def run_probes(shared, image, stop=False):
     for name, code, cases in PROBES:
         raw = bytes.fromhex(code.replace(" ", ""))
         for index, (regs, memory, expect) in enumerate(cases):
-            machine = shared.Machine(image, {entry + at: byte for at, byte in enumerate(raw)})
+            machine = shared.Machine(image, strict_dict_comp(((entry + at), (byte)) for at, byte in (enumerate(raw))))
             for address, (size, value) in memory.items():
                 machine.memory.write(address, size, value)
             want = expect["rax"]
