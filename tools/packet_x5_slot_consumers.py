@@ -30,6 +30,25 @@ import sys
 import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -66,7 +85,7 @@ def load_segments(data):
     phnum = struct.unpack_from('<H', data, 0x38)[0]
     segs = []
     for i in range(phnum):
-        vals = struct.unpack_from('<IIQQQQQQ', data, phoff + i * phentsize)
+        vals = _unpack_from_strict('<IIQQQQQQ', data, phoff + i * phentsize)
         if vals[0] == 1:
             segs.append((vals[3], vals[2], vals[5]))  # vaddr, offset, filesz
     return segs
@@ -90,7 +109,7 @@ def relocations(data, secs):
     sec = next(s for s in secs if s['name'] == '.rela.dyn')
     out = []
     for p in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        r_off, r_info, r_add = struct.unpack_from('<QQq', data, p)
+        r_off, r_info, r_add = _unpack_from_strict('<QQq', data, p)
         out.append({'offset': r_off, 'type': r_info & 0xffffffff,
                     'addend': r_add & 0xffffffffffffffff})
     return out, sec
@@ -227,7 +246,7 @@ def ff15_call_before(data, segs, body, site, target_slot):
     best = None
     for p in range(begin_off, site_off - 5):
         if data[p] == 0xff and data[p + 1] == 0x15:
-            disp = struct.unpack_from('<i', data, p + 2)[0]
+            disp = _unpack_from_strict('<i', data, p + 2)[0]
             va = begin + (p - begin_off)
             if va + 6 + disp == target_slot:
                 best = va
@@ -259,7 +278,7 @@ def direct_caller_counts(data, secs, wanted):
             j = data.find(bytes([op]), idx, limit + 1)
             if j < 0:
                 break
-            rel = struct.unpack_from('<i', data, j + 1)[0]
+            rel = _unpack_from_strict('<i', data, j + 1)[0]
             tgt = base + (j - off) + 5 + rel
             if tgt in counts:
                 counts[tgt] += 1
@@ -322,7 +341,7 @@ def analyze(data):
             aoff = va_offset(segs, alloc)
             if data[aoff - 10] == 0xbf and data[aoff - 5] == 0xbe \
                     and data[aoff - 4:aoff] == b'\x07\x00\x00\x00':
-                alloc_size = struct.unpack_from('<I', data, aoff - 9)[0]
+                alloc_size = _unpack_from_strict('<I', data, aoff - 9)[0]
         consumers.append({
             'site': hx(site),
             'site_bytes': data[site_off:site_off + 6].hex(),
@@ -465,8 +484,8 @@ def frames_lines(data, records):
         if f['start'] not in wanted:
             continue
         rec_off = frame_sec['offset'] + (f['fde'] - frame_sec['address'])
-        length = struct.unpack_from('<I', data, rec_off)[0] + 4
-        cie_field = struct.unpack_from('<I', data, rec_off + 4)[0]
+        length = _unpack_from_strict('<I', data, rec_off)[0] + 4
+        cie_field = _unpack_from_strict('<I', data, rec_off + 4)[0]
         cie_off = frame_sec['offset'] + (f['cie'] - frame_sec['address'])
         lines.append('%08x %016x %08x FDE cie=%08x pc=%016x..%016x'
                      % (rec_off, length, cie_field, cie_off,
