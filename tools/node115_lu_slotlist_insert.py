@@ -84,6 +84,17 @@ Usage: python3 tools/node115_lu_slotlist_insert.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -123,8 +134,7 @@ RELA_OFF = 0x6BE8
 RELA_SIZE = 0x163CC8
 EXPECT_RELA = 60723
 EXCERPTS = [('in_entry', 0x63D88D0, 0x63D88E5, 8), ('in_zero', 0x63D88E5, 0x63D8902, 6), ('in_splice', 0x63D8902, 0x63D893A, 16), ('in_size', 0x63D8940, 0x63D89BA, 29), ('in_empty', 0x63D89C0, 0x63D89F1, 13), ('in_over', 0x63D89F8, 0x63D8A00, 2)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63D88D0, '554889fd'), (0x63D88F4, '488b44d508'), (0x63D8902, '48895b48'), (0x63D892E, '48895cd508'), (0x63D8940, '488bbeb0000000'), (0x63D8947, '4829c7'), (0x63D894A, '48c1e70c'), (0x63D89D9, '4e099cd588140000'), (0x63D89E1, '0f114340'), (0x63D89F8, '41ba8e010000')]
 PADDING = [(0x63D88C4, 12)]
 JUMP_SITES = [(0x63D88E3, 2, 0x63D8940), (0x63D88FC, 6, 0x63D89C0),
@@ -793,8 +803,7 @@ def _validate_tables():
     for (a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         if a1 > b0:
             raise ValueError("exhibits overlap")
-    if EXHIBITS != {name: (start, stop, stop - start, strict)
-                    for name, start, stop, strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 10 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
