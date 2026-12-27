@@ -253,7 +253,7 @@ class Image:
         _require_fields(self, "data", "sections")
         require(type(va) is int and type(size) is int and va >= 0 and size > 0,
                 'invalid virtual address or size')
-        matches = [s for s in self.sections if s['type'] != 8 and s.get('flags', 2) & 2
+        matches = [s for s in self.sections if s['type'] not in (0, 8) and s.get('flags', 2) & 2
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'range is not uniquely file-backed and allocated')
         s = matches[0]
@@ -270,7 +270,7 @@ class Image:
     def unique_section(self, name):
         _require_fields(self, "data", "sections")
         require(type(name) is str, 'invalid section name')
-        rows = [s for s in self.sections if s['name'] == name and s['type'] != 8]
+        rows = [s for s in self.sections if s['name'] == name and s['type'] not in (0, 8)]
         require(len(rows) == 1, 'missing or duplicate file-backed section')
         return rows[0]
 
@@ -667,6 +667,9 @@ def tsv(rows, columns, hexadecimal=()):
                 hexify(row.get(key))
             elif row.get(key, '') is not None and type(row.get(key, '')) not in (str, int):
                 raise ValueError('invalid TSV rows')
+    for _v in list(columns) + [v for r in rows for v in r.values()]:
+        if type(_v) is str and (any(_c in _v for _c in '\t\r\n"') or any(0xD800 <= ord(_c) <= 0xDFFF for _c in _v)):
+            raise ValueError('TSV cell would be quoted or is not UTF-8 text')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore')
     writer.writeheader()
