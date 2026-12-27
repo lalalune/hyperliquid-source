@@ -13,6 +13,7 @@ SHARD = "research/byte-windows/agy-consensus-b2.json"
 
 class AgyConsensusBatch2Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'records.json', 'source/arc_drop/main.rs', 'source/config_clone/main.rs', 'verify.py'})
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
