@@ -16,6 +16,8 @@ from verify_packets import parse_manifest  # noqa: E402
 
 class TestEvmRpcI3922JsonRpcResultDrop115(unittest.TestCase):
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-jsonrpc-result-drop/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/alt/allocator_api2_0_2_21/Cargo.lock', 'harness/alt/allocator_api2_0_2_21/Cargo.toml', 'harness/alt/indexmap_2_14_2/Cargo.lock', 'harness/alt/indexmap_2_14_2/Cargo.toml', 'harness/alt/indexmap_2_7_1/Cargo.lock', 'harness/alt/indexmap_2_7_1/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'panic_locations.py', 'records.json', 'variants.py', 'verify.py'])
         entries = parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 14)
         for want, rel in entries:
