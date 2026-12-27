@@ -28,6 +28,7 @@ def sha256_file(path: Path) -> str:
 
 class DexRegistryAbstractionWave5Tests(unittest.TestCase):
     def test_manifest_and_hygiene(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bole_deps/Cargo.toml', 'harness/bole_deps/src/lib.rs', 'harness/deps/Cargo.toml', 'harness/deps/src/lib.rs', 'harness/reset_noop_timed/Cargo.toml', 'harness/reset_noop_timed/src/main.rs', 'harness/reset_rec/Cargo.toml', 'harness/reset_rec/src/main.rs', 'harness/s2_rec/Cargo.toml', 'harness/s2_rec/src/main.rs', 'harness/s2_timed/Cargo.toml', 'harness/s2_timed/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         parsed = verify_packets.parse_manifest(manifest)
