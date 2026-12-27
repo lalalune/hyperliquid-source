@@ -306,7 +306,7 @@ def _raw_ff_census(elf):
     return out
 
 
-_LINE_RE = re.compile(r'^\s+([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$')
+_LINE_RE = re.compile('^\\s+([0-9a-f]+):\\t(?:[0-9a-f]{2} )+\\s*\\t(.*)\\Z', flags=re.ASCII)
 _CMT_RE = re.compile(r'#\s+([0-9a-f]+)\s')
 _DISP_RE = re.compile(r'\*(-?0x[0-9a-f]+)\(')
 
