@@ -18,7 +18,7 @@ def stable(path):
 class EvmCallTargets115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 12)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'calltargets.py', 'got.tsv', 'leads.py', 'offline.log', 'README.md', 'report.py', 'summary.json', 'targets.tsv', 'verify.py', 'vtable-gaps.tsv', 'vtables.py', 'vtable-targets.tsv'})
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
