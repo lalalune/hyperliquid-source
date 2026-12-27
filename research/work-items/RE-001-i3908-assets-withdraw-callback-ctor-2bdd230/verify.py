@@ -395,7 +395,18 @@ def verify(rebuild: bool = False, controls: bool = False, quiet: bool = False):
     return res, len(lea_refs), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3908-assets-withdraw-callback-ctor-2bdd230/harness/Cargo.toml', '', 'running 4 tests', 'test tests::constructor_preserves_all_four_qwords ... ok', 'test tests::function_pointer_abi_matches_callback_site ... ok', 'test tests::layout_sizes_match_observed_offsets ... ok', 'test tests::constructor_zero_payload_round_trip ... ok', '', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', '$ python3 -B research/work-items/RE-001-i3908-assets-withdraw-callback-ctor-2bdd230/verify.py --check --controls --rebuild', 'OK: 0x2bdd230..0x2bdd250 (32 B) verified against a6e2897cd051... (raw_equal=32/32, non_reloc=32/32, relocation_qualified=True, 1 LEA ref site(s) verified)', 'OK: 6/6 single-byte tamper controls rejected:', '  - sret_mov_rax_rdi: Target body hex mismatch: got 4889f90f10060f104e100f114f180f11470848b9130000000000008048890fc3', '  - payload_load_lo: Target body hex mismatch: got 4889f80f10070f104e100f114f180f11470848b9130000000000008048890fc3', '  - payload_store_hi: Target body hex mismatch: got 4889f80f10060f104e100f114f190f11470848b9130000000000008048890fc3', '  - tag_low_variant_byte: Target body hex mismatch: got 4889f80f10060f104e100f114f180f11470848b9120000000000008048890fc3', '  - tag_high_bit_byte: Target body hex mismatch: got 4889f80f10060f104e100f114f180f11470848b9130000000000000048890fc3', '  - compiled_tag_byte: raw_equal dropped to False (equal=31/32)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
