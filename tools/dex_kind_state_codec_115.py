@@ -674,6 +674,10 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
             or any(type(k) is not int or type(word) is not int
                    for k, word in value.items()):
         raise ValueError('recon_serialize requires exact dict/int operands')
+    # The flag is the single byte run_serializer stores at writer+0x1b
+    # (flag << 24 in the qword at +0x18), so only its low byte decides
+    # the prefix/key/header arms: 256 reads as flag 0, 257 as flag 1.
+    flag &= 0xff
     v = variant or {}
     log = []
     w = Writer(cap, length, log, v.get('reserve_inclusive', False))
