@@ -14,6 +14,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -879,10 +904,10 @@ def render(img, rows, targets, start, end, cases, bad, ctl):
                     break
                 va += d['len']
             break
-    summary = dict(binary_sha256=DIGEST, entry=hex(ENTRY), body_end=hex(end), body_bytes=end - start, table_va=hex(TABLE_VA),
+    summary = dict(binary_sha256=DIGEST, entry=_hex_strict(ENTRY), body_end=_hex_strict(end), body_bytes=end - start, table_va=_hex_strict(TABLE_VA),
                    slots=SLOTS, distinct_arms=len(share), str_tags=kinds['S'], template_tags=kinds['T'],
                    argument_sources=dict(sorted(srcs.items())), formatter_functions=len(fns),
-                   template_interpreter_slot=hex(gp), template_interpreter_target=hex(img.q(gp)),
+                   template_interpreter_slot=_hex_strict(gp), template_interpreter_target=_hex_strict(img.q(gp)),
                    cases=cases, mismatches=bad, variants_per_tag=VARIANTS,
                    negative_controls=len(ctl), negative_detected=sum(1 for c in ctl if c[3]))
     files['summary.json'] = json.dumps(summary, indent=1, sort_keys=True) + '\n'
