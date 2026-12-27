@@ -276,6 +276,23 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62 and not (opsize or rep or repne or rex):
+        evex_p0, evex_p1, evex_p2 = window[pos], window[pos + 1], window[pos + 2]
+        if ((evex_p0 & 3) == 2 and not evex_p0 & 0x0C and evex_p0 & 0x10
+                and evex_p1 & 4 and (evex_p1 & 3) == 1 and not evex_p2 & 0x60
+                and window[pos + 3] == 0x8D
+                and (not evex_p2 & 0x10 or (False and window[pos + 4] >> 6 != 3))):
+            evex_v = ((~(evex_p1 >> 3)) & 15) | (((~(evex_p2 >> 3)) & 1) << 4)
+            if evex_v < 16:
+                pos += 4
+                rex = ((0 if evex_p0 & 0x80 else 4) | (0 if evex_p0 & 0x40 else 2)
+                       | (0 if evex_p0 & 0x20 else 1))
+                reg, rm = modrm(True)
+                if rm[0] == "x" and rm[1] > 15:
+                    raise EvidenceError("vector register beyond xmm15 at %#x" % va)
+                value = 0
+                cc = evex_v | ((evex_p2 & 7) << 4) | ((evex_p2 >> 7) << 7) | (((evex_p2 >> 4) & 1) << 8)
+                return finish("vpermw" if evex_p1 & 0x80 else "vpermb", ("x", reg), rm, 16, cc=cc, target=value)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte == 0x6A:
@@ -1172,6 +1189,33 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vpermb", "vpermw"):
+            if True:
+                if not hasattr(self, "kregs"):
+                    self.kregs = [0] * 8
+                src1 = self.xmm[row.cc & 15]
+                old = self.xmm[row.a[1]]
+                es = 2 if op == "vpermw" else 1
+                src2 = self.vector(row.b)
+                count = 16 // es
+                result = 0
+                for j in range(count):
+                    index = ((src1 >> (8 * es * j)) & MASK[es]) & (count - 1)
+                    result |= ((src2 >> (8 * es * index)) & MASK[es]) << (8 * es * j)
+                aaa = (row.cc >> 4) & 7
+                if aaa:
+                    mask = self.kregs[aaa]
+                    merged = 0
+                    for j in range(16 // es):
+                        if (mask >> j) & 1:
+                            element = (result >> (8 * es * j)) & MASK[es]
+                        elif (row.cc >> 7) & 1:
+                            element = 0
+                        else:
+                            element = (old >> (8 * es * j)) & MASK[es]
+                        merged |= element << (8 * es * j)
+                    result = merged
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
