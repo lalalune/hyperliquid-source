@@ -140,7 +140,14 @@ def read(data,va,n):
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    return {a:(i&0xffffffff,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    if sec['type']!=4 or sec['size']%24:
+        raise ValueError('invalid .rela.dyn section')
+    out={}
+    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+        if a in out:
+            raise ValueError(f'duplicate relocation offset {a:#x}')
+        out[a]=(i&0xffffffff,v)
+    return out
 
 
 def branch_census(data,targets):
