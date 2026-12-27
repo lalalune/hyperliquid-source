@@ -33,6 +33,25 @@ from pathlib import Path
 
 
 from gnu_binutils import gnu_objdump  # noqa: E402
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 MASK = (1 << 64) - 1
@@ -102,7 +121,7 @@ def sections(data):
     shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
     if shentsize < 64 or shstrndx >= shnum or shoff + shentsize * shnum > len(data):
         raise EvidenceError('Invalid or unsupported ELF section table')
-    raw = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
+    raw = [_unpack_from_strict('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
     stroff, strsize = raw[shstrndx][4], raw[shstrndx][5]
     if stroff > len(data) or strsize > len(data) - stroff:
         raise EvidenceError('section name table extends past end of file')
@@ -192,7 +211,7 @@ class Image:
             elif typ == 6:
                 if sym * 24 + 24 > sym_size:
                     raise EvidenceError('dynamic symbol index outside .dynsym')
-                n = struct.unpack_from('<I', self.data, sym_off + sym * 24)[0]
+                n = _unpack_from_strict('<I', self.data, sym_off + sym * 24)[0]
                 # The symbol name has to end inside .dynstr. A NUL in the next
                 # section is not this symbol's terminator.
                 if n >= str_size:
