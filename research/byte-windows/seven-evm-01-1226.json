@@ -63,6 +63,26 @@
    "evidence": "research/work-items/RE-011-i3918-cached-slot-read/records.json",
    "relocations": null,
    "dependency": "vendored-crates"
+  },
+  {
+   "id": "s1226-evm-01-42100c0",
+   "component": "evm",
+   "target": "node115",
+   "label": "EVM log deposit filter (0x42100c0)",
+   "start": 69271744,
+   "end": 69273248,
+   "target_body_sha256": "ed2997f880f66ae0e42a092bcf3a875bab50b027f977cc5b6c5f9fe60ba17387",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-deposit-filter-match/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1504,
+    "body_sha256": "ed2997f880f66ae0e42a092bcf3a875bab50b027f977cc5b6c5f9fe60ba17387"
+   },
+   "source_kind": "independent Rust source, relocation fields placed with audited destinations; rustc 1.95.0 thin LTO, 4 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-011-i3918-deposit-filter-match/records.json",
+   "relocations": null
   }
  ]
 }

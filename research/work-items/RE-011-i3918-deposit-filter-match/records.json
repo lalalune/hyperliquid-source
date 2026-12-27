@@ -1,0 +1,193 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "address": "0x42100c0",
+   "start": 69271744,
+   "end": 69273248,
+   "size": 1504,
+   "symbol": "_ZN8deposits7deposit17h4cdc328647c7bd57E",
+   "bodies_offset": 0,
+   "target_body_sha256": "ed2997f880f66ae0e42a092bcf3a875bab50b027f977cc5b6c5f9fe60ba17387",
+   "source_body_sha256": "b7f195276d86637ba7a11f11cc749a704818dd36ad07c1fc4a404c4ff641b69d",
+   "raw_equal_bytes": 1463,
+   "relocation_qualified": true,
+   "differing_outside_relocations": 0,
+   "relocations": [
+    {
+     "offset": 40,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI19_0"
+    },
+    {
+     "offset": 48,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI19_1"
+    },
+    {
+     "offset": 101,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN15alloy_sol_types5types5event8SolEvent23decode_raw_log_validate17h8c21aaa0415caa5dE"
+    },
+    {
+     "offset": 416,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN7amounts6scaled17h0e1e1bff2808963eE"
+    },
+    {
+     "offset": 624,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hb30dab2f7a0442e0E"
+    },
+    {
+     "offset": 715,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 934,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4d26f386ecad5d85E"
+    },
+    {
+     "offset": 1023,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN15alloy_sol_types5types5event8SolEvent23decode_raw_log_validate17h4244c84c17b6d702E"
+    },
+    {
+     "offset": 1148,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI19_1"
+    },
+    {
+     "offset": 1253,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hb30dab2f7a0442e0E"
+    },
+    {
+     "offset": 1413,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN7amounts6scaled17h0e1e1bff2808963eE"
+    }
+   ],
+   "operands": [
+    {
+     "offset": 40,
+     "symbol": ".LCPI19_0",
+     "destination": "0x451390",
+     "status": "equal data",
+     "bytes": 16,
+     "text": "\"\"\"\"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    },
+    {
+     "offset": 48,
+     "symbol": ".LCPI19_1",
+     "destination": "0x450f20",
+     "status": "equal data",
+     "bytes": 16,
+     "text": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\""
+    },
+    {
+     "offset": 101,
+     "symbol": "_ZN15alloy_sol_types5types5event8SolEvent23decode_raw_log_validate17h8c21aaa0415caa5dE",
+     "destination": "0x3897560",
+     "function": "_ZN15alloy_sol_types5types5event8SolEvent23decode_raw_log_validate17h8c21aaa0415caa5dE",
+     "status": "different body",
+     "built": 486,
+     "node": 510
+    },
+    {
+     "offset": 416,
+     "symbol": "_ZN7amounts6scaled17h0e1e1bff2808963eE",
+     "destination": "0x434f910",
+     "function": "_ZN7amounts6scaled17h0e1e1bff2808963eE",
+     "status": "different body",
+     "built": 1462,
+     "node": 453
+    },
+    {
+     "offset": 624,
+     "symbol": ".text._ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hb30dab2f7a0442e0E",
+     "destination": "0x4233010",
+     "function": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hb30dab2f7a0442e0E",
+     "status": "different body",
+     "built": 213,
+     "node": 213
+    },
+    {
+     "offset": 715,
+     "symbol": "memcmp",
+     "destination": "0x64dfb50",
+     "status": "named",
+     "basis": "memcmp, GOT slot of the dynamic symbol"
+    },
+    {
+     "offset": 934,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4d26f386ecad5d85E",
+     "destination": "0x4553270",
+     "function": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4d26f386ecad5d85E",
+     "status": "equal body",
+     "built": 492,
+     "node": 492
+    },
+    {
+     "offset": 1023,
+     "symbol": "_ZN15alloy_sol_types5types5event8SolEvent23decode_raw_log_validate17h4244c84c17b6d702E",
+     "destination": "0x3897340",
+     "function": "_ZN15alloy_sol_types5types5event8SolEvent23decode_raw_log_validate17h4244c84c17b6d702E",
+     "status": "different body",
+     "built": 512,
+     "node": 536
+    },
+    {
+     "offset": 1148,
+     "symbol": ".LCPI19_1",
+     "destination": "0x450f20",
+     "status": "equal data",
+     "bytes": 16,
+     "text": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\""
+    },
+    {
+     "offset": 1253,
+     "symbol": ".text._ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hb30dab2f7a0442e0E",
+     "destination": "0x4233010",
+     "function": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hb30dab2f7a0442e0E",
+     "status": "different body",
+     "built": 213,
+     "node": 213
+    },
+    {
+     "offset": 1413,
+     "symbol": "_ZN7amounts6scaled17h0e1e1bff2808963eE",
+     "destination": "0x434f910",
+     "function": "_ZN7amounts6scaled17h0e1e1bff2808963eE",
+     "status": "different body",
+     "built": 1462,
+     "node": 453
+    }
+   ]
+  }
+ ]
+}
