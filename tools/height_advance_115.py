@@ -94,6 +94,15 @@ BB_PATH = (0x449e4b, b'l1/src/exchange/begin_block.rs')
 
 
 def bind(data, fdes):
+    # Evidence identity/sites are pinned: rebound, bind
+    # emitted foreign digest/path/panic evidence.
+    if globals().get("RELATIVE") != 'artifacts/node/115/hl-node' or \
+            globals().get("SHA256") != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' or \
+            globals().get("BEGIN") != {'A': 0x5483850, 'B': 0x5483f50} or \
+            globals().get("WRAPPER") != {'A': 0x5a04e40, 'B': 0x5a06600} or \
+            globals().get("PANIC") != {'A': 0x5483edf, 'B': 0x54845ff} or \
+            globals().get("ADVANCE_RUN") != '498b752848ffc648c7c2ffffffff480f45d649895528':
+        raise ValueError("height advance constants are not pinned")
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
