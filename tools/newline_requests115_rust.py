@@ -1,6 +1,51 @@
 """Node115 newline request/state protocol; only newly compiled own code is interpreted."""
 from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
 ROOT=Path(__file__).resolve().parents[1]
@@ -106,7 +151,7 @@ def short_projection(image,data,initial,actions):
 
 def native_record(data):
  require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong node115 target')
- image=native.Image('115',data);_,frames=eh_frame_records(data);retained=json.loads((NATIVE_PACKET/'observed/records.json').read_bytes())
+ image=native.Image('115',data);_,frames=eh_frame_records(data);retained=_strict_json_loads((NATIVE_PACKET/'observed/records.json').read_bytes())
  from capstone import Cs,CS_ARCH_X86,CS_MODE_64
  cs=Cs(CS_ARCH_X86,CS_MODE_64);owners=[]
  for name,(_,start,end,_) in native.RANGES.items():
@@ -134,7 +179,7 @@ def reference(data,initial,actions,alignment):
  return result
 
 def corpus():
- cases={};vectors=json.loads(oracle.VECTORS.read_bytes())
+ cases={};vectors=_strict_json_loads(oracle.VECTORS.read_bytes())
  def add(data,initial,actions,label):
   key=(bytes(data),initial,tuple(tuple(a) for a in actions))
   if key not in cases:cases[key]=dict(data=key[0],initial=initial,actions=key[2],origins=[])
