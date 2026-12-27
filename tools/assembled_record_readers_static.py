@@ -266,10 +266,14 @@ def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for s in sections(data):
-        if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va < s['address'] + s['size']:
+        # SHT_NULL (0) and SHT_NOBITS (8) hold no file bytes, so neither
+        # can serve a span even when its header overlaps one.
+        if s['type'] in (0, 8) or not (s.get('flags', 2) & 2):
+            continue
+        if s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
-            if off + n > s['offset'] + s['size']:
-                break
+            if off + n > s['offset'] + s['size'] or off + n > len(data):
+                continue
             return off, data[off:off + n]
     raise ValueError(f'unmapped {va:#x}')
 
@@ -303,7 +307,16 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    # Only an SHT_RELA (4) section is the relocation table; a namesake of
+    # another type must not shadow it, and a partial trailing entry must
+    # not be unpacked from bytes past the section end.
+    matches = [s for s in sections(data)
+               if s['name'] == '.rela.dyn' and s['type'] == 4]
+    if len(matches) != 1:
+        raise ValueError(f'expected one SHT_RELA .rela.dyn, found {len(matches)}')
+    s = matches[0]
+    if s['size'] % 24 or s['offset'] + s['size'] > len(data):
+        raise ValueError('.rela.dyn is truncated or has a partial entry')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
