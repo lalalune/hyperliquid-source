@@ -129,6 +129,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -898,11 +917,11 @@ def _fde_lsda_addr(fde_section_offset):
     VA for that section). Returns (lsda_address, fde_length)."""
     eh_va, eh_off, eh = _load_eh_frame()
     pos = fde_section_offset
-    (length,) = struct.unpack_from("<I", eh, pos)
+    (length,) = _unpack_from_strict("<I", eh, pos)
     aug_len = eh[pos + 16]
     assert aug_len == 4, aug_len
     field_va = eh_va + pos + 17
-    (raw,) = struct.unpack_from("<i", eh, pos + 17)
+    (raw,) = _unpack_from_strict("<i", eh, pos + 17)
     target = field_va + raw
     return target, length
 
@@ -947,9 +966,9 @@ def live_check():
     eh_va, eh_off, eh = _load_eh_frame()
 
     def fde_record(offset):
-        (length,) = struct.unpack_from("<I", eh, offset)
-        (init4,) = struct.unpack_from("<i", eh, offset + 8)
-        (rng,) = struct.unpack_from("<I", eh, offset + 12)
+        (length,) = _unpack_from_strict("<I", eh, offset)
+        (init4,) = _unpack_from_strict("<i", eh, offset + 8)
+        (rng,) = _unpack_from_strict("<I", eh, offset + 12)
         pc = eh_va + offset + 8 + init4
         return length, pc, rng, eh[offset + 16]
 
@@ -1070,7 +1089,7 @@ def live_check():
             i = text.find(bytes([opcode]), i)
             if i < 0 or i + 5 > n:
                 break
-            disp = struct.unpack_from("<i", text, i + 1)[0]
+            disp = _unpack_from_strict("<i", text, i + 1)[0]
             site = text_va + i
             if site + width + disp == START:
                 if validate(site, kind) is not None:
@@ -1083,7 +1102,7 @@ def live_check():
             break
         modrm = text[i + 2]
         if modrm & 0xC7 == 0x05:
-            disp = struct.unpack_from("<i", text, i + 3)[0]
+            disp = _unpack_from_strict("<i", text, i + 3)[0]
             site = text_va + i
             if site + 7 + disp == START:
                 if validate(site, "lea") is not None:
