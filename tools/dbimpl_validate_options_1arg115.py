@@ -160,6 +160,17 @@ What the binary does (whole-FDE disassembly, verbatim in the packet):
   new DBOptions before validating each column family.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import random
@@ -210,7 +221,7 @@ CODE = {
     "kAborted": 10, "kBusy": 11, "kExpired": 12, "kTryAgain": 13,
     "kCompactionTooLarge": 14, "kColumnFamilyDropped": 15,
 }
-CODE_NAME = {v: k for k, v in CODE.items()}
+CODE_NAME = strict_dict_comp(((v), (k)) for k, v in (CODE.items()))
 
 # The nine checks, in binary order. Each entry: (check number,
 # Status code name, message, .rodata address, message length,
@@ -249,7 +260,7 @@ CHECKS = [
      "writes in direct IO require writable_file_max_buffer_size > 0",
      0x95EE88, 61, 4),
 ]
-MESSAGES = {n: m for n, _c, m, _a, _l, _t in CHECKS}
+MESSAGES = strict_dict_comp(((n), (m)) for n, _c, m, _a, _l, _t in (CHECKS))
 
 # DBOptions field offsets read by this FDE (the layout pinned by
 # the default-ctor packet, open PR #6337, 0x60b2db0).
@@ -842,7 +853,7 @@ def _fde_hashes(data, secs):
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
         "RE-002-node115-vendor-census" / "census.json"))["records"]
-    rec = {r["start"]: r for r in census}[START]
+    rec = strict_dict_comp(((r["start"]), (r)) for r in (census))[START]
     zeroed = bytearray(body)
     for rel in rec["relocations"]:
         o, w = rel["offset"], rel["width"]
