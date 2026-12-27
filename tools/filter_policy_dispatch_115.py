@@ -269,7 +269,7 @@ def _numeric_part(data, mode):
         data = data.replace(b".", b"", 1)
     # bytes.isdigit() requires a nonempty run of ASCII digits. A second
     # decimal point (or any other non-digit) therefore fails.
-    return data.isdigit()
+    return (data.isascii() and data.isdigit())
 
 
 def _elem_match(pos, name, mode, elem):
