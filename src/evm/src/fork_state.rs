@@ -233,6 +233,7 @@ pub struct EvmStateCheckpoint {
     storage: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     transient: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     warm_slots: BTreeSet<([u8; 20], [u8; 32])>,
+    block_hashes: BTreeMap<u64, [u8; 32]>,
     lt_hashes: EvmLtHashes,
 }
 
@@ -407,6 +408,7 @@ impl EvmStateAdapter {
             storage: self.storage.clone(),
             transient: self.transient.clone(),
             warm_slots: self.warm_slots.clone(),
+            block_hashes: self.block_hashes.clone(),
             lt_hashes: self.lt_hashes.clone(),
         }
     }
@@ -417,6 +419,7 @@ impl EvmStateAdapter {
         self.storage = cp.storage;
         self.transient = cp.transient;
         self.warm_slots = cp.warm_slots;
+        self.block_hashes = cp.block_hashes;
         self.lt_hashes = cp.lt_hashes;
     }
 
@@ -590,5 +593,20 @@ mod tests {
         assert_eq!(st.recorded_block_hash(u64::MAX - 257), None);
         assert_eq!(st.recorded_block_hash(u64::MAX - 256), Some([0x22; 32]));
         assert_eq!(st.recorded_block_hash(u64::MAX), Some([0x33; 32]));
+    }
+
+    #[test]
+    fn rollback_restores_recorded_block_hashes() {
+        let mut st = EvmStateAdapter::default();
+        st.record_block_hash(10, [0xaa; 32]);
+        let cp = st.checkpoint();
+        // Recording a far newer block prunes block 10 from the window.
+        st.record_block_hash(300, [0xbb; 32]);
+        assert_eq!(st.recorded_block_hash(10), None);
+        assert_eq!(st.recorded_block_hash(300), Some([0xbb; 32]));
+
+        st.rollback(cp);
+        assert_eq!(st.recorded_block_hash(10), Some([0xaa; 32]));
+        assert_eq!(st.recorded_block_hash(300), None);
     }
 }
