@@ -568,6 +568,15 @@ def decode(read, va):
         if two == 0x7E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and 0x20 <= window[pos] <= 0x25:
+            # SSE4.1 sign-extending moves.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x20: "pmovsxbw", 0x21: "pmovsxbd", 0x22: "pmovsxbq",
+                    0x23: "pmovsxwd", 0x24: "pmovsxwq",
+                    0x25: "pmovsxdq"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1238,6 +1247,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmovsxbw", "pmovsxbd", "pmovsxbq",
+                    "pmovsxwd", "pmovsxwq", "pmovsxdq"):
+            src = self.vector(row.b)
+            src_size, dst_size = {"pmovsxbw": (1, 2), "pmovsxbd": (1, 4),
+                                  "pmovsxbq": (1, 8), "pmovsxwd": (2, 4),
+                                  "pmovsxwq": (2, 8),
+                                  "pmovsxdq": (4, 8)}[op]
+            src_bits, dst_bits = 8 * src_size, 8 * dst_size
+            lanes_out = []
+            for lane in range(16 // dst_size):
+                raw = (src >> (src_bits * lane)) & ((1 << src_bits) - 1)
+                if raw >> (src_bits - 1):
+                    raw -= 1 << src_bits
+                lanes_out.append(raw & ((1 << dst_bits) - 1))
+            self.xmm[row.a[1]] = sum(
+                lane << (dst_bits * index)
+                for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
