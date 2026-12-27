@@ -589,15 +589,27 @@ def verify_vtable_slots(binary_path):
         parts = line.split()
         if len(parts) >= 4 and parts[2] == "R_X86_64_RELATIVE":
             try:
-                slots[int(parts[0], 16)] = int(parts[3], 16)
+                slot = int(parts[0], 16)
+                addend = int(parts[3], 16)
             except ValueError:
                 continue
+            # One slot, one relocation: folding duplicates into
+            # the dict last-wins let a second RELATIVE record
+            # mask a wrong first one for the same vtable slot.
+            if slot in slots:
+                raise ValueError(
+                    "duplicate RELATIVE relocation for slot %#x"
+                    % slot)
+            slots[slot] = addend
     for func, entries in VTABLE_SLOTS.items():
         for _vtable, base, offset in entries:
             got = slots.get(base + offset)
             if got != func:
-                raise ValueError("vtable slot %#x+%#x holds %#x, "
-                                 "not %#x" % (base, offset, got, func))
+                raise ValueError(
+                    "vtable slot %#x+%#x holds %s, not %#x"
+                    % (base, offset,
+                       "nothing" if got is None else "%#x" % got,
+                       func))
     return True
 
 
