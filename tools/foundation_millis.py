@@ -2,6 +2,14 @@
 
 Extracted from the historical research module; no retired-target entry point.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 
 
@@ -126,7 +134,7 @@ def decode_export(output, start, end, body):
         address = int(match[1], 16)
         require(match[1] == format(address, 'x'),
                 'Disassembly address is not canonical hex')
-        raw = bytes.fromhex(match[2])
+        raw = strict_fromhex(match[2])
         require(address == cursor,
                 'Noncontiguous disassembly or off-by-one address')
         if match[3] is None:
