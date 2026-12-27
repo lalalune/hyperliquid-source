@@ -10,6 +10,17 @@ range-only disjointness (self excluded by exact window equality, skipped
 prior records counted and reported), slug uniqueness (self dir excluded),
 raw-e8 census and ranking, MANIFEST digests.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -824,7 +835,7 @@ def main(argv=()):
        site_list("lu_miss_sites") == ["0x%x" % a for a in miss],
        site_list("lu_miss_sites"))
 
-    by_addr = {a: (mn, ops) for a, mn, ops in strict}
+    by_addr = strict_dict_comp(((a), ((mn, ops))) for a, mn, ops in (strict))
     if len(by_addr) != len(strict):
         raise ValueError("duplicate instruction addresses")
     for site, lea_addr, kind, br_addr, br_tgt, rejoin in BTI_SITES:
@@ -917,7 +928,7 @@ def main(argv=()):
     ok("raw-e8 unenclosed matches", len(unenclosed) == 0, unenclosed[:3])
     rank_ok = all(grouped.get((s, e), 0) == c for s, e, c in RANKING)
     ok("raw-e8 ranking", rank_ok,
-       {hex(k[0]): v for k, v in grouped.items() if v >= 4})
+       strict_dict_comp(((hex(k[0])), (v)) for k, v in (grouped.items()) if (v >= 4)))
     big = {f for f, c in grouped.items() if c >= 4}
     expect_big = {(s, e) for s, e, _c in RANKING} | set(REMAINING_4RAW)
     ok("4-plus FDE set", big == expect_big,
