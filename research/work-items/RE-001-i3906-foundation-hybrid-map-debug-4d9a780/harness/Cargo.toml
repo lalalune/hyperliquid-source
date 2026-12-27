@@ -1,0 +1,9 @@
+[package]
+name = "foundation_hybrid_map_debug_4d9a780"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-alert-delay-cleanup-15da930",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22915376,
+      "end": 22915782,
+      "label": "Nested delay cleanup in the alert future (0x15da930)",
+      "source_kind": "Rust 1.95.0 ThinLTO, guarded ownership layout model with 13 placed RELA fields and two independently checked callees",
+      "boundary_basis": "Complete x86-64 FDE and Record drop symbol with matching CIE, CFA and LSDA, two calls from 0x15d88a0",
+      "target_body_sha256": "8bf42ef3a8ce0fbd4714646ec9a2f1b09bb56cbb427dab7b699e715cc0d569f3",
+      "evidence": "research/work-items/RE-001-i3906-delay-cleanup/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-delay-cleanup/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 406,
+        "body_sha256": "8bf42ef3a8ce0fbd4714646ec9a2f1b09bb56cbb427dab7b699e715cc0d569f3"
+      }
+    }
+  ]
+}

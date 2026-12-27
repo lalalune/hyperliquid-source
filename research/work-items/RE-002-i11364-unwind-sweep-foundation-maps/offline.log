@@ -1,0 +1,25 @@
+RE-002 #11364 and RE-001 #3906 on Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/build.sh BUILD
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/replay.py --objects BUILD
+Counter({('RE-001-node115-base-l1map-from-iter', 'equal'): 27, ('RE-008-node115-l1map-entry-layouts', 'equal'): 17, ('RE-001-node115-foundation-lock-owned/vector', 'equal'): 15, ('RE-001-node115-foundation-map-demotion', 'equal'): 9, ('RE-001-node115-foundation-map-lookup', 'equal'): 8, ('RE-001-node115-foundation-lock-shared/slice', 'equal'): 6, ('RE-001-node115-foundation-lock-results', 'equal'): 6, ('RE-001-node115-seqmap-debug', 'equal'): 4, ('RE-001-node115-foundation-lock-results/snapshot', 'equal'): 3, ('RE-001-node115-foundation-lock-shared/vector', 'equal'): 2, ('RE-001-node115-seqmap-debug', 'padding'): 2, ('RE-001-i3906-bug-alert-reader', 'equal'): 1, ('RE-001-node115-foundation-lock-owned/slice', 'equal'): 1})
+Counter({9: 1217, 4: 804, 2: 767, 22: 239})
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+101 functions 126607 bytes Counter({'equal': 99, 'padding': 2})
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+101 functions 126607 bytes Counter({'equal': 99, 'padding': 2})
+python3 -B tools/run_tests.py --only tests/test_foundation_map_unwind_115.py
+
+[1/1] test_foundation_map_unwind_115.py
+test_corrupt_body_and_extent (test_foundation_map_unwind_115.MapUnwind.test_corrupt_body_and_extent) ... ok
+test_corrupt_frames_even_with_recomputed_digest (test_foundation_map_unwind_115.MapUnwind.test_corrupt_frames_even_with_recomputed_digest) ... ok
+test_ledger (test_foundation_map_unwind_115.MapUnwind.test_ledger) ... ok
+test_tls_register (test_foundation_map_unwind_115.MapUnwind.test_tls_register) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.114s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

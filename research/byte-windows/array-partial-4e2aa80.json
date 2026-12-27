@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11390-array-partial-4e2aa80",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 81963648,
+      "end": 81963997,
+      "label": "core::array::iter PartialDrop for one 152-byte event (0x4e2aa80)",
+      "target_body_sha256": "2a9e70eb6d533979d4ebe079b1c76f2b972b6d872fd3f83cd866e1b46aab6ce8",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-array-partial-4e2aa80/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 349,
+        "body_sha256": "2a9e70eb6d533979d4ebe079b1c76f2b972b6d872fd3f83cd866e1b46aab6ce8"
+      },
+      "source_kind": "Rust 1.95.0 ET_REL code placed using the existing event destructor",
+      "boundary_basis": "Complete Rust function and node FDE with matching CFA and six LSDA ranges.",
+      "evidence": "research/work-items/RE-002-i11390-array-partial-4e2aa80/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-i11390-array-extend-5b6ddf0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95870448,
+      "end": 95870699,
+      "label": "alloc::vec::Vec::extend_trusted mapping one event to a 712-byte row (0x5b6ddf0)",
+      "target_body_sha256": "f845cbc113c04adc060a8abfe77cdc642a86dc6ccd1565820544c87ad0c41a7c",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-array-partial-4e2aa80/outer.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 251,
+        "body_sha256": "f845cbc113c04adc060a8abfe77cdc642a86dc6ccd1565820544c87ad0c41a7c"
+      },
+      "source_kind": "Rust 1.95.0 ET_REL placement using observed memcpy and reserve destinations",
+      "boundary_basis": "Complete Rust function and node FDE with matching CFA and four LSDA ranges.",
+      "evidence": "research/work-items/RE-002-i11390-array-partial-4e2aa80/records.json",
+      "relocations": null
+    }
+  ]
+}

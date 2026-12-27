@@ -1,0 +1,41 @@
+python3 -B research/work-items/RE-001-i3906-vote-upload-placement/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1573090 5726 -> 6061 fields 102 jump slots 0 8ed7d51eda5357bdad86081b27eac03c9adea6653d7407394a75068b0cc2ff8b
+0x2d9b800 9087 -> 9346 fields 71 jump slots 137 6a5eba58abf2aa0576f62ea1f949d705977289961b0e5f544a6614e2858dcd14
+0x3cc0bb0 9092 -> 9346 fields 71 jump slots 137 1eadd5a7e47dc1c7f75a682a5fdec4afeb695f89058b8db739260dcb04ab0a54
+PASS 24753 code bytes and 1096 jump table bytes
+python3 -B tools/run_tests.py --only tests/test_foundation_vote_upload_placement_115.py tests/test_signed_upload_json_reader_115.py tests/test_vote_map_from_unique_115.py
+
+[1/3] test_foundation_vote_upload_placement_115.py
+test_code_and_tables (test_foundation_vote_upload_placement_115.VoteUploadPlacement.test_code_and_tables) ... ok
+test_wrong_copy_and_missing_relocation (test_foundation_vote_upload_placement_115.VoteUploadPlacement.test_wrong_copy_and_missing_relocation) ... ok
+test_wrong_table_and_branch (test_foundation_vote_upload_placement_115.VoteUploadPlacement.test_wrong_table_and_branch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.359s
+
+OK
+
+[2/3] test_signed_upload_json_reader_115.py
+test_corrupted_inputs_are_rejected (test_signed_upload_json_reader_115.PacketReplay.test_corrupted_inputs_are_rejected) ... ok
+test_every_byte_outside_the_fields_counts (test_signed_upload_json_reader_115.PacketReplay.test_every_byte_outside_the_fields_counts) ... ok
+test_stored_bodies_equal_the_node (test_signed_upload_json_reader_115.PacketReplay.test_stored_bodies_equal_the_node) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.210s
+
+OK
+controls rejected: 8 not applicable: 1
+
+[3/3] test_vote_map_from_unique_115.py
+test_corrupted_inputs_are_rejected (test_vote_map_from_unique_115.PacketReplay.test_corrupted_inputs_are_rejected) ... ok
+test_every_byte_outside_the_fields_counts (test_vote_map_from_unique_115.PacketReplay.test_every_byte_outside_the_fields_counts) ... ok
+test_stored_bodies_equal_the_node (test_vote_map_from_unique_115.PacketReplay.test_stored_bodies_equal_the_node) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.364s
+
+OK
+controls rejected: 14 not applicable: 4
+
+Isolated unittest discovery: 3 files attempted; 0 failed.

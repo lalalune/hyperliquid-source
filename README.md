@@ -75,13 +75,13 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **100%** | 130 of 130 | 112 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **100%** | 238 of 238 | 149 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **100%** | 272 of 272 | 405 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,509 of 6,551 | 4,946 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,554 | 4,940 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 272 of 276 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,391 of 2,403 | 1,210 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 192 of 195 | 303 KB |
@@ -101,6 +101,29 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 <!-- END GENERATED PROGRESS -->
 
 ## What works today
+
+### Foundation on Linux node #115
+
+[Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
+The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
+has 5,247 functions. After placement, 5,234 match #115 and 13 still lack
+comparisons (54,889 bytes). This list includes dependency functions and
+differs from the first-party registry total above.
+
+The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
+matches all 2,643 code bytes after placement. Its compiler source paths
+still differ. The [relocation comparison](research/work-items/RE-001-i3906-listed-relocations/)
+accounts for all 24,861 bytes in four first-party and 17 dependency functions
+using observed #115 destinations. The [vote-map constructors and signed-upload reader](research/work-items/RE-001-i3906-vote-upload-placement/)
+add 24,753 placed code bytes and six jump tables with 274 checked entries.
+
+The [diagnostic probe](research/work-items/RE-001-i3906-foundation-diagnostics/)
+adds 125 disjoint data windows. Of [101 unwind comparisons](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/),
+99 match exactly and two differ in padding. Across the full list, 459
+unwind records still lack a verdict and 308 referenced data addresses
+lack a registered comparison. [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
+pending full function ownership, code, data, callee and unwind comparisons
+and independent review.
 
 ### Storage on Linux node #115
 
@@ -125,7 +148,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 
 | Module | Matched code | In the running node |
 | --- | --- | --- |
-| Foundation utilities | 5,937 functions after masking, 254 byte-equal; about 540 known functions not compared | `node115-base` time, guards, short strings and addresses |
+| Foundation utilities | [Current #115 evidence](#foundation-on-linux-node-115) and [provisional function list](research/work-items/RE-001-node115-foundation-binary-inventory/) | `node115-base` time, guards, short strings and addresses |
 | Serialization fork | All 192 functions in its declared scope, 103 byte-equal | `bincode-fork` for the node's own record formats, not #115's |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
@@ -139,7 +162,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
-| Vaults and subaccounts | 259 functions, mostly serializers; core vault routines only emulated | Vault and sub-account actions, with refusals for positioned vaults |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 of 272 bodies match after placement](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Eight ownership assignments remain provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | Vault and subaccount actions, trading and partial position closes. [Trigger-linked cancellations and nested vaults remain limited](src/hl-node/src/user_vaults.rs). |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |

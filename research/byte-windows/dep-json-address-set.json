@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-json-address-set-3fbf8d0",
+      "label": "serde_json 1.0.154 deserialize_seq for a BTreeSet of 20-byte address wrappers (0x3fbf8d0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 66844880,
+      "end": 66846013,
+      "target_body_sha256": "0bae477954f638ec424120c303c0b46b5e89d801b0c34bdaf6dd1568c4bbbe35",
+      "source": {
+        "path": "research/work-items/RE-002-node115-json-address-set/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1133,
+        "body_sha256": "ab2a9b06729807b28097c1228f55c397f5e154a2bfeaf172b16996a342dbd232"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO serde_json rebuild with a transparent 20-byte address model",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-node115-json-address-set/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-json-address-set/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

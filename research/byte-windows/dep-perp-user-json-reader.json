@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-perp-user-json-reader-40bcb50",
+      "label": "serde_json 1.0.154 deserialize_struct for a six-field perpetual UserState (0x40bcb50)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 67881808,
+      "end": 67889300,
+      "target_body_sha256": "5f3216831f257f59980682b4125bdb2d88bdb456621888ebf5e9e44f2108ceb1",
+      "source": {
+        "path": "research/work-items/RE-002-node115-perp-user-json-reader/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 7492,
+        "body_sha256": "d361b37ad08dbcc3d38390ef3b8e4a6fe1094db7c25f70e4317376efd1c805a3"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO serde_json rebuild with typed position, time and volume fields",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-node115-perp-user-json-reader/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-perp-user-json-reader/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

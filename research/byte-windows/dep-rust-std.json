@@ -42284,23 +42284,44 @@
       "end": 22884260,
       "target_body_sha256": "e4ba4dc3a3ba60cc0aa7c4fc254f8e00647be96b131c29c0cdf08ecc5c8b6ab3",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-order/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1681,
-        "body_sha256": "30de0beec63e06966355a7df3711f3103224af3c7e2748d79586129a1c9abc06"
+        "path": "research/work-items/RE-001-i3906-listed-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 212,
+        "body_sha256": "e4ba4dc3a3ba60cc0aa7c4fc254f8e00647be96b131c29c0cdf08ecc5c8b6ab3"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "sysroot-crate rebuild with audited #115 ELF operand placement",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-lock-order/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-order/records.json",
-        "pointer": [
-          "records",
-          13,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-std"
+      "evidence": "research/work-items/RE-001-i3906-listed-relocations/records.json",
+      "relocations": null,
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-foundation-lock-order-15d2ed0",
+        "label": "foundation lazy lock initializer callback (0x15d2ed0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22884048,
+        "end": 22884260,
+        "target_body_sha256": "e4ba4dc3a3ba60cc0aa7c4fc254f8e00647be96b131c29c0cdf08ecc5c8b6ab3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-order/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1681,
+          "body_sha256": "30de0beec63e06966355a7df3711f3103224af3c7e2748d79586129a1c9abc06"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-lock-order/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-order/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-foundation-occurrences-1554a90",
@@ -43123,23 +43144,44 @@
       "end": 22886877,
       "target_body_sha256": "1ef59db0144f6a70b752f213cd5b00d12d49f1d399232e2a01d387b88b741a75",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        "path": "research/work-items/RE-001-i3906-listed-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 212,
+        "length": 1501,
+        "body_sha256": "1ef59db0144f6a70b752f213cd5b00d12d49f1d399232e2a01d387b88b741a75"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "sysroot-crate rebuild with audited #115 ELF operand placement",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-std"
+      "evidence": "research/work-items/RE-001-i3906-listed-relocations/records.json",
+      "relocations": null,
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-foundation-lock-acquire-15d3400",
+        "label": "foundation lock acquisition LocalKey::with (0x15d3400)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22885376,
+        "end": 22886877,
+        "target_body_sha256": "1ef59db0144f6a70b752f213cd5b00d12d49f1d399232e2a01d387b88b741a75",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-foundation-lock-acquire-15d3a10",
@@ -43150,23 +43192,16 @@
       "end": 22888429,
       "target_body_sha256": "ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-001-i3906-listed-relocations/placed.bin",
         "encoding": "binary",
-        "offset": 41542,
+        "offset": 1713,
         "length": 1501,
-        "body_sha256": "0998b77e115bbd02b841ed9a7946c06415ab81c08328dde217e3324e86daadcd"
+        "body_sha256": "ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "sysroot-crate rebuild with audited #115 ELF operand placement",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          206,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-i3906-listed-relocations/records.json",
+      "relocations": null,
       "dependency": "rust-std",
       "prior_candidate": {
         "id": "node115-foundation-lock-acquire-15d3a10",
@@ -43177,23 +43212,51 @@
         "end": 22888429,
         "target_body_sha256": "ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 1501,
-          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "encoding": "binary",
+          "offset": 41542,
+          "length": 1501,
+          "body_sha256": "0998b77e115bbd02b841ed9a7946c06415ab81c08328dde217e3324e86daadcd"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            2,
+            206,
             "relocations"
           ]
         },
-        "dependency": "rust-std"
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-foundation-lock-acquire-15d3a10",
+          "label": "foundation lock acquisition LocalKey::with (0x15d3a10)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22886928,
+          "end": 22888429,
+          "target_body_sha256": "ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 1501,
+            "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+          "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-std"
+        }
       }
     },
     {
@@ -43205,23 +43268,16 @@
       "end": 22890189,
       "target_body_sha256": "449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-001-i3906-listed-relocations/placed.bin",
         "encoding": "binary",
-        "offset": 43043,
+        "offset": 3214,
         "length": 1501,
-        "body_sha256": "921dec946cdd533b191616147813a24e2226743041480a67388efa6536ff764c"
+        "body_sha256": "449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "sysroot-crate rebuild with audited #115 ELF operand placement",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          207,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-i3906-listed-relocations/records.json",
+      "relocations": null,
       "dependency": "rust-std",
       "prior_candidate": {
         "id": "node115-foundation-lock-acquire-15d40f0",
@@ -43232,23 +43288,51 @@
         "end": 22890189,
         "target_body_sha256": "449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 3002,
-          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "encoding": "binary",
+          "offset": 43043,
+          "length": 1501,
+          "body_sha256": "921dec946cdd533b191616147813a24e2226743041480a67388efa6536ff764c"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            3,
+            207,
             "relocations"
           ]
         },
-        "dependency": "rust-std"
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-foundation-lock-acquire-15d40f0",
+          "label": "foundation lock acquisition LocalKey::with (0x15d40f0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22888688,
+          "end": 22890189,
+          "target_body_sha256": "449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 3002,
+            "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+          "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-std"
+        }
       }
     },
     {
@@ -43260,23 +43344,16 @@
       "end": 22891693,
       "target_body_sha256": "1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-001-i3906-listed-relocations/placed.bin",
         "encoding": "binary",
-        "offset": 44544,
+        "offset": 4715,
         "length": 1501,
-        "body_sha256": "f8de41a7ae051b5c097c662f1b4c818039d56a31aacc82421be193d5457907de"
+        "body_sha256": "1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "sysroot-crate rebuild with audited #115 ELF operand placement",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          208,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-i3906-listed-relocations/records.json",
+      "relocations": null,
       "dependency": "rust-std",
       "prior_candidate": {
         "id": "node115-foundation-lock-acquire-15d46d0",
@@ -43287,23 +43364,51 @@
         "end": 22891693,
         "target_body_sha256": "1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 4503,
-          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "encoding": "binary",
+          "offset": 44544,
+          "length": 1501,
+          "body_sha256": "f8de41a7ae051b5c097c662f1b4c818039d56a31aacc82421be193d5457907de"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            4,
+            208,
             "relocations"
           ]
         },
-        "dependency": "rust-std"
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-foundation-lock-acquire-15d46d0",
+          "label": "foundation lock acquisition LocalKey::with (0x15d46d0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22890192,
+          "end": 22891693,
+          "target_body_sha256": "1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 4503,
+            "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+          "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+            "pointer": [
+              "records",
+              4,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-std"
+        }
       }
     },
     {
@@ -43315,23 +43420,16 @@
       "end": 74885485,
       "target_body_sha256": "b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-i3906-listed-relocations/placed.bin",
         "encoding": "binary",
-        "offset": 3587488,
+        "offset": 17285,
         "length": 1501,
-        "body_sha256": "7daf889c0660318afa405bf60351d2a02b22c1bf595b8336323b95d152da98d1"
+        "body_sha256": "b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "sysroot-crate rebuild with audited #115 ELF operand placement",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          2831,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-i3906-listed-relocations/records.json",
+      "relocations": null,
       "dependency": "rust-std",
       "prior_candidate": {
         "id": "node115-foundation-lock-acquire-476a390",
@@ -43342,23 +43440,51 @@
         "end": 74885485,
         "target_body_sha256": "b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 9116,
-          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 3587488,
+          "length": 1501,
+          "body_sha256": "7daf889c0660318afa405bf60351d2a02b22c1bf595b8336323b95d152da98d1"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
             "records",
-            10,
+            2831,
             "relocations"
           ]
         },
-        "dependency": "rust-std"
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-foundation-lock-acquire-476a390",
+          "label": "foundation lock acquisition LocalKey::with (0x476a390)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 74883984,
+          "end": 74885485,
+          "target_body_sha256": "b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 9116,
+            "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+          "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+            "pointer": [
+              "records",
+              10,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-std"
+        }
       }
     },
     {

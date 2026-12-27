@@ -1,0 +1,30 @@
+RE-001 #3906 Foundation, Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+bash research/work-items/RE-001-i3906-bug-alert-reader/build.sh
+    Finished `release` profile [optimized] target(s) in 28.79s
+python3 -B research/work-items/RE-001-i3906-bug-alert-reader/replay.py --objects BUILD/target/x86_64-unknown-linux-gnu/release/deps
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1596860 0x15972b3 raw 2385 fixed 2371 placed 2643 bfb2892331181898274737571c6f2ecff27bb793e6c55c0664ec5878ef45ae64
+fields 68 unwind sites 29 CFA/CIE/LSDA exact
+PASS
+bash research/work-items/RE-001-i3906-bug-alert-reader/build.sh
+    Finished `release` profile [optimized] target(s) in 25.71s
+python3 -B research/work-items/RE-001-i3906-bug-alert-reader/replay.py --objects BUILD/target/x86_64-unknown-linux-gnu/release/deps
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1596860 0x15972b3 raw 2385 fixed 2371 placed 2643 bfb2892331181898274737571c6f2ecff27bb793e6c55c0664ec5878ef45ae64
+fields 68 unwind sites 29 CFA/CIE/LSDA exact
+PASS
+python3 -B tools/run_tests.py --only tests/test_foundation_bug_alert_reader_115.py
+
+[1/1] test_foundation_bug_alert_reader_115.py
+test_symbol_and_fields (test_foundation_bug_alert_reader_115.AlertReader.test_symbol_and_fields) ... ok
+test_wrong_bindings (test_foundation_bug_alert_reader_115.AlertReader.test_wrong_bindings) ... ok
+test_wrong_frame_and_body (test_foundation_bug_alert_reader_115.AlertReader.test_wrong_frame_and_body) ... ok
+test_wrong_rela (test_foundation_bug_alert_reader_115.AlertReader.test_wrong_rela) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.816s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
