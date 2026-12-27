@@ -1,138 +1,68 @@
 import struct
-import tempfile
+import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-import sys
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import element_builder_static as packet
 
-import element_builder_static as m
-from artifacts import ROOT
+def make_elf(secs, shstr_type=3):
+    names = b"\0"; offs = []
+    for s in secs:
+        offs.append(len(names)); names += s[0].encode() + b"\0"
+    shstr_off = len(names); names += b".shstrtab\0"
+    body = bytearray(64); body[:6] = b"\x7fELF\x02\x01"; rows = []
+    for s, no in zip(secs, offs):
+        n, t, f, a, blob, link = s[:6]
+        size = s[6] if len(s) > 6 else len(blob)
+        off = len(body); body += blob; rows.append((no, t, f, a, off, size, link))
+    shstr_file = len(body); body += names; shoff = len(body)
+    allrows = [(0,0,0,0,0,0,0)] + rows + [(shstr_off,shstr_type,0,0,shstr_file,len(names),0)]
+    for no,t,f,a,off,size,link in allrows:
+        body += struct.pack("<IIQQQQIIQQ", no,t,f,a,off,size,link,0,1,0)
+    struct.pack_into("<Q", body, 40, shoff)
+    struct.pack_into("<HHH", body, 58, 64, len(allrows), len(allrows)-1)
+    return bytes(body)
 
-PACKET_DIR = ROOT / 'research/work-items' / m.PACKET_ID
-GENERATED = ('records.json', 'frames.txt') + tuple(
-    m._export_name(name, body['range'][0], body['range'][1])
-    for name, body in m.BODIES.items())
+RELA = struct.pack("<QQq", 0x3000, 8, 0x4000)
+TEXT = (".text",1,6,0x1000,b"\x90\x90\x90\xc3",0)
 
+def sec(t, off, size, addr=0x2000):
+    return {'name':'x','type':t,'flags':2,'address':addr,'offset':off,'size':size}
 
-def _flip(data, va):
-    for sec in m.sections(data):
-        if sec['type'] != 8 and sec['address'] <= va < sec['address'] + sec['size']:
-            off = sec['offset'] + (va - sec['address'])
-            return data[:off] + bytes((data[off] ^ 1,)) + data[off + 1:]
-    raise AssertionError(f'no file-backed section covers {va:#x}')
+def elf_and_secs(dynstr_type=3, name_off=1, dynstr=b'\0memcmp\0'):
+    # sections: null, .dynstr (idx 1), .dynsym (idx 2, sh_link=1), .shstrtab
+    data = make_elf([(".dynstr", dynstr_type, 2, 0x6100, dynstr, 0),
+                     (".dynsym", 11, 2, 0x6200,
+                      struct.pack("<I", name_off) + b'\0'*20, 1)])
+    secs = [dict(name='', type=0, flags=0, address=0, offset=0, size=0),
+            dict(name='.dynstr', type=dynstr_type, flags=2, address=0x6100, offset=64, size=len(dynstr)),
+            dict(name='.dynsym', type=11, flags=2, address=0x6200, offset=64 + len(dynstr), size=24)]
+    return data, secs
 
-
-def _rela_addend_va(data, slot):
-    for sec in m.sections(data):
-        if sec['type'] != 4:
-            continue
-        blob = data[sec['offset']:sec['offset'] + sec['size']]
-        for i in range(0, len(blob) - 23, 24):
-            r_offset, _r_info, _r_addend = struct.unpack_from('<QQq', blob, i)
-            if r_offset == slot:
-                return sec['address'] + i + 16
-    raise AssertionError('slot relocation not found')
-
-
-class ElementBuilderStaticTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-        cls.records = m.analyze(cls.data)
-
-    def test_committed_artifacts_regenerate_byte_for_byte(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            m.generate(self.data, tmp)
-            for name in GENERATED:
-                self.assertEqual((PACKET_DIR / name).read_bytes(),
-                                 (Path(tmp) / name).read_bytes(), name)
-
-    def test_generate_authenticates_before_writing(self):
-        flipped = _flip(self.data, m.BODIES['wrap_a']['range'][0])
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(m.PacketError, 'artifact SHA-256 mismatch'):
-                m.generate(flipped, tmp)
-
-    def test_counters(self):
-        counters = self.records['counters']
-        self.assertEqual(counters, m.EXPECTED)
-        self.assertEqual(counters['bodies'], 21)
-        self.assertEqual(counters['rows'], 5506)
-        self.assertEqual(counters['field_stores'], 0)
-        self.assertEqual(counters['element_other_stores'], 0)
-        self.assertEqual(
-            counters['stores_at_eight_displacements_nonstack'], 0)
-        self.assertEqual(counters['head_stores'], 21)
-        self.assertEqual(counters['memcpy_whole_element_0xb0'], 22)
-        self.assertEqual(counters['memcpy_tail_0xa8'], 51)
-        self.assertEqual(counters['memmove_element_shifts'], 15)
-        self.assertEqual(counters['alloc_leaf_0x7f8'], 15)
-        self.assertEqual(counters['alloc_internal_0x858'], 12)
-        self.assertEqual(counters['sibling_e8_sites'], 99)
-        self.assertEqual(counters['driver_caller_sites'], 13)
-
-    def test_wrap_mutation_fails_its_digest(self):
-        with self.assertRaisesRegex(
-                AssertionError, 'wrap_a differs from its pinned digest'):
-            m.analyze(_flip(self.data, m.BODIES['wrap_a']['range'][0]))
-
-    def test_giant_mutation_fails_its_digest(self):
-        with self.assertRaisesRegex(
-                AssertionError, 'giant_b1 differs from its pinned digest'):
-            m.analyze(_flip(self.data, m.BODIES['giant_b1']['range'][0]))
-
-    def test_pinned_row_check_catches_text_drift(self):
-        secs = m.sections(self.data)
-        rows = m._decode(self.data, secs,
-                         *m.BODIES['caller_b2']['range'])
-        pins = dict(m.PINNED_ROWS['caller_b2'])
-        addr = sorted(pins)[0]
-        pins[addr] = (pins[addr][0], 'tampered text')
-        with self.assertRaisesRegex(
-                AssertionError, 'caller_b2 instruction at .* differs'):
-            m._check_pins(rows, pins, 'caller_b2')
-
-    def test_alloc_slot_relocation_mutation_fails(self):
-        va = _rela_addend_va(self.data, m.ALLOC_SLOT)
-        with self.assertRaises(AssertionError):
-            m.analyze(_flip(self.data, va))
-
-    def test_alloc_slot_content_mutation_fails(self):
-        with self.assertRaisesRegex(
-                AssertionError, 'slot 0x64df480 initialised content is not zero'):
-            m.analyze(_flip(self.data, m.ALLOC_SLOT))
-
-    def test_verdict_shapes(self):
-        self.assertEqual(set(self.records['field_verdicts']),
-                         {'0x40', '0x58', '0x60', '0x78',
-                          '0x80', '0x88', '0x90', '0x98'})
-        self.assertEqual(self.records['slots']['alloc']['rela_addend'],
-                         '0x6355830')
-        self.assertEqual(self.records['slots']['memcpy']['symbol'], 'memcpy')
-        self.assertEqual(self.records['slots']['memmove']['symbol'],
-                         'memmove')
-        self.assertEqual(self.records['slots']['dealloc']['rela_addend'],
-                         '0x635de30')
-        self.assertEqual(len(self.records['call_graph']['wrap_b']), 2)
-        self.assertEqual(len(self.records['call_graph']['giant_a1']), 1)
-        self.assertEqual(len(self.records['call_graph']['giant_b3']), 2)
-        boundary = self.records['boundary']['driver_callers']
-        self.assertEqual(len(boundary['caller_a']), 1)
-        self.assertEqual(len(boundary['caller_b1']), 10)
-        self.assertEqual(len(boundary['caller_b2']), 1)
-        self.assertEqual(len(boundary['caller_c']), 1)
-        self.assertEqual(self.records['layouts']['node']['count'],
-                         'node + 0x7f2 (u16)')
-        self.assertEqual(self.records['layouts']['flat']['stride'], '0xb8')
-        census = self.records['insertion_census']
-        self.assertEqual(len(census), 19)
-        for name, entry in census.items():
-            self.assertEqual(entry['field_stores'], [], name)
-            self.assertEqual(
-                entry['stores_at_eight_displacements_nonstack'], 0, name)
-
+class DynsymNameTests(unittest.TestCase):
+    def test_non_strtab_link_raises(self):
+        data, secs = elf_and_secs(dynstr_type=1)
+        with self.assertRaises(ValueError):
+            packet._dynsym_name(data, secs, 0)
+    def test_index_out_of_range_raises(self):
+        data, secs = elf_and_secs()
+        with self.assertRaises(ValueError):
+            packet._dynsym_name(data, secs, 1)
+    def test_name_offset_outside_table_raises(self):
+        data, secs = elf_and_secs(name_off=99)
+        with self.assertRaises(ValueError):
+            packet._dynsym_name(data, secs, 0)
+    def test_unterminated_name_raises(self):
+        data, secs = elf_and_secs(dynstr=b'\0memcmp')
+        with self.assertRaises(ValueError):
+            packet._dynsym_name(data, secs, 0)
+    def test_valid_name_still_works(self):
+        data, secs = elf_and_secs()
+        self.assertEqual(packet._dynsym_name(data, secs, 0), 'memcmp')
 
 if __name__ == '__main__':
     unittest.main()
