@@ -15,6 +15,7 @@ from verify_packets import parse_manifest  # noqa: E402
 
 class TestEvmRpcI3922ForwardErrorMessage115(unittest.TestCase):
     def test_manifest_hashes(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/mybin/Cargo.toml', 'harness/mybin/src/main.rs', 'harness/mylib/Cargo.toml', 'harness/mylib/src/lib.rs', 'offline.log', 'records.json', 'variants.py', 'verify.py'})
         entries = parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 12)
         for want, rel in entries:
