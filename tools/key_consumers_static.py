@@ -46,6 +46,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -540,7 +565,7 @@ def read(va, data, size=None):
                     f'read of {size} bytes at {va:#x} crosses '
                     f"section end {section['address'] + section['size']:#x}")
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def read_string(va, data, size):
@@ -556,7 +581,7 @@ def section_name(va, data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
             return section['name']
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def check(condition, message):
@@ -591,8 +616,8 @@ def owners(data):
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
-            'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+            'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
     return records
 
@@ -717,7 +742,7 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.lstrip('+'): [_hex_strict(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -758,11 +783,11 @@ def rip_map(data, role):
                 kind = 'lea'
             else:
                 kind = 'use'
-            rip[hex(va)] = (kind, hex(int(rm.group(1), 16)))
+            rip[_hex_strict(va)] = (kind, _hex_strict(int(rm.group(1), 16)))
             continue
         dm = _DIRECT.match(ins)
         if dm:
-            direct[hex(va)] = hex(int(dm.group(1), 16))
+            direct[_hex_strict(va)] = _hex_strict(int(dm.group(1), 16))
     return rip, direct
 
 
@@ -835,23 +860,23 @@ def slot_census(data):
         check(got is not None and got[0] == rtype and
               got[1] == 0 and got[2] == addend,
               f'slot {slot:#x} relocation mismatch')
-        records[name] = {'slot': hex(slot),
+        records[name] = {'slot': _hex_strict(slot),
                          'relocation': 'R_X86_64_JUMP_SLOT',
-                         'callee': hex(addend)}
+                         'callee': _hex_strict(addend)}
     for name, (slot, rtype, addend) in DYN_SLOTS.items():
         got = entries.get(slot)
         check(got is not None and got[0] == rtype and
               got[2] == addend,
               f'dyn slot {slot:#x} relocation mismatch')
-        records[name] = {'slot': hex(slot),
+        records[name] = {'slot': _hex_strict(slot),
                          'relocation': 'R_X86_64_JUMP_SLOT',
-                         'addend': hex(addend)}
+                         'addend': _hex_strict(addend)}
     got = entries.get(COPY_SLOT)
     check(got is not None and got[0] == 6 and got[2] == 0,
           'copy slot relocation mismatch')
     symbol = dynsym_name(data, got[1])
     check(symbol == 'memcpy', f'copy slot symbol mismatch: {symbol}')
-    records['copy_slot'] = {'slot': hex(COPY_SLOT),
+    records['copy_slot'] = {'slot': _hex_strict(COPY_SLOT),
                             'relocation': 'R_X86_64_GLOB_DAT',
                             'symbol': symbol}
     return records
@@ -875,13 +900,13 @@ def gate_call_census(data):
                         '<i', body, i + 1)[0] == target:
                     sites.append(base + i)
                 i = body.find(opcode, i + 1)
-        sites = [hex(s) for s in sorted(sites)]
+        sites = [_hex_strict(s) for s in sorted(sites)]
         check(sites == GATE_CALLERS[role],
               f'{role} caller census mismatch: {sites}')
         records[role] = sites
     entries = rela_entries(data)
     gates = {int(OWNERS['gate_c'][0], 16), int(OWNERS['gate_a'][0], 16)}
-    naming = [hex(off) for off, (_, _, add) in entries.items()
+    naming = [_hex_strict(off) for off, (_, _, add) in entries.items()
               if add in gates]
     check(naming == [], f'relocation names a gate: {naming}')
     records['rela_addends_naming_gates'] = naming
@@ -889,10 +914,10 @@ def gate_call_census(data):
 
 
 def key_slot_census(data):
-    refs = [hex(va) for va in rip_references(data, KEY_SLOT)]
+    refs = [_hex_strict(va) for va in rip_references(data, KEY_SLOT)]
     check(refs == KEY_SLOT_SITES,
           f'key slot reference census mismatch: {refs}')
-    return {'slot': hex(KEY_SLOT), 'callee': hex(KEY_CALLEE),
+    return {'slot': _hex_strict(KEY_SLOT), 'callee': _hex_strict(KEY_CALLEE),
             'rip_relative_call_sites': refs}
 
 
@@ -907,7 +932,7 @@ def check_pins(data):
             got = body[rel:rel + len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'gate pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected
+        records[role] = {_hex_strict(va): expected
                          for va, expected, _ in rows}
     for role, rows in EMB_PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
@@ -968,7 +993,7 @@ def lookup_analysis(data):
     entries = {}
     for i in range(8):
         disp = struct.unpack_from('<i', raw, i * 4)[0]
-        entries[hex(i)] = hex(base + disp)
+        entries[_hex_strict(i)] = _hex_strict(base + disp)
     check(entries == JUMP_TABLE['entries'],
           f'jump table mismatch: {entries}')
     return {'rip_targets': {site: {'kind': kind, 'target': target}
@@ -1002,7 +1027,7 @@ def globals_census(data):
         val = struct.unpack(
             '<Q', read(gva + int(off, 16), data, 8)[1])[0]
         check(val == 0, f'key global field {off} nonzero: {val:#x}')
-        fields[off] = hex(val)
+        fields[off] = _hex_strict(val)
     lazy = struct.unpack('<I', read(gva + 0x1C0, data, 4)[1])[0]
     check(lazy == 3, f'key global lazy dword mismatch: {lazy:#x}')
     cva = int(CRIT_GLOBAL, 16)
@@ -1010,7 +1035,7 @@ def globals_census(data):
           'crit global not in .data')
     qwords = {}
     for off in (0, 8, 0x10, 0x18):
-        qwords[hex(off)] = hex(struct.unpack(
+        qwords[_hex_strict(off)] = _hex_strict(struct.unpack(
             '<Q', read(cva + off, data, 8)[1])[0])
     check(qwords == {'0x0': '0x0', '0x8': '0x0', '0x10': '0xe',
                      '0x18': '0x0'},
@@ -1019,10 +1044,10 @@ def globals_census(data):
     check(cdword == 3, f'crit global dword mismatch: {cdword:#x}')
     return {'key_global': {'va': KEY_GLOBAL, 'section': '.data',
                            'reference_fields': fields,
-                           'lazy_dword_0x1c0': hex(lazy)},
+                           'lazy_dword_0x1c0': _hex_strict(lazy)},
             'crit_global': {'va': CRIT_GLOBAL, 'section': '.data',
                             'qwords': qwords,
-                            'dword_0x40': hex(cdword)}}
+                            'dword_0x40': _hex_strict(cdword)}}
 
 
 def strings_census(data):
@@ -1030,7 +1055,7 @@ def strings_census(data):
     for name, (va, size, want) in STRINGS.items():
         got = read_string(va, data, size)
         check(got == want, f'string mismatch {name}: {got!r}')
-        records[name] = {'va': hex(va),
+        records[name] = {'va': _hex_strict(va),
                          'section': section_name(va, data),
                          'bytes': size, 'value': got}
     va = int(CRIT_MESSAGE['va'], 16)
