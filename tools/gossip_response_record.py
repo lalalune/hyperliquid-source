@@ -110,7 +110,11 @@ def relation(source,limited,charged,limit,p):
    if error:return error
    values.append(value)
   if limited:
-   if charged==U64:return 'e2'
+   # The flag charge is a qword addition like the read charge
+   # above: checking only charged==U64 let a charge a few below
+   # the ceiling wrap the accounted total past u64, and the
+   # relation returned a charged value no qword can hold.
+   if charged>U64-p['flagCharge']:return 'e2'
    previous=charged;charged+=p['flagCharge']
    if (previous>=limit if p['flagLimitCondition']=='jae' else previous>limit):return 'e2'
   if position==len(source):return 'e0:1'
