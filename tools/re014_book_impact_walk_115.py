@@ -14,6 +14,21 @@ three bodies is flipped to show the comparison can tell, and deliberately wrong 
 caught. No objdump or readelf output is parsed, and the binary is never executed. Standard library only.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import hashlib
 import json
@@ -902,7 +917,7 @@ def run_input_controls(image, harness, walk_cases, next_cases):
             if differs:
                 break
         rows.append(("case-row", name, differs, "differs"))
-    probe = next(case for case in next_cases if len(case["rows"]) > 12)
+    probe = _next_required((case for case in next_cases if len(case["rows"]) > 12), 'case matching len(case["rows"]) > 12')
     full = next_expected(probe, harness.run_next(probe["tree"], probe["rows"])[1])
     short, _ = harness.run_next(probe["tree"], probe["rows"][:-1])
     rows.append(("tree", "length counter one short", short != full, "differs"))
