@@ -41,6 +41,42 @@ hypothesis, not an assertion that the callees or runtime effects all match.
 The three comparisons retain their previous candidates. Only rust-alloc
 gains matching bytes. Neither node nor probe is executed.
 
+## Where the 34 bytes differ
+
+[cleanup.json](cleanup.json) pairs the 39 calls by order. For each return
+address minus one, the verifier finds the covering exception-table entry.
+The two bodies have the same grouping by landing pad and action, keeping
+a missing entry distinct from a zero pad. There are 12 nonzero pads per
+body. This compares grouping only. Neither the complete unwind record
+nor the caller matches.
+
+* The lowest pad is +0x140f in the node and +0x1429 in Rust, a 26-byte
+  difference accumulated before cleanup. This does not localize it to
+  one instruction.
+* The node jumps from +0x1434 to +0x143a. Rust uses +0x144e..+0x1458
+  to save rax in r14, reload rbx from the stack, and jump to +0x145f.
+  The two sequences occupy two and ten bytes. The pad offset difference
+  grows to 34 and stays there through the end of the function.
+
+Three fields marked read by the [core](../RE-002-i11390-rust-core-relocations-wave1/README.md)
+and [alloc](../RE-002-i11390-rust-alloc-relocations-wave1/README.md) packets
+can also be reconstructed using other sites. The replay starts from their
+predecessors, without the three measured fields:
+
+* Both +0x1236 and +0x144d call 0x2931940. Its 362-byte compiler body
+  matches the earlier paired drop outside seven relocation fields. The
+  compiler symbol at +344 identifies the same map drop as the caller's
+  +0x1427 call to 0x292e980. This accounts for the four-byte displacement. The 171-byte
+  inner function is checked using the pair's two shared symbols.
+* The claim iterator at 0x238db80 is called at +0x988 and +0xba8.
+  Its final two panic paths have the same LEA, indirect call and trap
+  forms as the round iterator at 0x2385d50. Reusing both Location
+  addresses from that placed peer gives 555/555 and confirms both displacements.
+  The earlier sysroot representative supplies the body.
+
+Both placements depend on linked evidence. The registered rows and
+coverage totals are unchanged.
+
 ## Reproduce
 
 Linux x86-64, Rust 1.95.0, Python 3.12, Capstone 5.0.7, pyelftools 0.33,

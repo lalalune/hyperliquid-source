@@ -66,3 +66,46 @@ class RoundInsert(unittest.TestCase):
             self.assertEqual(row["source"]["body_sha256"], rec["after"])
             self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], rec["before"])
             self.assertNotIn("relocations", row)
+
+    def test_cleanup(self):
+        record = json.loads((PKT / "cleanup.json").read_bytes())
+        evidence, placed = v.replay_cleanup(self.target, self.raw, self.doc["fields"], record["definitions"])
+        self.assertEqual(evidence, record)
+        self.assertEqual(placed, (PKT / "cleanup.bin").read_bytes())
+        self.assertEqual([r["confirmed"] for r in record["records"]], [4, 8])
+        self.assertEqual(len(record["gap"]["node"]["pads"]), 12)
+        self.assertEqual(record["gap"]["before_cleanup"] + record["gap"]["within_cleanup"],
+                         len(self.raw) - len(self.target.body(v.START, 5216)))
+
+    def test_cleanup_symbol(self):
+        data = json.loads((PKT / "cleanup.json").read_bytes())["definitions"]
+        pair, = [row for key, row in data.items() if "6Agreed" in key]
+        pair["fields"][4][3] = "wrong"
+        with self.assertRaisesRegex(ValueError, "cleanup symbol"):
+            v.replay_cleanup(self.target, self.raw, self.doc["fields"], data)
+
+    def test_unwind_reassignment(self):
+        sites = json.loads((PKT / "cleanup.json").read_bytes())["definitions"]["sites"]
+        for site in sites:
+            if site[2] == 0x1429:
+                site[2] = 0x142b
+        with self.assertRaisesRegex(ValueError, "call-site groups"):
+            v.check_gap(self.target.body(v.START, 5216), self.raw, self.target.frame(v.START)["sites"], sites)
+
+    def test_iterator_site(self):
+        peer = bytearray(self.target.body(0x2385d50, 534))
+        prior = bytearray(self.target.body(0x238db80, 555))
+        prior[528:532] = prior[543:547] = bytes(4)
+        self.assertEqual(v.iterator(peer, prior), self.target.body(0x238db80, 555))
+        peer[507+6] ^= 1
+        with self.assertRaisesRegex(ValueError, "panic path"):
+            v.iterator(peer, prior)
+
+    def test_cleanup_registry(self):
+        import byte_progress
+        rows = {r["start"]: r for r in byte_progress.load_registry(ROOT)["windows"] if r["target"] == "node115"}
+        for rec in json.loads((PKT / "cleanup.json").read_bytes())["records"]:
+            row = rows[rec["start"]]
+            self.assertEqual(row["source"]["body_sha256"], rec["after"])
+            self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], rec["before"])
+            self.assertNotIn("relocations", row)

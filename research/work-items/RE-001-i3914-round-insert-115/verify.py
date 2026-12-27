@@ -130,6 +130,115 @@ def report(target, body, fields, helpers, control):
                 calls=[dict(target=pc, **edge) for pc, edge in edges.items()], records=rows), bytes(output)
 
 
+def landing_pads(body, sites):
+    """Group calls by LSDA destination in first-use order. Keep absent and zero distinct."""
+    labels, groups = {}, []
+    for ins in disasm(body):
+        if ins.mnemonic != "call":
+            continue
+        pc = ins.address + ins.size - 1
+        hits = [(lp, action) for start, size, lp, action in sites if start <= pc < start + size]
+        require(len(hits) <= 1, "ambiguous call site")
+        if not hits:
+            groups.append(None)
+            continue
+        lp, action = hits[0]
+        groups.append([labels.setdefault(lp, len(labels)+1) if lp else 0, action])
+    return dict(groups=groups, pads=list(labels))
+
+
+def check_gap(native, body, linked, compiled):
+    left, right = landing_pads(native, linked), landing_pads(body, compiled)
+    require(left["groups"] == right["groups"] and len(left["groups"]) == 39, "call-site groups")
+    require(min(left["pads"]) == 0x140f and min(right["pads"]) == 0x1429, "cleanup boundary")
+    # Identify the first place the offsets between corresponding pads change.
+    shifts = [b-a for a, b in sorted(zip(left["pads"], right["pads"], strict=True))]
+    require(set(shifts) == {26, 34} and shifts == sorted(shifts), "landing pad shifts")
+    def block(raw, begin, end):
+        return [i.mnemonic + " " + i.op_str for i in disasm(raw) if begin <= i.address < end]
+    require(block(native, 0x1434, 0x1436) == ["jmp 0x143a"], "node cleanup")
+    require(block(body, 0x144e, 0x1458) ==
+            ["mov r14, rax", "mov rbx, qword ptr [rsp + 8]", "jmp 0x145f"], "compiler cleanup")
+    return dict(node=left, compiler=right, before_cleanup=26, within_cleanup=8)
+
+
+def cleanup(edges, drops, prior):
+    # The caller has two calls to Agreed::drop and one to its L1Map cleanup.
+    pair = edges[0x1236]
+    inner = edges[0x1427]
+    require(pair["destination"] == edges[0x144d]["destination"] == 0x2931940 and
+            pair["symbol"] == edges[0x144d]["symbol"] and inner["destination"] == 0x292e980,
+            "cleanup calls")
+    names = [r["symbol"].removeprefix(".text.") for r in (pair, inner)]
+    require("6Agreed" in names[0] and "5L1Map" in names[1] and set(names) == set(drops),
+            "cleanup types")
+    outer, single = (drops[n] for n in names)
+    require([f[:3] for f in outer["fields"]] ==
+            [[103, 9, -4], [151, 4, -4], [274, 9, -4], [311, 4, -4],
+             [344, 4, -4], [352, 4, -4], [358, 9, -4]], "pair fields")
+    require(outer["fields"][4][3].removeprefix(".text.") == names[1], "cleanup symbol")
+    src = bytes.fromhex(outer["body"])
+    require(len(src) == len(prior) == 362 and prior[343:348] == b"\xe8" + bytes(4), "cleanup site")
+    plain = bytearray(prior)
+    for off, _, _, _ in outer["fields"]:
+        plain[off:off+4] = bytes(4)
+    require(plain == src, "unlinked pair")
+    placed = bytearray(prior)
+    placed[344:348] = (inner["destination"] - pair["destination"] - 348).to_bytes(4, "little", signed=True)
+    require(len(bytes.fromhex(single["body"])) == 171, "inner extent")
+    require([f[:3] for f in single["fields"]] == [[98, 9, -4], [151, 4, -4]], "map fields")
+    mapped = bytearray.fromhex(single["body"])
+    for (off, kind, add, name), pos in zip(single["fields"], (103, 151), strict=True):
+        require([kind, add, name] == outer["fields"][0 if pos == 103 else 1][1:], "shared symbol")
+        dst = destination(prior, pair["destination"], pos)
+        mapped[off:off+4] = (dst - inner["destination"] - off - 4).to_bytes(4, "little", signed=True)
+    return bytes(placed), bytes(mapped)
+
+
+def iterator(peer, prior):
+    # Two LEA / indirect unwrap_failed / UD2 sequences, 15 bytes each.
+    require(len(peer) == 534 and len(prior) == 555, "iterator sizes")
+    placed = bytearray(prior)
+    for off in (528, 543):
+        other = off - 21
+        for code, start, field in ((peer, 0x2385d50, other), (prior, 0x238db80, off)):
+            require(code[field-3:field] == b"\x48\x8d\x3d" and code[field+4:field+6] == b"\xff\x15"
+                    and destination(code, start, field+6) == 0x64df830
+                    and code[field+10:field+12] == b"\x0f\x0b", "panic path")
+        require(prior[off:off+4] == bytes(4), "iterator placeholder")
+        dst = destination(peer, 0x2385d50, other)
+        placed[off:off+4] = (dst - 0x238db80 - off - 4).to_bytes(4, "little", signed=True)
+    return bytes(placed)
+
+
+def related(target, edges, drops):
+    work = ROOT / "research/work-items"
+    pair = (work / "RE-001-i3906-foundation-relocations-wave3/placed.bin").read_bytes()[132784:133146]
+    result, mapped = cleanup(edges, drops, pair)
+    require(target.body(0x292e980, 171) == mapped, "inner cleanup")
+    require(edges[0x988]["destination"] == edges[0xba8]["destination"] == 0x238db80
+            and edges[0x988]["symbol"] == edges[0xba8]["symbol"]
+            and "4next" in edges[0x988]["symbol"], "claim iterator")
+    peer = (work / "RE-002-node115-wave20-mono-link/linked-code.bin").read_bytes()[1105:1639]
+    prior = (work / "RE-002-node115-sysroot-imports-link/linked-code.bin").read_bytes()[275779:276334]
+    return [(0x2931940, pair, result), (0x238db80, prior, iterator(peer, prior))]
+
+
+def replay_cleanup(target, body, fields, drops):
+    native = target.body(START, 5216)
+    edges = calls(native, body, fields)
+    gap = check_gap(native, body, target.frame(START)["sites"], drops["sites"])
+    merged, rows = bytearray(), []
+    definitions = {k: v for k, v in drops.items() if k != "sites"}
+    for addr, prior, placed in related(target, edges, definitions):
+        require(target.fdes[addr]["end"] == addr + len(placed)
+                and placed == target.body(addr, len(placed)), "cleanup placement")
+        rows.append(dict(start=addr, offset=len(merged), length=len(placed), before=sha(prior),
+                         after=sha(placed), confirmed=sum(a != b for a, b in zip(prior, placed, strict=True))))
+        merged.extend(placed)
+    return dict(gap=gap, definitions=drops, records=rows), bytes(merged)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
@@ -137,16 +246,21 @@ def main():
     saved = json.loads((HERE / "records.json").read_bytes())
     helpers = json.loads((HERE / "helpers.json").read_bytes())
     body = (HERE / "insert.bin").read_bytes()
+    cleanup_record = json.loads((HERE / "cleanup.json").read_bytes())
+    drops = cleanup_record["definitions"]
     if args.rebuild:
         import build
-        raw, fields, rebuilt, baseline = build.rebuild(ROOT)
+        raw, fields, rebuilt, drops, baseline = build.rebuild(ROOT)
         require(raw == body and rebuilt == helpers, "compiler outputs")
         control = dict(size=len(baseline), sha256=sha(baseline))
     else:
         fields, control = saved["fields"], saved["control"]
-    data, placed = report(uc.load_target(), body, fields, helpers, control)
+    target = uc.load_target()
+    data, placed = report(target, body, fields, helpers, control)
+    evidence, code = replay_cleanup(target, body, fields, drops)
+    require(evidence == cleanup_record and code == (HERE / "cleanup.bin").read_bytes(), "cleanup replay")
     require(data == saved and placed == (HERE / "placed.bin").read_bytes(), "evidence")
-    print("39 calls compared, three helpers placed, caller extent mismatch")
+    print("39 calls, 12 pads, 26 + 8 byte gap, three fields corroborated, caller extent mismatch")
 
 
 if __name__ == "__main__":

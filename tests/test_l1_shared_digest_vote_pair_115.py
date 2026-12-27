@@ -151,6 +151,21 @@ class VoteInsertPair(unittest.TestCase):
         data = json.loads((PACKET / "clones.json").read_bytes())
         for i, r in enumerate(data["records"]):
             row, = [w for w in windows if w["target"] == "node115" and w["start"] == r["start"]]
+            # Wave 1 filled the remaining fields after the digest tracker comparison.
+            wave = "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1"
+            if row["evidence"] == wave + "/comparison.json":
+                import hashlib
+                source = row["source"]
+                self.assertEqual(source["path"], wave + "/placed.bin")
+                offset, length = source["offset"], source["length"]
+                raw = (ROOT / source["path"]).read_bytes()[offset:offset+length]
+                self.assertEqual(len(raw), row["end"] - row["start"])
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), source["body_sha256"])
+                self.assertEqual(source["body_sha256"], row["target_body_sha256"])
+                prior = row["prior_candidate"]
+                for key in ("id", "target", "component", "dependency", "start", "end", "target_body_sha256"):
+                    self.assertEqual(row[key], prior[key])
+                row = prior
             self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], r["prior_sha256"])
             self.assertEqual(row["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
