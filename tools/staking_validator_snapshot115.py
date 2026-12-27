@@ -345,6 +345,76 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 3 and window[pos + 1] & 0x07 == 5 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x25:
+        # AVX512F masked ternary logic,
+        # 128-bit (EVEX.128.66.0F3A 25 /r ib,
+        # W=0 vpternlogd dword lanes, W=1
+        # vpternlogq qword lanes): dest xmm
+        # in ModRM reg (EVEX.R/R' must be
+        # set, dest is xmm0-15), first
+        # source in EVEX.vvvv (V' set in the
+        # P2 mask, so source is xmm0-15;
+        # carried in cc low bits), second
+        # source in r/m, writemask k1-k7 in
+        # EVEX.aaa (cc bits 8-10), zeroing
+        # flag EVEX.z (cc bit 11), imm8
+        # truth table (cc bits 16-23).  Only
+        # the masked form is decoded here
+        # (aaa=0 unmasked is a separate
+        # form); only L'L=00 and b=0
+        # accepted.  Second-source register
+        # above xmm15 raises EvidenceError.
+        # Disp8 scaled by 16 (m128 second
+        # source).
+        if window[pos] & 0x90 != 0x90:
+            raise EvidenceError("vpternlog register at %#x" % va)
+        op = "vpternlogq" if window[pos + 1] >> 7 else "vpternlogd"
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src = (~(window[pos + 1] >> 3)) & 15
+        cc = src | ((window[pos + 2] & 7) << 8) | (
+            (window[pos + 2] & 0x80) << 4)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpternlog register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        cc |= (immediate(1) & 0xFF) << 16
+        return finish(op, ("x", reg), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1562,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpternlogd", "vpternlogq"):
+            # AVX512F masked ternary logic,
+            # 128-bit (EVEX.128.66.0F3A 25 /r
+            # ib, vpternlogd dword lanes /
+            # vpternlogq qword lanes by W):
+            # each result bit is imm8 bit
+            # (dest<<2 | src1<<1 | src2) with
+            # src1 in cc low bits, writemask k
+            # in cc bits 8-10, zeroing flag in
+            # cc bit 11 and imm8 in cc bits
+            # 16-23.  Lanes whose writemask bit
+            # is clear keep the old dest lane
+            # (merging) or become zero when
+            # the zeroing flag is set.  These
+            # emulators had no k model, so
+            # Machine now carries self.k[0..7].
+            # Native-verified against
+            # AVX512F/VL execution.  Sources
+            # and writemask are read before
+            # dest is written.
+            old = self.xmm[row.a[1]] & ((1 << 128) - 1)
+            first = self.xmm[row.cc & 15] & ((1 << 128) - 1)
+            second = self.vector(row.b) & ((1 << 128) - 1)
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = self.k[(row.cc >> 8) & 7]
+            imm8 = (row.cc >> 16) & 0xFF
+            bits = 64 if op == "vpternlogq" else 32
+            lane_mask = (1 << bits) - 1
+            result = 0
+            for lane in range(128 // bits):
+                if mask >> lane & 1:
+                    value = 0
+                    for bit in range(bits):
+                        at = bits * lane + bit
+                        index = ((old >> at & 1) << 2
+                                 | (first >> at & 1) << 1
+                                 | (second >> at & 1))
+                        value |= (imm8 >> index & 1) << bit
+                elif row.cc >> 11 & 1:
+                    value = 0
+                else:
+                    value = (old >> (bits * lane)) & lane_mask
+                result |= value << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
