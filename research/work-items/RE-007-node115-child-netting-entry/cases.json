@@ -1,0 +1,32 @@
+{
+ "title": "Entry of child vault netting",
+ "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "11VacantEntryj.*12insert_entry": "0x26dbd40",
+  "3ext7resolve": "0x46aac00",
+  "drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$": "0x44e0810",
+  "8IntoIterj.*10dying_next": "0x2444c50",
+  "8BTreeMap.*5clone13clone_subtree.*4User": "0x245e760",
+  "_27node115_child_netting_entry3net$": "0x2bde720",
+  "8BTreeMapj.*4Drop4drop": "0x2476150"
+ },
+ "cases": [
+  {
+   "address": "0x273f660",
+   "build": "main",
+   "symbol": "[0-9a-z_]7process$|7process17h",
+   "component": "dex-registry",
+   "label": "Checks before child vault netting: two bounded ordered sets, perp assets of plain DEXs, then the netting step",
+   "bindings": {}
+  }
+ ]
+}

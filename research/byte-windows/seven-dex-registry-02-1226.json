@@ -7,7 +7,7 @@
    "target": "node115",
    "start": 39672144,
    "end": 39672743,
-   "label": "Number text of a VoteGlobalAction: at most 100 bytes and not negative, else refused (0x25d5950)",
+   "label": "Number text of a VoteGlobalAction: at most 100 bytes and not negative, else refused (0x25d5950); 256 codegen units",
    "target_body_sha256": "16c106a4cbf2d3bd205c9b7ed7b1fa135ddeef95d0993357f0b88776b0562f30",
    "source": {
     "path": "research/work-items/RE-007-i3920-vote-number-text/bodies.bin",
@@ -34,7 +34,7 @@
    "target": "node115",
    "start": 84653616,
    "end": 84654215,
-   "label": "Number text of a VoteGlobalAction: at most 100 bytes and not negative, else refused, second copy (0x50bb630)",
+   "label": "Number text of a VoteGlobalAction: at most 100 bytes and not negative, else refused, second copy (0x50bb630); 256 codegen units",
    "target_body_sha256": "62ec6d7a151d7ef90ff20c4d0e7ee1a32a08f77ad38207c918988f7c90d75a66",
    "source": {
     "path": "research/work-items/RE-007-i3920-vote-number-text/bodies.bin",
@@ -48,6 +48,60 @@
    "evidence": "research/work-items/RE-007-i3920-vote-number-text/records.json",
    "relocations": {
     "path": "research/work-items/RE-007-i3920-vote-number-text/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "s1226-dex-registry-02-2a83ae0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 44579552,
+   "end": 44580424,
+   "label": "Transfer check of one dex: account flag, amount to wei, available or spot balance (0x2a83ae0); codegen units l1 1, st 3, act 256",
+   "target_body_sha256": "1740b869cca92bf20b46ea63e21dca780637bf64d29e64faabc5fe0a53664862",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 872,
+    "body_sha256": "19d5e793baa2d9645b781d6bce69d6ec9980d203c0f3fe55601704bab8854fe2"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, O3, overflow checks, thin LTO, codegen units set per crate (l1 1, st 3, act 256); stand-in bodies for the called balance functions, and the Error payloads; Debug of TryFromIntError behind one vtable has 304 bytes here and 293 in the node",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "s1226-dex-registry-02-2a88650",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 44598864,
+   "end": 44599835,
+   "label": "Free balance of a user, capped by the limits of one dex (0x2a88650); codegen units l1 1, st 3, act 256",
+   "target_body_sha256": "e6614a78f17c3f0e518beeb5f0dca9a6a594a3d350b346d55bf1ea668f839bc2",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/bodies.bin",
+    "encoding": "binary",
+    "offset": 872,
+    "length": 971,
+    "body_sha256": "b664ba5b522fc67cdb01ccec719b00d50562645c965bb48fa8b0f65dc02673b5"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, O3, overflow checks, thin LTO, codegen units set per crate (l1 1, st 3, act 256); stand-in bodies for the called balance functions, IndexMap::get, the initializer of the empty spot rows, the overflow report and the Error payloads; one 8-byte parameter has an unknown type beyond its lowest bit",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/records.json",
     "pointer": [
      "records",
      1,

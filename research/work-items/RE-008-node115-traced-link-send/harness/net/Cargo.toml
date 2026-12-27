@@ -1,0 +1,10 @@
+[package]
+name = "net"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+base = { path = "../base" }
+tokio = { version = "=1.53.1", features = ["sync"] }

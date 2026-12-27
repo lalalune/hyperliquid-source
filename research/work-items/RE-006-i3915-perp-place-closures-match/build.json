@@ -1,0 +1,111 @@
+{
+ "crates": [
+  {
+   "name": "ob_stubs",
+   "file": "harness/stubs.rs",
+   "units": 16,
+   "rlib": false
+  },
+  {
+   "name": "p",
+   "file": "harness/lib.rs",
+   "units": 256,
+   "rlib": true,
+   "extern": [
+    "ob_stubs"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x2c3cf30",
+   "symbol": "ob_place_t2c3cf3017h"
+  },
+  {
+   "address": "0x5598040",
+   "symbol": "ob_place_t559804017h"
+  },
+  {
+   "address": "0x2c3cb80",
+   "symbol": "ob_place_nested_t2c3cb8017h"
+  },
+  {
+   "address": "0x559c760",
+   "symbol": "ob_place_nested_t559c76017h"
+  },
+  {
+   "address": "0x559cd60",
+   "symbol": "ob_place_t559cd6017h"
+  },
+  {
+   "address": "0x559d110",
+   "symbol": "ob_place_nested_t559d11017h"
+  }
+ ],
+ "externs": {
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "PLT entry of _Unwind_Resume"
+  ],
+  ".*m_2c3cf306insert17h.*": [
+   "0x23ea310",
+   "stand-in with the observed signature; the order insert into one book"
+  ],
+  ".*m_2c3cf305flush17h.*": [
+   "0x2419810",
+   "stand-in with the observed signature; the flush of the pending events under the dex index"
+  ],
+  ".*m_55980406insert17h.*": [
+   "0x58fc770",
+   "stand-in with the observed signature; the order insert into one book"
+  ],
+  ".*m_55980405flush17h.*": [
+   "0x593a7a0",
+   "stand-in with the observed signature; the flush of the pending events under the dex index"
+  ],
+  ".*m_2c3cb806insert17h.*": [
+   "0x23ea310",
+   "stand-in with the observed signature; the order insert into one book"
+  ],
+  ".*m_2c3cb805flush17h.*": [
+   "0x2419810",
+   "stand-in with the observed signature; the flush of the pending events under the dex index"
+  ],
+  ".*m_559c7606insert17h.*": [
+   "0x58fc770",
+   "stand-in with the observed signature; the order insert into one book"
+  ],
+  ".*m_559c7605flush17h.*": [
+   "0x593a7a0",
+   "stand-in with the observed signature; the flush of the pending events under the dex index"
+  ],
+  ".*l_559cd606insert17h.*": [
+   "0x5900070",
+   "stand-in with the observed signature; the order insert into one book"
+  ],
+  ".*l_559cd605flush17h.*": [
+   "0x593b2f0",
+   "stand-in with the observed signature; the flush of the pending events under the dex index"
+  ],
+  ".*l_559d1106insert17h.*": [
+   "0x5900070",
+   "stand-in with the observed signature; the order insert into one book"
+  ],
+  ".*l_559d1105flush17h.*": [
+   "0x593b2f0",
+   "stand-in with the observed signature; the flush of the pending events under the dex index"
+  ],
+  "_RNvNtCs\\w+_4core6option13unwrap_failed": [
+   "0x1680c10",
+   "core::option::unwrap_failed; named by the registry row node115-std-1680c10"
+  ],
+  "_RNvNtCs\\w+_4core6result13unwrap_failed": [
+   "0x1680c30",
+   "core::result::unwrap_failed; named by the registry row node115-std-1680c30"
+  ],
+  "_RNvNtCs\\w+_4core9panicking16panic_in_cleanup": [
+   "0x1680cab",
+   "core::panicking::panic_in_cleanup; named by the registry row node115-std-1680cab"
+  ]
+ }
+}

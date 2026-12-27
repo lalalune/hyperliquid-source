@@ -7,7 +7,7 @@
    "target": "node115",
    "start": 43298592,
    "end": 43299111,
-   "label": "Consensus: fold that signs one validator action (tag 0xc2, variant 2: address and time) per 40-byte row and writes the 360-byte results (0x294af20)",
+   "label": "Consensus: fold that signs one CSignerAction::VoteJail (tag 0xc2, variant 2: address and time) per 40-byte row and writes the 360-byte results [stand-in callees: timestamp source, signer, action drop] (0x294af20)",
    "target_body_sha256": "74b59319c55c3b1bca1cac4ad0f0756fd3ad1fe10db2e8cc92e8604a5cfad053",
    "source": {
     "path": "research/work-items/RE-008-node115-jail-actions-fold/bodies.bin",
@@ -16,7 +16,7 @@
     "length": 519,
     "body_sha256": "859d68daffe4b8573ed6b77596629dafa4f545f4ebfc5f57b1b7d9eea0b3548c"
    },
-   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO)",
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO, 16 codegen units)",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
    "evidence": "research/work-items/RE-008-node115-jail-actions-fold/records.json",
    "relocations": {
@@ -43,7 +43,7 @@
     "length": 782,
     "body_sha256": "cd281a5e74f305a1565ee8430e8654a4b4cf1e58d3017baac7cade28f8a4202b"
    },
-   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO)",
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO, 5 codegen units)",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
    "evidence": "research/work-items/RE-008-node115-consensus-timeout-search/records.json",
    "relocations": {
@@ -70,7 +70,7 @@
     "length": 686,
     "body_sha256": "f01e6e605e5ee71904961d56b7bb0aa3f653859604ac67e9c697479f48c0584f"
    },
-   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO)",
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO, 5 codegen units for every crate)",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
    "evidence": "research/work-items/RE-008-node115-validator-config-visit-seq/records.json",
    "relocations": {
@@ -97,11 +97,65 @@
     "length": 478,
     "body_sha256": "0f2cc960a77f8f905007bca6f6e3f947417edfd85a94589f05773af0f03a4a7d"
    },
-   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO)",
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO, 5 codegen units)",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
    "evidence": "research/work-items/RE-008-node115-unjailed-stakes/records.json",
    "relocations": {
     "path": "research/work-items/RE-008-node115-unjailed-stakes/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "s1226-consensus-01-57e77f0",
+   "component": "consensus",
+   "target": "node115",
+   "start": 92174320,
+   "end": 92175091,
+   "label": "Consensus: put a frame with its time into the outgoing queue of a link found by address (0x57e77f0)",
+   "target_body_sha256": "2c6ece40b47e71e05e17b42776ed2734ae6edb3dc3a0815e30468f66be8a0b49",
+   "source": {
+    "path": "research/work-items/RE-008-node115-traced-link-send/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 771,
+    "body_sha256": "cd71e4e2b3fa9f1a6510da15fe6d0dd0078b7e329ef2006e9663f93b486bf797"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO, 2 codegen units for every crate)",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
+   "evidence": "research/work-items/RE-008-node115-traced-link-send/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-traced-link-send/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "s1226-consensus-01-5ba4680",
+   "component": "consensus",
+   "target": "node115",
+   "start": 96093824,
+   "end": 96094617,
+   "label": "Consensus: collect (owner, payload reference) of the owners that have a payload for a key (0x5ba4680)",
+   "target_body_sha256": "a38ddd0621d25818a5914096d440fd8d263fd64558ca3074a83cf69df43560d3",
+   "source": {
+    "path": "research/work-items/RE-008-node115-payloads-by-owner/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 793,
+    "body_sha256": "762df560a44dfc2d4e7ece36570dc69a70f734745cb8339f82c8c720627a5c70"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO, 6 codegen units for every crate)",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
+   "evidence": "research/work-items/RE-008-node115-payloads-by-owner/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-payloads-by-owner/records.json",
     "pointer": [
      "models",
      0,

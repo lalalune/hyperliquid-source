@@ -1,0 +1,14 @@
+[workspace]
+members = ["fills", "events", "jem"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.fills]
+codegen-units = 2
+
+[profile.release.package.fill_events]
+codegen-units = 1

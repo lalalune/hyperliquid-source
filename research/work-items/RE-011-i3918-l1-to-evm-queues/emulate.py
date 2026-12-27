@@ -302,6 +302,7 @@ def one(token, units, st, *, data=None, payer=None, sender=U, dest=None):
 
 
 WORD = bytes(range(32))
+GAS_MOST = 0x0CCCCCCCCCCCCCCB
 CALL = (b"\x01\x02\x03", WORD, 500_000, 42, 7)
 
 
@@ -362,6 +363,19 @@ def cases():
                                         rng.choice((rng.randrange(10 ** 6), rng.randrange(10 ** 13))),
                                         rng.getrandbits(64), rng.getrandbits(32))))
         yield name, one(token, min(units, B.M), st, data=data, payer=rng.choice((None, None, None, P, V)))
+    # Gas above 10^10 units: 0x38c2000 lets it pass up to GAS_MOST, the price of the native token comes next, the
+    # conversion of the dollar after it, and the limit of 10^10 last. The price of gas is 10^9, ten gas are a unit.
+    dear = (1, 10 ** 9, 3_000_000, 1_500_000)
+    STATES.update({
+        "unpaid_dear": state(records={U: 1}, pairs=HYPE_PAIR, header=dear),
+        "unpaid_dear_no_price": state(records={U: 1}, header=dear),
+        "unpaid_dear_hype_quote": state(records={U: 1}, qts={USDC: 0, HYPE: 0}, header=dear),
+        "unpaid_dear_overflow": state(records={U: 1}, native=BIG, pairs=[(BIG, USDC, 1)], header=dear),
+    })
+    for name in ("header_half", "unpaid_dear", "unpaid_dear_no_price", "unpaid_dear_hype_quote", "unpaid_dear_overflow"):
+        for gas in (10, 10 ** 11 - 4 * 10 ** 7, 10 ** 11 - 4 * 10 ** 7 + 1, 10 ** 11, 10 ** 11 + 1, 10 * GAS_MOST,
+                    10 * GAS_MOST + 1, B.M):
+            yield name, one(PURR, 9, STATES[name], data=(b"", WORD, gas, 1, 1))
 
 
 def state_row(name, st):
@@ -415,6 +429,7 @@ CONTROLS = [
     ("native_rows_2999_to_3000", 0x2BFF822 + 7, 0xB7, 0xB8),  # cmp qword [+0x3740],2999
     ("charge_most_minus_256", 0x2BFFD86 + 3, 0xE4, 0xE3),    # movabs rax,10^10
     ("gas_limit_200000_to_200001", 0x38C2010 + 1, 0x40, 0x41),
+    ("gas_most_minus_1", 0x38C207D + 2, 0xCB, 0xCA),         # movabs rsi,0x0ccccccccccccccb
     ("price_floor_plus_256", 0x421321F + 2, 0xE1, 0xE2),     # mov eax,0x5f5e100
 ]
 

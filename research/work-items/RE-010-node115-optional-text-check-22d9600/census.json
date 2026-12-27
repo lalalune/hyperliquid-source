@@ -1,0 +1,233 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 36541952,
+   "end": 36542580,
+   "role": "check an optional text and hand it on",
+   "symbol": "_ZN3app5first9validated17h4ab1771345eb5d8cE",
+   "source_offset": 0,
+   "source_body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058",
+   "target_body_sha256": "6fb2c4df14644221a05ddfcc012a5ea95fbaef21325c24b67225bb8af4b9eabe",
+   "relocations": [
+    {
+     "offset": 76,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 95,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 145,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 178,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 616,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 624,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x4c",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x5f",
+     "node": "0x43099f0",
+     "build": "_ZN3dec13parse_decimal17hab2375660c973b18E",
+     "slot": "0x64e4e60",
+     "check": "other body: node 502 bytes, build 941",
+     "note": "stand-in `parse_decimal` with the same signature; the parser is matched elsewhere"
+    },
+    {
+     "offset": "0x91",
+     "node": "0x5c44b40",
+     "build": "_ZN3dec7Decimal6to_f6417h9852d57ed896a72cE",
+     "slot": "0x64e4e68",
+     "check": "other body: node 669 bytes, build 162",
+     "note": "stand-in `Decimal::to_f64`; the function of rust_decimal is matched elsewhere"
+    },
+    {
+     "offset": "0xb2",
+     "node": "0x42320d0",
+     "build": "_ZN4core3ptr31drop_in_place$LT$dec..Error$GT$17h46eed76a13f281cbE.llvm.6033802266584038955",
+     "check": "other body: node 842 bytes, build 327",
+     "note": "drop glue of the 112-byte error; the variants of the harness are stand-ins"
+    },
+    {
+     "offset": "0x157",
+     "node": "0x42320d0",
+     "build": "_ZN4core3ptr31drop_in_place$LT$dec..Error$GT$17h46eed76a13f281cbE.llvm.6033802266584038955",
+     "check": "other body: node 842 bytes, build 327",
+     "note": "drop glue of the 112-byte error; the variants of the harness are stand-ins"
+    },
+    {
+     "offset": "0x268",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x270",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 628,
+    "raw_equal_bytes": 600,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 600,
+    "equal_non_relocation_bytes": 600,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "start": 81134544,
+   "end": 81135172,
+   "role": "check an optional text and hand it on (second copy)",
+   "symbol": "_ZN3app6second9validated17h6629de3c59bbe66eE",
+   "source_offset": 628,
+   "source_body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058",
+   "target_body_sha256": "784cddbe1c6e933e83e8ae30e7fe9e21721c0967092165cfe1c7ddbc92507b21",
+   "relocations": [
+    {
+     "offset": 76,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 95,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 145,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 178,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 616,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 624,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x4c",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x5f",
+     "node": "0x43099f0",
+     "build": "_ZN3dec13parse_decimal17hab2375660c973b18E",
+     "slot": "0x64e4e60",
+     "check": "other body: node 502 bytes, build 941",
+     "note": "stand-in `parse_decimal` with the same signature; the parser is matched elsewhere"
+    },
+    {
+     "offset": "0x91",
+     "node": "0x5c44b40",
+     "build": "_ZN3dec7Decimal6to_f6417h9852d57ed896a72cE",
+     "slot": "0x64e4e68",
+     "check": "other body: node 669 bytes, build 162",
+     "note": "stand-in `Decimal::to_f64`; the function of rust_decimal is matched elsewhere"
+    },
+    {
+     "offset": "0xb2",
+     "node": "0x42320d0",
+     "build": "_ZN4core3ptr31drop_in_place$LT$dec..Error$GT$17h46eed76a13f281cbE.llvm.6033802266584038955",
+     "check": "other body: node 842 bytes, build 327",
+     "note": "drop glue of the 112-byte error; the variants of the harness are stand-ins"
+    },
+    {
+     "offset": "0x157",
+     "node": "0x42320d0",
+     "build": "_ZN4core3ptr31drop_in_place$LT$dec..Error$GT$17h46eed76a13f281cbE.llvm.6033802266584038955",
+     "check": "other body: node 842 bytes, build 327",
+     "note": "drop glue of the 112-byte error; the variants of the harness are stand-ins"
+    },
+    {
+     "offset": "0x268",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x270",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 628,
+    "raw_equal_bytes": 600,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 600,
+    "equal_non_relocation_bytes": 600,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

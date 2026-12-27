@@ -1,0 +1,122 @@
+{
+ "crates": [
+  {
+   "name": "jem",
+   "file": "src/jem.rs",
+   "units": 16,
+   "lib": true
+  },
+  {
+   "name": "l1",
+   "file": "src/l1/lib.rs",
+   "units": 1,
+   "lib": true
+  },
+  {
+   "name": "st",
+   "file": "src/st/lib.rs",
+   "units": 3,
+   "lib": true,
+   "extern": [
+    "l1"
+   ]
+  },
+  {
+   "name": "act",
+   "file": "src/act/lib.rs",
+   "units": 256,
+   "lib": true,
+   "extern": [
+    "l1",
+    "st"
+   ]
+  },
+  {
+   "name": "app",
+   "file": "src/app.rs",
+   "units": 256,
+   "extern": [
+    "l1",
+    "st",
+    "act",
+    "jem"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x2a83ae0",
+   "symbol": "act8transfer8transfer"
+  },
+  {
+   "address": "0x2a88650",
+   "symbol": "act4room4room"
+  }
+ ],
+ "externs": {
+  "_rjem_malloc": [
+   "0x6355830",
+   "tikv-jemalloc _rjem_malloc, registered window node115-native-w3-tls-0315"
+  ],
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "_Unwind_Resume"
+  ],
+  "memcmp": [
+   "0x64dfb50",
+   "GOT slot that .rela.dyn binds to memcmp"
+  ],
+  ".*drop_in_place.*l1\\.\\.error\\.\\.Error\\$GT\\$17h.*": [
+   "0x44e0810",
+   "release of the shared node error, registered window; this harness has a stand-in error type of the same size and alignment"
+  ],
+  ".*drop_in_place.*Result.*l1\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$.*": [
+   "0x2aae850",
+   "release of Result<_, Error>, registered window node115-xcopy-2aae850; stand-in error type as above"
+  ],
+  ".*dex_registry3Dex9net_value.*": [
+   "0x4479470",
+   "net account value, registered window; stand-in body"
+  ],
+  ".*dex_registry3Dex10value_mode.*": [
+   "0x447c3b0",
+   "net account value by mode, registered window; stand-in body"
+  ],
+  ".*dex_registry3Dex9available.*": [
+   "0x446bdd0",
+   "available balance, registered window; stand-in body"
+  ],
+  ".*spot4Spot6covers.*": [
+   "0x3bf4fa0",
+   "spot hold plus wei within total, registered window; stand-in body"
+  ],
+  ".*spot5Users3get.*": [
+   "0x4716cc0",
+   "IndexMap::get by address, registered window; stand-in body"
+  ],
+  ".*spot11NO_BALANCES.*": [
+   "0x64fd958",
+   "LazyLock of the empty rows, 0x50 bytes of value and the Once state behind it; its initializer is not compared"
+  ],
+  ".*qtys14overflow_event.*": [
+   "0x4524e40",
+   "overflow report, registered window; stand-in body"
+  ],
+  ".*result13unwrap_failed": [
+   "0x1680c30",
+   "core 1.95.0 result::unwrap_failed"
+  ],
+  ".*panicking16panic_in_cleanup": [
+   "0x1680cab",
+   "core 1.95.0 panic_in_cleanup"
+  ],
+  ".*raw_vec12handle_error": [
+   "0x141e264",
+   "alloc 1.95.0 raw_vec::handle_error"
+  ],
+  ".*futex.*Once4call": [
+   "0x5c87d50",
+   "std 1.95.0 Once::call"
+  ]
+ }
+}

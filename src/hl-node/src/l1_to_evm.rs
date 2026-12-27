@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use action_wire::Address;
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
-use evm::gas::{ActionFeeError, ActionFeeParent, quote_action_fee};
+use evm::gas::{ActionFeeError, ActionFeeParent, action_gas_charge, limit_action_fee};
 use evm::system_transactions::{Erc20Transfer, NativeTransfer, TransferData};
 use evm::u256::U256;
 use exchange::orchestrator::PerpDexClearinghouse;
@@ -305,19 +305,14 @@ pub(crate) fn transfer(
         let Some(native) = native_token else {
             return Ok(Err(TAG_NO_NATIVE));
         };
-        let quoted = |activation| {
-            let gas_limit = data.as_ref().map(|data| data.gas_limit);
-            match quote_action_fee(state.erc20.len(), state.last_small_block, gas_limit, activation) {
-                Ok(units) => Ok(Ok(units)),
-                Err(ActionFeeError::QueueFull) => Ok(Err(TAG_QUEUE_FULL)),
-                Err(ActionFeeError::FeeLimit) => Ok(Err(TAG_GAS_LIMIT)),
-                Err(ActionFeeError::PriceOverflow) => Err("#115 panics: the gas price overflows"),
-            }
+        // Here only `0x38c2000` limits the gas. The limit of 100 HYPE comes after the prices.
+        let gas_limit = data.as_ref().map(|data| data.gas_limit);
+        let gas = match action_gas_charge(state.erc20.len(), state.last_small_block, gas_limit) {
+            Ok(units) => units,
+            Err(ActionFeeError::QueueFull) => return Ok(Err(TAG_QUEUE_FULL)),
+            Err(ActionFeeError::FeeLimit) => return Ok(Err(TAG_GAS_LIMIT)),
+            Err(ActionFeeError::PriceOverflow) => return Err("#115 panics: the gas price overflows".into()),
         };
-        // The gas alone is held to its limit before a price is looked up.
-        if let Err(tag) = quoted(0)? {
-            return Ok(Err(tag));
-        }
         let price = || route.native_price.ok_or("the price of the native token is not known");
         let fee = usd::activation_fee(house, spot, (user, unpaid), system);
         let activation = if fee == 0 {
@@ -336,9 +331,8 @@ pub(crate) fn transfer(
                 None => return Ok(Err(spot_send::TAG_FEE_OVERFLOW)),
             }
         };
-        let units = match quoted(activation)? {
-            Ok(units) => units,
-            Err(tag) => return Ok(Err(tag)),
+        let Ok(units) = limit_action_fee(gas, activation) else {
+            return Ok(Err(TAG_GAS_LIMIT));
         };
         let payer = payer.unwrap_or(user);
         if spot.spot_hold_fits_total(&payer, native, units) {
@@ -490,11 +484,15 @@ mod tests {
             erc20: vec![erc20; f[7].parse().unwrap()],
             ..Default::default()
         };
-        let price = list(f[13], ',').map(|pair| numbers(pair, ':')).find(|pair| pair[..2] == [3, 0]).map(|pair| pair[2]);
+        let native = list(f[3], ',').next().map(|token| token.parse().unwrap());
+        let price = list(f[13], ',')
+            .map(|pair| numbers(pair, ':'))
+            .find(|pair| native == Some(pair[0] as usize) && pair[1] == 0)
+            .map(|pair| pair[2]);
         Case {
             spot,
             state,
-            native: list(f[3], ',').next().map(|token| token.parse().unwrap()),
+            native,
             quote: list(f[14], ',').map(|kv| kv.split_once('=').unwrap()).map(|(t, v)| (t.parse().unwrap(), v.parse().unwrap())).collect(),
             mainnet: f[11] == "3",
             price,
@@ -611,7 +609,7 @@ mod tests {
             assert_eq!(queued, want, "{line}");
             *counts.entry(if want.is_empty() { "within the L1" } else { "queued" }).or_default() += 1;
         }
-        assert_eq!(counts, [("free account", 7), ("queued", 392), ("refused", 735), ("within the L1", 160)].into());
+        assert_eq!(counts, [("free account", 7), ("queued", 399), ("refused", 768), ("within the L1", 160)].into());
     }
 
     /// Every row of the packet: `0x2c71eb0` run from its entry until it leaves the EVM.

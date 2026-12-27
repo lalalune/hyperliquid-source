@@ -23,7 +23,7 @@ calls the body with a request of its own. Everything between the request and the
 serves libc, the allocator, the drop of the request's bytes, and the price of a spot pair (`0x3c11570`). Reads of the
 exchange outside a list of known fields stop the run. Nothing is executed natively.
 
-`states.tsv` holds 64 states and `cases.tsv` 1,294 requests: 600 drawn, the others written. 559 are accepted and 735 get a tag.
+`states.tsv` holds 68 states and `cases.tsv` 1,334 requests: 600 drawn, the others written. 566 are accepted and 768 get a tag.
 
 ## Observations
 
@@ -43,7 +43,10 @@ All callers of the body reach the queues through it: `0x2c00460` (`spotSend`, `s
 | amount times 10^`evm_extra_wei_decimals` passes 256 bits, or a negative exponent leaves a remainder | `0xbf` |
 | no native token | `0x10a` |
 | ERC-20 queue has 10 rows | `0x161` |
-| the gas, or the gas with the fee of an unpaid sender, is above 100 HYPE | `0x162` |
+| the gas alone is above `0x0ccccccccccccccb` units (`0x38c2000`) | `0x162` |
+| unpaid sender: HYPE has no price (`0x2c00078`) | `0x176` |
+| unpaid sender: the dollar in HYPE passes 64 bits (`0x2bfffee`) | `0x154` |
+| the gas, with the fee of an unpaid sender, is above 100 HYPE (`0x2bffd86`) | `0x162` |
 
 - **Native row**: units times 10^10, and the sender. It costs nothing, and an unpaid sender stays unpaid.
 - **ERC-20 row**: the scaled amount, the token, `send_to_evm_data`, the system address, the contract and the sender.
@@ -64,7 +67,7 @@ All callers of the body reach the queues through it: `0x2c00460` (`spotSend`, `s
 stored with the ledgers. Without it, a transfer to the EVM refuses the block as before.
 `NodeEngine::build_evm_block_from_pools` runs the queued rows and empties the queues.
 
-The unit test replays all 1,294 requests; `hl-node` refuses the block for 7 of them (see the limitations). For the others it compares the result, the rows, all balances of the accounts involved, `cumLedger`,
+The unit test replays all 1,334 requests; `hl-node` refuses the block for 7 of them (see the limitations). For the others it compares the result, the rows, all balances of the accounts involved, `cumLedger`,
 the unpaid mark, `token_fees_collected` and the remaining amounts. `tests/class_transfer.rs` takes signed actions to the block that runs them, with a
 restart in between.
 
@@ -80,7 +83,12 @@ CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/h
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py` derives both tables again and changes one byte of the target in nine places; each change must alter a row.
+`verify.py` derives both tables again and changes one byte of the target in ten places; each change must alter a row.
+
+## Correction
+
+The first version tested the limit of 100 HYPE on the gas before it looked up a price, and answered `0x162` where #115 answers `0x176` or
+`0x154`. No request of the corpus had an unpaid sender, more gas than that and no price. The last 40 rows cover this order.
 
 ## Limitations
 

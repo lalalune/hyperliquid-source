@@ -4,7 +4,7 @@
   {
    "address": "0x4dfe550",
    "end": "0x4dfe6c6",
-   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles",
+   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles [stand-in callees: Observer::new, the three Arc::drop_slow, the sender drop]",
    "symbol": "9publisher9publisher9publisher17h",
    "component": "node-runtime",
    "dependency": null,
@@ -48,7 +48,7 @@
      "offset": 298,
      "kind": 9,
      "addend": -4,
-     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h32918ac4ea38722dE",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h121b239c1e21de0fE",
      "target": "0x5a8da20",
      "slot": "0x64e72b8"
     },
@@ -56,7 +56,7 @@
      "offset": 326,
      "kind": 9,
      "addend": -4,
-     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h84a6c6cdb6992c6dE",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfa24b052de6375faE",
      "target": "0x5a8ca60",
      "slot": "0x64e6f20"
     },
@@ -64,7 +64,7 @@
      "offset": 348,
      "kind": 9,
      "addend": -4,
-     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h72e90919eb69de2aE",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h75b0ed490f176ff3E",
      "target": "0x5a8b840",
      "slot": "0x64e7240"
     },
@@ -101,7 +101,7 @@
   {
    "address": "0x561b550",
    "end": "0x561b84f",
-   "label": "closure: owner whose hash vote signature recovers to the signer registered for it",
+   "label": "closure: owner whose hash vote signature recovers to the signer registered for it [stand-in callees: rmp_blake3, signature recovery, the error drop]",
    "symbol": "FnMut\\$LT\\$A\\$GT\\$.*8call_mut17h",
    "component": "node-runtime",
    "dependency": null,
@@ -157,7 +157,7 @@
   {
    "address": "0x2cc00c0",
    "end": "0x2cc02cd",
-   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision",
+   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision [stand-in callees: vote count, prune, drop of the decision, the lazy static's initializer]",
    "symbol": "7Tracker3add17h",
    "component": "consensus",
    "dependency": null,

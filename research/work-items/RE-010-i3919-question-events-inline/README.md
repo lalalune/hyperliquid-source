@@ -21,9 +21,10 @@ Result: both match. No byte differs outside relocation fields.
 * The append is an ordinary function that takes the array iterator with the one update:
   `events.extend(updates.map(Event::Update))`. It is in another codegen unit than its callers and
   is inlined only by the thin LTO step. Marked `#[inline]`, or written in the caller, it gives a
-  block copy of the update. Then 0x2c5d0f0 has 773 bytes and 0x2c21ec0 has 2,179.
-* 0x2c5d0f0 has a caller that uses the returned id. Without one the compiler returns the result
-  pointer in one more instruction (961 bytes).
+  block copy of the update. Then 0x2c5d0f0 has 770 or 773 bytes and 0x2c21ec0 has 2,179 or 2,195.
+* 0x2c5d0f0 has a direct caller. If only its address is taken, the compiler returns the result
+  pointer in one more instruction (961 bytes). Whether the caller uses the id makes no difference.
+* The number of codegen units matters: with 8 the bodies have 2,238 and 944 bytes.
 * The earlier hand-written guard with `reserve` and `forget` is not needed. The row is copied from
   high to low addresses because it goes through the event constructor.
 
@@ -52,6 +53,9 @@ destinations in the fields and is the registered body.
   file, so its content is not compared.
 
 ## Limits
+
+The unwind record (range, frame program, personality, call-site and action tables) of every
+function is equal too, measured with `tools/unwind_compare_115.py`.
 
 Type and function names are inferred. The payloads of errors, updates and events are placeholders
 with the observed sizes and tags. No callee gets credit. No gate changes.

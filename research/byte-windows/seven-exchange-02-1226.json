@@ -109,6 +109,146 @@
     ]
    },
    "dependency": "rust-core"
+  },
+  {
+   "id": "node115-s1226-exchange-02-5b8fed0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96009936,
+   "end": 96010615,
+   "label": "Exchange outcome questions: collect the checked name and description pairs, stop at the first pair that is too long (0x5b8fed0)",
+   "target_body_sha256": "d976d4f2b26dc346f6a6c9893b0b95ac638eafcf0020a670cfc67308ac9635e7",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 679,
+    "body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-5ba37b0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96090032,
+   "end": 96090711,
+   "label": "Exchange outcome questions: collect the checked name and description pairs, stop at the first pair that is too long (0x5ba37b0)",
+   "target_body_sha256": "d10dbc5846c12bc1a955726214580cbb8a16525a74de51dbf7f0a91faf157f7a",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/bodies.bin",
+    "encoding": "binary",
+    "offset": 679,
+    "length": 679,
+    "body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-2322cb0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36842672,
+   "end": 36843388,
+   "label": "Exchange fills: clone a vector of 648-byte fill rows, each with the orders of both participants (0x2322cb0)",
+   "target_body_sha256": "3b7d36dd523139e99f3a8af08a1ad89276a0a08fd18a72ddb196c85ec39ff4e0",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 716,
+    "body_sha256": "6e75e7fccb886489a991f4c61b8433a75498a7eaf161891b80800018888f48e2"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, ThinLTO; the crate of the rows has 2 codegen units with a weight in one of them, the crate of the callers has 1; callees 0x296cfa0, 0x2301ab0 and 0x23000a0 have other bodies in this build",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-22d9600",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36541952,
+   "end": 36542580,
+   "label": "Exchange optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x22d9600)",
+   "target_body_sha256": "6fb2c4df14644221a05ddfcc012a5ea95fbaef21325c24b67225bb8af4b9eabe",
+   "source": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 628,
+    "body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-s1226-exchange-02-4d603d0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 81134544,
+   "end": 81135172,
+   "label": "Dex registry optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x4d603d0)",
+   "target_body_sha256": "784cddbe1c6e933e83e8ae30e7fe9e21721c0967092165cfe1c7ddbc92507b21",
+   "source": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/bodies.bin",
+    "encoding": "binary",
+    "offset": 628,
+    "length": 628,
+    "body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
   }
  ]
 }

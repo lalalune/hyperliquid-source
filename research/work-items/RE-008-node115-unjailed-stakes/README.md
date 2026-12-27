@@ -31,14 +31,17 @@ over the rows of an ordered map behind a map and a filter.
 | +0x1d2 | 0x635de30 `_rjem_sdallocx` | the same name |
 | +0x1da | 0x63f0a50 `_Unwind_Resume` | the same name |
 
+The search 0x543ec80 itself calls the tree step 0x5133940, `btree::map::Iter::next` for the same key and an 8-byte value (532 bytes). The harness compiles that
+step to 500 bytes with the same node offsets and another block order. It is no operand of the function compared here.
+
 The one operand per field is bound in cases.json; records.json holds the result.
 
 ## Build
 
 `harness/Cargo.toml`, release profile (opt-level 3, overflow checks, thin LTO), 5 codegen units, v0 symbol names. `harness/base` holds the ordered map,
 which the node keeps in another crate. `harness/jem` declares the calls of tikv-jemallocator without the C library, because the objects are compared
-and never linked. `stakes::total` is not compared; it is a second user of the map iterator. At 3, 4, 6, 7, 8 or 16 units the search or the tree step is
-inlined differently and the function has another length.
+and never linked. `stakes::total` is not compared; it is a second user of the map iterator. At 6, 7, 8 or 16 units the function has
+1,348 bytes; at 3 or 4 units it is compiled into its caller.
 
 ## Check
 

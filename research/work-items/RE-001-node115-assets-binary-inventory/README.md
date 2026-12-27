@@ -90,11 +90,11 @@ weak or absent there: receivers, short keys and variant sets that the rules tabl
 
 | Part | Count | Open |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 793 | 5 without a verdict: `0x38d9ee0` `0x3c42880` `0x3c47b60` `0x421b2e0` `0x529f210`. 9 equal except for the padding at the end |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 827 | 2 in no registered data window |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 793 | 3 without a verdict: `0x38d9ee0` `0x421b2e0` `0x529f210`. 10 equal except for the padding at the end |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 827 | 1 in no registered data window |
 | `.data.rel.ro` addresses | 325 | 7 in none: tables of pointers only, each slot checked by the data packet; they have no comparable byte |
 | `.data` addresses | 6 | none |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 1,621 | 4 without a matching window: `0x22f8440` `0x298d2f0` `0x421b2e0` `0x469f430`. [targets.tsv](targets.tsv) says who owns them: 1 assets, 2 library, 1 undecided |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 1,621 | 3 without a matching window: `0x298d2f0` `0x421b2e0` `0x469f430`. [targets.tsv](targets.tsv) says who owns them: 1 assets, 1 library, 1 undecided |
 | Functions only taken by address | 12 | none |
 | Calls and jumps through a register or a table | 439 | no static target; not resolved |
 | Contents behind data operands ([operands.tsv](operands.tsv)) | 4,810 fields | 3,887 in 592 functions: 4 differ, 24 have only a placeholder, 3,393 were never recorded, 466 are in functions that the audit does not cover |

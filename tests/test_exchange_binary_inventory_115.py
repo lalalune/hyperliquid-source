@@ -63,6 +63,18 @@ class ExchangeBinaryInventory115Test(unittest.TestCase):
                 self.assertIn(r["strength"], ("strong", "probable"), r["start"])
                 self.assertIn(r["rule"], ("R1", "R4", "R5a", "P", "R2b"), r["start"])
 
+    def test_answers_of_the_review_decide(self) -> None:
+        by = {r["start"]: r for r in self.rows}
+        for r in rows("review.tsv"):
+            self.assertIn(r["strength"], ("strong", "probable", "weak"), r["start"])
+            row = by.get(r["start"])
+            if r["owner"] == "exchange":
+                self.assertEqual((row["decision"], row["found_by"]), ("owned", "review"), r["start"])
+            elif row and r["owner"] == "undecided":
+                self.assertNotEqual(row["decision"], "owned", r["start"])
+            elif row:
+                self.assertEqual(row["decision"], "other:" + r["owner"], r["start"])
+
     def test_every_open_function_is_named(self) -> None:
         want = {r["start"] for r in self.listed if r["compare_state"] in ("none", "unmatched")}
         self.assertEqual({r["start"] for r in rows("open.tsv")}, want)

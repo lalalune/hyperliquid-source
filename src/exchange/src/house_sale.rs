@@ -110,7 +110,9 @@ fn limit(mark: i64, sells: bool, slippage: f64, decimals: u8) -> Option<u64> {
     };
     let tick = tick_size(rounded, decimals)?;
     Some(
-        (rounded / tick + u64::from(sells))
+        // 0x294e458..0x294e462: the step up saturates as well.
+        (rounded / tick)
+            .saturating_add(u64::from(sells))
             .saturating_mul(tick)
             .max(1),
     )

@@ -3,7 +3,7 @@
  "windows": [
   {
    "id": "s1226-node-runtime-01-4dfe550",
-   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles (0x4dfe550)",
+   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles [stand-in callees: Observer::new, the three Arc::drop_slow, the sender drop] (0x4dfe550)",
    "component": "node-runtime",
    "target": "node115",
    "start": 81782096,
@@ -30,7 +30,7 @@
   },
   {
    "id": "s1226-node-runtime-01-561b550",
-   "label": "closure: owner whose hash vote signature recovers to the signer registered for it (0x561b550)",
+   "label": "closure: owner whose hash vote signature recovers to the signer registered for it [stand-in callees: rmp_blake3, signature recovery, the error drop] (0x561b550)",
    "component": "node-runtime",
    "target": "node115",
    "start": 90289488,
@@ -57,7 +57,7 @@
   },
   {
    "id": "s1226-node-runtime-01-2cc00c0",
-   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision (0x2cc00c0)",
+   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision [stand-in callees: vote count, prune, drop of the decision, the lazy static's initializer] (0x2cc00c0)",
    "component": "consensus",
    "target": "node115",
    "start": 46923968,
@@ -106,6 +106,34 @@
     "pointer": [
      "models",
      3,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "s1226-node-runtime-01-37bf830",
+   "label": "Map::fold over a set of owners: looks up the signer of each, or keeps the owner, and appends it to the reserved vector (0x37bf830)",
+   "component": "node-runtime",
+   "target": "node115",
+   "dependency": "rust-core",
+   "start": 58456112,
+   "end": 58457230,
+   "target_body_sha256": "e24664839e6ce0bdd0560797040ec5f254cafe25fd3d20e8093e8e831ffa4b96",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-signer-remap/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1118,
+    "body_sha256": "a676915d1abae3a802291dcb8e03584415f496b50518b0b47b5cb6038599e4f2"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 4 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+   "evidence": "research/work-items/RE-012-i3927-signer-remap/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-signer-remap/records.json",
+    "pointer": [
+     "models",
+     0,
      "fields"
     ]
    }

@@ -27,6 +27,8 @@ RE-011-i3917-bridge-switch-votes found the same three outcomes by emulation. New
 in one unit, or with the check written into the caller, the length or the register use differs from #115. That the original is
 split this way is an inference from the equal code; names are ours.
 
+The recipe builds `dec`, `ext` and `app` with 256 codegen units. An independent check found the same bytes with 16.
+
 ## Operands
 
 All seven destinations were read from the node and are the same functions at both addresses.

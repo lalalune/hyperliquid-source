@@ -1,0 +1,26 @@
+{
+ "builds": [
+  {
+   "name": "load",
+   "package": "load_accounts",
+   "units": 16
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x2668a20",
+   "build": "load",
+   "symbol": "_ZN12revm_handler13pre_execution13load_accounts17h"
+  }
+ ],
+ "externs": {
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "_Unwind_Resume"
+  ],
+  ".*foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM.*": [
+   "0xfffffffffffffa88",
+   "foldhash per-hasher seed, thread pointer offset"
+  ]
+ }
+}
