@@ -35,6 +35,8 @@ class SlackAlertFutures(unittest.TestCase):
                              [(start, start + size, "foundation", f"{REL}/records.json")])
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-slack-alert-futures/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'forms.log', 'forms.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'packet.json', 'rebuild.py', 'records.json', 'static.log', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
