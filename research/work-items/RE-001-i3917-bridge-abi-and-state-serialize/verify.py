@@ -227,7 +227,27 @@ def rebuild_and_verify(doc: dict, bodies: bytes):
                     raise ValueError(f'Offline rebuild did not reproduce {rec["id"]}')
 
 
+EXPECTED_RECORDS_JSON_SHA256 = 'd69cb4017d027b60d7d828a764b6edf73fec6cd02c01eb7186bc0cbff03a4df4'
+
+def records_json_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_RECORDS_JSON_SHA256 else 'records.json'
+
+EXPECTED_BODIES_BIN_SHA256 = 'bc02f86ca4ebaa1114e6fe843e3c30674097b91ba66b524f6a162c61adccba77'
+
+def bodies_bin_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_BODIES_BIN_SHA256 else 'bodies.bin'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if records_json_exact_mismatch(open(_exact_dir / 'records.json', 'rb').read()):
+        raise AssertionError('records.json exact mismatch')
+    if bodies_bin_exact_mismatch(open(_exact_dir / 'bodies.bin', 'rb').read()):
+        raise AssertionError('bodies.bin exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--rebuild', action='store_true')
