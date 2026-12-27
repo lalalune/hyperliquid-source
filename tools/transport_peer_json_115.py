@@ -414,6 +414,8 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte in (0xF4, 0xF1) and not opsize and not rep and not repne and not rex:
+        return finish("hlt" if byte == 0xF4 else "int1")
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1240,6 +1242,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("hlt", "int1"):
+            raise Halt("%s at %#x" % (op, row.va))
         else:
             self.step_vector(row, op)
         return row.next
