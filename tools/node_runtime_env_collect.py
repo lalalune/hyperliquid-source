@@ -298,9 +298,13 @@ def decode(image, va):
     cur = Cursor(image, va)
     rex = 0
     lock = False
+    opsize = False
     while True:
         b = cur.take(1)
-        if b in (0x66, 0x2e):
+        if b == 0x66:
+            opsize = True
+            continue
+        if b == 0x2e:
             continue
         if b == 0xf0:
             lock = True
@@ -402,10 +406,16 @@ def decode(image, va):
             raise Trap('int3')
         return fin('int3', f)
     if b == 0xeb or b == 0xe9 or 0x70 <= b <= 0x7f:
+        # 66h without REX.W makes E9 jmpw rel16, not the rel32 form.
+        if b == 0xe9 and opsize and not rex & 8:
+            raise EmuError('opsize16 near branch at %#x' % va)
         rel = cur.stake(1 if (b == 0xeb or b >= 0x70 and b <= 0x7f) else 4)
         cc = b & 15 if 0x70 <= b <= 0x7f else None
         return mk('jmp' if cc is None else 'j' + CONDS[cc], lambda nxt: jump_fn(cc, nxt + rel))
     if b == 0xe8:
+        # 66h without REX.W makes this callw rel16, not rel32.
+        if opsize and not rex & 8:
+            raise EmuError('opsize16 near branch at %#x' % va)
         rel = cur.stake(4)
 
         def f(cpu, target=None):
@@ -421,6 +431,9 @@ def decode(image, va):
             read_modrm(cur, rex)
             return fin('nopl', lambda cpu: None)
         if 0x80 <= b2 <= 0x8f:
+            # 66h without REX.W makes this Jcc rel16, not rel32.
+            if opsize and not rex & 8:
+                raise EmuError('opsize16 near branch at %#x' % va)
             rel = cur.stake(4)
             cc = b2 & 15
             return mk('j' + CONDS[cc], lambda nxt: jump_fn(cc, nxt + rel))
