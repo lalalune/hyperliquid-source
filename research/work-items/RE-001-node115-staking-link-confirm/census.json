@@ -1,0 +1,192 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": "rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Awarnings",
+ "records": [
+  {
+   "role": "link-confirm",
+   "start": 74055312,
+   "end": 74056426,
+   "frame": {
+    "start": 74055312,
+    "end": 74056426,
+    "fde": 15677324,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "eca119b8fefb37d4",
+    "fde_bytes": 80,
+    "lsda_bytes": 0
+   },
+   "symbol": "_ZN2l17tracker11LinkTracker7confirm17h8785107238614bf4E",
+   "source_offset": 0,
+   "source_body_sha256": "2676ffbd55e329cdef03d4482914d9386897c068978d54433ddb9f2396928390",
+   "target_body_sha256": "fd6c354fc7e8040b27770445695166edee221900c401da14ab503c9b0acfcbec",
+   "lsda_bytes": 0,
+   "relocations": [
+    {
+     "offset": 96,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcmp",
+     "target_destination": 105773904,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 292,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h51795825758a1907E",
+     "target_destination": 72716592,
+     "check": "callee 571/571 bytes, equal outside fields"
+    },
+    {
+     "offset": 451,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 467,
+     "kind": 2,
+     "addend": 25,
+     "width": 4,
+     "symbol": ".rodata..Lanon.69192e9320127c767e219c34490e8c93.0",
+     "target_destination": 8238190,
+     "check": "constant, 45 bytes equal"
+    },
+    {
+     "offset": 478,
+     "kind": 2,
+     "addend": 12,
+     "width": 4,
+     "symbol": ".rodata..Lanon.69192e9320127c767e219c34490e8c93.0",
+     "target_destination": 8238190,
+     "check": "constant, 45 bytes equal"
+    },
+    {
+     "offset": 489,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.69192e9320127c767e219c34490e8c93.0",
+     "target_destination": 8238190,
+     "check": "constant, 45 bytes equal"
+    },
+    {
+     "offset": 614,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcmp",
+     "target_destination": 105773904,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 794,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h51795825758a1907E",
+     "target_destination": 72716592,
+     "check": "callee 571/571 bytes, equal outside fields"
+    },
+    {
+     "offset": 865,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 881,
+     "kind": 2,
+     "addend": 23,
+     "width": 4,
+     "symbol": ".rodata..Lanon.69192e9320127c767e219c34490e8c93.1",
+     "target_destination": 8238104,
+     "check": "constant, 43 bytes equal"
+    },
+    {
+     "offset": 892,
+     "kind": 2,
+     "addend": 12,
+     "width": 4,
+     "symbol": ".rodata..Lanon.69192e9320127c767e219c34490e8c93.1",
+     "target_destination": 8238104,
+     "check": "constant, 43 bytes equal"
+    },
+    {
+     "offset": 903,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.69192e9320127c767e219c34490e8c93.1",
+     "target_destination": 8238104,
+     "check": "constant, 43 bytes equal"
+    },
+    {
+     "offset": 1017,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN2l16l1_map18L1Map$LT$K$C$V$GT$6insert17hec8b914a5e61ce97E",
+     "target_destination": 63836288,
+     "check": "callee 1325/1325 bytes, equal outside fields"
+    },
+    {
+     "offset": 1063,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN2l16l1_map18L1Map$LT$K$C$V$GT$6insert17hec8b914a5e61ce97E",
+     "target_destination": 63836288,
+     "check": "callee 1325/1325 bytes, equal outside fields"
+    },
+    {
+     "offset": 1094,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 1110,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    }
+   ],
+   "comparison": {
+    "bytes": 1114,
+    "raw_equal_bytes": 1050,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 1050,
+    "equal_non_relocation_bytes": 1050,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "driver.rs": "273bd957e801b78f50bd614d4660c0e1a5f2ced5bc1ed76db193cfd521a7eaf5",
+  "jemalloc.rs": "8619f90b2ea361abc8fe2a0801d8b4dba9b1b0c66dc67d412f8b6063f454845e",
+  "l1.rs": "214c21186d8e15679ff2ed1c19275a9c0fd1e95aa6a5a7f05748715e62ae9ae8",
+  "l1_map.rs": "8087be9b423cbe06beaa27b59cb284ce3a44748ba2c06e923956386818ab8ab2",
+  "status.rs": "2f8f079c679ba9f0d4db9dcdf0e604ea16dc8fdae974fdc28d6443173a7247b1",
+  "tracker.rs": "979b752a3a8a59c999770f89a826f3171a748936d00a1bf2619192649aeaaa81"
+ }
+}
