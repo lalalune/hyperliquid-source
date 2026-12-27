@@ -2,6 +2,8 @@
 """Verify node #115's compiler_builtins libm FMA backend dispatch statically."""
 
 from __future__ import annotations
+import os
+import sys
 
 import hashlib
 import json
@@ -229,10 +231,26 @@ def generate(output: Path | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true")
-    args = parser.parse_args()
-    packet = ROOT / "research/work-items/RE-002-node115-libm-fma-dispatch"
-    report = generate(packet if args.write else None)
-    print(f"verified FMA3/FMA4 backend dispatch for #115 at {report['dispatch']['slot']}")
+    try:
+        import argparse
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--write", action="store_true")
+        args = parser.parse_args()
+        packet = ROOT / "research/work-items/RE-002-node115-libm-fma-dispatch"
+        report = generate(packet if args.write else None)
+        print(f"verified FMA3/FMA4 backend dispatch for #115 at {report['dispatch']['slot']}")
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
