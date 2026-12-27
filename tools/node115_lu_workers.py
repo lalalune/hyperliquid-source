@@ -11,6 +11,14 @@ when objdump is GNU; the output says when it was not.
 Exit 0 on success, 1 on any failure. No pipes are involved.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import os
 import re
@@ -160,7 +168,7 @@ def exhibit_bytes(lines, start):
         addr, row = line.split("\t")[:2]
         if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
             raise ValueError("row does not follow the previous one: %r" % line)
-        shown += bytes.fromhex(row)
+        shown += strict_fromhex(row)
     return shown
 
 
@@ -263,7 +271,7 @@ def run_checks(data):
         raw = va_bytes(data, start, end - start)
         with open(os.path.join(PACKET_DIR, name + ".hex"),
                   encoding="utf-8") as f:
-            claimed = bytes.fromhex("".join(f.read().split()))
+            claimed = strict_fromhex("".join(f.read().split()))
         if claimed != raw:
             failures.append("hex mismatch: %s" % name)
         with open(os.path.join(PACKET_DIR, name + ".objdump.txt"),
@@ -281,7 +289,7 @@ def run_checks(data):
             failures.append("strict count %s: %d != %d"
                             % (name, got_strict, strict))
     for va, hexstr in KEY_BYTES:
-        if va_bytes(data, va, len(bytes.fromhex(hexstr))).hex() != hexstr:
+        if va_bytes(data, va, len(strict_fromhex(hexstr))).hex() != hexstr:
             failures.append("key bytes mismatch at %#x" % va)
     for va, tgt in CALL_TARGETS:
         raw = va_bytes(data, va, 5)
