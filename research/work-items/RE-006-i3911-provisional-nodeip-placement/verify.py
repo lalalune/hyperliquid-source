@@ -34,11 +34,14 @@ def scope():
         rows = [r for r in csv.DictReader(f, delimiter="\t") if r["component"] == "transport"]
     active = [r for r in rows if r["published"] == "none" and int(r["differing"])]
     check(len(active) == 13 and sum(int(r["differing"]) for r in active) == 769, "provisional set")
+    check(len({r["address"] for r in active}) == len(active), "duplicate provisional row")
     visitors = defaultdict(list)
     for row in rows:
         if row["published"] != "none" and int(row["bytes"]) in (236, 262):
             visitors[int(row["bytes"])].append(int(row["address"], 16))
     check(len(visitors[236]) == 2 and len(visitors[262]) == 3, "published visitors")
+    seen = visitors[236] + visitors[262]
+    check(len(set(seen)) == len(seen), "duplicate visitor row")
     return active, visitors
 
 
@@ -53,23 +56,31 @@ def sources():
                 continue
             fields = [(f["offset"], f["kind"], f["addend"], json.dumps(role))
                       for f, role in zip(src["relocations"], src["refers"], strict=True)]
-            result[rec["start"]] = (src["symbol"], fields)
+            check(len({f[0] for f in fields}) == len(fields), "duplicate source field")
+            value = (src["symbol"], fields)
+            check(result.get(rec["start"], value) == value, "duplicate source start")
+            result[rec["start"]] = value
     return result
 
 
 def read_data(image, section, addr, n):
+    check(n > 0, "read length")
     offset = image._offset(section, addr)
     image._offset(section, addr+n-1)
-    return image.data[offset:offset+n]
+    raw = image.data[offset:offset+n]
+    check(len(raw) == n, "short read")
+    return raw
 
 
 def nearest(candidates, start):
+    check(candidates, "nearest candidates")
     return min(candidates, key=lambda x: (abs(x-start), x))
 
 
 def table(data, base, start, arms):
     # A signed table entry is the destination minus the table base.
-    check(len(arms) >= 2 and base % 4 == 0, "table inputs")
+    check(len(arms) >= 2 and base % 4 == 0 and arms[0] >= 0
+          and all(a < b for a, b in zip(arms, arms[1:])), "table inputs")
     found = []
     for p in range(0, len(data)-4*len(arms)+1, 4):
         if data[p] != (start+arms[0]-base-p) & 255:
@@ -132,7 +143,9 @@ def select(meta, omitted):
             addr, pos, ctx = rec
             return (ctx[0] != own[0], ctx[1] != own[1], role == '["data", null]' and ctx[2] != own[2],
                     abs(addr-start), addr, pos)
-        addr, pos, _ = min(peers[kind, add, role], key=rank)
+        candidates = [rec for rec in peers[kind, add, role] if rec[0] != start]
+        check(candidates, "provisional donor")
+        addr, pos, _ = min(candidates, key=rank)
         check(addr not in omitted, "provisional donor")
         return addr, pos
     return peer
