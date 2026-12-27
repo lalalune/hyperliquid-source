@@ -15,6 +15,7 @@ SHARD = "research/byte-windows/evm-rpc-method-response.json"
 
 class MethodResponse115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'compiles.log', 'fees.patch', 'hash.patch', 'offline.log', 'rebuild-difference.log', 'records.json', 'replay.py', 'response_build.py'])
         pins = dict(line.split(None, 1)[::-1] for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         self.assertTrue({"records.json", "bodies.bin", "hash.patch", "fees.patch", "response_build.py",
                          "replay.py", "offline.log", "README.md"} <= pins.keys())
