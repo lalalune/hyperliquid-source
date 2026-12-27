@@ -47,7 +47,7 @@ WINDOWS = (
     ),
 )
 
-HEX_FIELD = re.compile(r"^[0-9a-f]+$")
+HEX_FIELD = re.compile('^[0-9a-f]+\\Z', flags=re.ASCII)
 
 
 def _require_fields(*names):
