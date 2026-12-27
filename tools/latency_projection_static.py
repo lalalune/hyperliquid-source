@@ -13,6 +13,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-latency-projection'
@@ -117,12 +142,12 @@ def analyze(data):
     rawframes={}
     for kind in ['fde','cie']:
         va=matches[0][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-        rawframes[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-    return {'target_sha256':SHA,'start':hex(START),'end':hex(END),'bytes':END-START,'instructions':143,
-            'file_offset':hex(off),'body_sha256':BODY_SHA,'frames':rawframes,'parameters':p,
-            'relocations':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'rip_bindings':{hex(a):hex(v) for a,(_,v) in RIP.items()},
-            'direct_calls':{hex(a):hex(v) for a,v in DIRECT.items()},
+        rawframes[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+    return {'target_sha256':SHA,'start':_hex_strict(START),'end':_hex_strict(END),'bytes':END-START,'instructions':143,
+            'file_offset':_hex_strict(off),'body_sha256':BODY_SHA,'frames':rawframes,'parameters':p,
+            'relocations':{_hex_strict(a):_hex_strict(v) for a,v in BINDINGS.items()},
+            'rip_bindings':{_hex_strict(a):_hex_strict(v) for a,(_,v) in RIP.items()},
+            'direct_calls':{_hex_strict(a):_hex_strict(v) for a,v in DIRECT.items()},
             'observations':['initial tuple-provider call precedes inactive-anchor guard',
                             'optional first observer at object+0x260 receives zero for earlier anchor, else nonnegative projected pair; no local cap',
                             'normal second observer at object+0x4c0 receives min(60,nonnegative projected pair)',
