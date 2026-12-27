@@ -20,6 +20,7 @@ The tool runs the real machine code with the concrete x86-64 evaluator of tools/
 comparison 0x159fca0 is real code; imports and the other callees are stubs that scramble caller-saved registers) and compares
 every case with the pure-Python `model()` including the call trace.  The binary is never executed.
 """
+import os
 import argparse
 import hashlib
 import json
@@ -607,4 +608,20 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
