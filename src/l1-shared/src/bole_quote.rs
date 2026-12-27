@@ -51,7 +51,10 @@ pub struct Refused;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum SettlementError {
+    Unhealthy = 1,
+    InsufficientCash = 2,
     Cap = 3,
+    Utilization = 4,
     BelowMinimum = 7,
     ExceedsRequest = 8,
     Rejected = 12,
@@ -371,10 +374,28 @@ impl SingleTokenAccount {
         op: Outflow,
         mode: BoleSimulationMode,
     ) -> Result<Option<Change>, Refused> {
+        self.settle_same_time(Some(reserve), op, mode, None)
+            .map_err(|_| Refused)
+    }
+
+    /// Settlement at 0x2bb7270. Supplying an amount bypasses the initial
+    /// maximum, but the resulting debt, utilization and minimum still
+    /// have to pass. The node returns the first failed check on this path.
+    pub fn settle_same_time(
+        self,
+        reserve: Option<&Reserve>,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        supplied: Option<u64>,
+    ) -> Result<Option<Change>, SettlementError> {
+        let reserve = reserve.ok_or(SettlementError::Rejected)?;
+        if supplied == Some(0) {
+            return Ok(None);
+        }
         let minimum = convert(100_000_000, 1, self.price, true)?;
         try_bole_amount(
-            None,
-            || self.maximum(reserve, op, mode, minimum),
+            supplied,
+            || self.maximum(reserve, op, mode, minimum).map_err(Into::into),
             |amount| self.attempt(*reserve, op, mode, minimum, amount),
             |_| true,
         )
@@ -428,7 +449,7 @@ impl SingleTokenAccount {
         mode: BoleSimulationMode,
         minimum: u64,
         mut amount: u64,
-    ) -> Result<Option<Change>, Refused> {
+    ) -> Result<Option<Change>, SettlementError> {
         if amount == 0 {
             return Ok(None);
         }
@@ -443,7 +464,7 @@ impl SingleTokenAccount {
                 self.borrow.shares = self.borrow.shares.saturating_add(added);
                 let remaining = side.wei(self.borrow.shares, true)?;
                 if side.wei(side.total_shares, true)? > side.cap || remaining > side.user_cap {
-                    return Err(Refused);
+                    return Err(SettlementError::Cap);
                 }
                 self.borrow.carried = self.borrow.carried.saturating_add(amount);
                 (self.borrow, remaining)
@@ -464,18 +485,24 @@ impl SingleTokenAccount {
                 (self.supply, side.wei(self.supply.shares, false)?)
             }
         };
-        r.cash = r.cash.checked_sub(amount).ok_or(Refused)?;
+        r.cash = r
+            .cash
+            .checked_sub(amount)
+            .ok_or(SettlementError::InsufficientCash)?;
         if self.check_utilization && !mode.accepts_utilization(r.utilization()?) {
-            return Err(Refused);
+            return Err(SettlementError::Utilization);
         }
         if op == Outflow::Borrow || self.ltv.is_some() {
             let (debt, collateral) = self.valuation(&r, mode)?;
             if debt > collateral {
-                return Err(Refused);
+                return Err(SettlementError::Unhealthy);
             }
         }
-        if (remaining != 0 && remaining < minimum) || r.equity()? < equity {
-            return Err(Refused);
+        if remaining != 0 && remaining < minimum {
+            return Err(SettlementError::BelowMinimum);
+        }
+        if r.equity()? < equity {
+            return Err(SettlementError::Rejected);
         }
         r.finish_same_time(before, amount)?;
         Ok(Some(Change {

@@ -337,3 +337,161 @@ uses 0x9b and 0x91. The arm grouping agrees but the table at 0x927af8
 remains unmatched. No closure or data registration follows. Multi-token
 and tree paths, elapsed time, inflow checks and cleanup on unwind remain
 outside the replay.
+
+## Outflow settlement and refusal order at 0x2bb7270
+
+[requested.py](requested.py) replays 504 accounts from outflow.txt
+with a computed maximum and ten explicit quantities each. These explicit
+requests are synthetic. Each invokes exactly one attempt without the
+initial conversion. In [requested.txt](requested.txt) the first column
+is the zero-based input index. N is tag 2, R followed by a number is tag
+3 with the error byte at +8, and a success is the option tag followed
+by the same seven output words as outflow.txt.
+
+[The Rust comparison](requested.log) covers all 5544 results. In addition
+to the deposit errors, the outflow projection distinguishes post-update
+health (1), insufficient cash (2) and utilization (4). In case 47, a
+borrow of 109 succeeds and uses all the cash. A request for 500 fails
+with 2 at 0x2bbfc53. Asking for 1001 exceeds the user cap and gives 3
+before the cash subtraction. In case 65, borrowing 500 fails utilization
+at 0x2bb94d2 before the account check. Borrowing one instead fails the
+account check at 0x2bb9559 before the minimum. Three byte substitutions
+independently alter the returned codes. A missing reserve gives 12 even
+when the quantity is zero. The Rust scope still requires one token, no
+decimal difference and no change of reserve timestamp.
+
+[nested.py](nested.py) additionally follows both legs of 0x2c622f0
+through 0x2c62590 and 0x2762570 to the settlement entry. It checks the
+absence of an explicit override and the operation and policy on entry.
+Both outputs, both intermediate states and the trace in sequence.py
+agree with 0x55ded30 in all 504 cases. The helper comparison pairs the
+corresponding roles in ROLES, excluding the separate wrapper and
+settlement entries and the 195 calls to 0x369ff10 whose calculation is
+inline at 0x2bb9280. [The wrapper results](nested.log) include 410
+successes, 520 no-ops and 78 refusals. Denial returns 10 before entering
+settlement. A missing token returns 12 from settlement. Both collapse
+to zero at the caller. Controls mutate the forwarded selector and the
+denial code. The latter changes the wrapper result while leaving the
+two returned amounts unchanged.
+
+Run `python3 -B "$q/requested.py"`, `python3 -B "$q/nested.py"` and
+the crate comparison above. The nested caller always receives a user.
+The null-user lookup, other selector pairs and the inflow check remain
+unverified here. No ownership or comparison window changes.
+
+## Compiled nested settlement at 0x2bb7270
+
+[leg.patch](leg.patch) continues from the composed harness. It replaces
+the two-call parent with the nested settlement body and uses the earlier
+flag-based update signature. In a fresh copy follow the composed build
+commands with `d=work/quote-rebuild/leg-clean`, the patch list
+`repayment policy composed leg` and target directory `work/leg-build`.
+Use the following comparison in place of composed.py.
+
+```sh
+python3 -B "$q/leg.py" --deps work/leg-build/x86_64-unknown-linux-gnu/release/deps
+```
+
+[leg.py](leg.py) checks [the object records](leg.json) on rebuild and
+replays them without --deps. The 0x60-byte input is inferred from the
+loads and the writer at 0x276264c. The selected fields are the optional
+amount, operation, two pointers, token, time, address and two selectors.
+The probe uses the same isolated code and constant addresses as the
+closure comparison. It resolves the helper roles to this variant,
+including valuation at 0x2bbbba0 and the zero flag at 0x2bbf970.
+Twenty-one fields remain unresolved and cannot be called or read
+through. This comparison uses the pinned helpers for both sides.
+
+[The clean rebuild](leg.log) matches 3028 deposit and 5544 outflow
+cases on status, code, projected state, initialized fields of successful
+results, the cloned position, alert count and tracked helper order.
+It also matches 4536 synthetic outflow trials, crossing three utilization
+selectors, four level selectors and maximum, one and 100 units on 126
+accounts. These are direct inputs to settlement. The observed caller
+only supplies the two pairs in the earlier study.
+
+On the computed outflow path the six branches through 0x60920c share
+four destinations. Level 0 at 0x2bb8e9d rejects borrowing and allows
+withdrawal to start from the full holding. Level 1 reaches 0x2bb7bcc
+and refuses with 12. Levels 2 and 3 use the relaxed and ordinary sums.
+Utilization selectors 0 and 2 choose 95% and 90% when enabled. Selector
+1 skips that bound at 0x2bb757d and 0x2bb92a6. Supplying the quantity
+bypasses the maximum calculation. Post-update checks still apply.
+Redirecting compiled table entry 3 to 1 turns a withdrawal of 300
+into refusal 12.
+
+**Raw difference.** All 5828 successes differ at reserve +0xac..+0xaf.
+The target loads +0xa8 as a dword at 0x2bb8a1c and +0xa0 as a qword at
+0x2bb8a29. It leaves the next four bytes untouched in the stack copy.
+With stack fills 0xa5 and 0xc3 those bytes follow the fill. The rebuild
+copies the input bytes instead, including the 0x12345678 control.
+The field comparison excludes these four inferred padding bytes and
+the gap +0x104..+0x107 after the address. It compares +0..+0xab,
++0xb0..+0x103 and +0x108..+0x110, all inclusive. For failed or empty
+results only the active tag and any error byte are defined.
+
+The rebuilt body is 10906 bytes against 9763, with stack allocation
+0x648 against 0x868 and 38 exception sites against 30. The six
+compiler table relocations target the same four arms with different
+offsets. No text or data window is registered. Unwind cleanup, larger
+accounts and elapsed time remain open.
+
+## Standalone retry callers and discarded updates
+
+[dual.py](dual.py) compares the two standalone Rust objects described above
+with the corresponding node FDEs. Both are rebuilt from the earlier
+RE-004 harness, first with the floor check, then with the policy argument
+as well. The saved [flag](quote-2c62820.json) and [policy](quote-55e16d0.json)
+records include raw text, literal bytes and relocation fields. Each includes
+the compiled 187-byte drop routine for Applied. The interpreter places the
+quote at 0x18010000 and its drop at 0x18000000. It never executes the
+captured ELF. The binding of the five registry searches to 0x4556410
+includes the initial membership check. The other two deque searches use
+the override and user-position bindings for the respective node caller.
+Valuation targets are 0x2bbd0b0 and 0x5493c30. Update arguments are checked
+at 0x2bbf970 and 0x5a0b300, including the flag or policy. Both Rust objects
+still have 23 unresolved fields each, including cold cleanup paths.
+The probe stops on an attempted call through an unresolved field.
+
+[Offline replay](dual.log) uses 768 deposits and 504 outflows per object.
+The result tags, moved amounts, saturation counts, update arguments, and
+71,813 visits to shared helper entries agree per comparison. Each compiled
+caller also enters its own drop routine 40 times. Only these entries are
+removed when comparing helper visits. The 954 successes per build agree
+on 244 of 248 output bytes and all 40 cloned bytes. Four bytes at +0xac
+behave as in the nested settlement experiment. Changing stack fill and
+input independently confirms the node leaves stack fill there while the
+rebuild copies the input. The exclusion is confined to those bytes.
+No cap or scale register values are compared across compiler layouts.
+
+Changing either floating-point retry factor in each compiled body turns a
+successful 90-unit result into a result without a transfer. Returning
+immediately from the compiled drop leaves an allocation live on the next
+attempt. Both controls are checked on copies in memory. An exploratory
+build that forced map lookup inlining had different sizes and required
+a separate UserBole drop binding. The comparisons here use the original
+inlining choices. The bodies still differ in size, stack and exception
+handling. The flag build has 40 call sites in the exception table and
+the policy build has 36, against 30 for each node FDE. These are partial
+behavioral comparisons with real node helpers, without new window credit.
+
+Run from the root with Rust 1.95.0 and the same Python dependencies.
+Omit both dependency directories and the build steps for stored replay.
+
+```sh
+q=research/work-items/RE-001-i3914-bole-quote-115
+base=research/work-items/RE-004-i3908-bole-quote-2c62820
+d=$(mktemp -d work/quote.XXXXXX)
+for variant in flag policy; do
+  mkdir "$d/$variant"
+  h="$d/$variant/harness"
+  cp -a "$base/harness" "$h"
+  patch -d "$h" -p1 < "$q/repayment.patch"
+  if [ "$variant" = policy ]; then patch -d "$h" -p1 < "$q/policy.patch"; fi
+  CARGO_TARGET_DIR="$PWD/$d/$variant/build" CARGO_INCREMENTAL=0 RUSTFLAGS='-C save-temps' \
+    cargo +1.95.0 build -j 4 --manifest-path "$h/Cargo.toml" \
+    --release --target x86_64-unknown-linux-gnu --offline --locked
+done
+deps=build/x86_64-unknown-linux-gnu/release/deps
+python3 -B "$q/dual.py" --deps "$d/flag/$deps" "$d/policy/$deps"
+```

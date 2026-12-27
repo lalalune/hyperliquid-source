@@ -33,23 +33,30 @@ GOT = {
 }
 
 
-def extract(folder):
+def extract(folder, settlement=False, quote=None):
+    symbol = "10Settlement6settle" if settlement else "5State7preview"
+    if quote is not None:
+        symbol = "5State5quote"
     target = uw.load_target()
     records = {}
     for path in folder.glob("*hl_bole_l1*rcgu.o.rcgu.o"):
         obj = uw.Object(path.read_bytes())
         for names, sec, off, size in obj.functions():
-            if not any("5State7preview" in name for name in names):
+            drop = quote is not None and any("58drop_in_place$LT$hl_bole_l1..bole..user_state..Applied$GT$" in name
+                                             for name in names)
+            if not drop and not any(symbol in name for name in names):
                 continue
-            tag = "parent" if "preview17" in names[0] else "child"
+            tag = "drop" if drop else "parent" if "preview17" in names[0] else "child"
             require(tag not in records, "duplicate preview")
             raw, mask = obj.body(sec, off, size)
-            frame = obj.frame(sec, off)
-            want = target.frame(PAIR if tag == "parent" else Inline.entry)
-            if tag == "parent":
-                require(all(frame[k] == want[k] for k in (*uw.FIELDS, "sites", "filters")),
-                        "parent frame or call sites")
-            print(tag, "LSDA sites, object and node", len(frame["sites"]), len(want["sites"]))
+            if not drop:
+                entry = quote or (0x2BB7270 if settlement else PAIR if tag == "parent" else Inline.entry)
+                frame = obj.frame(sec, off)
+                want = target.frame(entry)
+                if tag == "parent":
+                    require(all(frame[k] == want[k] for k in (*uw.FIELDS, "sites", "filters")),
+                            "parent frame or call sites")
+                print(tag, "LSDA sites, object and node", len(frame["sites"]), len(want["sites"]))
             fields, constants, table = [], {}, []
             for at, (kind, idx, add) in sorted(obj.relocations(sec).items()):
                 if not off <= at < off + size:
@@ -66,11 +73,16 @@ def extract(folder):
                     for pos in range(0, 16, 4):
                         code, value = obj.place(obj.relocations(section)[pos])
                         require(code == sec, "operation target section")
-                        table.append(value - pos - off)
+                        dest = value - pos - off
+                        if len(table) == 4:
+                            require(table[pos // 4] == dest, "different table destinations")
+                        else:
+                            table.append(dest)
             require(mask == tuple((x, 4) for x, *_ in fields), "relocation masks")
             records[tag] = dict(symbol=names[0], raw=raw.hex(), fields=fields,
                                 constants=constants, table=table)
-    require(set(records) == {"parent", "child"}, "two compiled bodies")
+    expected = {"child"} if settlement else {"child", "drop" if quote else "parent"}
+    require(set(records) == expected, "compiled bodies")
     return records
 
 
@@ -111,21 +123,16 @@ class Observe(Pair):
         return values, self.states, self.updates, self.allocations, self.alerts
 
 
-class Linked(Observe):
-    parent = PARENT
-    copies = Pair.copies + (160, 280)
-
-    def __init__(self, image, records):
-        super().__init__(image)
+class ProbeCode:
+    def link(self, image, records, direct):
         memory = Data(image)
         memory.statics = self.memory.statics
         memory.constants = {}
         self.memory = memory
         self.raw = {}
-        self.real.remove(Inline.entry)
-        self.real.add(CHILD)
         self.unresolved = []
-        for tag, here in (("parent", PARENT), ("child", CHILD)):
+        for tag in records:
+            here = CHILD if tag == "child" else PARENT
             record = records[tag]
             data = bytearray.fromhex(record["raw"])
             for x, kind, add, sym in record["fields"]:
@@ -142,7 +149,7 @@ class Linked(Observe):
                 elif kind == 4 and sym == ".text." + records["child"]["symbol"]:
                     target = CHILD
                 else:
-                    roles = DIRECT if kind == 4 else GOT
+                    roles = direct if kind == 4 else GOT
                     matches = [addr for key, addr in roles.items() if key in sym]
                     if matches:
                         target, = matches
@@ -159,6 +166,16 @@ class Linked(Observe):
             if here <= va < here + len(data):
                 return data[va - here:va - here + count]
         return super().read_code(va, count)
+
+class Linked(ProbeCode, Observe):
+    parent = PARENT
+    copies = Pair.copies + (160, 280)
+
+    def __init__(self, image, records):
+        super().__init__(image)
+        self.real.remove(Inline.entry)
+        self.real.add(CHILD)
+        self.link(image, records, DIRECT)
 
     def run(self, entry, args):
         require(entry == PAIR, "sequence entry")
