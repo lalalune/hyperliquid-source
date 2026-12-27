@@ -178,14 +178,42 @@ def parse_range(v):
     return (lo, hi)
 
 
-SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde", "scan")
+SKIP_KEYS = ("census", "cited", "cited_only_not_claimed", "cited_not_claimed", "survey", "callers", "largest_caller_fde", "scan")
 PAIR_KEYS = [("start", "end"), ("start_va", "end_va_exclusive"),
              ("start_va", "end_va"), ("address", "end"),
              ("start", "stop"), ("start", "end_exclusive")]
 
 
-def collect_ranges(obj, out, skipped):
+def collect_ranges(obj, out, skipped, _in_exhibits=False, _top=True):
+    """Claimed exhibit/window ranges in one neighbour records object.
+
+    Exhibit context propagates into nested exhibits/windows and nested
+    dicts inside an exhibit item, a top-level list record is an exhibit
+    list, and a named range outside exhibits/windows is a claim (the
+    shapes the sibling lu_opt_groups61_64 collector handles).  The old
+    collector only read direct exhibits/windows items, so those claimed
+    ranges never reached the disjointness check and an overlap with
+    them passed silently; cited-only metadata is skipped via SKIP_KEYS.
+    """
     if isinstance(obj, dict):
+        if _in_exhibits or "name" in obj:
+            for rk in ("range", "fde_range", "address_range"):
+                # An integer here is an FDE size, not a range claim.
+                if rk in obj and type(obj[rk]) is not int and (
+                        _in_exhibits or rk == "range"):
+                    try:
+                        out.append(parse_range(obj[rk]))
+                    except ValueError:
+                        skipped.append((rk, "bad-range"))
+            if _in_exhibits:
+                for a, b in PAIR_KEYS:
+                    if a in obj and b in obj:
+                        try:
+                            out.append((parse_int(obj[a]),
+                                        parse_int(obj[b])))
+                        except Exception:
+                            skipped.append((a, b))
+        pair_keys = {key for pair in PAIR_KEYS for key in pair}
         for k, v in obj.items():
             if k in SKIP_KEYS or k == "fde" or k == "enclosing_fde":
                 continue
@@ -193,26 +221,18 @@ def collect_ranges(obj, out, skipped):
                 items = v if isinstance(v, list) else (
                     list(v.values()) if isinstance(v, dict) else [])
                 for e in items:
-                    if not isinstance(e, dict):
-                        continue
-                    for rk in ("range", "fde_range", "address_range"):
-                        # An integer here is an FDE size, not a range claim.
-                        if rk in e and type(e[rk]) is not int:
-                            try:
-                                out.append(parse_range(e[rk]))
-                            except ValueError:
-                                skipped.append((rk, "bad-range"))
-                    for a, b in PAIR_KEYS:
-                        if a in e and b in e:
-                            try:
-                                out.append((parse_int(e[a]), parse_int(e[b])))
-                            except Exception:
-                                skipped.append((a, b))
+                    collect_ranges(e, out, skipped,
+                                   _in_exhibits=True, _top=False)
+            elif k in ("range", "fde_range", "address_range") \
+                    or k in pair_keys:
+                continue
             else:
-                collect_ranges(v, out, skipped)
+                collect_ranges(v, out, skipped,
+                               _in_exhibits=_in_exhibits, _top=False)
     elif isinstance(obj, list):
         for v in obj:
-            collect_ranges(v, out, skipped)
+            collect_ranges(v, out, skipped,
+                           _in_exhibits=_in_exhibits or _top, _top=False)
 
 
 def uleb(data, p):
