@@ -1,0 +1,108 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=outcome_quote_available -Copt-level=3 -Coverflow-checks=true -Ccodegen-units=1 -Csymbol-mangling-version=v0 --emit=obj harness/src/main.rs",
+ "tests": "test result: ok. 4 passed",
+ "records": [
+  {
+   "role": "outcome-quote-available",
+   "start": 69260448,
+   "end": 69260782,
+   "frame": {
+    "start": 69260448,
+    "end": 69260782,
+    "fde": 15244336,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "symbol": "_RNvCs9zL5ZsO2X1F_23outcome_quote_available36outcome_pair_quote_and_min_available",
+   "source_offset": 0,
+   "source_body_sha256": "86e1f472160f1809bc035e4bb63d9ee7e66f57e12ecaad070f1d30d5d0a5ca97",
+   "target_body_sha256": "97de53a0fe413ad036b0021594057d75ab3a395e3870dbd0346a4d52aa2cfbd3",
+   "lsda_bytes": 0,
+   "unwind_instructions": "410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e70",
+   "callers": [
+    {
+     "call_site": "0x3c00bfb",
+     "caller_fde": "0x3c00bd0..0x3c00d9a",
+     "call_hex": "e8a0c86000",
+     "callee": "0x420d4a0"
+    },
+    {
+     "call_site": "0x3c021dd",
+     "caller_fde": "0x3c02190..0x3c025d9",
+     "call_hex": "e8beb26000",
+     "callee": "0x420d4a0"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 95,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvMs_NtCs9zL5ZsO2X1F_23outcome_quote_available8indexmapINtB4_8IndexMapyNtB6_11OutcomeSpecE4hashB6_",
+     "target_destination": 74543808,
+     "check": "direct call -> FDE 0x47172c0 (indexmap::IndexMap::hash (node115-w3-thinlto-vendored-crates-47172c0))"
+    },
+    {
+     "offset": 111,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvMNtCs9zL5ZsO2X1F_23outcome_quote_available8indexmapINtB2_12IndexMapCoreyNtB4_11OutcomeSpecE12get_index_ofB4_",
+     "target_destination": 65872512,
+     "check": "direct call -> FDE 0x3ed2280 (indexmap::IndexMapCore::get_index_of (node115-w20-vendored-deps-3ed2280))"
+    },
+    {
+     "offset": 164,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvCs9zL5ZsO2X1F_23outcome_quote_available24pair_unique_quote_tokens",
+     "target_destination": 74316464,
+     "check": "direct call -> FDE 0x46dfab0 (SpotMeta::pair_unique_quote_tokens (node115-fp-w7-assets-46dfab0))"
+    },
+    {
+     "offset": 279,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvCs9zL5ZsO2X1F_23outcome_quote_available14pair_available",
+     "target_destination": 74311792,
+     "check": "direct call -> FDE 0x46de870 (pair_available (node115-re004-pair-available-46de870))"
+    },
+    {
+     "offset": 315,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".data.rel.ro..Lanon.363daf1d7be34a81d30b6c7b6c6b09bf.2",
+     "target_destination": 105462576,
+     "check": "Location 0x6493b30 -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+    },
+    {
+     "offset": 330,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "target_destination": 105772576,
+     "check": "GOT 0x64df620 -> FDE 0x1680cbf (core::panicking::panic_bounds_check)"
+    }
+   ],
+   "comparison": {
+    "bytes": 334,
+    "raw_equal_bytes": 313,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 310,
+    "equal_non_relocation_bytes": 310,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "src/main.rs": "dae08f565de76c26458fe37c6bfc13a2bf4448d18837bda26cbc00a92a95a949"
+ }
+}

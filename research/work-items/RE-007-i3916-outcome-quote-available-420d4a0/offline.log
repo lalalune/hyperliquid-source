@@ -1,0 +1,10 @@
+tests test result: ok. 4 passed
+2 independent builds identical (5944 B object, sha256=3fba96ca1eae532c)
+0x420d4a0 outcome-quote-available: 334 bytes, raw-equal 313, outside fields 310/310, 6 operands, exception table none in both, 58 bytes of unwind instructions equal, 310 bit flips rejected
+  +0x05f -> 0x47172c0 direct call -> FDE 0x47172c0 (indexmap::IndexMap::hash (node115-w3-thinlto-vendored-crates-47172c0))
+  +0x06f -> 0x3ed2280 direct call -> FDE 0x3ed2280 (indexmap::IndexMapCore::get_index_of (node115-w20-vendored-deps-3ed2280))
+  +0x0a4 -> 0x46dfab0 direct call -> FDE 0x46dfab0 (SpotMeta::pair_unique_quote_tokens (node115-fp-w7-assets-46dfab0))
+  +0x117 -> 0x46de870 direct call -> FDE 0x46de870 (pair_available (node115-re004-pair-available-46de870))
+  +0x13b -> 0x6493b30 Location 0x6493b30 -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26
+  +0x14a -> 0x64df620 GOT 0x64df620 -> FDE 0x1680cbf (core::panicking::panic_bounds_check)
+packet reproduced
