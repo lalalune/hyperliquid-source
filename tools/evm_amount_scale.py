@@ -556,7 +556,7 @@ class Machine:
     def i_shld(self, ops):
         bits = self.size(ops[0]) * 8
         mask = (1 << bits) - 1
-        count = self.rd(ops[2]) & (63 if bits == 64 else 31)
+        count = self.rd(ops[2]) & 31  # SHLD/SHRD mask the count to 5 bits at every width
         if count == 0:
             self.zero_count(ops[0])
             return
@@ -573,7 +573,7 @@ class Machine:
     def i_shrd(self, ops):
         bits = self.size(ops[0]) * 8
         mask = (1 << bits) - 1
-        count = self.rd(ops[2]) & (63 if bits == 64 else 31)
+        count = self.rd(ops[2]) & 31  # SHLD/SHRD mask the count to 5 bits at every width
         if count == 0:
             self.zero_count(ops[0])
             return
