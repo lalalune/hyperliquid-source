@@ -62,6 +62,10 @@ _MASK64 = (1 << 64) - 1
 
 
 def _wrap_signed(value):
+    # _MASK64 is the sum wrap/null width: rebound, sums
+    # wrapped foreign and live elements masked to null.
+    if globals().get("_MASK64") != (1 << 64) - 1:
+        raise ValueError("_MASK64 constant is not pinned")
     value &= _MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
