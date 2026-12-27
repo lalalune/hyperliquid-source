@@ -218,8 +218,14 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
         _callable(dispatch, "dispatch")
         dispatch(dispatch_object)
     lazy_init(_field(collection, "lazy"), callback)
-    outer["counter"] = ((_exact(_field(outer, "counter"), "outer counter")
-                         & MASK32) + 1) & MASK32
+    # The counter at outer + 0x10 is a signed 32-bit field:
+    # store the wrapping increment back as that signed value
+    # (0x7fffffff + 1 is -2**31, not the unsigned 2**31).
+    _check_store_key(outer, "counter")
+    incremented = ((_exact(_field(outer, "counter"), "outer counter")
+                    & MASK32) + 1) & MASK32
+    outer["counter"] = (incremented - (1 << 32)
+                        if incremented >= (1 << 31) else incremented)
     # 0x5f14168 only stores +0. The +1 byte is tested after refresh.
     if _field(outer, "counter") == 1:
         _check_store_key(outer, "first_flag")
