@@ -21,6 +21,21 @@ code with the concrete x86-64 evaluator of re11_transient_storage115 (extended f
 jcc), stubs the callees and compares every case with one pure-Python reconstruction.  The binary is
 never executed.  Negative controls show wrong models and corrupted code are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -108,7 +123,7 @@ def probe(ctrl, mask, hsh, mut):
         stride += 16
         pos = (pos + (16 if "probe_linear" in mut else stride)) & mask
     if ctrl[idx] & 0x80 == 0 and "jns_skip" not in mut:
-        idx = next(i for i in range(16) if ctrl[i] & 0x80)
+        idx = _next_required((i for i in range(16) if ctrl[i] & 0x80), 'i matching ctrl[i] & 0x80')
     return idx
 
 
