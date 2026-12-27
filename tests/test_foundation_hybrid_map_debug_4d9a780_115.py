@@ -60,23 +60,27 @@ class FoundationHybridMapDebug4d9a780Test(unittest.TestCase):
         self.assertIn("FDE VA `0xf20808`", readme_text)
         self.assertIn("CIE 0xca6ed8", readme_text)
 
-    def test_no_overlap_with_byte_windows(self):
-        paths = []
-        bw_main = ROOT / "research/byte-windows.json"
-        if bw_main.is_file():
-            paths.append(bw_main)
-        bw_dir = ROOT / "research/byte-windows"
-        if bw_dir.is_dir():
-            paths.extend(sorted(bw_dir.glob("*.json")))
-        for fp in paths:
-            doc = json.loads(fp.read_text(encoding="utf-8"))
-            wins = doc.get("windows", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
-            for w in wins:
-                if isinstance(w, dict) and w.get("target") == "node115" and "start" in w and "end" in w:
-                    self.assertFalse(
-                        w["start"] < 0x4D9A8C5 and 0x4D9A780 < w["end"],
-                        f"Unexpected overlap with {w.get('id')} in {fp.name}",
-                    )
+    def test_single_registered_reference_formatter(self):
+        # The independent placed body landed before this vtable packet.
+        # Check the active index, including work-item shards and inline rows.
+        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        overlaps = []
+
+        def collect(doc):
+            for row in doc.get("windows", []):
+                if (row["target"] == "node115" and row["start"] < 0x4D9A8C5
+                        and 0x4D9A780 < row["end"]):
+                    overlaps.append(row)
+
+        collect(registry)
+        for shard in registry["shards"]:
+            collect(json.loads((ROOT / shard).read_bytes()))
+        self.assertEqual([w["id"] for w in overlaps], ["node115-map104-reference-4d9a780"])
+        window = overlaps[0]
+        self.assertEqual((window["start"], window["end"]), (0x4D9A780, 0x4D9A8C5))
+        self.assertEqual(window["target_body_sha256"], window["source"]["body_sha256"])
+        self.assertEqual(window["target_body_sha256"],
+                         "735e3e589b557c99765916df974ac35921045bbcafaa1dc7f3b46fa068e2f78d")
 
     def test_manifest_hashes_match(self):
         lines = [
