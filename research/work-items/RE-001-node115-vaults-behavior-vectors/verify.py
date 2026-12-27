@@ -1093,7 +1093,18 @@ def section(image, name, start, end, header, rows_fn, controls, table_path, unwi
     }
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['checked_ratio: 3121 rows, 38/38 reachable insns, 9 controls (0x14ca350..0x14ca3e4)', 'vault_new: 189 rows, 233/233 reachable insns, 10 controls (0x44ae320..0x44ae805)', 'share_split: 226 rows, 905/954 reachable insns, 12 controls (0x44af2f0..0x44b04b6)', 'distribute: 61 rows, 535/1130 reachable insns, 10 controls (0x44a97b0..0x44aad40)', 'max_withdrawable: 134 rows, 147/382 reachable insns, 7 controls (0x44abfb0..0x44ac60e)', 'protected_vault_set_a: 58 rows, 66/66 reachable insns, 7 controls (0x421a3c0..0x421a51b)', 'protected_vault_set_b: 58 rows, 66/66 reachable insns, 7 controls (0x421a520..0x421a67b)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     write = parser.parse_args().write
