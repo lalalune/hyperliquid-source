@@ -7,6 +7,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -325,7 +344,7 @@ def relocations(data, sec, wanted):
         raise ValueError('malformed RELA section')
     found = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', data, off)
+        address, info, addend = _unpack_from_strict('<QQq', data, off)
         if address in wanted:
             if address in found:
                 raise ValueError('duplicate selected relocation')
@@ -369,7 +388,7 @@ def symbol_name(data, sec, info):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(sec) or sec[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = sec[_sh_link]
@@ -377,7 +396,7 @@ def symbol_name(data, sec, info):
         strings = section_named(sec, '.dynstr')
     if sym['size'] % 24 or index >= sym['size'] // 24:
         raise ValueError('invalid dynamic symbol index')
-    noff = struct.unpack_from('<I',data,sym['offset']+index*24)[0]
+    noff = _unpack_from_strict('<I',data,sym['offset']+index*24)[0]
     if noff >= strings['size']:
         raise ValueError('dynamic symbol name outside string table')
     a = strings['offset'] + noff
@@ -413,7 +432,7 @@ def rip_target(data, sec, site, expected, prefix):
     raw = read_va(data,sec,site,len(prefix)+4,True)
     if not raw.startswith(prefix):
         raise ValueError('RIP-relative instruction mismatch')
-    target = site + len(raw) + struct.unpack_from('<i',raw,len(prefix))[0]
+    target = site + len(raw) + _unpack_from_strict('<i',raw,len(prefix))[0]
     if target != expected:
         raise ValueError('RIP-relative target mismatch')
     return raw, target
