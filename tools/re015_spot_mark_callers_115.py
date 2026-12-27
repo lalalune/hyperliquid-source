@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify node #115 direct callers and MessagePack key prefixes for Spot/Mark codecs."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -57,7 +68,7 @@ def extract(data):
             raise ValueError(f'{va:#x}: address outside .text')
         return data[offset:offset + size]
 
-    sites = {entry: [] for entry in EXPECTED}
+    sites = strict_dict_comp(((entry), ([])) for entry in (EXPECTED))
     for pos in range(text['offset'], text['offset'] + text['size'] - 4):
         if data[pos] != 0xe8:
             continue
