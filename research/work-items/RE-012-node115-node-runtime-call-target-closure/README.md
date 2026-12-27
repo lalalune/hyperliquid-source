@@ -10,6 +10,19 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## #3927 refresh for 888 counted functions
+
+On `f7ff93846f2` with the [expanded inventory](../RE-012-node115-node-runtime-function-inventory/),
+Capstone and GNU objdump agree on 8,518 direct reference sites and 2,363
+distinct targets. Adding the two callers increases the caller counts at
+`0x38d2920`, `0x4de6f50` and `0x5630000` and adds `0x57faad0`
+as a target via the direct call at `0x561b667`. ABCI has registered `0x452aab0` again. Of all targets, 425
+are counted, 1,927 have other registrations and 11 remain unregistered
+(59,667 bytes). Nine of those 11 have a caller with a window.
+[Independent decode and controls](refresh-3927.log) found no disagreements
+and detected a missing caller and a shifted target. Registration alone
+leaves helper identity unresolved.
+
 ## #3927 refresh on 2026-12-26
 
 The [updated inventory](../RE-012-node115-node-runtime-function-inventory/)
