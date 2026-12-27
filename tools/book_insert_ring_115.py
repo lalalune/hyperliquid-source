@@ -403,6 +403,36 @@ def decode(read, va):
         if byte == 0xFF and kind == 6 and rm[0] == "m":
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if (not vex_l and vex_v == 0 and vex_op in (0x2C, 0x2D)
+                and vex_pp in (2, 3)):
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            reg, rm = modrm(True)
+            name = ("vcvt" + ("t" if vex_op == 0x2C else "")
+                    + ("sd" if vex_pp == 3 else "ss") + "2si")
+            return finish(name, ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 1 and not vex_l and vex_v == 0
+                and vex_op in (0x2C, 0x2D) and vex_pp in (2, 3)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            name = ("vcvt" + ("t" if vex_op == 0x2C else "")
+                    + ("sd" if vex_pp == 3 else "ss") + "2si")
+            return finish(name, ("r", reg), rm, 8 if vex_w else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1172,6 +1202,28 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vcvtss2si", "vcvtsd2si",
+                    "vcvttss2si", "vcvttsd2si"):
+            double = "sd" in op
+            if row.b[0] == "x":
+                raw = self.xmm[row.b[1]] & MASK[8 if double else 4]
+            else:
+                raw = self.memory.read(self.address(row.b),
+                                       8 if double else 4)
+            if double:
+                value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+            else:
+                value = struct.unpack("<f", struct.pack("<I", raw))[0]
+            bits = 8 * width
+            if math.isnan(value):
+                result = 1 << (bits - 1)
+            else:
+                rounded = (math.trunc(value) if op.startswith("vcvtt")
+                           else round(value))
+                result = (rounded & MASK[width]
+                          if -(1 << (bits - 1)) <= rounded
+                          < (1 << (bits - 1)) else 1 << (bits - 1))
+            self.put(row.a, width, result)
         else:
             self.step_vector(row, op)
         return row.next
