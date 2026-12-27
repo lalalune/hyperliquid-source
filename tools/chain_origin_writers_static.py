@@ -49,6 +49,21 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read
 from the authenticated node #115 artifact.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -449,7 +464,7 @@ def call_census(data, targets):
     containing FDE for each site. Raw byte-pattern hits; sites inside
     packet owners are additionally validated as instruction starts by
     generate()."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
@@ -473,7 +488,7 @@ def call_census(data, targets):
 def slot_census(data, slot):
     """Every ff 15 / ff 25 RIP-relative reference to a slot in .text,
     with the containing FDE for each site."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
@@ -502,7 +517,7 @@ def rip_relative_census(data, target):
     non-REX ModRM disp32 forms and the ff 15/25 forms; every candidate
     for a non-empty result is additionally validated as an instruction
     start (see generate()/the packet tests)."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
@@ -597,8 +612,8 @@ def registration_census(data, rels):
     {8, fn ptr in .text, .rs file ptr, file len, packed line/col}
     with relocation-applied words."""
     secs = sections(data)
-    dr = next(s for s in secs if s['name'] == '.data.rel.ro')
-    text = next(s for s in secs if s['name'] == '.text')
+    dr = _next_required((s for s in secs if s['name'] == '.data.rel.ro'), "s matching s['name'] == '.data.rel.ro'")
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     rel = {r['slot']: r for r in rels if r['type'] == 8}
 
     def eff(va):
@@ -856,8 +871,8 @@ def analyze(data):
             'registration record tail gained a relocation')
     rec_words = [struct.unpack('<Q', read(data, Z_RECORD + 8 * k, 8))[0]
                  for k in range(5)]
-    fn_entry = next(r for r in rels if r['slot'] == Z_SLOT)
-    file_entry = next(r for r in rels if r['slot'] == Z_LOCATION)
+    fn_entry = _next_required((r for r in rels if r['slot'] == Z_SLOT), "r matching r['slot'] == Z_SLOT")
+    file_entry = _next_required((r for r in rels if r['slot'] == Z_LOCATION), "r matching r['slot'] == Z_LOCATION")
     require(rec_words[0] == 8 and fn_entry['addend'] == Z[0]
             and file_entry['addend'] == Z_FILE_VA
             and rec_words[3] == 0xe and rec_words[4] == 0x1000000018,
@@ -871,7 +886,7 @@ def analyze(data):
     lu = [(r['record'], r['fn'], r['line'], r['col']) for r in reg
           if r['file'] == 'base/src/lu.rs']
     require(lu == LU_RS_RECORDS, 'lu.rs registration family changed')
-    z_rec = next(r for r in reg if r['record'] == Z_RECORD)
+    z_rec = _next_required((r for r in reg if r['record'] == Z_RECORD), "r matching r['record'] == Z_RECORD")
     require(z_rec['fn'] == Z[0] and z_rec['line'] == 24 and z_rec['col'] == 16,
             'Z registration record changed')
 
@@ -1077,8 +1092,8 @@ def generate(binary, output):
     for entry in all_records:
         start = int(entry['start'], 16)
         end = int(entry['end'], 16)
-        fde_line = next(l for l in readelf
-                        if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l)
+        fde_line = _next_required((l for l in readelf
+                        if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l), "l matching 'FDE' in l and f'pc={start:016x}..{end:016x}' in l")
         cie_ref = fde_line.split('cie=')[1].split()[0]
         entry['frames'] = {'fde': record(fde_line),
                            'cie': cie_record(cie_lines[cie_ref])}
