@@ -18,6 +18,14 @@ third stage found that the observer passes a stack record and its state
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -180,7 +188,7 @@ def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
     try:
-        want = bytes.fromhex(expect)
+        want = strict_fromhex(expect)
     except ValueError:
         raise ValueError('fixed check requires a hex expectation') from None
     if not want:
@@ -300,8 +308,8 @@ def bind(data, fdes):
         raise ValueError('hour helper call census changed')
 
     # Part 2: the hour helper is seconds / 3600 below 90000.
-    magic = struct.unpack('<I', bytes.fromhex(HOUR_FIXED[0x1567ae2])[1:])[0]
-    shift = bytes.fromhex(HOUR_FIXED[0x1567aeb])[-1]
+    magic = struct.unpack('<I', strict_fromhex(HOUR_FIXED[0x1567ae2])[1:])[0]
+    shift = strict_fromhex(HOUR_FIXED[0x1567aeb])[-1]
     if any((s * magic) >> shift != s // 3600 for s in range(HOUR_LIMIT)):
         raise ValueError('hour arithmetic is not seconds / 3600')
 
