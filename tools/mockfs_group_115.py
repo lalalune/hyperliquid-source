@@ -66,6 +66,10 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
+        # SSO_LIMIT is the SSO bound: rebound, heap
+        # backing read foreign.
+        if globals().get("SSO_LIMIT") != 15:
+            raise ValueError("SSO_LIMIT constant is not pinned")
         return len(_name(self.name).encode()) > SSO_LIMIT
 
     @property
@@ -141,6 +145,11 @@ class GroupVector:
         # Validate the record and the capacity qword before any
         # mutation: a refused spelling grows nothing and appends
         # nothing.
+        # Element geometry is pinned: rebound, the vector
+        # grew at a foreign size/capacity.
+        if globals().get("ELEMENT_SIZE") != 0x30 or \
+            globals().get("MAX_SIZE") != (2**63 - 1) // 48:
+            raise ValueError("mockfs geometry constants are not pinned")
         groups = self._check_groups()
         size = len(groups)
         group = OptionGroup(name, base_offset, map_addr, map_entries)
@@ -173,6 +182,13 @@ class MockFileSystem:
         else:
             self.supports_direct_io = bool(
                 _exact(supports_direct_io, 8, "supports_direct_io"))
+        # Registered group identity is pinned: rebound, a
+        # foreign map/entry count was registered.
+        if globals().get("MOCKFS_MAP") != 0x65058E0 or \
+            globals().get("MOCKFS_ENTRIES") != 1 or \
+            globals().get("MOCKFS_TYPE") != 0 or \
+            globals().get("OBJECT_SIZE") != 0x98:
+            raise ValueError("mockfs constants are not pinned")
         self.groups = GroupVector()
         self.groups.register("", 0x90, MOCKFS_MAP, MOCKFS_ENTRIES)
 
