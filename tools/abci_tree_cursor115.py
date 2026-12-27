@@ -532,11 +532,16 @@ def parse_fields(body):
     require(len(body) == 0x2b4, 'unexpected body length')
     # Prefix and suffix checks prevent decoding an unrelated byte sequence.
     def extract(offset, prefix, size, suffix=b''):
+        # Every extracted operand is a signed disp8/disp32 (or the
+        # sign-extended imm8 of add rdx,imm8): decode it signed, so
+        # a negative displacement is not recorded as a huge
+        # unsigned offset near 2**32.
         p = bytes.fromhex(prefix)
         actual = body[offset:offset + len(p) + size + len(suffix)]
         require(actual.startswith(p) and (not suffix or actual.endswith(suffix)),
                 'unexpected field instruction')
-        return int.from_bytes(actual[len(p):len(p) + size], 'little')
+        return int.from_bytes(actual[len(p):len(p) + size], 'little',
+                              signed=True)
     fields = {
         'remaining_offset': extract(1, '488b47', 1),
         'tag_offset': extract(0x11, '837f', 1, b'\x01'),
@@ -640,8 +645,8 @@ def analyse(data, expected_sha=SHA115):
                 load = body[rel:rel + prefix_len + 4]
                 link = body[rel + prefix_len + 4:rel + item_size]
                 require(load.startswith(load_prefix) and link.startswith(link_prefix), 'unexpected unrolled descent instruction')
-                len_offset = struct.unpack_from('<I', load, prefix_len)[0]
-                child_offset = struct.unpack_from('<I', link, 4)[0]
+                len_offset = struct.unpack_from('<i', load, prefix_len)[0]
+                child_offset = struct.unpack_from('<i', link, 4)[0]
                 require((len_offset, child_offset) == (fields['node_len_offset'], fields['child_base_offset']), 'inconsistent descent operands')
                 descent.append({'role': role, 'phase': phase, 'step': step,
                                 'length_load_va': hex(start + rel),
