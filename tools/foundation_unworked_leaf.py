@@ -16,6 +16,14 @@ encodings, augmentation data), the objdump excerpt and the saved packet
 exact grammars below, never token-scraped, substring-matched or
 type-aliased.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -609,7 +617,7 @@ def verify_objdump(text, data, sections):
         va = int(match.group(1), 16)
         if match.group(1) != "%x" % va:
             raise ValueError("window.txt address is not canonical: %r" % line)
-        raw = bytes.fromhex(match.group(2))
+        raw = strict_fromhex(match.group(2))
         if previous_end is not None and va != previous_end:
             raise ValueError(
                 "window.txt rows are not contiguous at 0x%x" % va)
