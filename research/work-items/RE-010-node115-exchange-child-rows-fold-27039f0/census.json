@@ -1,0 +1,130 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 40909296,
+   "end": 40910226,
+   "role": "render one display row for each child order and append it to the result",
+   "symbol": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h29e564718be217e6E",
+   "source_offset": 0,
+   "source_body_sha256": "9f19058c83c65881582326fc5d39a428aeaed24c472919aec0302f3e810013b7",
+   "target_body_sha256": "8e17251e425a4b5e7a7c8c793929dc4a3c3a3c88dfa3069e3d76e6d166adb629",
+   "relocations": [
+    {
+     "offset": 350,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 379,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 709,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 730,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 822,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 854,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 918,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 926,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x15e",
+     "node": "0x6355830",
+     "build": "_rjem_malloc",
+     "slot": "0x64df480",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x17b",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x2c5",
+     "node": "0x23da5f0",
+     "build": "_ZN33node115_exchange_batch_collectors6modify8render_a17h03fc67f92103fa1bE",
+     "check": "other body: node 2524 bytes, build 758",
+     "note": "stand-in `render_a`/`render_b`; only the boundary of the renderer is modelled"
+    },
+    {
+     "offset": "0x2da",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x336",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x356",
+     "node": "0x141e264",
+     "build": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "slot": "0x64df498",
+     "check": "body equal outside its fields (21 bytes)"
+    },
+    {
+     "offset": "0x396",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x39e",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 930,
+    "raw_equal_bytes": 898,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 898,
+    "equal_non_relocation_bytes": 898,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
