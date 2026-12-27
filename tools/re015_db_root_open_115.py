@@ -416,7 +416,7 @@ class Image:
 
     def relocations(self, slots, section_name='.rela.dyn'):
         sec = self.section(section_name)
-        need(sec['size'] % 24 == 0, 'unaligned relocation section')
+        need(sec['type'] == 4 and sec['size'] % 24 == 0, 'unaligned relocation section')
         slots = set(slots)
         result = {}
         for pos in range(sec['offset'], sec['offset'] + sec['size'], 24):
