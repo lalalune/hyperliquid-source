@@ -21,11 +21,14 @@ class UnjailedStakesTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_registered_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/seven-consensus-01-1226.json").read_text())
-        rows = {w["id"]: (w["start"], w["end"], w["component"]) for w in shard["windows"]}
-        for m in json.loads((PACKET / "records.json").read_text())["models"]:
-            start = int(m["address"], 16)
-            self.assertEqual(rows[f"s1226-consensus-01-{start:x}"], (start, int(m["end"], 16), m["component"]))
+        # RE-008-i3926-unjailed-stake-vec-5b7fca0 rebuilt the same function in the same
+        # days. The registry counts a window once, so its raw-equal row stands for both.
+        rows = json.loads((ROOT / "research/byte-windows/unjailed-stake-vec-5b7fca0.json").read_text())["windows"]
+        models = json.loads((PACKET / "records.json").read_text())["models"]
+        self.assertEqual([(w["start"], w["end"], w["component"]) for w in rows],
+                         [(int(m["address"], 16), int(m["end"], 16), m["component"]) for m in models])
+        for row in rows:
+            self.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"])
 
 
 if __name__ == "__main__":
