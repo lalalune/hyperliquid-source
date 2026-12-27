@@ -1,5 +1,13 @@
 """Recover selected node-115 referral decode and mutation evidence without execution."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -416,13 +424,13 @@ class Image:
         return actual
 
     def immediate(self, va, prefix, fmt):
-        prefix = bytes.fromhex(prefix)
+        prefix = strict_fromhex(prefix)
         raw = self.read(va, len(prefix) + struct.calcsize('<' + fmt), True)
         require(raw.startswith(prefix), 'unexpected immediate instruction at ' + hex(va))
         return struct.unpack_from('<' + fmt, raw, len(prefix))[0]
 
     def rip(self, va, prefix):
-        prefix = bytes.fromhex(prefix)
+        prefix = strict_fromhex(prefix)
         raw = self.read(va, len(prefix) + 4, True)
         require(raw.startswith(prefix), 'unexpected RIP-relative instruction at ' + hex(va))
         return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
@@ -558,7 +566,7 @@ def read_constants(image):
     rows = [['role', 'instruction_va', 'file_offset', 'instruction_hex', 'value_decimal', 'value_hex']]
     for name, va, prefix, fmt in CONSTANTS:
         value = image.immediate(va, prefix, fmt)
-        size = len(bytes.fromhex(prefix)) + struct.calcsize('<' + fmt)
+        size = len(strict_fromhex(prefix)) + struct.calcsize('<' + fmt)
         vals[name] = value
         rows.append([name, hex(va), hex(image.offset(va, size, True)), image.read(va, size, True).hex(), value, hex(value)])
     require(vals['decoder_error_tag'] != vals['decoder_success_tag'], 'decoder tags overlap')
@@ -670,7 +678,7 @@ def collect(data):
     image = Image(data)
     frames = selected_frames(image)
     for va, pattern in CONTEXT_PATTERNS:
-        image.expect(va, bytes.fromhex(pattern))
+        image.expect(va, strict_fromhex(pattern))
     vals, constants_rows = read_constants(image)
 
     frame_map = {role: frame for role, frame, _, _ in frames}
