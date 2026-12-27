@@ -9,6 +9,25 @@ import struct
 import subprocess
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-rlp-flag-pair"
@@ -60,19 +79,19 @@ def gnu_rows(text):
 def relocations(data):
     sh=struct.unpack_from("<Q",data,40)[0]
     size,n,ni=struct.unpack_from("<HHH",data,58)
-    rows=[struct.unpack_from("<IIQQQQIIQQ",data,sh+i*size) for i in range(n)]
+    rows=[_unpack_from_strict("<IIQQQQIIQQ",data,sh+i*size) for i in range(n)]
     result={}
     for s in rows:
         if s[1]!=4: continue
         if s[5]%24: raise ValueError("Invalid RELA section extent")
         for off in range(s[4],s[4]+s[5],24):
-            slot,info,addend=struct.unpack_from("<QQq",data,off)
+            slot,info,addend=_unpack_from_strict("<QQq",data,off)
             if slot not in SLOTS: continue
             if slot in result: raise ValueError("Duplicate relevant relocation")
             name=None
             if info>>32:
                 sym=rows[s[6]];strings=rows[sym[6]]
-                no=struct.unpack_from("<I",data,sym[4]+(info>>32)*24)[0]
+                no=_unpack_from_strict("<I",data,sym[4]+(info>>32)*24)[0]
                 at=strings[4]+no
                 name=data[at:data.index(b"\0",at)].decode()
             result[slot]=(info&0xffffffff,name,addend)
