@@ -122,9 +122,13 @@ class SharedPtr:
             ctrl_val = None if self.ctrl is None else 0
             return SharedPtr(self.ptr, ctrl_val, 0, 0)
         # The bump is an `addl`: it wraps at 32 bits.
-        return SharedPtr(self.ptr, self.ctrl,
-                         (_count(self.use_count, "use_count") + 1)
-                         & 0xFFFFFFFF,
+        # The bump lands on the shared control block (+0x8), so the
+        # source holder observes it too: a second copy from the same
+        # holder must read the already-incremented count, not the
+        # stale pre-copy value.
+        self.use_count = (_count(self.use_count, "use_count") + 1) \
+            & 0xFFFFFFFF
+        return SharedPtr(self.ptr, self.ctrl, self.use_count,
                          _count(self.weak_count, "weak_count"))
 
     def release(self):
