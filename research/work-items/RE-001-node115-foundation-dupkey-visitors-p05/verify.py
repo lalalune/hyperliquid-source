@@ -129,7 +129,18 @@ def check(c, pool, img):
     print("windows %d bytes %d raw equal %d" % (c["window_count"], c["total_bytes"], c["total_raw_equal_bytes"]))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-node115-foundation-dupkey-visitors-p05/verify.py --build --write', 'rebuild equals census', '0x2b4fbe0 1260 B raw equal 1152 relocation fields 26, 1104 single-byte controls rejected', '0x2b5d5d0 839 B raw equal 749 relocation fields 22, 707 single-byte controls rejected', '0x2b5f7b0 1023 B raw equal 912 relocation fields 27, 861 single-byte controls rejected', '0x4704120 1260 B raw equal 1152 relocation fields 26, 1104 single-byte controls rejected', 'windows 4 bytes 4382 raw equal 3965', 'OK', '$ python3 -B research/work-items/RE-001-node115-foundation-dupkey-visitors-p05/verify.py --build', 'rebuild equals census', '0x2b4fbe0 1260 B raw equal 1152 relocation fields 26, 1104 single-byte controls rejected', '0x2b5d5d0 839 B raw equal 749 relocation fields 22, 707 single-byte controls rejected', '0x2b5f7b0 1023 B raw equal 912 relocation fields 27, 861 single-byte controls rejected', '0x4704120 1260 B raw equal 1152 relocation fields 26, 1104 single-byte controls rejected', 'windows 4 bytes 4382 raw equal 3965', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
