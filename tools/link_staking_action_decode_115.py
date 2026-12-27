@@ -7,6 +7,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -127,7 +152,7 @@ def parse(binary):
         if not name or b'\0' in raw_name:
             raise ValueError(f'invalid descriptor bytes at {slot:#x}')
         consumed = i < 5
-        descriptor_rows.append([i, hex(slot), hex(relocations[slot]), length,
+        descriptor_rows.append([i, _hex_strict(slot), _hex_strict(relocations[slot]), length,
                                 name, str(consumed).lower()])
         if consumed:
             field_names.append(name)
@@ -137,13 +162,13 @@ def parse(binary):
         raise ValueError(f'five-entry decoder field slice changed: {field_names!r}')
     return {
         'binary_sha256': digest,
-        'decoder_fde': [hex(decoder_fde['start']), hex(decoder_fde['end'])],
-        'dispatch_table_va': hex(TABLE), 'variant_index': INDEX,
+        'decoder_fde': [_hex_strict(decoder_fde['start']), _hex_strict(decoder_fde['end'])],
+        'dispatch_table_va': _hex_strict(TABLE), 'variant_index': INDEX,
         'table_entry_bytes_hex': table_entry.hex(),
         'table_entry_signed_rel32': rel,
         'dispatch_sequence_bytes_hex': bytes.fromhex('488d0dde39a3fd486304814801c8ffe0').hex(),
-        'dispatch_arm_va': hex(target), 'payload_helper_va': hex(HELPER),
-        'variant_name_va': hex(ACTION_NAME), 'variant_name': ACTION_NAME_BYTES.decode(),
+        'dispatch_arm_va': _hex_strict(target), 'payload_helper_va': _hex_strict(HELPER),
+        'variant_name_va': _hex_strict(ACTION_NAME), 'variant_name': ACTION_NAME_BYTES.decode(),
         'variant_name_bytes_hex': ACTION_NAME_BYTES.hex(),
         'arm_bytes_hex': arm.hex(),
         'field_count_argument': 5, 'name_length_argument': 21,
@@ -151,7 +176,7 @@ def parse(binary):
         'field_names_interpretation': 'The first five relocation-backed pointer/length pairs are treated as the count-5 string slice passed in r8/r9; their field semantics are unresolved.',
         'result_internal_tag': '0x91', 'copied_payload_bytes': 64,
         'status_test': 'byte [rsp+0x5d] == 2 branches to decoder block 0x2bd8127',
-        'descriptor_va': hex(DESCRIPTOR), 'descriptor_relocation_pairs': len(descriptor_rows),
+        'descriptor_va': _hex_strict(DESCRIPTOR), 'descriptor_relocation_pairs': len(descriptor_rows),
         'limits': 'Static decoder-arm evidence only. The field names and order are observed as helper arguments, but their payload semantics, runtime acceptance, signer verdict and transaction persistence are not established here.'
     }, descriptor_rows
 
