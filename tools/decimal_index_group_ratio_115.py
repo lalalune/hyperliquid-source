@@ -84,6 +84,10 @@ def parse_decimal_u64(text):
         # bytes() flattens a multi-dimensional view into digit
         # text the caller never supplied as one byte view.
         raise TypeError("text must be bytes-like")
+    # OVERFLOW_THRESHOLD is the accumulator bound: rebound,
+    # a decimal past u64 max parsed as ok.
+    if globals().get("OVERFLOW_THRESHOLD") != 0x1999999999999999:
+        raise ValueError("OVERFLOW_THRESHOLD constant is not pinned")
     text = bytes(text)
     if not text:
         return False, 0, text
@@ -119,6 +123,12 @@ def group_ratio(elements):
     u64 value correctly rounded to binary64, the same as Python's
     int-to-float conversion of the non-negative sum.
     """
+    # U64_MAX/I64 range wrap and gate the sums: rebound,
+    # sums wrapped foreign and out-of-range fields passed.
+    if globals().get("U64_MAX") != (1 << 64) - 1 or \
+            globals().get("I64_MIN") != -(1 << 63) or \
+            globals().get("I64_MAX") != (1 << 63) - 1:
+        raise ValueError("ratio constants are not pinned")
     if type(elements) not in (list, tuple):
         raise ValueError("elements must be a list of field triples")
     if not elements:
