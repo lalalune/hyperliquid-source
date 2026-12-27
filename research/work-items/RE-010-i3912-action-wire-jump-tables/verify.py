@@ -1,4 +1,4 @@
-"""RE-010 #3912. Place compiler jump-table entries at thirty action-wire references."""
+"""RE-010 #3912. Place compiler jump-table entries at thirty-one action-wire references."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path
@@ -68,6 +68,21 @@ def compiled(name, origin, offset):
     return raw, fields, entries, str(path.relative_to(ROOT))
 
 
+def multisig():
+    path = ITEMS / 'RE-010-node115-multisig-payload-20f00b0' / 'records.json'
+    doc = json.loads(path.read_bytes())
+    require(doc['target_sha256'] == close.unwind.SHA256, 'multisig build digest')
+    row, = doc['records']
+    body = path.with_name('bodies.bin').read_bytes()
+    require((row['start'], row['end'] - row['start'], row['source_offset']) == (0x20f00b0, len(body), 0)
+            and digest(body) == row['source_body_sha256'] == doc['bodies_sha256'], 'multisig object')
+    fields = row['relocations']
+    table, = [r for r in fields if 'jump_table_arms' in r]
+    require((table['kind'], table['width'], table['addend'], table['offset']) == (2, 4, -4, 423)
+            and table['symbol'] == '.rodata.' + row['symbol'], 'multisig PC32')
+    return 0x5dff48, row['start'], table['offset'], None, body, fields, table['jump_table_arms'], str(path.relative_to(ROOT))
+
+
 def place(node, address, user, offset, body, fields, entries):
     end = node.ends[user]
     target = node.body(user, end)
@@ -108,7 +123,7 @@ def main():
     inputs = [(addr, user, at, twin, *compiled(name, twin or user, at)) for addr, user, at, name, twin in CASES]
     inputs.extend(deploy.read(close.unwind.SHA256, args.objects, args.write))
     inputs.extend(deploy.read(close.unwind.SHA256, args.requests, args.write, requests=True))
-    for address, user, offset, twin, body, fields, entries, path in sorted(inputs):
+    for address, user, offset, twin, body, fields, entries, path in [*sorted(inputs), multisig()]:
         if twin:
             original = node.body(twin, node.ends[twin])
             require(compare(body, original, fields)['relocation_qualified'], 'twin')
