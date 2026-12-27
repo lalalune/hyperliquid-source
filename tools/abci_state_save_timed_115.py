@@ -221,7 +221,9 @@ def _qword(case, name):
 
 
 def _flag(case, name):
-    return _field(case, name) != 0
+    # Flag case fields are qwords (see the case-record note above):
+    # a spelling of 2**64 is the qword 0, not a set flag.
+    return _qword(case, name) != 0
 
 
 def _bytes_field(case, name):
