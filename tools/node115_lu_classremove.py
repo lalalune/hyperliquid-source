@@ -48,6 +48,17 @@ Usage: python3 tools/node115_lu_classremove.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -89,8 +100,7 @@ EXCERPTS = [
     ("rm_side", 0x63ba330, 0x63ba356, 9),
     ("rm_epi", 0x63b9f4d, 0x63b9f7a, 17),
 ]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 
 # address, expected bytes (hex): FDE entry, the ret site, int3
 # padding before/after the FDE, the head==block je, the count
@@ -760,7 +770,7 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n, _a, _b, strict in EXCERPTS) != 71:
         raise ValueError("EXCERPTS strict total is not exact")
-    if {name: (start, stop) for name, start, stop, _s in EXCERPTS} != {
+    if strict_dict_comp(((name), ((start, stop))) for name, start, stop, _s in (EXCERPTS)) != {
             "rm_entry": (0x63B9D10, 0x63B9D31),
             "rm_head": (0x63B9FD0, 0x63B9FF5),
             "rm_empty": (0x63BA308, 0x63BA321),
@@ -773,8 +783,7 @@ def _validate_tables():
     for (a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         if a1 > b0:
             raise ValueError("exhibits overlap")
-    if EXHIBITS != {name: (start, stop, stop - start, strict)
-                    for name, start, stop, strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 7 or any(
             type(row) is not tuple or len(row) != 2
