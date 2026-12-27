@@ -96,6 +96,37 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -555,7 +586,7 @@ def frame_lines(data):
     wanted = []
     for start, end, _ in OWNERS.values():
         needle = (f'pc={start:016x}..{end:016x}')
-        wanted += [ln for ln in text.splitlines() if needle in ln]
+        wanted += [ln for ln in _split_ascii_lines(text) if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
@@ -571,7 +602,7 @@ _SLOT_REF = re.compile(r'# ([0-9a-f]+) <')
 def body_stores(text):
     """(va, kind, disp, base, src) for plain/imm stores in a body."""
     out = []
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         m = _LINE.match(line)
         if not m:
             continue
