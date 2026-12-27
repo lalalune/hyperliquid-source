@@ -475,6 +475,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0xCB and not opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("sha256rnds2", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1300,6 +1304,24 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "sha256rnds2":
+            if True:
+                def rotr(value, count):
+                    return ((value >> count) | (value << (32 - count))) & MASK[4]
+                dst = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4] for i in range(4)]
+                src = [(self.vector(row.b) >> (32 * i)) & MASK[4] for i in range(4)]
+                a, b, e, f = src[3], src[2], src[1], src[0]
+                c, d, g, h = dst[3], dst[2], dst[1], dst[0]
+                for wk in (self.xmm[0] & MASK[4], (self.xmm[0] >> 32) & MASK[4]):
+                    big1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
+                    ch = (e & f) ^ (~e & g)
+                    t1 = (h + big1 + (ch & MASK[4]) + wk) & MASK[4]
+                    big0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
+                    maj = (a & b) ^ (a & c) ^ (b & c)
+                    t2 = (big0 + maj) & MASK[4]
+                    h, g, f, e, d, c, b, a = g, f, e, (d + t1) & MASK[4], c, b, a, (t1 + t2) & MASK[4]
+                out = [f, e, b, a]
+                self.xmm[row.a[1]] = sum(word << (32 * i) for i, word in enumerate(out))
         else:
             self.step_vector(row, op)
         return row.next
