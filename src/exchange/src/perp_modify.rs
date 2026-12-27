@@ -161,25 +161,14 @@ pub struct ModifyLinks {
 impl Exchange {
     /// The old order that a modification replaces, and the time in force of
     /// the new order (`0x58f9900`). `Ok(None)`: no old order, and `always`
-    /// places the new one without a removal. This lookup alone is used by
-    /// the node ledger, which cannot keep the builder of an order.
+    /// places the new one without a removal. The new order keeps the builder
+    /// of the old one, which the caller has to pass on.
     pub fn perp_modify_target(
         &self,
         user: &Address,
         target: ModifyTarget,
         order: &mut PerpOrder,
         always: bool,
-    ) -> Result<Option<ModifyOld>, PerpModifyError> {
-        self.lookup_perp_modify(user, target, order, always, false)
-    }
-
-    fn lookup_perp_modify(
-        &self,
-        user: &Address,
-        target: ModifyTarget,
-        order: &mut PerpOrder,
-        always: bool,
-        handle_builder: bool,
     ) -> Result<Option<ModifyOld>, PerpModifyError> {
         let book = self.perp_books.get(&order.asset);
         // An order ID, or the order the book's client-ID tracker names; the
@@ -191,11 +180,10 @@ impl Exchange {
         };
         let resting = oid.and_then(|oid| book?.get_order(oid).filter(|o| o.user == *user));
         let stored = oid.and_then(|oid| self.perp_stored_order(order.asset, user, oid));
-        let (old, parent, builder, side, reduce_only) = match (resting, stored) {
+        let (old, parent, side, reduce_only) = match (resting, stored) {
             (Some(o), _) => (
                 ModifyOld::Resting(o.oid),
                 o.parent_oid,
-                o.builder.is_some(),
                 o.side,
                 o.reduce_only,
             ),
@@ -209,7 +197,6 @@ impl Exchange {
                 (
                     ModifyOld::Stored(s.order.oid),
                     s.parent_oid,
-                    s.order.builder.is_some(),
                     s.order.side,
                     s.order.reduce_only,
                 )
@@ -222,11 +209,6 @@ impl Exchange {
                 };
             }
         };
-        if !handle_builder && builder {
-            return Err(PerpModifyError::Unsupported(
-                "builder fees on orders are not implemented",
-            ));
-        }
         if side != order.side || reduce_only != order.reduce_only {
             return Err(PerpModifyError::NotAllowed);
         }
@@ -289,7 +271,7 @@ impl Exchange {
         let mut order = self
             .prepare_perp_order(row, inputs.context)
             .map_err(PerpModifyError::Order)?;
-        let old = self.lookup_perp_modify(&user, target, &mut order, always, true)?;
+        let old = self.perp_modify_target(&user, target, &mut order, always)?;
         let asset: PerpAsset = order.asset;
         let removed = match old {
             Some(ModifyOld::Resting(oid)) => Some(ModifyRemoved::Resting(

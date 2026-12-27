@@ -1,0 +1,48 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64ecb70->0x5cda380 GLOB_DAT 0x64df508->memcpy
+crunchy-0.2.4 460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5
+tiny-keccak-2.0.2 2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237
+limit 128 generated 8a34c08e38e337c79f1ed30061082b2c9d78f07ec4d9a7b1129b3d7ed5a0a9cb
+FDE 0xfe5558 pc=0x5cda380+1410 bytes=76 pad=0 sha256=9b34b4b0f64b67482f06f272337e500ff961ac2d0b11c2613e7af0af41d94fd9 at +0xe CFA=rsp+152 rbx=CFA-56
+round table 192 placed f8e6964adffc257265537256d21e93496a17b9271dc5d64f40869eeeaaff6fbb target f8e6964adffc257265537256d21e93496a17b9271dc5d64f40869eeeaaff6fbb diff []
+keccakf 1410 placed 15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8 target 15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8 diff []
+xor1 0xfe5618 rejected RBX save offset
+FDE 0xfe55f0 pc=0x5cdad40+765 bytes=84 pad=4 sha256=d51152766ff8fec67f87109603ea3de535aa3aa30c407b0e54df0be3d6b313c6 at +0x19b CFA=rsp+288 rbx=CFA-56
+finalize loop 111 placed b64892d23e85f34adbc4d053861845128a452280ea384293c508c72e704bcb9d target b64892d23e85f34adbc4d053861845128a452280ea384293c508c72e704bcb9d diff []
+limit 64 generated 568c672f5a0772441456a86107634235c929ece71d916d650119d53d1ce28078
+FDE 0xfe5558 pc=0x5cda380+1410 bytes=76 pad=0 sha256=9b34b4b0f64b67482f06f272337e500ff961ac2d0b11c2613e7af0af41d94fd9 at +0xe CFA=rsp+152 rbx=CFA-56
+round table 192 placed f8e6964adffc257265537256d21e93496a17b9271dc5d64f40869eeeaaff6fbb target f8e6964adffc257265537256d21e93496a17b9271dc5d64f40869eeeaaff6fbb diff []
+keccakf 1410 placed 15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8 target 15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8 diff []
+xor1 0xfe5618 rejected RBX save offset
+FDE 0xfe55f0 pc=0x5cdad40+765 bytes=84 pad=4 sha256=d51152766ff8fec67f87109603ea3de535aa3aa30c407b0e54df0be3d6b313c6 at +0x19b CFA=rsp+288 rbx=CFA-56
+finalize loop 111 placed b64892d23e85f34adbc4d053861845128a452280ea384293c508c72e704bcb9d target b64892d23e85f34adbc4d053861845128a452280ea384293c508c72e704bcb9d diff []
+5cdae7f 4d89f4 mov r12, r14
+5cdae82 4d29fc sub r12, r15
+5cdae85 4c8bac24d8000000 mov r13, qword ptr [rsp + 0xd8]
+5cdae8d 4d39ec cmp r12, r13
+5cdae90 725c jb 0x5cdaeee
+5cdae92 488d6c2408 lea rbp, [rsp + 8]
+5cdae97 488b1dd21c8100 mov rbx, qword ptr [rip + 0x811cd2]
+5cdae9e 6690 nop
+5cdaea0 4c89f2 mov rdx, r14
+5cdaea3 4c29fa sub rdx, r15
+5cdaea6 0f82c3000000 jb 0x5cdaf6f
+5cdaeac 4981fdc8000000 cmp r13, 0xc8
+5cdaeb3 0f878a000000 ja 0x5cdaf43
+5cdaeb9 4939d5 cmp r13, rdx
+5cdaebc 0f879b000000 ja 0x5cdaf5d
+5cdaec2 488b0424 mov rax, qword ptr [rsp]
+5cdaec6 4a8d3c38 lea rdi, [rax + r15]
+5cdaeca 4889ee mov rsi, rbp
+5cdaecd 4c89ea mov rdx, r13
+5cdaed0 ff1532468000 call qword ptr [rip + 0x804632]
+5cdaed6 4889ef mov rdi, rbp
+5cdaed9 ffd3 call rbx
+5cdaedb 4d01ef add r15, r13
+5cdaede 4d29ec sub r12, r13
+5cdaee1 4c8bac24d8000000 mov r13, qword ptr [rsp + 0xd8]
+5cdaee9 4d39ec cmp r12, r13
+5cdaeec 73b2 jae 0x5cdaea0
+xor1 0x5cdae9a rejected RIP slot
+xor1 0x5cdaeda rejected call register
+xor1 0x5cdaeed rejected backedge

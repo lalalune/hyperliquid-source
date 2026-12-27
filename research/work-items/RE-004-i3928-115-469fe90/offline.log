@@ -1,0 +1,44 @@
+RE-004-i3928-115-469fe90 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x469fe90 0x46a02ea fd6c354fc7e8040b27770445695166edee221900c401da14ab503c9b0acfcbec
+original 2676ffbd55e329cdef03d4482914d9386897c068978d54433ddb9f2396928390 1050/1114 raw, differing 4-byte fields [96, 292, 451, 467, 478, 489, 614, 794, 865, 881, 892, 903, 1017, 1063, 1094, 1110]
+prior placed 1114/1114 raw (10 target-derived fields)
+two identical objects c9341ddf3271d57a165e86c6235e1ecad7ccb1edc827e7f89d7ff1eb102cb11b Rust offsets (8, 20, 230, 232, 21, 464, 8, 41, 266, 20, 225)
+0x469feb9 488b1e mov rbx, qword ptr [rsi]
+0x469febf 48f7d8 neg rax
+0x469fec7 0f81de000000 jno 0x469ffab
+0x46a00b3 48b80000000000000080 movabs rax, 0x8000000000000000
+0x46a00e1 498b5d00 mov rbx, qword ptr [r13]
+0x46a00e5 4839c3 cmp rbx, rax
+0x46a00e8 0f85b3000000 jne 0x46a01a1
+0x469fffb 41803e00 cmp byte ptr [r14], 0
+0x46a0008 41803e00 cmp byte ptr [r14], 0
+0x46a01e4 41803f00 cmp byte ptr [r15], 0
+0x469ff03 488d7008 lea rsi, [rax + 8]
+0x469ff07 0fb788e6000000 movzx ecx, word ptr [rax + 0xe6]
+0x469ff13 4c8db0d3000000 lea r14, [rax + 0xd3]
+0x469ff45 4c8d7e14 lea r15, [rsi + 0x14]
+0x469ff60 4983c615 add r14, 0x15
+0x469ff9e 488b84d8d0010000 mov rax, qword ptr [rax + rbx*8 + 0x1d0]
+0x469ffdc 4839da cmp rdx, rbx
+0x469ffdf 480f43c3 cmovae rax, rbx
+0x469ffe3 4829c2 sub rdx, rax
+0x469ffe6 488d0492 lea rax, [rdx + rdx*4]
+0x469ffea 488d04c2 lea rax, [rdx + rax*8]
+0x469fff7 4983c614 add r14, 0x14
+decoded (8, 20, 230, 232, 21, 464, 8, 41, 266, 20, 225)
+0x46a00ff 488d7008 lea rsi, [rax + 8]
+0x46a0103 0fb798e6000000 movzx ebx, word ptr [rax + 0xe6]
+0x46a010f 4c8db8d3000000 lea r15, [rax + 0xd3]
+0x46a0135 488d6e14 lea rbp, [rsi + 0x14]
+0x46a0153 4983c715 add r15, 0x15
+0x46a0194 4a8b84f0d0010000 mov rax, qword ptr [rax + r14*8 + 0x1d0]
+0x46a01c6 4839da cmp rdx, rbx
+0x46a01c9 480f43c3 cmovae rax, rbx
+0x46a01cd 4829c2 sub rdx, rax
+0x46a01d4 488d0c92 lea rcx, [rdx + rdx*4]
+0x46a01d8 488d0cca lea rcx, [rdx + rcx*8]
+0x46a01e0 4983c714 add r15, 0x14
+decoded (8, 20, 230, 232, 21, 464, 8, 41, 266, 20, 225)
+rejected 0x469ff13 r14, [rax + 0xd2]
+rejected 0x46a0194 rax, qword ptr [rax + r14*8 + 0x1d1]
+rejected 0x469fff7 r14, 0x15
+rejected 0x46a0153 r15, 0x14

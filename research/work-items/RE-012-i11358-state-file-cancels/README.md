@@ -88,7 +88,8 @@ A block is refused, and the state stays, for an action with a `vaultAddress`, a 
 a `multiSig` (not compared), a row with an asset from 100,000 on, a level or order with a priority, a trailing stop, and a scheduled
 cancel of an account with orders on another DEX.
 
-Fields of the state file: 14 advanced, 7 read, 53 kept (before: 8, 9, 57). The table is in
+Fields of the state file: 14 advanced, 7 read, 53 kept (before: 8, 9, 57). The table, with three
+more since [RE-012-i11358-state-file-clocks](../RE-012-i11358-state-file-clocks/README.md), is in
 [RE-012-i11358-state-file-start](../RE-012-i11358-state-file-start/README.md).
 
 ## Checks
@@ -116,7 +117,8 @@ a stop after each block, and compares roots and files.
 - The steps before the admission of a bundle are not done: the gate `0x3c3cfc0`, which
   refuses all actions of a bundle from an address that may not send it, and the check of the
   broadcaster's nonce `0x560dca0`, which counts attempts too.
-- `approveAgent` and `convertToMultiSigUser` were not compared with a file of the target.
+- `approveAgent` and `convertToMultiSigUser` were not compared with a file of the target here.
+  RE-012-i11358-state-file-clocks has one file of each.
 
 ## Next question
 
