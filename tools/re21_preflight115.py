@@ -7,6 +7,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -397,7 +416,7 @@ def rip_target(data, secs, site, prefix, length, displacement):
     raw, off, section = mapped(data, secs, site, length)
     if section != '.text' or not raw.startswith(bytes.fromhex(prefix)) or displacement + 4 != length:
         raise ValueError('RIP-relative instruction mismatch')
-    return site + length + struct.unpack_from('<i', raw, displacement)[0], raw, off
+    return site + length + _unpack_from_strict('<i', raw, displacement)[0], raw, off
 
 
 def rip_rows(data, secs, specs=RIPS):
@@ -436,7 +455,7 @@ def relocations(data, secs, wanted):
     s = relas[0]
     found = {}
     for pos in range(s['offset'], s['offset'] + s['size'], 24):
-        offset, info, addend = struct.unpack_from('<QQq', data, pos)
+        offset, info, addend = _unpack_from_strict('<QQq', data, pos)
         if offset not in wanted:
             continue
         if offset in found or info != 8 or addend != wanted[offset]:
@@ -616,7 +635,7 @@ def displacement(data, secs, va, prefix):
     raw = take(data, secs, va, len(pattern) + 4)
     if not raw.startswith(pattern):
         raise ValueError('unexpected operand shape')
-    return struct.unpack_from('<I', raw, len(pattern))[0]
+    return _unpack_from_strict('<I', raw, len(pattern))[0]
 
 
 def flow_lineage(data, secs):
