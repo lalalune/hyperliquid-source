@@ -21,6 +21,8 @@ from verify_packets import parse_manifest, resolved  # noqa: E402
 
 class TestRiskRelocationsWave1115(unittest.TestCase):
     def test_manifest_sha256_and_no_runtime_version_drift(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-risk-relocations-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'previous.json', 'rebuild.py'])
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertEqual(len(rows), 5)
         for expected_digest, rel in rows:
