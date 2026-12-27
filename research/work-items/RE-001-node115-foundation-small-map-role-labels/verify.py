@@ -24,7 +24,18 @@ def label(role, start):
     return "%s (%s, %s)" % (TITLE, role, hex(start))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ git rev-parse HEAD   (main before the relabel)', '600962ef8d18c4e5fa2530eacccf84f6a3d20cc6', '$ python3 verify.py --apply', '{"windows": 423, "bytes": 499842, "by_role": {"SmallMap::deserialize": [242, 429346], "drop Result<SmallMap>": [92, 26164], "MapVisitor::visit_seq": [73, 34575], "MapVisitor::visit_map": [11, 8391], "MapVisitor::fmt": [2, 50], "build": [2, 940], "BTreeMap::from_iter": [1, 376]}, "duplicate_labels": ["node115-fdup-2dde200", "node115-fdup-2de13e0", "node115-fdup-2de5250", "node115-fdup-2de7f80", "node115-fdup-2dea2f0"]}', '$ python3 verify.py --apply   (second run: idempotent)', '{"windows": 423, "bytes": 499842, "by_role": {"SmallMap::deserialize": [242, 429346], "drop Result<SmallMap>": [92, 26164], "MapVisitor::visit_seq": [73, 34575], "MapVisitor::visit_map": [11, 8391], "MapVisitor::fmt": [2, 50], "build": [2, 940], "BTreeMap::from_iter": [1, 376]}, "duplicate_labels": ["node115-fdup-2dde200", "node115-fdup-2de13e0", "node115-fdup-2de5250", "node115-fdup-2de7f80", "node115-fdup-2dea2f0"]}', '$ git diff --stat', ' research/byte-windows/foundation-same-destination-duplicates.json | 2 +-', ' research/byte-windows/fp-foundation.json                          | 2 +-', ' 2 files changed, 2 insertions(+), 2 deletions(-)', '$ tail -n +2 review.tsv | cut -f4 | sort | uniq -c | sort -rn', '    242 SmallMap::deserialize', '     92 drop Result<SmallMap>', '     73 MapVisitor::visit_seq', '     11 MapVisitor::visit_map', '      2 MapVisitor::fmt', '      2 build', '      1 BTreeMap::from_iter', '$ python3 tools/run_tests.py --only tests/test_foundation_small_map_role_labels_115.py', 'Isolated unittest discovery: 1 files attempted; 0 failed.']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else PACKET
     rec = {r["start"]: r for r in json.loads(SRC.read_text())["records"]}
     shard = json.loads(SHARD.read_text())
