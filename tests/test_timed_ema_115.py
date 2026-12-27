@@ -4,6 +4,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import struct
 from pathlib import Path
 import unittest
 
@@ -53,14 +54,70 @@ class TimedEma(unittest.TestCase):
         window, = json.loads((PACKET / "windows.json").read_text())["windows"]
         self.assertEqual((window["start"], window["end"]), (v.START, v.END))
         self.assertEqual(window["target_body_sha256"], v.sha(self.target.body))
+        placed_path = "research/work-items/RE-008-i3926-ema-observe"
+        prior = window["prior_candidate"]
+        self.assertEqual(prior["unwind"], window["unwind"])
         self.assertEqual(window["source"], {
+            "path": placed_path + "/linked.bin", "encoding": "binary", "offset": 0,
+            "length": 846, "body_sha256": v.sha(self.target.body),
+        })
+        self.assertIsNone(window["relocations"])
+        self.assertEqual(window["evidence"], placed_path + "/records.json")
+        for name in ("object.bin", "linked.bin", "records.json"):
+            key = placed_path + "/" + name
+            self.assertEqual(index["evidence_sha256"][key], v.sha((ROOT / key).read_bytes()))
+        self.assertEqual(prior["source"], {
             "path": path + "/bodies.bin", "encoding": "binary", "offset": 0,
             "length": 846, "body_sha256": self.record["body_sha256"],
         })
-        self.assertEqual(window["relocations"], {"path": path + "/records.json", "pointer": ["fields"]})
+        self.assertEqual(prior["relocations"], {"path": path + "/records.json", "pointer": ["fields"]})
         for name in ("bodies.bin", "records.json"):
             self.assertEqual(index["evidence_sha256"][path + "/" + name], v.sha((PACKET / name).read_bytes()))
         self.assertTrue(ur.validate_unwind_record(window["unwind"], v.START, self.target.elf))
+
+    def test_two_builds_share_one_placement(self):
+        other = PACKET.parent / "RE-008-i3926-ema-observe"
+        placed = json.loads((other / "records.json").read_bytes())
+        raw = self.code[:v.END - v.START]
+        self.assertEqual(raw, (other / "object.bin").read_bytes())
+        self.assertEqual(self.record["unwind"], {
+            k: value for k, value in placed["frame"].items() if k != "start"
+        })
+        self.assertEqual(len(self.record["fields"]), 16)
+        result = bytearray(raw)
+        for source, binding in zip(self.record["fields"], placed["fields"], strict=True):
+            for key in ("offset", "kind", "addend"):
+                self.assertEqual(source[key], binding[key])
+            offset = source["offset"]
+            self.assertEqual(result[offset:offset + 4], bytes(4))
+            value = int(binding["target"], 16) + source["addend"] - v.START - offset
+            struct.pack_into("<i", result, offset, value)
+        self.assertEqual(result, (other / "linked.bin").read_bytes())
+        self.assertEqual(result, self.target.body)
+
+    def test_assertion_data_extent(self):
+        index = json.loads((ROOT / "research/data-windows.json").read_bytes())
+        field, = [f for f in self.record["fields"] if f["offset"] == 824]
+        code = self.target.body
+        self.assertEqual(code[821:824], bytes.fromhex("488d3d"))
+        self.assertEqual((field["kind"], field["addend"]), (2, -4))
+        address = v.START + 824 + struct.unpack_from("<i", code, 824)[0] - field["addend"]
+        self.assertEqual(code[835], 0xBE)
+        size = struct.unpack_from("<I", code, 836)[0]
+        self.assertEqual((address, size), (0x466DA7, 29))
+        window, = [w for w in index["data_windows"] if w["address"] == address]
+        self.assertEqual((window["section"], window["component"], window["size"]),
+                         (".rodata", "consensus", size))
+        self.assertIsNone(window["relocations"])
+        raw = bytes.fromhex(field["content"])
+        self.assertEqual(raw, self.target.at(address, size))
+        self.assertEqual(raw, b"assertion failed: decay <= 1.")
+        self.assertEqual(window["evidence"], (PACKET / "records.json").relative_to(ROOT).as_posix())
+        path = window["source"]["path"]
+        self.assertEqual((ROOT / path).read_bytes(), raw)
+        self.assertEqual(window["target_body_sha256"], v.sha(raw))
+        for key in (window["evidence"], path):
+            self.assertEqual(index["evidence_sha256"][key], v.sha((ROOT / key).read_bytes()))
 
     def test_packet_hashes_cover_every_input_once(self):
         files = ("Cargo.lock", "Cargo.toml", "README.md", "base/Cargo.toml",

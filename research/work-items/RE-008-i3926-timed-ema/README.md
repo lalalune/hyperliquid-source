@@ -17,8 +17,15 @@ gave 799 bytes. This [observer](cons/src/ema.rs) and
 [accumulator](base/src/ema_tracker.rs) give **846 bytes**, the complete
 `0x5a72580..0x5a728ce` FDE. The [unplaced object](bodies.bin) matches at 789
 positions, including all 782 outside 16 four-byte compiler relocations.
-All 57 differences are inside those fields. No relaxation, address filling
-or instruction alignment adjustment is applied.
+All 57 differences are inside those fields. The unplaced comparison remains
+under `prior_candidate`, including its relocation pointer and unwind evidence.
+
+The registered source now uses the [separate placement replay](../RE-008-i3926-ema-observe/).
+The two builds agree on all 846 unplaced bytes, 16 field shapes and the
+unwind record. Applying the second replay’s symbol addresses to this
+build’s offsets and addends reproduces all 846 target bytes. The addresses
+use target-specific evidence, including a constant pool proximity rule.
+This does not establish independent linking or change the identity gate.
 
 The CIE and all 64 bytes of the CFA program agree. Neither side has an
 exception table. The [records](records.json) retain the object symbols,
