@@ -133,8 +133,12 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel or False:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
