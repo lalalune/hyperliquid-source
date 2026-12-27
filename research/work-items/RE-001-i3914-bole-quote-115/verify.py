@@ -82,7 +82,7 @@ class Quote(cpu.Machine):
             self.quantities.append(self.regs[self.quantity_reg])
         return super().step(row)
 
-    def evaluate(self, op, requested, shares, carried, total, cap, user_cap, index,
+    def fixture(self, op, requested, shares, carried, total, cap, user_cap, index,
                  other, cash, fees, pending, price, present, *, prepare=None):
         self.live = False
         self.alerts = self.lookups = self.equities = 0
@@ -108,6 +108,11 @@ class Quote(cpu.Machine):
         mem.put_bytes(ROW + 8 + side, struct.pack("<4Q", total, cap, user_cap, index))
         if prepare is not None:
             prepare(mem)
+        return leg, side
+
+    def evaluate(self, *case, prepare=None):
+        leg, side = self.fixture(*case, prepare=prepare)
+        mem = self.memory
         before = mem.bytes_at(STATE, 4096 - 512)
         self.run(self.entry, {cpu.RDI: OUT, cpu.RSI: STATE, cpu.RDX: REQUEST})
         require(before == mem.bytes_at(STATE, len(before)), "modified input")
