@@ -343,6 +343,75 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0xFB:
+        # AVX512F/VL VPSUBQ, unmasked
+        # EVEX.128.66.0F.W1 FB /r:
+        # dest xmm is ModRM reg
+        # (EVEX.R inverted), source1
+        # xmm is EVEX.vvvv inverted
+        # in cc, source2 is ModRM
+        # r/m (xmm or mem128, disp8
+        # scaled by 16).  Only
+        # pp=66, m-mmmm=0F, W=1,
+        # L'L=00, aaa=0, b=0, z=0,
+        # EVEX.R'=1 and EVEX.V'=1
+        # (reg/vvvv stay in xmm0-15);
+        # EVEX.X extends SIB index,
+        # X=0 with mod=3 (r/m xmm16+)
+        # rejected.  Writemask, L'L
+        # 01/10 (ymm/zmm), b with mem
+        # (qword broadcast), R'/V'
+        # cleared and X=0 mod=3 are
+        # native-valid but
+        # unmodelled; b with reg, z
+        # with aaa=0, pp!=66, W=0,
+        # m-mmmm!=0F, legacy/REX
+        # prefix before EVEX are
+        # native #UD; VEX vpsubq and
+        # legacy psubq are different
+        # instructions.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpsubq r/m xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpsubq", ("x", reg | vex_r), operand, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1481,6 +1550,22 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpsubq":
+            # AVX512F/VL VPSUBQ
+            # (EVEX.128.66.0F.W1 FB):
+            # dest = source1 (cc) minus
+            # source2, per 64-bit lane,
+            # wrapping modulo 2**64;
+            # bits above 127 zeroed
+            # natively and unmodelled.
+            # Sources read before dest
+            # written, so dest may
+            # alias either source.
+            # Native-verified.
+            lhs = self.xmm[row.cc]
+            rhs = self.vector(row.b)
+            mask = (1 << 64) - 1
+            self.xmm[row.a[1]] = (((lhs & mask) - (rhs & mask)) & mask) | ((((lhs >> 64) & mask) - ((rhs >> 64) & mask)) & mask) << 64
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
