@@ -90,12 +90,22 @@ def _map_addr(map_addr):
     return map_addr & ((1 << 64) - 1)
 
 
+def _known_map(map_addr):
+    entry = MAPS.get(_map_addr(map_addr))
+    if entry is None:
+        # lookup() already calls this address unknown (None);
+        # indexing MAPS crashed raw with KeyError instead.
+        raise ValueError(
+            "unknown CompositeEnvWrapper map %#x" % _map_addr(map_addr))
+    return entry
+
+
 def option_type(map_addr: int) -> int:
-    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[0]
+    return decode_pack(_known_map(map_addr)["pack"])[0]
 
 
 def verification(map_addr: int) -> int:
-    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[1]
+    return decode_pack(_known_map(map_addr)["pack"])[1]
 
 
 def lookup(map_addr: int, key: str):
