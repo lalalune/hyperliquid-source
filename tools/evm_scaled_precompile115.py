@@ -16,6 +16,25 @@ from pathlib import Path
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -227,7 +246,7 @@ def read_edge(data, sec, va, kind):
 def rip_target(va: int, raw: bytes, prefix: bytes) -> int:
     if len(raw) != len(prefix) + 4 or not raw.startswith(prefix):
         raise ValueError('changed RIP-relative instruction')
-    return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    return va + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0]
 
 
 def relative_relocations(data: bytes, sec: list[dict], slots: set[int]) -> dict[int, dict]:
@@ -238,7 +257,7 @@ def relative_relocations(data: bytes, sec: list[dict], slots: set[int]) -> dict[
         if s['size'] % 24 or s['offset'] + s['size'] > len(data):
             raise ValueError('malformed RELA section')
         for off in range(s['offset'], s['offset'] + s['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', data, off)
+            slot, info, addend = _unpack_from_strict('<QQq', data, off)
             if slot not in slots:
                 continue
             if slot in result:
@@ -271,7 +290,7 @@ def dynamic_symbol_relocation(data, sec, slot, expected_name, expected_type=6):
         if s['size'] % 24 or s['offset'] + s['size'] > len(data):
             raise ValueError('malformed RELA section')
         for off in range(s['offset'], s['offset'] + s['size'], 24):
-            where, info, addend = struct.unpack_from('<QQq', data, off)
+            where, info, addend = _unpack_from_strict('<QQq', data, off)
             if where == slot:
                 matches.append((off, info, addend, s['name']))
     if len(matches) != 1:
@@ -281,7 +300,7 @@ def dynamic_symbol_relocation(data, sec, slot, expected_name, expected_type=6):
     if expected_type not in (6, 7) or relocation_type != expected_type or symbol_index == 0 or symbol_index * 24 + 24 > table['size']:
         raise ValueError('invalid symbol relocation')
     sym_off = table['offset'] + symbol_index * 24
-    name_off, st_info, st_other, shndx, value, size = struct.unpack_from('<IBBHQQ', data, sym_off)
+    name_off, st_info, st_other, shndx, value, size = _unpack_from_strict('<IBBHQQ', data, sym_off)
     if name_off >= string_table['size']:
         raise ValueError('dynamic symbol name outside string table')
     name_start = string_table['offset'] + name_off
