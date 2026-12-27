@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-012: node115 curl command-builder material and argument bindings; static only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -75,9 +86,9 @@ def default_fragment(body):
 
 def analyze(data):
     data=_data(data)
-    spec=load_spec();_,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs}
+    spec=load_spec();_,fs,_=fde_extents(data);frames=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])))
     for slot,row in spec['bindings'].items():
         if rels.get(int(slot,16))!=(row['info'],int(row['addend'],16)):
             raise ValueError('curl code/source/format relocation changed')
@@ -123,7 +134,7 @@ def analyze(data):
             'initial_option_buffer':' --max-time 300','initial_option_bytes':15,
             'connect_presence_and_value':'input+0 nonzero; value at input+8 is passed to bound formatter',
             'other_inputs':'input+0x10: two-word final argument; input+0x20/+0x28: output argument; input+0x30: raw body selector',
-            'descriptors':{hex(a):raw.hex() for a,raw in LITERALS.items()},
+            'descriptors':strict_dict_comp(((hex(a)), (raw.hex())) for a,raw in (LITERALS.items())),
             'callback_pairs':[['0x15ebba0','0x1531e10'],['0x5616320','0x4e188d0']],
             'opaque_payload_helpers':['0x15053f0','0x1505080','0x50ddcc0','0x50de300'],
             'captured_code_executed':False,
