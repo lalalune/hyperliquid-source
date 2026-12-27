@@ -85,7 +85,18 @@ def scan_lea(data, target):
     return hits
 
 
+EXPECTED_BSS_STRING_LEA_TSV_EXACT = ['address\tlea_site\trole', '0x6508980\t0x6077907\t.bss string referenced (default name, identity open)', '0x6508980\t0x607e8e0\t.bss string referenced (default name, identity open)', '0x6508980\t0x6086c84\t.bss string referenced (default name, identity open)', '0x6508980\t0x609e567\t.bss string referenced (default name, identity open)', '0x6508980\t0x60a7534\t.bss string referenced (default name, identity open)', '0x6508980\t0x60bbc99\t.bss string referenced (default name, identity open)', '0x6508980\t0x60bf710\t.bss string referenced (default name, identity open)', '0x6508980\t0x60bf730\t.bss string referenced (default name, identity open)', '0x6508980\t0x61372c8\t.bss string referenced (default name, identity open)', '0x6508980\t0x61d2974\t.bss string referenced (default name, identity open)']
+
+def bss_string_lea_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BSS_STRING_LEA_TSV_EXACT else 'bss-string-lea.tsv'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if bss_string_lea_tsv_exact_mismatch(open(_exact_dir / 'bss-string-lea.tsv').read().splitlines()):
+        raise AssertionError('bss-string-lea.tsv exact mismatch')
     data = BIN.read_bytes()
 
     # 1. Artifact digest.
