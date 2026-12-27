@@ -9,6 +9,15 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## Updated comparison for #3912
+
+The [current table](action-wire.tsv) has **5,902 counted functions, 5,898 raw-equal and four without a matching body** (139,576 bytes).
+The change from 5,919 includes [the agreed vaults moves](../RE-001-node115-function-owners/agreed-vaults-moves.tsv) at accefaa7813.
+Nineteen counted VaultSpotMode functions left the list and two child vault writers joined it. No owner is changed by this refresh.
+The [JSON GasAuctionChange reader](../RE-010-i3912-gas-auction-json-115/README.md) at 0x46c6460 now matches after filling 20
+displacements from #115. Four helpers differ in size in that build. The list remains provisional and the identity gate remains open.
+The following sections retain the earlier measurements.
+
 ## After the owner moves
 
 [RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
