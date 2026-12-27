@@ -25,6 +25,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+EXPECTED_FRAMES_TXT_EXACT = ['routine FDE: pc=0x5d50470..0x5d506a8 (568 bytes, from readelf --debug-dump=frames-interp)', 'sort-phase callee FDE (0x5d4a3f0, called with begin, end, depth): pc=0x5d4a3f0..0x5d4a698', 'sort-phase callee FDE (0x5d497e0, called on the first 256 bytes or the whole small range): pc=0x5d497e0..0x5d498b5', 'tail callee FDE (0x61bd0e0, jumped to with the object pointer): pc=0x61bd0e0..0x61bd131', 'distinct caller FDE ranges: 9', 'caller FDE: pc=0x5d60df2..5d60f99', 'caller FDE: pc=0x5d60fa0..5d623e0', 'caller FDE: pc=0x5d789ce..5d78b40', 'caller FDE: pc=0x5e2a9cc..5e2ab7e', 'caller FDE: pc=0x5e702fc..5e704b9', 'caller FDE: pc=0x5e7c960..5e7ca7e', 'caller FDE: pc=0x5e9dd44..5e9de2b', 'caller FDE: pc=0x5f372a8..5f3740c', 'caller FDE: pc=0x5f9146c..5f916e2']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+    raise AssertionError('frames.txt exact mismatch')
+
+
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "work/hl-node-115.bin"
