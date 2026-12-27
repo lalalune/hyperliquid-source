@@ -1,0 +1,11 @@
+// Within one day's group, compare the count first, then the step discriminant.
+// Keep the row intact when updating the minimum.
+for row in samples {
+    let current = *first.get_or_insert(row);
+    let earlier = std::hint::select_unpredictable(
+        row.0 == current.0,
+        row.1 < current.1,
+        row.0 < current.0,
+    );
+    first = Some(if earlier { row } else { current });
+}

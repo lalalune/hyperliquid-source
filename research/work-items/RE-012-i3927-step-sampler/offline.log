@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
+  Default target: x86_64-pc-linux-gnu
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] Capstone 5.0.7
+$ python3 -B research/work-items/RE-012-i3927-step-sampler/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x5b2a130 2353 bytes
+before scheduling 250 fixed differences, first 0x68d
+scheduled 2249 raw equal, 2233 fixed equal, 30 relocation fields
+5 call sites, 23 bindings, four constants, observer Location and unwind checked
+placed 2353 bytes, SHA-256 c85bc4cf1a11d7d4c7ee633b4b30772377032238b08c9c51569ba7b411a4efb6
+$ python3 -B research/work-items/RE-012-i3927-step-sampler/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x5b2a130 2353 bytes
+before scheduling 250 fixed differences, first 0x68d
+scheduled 2249 raw equal, 2233 fixed equal, 30 relocation fields
+5 call sites, 23 bindings, four constants, observer Location and unwind checked
+placed 2353 bytes, SHA-256 c85bc4cf1a11d7d4c7ee633b4b30772377032238b08c9c51569ba7b411a4efb6
+$ python3 -B tools/run_tests.py --only test_node_runtime_step_sampler_115.py
+
+[1/1] test_node_runtime_step_sampler_115.py
+test_byte_mutations_and_truncation (test_node_runtime_step_sampler_115.StepSampler.test_byte_mutations_and_truncation) ... ok
+test_complete_fde_and_raw_comparison (test_node_runtime_step_sampler_115.StepSampler.test_complete_fde_and_raw_comparison) ... ok
+test_unscheduled_body_is_unequal_despite_matching_size (test_node_runtime_step_sampler_115.StepSampler.test_unscheduled_body_is_unequal_despite_matching_size) ... ok
+test_wrong_location_and_unwind (test_node_runtime_step_sampler_115.StepSampler.test_wrong_location_and_unwind) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.317s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
