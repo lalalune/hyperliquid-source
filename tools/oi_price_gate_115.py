@@ -593,6 +593,15 @@ def decode(read, va):
         if two == 0x7E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", rm, ("x", reg), 4)
+        if two == 0x38 and window[pos] in (0xF0, 0xF1) and not opsize and not rep and not repne:
+            sub = window[pos]
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("movbe register operand at %#x" % va)
+            if sub == 0xF0:
+                return finish("movbe", ("r", reg), rm, width)
+            return finish("movbe", rm, ("r", reg), width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1243,6 +1252,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movbe":
+            if row.a[0] == "r":
+                raw = self.memory.bytes_at(self.address(row.b), row.width)
+                self.put(row.a, row.width, int.from_bytes(raw, "big"))
+            else:
+                raw = (self.regs[row.b[1]] & MASK[row.width]).to_bytes(row.width, "big")
+                self.memory.put_bytes(self.address(row.a), raw)
         else:
             self.step_vector(row, op)
         return row.next
