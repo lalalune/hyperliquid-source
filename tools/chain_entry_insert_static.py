@@ -68,6 +68,17 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read
 from the authenticated node #115 artifact.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -459,7 +470,7 @@ def _rip_target(body, base, va, insn_len):
 def _fde_owner(data):
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
@@ -480,7 +491,7 @@ def body_call_census(body, base, targets):
     """Find-based direct call/jump census inside one body for the
     given target VAs. Sites inside packet owners are additionally
     validated as instruction starts by generate()."""
-    by_va = {va: [] for va in targets}
+    by_va = strict_dict_comp(((va), ([])) for va in (targets))
     for opcode in (b'\xe8', b'\xe9'):
         idx = body.find(opcode)
         while idx != -1:
@@ -495,7 +506,7 @@ def body_call_census(body, base, targets):
 def body_slot_census(body, base, slots):
     """Find-based ff 15 / ff 25 RIP-relative census inside one body
     for the given slots."""
-    by_slot = {slot: [] for slot in slots}
+    by_slot = strict_dict_comp(((slot), ([])) for slot in (slots))
     for opcode in (b'\xff\x15', b'\xff\x25'):
         idx = body.find(opcode)
         while idx != -1:
@@ -781,8 +792,7 @@ def analyze(data):
         'reference_bodies': [owners[r] for r in ('field_getter',)],
         'boundaries': {name: {'start': hex(start), 'bytes': size, 'sha256': sha}
                        for name, (start, size, sha) in BOUNDARIES.items()},
-        'worker_callees': {hex(start): {'bytes': size, 'sha256': sha}
-                           for start, (size, sha) in sorted(WORKER_CALLEES.items())},
+        'worker_callees': strict_dict_comp(((hex(start)), ({'bytes': size, 'sha256': sha})) for start, (size, sha) in (sorted(WORKER_CALLEES.items()))),
         'slot_bindings': bindings,
         'helper_slot_bindings': {
             'map_insert': [], 'get_or_insert': ['0x64e1ba8'],
