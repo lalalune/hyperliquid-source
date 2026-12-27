@@ -162,6 +162,25 @@ What the binary does (whole-FDE disassembly, verbatim in the packet):
 
 import hashlib
 import json
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 import random
 import struct
 import subprocess
@@ -783,8 +802,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = _strict_json_loads(row["inputs_json"])
+        expected = _strict_json_loads(row["expected_json"])
         got = run_case(inputs)
         if got != expected:
             mismatches += 1
