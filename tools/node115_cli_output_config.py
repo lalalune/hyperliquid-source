@@ -4,6 +4,21 @@
 Static parsing/disassembly only. This is not a target interpreter or a CLI API.
 Capstone supplies instruction boundaries; retained GNU output cross-checks them.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -93,8 +108,8 @@ class Image:
         return rows
 
     def symbol(self, index):
-        sym = next(s for s in self.sections if s['name'] == '.dynsym')
-        strings = next(s for s in self.sections if s['name'] == '.dynstr')
+        sym = _next_required((s for s in self.sections if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
+        strings = _next_required((s for s in self.sections if s['name'] == '.dynstr'), "s matching s['name'] == '.dynstr'")
         # index=-1 read the 24 bytes before .dynsym and still returned a
         # name; True/subclass indices aliased entry 1.
         need(type(index) is int and index >= 0,
@@ -159,7 +174,7 @@ def lsda(image, function, address):
         rows.append({'start': hex(function + a), 'end': hex(function + a + b),
                      'landing': hex(function + landing) if landing else None,
                      'action_offset': action})
-    section = next(s for s in image.sections if s['name'] == '.gcc_except_table')
+    section = _next_required((s for s in image.sections if s['name'] == '.gcc_except_table'), "s matching s['name'] == '.gcc_except_table'")
     need(pos == end and end <= section['offset'] + section['size']
          and (type_base is None or end <= type_base <= section['offset'] + section['size']),
          'Invalid LSDA bounds')
@@ -212,11 +227,11 @@ def observe(image):
         if target not in (0x4e4c8e0, 0x4e4ca30):
             continue
         prefix = primary[index - 3:index]
-        lea = next(x for x in prefix if x.mnemonic == 'lea' and x.op_str.startswith('rsi,'))
+        lea = _next_required((x for x in prefix if x.mnemonic == 'lea' and x.op_str.startswith('rsi,')), "x matching x.mnemonic == 'lea' and x.op_str.startswith('rsi,')")
         need(lea.operands[1].type == X86_OP_MEM and
              lea.operands[1].mem.base == X86_REG_RIP, 'Lookup name is not RIP-relative')
-        length = next(x.operands[1].imm for x in prefix
-                      if x.mnemonic == 'mov' and x.op_str.startswith('edx,'))
+        length = _next_required((x.operands[1].imm for x in prefix
+                      if x.mnemonic == 'mov' and x.op_str.startswith('edx,')), "x.operands[1].imm matching x.mnemonic == 'mov' and x.op_str.startswith('edx,')")
         va = lea.address + lea.size + lea.operands[1].mem.disp
         queries.append({'call': hex(i.address), 'target': hex(target),
                         'kind': 'presence' if target == 0x4e4c8e0 else 'value',
@@ -298,7 +313,7 @@ def collect(data):
                            'symbol': image.symbol(r['symbol_index']) if r['symbol_index'] else None})
     need(len([r for r in relocs if r['slot'] == '0x64ebcb8' and r['addend'] == hex(PRIMARY)]) == 1,
          'Missing or ambiguous constructor relocation')
-    f = next(f for f in image.fdes if f['start'] == PRIMARY)
+    f = _next_required((f for f in image.fdes if f['start'] == PRIMARY), "f matching f['start'] == PRIMARY")
     return {'schema': 1, 'target': {'release': 115, 'artifact': ARTIFACT.as_posix(),
                                   'sha256': DIGEST, 'bytes': len(data)},
             'coordinate_system': 'Linked ELF virtual addresses, before load bias',
