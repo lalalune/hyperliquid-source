@@ -541,7 +541,18 @@ def check_model_tests():
         print(f"{filename}: {expected}")
 
 
+EXPECTED_BRANCHES_LOG_EXACT = ['digest ok', 'manifest ok (22 files)', 'excerpts ok (14 windows)', 'spots ok (21)', 'frames ok', 'relocations ok (2 records)', 'literals ok (3 rwlock + 7 validate messages)', 'census ok (530 rows)', 'records ok (census, got, main, key build, key len, varint, rwlock, literals, model)', 'test_record_write_branches_115.py: ALL 137 CHECKS PASSED', 'test_record_write_115.py: 35 checks pass', 'ALL CHECKS PASSED']
+
+def branches_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BRANCHES_LOG_EXACT else 'branches.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if branches_log_exact_mismatch(open(_exact_dir / 'branches.log').read().splitlines()):
+        raise AssertionError('branches.log exact mismatch')
     data = BINARY.read_bytes()
     segments = load_segments(data)
     records = json.loads((PACKET / "records.json").read_text())
