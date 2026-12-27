@@ -6,6 +6,17 @@ import json
 from pathlib import Path
 import struct
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -224,7 +235,7 @@ from pathlib import Path
 
 p = Path(__file__).resolve().parent
 names = {"README.md", "records.json", "verify.py"}
-lines = (p / "MANIFEST.sha256").read_text().splitlines()
+lines = (p / "MANIFEST.sha256")._evidence_lines(read_text())
 seen = set()
 for line in lines:
     h, sep, name = line.partition("  ")
