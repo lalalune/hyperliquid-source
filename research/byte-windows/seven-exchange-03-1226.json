@@ -80,6 +80,126 @@
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-010-i3919-lending-attempt-callers/records.json",
    "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-2c3cf30",
+   "component": "exchange",
+   "target": "node115",
+   "label": "Perp order placement closure, answer (0x2c3cf30); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "start": 46386992,
+   "end": 46387928,
+   "target_body_sha256": "a37829ce2b369d2ba2018b35b146d5a72eeacb4e4a9c7c8cd89ba44f54238b68",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-perp-place-closures-match/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 936,
+    "body_sha256": "a37829ce2b369d2ba2018b35b146d5a72eeacb4e4a9c7c8cd89ba44f54238b68"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-5598040",
+   "component": "dex-registry",
+   "target": "node115",
+   "label": "Perp order placement closure, answer (0x5598040); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "start": 89751616,
+   "end": 89752552,
+   "target_body_sha256": "07bfcf417f8284f324b2654655d116c80ba009d6a687e832bf9f8195169c8b0c",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-perp-place-closures-match/placed.bin",
+    "encoding": "binary",
+    "offset": 936,
+    "length": 936,
+    "body_sha256": "07bfcf417f8284f324b2654655d116c80ba009d6a687e832bf9f8195169c8b0c"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-2c3cb80",
+   "component": "exchange",
+   "target": "node115",
+   "label": "Perp order placement closure, nested answer (0x2c3cb80); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "start": 46386048,
+   "end": 46386992,
+   "target_body_sha256": "02dcc4f63ec81b753cb6cdc67fda64849a0139bcad86a74f198e444ae19d647a",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-perp-place-closures-match/placed.bin",
+    "encoding": "binary",
+    "offset": 1872,
+    "length": 944,
+    "body_sha256": "02dcc4f63ec81b753cb6cdc67fda64849a0139bcad86a74f198e444ae19d647a"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-559c760",
+   "component": "orderbook",
+   "target": "node115",
+   "label": "Perp order placement closure, nested answer (0x559c760); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "start": 89769824,
+   "end": 89770768,
+   "target_body_sha256": "eb4c0b414eacc3419723430d99a03525daa080bcbcc9ce6f85d56912e5d70f62",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-perp-place-closures-match/placed.bin",
+    "encoding": "binary",
+    "offset": 2816,
+    "length": 944,
+    "body_sha256": "eb4c0b414eacc3419723430d99a03525daa080bcbcc9ce6f85d56912e5d70f62"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-559cd60",
+   "component": "dex-registry",
+   "target": "node115",
+   "label": "Perp order placement closure, answer, dexes at +0x4630 (0x559cd60); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "start": 89771360,
+   "end": 89772296,
+   "target_body_sha256": "1f69cdddb772381436423425e795cf5699f27ce246031e08e21128bc0dd1d922",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-perp-place-closures-match/placed.bin",
+    "encoding": "binary",
+    "offset": 3760,
+    "length": 936,
+    "body_sha256": "1f69cdddb772381436423425e795cf5699f27ce246031e08e21128bc0dd1d922"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-559d110",
+   "component": "dex-registry",
+   "target": "node115",
+   "label": "Perp order placement closure, nested answer, dexes at +0x4630 (0x559d110); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "start": 89772304,
+   "end": 89773248,
+   "target_body_sha256": "5e9a03bbc68f99ad4d44c2880400dbe0498d1d96e28902835dfe3ac73c820d8a",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-perp-place-closures-match/placed.bin",
+    "encoding": "binary",
+    "offset": 4696,
+    "length": 944,
+    "body_sha256": "5e9a03bbc68f99ad4d44c2880400dbe0498d1d96e28902835dfe3ac73c820d8a"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
+   "relocations": null
   }
  ]
 }
