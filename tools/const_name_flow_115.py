@@ -568,6 +568,16 @@ def decode(read, va):
         if two == 0x7E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # SSE4.1 dot products with imm8 masks; other 66 0F3A
+            # forms stay undecodable here.
+            three = window[pos]
+            if three in (0x40, 0x41):
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("dpps" if three == 0x40 else "dppd",
+                              ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1238,6 +1248,31 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("dpps", "dppd"):
+            # imm8 high nibble masks which lane products enter the
+            # sum; low nibble masks which destination lanes receive
+            # it (the rest are zeroed).
+            size = 4 if op == "dpps" else 8
+            count = 16 // size
+
+            def lane_float(value, index):
+                bits = (value >> (8 * size * index)) & MASK[size]
+                if size == 8:
+                    return to_float(bits)
+                return struct.unpack("<f", struct.pack("<I", bits))[0]
+
+            source = self.vector(row.b)
+            total = sum(lane_float(self.xmm[row.a[1]], index) *
+                        lane_float(source, index)
+                        for index in range(count)
+                        if row.target >> (4 + index) & 1)
+            if size == 8:
+                packed = to_bits(total)
+            else:
+                packed = struct.unpack("<I", struct.pack("<f", total))[0]
+            self.xmm[row.a[1]] = sum(
+                (packed if row.target >> index & 1 else 0)
+                << (8 * size * index) for index in range(count))
         else:
             self.step_vector(row, op)
         return row.next
