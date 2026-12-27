@@ -174,6 +174,13 @@ def records(cfg, node, b):
 
 def verify():
     node = Node(); doc = json.loads((HERE / 'records.json').read_text()); blob = (HERE / 'bodies.bin').read_bytes()
+    cases = json.loads((HERE / 'build.json').read_text())['cases']
+    assert doc['target_sha256'] == SHA, 'records target'
+    assert [r['address'] for r in doc['records']] == [c['address'] for c in cases], 'records are not exactly the build.json cases'
+    assert [r['source_offset'] for r in doc['records']] == [sum(x['size'] for x in doc['records'][:i]) for i in range(len(doc['records']))], 'record offsets'
+    assert len(blob) == sum(r['size'] for r in doc['records']), 'bodies.bin length'
+    for r in doc['records']:
+        assert len(r['relocations']) == len(r['operands']), r['address']
     for r in doc['records']:
         body = blob[r['source_offset']:r['source_offset'] + r['size']]; target = node.read(r['start'], r['size'])
         assert node.fde[r['start']] == r['end'] and sha(body) == r['source_body_sha256'] and sha(target) == r['target_body_sha256']
