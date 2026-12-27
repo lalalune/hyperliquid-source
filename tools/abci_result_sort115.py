@@ -5,6 +5,21 @@ The fixed windows are instruction-aligned observations, not a general x86
 instruction decoder. Earlier proposals supply the surrounding context; the
 selected unwind ranges are the only new code bodies examined here.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import csv
 import hashlib
@@ -328,7 +343,7 @@ def validate_relocations(rows, selected):
 
 def location(data, secs, rows, address, expected_line, expected_col, expected_suffix):
     _require_fields('mapped_offset', 'read_va', 'struct')
-    row = next(r for r in rows if r['slot'] == address)
+    row = _next_required((r for r in rows if r['slot'] == address), "r matching r['slot'] == address")
     n, line, col = struct.unpack('<QII', read_va(data, secs, address + 8, 16))
     if n == 0 or n > 256:
         raise ValueError('invalid Location path length')
