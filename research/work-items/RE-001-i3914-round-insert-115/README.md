@@ -58,6 +58,46 @@ Every helper comparison uses its complete compiler body. The layout,
 source expressions and compiler choices are hypotheses. These helpers
 already have registrations. No additional helper credit or gate change.
 
+## Four typed helpers in separate builds
+
+The [primary comparison](matched.json) still has 14/18 matching direct
+helpers. The four other bodies can be reproduced with the same round
+and claim types under two additional compiler configurations. These
+windows already have registrations using layout representatives.
+This checks the concrete probe types without registering duplicates.
+
+| Node #115 FDE start | Method | Bytes | Equal outside fields |
+| --- | --- | ---: | ---: |
+| 0x2385d50 | Round iterator next | 534 | 518/518 |
+| 0x238db80 | Claim iterator next | 555 | 539/539 |
+| 0x24231d0 | Round entry or_default | 388 | 368/368 |
+| 0x24214d0 | Claim entry or_default | 427 | 407/407 |
+
+The [supplement](supplement.json) records complete object bodies and
+fields. All four ranges, CFA programs, normalized CIEs, personalities,
+exception tables, type lists and call sites agree. Each name is compared
+to the symbol at its primary call. Only crate disambiguators for base and
+signature_pair_probe may differ for the standalone library.
+
+* **Iterators.** Keep the paired source and both iterator overrides, but
+  use four codegen units. Both names recur unchanged in the new caller.
+  Its 6,949 bytes differ from the 5,216-byte target. The two 32-byte
+  iterator shortfalls disappear. Both panic paths in each iterator
+  name navigate.rs at 534:47 and 161:36 and use the unwrap_failed slot.
+* **Defaults.** Use the paired tracker types with the original sibling
+  base map, before the map-insertion substitutions. Replace main with
+  [typed entry references](entry.rs), keeping an additional consumer of
+  vacant insertion as in the [entry census](../RE-012-node115-wave20-fp-base-node-forks-census/README.md).
+  Build a library object with one codegen unit, PIE relocation model
+  and LTO off. Both functions call tree insert_entry and deque insert_mut.
+  The target addresses start FDEs. Their bodies are not claimed here.
+  The bounds message and expect_failed slot agree. The source location
+  differs: lib.rs 172:63 in the probe versus entry.rs 64:17 in #115.
+
+The 18 four-byte fields are excluded from the fixed-byte count. Neither
+the original build flags nor a single build matching all helpers has
+been established. No coverage or gate change.
+
 ## Earlier controls
 
 [build.py](build.py) specializes the [digest insertion probe](../RE-001-i3914-digest-vote-pair-115/README.md)
@@ -206,6 +246,7 @@ the pinned node and a writable work/ directory.
 
 ```sh
 p=research/work-items/RE-001-i3914-round-insert-115
+python3 -B "$p/verify.py" --rebuild-helpers
 python3 -B "$p/verify.py" --rebuild-match
 # Include all earlier experiments as well
 python3 -B "$p/verify.py" --rebuild

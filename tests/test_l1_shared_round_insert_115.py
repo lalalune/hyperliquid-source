@@ -224,3 +224,43 @@ class RoundInsert(unittest.TestCase):
                 site[2] += 1
         with self.assertRaisesRegex(ValueError, "borrow landing pads"):
             v.compare_borrow(native, linked, raw, result["fields"], sites)
+
+    def test_typed_helpers(self):
+        v.verify_supplement(self.target, False)
+        report = json.loads((PKT / "supplement.json").read_bytes())
+        self.assertEqual(sum(r["fixed"] for r in report["observations"]), 1832)
+        self.assertEqual(sum(r["length"] for r in report["observations"]), 1904)
+
+    def test_typed_helper_controls(self):
+        primary = json.loads((PKT / "matched.json").read_bytes())
+        original = json.loads((PKT / "supplement.json").read_bytes())["cases"]
+        for group in ("iterators", "entries"):
+            for index in range(2):
+                cases = copy.deepcopy(original)
+                item = cases[group][index]
+                item["name"] += "_wrong"
+                with self.assertRaisesRegex(ValueError, "typed helper"):
+                    v.supplemental(self.target, primary, cases)
+                cases = copy.deepcopy(original)
+                item = cases[group][index]
+                item["unwind"]["cfa"] += "00"
+                with self.assertRaisesRegex(ValueError, "helper unwind"):
+                    v.supplemental(self.target, primary, cases)
+                cases = copy.deepcopy(original)
+                item = cases[group][index]
+                body = bytearray.fromhex(item["body"])
+                body[0] ^= 1
+                item["body"] = body.hex()
+                with self.assertRaisesRegex(ValueError, "helper fixed bytes"):
+                    v.supplemental(self.target, primary, cases)
+
+    def test_typed_locations(self):
+        primary = json.loads((PKT / "matched.json").read_bytes())
+        cases = json.loads((PKT / "supplement.json").read_bytes())["cases"]
+        cases["iterators"][0]["locations"][0][-1] += 1
+        with self.assertRaisesRegex(ValueError, "iterator locations"):
+            v.supplemental(self.target, primary, cases)
+        cases["iterators"][0]["locations"][0][-1] -= 1
+        cases["entries"][1]["data"][0] = "wrong"
+        with self.assertRaisesRegex(ValueError, "bounds message"):
+            v.supplemental(self.target, primary, cases)
