@@ -14,6 +14,21 @@ with git show, so it works on any revision
 present locally. Exit status 1 when ids are missing or window
 records were changed back, 0 otherwise. Read-only.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse, json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
 
@@ -213,7 +228,7 @@ def superseded(lost, parents, merged):
     held = {(w.get("target"), w.get("start"), w.get("end")) for w in merged.values()}
     sup, real = [], []
     for wid in lost:
-        w = next(p[wid] for p in parents if wid in p)
+        w = _next_required((p[wid] for p in parents if wid in p), 'p[wid] matching wid in p')
         (sup if (w.get("target"), w.get("start"), w.get("end")) in held else real).append(wid)
     return sup, real
 
