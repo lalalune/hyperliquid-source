@@ -364,6 +364,18 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 3 and vex3 & 3 == 1 and (vex3 >> 7) in (0,) and window[pos + 2] in (68,):
+            two = window[pos + 2]
+            src1 = (~(vex3 >> 3)) & 15
+            vexw = vex3 >> 7
+            pos += 3
+            rex = (0 if vex2 & 0x80 else 4) | (0 if vex2 & 0x40 else 2) | (0 if vex2 & 0x20 else 1)
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish({0x44: "vpclmulqdq"}[two], ("x", reg), rm, 16, cc=src1, target=value)
+
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1048,6 +1060,15 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "vpclmulqdq":
+            src1, src2 = self.xmm[row.cc], self.vector(row.b)
+            a = (src1 >> (64 if row.target & 1 else 0)) & ((1 << 64) - 1)
+            b = (src2 >> (64 if row.target & 16 else 0)) & ((1 << 64) - 1)
+            out = 0
+            for i in range(64):
+                if (b >> i) & 1:
+                    out ^= a << i
+            self.xmm[row.a[1]] = out & ((1 << 128) - 1)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
