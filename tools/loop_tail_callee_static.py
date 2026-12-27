@@ -99,6 +99,31 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -351,8 +376,8 @@ def body_record(data, start, end, want_sha, extents):
                                           + section['size']):
             offset = section['offset'] + (start
                                            - section['address'])
-    return {'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+    return {'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
 
 
@@ -402,8 +427,8 @@ def exports(data, role):
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel',
          '--no-show-raw-insn',
-         '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+         '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
@@ -415,8 +440,8 @@ def disasm_rows(data, start, end):
         name = tmp.name
     try:
         text = subprocess.run(
-            ['objdump', '-d', '--start-address', hex(start),
-             '--stop-address', hex(end), name],
+            ['objdump', '-d', '--start-address', _hex_strict(start),
+             '--stop-address', _hex_strict(end), name],
             check=True, capture_output=True, text=True).stdout
     finally:
         Path(name).unlink()
@@ -461,7 +486,7 @@ def resolve_slots(data):
         check(slot in relocs, f'no relocation for {slot:#x}')
         typ, sym, add = relocs[slot]
         check(typ == 8, f'slot {slot:#x} not RELATIVE')
-        got[hex(slot)] = hex(add)
+        got[_hex_strict(slot)] = _hex_strict(add)
         check(add == want,
               f'slot {slot:#x} -> {add:#x}, want {want:#x}')
     return got
@@ -481,10 +506,10 @@ def rela_refs(data, roles):
         va = starts[role]
         out[role] = {
             'addend_hits': sorted(
-                hex(off) for off, (t, s, a) in relocs.items()
+                _hex_strict(off) for off, (t, s, a) in relocs.items()
                 if a == va),
             'offset_hits': sorted(
-                hex(off) for off, (t, s, a) in relocs.items()
+                _hex_strict(off) for off, (t, s, a) in relocs.items()
                 if off == va),
         }
     return out
@@ -504,7 +529,7 @@ def call_census(data, target):
                               signed=True)
         if va0 + i + 5 + disp == target:
             (calls if buf[i] == 0xE8 else jmps).append(
-                hex(va0 + i))
+                _hex_strict(va0 + i))
     return {'calls': calls, 'jmps': jmps}
 
 
@@ -544,7 +569,7 @@ def lea_census(data):
                                       'little', signed=True)
                 tgt = va0 + i + 6 + disp
             if tgt in inv:
-                hits[inv[tgt]].append(hex(va0 + i))
+                hits[inv[tgt]].append(_hex_strict(va0 + i))
                 if rex:
                     spans.append((i, i + 7))
 
@@ -570,7 +595,7 @@ def absolute_refs(data):
                 i = data.find(pat, i)
                 if i < 0:
                     break
-                hits.append(hex(i))
+                hits.append(_hex_strict(i))
                 i += 1
             out[f'{name}_{width}'] = hits
     ranges = [(0x5CDF300, 0x5CDF3DF), (0x5CDF3E0, 0x5CDF40B)]
@@ -584,9 +609,9 @@ def absolute_refs(data):
         for idx, val in enumerate(vals):
             if any(lo <= val < hi for lo, hi in ranges):
                 interior.append({'section': sec['name'],
-                                 'offset': hex(sec['offset']
+                                 'offset': _hex_strict(sec['offset']
                                                + idx * 8),
-                                 'value': hex(val)})
+                                 'value': _hex_strict(val)})
     out['interior_aligned'] = interior
     return out
 
@@ -601,7 +626,7 @@ def pt_tls(data):
         if typ == 7:
             off, vaddr, _p, filesz, memsz = \
                 struct.unpack_from('<QQQQQ', data, base + 8)
-            return {'offset': hex(off), 'vaddr': hex(vaddr),
+            return {'offset': _hex_strict(off), 'vaddr': _hex_strict(vaddr),
                     'filesz': filesz, 'memsz': memsz}
     raise ValueError('no PT_TLS header')
 
@@ -645,10 +670,10 @@ def verify_callers(data):
             check(bool(rdi_rows),
                   f'no rdi setup before {site:#x}')
             records.append({
-                'site': hex(site), 'body': hex(start),
-                'rdi_setup': hex(rdi_rows[-1]),
-                'rsi_zero': hex(xor_rows[-1]),
-                'cell_lea': hex(cell_leas[0]),
+                'site': _hex_strict(site), 'body': _hex_strict(start),
+                'rdi_setup': _hex_strict(rdi_rows[-1]),
+                'rsi_zero': _hex_strict(xor_rows[-1]),
+                'cell_lea': _hex_strict(cell_leas[0]),
             })
     return records
 
@@ -673,7 +698,7 @@ def body_structure(data, start, end):
         if mnem == 'call':
             if '*' in ins:
                 m = re.search(r'#\s*([0-9a-f]+)', txt)
-                slot_calls[va] = (hex(int(m.group(1), 16))
+                slot_calls[va] = (_hex_strict(int(m.group(1), 16))
                                   if m else None)
             else:
                 direct_calls.append(va)
@@ -683,12 +708,12 @@ def body_structure(data, start, end):
             if '(' in dst:
                 stores.append(va)
     return {
-        'rets': [hex(v) for v in rets],
-        'backward_targets': [hex(v) for v in sorted(backward)],
-        'lock_sites': [hex(v) for v in locks],
-        'slot_calls': {hex(k): v for k, v in slot_calls.items()},
-        'direct_calls': [hex(v) for v in direct_calls],
-        'stores': [hex(v) for v in stores],
+        'rets': [_hex_strict(v) for v in rets],
+        'backward_targets': [_hex_strict(v) for v in sorted(backward)],
+        'lock_sites': [_hex_strict(v) for v in locks],
+        'slot_calls': {_hex_strict(k): v for k, v in slot_calls.items()},
+        'direct_calls': [_hex_strict(v) for v in direct_calls],
+        'stores': [_hex_strict(v) for v in stores],
     }
 
 
@@ -719,10 +744,10 @@ def dispatcher_sites(data):
               and int(m.group(1), 16) == spec['branch_target'],
               f'branch drift at {call:#x}')
         out.append({
-            'call': hex(call), 'setup': hex(spec['setup']),
-            'test': hex(spec['test']),
-            'branch': hex(spec['branch']),
-            'branch_target': hex(spec['branch_target']),
+            'call': _hex_strict(call), 'setup': _hex_strict(spec['setup']),
+            'test': _hex_strict(spec['test']),
+            'branch': _hex_strict(spec['branch']),
+            'branch_target': _hex_strict(spec['branch_target']),
             'on_null': spec['on_null'],
         })
     return out
@@ -732,9 +757,9 @@ def dispatcher_guards(data):
     start, end, _sha = PINNED_BODIES['dispatcher']
     rows = disasm_rows(data, start, end)
     return {
-        'cell_defs': [hex(va) for va, txt in rows
+        'cell_defs': [_hex_strict(va) for va, txt in rows
                       if 'lea -0x418(%rax),%r15' in ' '.join(txt.split())],
-        'guard_cmps': [hex(va) for va, txt in rows
+        'guard_cmps': [_hex_strict(va) for va, txt in rows
                        if '0xfffffffffffffbf0' in txt],
     }
 
@@ -765,7 +790,7 @@ def tls_record(data):
         'memsz': hdr['memsz'],
         'cell_fs_offset': '-0x418',
         'state_fs_offset': '-0x410',
-        'cell_template_offset': hex(template_off),
+        'cell_template_offset': _hex_strict(template_off),
         'cell_in_zero_region': template_off >= hdr['filesz'],
     }
 
