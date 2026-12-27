@@ -36,6 +36,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 FAILURES = []
 
@@ -125,8 +150,8 @@ def main():
         else:
             ok("exhibit %s strict %d" % (name, strict))
         regen = subprocess.run(
-            ["objdump", "-d", "--start-address=%s" % hex(s),
-             "--stop-address=%s" % hex(e), binary],
+            ["objdump", "-d", "--start-address=%s" % _hex_strict(s),
+             "--stop-address=%s" % _hex_strict(e), binary],
             capture_output=True, text=True).stdout
         strip = lambda t: "\n".join(
             l for l in t.splitlines() if "file format" not in l)
@@ -162,9 +187,9 @@ def main():
         got_tgt = site + 5 + rel
         if got_op != op or got_tgt != tgt:
             fail("site %s: op %s target %s != expected %s -> %s"
-                 % (hex(site), hex(got_op), hex(got_tgt), hex(op), hex(tgt)))
+                 % (_hex_strict(site), _hex_strict(got_op), _hex_strict(got_tgt), _hex_strict(op), _hex_strict(tgt)))
         else:
-            ok("site %s -> %s" % (hex(site), hex(tgt)))
+            ok("site %s -> %s" % (_hex_strict(site), _hex_strict(tgt)))
 
     # 5. full-.text raw census
     text_va, text_off, text_size = None, None, None
@@ -196,9 +221,9 @@ def main():
             got = counts[tgt]
             if got != [e8, e9]:
                 fail("census %s: E8=%d E9=%d != expected E8=%d E9=%d"
-                     % (hex(tgt), got[0], got[1], e8, e9))
+                     % (_hex_strict(tgt), got[0], got[1], e8, e9))
             else:
-                ok("census %s: E8=%d E9=%d" % (hex(tgt), e8, e9))
+                ok("census %s: E8=%d E9=%d" % (_hex_strict(tgt), e8, e9))
 
     # 6. .rela.dyn slots
     rela = subprocess.run(["readelf", "-r", binary],
@@ -213,9 +238,9 @@ def main():
                          % slot, re.M)
         mm = pat.search(rela)
         if not mm or int(mm.group(1), 16) != handler:
-            fail("rela slot %s != handler %s" % (hex(slot), hex(handler)))
+            fail("rela slot %s != handler %s" % (_hex_strict(slot), _hex_strict(handler)))
         else:
-            ok("rela slot %s -> %s" % (hex(slot), hex(handler)))
+            ok("rela slot %s -> %s" % (_hex_strict(slot), _hex_strict(handler)))
 
     # 7. disjointness (range-only collector)
     def collect(obj, out, in_exhibits=False, top=False):
