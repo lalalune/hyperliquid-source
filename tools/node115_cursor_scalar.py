@@ -6,6 +6,25 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -124,7 +143,7 @@ def call_sites(data):
             if pos < 0:
                 break
             addr = TEXT_START + pos - TEXT_FILE
-            if addr + 5 + struct.unpack_from('<i', data, pos + 1)[0] == START:
+            if addr + 5 + _unpack_from_strict('<i', data, pos + 1)[0] == START:
                 raw = data[pos:pos + 5]
                 require_target(addr, raw)
                 found.append({'address': addr, 'opcode': 'call' if opcode == 0xe8 else 'jmp',
@@ -196,7 +215,7 @@ def collect(data):
         raise ValueError('following padding mismatch')
     callers = call_sites(data)
     caller_fde = 0xcbe674
-    length, delta, disp, extent = struct.unpack_from('<IIiI', data, caller_fde)
+    length, delta, disp, extent = _unpack_from_strict('<IIiI', data, caller_fde)
     if (length, caller_fde + 4 - delta, caller_fde + 8 + disp, extent) != (80, CIE, 0x1621f30, 0x11c4):
         raise ValueError('caller FDE mismatch')
     return {'target_sha256': SHA, 'target_size': SIZE, 'function': {
