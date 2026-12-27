@@ -651,6 +651,17 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # SSE4.1 immediate blends; other 66 0F3A forms stay
+            # undecodable here.
+            three = window[pos]
+            if three in (0x0C, 0x0D, 0x0E):
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish({12: "blendps", 13: "blendpd",
+                               14: "pblendw"}[three], ("x", reg), rm, 16,
+                              target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1257,6 +1268,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("blendps", "blendpd", "pblendw"):
+            # imm8 bit i selects the source lane when set and keeps
+            # the destination lane when clear (dword / qword / word
+            # granularity; blendpd uses only imm8[1:0]).
+            size = {"blendps": 4, "blendpd": 8, "pblendw": 2}[op]
+            source, result = self.vector(row.b), 0
+            for index in range(16 // size):
+                shift = 8 * size * index
+                chosen = source if row.target >> index & 1 \
+                    else self.xmm[row.a[1]]
+                result |= ((chosen >> shift) & MASK[size]) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
