@@ -357,6 +357,38 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x8B:
+        # AVX512F/VL integer compress-store,
+        # 128-bit unmasked register dest
+        # (EVEX.128.66.0F38 8B /r: W=0
+        # vpcompressd, W=1 vpcompressq):
+        # source in ModRM reg (EVEX.R/R'),
+        # dest in r/m, EVEX.vvvv unused (must
+        # be 1111b, checked in the P1 mask).
+        # Only aaa=0, z=0, b=0, L'L=00 accepted
+        # (P2 exactly 0x08); a memory dest or
+        # registers above xmm15 raise
+        # EvidenceError (no k registers, and
+        # the memory-dest form is unmodelled).
+        # With no writemask every element is
+        # stored, so the result is the full
+        # 128-bit source.
+        op = "vpcompressq" if window[pos + 1] & 0x80 else "vpcompressd"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpcompress memory dest at %#x" % va)
+        source = reg | evex_r | evex_rr
+        dest = rm | evex_b | (evex_x << 1)
+        if dest > 15 or source > 15:
+            raise EvidenceError("vpcompress register at %#x" % va)
+        return finish(op, ("x", dest), ("x", source), 16, cc=0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1505,21 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcompressd", "vpcompressq"):
+            # AVX512F/VL integer compress-store,
+            # 128-bit unmasked register dest
+            # (EVEX.128.66.0F38 8B /r, W=0
+            # vpcompressd / W=1 vpcompressq):
+            # with aaa=0 no writemask is
+            # applied, so every dword (d) or
+            # qword (q) element of the source
+            # is stored into the destination in
+            # order and the full 128-bit source
+            # is the result.  Native-verified
+            # against AVX512F/VL execution.  The
+            # source is read before dest is
+            # written, so dest may alias it.
+            self.xmm[row.a[1]] = self.vector(row.b) & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
