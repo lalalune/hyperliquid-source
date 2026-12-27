@@ -41,12 +41,15 @@ class Glue:
 
     def ask(self, a, depth=0):
         """-> (only release code, reaches a free, first reason against it)"""
-        if a in self.memo:
-            return self.memo[a]
-        self.memo[a] = True, False, ''  # a recursive drop
+        # The verdict depends on depth (the DEPTH budget and which argument
+        # registers are allowed), so the memo is keyed by depth as well: a
+        # function first reached past the budget must not poison a later
+        # shallow ask of the same function.
         if a not in self.b.end or depth > DEPTH:
-            self.memo[a] = False, False, 'leaves the code that is read'
-            return self.memo[a]
+            return False, False, 'leaves the code that is read'
+        if (a, depth) in self.memo:
+            return self.memo[a, depth]
+        self.memo[a, depth] = True, False, ''  # a recursive drop
         targets, free, args = self.body(a)
         free, against = bool(free), ''
         if self.b.types[a] or self.b.first_party(a):
@@ -66,8 +69,8 @@ class Glue:
                 ok, more, _ = self.ask(t, depth + 1)
                 free |= more
                 against = '' if ok else 'calls %#x' % t
-        self.memo[a] = not against, free and not self.blind, against
-        return self.memo[a]
+        self.memo[a, depth] = not against, free and not self.blind, against
+        return self.memo[a, depth]
 
     def is_glue(self, a):
         ok, free, _ = self.ask(a)
