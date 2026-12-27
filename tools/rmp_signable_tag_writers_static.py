@@ -37,6 +37,21 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read from
 the authenticated node #115 artifact.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -109,7 +124,7 @@ def read(data, va, n):
 
 def relocations(data):
     """All .rela.dyn entries as (slot, type, addend, addend file offset)."""
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = []
     for i, (off, info, add) in enumerate(
             struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])):
@@ -172,7 +187,7 @@ def call_census(data, targets):
     containing FDE for each site. targets maps role -> VA. Sites are raw
     byte-pattern hits; sites inside packet owners are additionally
     validated as instruction starts by generate()."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     _summary, extents, _records = fde_extents(data)
@@ -205,7 +220,7 @@ def call_census(data, targets):
 def slot_census(data, slot):
     """Every ff 15 / ff 25 RIP-relative reference to a slot in .text,
     with the containing FDE for each site."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     _summary, extents, _records = fde_extents(data)
@@ -640,7 +655,7 @@ def generate(binary, output):
         raise ValueError('expected pinned node115')
     result = analyze(data)
     readelf = executable('readelf', ['-wf', str(binary)], marker='FDE').splitlines()
-    eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
+    eh = _next_required((s for s in sections(data) if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
 
     def record(line):
         off, size = int(line.split()[0], 16), int(line.split()[1], 16)
