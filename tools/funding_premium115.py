@@ -339,6 +339,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex1, vex2 = window[pos], window[pos + 1]
+        if (vex1 & 31) == 2 and window[pos + 2] == 0xF7 and (vex2 & 7) == 0:
+            src1 = (~(vex2 >> 3)) & 15
+            pos += 3
+            reg, rm = modrm()
+            if not vex1 & 0x80:
+                reg += 8
+            return finish("bextr", ("r", reg), rm, 8 if vex2 & 0x80 else 4, cc=src1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -935,6 +944,17 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "bextr":
+            _ctrl = self.regs[row.cc]
+            _start = _ctrl & 0xFF
+            _len = (_ctrl >> 8) & 0xFF
+            _src = self.get(row.b, width)
+            _result = (_src >> _start) & ((1 << _len) - 1) if _len else 0
+            _result &= (1 << (8 * width)) - 1
+            self.put(row.a, width, _result)
+            self.zf = _result == 0
+            self.cf = self.of = self.sf = False
+            self.pf = bin(_result & 0xFF).count("1") % 2 == 0
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
