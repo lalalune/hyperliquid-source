@@ -114,15 +114,41 @@ def _norm(text):
 
 
 def _pins(mapping):
-    return {int(a): tuple(v) for a, v in mapping.items()}
+    # Frozen pins spell addresses as plain decimal strings and
+    # rows as [bytes-hex, text].  int()/tuple() conversion
+    # would launder bool/float/underscore/whitespace address
+    # spellings (1.9 -> 1, '1_0' -> 10) and a str row ('ab'
+    # -> ('a', 'b')) into pins for the wrong instruction.
+    if type(mapping) is not dict:
+        raise PacketError('pins must be an exact dict')
+    out = {}
+    for address, row in mapping.items():
+        if type(address) is not str or not address.isascii() \
+                or not address.isdigit() \
+                or (len(address) > 1 and address[0] == '0'):
+            raise PacketError(f'pin address is not plain decimal: {address!r}')
+        if type(row) not in (list, tuple) or len(row) != 2 \
+                or any(type(cell) is not str for cell in row):
+            raise PacketError(f'pin row at {address} is not a [hex, text] pair')
+        out[int(address)] = tuple(row)
+    return out
 
 
 def _check_rows(rows, pins, what):
+    if type(rows) is not dict or type(pins) is not dict:
+        raise PacketError(f'{what} rows and pins must be exact dicts')
     for address, want in pins.items():
-        if rows.get(address) != want:
+        if type(address) is not int:
+            raise PacketError(f'{what} pin address is not an exact int: {address!r}')
+        # A bool/float key hashes and compares equal to the
+        # address it aliases, so rows.get() would accept a
+        # row filed under a spelling that is not an address.
+        got = [row for key, row in rows.items()
+               if type(key) is int and key == address]
+        if not got or got[0] != want:
             raise PacketError(
                 f'{what} instruction at {address:#x} differs: '
-                f'{rows.get(address)!r} != {want!r}')
+                f'{(got[0] if got else None)!r} != {want!r}')
     return rows
 
 
