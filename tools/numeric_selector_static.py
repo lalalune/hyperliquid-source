@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Digest-bound numeric-selector projections, not an instruction interpreter."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -168,9 +183,9 @@ def caller_branches(data):
 
 def extract(data):
     spec=specification();ss,read=reader(data);_,fs,_=fde_extents(data)
-    sec=next(s for s in ss if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in ss if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
-    dyn=next(s for s in ss if s['name']=='.dynsym');strings_sec=next(s for s in ss if s['name']=='.dynstr');strings=data[strings_sec['offset']:strings_sec['offset']+strings_sec['size']]
+    dyn=_next_required((s for s in ss if s['name']=='.dynsym'), "s matching s['name']=='.dynsym'");strings_sec=_next_required((s for s in ss if s['name']=='.dynstr'), "s matching s['name']=='.dynstr'");strings=data[strings_sec['offset']:strings_sec['offset']+strings_sec['size']]
     facts=[];bindings={};exports={};native_frames=[]
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)/'node115.elf';path.write_bytes(data)
