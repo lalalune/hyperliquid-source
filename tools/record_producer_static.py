@@ -105,6 +105,21 @@ never executed; byte values are recorded exactly as decoded.
 
 from __future__ import annotations
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import bisect
 import hashlib
 import json
@@ -1224,7 +1239,7 @@ def caller_census(data):
             return f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
         return None
 
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
@@ -1275,7 +1290,7 @@ RIP_OPS = (0x8D, 0x8B, 0x89, 0x88, 0x39, 0x3B)
 
 def rip_references(data, target):
     """Rip-relative references to an exact address anywhere in .text."""
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base = text_sec['address']
     body = bytes(data[text_sec['offset']:
                       text_sec['offset'] + text_sec['size']])
@@ -1304,7 +1319,7 @@ def rip_references(data, target):
 
 def slot_census(data):
     """The six indirect-invocation boundaries, from the relocations."""
-    rela = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     entries = {}
     for i in range(rela['size'] // 24):
         off, typ, add = struct.unpack_from('<QQq', data,
