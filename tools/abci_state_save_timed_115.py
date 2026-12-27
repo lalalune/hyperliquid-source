@@ -12,6 +12,17 @@ is compared with independently written Python reconstructions. Every conditional
 flipped and must be caught, and deliberately wrong reconstructions are negative controls. The
 target is read, never executed. Every number in the output comes from ELF bytes or from these runs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -155,7 +166,7 @@ def rodata_bytes(image, va, n):
 def roles_for(image, start):
     if type(start) is not int or start not in DIRECT:
         raise Fail(f"{start!r} is not a reconstructed body")
-    roles = {v: k for k, v in DIRECT[start].items()}
+    roles = strict_dict_comp(((v), (k)) for k, v in (DIRECT[start].items()))
     for name in USED_SLOTS[start]:
         if SLOTS[name] not in image.slots:
             raise Fail(f"slot {SLOTS[name]:#x} has no relocation")
@@ -956,7 +967,7 @@ def generate(out_dir):
         summary["bodies"][f"{start:#x}"] = {
             "fde": [f"{lo:#x}", f"{hi:#x}"], "instructions": len(insns), "cases": len(cases),
             "direct_callees": {k: f"{v:#x}" for k, v in sorted(DIRECT[start].items())},
-            "slot_callees": {k: f"{image.slots[SLOTS[k]]:#x}" for k in USED_SLOTS[start]},
+            "slot_callees": strict_dict_comp(((k), (f"{image.slots[SLOTS[k]]:#x}")) for k in (USED_SLOTS[start])),
             "outcomes": len(counts), "outcome_counts": dict(sorted(counts.items())),
             "result_digest": digest.hexdigest(),
             "instructions_reached": sum(1 for insn in insns if insn.va in seen)}
