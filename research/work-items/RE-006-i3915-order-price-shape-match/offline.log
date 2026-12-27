@@ -1,0 +1,10 @@
+$ python3 -B research/work-items/RE-006-i3915-order-price-shape-match/verify.py --rebuild --controls
+node115-i3915-order-price-shape-5a21510: 0x5a21510..0x5a21ed0 (2496 B) raw=2278/2496 relocs=60 nonrel_diff=0 unwind=equal:27b8afcd30050333 (fde=84, lsda=49)
+node115-i3915-order-price-shape-5a21ed0: 0x5a21ed0..0x5a22890 (2496 B) raw=2278/2496 relocs=60 nonrel_diff=0 unwind=equal:27b8afcd30050333 (fde=84, lsda=49)
+summary (rebuild): windows=2 bytes=4992 raw_equal=4556/4992 nonrel_diff=0 bodies_sha256=9292ce76829f1cf091721825d4214bfcc881180df0be6fa2ae6acb740ccff6ca
+controls (static): non_reloc_flips_rejected=4512 reloc_bytes_verified=480 structural_controls_passed=17 compiled_source_mutations_rejected=2
+$ python3 -B research/work-items/RE-006-i3915-order-price-shape-match/verify.py --controls
+node115-i3915-order-price-shape-5a21510: 0x5a21510..0x5a21ed0 (2496 B) raw=2278/2496 relocs=60 nonrel_diff=0 unwind=equal:27b8afcd30050333 (fde=84, lsda=49)
+node115-i3915-order-price-shape-5a21ed0: 0x5a21ed0..0x5a22890 (2496 B) raw=2278/2496 relocs=60 nonrel_diff=0 unwind=equal:27b8afcd30050333 (fde=84, lsda=49)
+summary (replay): windows=2 bytes=4992 raw_equal=4556/4992 nonrel_diff=0 bodies_sha256=9292ce76829f1cf091721825d4214bfcc881180df0be6fa2ae6acb740ccff6ca
+controls (static): non_reloc_flips_rejected=4512 reloc_bytes_verified=480 structural_controls_passed=17

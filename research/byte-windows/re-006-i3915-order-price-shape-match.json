@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3915-order-price-shape-5a21510",
+   "label": "OrderPriceShape_12_step_limit_price_shaper (0x5a21510, Exchange<0> clearinghouses +0x7c0 / perp_dexs +0x3ac0, caller 0x5569000) [stand-in callees: user_blocked, ref_lookup, tick_step, available_notional, second_lookup, skip_min_notional, band_exempt, make_stamp]",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 94508304,
+   "end": 94510800,
+   "target_body_sha256": "df07ae93fd9219ad8022050705d879c8ff0a384b9a036423ff35f6557508bcb7",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-order-price-shape-match/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2496,
+    "body_sha256": "a6b1ba7ab8a6ab92af9fd21e9608470f967c60467385f74dca94bf4a9bf7f7c4"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE (2,496 B), equal CFA program and 7-site LSDA (27b8afcd30050333), all 60 relocation fields bound to #115 destinations and constants",
+   "evidence": "research/work-items/RE-006-i3915-order-price-shape-match/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-i3915-order-price-shape-match/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "27b8afcd30050333",
+    "fde_bytes": 84,
+    "lsda_bytes": 49,
+    "evidence": "research/work-items/RE-006-i3915-order-price-shape-match/records.json",
+    "harness": "research/work-items/RE-006-i3915-order-price-shape-match/harness/shape.rs"
+   }
+  },
+  {
+   "id": "node115-i3915-order-price-shape-5a21ed0",
+   "label": "OrderPriceShape_12_step_limit_price_shaper (0x5a21ed0, Exchange<0xb70> clearinghouses +0x1330 / perp_dexs +0x4630, caller 0x5568a80) [stand-in callees: user_blocked, ref_lookup, tick_step, available_notional, second_lookup, skip_min_notional, band_exempt, make_stamp]",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 94510800,
+   "end": 94513296,
+   "target_body_sha256": "5ab9e181bd256b19c4fc611582528f816d7286ef8a898ca577b117ba925f22a2",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-order-price-shape-match/bodies.bin",
+    "encoding": "binary",
+    "offset": 2496,
+    "length": 2496,
+    "body_sha256": "e0163db71b4a65386015109329a1dc148ebb586749b8347e95b27ddef011cf2c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE (2,496 B), equal CFA program and 7-site LSDA (27b8afcd30050333), all 60 relocation fields bound to #115 destinations and constants",
+   "evidence": "research/work-items/RE-006-i3915-order-price-shape-match/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-i3915-order-price-shape-match/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "27b8afcd30050333",
+    "fde_bytes": 84,
+    "lsda_bytes": 49,
+    "evidence": "research/work-items/RE-006-i3915-order-price-shape-match/records.json",
+    "harness": "research/work-items/RE-006-i3915-order-price-shape-match/harness/shape.rs"
+   }
+  }
+ ]
+}
