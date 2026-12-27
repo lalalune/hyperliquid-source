@@ -69,7 +69,7 @@ def _validated_name(name):
 def gnu_tool(name):
     """Return (path, version_line) for GNU `name`, or (None, reason)."""
     if _validated_name(name) is None:
-        return None, f"{name!r} is not a plain GNU binutils tool name"
+        return None, "not a plain GNU binutils tool name"
     path = shutil.which(name)
     if not path:
         return None, f"{name} not found on PATH"
