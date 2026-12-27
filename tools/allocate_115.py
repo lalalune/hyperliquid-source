@@ -222,6 +222,11 @@ class Allocator:
         if shards is not None:
             if type(shards) is not list or any(type(s) is not Shard for s in shards):
                 raise ValueError("shards must be an exact list of Shard entries")
+            # One entry per slot: the same Shard in two slots
+            # aliased two shards, so a bump through one index
+            # rewrote the other shard's cursor/remaining.
+            if len({id(s) for s in shards}) != len(shards):
+                raise ValueError("the same Shard entry occupies two slots")
         self.shards = shards if shards is not None else []
         self.cur_end = 0
         self.cur_remaining = 0
@@ -293,6 +298,8 @@ class Allocator:
             shards = _slot(self, "shards")
             if type(shards) is not list:
                 raise ValueError("shards must be the exact list")
+            if len({id(s) for s in shards}) != len(shards):
+                raise ValueError("the same Shard entry occupies two slots")
             if index >= len(shards):
                 raise ValueError("shard index out of range")
             shard = shards[index]
