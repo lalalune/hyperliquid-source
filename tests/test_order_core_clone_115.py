@@ -12,6 +12,8 @@ WID = "node115-orderbook-order-core-clone-2455120"
 
 class TestOrderCoreClone115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-order-core-clone/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bin/Cargo.toml', 'bin/src/main.rs', 'build.sh', 'clones/Cargo.toml', 'clones/src/lib.rs', 'controls.py', 'match.json', 'match.py', 'offline.log', 'order/Cargo.toml', 'order/src/lib.rs', 'rebuilt.bin'])
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
