@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17859 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17860 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,15 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 79,013,270/83,719,936 | 94.37808% |
 | Target .text bytes raw-equal | 77,956,110/83,719,936 | 93.11535% |
 | Target .text bytes relocation-qualified | 78,974,191/83,719,936 | 94.33140% |
-| Non-.text file-backed bytes compared | 20,469,630/22,176,096 | 92.30493% |
-| Non-.text file-backed bytes raw-equal | 20,469,630/22,176,096 | 92.30493% |
-| Whole-ELF bytes compared | 99,482,900/105,896,032 | 93.94394% |
-| Whole-ELF bytes raw-equal | 98,425,740/105,896,032 | 92.94564% |
+| Non-.text file-backed bytes compared | 20,470,562/22,176,096 | 92.30913% |
+| Non-.text file-backed bytes raw-equal | 20,470,562/22,176,096 | 92.30913% |
+| Whole-ELF bytes compared | 99,483,832/105,896,032 | 93.94482% |
+| Whole-ELF bytes raw-equal | 98,426,672/105,896,032 | 92.94652% |
 | First-party .text bytes compared | 30,733,694/83,719,936 | 36.71013% |
 | Indexed unwind starts with a comparison window at the same address | 134,494/135,313 | 99.39474% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,757/17,859 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,758/17,860 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -127,7 +127,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 79,013,270/83,719,936 bytes (94.37808%). Raw-equal positions: 77,956,110/83,719,936 (93.11535%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,469,630/22,176,096 bytes (92.30493%). Raw-equal positions: 20,469,630/22,176,096 (92.30493%).
+Compared non-.text file-backed data: 20,470,562/22,176,096 bytes (92.30913%). Raw-equal positions: 20,470,562/22,176,096 (92.30913%).
 
 Of 135,313 node #115 unwind-index entries, 134,494 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -134654,12 +134654,12 @@ Of 135,313 node #115 unwind-index entries, 134,494 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (218,463 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (218,493 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
 | `.eh_frame` | 54,795 | 7,664,652/7,664,652 (100.00%) | 0 |
-| `.rodata` | 40,325 | 7,661,648/7,661,648 (100.00%) | 0 |
+| `.rodata` | 40,355 | 7,662,580/7,662,580 (100.00%) | 0 |
 | `.gcc_except_table` | 39,720 | 2,480,200/2,480,200 (100.00%) | 0 |
 | `.eh_frame_hdr` | 51,207 | 1,071,940/1,071,940 (100.00%) | 0 |
 | `.data.rel.ro` | 25,467 | 896,936/896,936 (100.00%) | 372,904 |
