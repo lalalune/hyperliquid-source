@@ -23,6 +23,8 @@ class TestFoundationL1MapIterWave1(unittest.TestCase):
             for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-l1map-iter-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/lib.rs', 'records.json', 'verify.py'])
         self.assertGreaterEqual(len(manifest_lines), 7)
         listed = set()
         for line in manifest_lines:
