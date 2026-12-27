@@ -142,15 +142,15 @@ def chain_dispatch(owner, events):
                      "counter") & MASK32
     previous = _exact(_field(owner, "previous", "owner"),
                       "previous handler") & MASK64
-    events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
-    owner.counter = (counter + 1) & MASK32
-    events.append("counter at owner +0x1444 incremented to %d"
-                  % owner.counter)
     node = _field(owner, "head_node", "owner")
     if _is_null_pointer(node):
         raise ValueError("null head node at owner +0x318")
     if type(node) is not Node:
         raise ValueError("head node must be an exact Node")
+    events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
+    owner.counter = (counter + 1) & MASK32
+    events.append("counter at owner +0x1444 incremented to %d"
+                  % owner.counter)
     for step in range(5):
         handler = _exact(node.handler(), "handler") & MASK64
         if step < 4:
