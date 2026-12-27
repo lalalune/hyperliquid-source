@@ -128,6 +128,24 @@ class InventoryPacketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
                 self.code(root, windows=[window])
 
+    def test_cross_module_partial_overlap_is_refused(self):
+        # evm 0x100..0x10a and risk 0x105..0x10f share five bytes; both
+        # packets counting them double-counts the merged denominator.
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW)
+            self.stage(folder, HEADER + '0x105\t0x10f\t10\trisk_owned\n',
+                       packet='RE-011-node115-risk-mapped-inventory')
+            with self.assertRaisesRegex(ValueError, 'overlaps another inventoried'):
+                self.code(root)
+        # An identical extent in two modules still merges to one entry.
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW)
+            self.stage(folder, HEADER + ROW,
+                       packet='RE-011-node115-risk-mapped-inventory')
+            self.assertEqual(self.code(root),
+                             {'evm': {0x100: (10, False)},
+                              'risk': {0x100: (10, False)}})
+
     def test_window_inside_an_inventoried_function_counts_once(self):
         def window(start, size):
             return {'target': 'node115', 'component': 'evm', 'start': start,
