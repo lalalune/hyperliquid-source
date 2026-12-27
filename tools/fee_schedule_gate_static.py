@@ -400,13 +400,32 @@ def _analyze(data):
             'limits': 'Bounded windows of one validator only. Contents appended to the local vectors after element 0, the r14/rbx and rsp+0x20/0x38 vector origins, the 0x3d3b6c0 gate, the success path and all non-claimed caller code are not recovered. Calls are assumed to return normally with ABI-preserved registers; panic/unwind and allocator failure are excluded. No source type, field name or progress gate is claimed.'}
 
 
+def _evidence_lines(text, keepends=False):
+    """Split evidence text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character can
+    forge an extra evidence row or shift every later row match.
+    Ordinary LF/CRLF text (including a trailing newline) is unchanged.
+    """
+    parts = text.split("\n")
+    if keepends:
+        lines = [part + "\n" for part in parts[:-1]]
+        if parts[-1]:
+            lines.append(parts[-1])
+        return lines
+    if parts and parts[-1] == "":
+        parts.pop()
+    return [part[:-1] if part.endswith("\r") else part for part in parts]
+
+
 CFG_TERMINAL = re.compile(r'^(ret|ud2|int3|hlt)\b')
 
 
 def native_cfg(asm, start, end):
     """Basic CFG of the caller from native GNU decoding (direct edges only)."""
     rows = []
-    for line in asm.splitlines():
+    for line in _evidence_lines(asm):
         m = re.match(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
         if m:
             rows.append((int(m[1], 16), m[2].strip()))
