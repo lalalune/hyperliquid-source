@@ -21,6 +21,31 @@ import pathlib
 import struct
 import sys
 import time
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1829,10 +1854,10 @@ def facts(image, ext, va):
     calls = [f["target"] for _, f in insns if f["op"] == 0xe8 and f["target"] != UNWIND]
     want = [role["hdr"], role["nxt"], role["wud"], role["wuc"], role["end"]]
     if calls != want:
-        fail(f"body {va:#x} direct calls {[hex(x) for x in calls]}, expected {[hex(x) for x in want]}")
+        fail(f"body {va:#x} direct calls {[_hex_strict(x) for x in calls]}, expected {[_hex_strict(x) for x in want]}")
     gots = sorted({rip_target(v, f) for v, f in insns if f["op"] == 0xff and f["reg"] & 7 == 2 and f["rm"][0] == "m" and f["rm"][1] == "rip"})
     if gots != [MALLOC_GOT, ALLOC_ERROR_GOT, FREE_GOT, COUNT_PANIC_GOT]:
-        fail(f"body {va:#x} .got calls {[hex(g) for g in gots]}")
+        fail(f"body {va:#x} .got calls {[_hex_strict(g) for g in gots]}")
     imms = [f.get("imm") for _, f in insns if f.get("imm") is not None]
     if CFG_MASK not in imms or BUF_CAP not in imms or (1 << 63) not in [i & M64 for i in imms]:
         fail(f"body {va:#x} lacks the compound constants")
@@ -1858,10 +1883,10 @@ def next_facts(image, ext, va):
     insns = sweep(image, va, ext[va])
     gots = sorted({rip_target(v, f) for v, f in insns if f["op"] == 0xff and f["reg"] & 7 == 2 and f["rm"][0] == "m" and f["rm"][1] == "rip"})
     if gots != [PANIC_GOT]:
-        fail(f"next {va:#x} .got calls {[hex(g) for g in gots]}")
+        fail(f"next {va:#x} .got calls {[_hex_strict(g) for g in gots]}")
     locs = [rip_target(v, f) for v, f in insns if f["op"] == 0x8d and f["rm"][0] == "m" and f["rm"][1] == "rip"]
     if tuple(locs) != NEXT_LOCS[va]:
-        fail(f"next {va:#x} panic locations {[hex(x) for x in locs]}")
+        fail(f"next {va:#x} panic locations {[_hex_strict(x) for x in locs]}")
     disps = sorted({f["rm"][4] for _, f in insns if f.get("rm") and f["rm"][0] == "m" and f["rm"][1] not in ("rip", 4)})
     if not {EDGE_AT, PIDX_AT, LEN_AT, 0x40, KEY_AT} <= set(disps) | {KEY_AT}:
         fail(f"next {va:#x} node displacements {disps}")
@@ -2126,7 +2151,7 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
 
     lines = ["iter_next\tfde_end\tinstructions\tcopy_family\tascend_panic_location\ttag_panic_location\tnode_displacements"]
     for va, r in sorted(nrows.items()):
-        lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{NEXTS[va]}\t{r['locs'][0]:#x}\t{r['locs'][1]:#x}\t{','.join(hex(d) for d in r['disps'])}")
+        lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{NEXTS[va]}\t{r['locs'][0]:#x}\t{r['locs'][1]:#x}\t{','.join(_hex_strict(d) for d in r['disps'])}")
     (out / "iter-next.tsv").write_text("\n".join(lines) + "\n")
 
     lines = ["body\tcase\tkind\tname_hex\troot\theight\tnodes\tkeys\trecord_len\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents"]
