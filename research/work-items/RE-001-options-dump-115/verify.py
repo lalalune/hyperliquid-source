@@ -133,7 +133,19 @@ def raw_bytes(vaddr, size):
     return data[off:off + size]
 
 
+EXPECTED_DUMP_60B50C0_OBJDUMP_TXT_SHA256 = 'ce559c64943f68b1f0068faf39c0770d500160ccd96759427c170940bb505ed9'
+
+def dump_60b50c0_objdump_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_DUMP_60B50C0_OBJDUMP_TXT_SHA256 else 'dump-60b50c0.objdump.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if dump_60b50c0_objdump_txt_exact_mismatch(open(_exact_dir / 'dump-60b50c0.objdump.txt', 'rb').read()):
+        raise AssertionError('dump-60b50c0.objdump.txt exact mismatch')
     print("1. artifact digest")
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = [f for f in prov["files"]
