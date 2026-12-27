@@ -21,6 +21,7 @@ class ExchangeReaderLinks(unittest.TestCase):
         cls.image = cls.mod.BASE.WITNESS.Image()
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'build.sh', 'comparison.json', 'extract.py', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py', 'select.py', 'symbols.json'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
