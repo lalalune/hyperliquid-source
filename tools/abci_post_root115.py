@@ -394,7 +394,7 @@ def mapping(secs, address, size):
     _exact_section_rows(secs)
     if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
         raise ValueError('invalid file-backed address range')
-    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['size'] > 0
+    matches = [s for s in secs if s['type'] not in (0, 8) and s.get('flags', 2) & 2 and s['size'] > 0
                and s['address'] <= address and address + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('address range lacks a unique file-backed allocated section')
@@ -414,7 +414,7 @@ def unique_section(secs, name):
     if type(name) is not str:
         raise ValueError('invalid section name')
     _exact_section_rows(secs)
-    found = [s for s in secs if s['name'] == name and s['type'] != 8]
+    found = [s for s in secs if s['name'] == name and s['type'] not in (0, 8)]
     if len(found) != 1:
         raise ValueError('missing or ambiguous section: ' + name)
     return found[0]
@@ -496,11 +496,16 @@ def decode_transfer(raw, va):
 def transfer_length(kind, opcode):
     if type(kind) is not str or type(opcode) is not int or not 0 <= opcode <= 0xff:
         raise ValueError('unexpected transfer opcode')
-    if kind in ('call', 'jump') and opcode in (0xe8, 0xe9):
+    # Exact kind/opcode pairing, as decode_transfer() defines it:
+    # a mismatched pair (e.g. 'call' with the jump opcode 0xe9, or
+    # 'branch' with the slot prefix 0xff) is not that transfer.
+    if (kind, opcode) in (('call', 0xe8), ('jump', 0xe9)):
         return 5
-    if kind in ('branch', 'jump') and (opcode == 0xeb or 0x70 <= opcode <= 0x7f):
+    if (kind == 'jump' and opcode == 0xeb) or (kind == 'branch'
+            and 0x70 <= opcode <= 0x7f):
         return 2
-    if kind in ('branch', 'slot_call', 'slot_jump') and opcode in (0x0f, 0xff):
+    if (kind == 'branch' and opcode == 0x0f) or (kind in
+            ('slot_call', 'slot_jump') and opcode == 0xff):
         return 6
     raise ValueError('unexpected transfer opcode')
 
