@@ -48,6 +48,10 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
+    # MASK64 is the qword width: rebound, delete sizes
+    # and live counts read foreign.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     if type(value) is not int:
         raise ValueError("%s is not a qword" % name)
     return value & MASK64
