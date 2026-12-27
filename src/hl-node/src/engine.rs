@@ -1403,6 +1403,9 @@ impl NodeEngine {
         let tiers = trading.fee_tiers.as_ref().ok_or("no fee schedule")?;
         let subs = self.ledgers.sub_accounts.addresses_of(user);
         let today = crate::fee_tiers::day(self.exchange_time_ms());
+        if self.ledgers.spot_trades.count_for_fees(today) {
+            return Err("fees from the volume of spot trades are not implemented".into());
+        }
         let mut fees = tiers.user_fees(trading.base_rates(), user, &subs, today)?;
         fees.staking_link = self.staking_link(user);
         fees.active_referral_discount = self.ledgers.referral_links.active_discount(
