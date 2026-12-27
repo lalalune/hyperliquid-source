@@ -416,6 +416,13 @@ def decode(read, va):
             return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
+        if 0xC8 <= two <= 0xCF:
+            # BSWAP r32/r64 (0F C8+rd); the 16-bit form (66 0F C8+rw)
+            # is undefined, so refuse it instead of reversing two bytes.
+            if width == 2:
+                raise EvidenceError("undefined bswap r16 at %#x" % va)
+            return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)),
+                          w=width)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1103,6 +1110,12 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
+        elif op == "bswap":
+            # Reverse the operand bytes; flags are unaffected and a
+            # 32-bit result zero-extends into the full register.
+            self.put(row.a, width,
+                     int.from_bytes(self.get(row.a, width).to_bytes(
+                         width, "little"), "big"))
         elif op == "bsr":  # a zero source sets ZF and keeps the destination
             source = self.get(row.b, width)
             self.zf = source == 0
