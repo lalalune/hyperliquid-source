@@ -4,7 +4,7 @@ Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39
 Issues: #11362 (owners), #3906, #3908, #3925, #3914, #3928.
 
 **This moves no window, matches no bytes and changes no gate.** The five components counted the same kind of function in different ways. The [rules](rules.md) give one answer per kind, and
-[effects.tsv](effects.tsv) applies them to 13,563 functions. The rules were first applied at registry commit `619f74b4b6`; the owners on main are those of `0d0047e594`. On 2026-12-26 eight single decisions followed: the createVault and distribution handlers and two account wrappers go to exchange (see [rules.md](rules.md)). On the same day 332 rows were corrected after a check of 1,076 proposed changes, see "Corrections of 26 December 2026" in [rules.md](rules.md). An owner here is a filing decision. It is not proof that a body matches or that an operand is right.
+[effects.tsv](effects.tsv) applies them to 13,748 functions. The rules were first applied at registry commit `619f74b4b6`; the owners on main are those of `0d0047e594`. On 2026-12-26 eight single decisions followed: the createVault and distribution handlers and two account wrappers go to exchange (see [rules.md](rules.md)). On the same day 332 rows were corrected after a check of 1,076 proposed changes, see "Corrections of 26 December 2026" in [rules.md](rules.md). An owner here is a filing decision. It is not proof that a body matches or that an operand is right.
 
 | File | Content |
 | --- | --- |
@@ -13,7 +13,7 @@ Issues: #11362 (owners), #3906, #3908, #3925, #3914, #3928.
 | `answers.tsv` | the answers to 1,024 owner changes that another session proposed: proposal, answer, owner under the rules, rule, strength, date, registry commit, body digest, reason |
 | `answers-round-3.tsv` | round three: 1,108 more functions, asked by both sides or found as copies of them. `answer`: `yes` = the owner changes, `no` = main stays, `open` = the evidence contradicts itself and main stays; `shows` = what the body shows and `check.py` tests; `lead` only for open rows |
 | `travelling-lines.tsv` | the 179 source lines that travel into other code, with the counts behind it |
-| `types.tsv` | the 80 types whose owner was decided again; owner `undecided` = no step gives an owner; `published`: `yes` = corrected in `type-owners.tsv` by this packet, `peer` = the other session put the same owner there, `same` = no change needed, `no` = the table has another owner, `none` = the type has no row there, `owner` = the owner is corrected there, the basis is still too strong |
+| `types.tsv` | the 353 types whose owner was decided again; owner `undecided` = no step gives an owner; `published`: `yes` = corrected in `type-owners.tsv` by this packet, `peer` = the other session put the same owner there, `same` = no change needed, `no` = the table has another owner, `none` = the type has no row there, `owner` = the owner is corrected there, the basis is still too strong |
 | `equal-body-conflicts.tsv` | 15 groups of equal bodies whose best answers contradict each other; the number 7 is not used any more, because its bodies print different texts |
 | `check.py`, `offline.log` | checks of the tables and of the target, and the raw run |
 
@@ -23,17 +23,29 @@ Functions / bytes of rows that change owner. **These are reassignments, almost a
 
 | component | in, with a window | in, without | out | in, needs the peer session | out, needs the peer session | stays only by R7 or another weak rule | lead here, other owner now |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 167 / 171,745 | 14 / 77,715 | 1,138 / 381,821 | 69 / 49,956 | 15 / 27,854 | 2,050 / 1,842,461 | 285 / 182,540 |
-| assets | 187 / 100,065 | 4 / 11,234 | 100 / 138,926 | 17 / 7,586 | 50 / 63,853 | 422 / 297,538 | 75 / 79,998 |
-| vaults | 2 / 612 | 0 / 0 | 3 / 5,382 | 22 / 5,043 | 3 / 2,350 | 40 / 26,343 | 0 / 0 |
-| l1-shared | 301 / 557,568 | 13 / 75,231 | 14 / 14,866 | 28 / 29,272 | 1 / 25 | 123 / 122,323 | 22 / 43,295 |
-| staking | 159 / 309,096 | 3 / 4,662 | 51 / 31,749 | 40 / 22,057 | 31 / 12,422 | 160 / 89,643 | 6 / 1,458 |
+| foundation | 127 / 108,158 | 8 / 48,854 | 1,114 / 379,599 | 66 / 47,058 | 0 / 0 | 2,151 / 1,918,400 | 283 / 181,334 |
+| assets | 123 / 79,110 | 2 / 6,547 | 130 / 176,291 | 14 / 7,535 | 39 / 46,484 | 492 / 349,504 | 120 / 77,031 |
+| vaults | 0 / 0 | 0 / 0 | 10 / 19,878 | 0 / 0 | 3 / 2,350 | 154 / 133,639 | 0 / 0 |
+| l1-shared | 260 / 540,451 | 8 / 55,318 | 18 / 14,958 | 26 / 29,238 | 1 / 25 | 207 / 236,359 | 26 / 96,653 |
+| staking | 109 / 210,040 | 0 / 0 | 31 / 24,096 | 15 / 4,918 | 27 / 9,316 | 318 / 334,137 | 46 / 35,038 |
 
 "In" and "out" count untagged rows of the component; most of what leaves foundation goes to `foundation/rust-core` as drop glue. "Peer" is transport, bridge, fees or action-wire: another session
-owns them, and 570 rows (643,419 B) wait for its yes or are already agreed with it. The table counts what is still to move: 230 rows were settled on main since the first version, as the rules say.
+owns them, and 487 rows (569,347 B) wait for its yes or are already agreed with it. The table counts what is still to move: 230 rows were settled on main since the first version, as the rules say.
 
-1,091 rows (4,056,556 B) have no window today; at `619f74b4b6` it was 1,292 functions. 194 (1,379,385 B) get an owner, 195 (671,153 B) a lead, 702 (2,006,018 B) nothing.
+806 rows (3,613,867 B) have no window at `8c4e6e9aae` (27 December); at `619f74b4b6` it was 1,292 functions. 138 (1,166,537 B) get an owner, 166 (682,892 B) a lead, 502 (1,764,438 B) nothing. Rows whose window came later carry the owner that main gave them; that is no evidence, so they stay R7 unless a rule decides.
 The rows of round three are in this table only if the function was in `effects.tsv` already (328 of 1,108). The other 780 are in `answers-round-3.tsv` alone.
+
+**2026-12-27: the basis `reviewed` proves nothing.** 285 types had their owner from that basis of `type-owners.tsv`, which only repeats our own registrations. Each was checked against #115: 23 strong, 85 probable, 177 undecided ([rules.md](rules.md)).
+Rows changed on this day for all reasons, this one and the six below: 1884 in `effects.tsv` (952 back to main, R7), 163 in `answers.tsv` (138 back to main, R7), 261 in `answers-round-3.tsv` (235 back to main, R7). Their evidence starts with the date, and the text after "Before:" is the old reason. The tables above are counted again; other numbers in the text below are those of the day they were written.
+"Main" is the column `owner_on_main`. For 82 rows that go back to R7 the function had been moved on main meanwhile; there the column has the owner of 2026-12-27 and the evidence names both. An R7 row is no reason to move anything.
+
+The other changes of 2026-12-27:
+- *Types with an own source file.* Each of the 46 was read against the step *File*. 12 are only probable now, 2 have no owner, and `SpotMeta` has another reason (87 rows).
+- *"Expecting text of".* 121 rows were called strong because the body holds that text. 10 of them do hold it. In 104 the type of a number shows only behind a vtable or a callee: probable. 3 are library code, and the rest belong to types without an owner.
+- *Windows.* 285 functions without a window had got one on main. 234 of them had no answer here and keep the owner that main gave them, as R7. Four rows contradict main by an own line or a published reading: `0x276e270`, `0x5938fc0`, `0x593a150` and `0x40bcb50` (risk).
+- *Single readings.* `0x2248b10` `0x413fd30` `0x52962f0` `0x1ed3f10` `0x40737f0` `0x4e13b30` and the new row `0x44fefb0` are library code. `0x2c68e80` leaves staking (R7), `0x25de4b0` and `0x50bec50` are R7 like their equal body `0x46a6b50`. `0x5afd6b0` and `0x44d46b0` are new rows, bridge.
+- *`Hip3SubDeployerActionVariant`* has no owner any more: a type of the state and an action input hold it. Its 42 rows are R7.
+- *HIP-3.* `MainOrHip3` and the eight types inside it are risk by T3 alone, through `Clearinghouse`; two readers looked for a second sign and found none. 182 rows name risk and are not moved in the registry.
 
 ## What the review found, and the answer
 
@@ -64,10 +76,10 @@ have a window already. That is reassignment, as the reviewer says, but it is wha
 
 That session proposed 1,024 owner changes in two rounds. Each got an answer from the rules above, then a second reader tried to refute the answers.
 
-| Round | agree | no | strong | probable |
-| --- | ---: | ---: | ---: | ---: |
-| 1 (468) | 216 | 252 | 340 | 128 |
-| 2 (556) | 551 | 5 | 366 | 190 |
+| Round | agree | no | open | strong | probable |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 (468) | 134 | 240 | 94 | 251 | 123 |
+| 2 (556) | 507 | 5 | 44 | 362 | 150 |
 
 The rules decide for both sides alike. 165 of the 256 first refusals of round 1 are drop glue and other library shapes that a component claimed; the same rule gives 462 rows of round 2
 to foundation, against action-wire, fees, bridge and transport. An agreed row moves nothing here: the session that proposed it lands it. `owner_on_main` was read again at `0d0047e594`; no answered function had changed its owner.
@@ -97,9 +109,9 @@ a fourth compared, corrected and joined them. The last twelve, the name visitors
 
 | answer | functions / bytes | strong | probable | weak |
 | --- | ---: | ---: | ---: | ---: |
-| yes, the owner changes | 802 / 730,641 | 222 | 580 | 0 |
-| no, main stays | 293 / 748,535 | 115 | 158 | 20 |
-| open, main stays | 13 / 36,338 | 0 | 0 | 13 |
+| yes, the owner changes | 638 / 565,268 | 153 | 485 | 0 |
+| no, main stays | 222 / 660,725 | 61 | 141 | 20 |
+| open, main stays | 248 / 289,521 | 0 | 0 | 248 |
 
 **Nothing is moved here.** 522 (423,125 B) of the yes rows touch transport, bridge, fees or action-wire and need the session that owns them. Four yes rows have no window on main and are claims, `0x2544380` changes only its dependency tag.
 

@@ -1,0 +1,42 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build reproduces bodies.bin and census.json
+0x2cfddf0 sorted map from 24-byte rows, by reference: 780 bytes, raw equal 744, outside fields 744/744, 744 byte changes rejected
+  +0x043 0x141e264 body equal outside its fields (21 bytes)
+  +0x05d 0x6355830 defined outside the build
+  +0x172 0x24ce620 other body: node 334 bytes, build 374
+  +0x1b9 0x26cc120 body equal outside its fields (121 bytes)
+  +0x29e 0x23b7ce0 other body: node 375 bytes, build 2030
+  +0x2be 0x141e264 body equal outside its fields (21 bytes)
+  +0x2d2 0x4f3f150 other body: node 276 bytes, build 295
+  +0x300 0x635de30 defined outside the build
+  +0x308 0x63f0a50 defined outside the build
+0x2cfddf0 sorted map from 24-byte rows, by reference: 780 bytes, raw equal 744, outside fields 744/744, 744 byte changes rejected
+  +0x043 0x141e264 body equal outside its fields (21 bytes)
+  +0x05d 0x6355830 defined outside the build
+  +0x172 0x24ce620 other body: node 334 bytes, build 374
+  +0x1b9 0x26cc120 body equal outside its fields (121 bytes)
+  +0x29e 0x23b7ce0 other body: node 375 bytes, build 2030
+  +0x2be 0x141e264 body equal outside its fields (21 bytes)
+  +0x2d2 0x4f3f150 other body: node 276 bytes, build 295
+  +0x300 0x635de30 defined outside the build
+  +0x308 0x63f0a50 defined outside the build
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cfddf0, 5 GOT and 4 direct calls, 780 bytes equal, exact unwind ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cfddf0, 5 GOT and 4 direct calls, 780 bytes equal, exact unwind ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7
+test_full_body_and_frame (tests.test_foundation_ref_rows_115.BorrowedRows.test_full_body_and_frame) ... ok
+test_invalid_rela_and_bindings (tests.test_foundation_ref_rows_115.BorrowedRows.test_invalid_rela_and_bindings) ... ok
+test_wrong_destinations (tests.test_foundation_ref_rows_115.BorrowedRows.test_wrong_destinations) ... ok
+test_bodies_against_node (tests.test_orderbook_ref_rows_map_2cfddf0_115.Packet.test_bodies_against_node) ... ok
+test_corruption_is_rejected (tests.test_orderbook_ref_rows_map_2cfddf0_115.Packet.test_corruption_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.654s
+
+OK

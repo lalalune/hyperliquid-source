@@ -42,8 +42,8 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         self.assertGreaterEqual(done, 72)
         row = prog["components"]["vaults"]
         self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": False})
-        self.assertEqual(row["total_function_windows"], 269)
-        self.assertEqual(row["raw_equal_bodies"], 269)
+        self.assertEqual(row["total_function_windows"], 262)
+        self.assertEqual(row["raw_equal_bodies"], 262)
         self.assertEqual(row["normalized_only_bodies"], 0)
         self.assertIn(
             "research/work-items/RE-001-node115-agy-vaults-identity-closure/records.json",
@@ -57,9 +57,9 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         live = verify.compute_audit(ROOT, ctx=ctx)
         self.assertEqual(live, committed)
         p = live["pillars"]
-        self.assertEqual(p["denominator"]["total_function_windows"], 269)
-        self.assertEqual(p["denominator"]["first_party_raw_equal"], 269)
-        self.assertEqual(p["denominator"]["first_party_bytes"], 401083)
+        self.assertEqual(p["denominator"]["total_function_windows"], 262)
+        self.assertEqual(p["denominator"]["first_party_raw_equal"], 262)
+        self.assertEqual(p["denominator"]["first_party_bytes"], 386587)
         own = p["ownership"]
         self.assertFalse(live["gates"]["identity"])
         self.assertEqual(own["counted_undecided"], ["0x3694920", "0x46dba10"])
@@ -69,10 +69,10 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         self.assertEqual(p["code_identity"]["global_code_overlaps"], 0)
         self.assertEqual(p["call_and_got_closure"]["direct_targets_unregistered"], 0)
         self.assertEqual(p["call_and_got_closure"]["got_text_targets_unregistered"], 0)
-        self.assertEqual(p["data_and_vtable_closure"]["data_refs_total"], 658)
+        self.assertEqual(p["data_and_vtable_closure"]["data_refs_total"], 651)
         self.assertEqual(p["data_and_vtable_closure"]["data_refs_uncovered"], 0)
         self.assertEqual(p["data_and_vtable_closure"]["vtable_text_slots_unregistered"], 0)
-        self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 269)
+        self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 262)
         self.assertEqual(p["unwind_and_exceptions"]["first_party_missing"], 0)
         self.assertEqual(p["unwind_and_exceptions"]["dependency_equal"], 4)
         self.assertEqual(p["unwind_and_exceptions"]["dependency_missing"], 0)

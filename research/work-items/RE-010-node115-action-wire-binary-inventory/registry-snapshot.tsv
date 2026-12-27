@@ -1,6 +1,5 @@
 start	label_type	label_generic	registered_callee_without_row
 0x17b1340	Action		
-0x17b18e0	GasAuctionChange		
 0x17b2e80	CValidatorAction		
 0x17b3f50	DelayedActionBroadcaster		
 0x17b46e0	Action		
@@ -234,7 +233,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x1c5df90	VoteGlobalAction		
 0x1d680e0	SetBole		
 0x1d68aa0	CValidatorAction		
-0x1d68e00	GasAuctionChange		
 0x1d68ec0	VoteGlobalAction		
 0x1d69c70	SetGossipPriority		
 0x1d69d80	SetUsdcEvmContract		
@@ -352,6 +350,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x20c8420	OrderAction		
 0x20c9910	ModifyAction		
 0x20eef60	TwapOrderAction		
+0x20f00b0	MultiSigPayload		
 0x20f3110	RegisterTemplateArgs		
 0x20f4fe0	GasAuctionChangeParams		
 0x20f9610	CreateVaultAction		
@@ -821,7 +820,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x24b47e0	VoteGlobalAction		
 0x24e6e10	SetBole		
 0x24e7a00	CValidatorAction		
-0x24e7d60	GasAuctionChange		
 0x24e7f50	SetGossipPriority		
 0x24e8060	SetUsdcEvmContract		
 0x24e8f10	OutcomeDeployOperation		
@@ -1177,7 +1175,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x26c6c10	UnvalidatedReferenceOracleConfigChange		
 0x26e1f40	SetBole		
 0x26e41c0	CValidatorAction		
-0x26e4520	GasAuctionChange		
 0x26e45e0	VoteGlobalAction		
 0x26e5390	SetGossipPriority		
 0x26e54a0	SetUsdcEvmContract		
@@ -1370,6 +1367,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x282a060		L1Map	
 0x282a870		L1Map	
 0x282b4a0		L1Map	
+0x2830710	Action		
 0x2831e60	Action		
 0x2832140	VoteGlobalAction		
 0x2835ce0	Action		
@@ -1427,7 +1425,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x286ee50	Hip3DeployAction		
 0x286f5d0	SpotDeployAction		
 0x286fa30	SpotDeployAction		
-0x286fee0	GasAuctionChange		
 0x2870030	VoteGlobalAction		
 0x2870190	VoteGlobalAction		
 0x2870370	VoteGlobalAction		
@@ -1563,14 +1560,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x28e5e30	Action		
 0x28e6150	Action		
 0x28e6930	SetUsdcRouting		
-0x28e7230	GasAuctionChange		
-0x28e7340	GasAuctionChange		
 0x28e7450	VoteGlobalAction		
 0x28e9920	VoteGlobalAction		
 0x28ebdf0	VoteGlobalAction		
 0x28f20d0	VoteGlobalAction		
 0x28f3eb0	VoteGlobalAction		
-0x28f9ab0	GasAuctionChange		
 0x28f9ea0	SetGossipPriority		
 0x28fa030	SetGossipPriority		
 0x28fa5f0	Action		
@@ -1739,7 +1733,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x292cc10	VoteGlobalAction		
 0x292cc50	VoteGlobalAction		
 0x292cc70	VoteGlobalAction		
-0x292ccd0	GasAuctionName		
 0x292ccf0	VoteGlobalAction		
 0x292cd50	VoteGlobalAction		
 0x292cdd0	SettleQuestionArgs		
@@ -1788,7 +1781,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x292d6d0	VoteGlobalAction		
 0x292d6f0	DeployerSendToEvmForFrozenUserAction		
 0x292d710	VoteGlobalAction		
-0x292d730	GasAuctionChange		
 0x292d770	OutcomeDeployAction		
 0x292d790	VoteGlobalAction		
 0x292d7f0	ValidatorL1VoteAction		
@@ -1843,7 +1835,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x2934390	SetBole		
 0x2934c40	SetBole		
 0x2937650	CValidatorAction		
-0x29378e0	GasAuctionChange		
 0x2937a80	VoteGlobalAction		
 0x2938510	SetGossipPriority		
 0x29385d0	SetUsdcEvmContract		
@@ -1864,6 +1855,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2944ea0	ValidatorL1VoteAction		
 0x2945630	Action		
 0x2945e90	Action		
+0x294af20	CSignerAction		
 0x299d8a0	CDepositAction2		
 0x299e7e0	Action		
 0x299e8e0	Action		
@@ -2151,7 +2143,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x2f34b90	CValidatorAction		
 0x2f36150	UnvalidatedTemplateRole		
 0x2f37180	GossipPriorityGasAuctionChange		
-0x2f373b0	GasAuctionChange		
 0x2f38100	UnvalidatedTemplateRole		
 0x2f39250	DelayedActionBroadcaster		
 0x2f39500	SetBole		
@@ -2835,6 +2826,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x3bddbe0	UpdateIsolatedMarginAction		
 0x3bdfa90	TopUpStrictIsolatedMarginAction		
 0x3be0dc0	ValidatorL1UpdateReferenceOracleAction		
+0x3bee640	DelayedAction		
 0x3beeb30	DelayedAction		
 0x3beee80	DelayedAction		
 0x3bf0630	BatchModifyAction		
@@ -3009,7 +3001,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x3ddb940	OutcomeDeployOperation	L1Map	
 0x3ec1e70	SetBole		
 0x3ec29f0	CValidatorAction		
-0x3ec2d50	GasAuctionChange		
 0x3ec2e10	VoteGlobalAction		
 0x3ec3bc0	SetGossipPriority		
 0x3ec3cd0	SetUsdcEvmContract		
@@ -3164,7 +3155,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x421e8c0	DecimalString		
 0x4302600	SetBole		
 0x43043e0	CValidatorAction		
-0x4304740	GasAuctionChange		
 0x4304800	VoteGlobalAction		
 0x43055b0	SetGossipPriority		
 0x4305780	SetUsdcEvmContract		
@@ -3175,7 +3165,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4374430	UnvalidatedReferenceOracleConfigChange		
 0x43c5be0	SetBole		
 0x43c6ac0	CValidatorAction		
-0x43c6e20	GasAuctionChange		
 0x43c6ee0	VoteGlobalAction		
 0x43c7d20	SetGossipPriority		
 0x43c7e30	SetUsdcEvmContract		
@@ -3616,7 +3605,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4673b70	Action		
 0x4673d10	Action		
 0x46740e0	Action		
-0x4675050	GasAuctionChange		
 0x46758a0	VoteGlobalAction		
 0x4675a10	VoteGlobalAction		
 0x46767c0	VoteGlobalAction		
@@ -3664,7 +3652,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4684830	TwapCancelAction		
 0x4684850	VoteGlobalAction		
 0x46849b0	VoteGlobalAction		
-0x4684b90	GasAuctionChange		
 0x4684ce0	VoteGlobalAction		
 0x4686df0	VoteGlobalAction		
 0x46881f0	VoteGlobalAction		
@@ -3771,12 +3758,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x46b8190	Action		
 0x46b8ab0	Action		
 0x46b8c80	Action		
-0x46b8da0	GasAuctionChange		
 0x46b9320	VoteGlobalAction		
 0x46bae40	VoteGlobalAction		
 0x46bd4e0	VoteGlobalAction		
 0x46c3d40	VoteGlobalAction		
-0x46c6460	GasAuctionChange		
+0x46c6460	GasAuctionChangeParams		
 0x46c67d0	Action		
 0x46c6960	Action		
 0x46c6c90	SetGossipPriority		
@@ -3844,7 +3830,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x46dd8b0	SetBole		
 0x46dd950	GossipPriorityGasAuctionChange		
 0x46dd990	VoteGlobalAction		
-0x46dd9d0	GasAuctionChange		
 0x46dda10	VoteGlobalAction		
 0x46dda30	VoteGlobalAction		
 0x46dda70	VoteGlobalAction		
@@ -3889,7 +3874,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x46de0b0	VoteGlobalAction		
 0x46de0d0	VoteGlobalAction		
 0x46de110	VoteGlobalAction		
-0x46de130	GasAuctionName		
 0x46de150	VoteGlobalAction		
 0x46de190	SetUsdcEvmContract		
 0x46de290	VoteGlobalAction		
@@ -3961,7 +3945,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x478c9e0	Action		
 0x478d8a0	CValidatorAction		
 0x478e840	Action		
-0x478f040	GasAuctionChange		
 0x478fcd0	DelayedActionBroadcaster		
 0x47932a0	Action		
 0x4793750	Action		
@@ -4198,7 +4181,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4d04680		L1Map	
 0x4d3ae00	SetBole		
 0x4d3b7c0	CValidatorAction		
-0x4d3bb20	GasAuctionChange		
 0x4d3bbe0	VoteGlobalAction		
 0x4d3c990	SetGossipPriority		
 0x4d3caa0	SetUsdcEvmContract		
@@ -4264,7 +4246,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4dfaa10	ValidatorL1VoteAction		
 0x4e012e0	SetBole		
 0x4e08bb0	CValidatorAction		
-0x4e08e40	GasAuctionChange		
 0x4e08ed0	VoteGlobalAction		
 0x4e09960	SetGossipPriority		
 0x4e09a20	SetUsdcEvmContract		
@@ -4283,7 +4264,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4ecbb50	VoteGlobalAction		
 0x4ecd280	SetBole		
 0x4ecf510	CValidatorAction		
-0x4ecf870	GasAuctionChange		
 0x4ecf930	SetGossipPriority		
 0x4ecfa40	SetUsdcEvmContract		
 0x4ed3fb0	OutcomeDeployOperation		
@@ -4300,7 +4280,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4fb0590	VoteGlobalAction		
 0x4fb4080	SetBole		
 0x4fb5440	CValidatorAction		
-0x4fb57a0	GasAuctionChange		
 0x4fb5860	SetGossipPriority		
 0x4fb5a50	SetUsdcEvmContract		
 0x4fb6730	OutcomeDeployOperation		
@@ -4920,7 +4899,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x534ebf0	SetUsdcRouting		
 0x534ed10	CValidatorAction		
 0x534ee50	CValidatorAction		
-0x534f470	GasAuctionChange		
 0x534f5c0	VoteGlobalAction		
 0x534f7a0	VoteGlobalAction		
 0x5350ba0	VoteGlobalAction		
@@ -5030,8 +5008,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x53af0b0	Action		
 0x53af3d0	Action		
 0x53af740	Action		
-0x53afd90	GasAuctionChange		
-0x53afea0	GasAuctionChange		
 0x53affb0	VoteGlobalAction		
 0x53b2db0	VoteGlobalAction		
 0x53b52a0	VoteGlobalAction		
@@ -5142,7 +5118,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x53d2140	BoleAction		
 0x53d2a50	BoleAction		
 0x53d2ce0	BoleAction		
-0x53d5830	GasAuctionName		
 0x53d58b0	SystemBoleAction		
 0x53d58d0	VoteGlobalAction		
 0x53d5990	VoteGlobalAction		
@@ -5165,7 +5140,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x53d5db0	SetGlobalAction		
 0x53d5dd0	VoteGlobalAction		
 0x53d5df0	SetBole		
-0x53d5e10	GasAuctionChange		
 0x53d5e30	SubAccountSpotTransferAction		
 0x53d5e50	VoteGlobalAction		
 0x53d5e70	VoteGlobalAction		
@@ -5245,12 +5219,10 @@ start	label_type	label_generic	registered_callee_without_row
 0x5429590	SetBole		
 0x5429dc0	SetBole		
 0x542a900	CValidatorAction		
-0x542ac60	GasAuctionChange		
 0x542ad20	VoteGlobalAction		
 0x542bad0	Action		
 0x542bca0	SetGossipPriority		
 0x542bf40	SetUsdcEvmContract		
-0x542f290	GasAuctionChange		
 0x542f600	OutcomeDeployOperation		
 0x5430720	ValidatorL1VoteAction		
 0x5430950	OutcomeDeployOperation		
@@ -5264,6 +5236,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x5434370	Action		
 0x5434610	Action		
 0x5434960	UnvalidatedTemplateInstance		
+0x5434da0	Action		
+0x54358a0	Action		
 0x5437f20	UnvalidatedReferenceOracleConfigChange		
 0x546d7d0	Action		
 0x5472000	Hip3DeployAction		
@@ -5418,7 +5392,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x57e2cc0	VoteGlobalAction		
 0x581cba0	SetBole		
 0x581f930	CValidatorAction		
-0x581fc90	GasAuctionChange		
 0x581ff50	SetGossipPriority		
 0x5820060	SetUsdcEvmContract		
 0x582a4f0	OutcomeDeployOperation		
@@ -6037,6 +6010,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x22a4c00			foundation/vendored-crates
 0x22ab8a0			foundation/vendored-crates
 0x22abf50			foundation/vendored-crates
+0x22d9600			exchange
 0x22f8c70			foundation
 0x22fbfa0			foundation/rust-core
 0x22fc710			foundation/rust-core
@@ -6223,6 +6197,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x25d5790			foundation
 0x25d5850			foundation/vendored-crates
 0x25d58d0			foundation/vendored-crates
+0x25d5950			dex-registry
 0x25da5c0			orderbook
 0x25da920			orderbook
 0x25f9cc0			foundation/rust-core
@@ -6467,6 +6442,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2abda50			foundation/rust-core
 0x2ac27a0			foundation/rust-core
 0x2bdf210			dex-registry
+0x2bed270			action-dispatch
 0x2bedcb0			assets
 0x2bee530			dex-registry
 0x2bee670			bridge
@@ -6655,6 +6631,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x30320c0			foundation/rust-core
 0x3040cb0			foundation/vendored-crates
 0x3041480			foundation/vendored-crates
+0x30466c0			foundation/vendored-crates
 0x3046740			foundation/vendored-crates
 0x3046af0			foundation/vendored-crates
 0x3046be0			foundation/vendored-crates
@@ -7112,6 +7089,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x422ffe0			foundation/vendored-crates
 0x4230060			staking/vendored-crates
 0x42320d0			foundation/rust-core
+0x4232440			foundation/rust-core
 0x42327b0			foundation/rust-core
 0x42346a0			foundation/rust-core
 0x4301950			foundation/vendored-crates
@@ -7452,6 +7430,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x4c7f7f0			foundation/rust-alloc
 0x4d44db0			foundation/vendored-crates
 0x4d57480			foundation/rust-core
+0x4d603d0			dex-registry
 0x4da3f20			foundation
 0x4da51e0			foundation
 0x4da5950			foundation
@@ -7579,6 +7558,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x50bb340			foundation/vendored-crates
 0x50bb3c0			foundation/vendored-crates
 0x50bb480			foundation/vendored-crates
+0x50bb630			dex-registry
 0x50bc7c0			foundation/vendored-crates
 0x50bcbf0			foundation/vendored-crates
 0x50ee960			foundation/rust-core

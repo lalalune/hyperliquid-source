@@ -1,0 +1,107 @@
+RE-002 #11389 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+FDE 4c000000fcc80700584d86016a07000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020328060e38410e30420e28420e20420e18420e10410e08410e80010000 target 1898 591cf51956a4872083bc0151209a71df84a3434d115ab61fa3162f051c702bda
+caller 0x2d56d62 e8c91783ff
+0x2588569 48833c2402 cmp qword ptr [rsp], 2
+0x25885fb 488d4820 lea rcx, [rax + 0x20]
+0x2588604 488d5018 lea rdx, [rax + 0x18]
+0x25886a3 0fb62a movzx ebp, byte ptr [rdx]
+0x2588735 400fb6c5 movzx eax, bpl
+0x2588739 488d0d686e06fe lea rcx, [rip - 0x1f99198]
+0x2588740 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x2588744 4801c8 add rax, rcx
+0x2588747 ffe0 jmp rax
+0x258880f 4c8d3dae6d06fe lea r15, [rip - 0x1f99252]
+0x25888a0 498d4520 lea rax, [r13 + 0x20]
+0x25888a9 498d5518 lea rdx, [r13 + 0x18]
+0x2588986 49630487 movsxd rax, dword ptr [r15 + rax*4]
+0x258898a 4c01f8 add rax, r15
+0x258898d ffe0 jmp rax
+0x2588691 e85adfdfff 0x23865f0
+0x25886e4 e8476c0300 0x25bf330
+0x2588758 e893dedfff 0x23865f0
+0x25887a4 e8a758d9ff 0x231e050
+0x258880a e8216b0300 0x25bf330
+0x258882a e8016b0300 0x25bf330
+0x25888c3 e828dddfff 0x23865f0
+0x2588932 e8f9690300 0x25bf330
+0x258899e e88d690300 0x25bf330
+0x25889b7 e874690300 0x25bf330
+0x25889d0 e85b690300 0x25bf330
+0x25889e9 e842690300 0x25bf330
+0x2588a02 e829690300 0x25bf330
+0x2588a1b e810690300 0x25bf330
+0x2588a4d e8fe55d9ff 0x231e050
+0x2588a6e e8dd55d9ff 0x231e050
+0x2588a8f e8bc55d9ff 0x231e050
+0x2588ab0 e89b55d9ff 0x231e050
+0x2588ad4 e87755d9ff 0x231e050
+0x2588af8 e85355d9ff 0x231e050
+0x2588b19 e83255d9ff 0x231e050
+0x2588b3a e81155d9ff 0x231e050
+0x2588b9c e8af54d9ff 0x231e050
+0x2588bbd e88e54d9ff 0x231e050
+0x2588bde e86d54d9ff 0x231e050
+0x2588c02 e84954d9ff 0x231e050
+0x2588c23 e82854d9ff 0x231e050
+0x2588c44 e80754d9ff 0x231e050
+0x2588c65 e8e653d9ff 0x231e050
+0x2588c89 e8c253d9ff 0x231e050
+table 0x5ef5a8 a191f9013792f9011b92f9012992f9010d92f9014592f9015392f901
+0 0x2588749 0x458fd8 8 dateTime 0x258880a
+1 0x25887df 0x459f7c 4 date 0x258880a
+2 0x25887c3 0x5f16e2 6 string 0x258880a
+3 0x25887d1 0x5f16e8 11 shortString 0x258880a
+4 0x25887b5 0x5f16f3 6 hlPerp 0x258880a
+5 0x25887ed 0x45a0d4 4 uInt 0x258880a
+6 0x25887fb 0x458ce8 8 uDecimal 0x258880a
+table 0x5ef5c4 cb93f9011694f901e493f901fd93f9015792f9012f94f9014894f901
+0 0x258898f 0x458fd8 8 dateTime 0x258899e
+1 0x25889da 0x459f7c 4 date 0x25889e9
+2 0x25889a8 0x5f16e2 6 string 0x25889b7
+3 0x25889c1 0x5f16e8 11 shortString 0x25889d0
+4 0x258881b 0x5f16f3 6 hlPerp 0x258882a
+5 0x25889f3 0x45a0d4 4 uInt 0x2588a02
+6 0x2588a0c 0x458ce8 8 uDecimal 0x2588a1b
+baseline without capacity collect_seq 1319 eb4db934205172ec768182105364fb3197cdab34400f4352f484e2918ce21bbf
+baseline without capacity format_escaped_str_contents 488 84ddeec6b2ed022c941811ab21e7c3aa74b15c0f97d20219a9fbcb106e74f08f
+writer extent mismatch 1506 9262322738c3b836570505e52ddb30893a26e5fa850d56e4e34d588f105c415a vs 1898
+0 0x1cd 8 dateTime 0x320
+1 0x290 4 date 0x320
+2 0x230 6 string 0x320
+3 0x260 11 shortString 0x320
+4 0x200 6 hlPerp 0x320
+5 0x2c0 4 uInt 0x320
+6 0x2f0 8 uDecimal 0x320
+escape relocation 0x14 9 _ZN10serde_json3ser6ESCAPE 9020f203
+escape relocation 0x1b 9 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS 9120f203
+escape relocation 0x88 9 memcpy 4c01f203
+escape relocation 0x9f 9 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS 0d20f203
+escape relocation 0x152 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle caebd5ff
+escape relocation 0x181 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 9bebd5ff
+escape relocation 0x188 9 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS 241ff203
+escape relocation 0x1af 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 6debd5ff
+escape relocation 0x1e5 9 memcpy effff103
+escape relocation 0x217 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 05ebd5ff
+escape a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b 99cbf31fe9220ad4cbc4788c82e3c3233e580dcd9219aef920bac7bb0f6ad18d raw equal 512 unmasked equal 512 unmasked differences []
+mismatched tags []
+writer extent mismatch 1506 9262322738c3b836570505e52ddb30893a26e5fa850d56e4e34d588f105c415a vs 1898
+0 0x1cd 8 dateTime 0x320
+1 0x290 4 date 0x320
+2 0x230 6 string 0x320
+3 0x260 11 shortString 0x320
+4 0x200 6 hlPERP 0x320
+5 0x2c0 4 uInt 0x320
+6 0x2f0 8 uDecimal 0x320
+escape relocation 0x14 9 _ZN10serde_json3ser6ESCAPE 9020f203
+escape relocation 0x1b 9 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS 9120f203
+escape relocation 0x88 9 memcpy 4c01f203
+escape relocation 0x9f 9 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS 0d20f203
+escape relocation 0x152 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle caebd5ff
+escape relocation 0x181 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 9bebd5ff
+escape relocation 0x188 9 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS 241ff203
+escape relocation 0x1af 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 6debd5ff
+escape relocation 0x1e5 9 memcpy effff103
+escape relocation 0x217 4 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 05ebd5ff
+escape a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b 99cbf31fe9220ad4cbc4788c82e3c3233e580dcd9219aef920bac7bb0f6ad18d raw equal 512 unmasked equal 512 unmasked differences []
+mismatched tags [4]
+PASS both target tables agree with Rust. Same-code negative rejected.

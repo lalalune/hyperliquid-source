@@ -1,0 +1,151 @@
+RE-011 #3918 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -I replay.py (from packet, repository root optional argument)
+Capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+GNU objcopy (GNU Binutils) 2.47.20260726
+result.rs 4987db82de4ac547fa0b3f45dfa1eb80ec29b89f3eb38d62229ab89accada86d
+FDE 0x38e2e10 0x38e35f0 4584ea850c195a385d7e84af19d2dbb0adfe3ec569da1054511755b669ae0942
+0x38e3172 266 580f397df70510d56bfe4c25ee79756cf0a090ee0207cbac3cc9cb95c56cf761
+38e3172 488d7c2410 lea rdi, [rsp + 0x10]
+38e3177 ba01000000 mov edx, 1
+38e317c b901000000 mov ecx, 1
+38e3181 4d89f1 mov r9, r14
+38e3184 ff15963bc002 call qword ptr [rip + 0x2c03b96]
+38e318a 4c8b7c2410 mov r15, qword ptr [rsp + 0x10]
+38e318f 4c8b642418 mov r12, qword ptr [rsp + 0x18]
+38e3194 488b442420 mov rax, qword ptr [rsp + 0x20]
+38e3199 48898424e0000000 mov qword ptr [rsp + 0xe0], rax
+38e31a1 488b6c2428 mov rbp, qword ptr [rsp + 0x28]
+38e31a6 bf80000000 mov edi, 0x80
+38e31ab ff15cfc2bf02 call qword ptr [rip + 0x2bfc2cf]
+38e31b1 4885c0 test rax, rax
+38e31b4 0f8445030000 je 0x38e34ff
+38e31ba 4989c6 mov r14, rax
+38e31bd bf20000000 mov edi, 0x20
+38e31c2 ff15b8c2bf02 call qword ptr [rip + 0x2bfc2b8]
+38e31c8 4885c0 test rax, rax
+38e31cb 0f843e030000 je 0x38e350f
+38e31d1 4c01eb add rbx, r13
+38e31d4 4c89f9 mov rcx, r15
+38e31d7 48c1f93f sar rcx, 0x3f
+38e31db 490fcf bswap r15
+38e31de 490fcc bswap r12
+38e31e1 488bbc24e0000000 mov rdi, qword ptr [rsp + 0xe0]
+38e31e9 480fcf bswap rdi
+38e31ec 4889ea mov rdx, rbp
+38e31ef 48c1fa3f sar rdx, 0x3f
+38e31f3 480fcd bswap rbp
+38e31f6 48c70080000000 mov qword ptr [rax], 0x80
+38e31fd 0fb6c9 movzx ecx, cl
+38e3200 48be0101010101010101 movabs rsi, 0x101010101010101
+38e320a 660f6ec1 movd xmm0, ecx
+38e320e 480fafce imul rcx, rsi
+38e3212 49894e10 mov qword ptr [r14 + 0x10], rcx
+38e3216 660f60c0 punpcklbw xmm0, xmm0
+38e321a f20f70c000 pshuflw xmm0, xmm0, 0
+38e321f 660f70c044 pshufd xmm0, xmm0, 0x44
+38e3224 f3410f7f06 movdqu xmmword ptr [r14], xmm0
+38e3229 4d897e18 mov qword ptr [r14 + 0x18], r15
+38e322d 660fefc0 pxor xmm0, xmm0
+38e3231 f3410f7f4620 movdqu xmmword ptr [r14 + 0x20], xmm0
+38e3237 49c7463000000000 mov qword ptr [r14 + 0x30], 0
+38e323f 4d896638 mov qword ptr [r14 + 0x38], r12
+38e3243 f3410f7f4640 movdqu xmmword ptr [r14 + 0x40], xmm0
+38e3249 49c7465000000000 mov qword ptr [r14 + 0x50], 0
+38e3251 49897e58 mov qword ptr [r14 + 0x58], rdi
+38e3255 0fb6ca movzx ecx, dl
+38e3258 480faff1 imul rsi, rcx
+38e325c 49897670 mov qword ptr [r14 + 0x70], rsi
+38e3260 660f6ec1 movd xmm0, ecx
+38e3264 660f60c0 punpcklbw xmm0, xmm0
+38e3268 f20f70c000 pshuflw xmm0, xmm0, 0
+38e326d 660f70c044 pshufd xmm0, xmm0, 0x44
+38e3272 f3410f7f4660 movdqu xmmword ptr [r14 + 0x60], xmm0
+38e3278 49896e78 mov qword ptr [r14 + 0x78], rbp
+output 0 sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) sign(a7) a7 a6 a5 a4 a3 a2 a1 a0
+output 32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 b7 b6 b5 b4 b3 b2 b1 b0
+output 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 c7 c6 c5 c4 c3 c2 c1 c0
+output 96 sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) sign(d7) d7 d6 d5 d4 d3 d2 d1 d0
+target stores [(16, 8), (0, 16), (24, 8), (32, 16), (48, 8), (56, 8), (64, 16), (80, 8), (88, 8), (112, 8), (96, 16), (120, 8)]
+baseline two builds equal
+0x0 144 f12cc7bbc6b846422342577bdfc34bdc6b6322e17a7342bb2699cdf180d41552
+0 0f57c0 xorps xmm0, xmm0
+3 0f114730 movups xmmword ptr [rdi + 0x30], xmm0
+7 0f114740 movups xmmword ptr [rdi + 0x40], xmm0
+b 0f114720 movups xmmword ptr [rdi + 0x20], xmm0
+f 48c7475000000000 mov qword ptr [rdi + 0x50], 0
+17 4889f0 mov rax, rsi
+1a 48c1f83f sar rax, 0x3f
+1e 440fb6c8 movzx r9d, al
+22 49ba0101010101010101 movabs r10, 0x101010101010101
+2c 4d0fafca imul r9, r10
+30 4c894f10 mov qword ptr [rdi + 0x10], r9
+34 660f6ec0 movd xmm0, eax
+38 660f60c0 punpcklbw xmm0, xmm0
+3c f20f70c000 pshuflw xmm0, xmm0, 0
+41 660f70c044 pshufd xmm0, xmm0, 0x44
+46 f30f7f07 movdqu xmmword ptr [rdi], xmm0
+4a 480fce bswap rsi
+4d 48897718 mov qword ptr [rdi + 0x18], rsi
+51 480fca bswap rdx
+54 48895738 mov qword ptr [rdi + 0x38], rdx
+58 480fc9 bswap rcx
+5b 48894f58 mov qword ptr [rdi + 0x58], rcx
+5f 4c89c0 mov rax, r8
+62 48c1f83f sar rax, 0x3f
+66 0fb6c8 movzx ecx, al
+69 490fafca imul rcx, r10
+6d 48894f70 mov qword ptr [rdi + 0x70], rcx
+71 660f6ec0 movd xmm0, eax
+75 660f60c0 punpcklbw xmm0, xmm0
+79 f20f70c000 pshuflw xmm0, xmm0, 0
+7e 660f70c044 pshufd xmm0, xmm0, 0x44
+83 f30f7f4760 movdqu xmmword ptr [rdi + 0x60], xmm0
+88 490fc8 bswap r8
+8b 4c894778 mov qword ptr [rdi + 0x78], r8
+8f c3 ret
+stores [(48, 16), (64, 16), (32, 16), (80, 8), (16, 8), (0, 16), (24, 8), (56, 8), (88, 8), (112, 8), (96, 16), (120, 8)] written 136
+equal byte expressions /128, identical store schedule (128, False)
+encode two builds equal
+0x0 153 badbf268b46db6eae8341b014bd8c29b1e201d8629285639dffc205be2d1a87c
+0 4889f0 mov rax, rsi
+3 48c1f83f sar rax, 0x3f
+7 480fce bswap rsi
+a 480fca bswap rdx
+d 480fc9 bswap rcx
+10 440fb6c8 movzx r9d, al
+14 49ba0101010101010101 movabs r10, 0x101010101010101
+1e 4d0fafca imul r9, r10
+22 4c894f10 mov qword ptr [rdi + 0x10], r9
+26 660f6ec0 movd xmm0, eax
+2a 660f60c0 punpcklbw xmm0, xmm0
+2e f20f70c000 pshuflw xmm0, xmm0, 0
+33 660f70c044 pshufd xmm0, xmm0, 0x44
+38 f30f7f07 movdqu xmmword ptr [rdi], xmm0
+3c 48897718 mov qword ptr [rdi + 0x18], rsi
+40 660fefc0 pxor xmm0, xmm0
+44 f30f7f4720 movdqu xmmword ptr [rdi + 0x20], xmm0
+49 48c7473000000000 mov qword ptr [rdi + 0x30], 0
+51 48895738 mov qword ptr [rdi + 0x38], rdx
+55 f30f7f4740 movdqu xmmword ptr [rdi + 0x40], xmm0
+5a 48c7475000000000 mov qword ptr [rdi + 0x50], 0
+62 48894f58 mov qword ptr [rdi + 0x58], rcx
+66 4c89c0 mov rax, r8
+69 480fc8 bswap rax
+6c 49c1f83f sar r8, 0x3f
+70 410fb6c8 movzx ecx, r8b
+74 490fafca imul rcx, r10
+78 48894f70 mov qword ptr [rdi + 0x70], rcx
+7c 66410f6ec0 movd xmm0, r8d
+81 660f60c0 punpcklbw xmm0, xmm0
+85 f20f70c000 pshuflw xmm0, xmm0, 0
+8a 660f70c044 pshufd xmm0, xmm0, 0x44
+8f f30f7f4760 movdqu xmmword ptr [rdi + 0x60], xmm0
+94 48894778 mov qword ptr [rdi + 0x78], rax
+98 c3 ret
+stores [(16, 8), (0, 16), (24, 8), (32, 16), (48, 8), (56, 8), (64, 16), (80, 8), (88, 8), (112, 8), (96, 16), (120, 8)] written 128
+equal byte expressions /128, identical store schedule (128, True)
+omit first swap (120, True)
+omit last sign shift (104, True)
+shifted payload store rejected
+16 boundary combinations passed
+reordered disjoint stores rejected

@@ -1,0 +1,29 @@
+RE-001-node115-transport-alert-dec27 RE-001 #3911 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay: python3 -B research/work-items/RE-001-node115-transport-alert-dec27/verify.py
+original research/work-items/RE-002-node115-harness-rematch-01/bodies.bin 78688 44f9d8cbb42b250e3900a7161b99f94bd2458888eb69b72178f42c883a7a0038 raw=79/100 diff=[15, 16, 17, 18, 27, 28, 29, 30, 47, 48, 49, 50, 69, 70, 71, 81, 82, 83, 84, 91, 92]
+target-assisted research/work-items/RE-006-i3911-transport-scope-placement/placed.bin 10361 6fdf74b47f0cec9d4f072aee5cb16c1cff237f0771b5c377c4e11d8f7ab73af1 raw=100/100 diff=[]
+registry foundation vendored-crates context only
+screen 77 addresses, 93 references from 39 FDEs
+0x47613c0..0x4761424  0x47613cc 488d054d4fd301
+0x4761d30..0x4762e7c  0x4762aa4 e817e9ffff
+0x477dea0..0x477e298  0x477e112 48896b18
+0x4784130..0x4784747  0x478450b 410f114e38
+0x57d32a0..0x57d34f6  0x57d3420 48895318
+0x59db700..0x59db98d  0x59db919 488d7b28488d3544b6ad00e87779dfff
+0x59db990..0x59dbc1d  0x59dbba9 488d7b28488d35b4b3ad00e8e776dfff
+0x59db3a0..0x59db6f4  0x59db5fb 49f7664070284939c47623
+derive 0x47613c0 0x4761424 struct AlertConfig with 1 element
+bucket_limit_mult_threshold readers 0x4761d30 0x477ad40 0x4bd33e0 0x526d450
+initial +0x38+8 = reload +0x28+0x18 = integer MUL +0x40, separate MULSD +8
+writer 0x4773b90 20k left=0x47710e0 right=none
+writer 0x4783f20 20k left=0x4781880 right=0x4784e90
+holder net_utils/src/rate_limiter.rs:131:20 -> transport
+reject 0x47613cf -> 9568d301 (derive text)
+reject 0x4762221 -> ab36cffb (key)
+reject 0x477dffb -> 915bffff (tracker edge)
+reject 0x478450f -> 28 (instruction 0x478450b)
+reject 0x59db920 -> f452ad00 (limiter source)
+reject 0x57d3423 -> 20 (instruction 0x57d3420)
+reject 0x59db5fe -> 08 (instruction 0x59db5fb)
+reject additional base -> reload edge (synthetic)
+PASS R1 / T3 transport probable within screened uses. No placement or gate change.

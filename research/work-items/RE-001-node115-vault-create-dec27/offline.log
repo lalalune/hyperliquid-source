@@ -1,0 +1,37 @@
+RE-001 #3925 Linux x86-64 node #115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ELF VA, ends exclusive. Replay: python3 -B "$W/verify.py" --root "$R"
+registry node115-i3925-ca-46dba10 vaults 7d48a4703775efdcdd25964219cedbe119df2c5499c9369076dfc1caa4d9d12b
+type table CreateVaultAction component:action-wire payload | specific ruling R7 weak
+slots 0x64df480 -> 0x6355830, 0x64df508 -> memcpy
+FDE 0xd690c8 0x28fb360..0x28fb4eb decoded 395/395 B 98 insns
+0x28fb38c CreateVaultAction 5-[tag<1] 0x28fb3df:name+0x10 0x28fb406:description+0x28 0x28fb42d:initialUsd+0x40 0x28fb458:nonce+0x48 0x28fb483:maxUsdcFee+0x0
+FDE 0xf765c0 0x53c4320..0x53c447f decoded 351/351 B 90 insns
+0x53c434c CreateVaultAction 5-[tag<1] 0x53c439f:name+0x10 0x53c43c6:description+0x28 0x53c43ed:initialUsd+0x40 0x53c4414:nonce+0x48 0x53c443f:maxUsdcFee+0x0
+FDE 0xef529c 0x46c9450..0x46c9638 decoded 488/488 B 123 insns
+0x46c94e1 name -> 0x46c94fb 0x18 0x20
+0x46c9520 description -> 0x46c953a 0x30 0x38
+0x46c955f initialUsd -> 0x46c957a 0x40
+0x46c95a0 nonce -> 0x46c95b7 0x48
+0x46c9470 tag +0, 0x46c95ca zero skips 0x46c95cc +8 -> 0x46c95ea maxUsdcFee
+FDE 0x121e9b0 0x38d2ef0..0x38d30f5 decoded 65/517 B 13 insns
+FDE 0x129670c 0x41d4c70..0x41d4eae decoded 574/574 B 139 insns
+0x38d2f2c rsi->rdx pair, 0x41d4cf7 element 0, 0x41d4dbc element 1 rsi=pair+0x18
+FDE 0x13be8b0 0x5b5b4f0..0x5b5b5ea decoded 250/250 B 72 insns
+clone nonempty reads VA:base+offset/bytes 0x5b5b501:req+0x20/8 0x5b5b516:req+0x18/8 0x5b5b53f:req+0x38/8 0x5b5b549:req+0x30/8 0x5b5b58b:req+0x40/16 0x5b5b596:req+0x0/16
+  64/80 input record bytes, omitted fee bytes []
+  out+0x0 all 10 words, tag=('req', 0), 4 string path combinations
+FDE 0x12bcdf0 0x46dba10..0x46dbb9f decoded 399/399 B 105 insns
+entry: 9 RIP-relative references, all indirect calls. No direct literal or Location via RIP.
+entry nonempty reads VA:base+offset/bytes 0x46dba2c:req+0x20/8 0x46dba41:req+0x18/8 0x46dba69:req+0x38/8 0x46dba72:req+0x30/8 0x46dbaae:req+0x8/8 0x46dbac6:user+0x0/16 0x46dbace:user+0x10/4 0x46dbae3:req+0x40/16
+  56/80 input record bytes, omitted fee bytes [0, 1, 2, 3, 4, 5, 6, 7]
+  frame+0x28 all 10 words, tag=0, 4 string path combinations
+FDE 0xd67448 0x28ba160..0x28ba530 decoded 976/976 B 212 insns
+FDE 0xd6f43c 0x293aa20..0x293aa57 decoded 55/55 B 14 insns
+reject Vault: name +0x20 description +0x38. Rebase by 0x10 collides with user_states +0x50
+reject 0x46dbaae load tag instead of payload: request loads
+reject 0x46dbad5 retain present fee: record definitions
+reject 0x46dba72 description uses name pointer: request loads
+reject 0x46dbae7 misplaced scalar pair: record definitions
+reject swapped scalar keys: scalar slot
+reject pair element one word early: record definitions
+PASS: input fee tag unread, payload copied, new tag zero. Complete nested write. R7 weak keep.

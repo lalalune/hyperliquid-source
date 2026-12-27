@@ -1,0 +1,118 @@
+RE-004 #3908 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x121f078 0x38d9ee0 2816 47617f55cebdc1117c3d6e500ce3de4628ada11885f2fb3aaf8f26dc92f95e26
+0x38da4af mov rax, qword ptr [rsp + 0x50]
+0x38da4b4 mov rdx, qword ptr [rsp + 0x58]
+0x38da4b9 test rax, rax
+0x38da4bc sete cl
+0x38da4bf test rdx, rdx
+0x38da4c2 sete sil
+0x38da4c6 or sil, cl
+0x38da4c9 mov rcx, rdx
+0x38da4cc and rcx, rax
+0x38da4cf xor rdx, rax
+0x38da4d2 shr rdx, 1
+0x38da4d5 add rdx, rcx
+0x38da4d8 sete al
+0x38da4db or al, sil
+0x38da4de jne 0x38da190
+0x38da4e4 mov rdi, qword ptr [r14]
+0x38da4e7 mov qword ptr [rsp + 0x20], rdi
+0x38da4ec mov rsi, r15
+0x38da4ef mov rcx, qword ptr [rsp + 8]
+0x38da4f4 call 0x434f660
+0x38da4f9 cmp rax, 1
+0x38da4fd jne 0x38da190
+0x38da541 mov eax, 0x5f5e100
+0x38da79c mov eax, 0x3b9aca00
+0x38da7a1 movabs rcx, 0x174876e800
+0x38da7ab cmovne rax, rcx
+0x38da7af cmp qword ptr [rsp + 0x20], 0
+0x38da7b5 je 0x38da190
+0x38da7bb mov rcx, qword ptr [rsp + 0xd8]
+0x38da7c3 cmp qword ptr [rsp + 0x20], rcx
+0x38da7c8 jae 0x38da190
+0x38da7ce cmp rdi, rax
+0x38da7d1 ja 0x38da190
+0x38da7d7 mov rcx, qword ptr [r14 + 8]
+0x38da7db mov rax, qword ptr [rsp + 0x20]
+0x38da7e0 lea rdx, [rcx + rax]
+0x38da7e4 cmp rdx, qword ptr [r14]
+0x38da7e7 setbe al
+0x38da7ea cmp rdx, rcx
+0x38da7ed jb 0x38da811
+0x38da7ef test al, al
+0x38da7f1 je 0x38da190
+0x38da7f7 lea rdi, [rsp + 0xa8]
+0x38da7ff mov rsi, r15
+0x38da802 mov rdx, qword ptr [rsp + 0x20]
+0x38da807 call 0x3ce4890
+0x38da80c jmp 0x38da190
+0x38da811 xor eax, eax
+0x38da813 test al, al
+0x38da815 je 0x38da190
+0x38da81b jmp 0x38da7f7
+FDE 0xe9da80 0x434f660 297 1eec3bfa5c1768fb17ea8c340eb64e771d5c4173e63db689671674beebfe4a19
+0x434f695 mov rax, rdi
+0x434f698 mul r8
+0x434f69b jo 0x434f74f
+0x434f6a1 mov rcx, rax
+0x434f6a4 or rcx, r9
+0x434f6a7 shr rcx, 0x20
+0x434f6ab je 0x434f6bc
+0x434f6ad xor edx, edx
+0x434f6af div r9
+0x434f6b2 mov rdx, rax
+0x434f6b5 mov eax, 1
+0x434f6ba pop rcx
+0x434f6bb ret
+0x434f6bc xor edx, edx
+0x434f6be div r9d
+0x434f6c1 mov edx, eax
+0x434f6c3 mov eax, 1
+0x434f6c8 pop rcx
+0x434f6c9 ret
+0x434f74f mov rax, rdi
+0x434f752 or rax, r9
+0x434f755 shr rax, 0x20
+0x434f759 je 0x434f772
+0x434f75b mov rax, rdi
+0x434f75e xor edx, edx
+0x434f760 div r9
+0x434f763 jmp 0x434f779
+0x434f765 lea rdi, [rip + 0x212716c]
+0x434f76c call qword ptr [rip + 0x21900be]
+0x434f772 mov eax, edi
+0x434f774 xor edx, edx
+0x434f776 div r9d
+0x434f779 mul r8
+0x434f77c mov rdx, rax
+0x434f77f mov eax, 0
+0x434f784 setno al
+0x434f787 pop rcx
+0x434f788 ret
+prior CGUs, extent, first nonrelocation difference, unwind, digest 6 3632 13 range a58ba9b5e2d107f9f9f8ebe0320bba8badca25d96a3614b362862aa71db8086b
+prior CGUs, extent, first nonrelocation difference, unwind, digest 10 2829 13 range a03c2159e3e326d8cda751faf6784ce63ab2469a6174d7384178e86bf90766c6
+prior CGUs, extent, first nonrelocation difference, unwind, digest 24 2606 13 range 6f15d3f7c32c427776777ee480c3f0efb6750453e3fa77ddef4b6422bcc47843
+prior CGUs, extent, first nonrelocation difference, unwind, digest 5 2640 13 range 1fe9706b6851c6cd4ad7cf7d64a02bf47a74a104fe88b2d38b1a19c41a59a10c
+dust-one dust 1:5000
+total-zero none
+total-at-factor-cheap none
+total-below-factor none
+held none
+held-overflow none
+mid-odd dust 1:5000
+value-at-1e8 dust 1:500000
+value-above-1e8 none
+value-overflow dust 1:999999
+decimals-19 dust 1:7
+decimals-equal none
+c2-new-token-1e11 none
+c2-old-token-1e11 dust 2:999999
+unique cases 17991 mismatches 0 db2a89b0d8703bf82387a2f9cd614c64acd713982038d04d5f212dac2586a8b8 6dde2d680a0d5ff490db1dcb60cf60e48f098feaa7ee052b290dfeb3cf6eae7e
+limit 100000000 exponent 11 amounts 3,4 [(3, 4, 0), (3, 4, 1)]
+limit 100000000 exponent 12 amounts 3,4 [(4, 4, 1), (4, 4, 1)]
+limit 1000000000 exponent 10 amounts 3,4 [(3, 4, 0), (3, 4, 1)]
+limit 1000000000 exponent 11 amounts 3,4 [(4, 4, 1), (4, 4, 1)]
+limit 100000000000 exponent 8 amounts 3,4 [(3, 4, 0), (3, 4, 1)]
+limit 100000000000 exponent 9 amounts 3,4 [(4, 4, 1), (4, 4, 1)]
+rejected alternatives: wide multiply-first, exclusive limit, wrapping hold

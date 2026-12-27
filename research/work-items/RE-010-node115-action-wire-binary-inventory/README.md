@@ -9,9 +9,22 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
-## Updated comparison for #3912
+## DelayedAction placement at 34fbc31e583c for #3912
 
-The [current table](action-wire.tsv) has **5,903 counted functions, 5,899 raw-equal and four without a matching body** (139,576 bytes).
+The [current inventory](action-wire.tsv) counts **5,905 functions**. The
+5,902 raw-equal bodies include the previously undecided
+[DelayedAction writer](../RE-010-i3912-delayed-action-3bee640-115/README.md)
+at 0x3bee640 with 26 checked #115 displacements, and the two [reader placements](../RE-010-i3912-buffered-reader-placement-115/README.md)
+whose 114 displacements use #115 destinations. The counted MultiSigPayload
+reader at 0x20f00b0 now has a body. The previously undecided OidOrCloid
+reader at 0x421af50 is counted following its MessagePack rebuild.
+Three [vote_global functions](to-match.tsv) remain unmatched, totaling
+135,006 bytes. Another 324 rows remain undecided, including 73 without
+a window. This list is provisional. The identity gate remains open.
+
+## Earlier comparison for #3912
+
+The preceding table had **5,903 counted functions, 5,899 raw-equal and four without a matching body** (139,576 bytes).
 The [indented Order writer](../RE-010-i3912-order-pretty-115/README.md) at 0x2893980 moved from undecided to counted.
 The unlinked object agrees on all 661 fixed bytes. Its 25 operand destinations are taken from #115.
 This refresh also picks up the registry transfer of 0x2d2fa80 and 0x2d301b0 to orderbook. Neither is counted.
@@ -147,7 +160,7 @@ python3 -B -m unittest tests.test_action_wire_binary_inventory_115
 ```
 
 [offline.log](offline.log) is the output of `--check`: all extents against a second .eh_frame reader, all tables recomputed, the list decided
-again with an empty registry (2,983 functions are still counted), and five corruption controls (missing Locations, missing derive text,
+again with an empty registry (3,085 functions are still counted), and five corruption controls (missing Locations, missing derive text,
 changed type owner, added foreign caller, changed size).
 
 ## Limits

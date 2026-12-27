@@ -1,0 +1,127 @@
+compact Rust 6470 c7c331ca8b15cad819861bf1c6a4ec96a58211165b75f51c4fa73cc677d48c4b
+1e mov qword ptr [rsp + 0x238], rdi
+4a mov rsi, qword ptr [rax + 0x450]
+51 mov rcx, qword ptr [rsi + 0x10e8]
+58 mov rax, qword ptr [rsi + 0x10f0]
+5f mov qword ptr [rsp + 0x1d0], rax
+8a mov qword ptr [rsp + 0x230], rcx
+14f lea rsi, [rcx + 0x450]
+166 mov qword ptr [rsp + 0xf8], rsi
+125e call qword ptr [rip]
+1264 mov rax, qword ptr [rsp + 0xf8]
+126c mov rax, qword ptr [rax]
+126f mov ecx, dword ptr [rax + 0x10e8]
+1275 mov rdx, qword ptr [rsp + 0x230]
+127d test edx, ecx
+127f je 0x1295
+1281 mov rcx, qword ptr [rsp + 0x1d0]
+1289 cmp rcx, qword ptr [rax + 0x10f0]
+1290 setne dl
+1293 jmp 0x1297
+1295 or edx, ecx
+1297 mov rcx, qword ptr [rsp + 0x290]
+129f mov rax, qword ptr [rsp + 0x238]
+12a7 mov qword ptr [rax + 0x10], rcx
+12ab movups xmm0, xmmword ptr [rsp + 0x280]
+12b3 movups xmmword ptr [rax], xmm0
+12b6 mov rcx, qword ptr [rsp + 0x2a8]
+12be mov qword ptr [rax + 0x28], rcx
+12c2 movups xmm0, xmmword ptr [rsp + 0x298]
+12ca movups xmmword ptr [rax + 0x18], xmm0
+12ce movups xmm0, xmmword ptr [rsp + 0x180]
+12d6 movups xmm1, xmmword ptr [rsp + 0x190]
+12de movups xmm2, xmmword ptr [rsp + 0x1a0]
+12e6 movups xmm3, xmmword ptr [rsp + 0x1b0]
+12ee movups xmmword ptr [rax + 0x30], xmm0
+12f2 movups xmmword ptr [rax + 0x40], xmm1
+12f6 movups xmmword ptr [rax + 0x50], xmm2
+12fa movups xmmword ptr [rax + 0x60], xmm3
+12fe mov rcx, qword ptr [rsp + 0x1c0]
+1306 mov qword ptr [rax + 0x70], rcx
+130a movups xmm0, xmmword ptr [rsp + 0xb0]
+1312 movups xmmword ptr [rax + 0xe8], xmm0
+1319 movups xmm0, xmmword ptr [rsp + 0xa0]
+1321 movups xmmword ptr [rax + 0xd8], xmm0
+1328 movups xmm0, xmmword ptr [rsp + 0x90]
+1330 movups xmmword ptr [rax + 0xc8], xmm0
+1337 movups xmm0, xmmword ptr [rsp + 0x80]
+133f movups xmmword ptr [rax + 0xb8], xmm0
+1346 movups xmm0, xmmword ptr [rsp + 0x40]
+134b movups xmm1, xmmword ptr [rsp + 0x50]
+1350 movups xmm2, xmmword ptr [rsp + 0x60]
+1355 movups xmm3, xmmword ptr [rsp + 0x70]
+135a movups xmmword ptr [rax + 0xa8], xmm3
+1361 movups xmmword ptr [rax + 0x98], xmm2
+1368 movups xmmword ptr [rax + 0x88], xmm1
+136f movups xmmword ptr [rax + 0x78], xmm0
+1373 mov byte ptr [rax + 0xf8], dl
+clean cases=36 timing_calls=0 byte_mismatches=0
+invert cases=36 timing_calls=0 byte_mismatches=25
+expanded Rust 6653 2af5907226fd17760323a223364f3c6f0bea898e5153e8af0adc2493c3097af3
+1c mov qword ptr [rsp + 0x240], rdi
+5a mov rsi, qword ptr [rbx + 0x450]
+61 mov r12, qword ptr [rsi + 0x1c58]
+68 mov r13, qword ptr [rsi + 0x1c60]
+145 lea r15, [rcx + 0x450]
+170 mov qword ptr [rsp + 0x218], r13
+178 mov qword ptr [rsp + 0x228], r12
+18a mov qword ptr [rsp + 0x28], r15
+12a9 call qword ptr [rip]
+12af mov rax, qword ptr [rsp + 0x28]
+12b4 mov rdi, qword ptr [rax]
+12b7 mov eax, dword ptr [rdi + 0x1c58]
+12bd mov rbx, qword ptr [rsp + 0x228]
+12c5 test ebx, eax
+12c7 je 0x12e6
+12c9 mov rax, qword ptr [rsp + 0x218]
+12d1 cmp rax, qword ptr [rdi + 0x1c60]
+12d8 setne bl
+12db cmp qword ptr [rdi + 0x12a0], rbp
+12e2 jne 0x12f1
+12e4 jmp 0x130b
+12e6 or ebx, eax
+12e8 cmp qword ptr [rdi + 0x12a0], rbp
+12ef je 0x130b
+12f1 add rdi, 0x12a0
+12f8 lea rdx, [rsp + 0x1d0]
+1300 mov esi, 4
+1305 call qword ptr [rip]
+130b mov rcx, qword ptr [rsp + 0x290]
+1313 mov rax, qword ptr [rsp + 0x240]
+131b mov qword ptr [rax + 0x10], rcx
+131f movups xmm0, xmmword ptr [rsp + 0x280]
+1327 movups xmmword ptr [rax], xmm0
+132a mov rcx, qword ptr [rsp + 0x2c0]
+1332 mov qword ptr [rax + 0x28], rcx
+1336 movups xmm0, xmmword ptr [rsp + 0x2b0]
+133e movups xmmword ptr [rax + 0x18], xmm0
+1342 movups xmm0, xmmword ptr [rsp + 0x180]
+134a movups xmm1, xmmword ptr [rsp + 0x190]
+1352 movups xmm2, xmmword ptr [rsp + 0x1a0]
+135a movups xmm3, xmmword ptr [rsp + 0x1b0]
+1362 movups xmmword ptr [rax + 0x30], xmm0
+1366 movups xmmword ptr [rax + 0x40], xmm1
+136a movups xmmword ptr [rax + 0x50], xmm2
+136e movups xmmword ptr [rax + 0x60], xmm3
+1372 mov rcx, qword ptr [rsp + 0x1c0]
+137a mov qword ptr [rax + 0x70], rcx
+137e movups xmm0, xmmword ptr [rsp + 0xc0]
+1386 movups xmmword ptr [rax + 0xe8], xmm0
+138d movups xmm0, xmmword ptr [rsp + 0xb0]
+1395 movups xmmword ptr [rax + 0xd8], xmm0
+139c movups xmm0, xmmword ptr [rsp + 0xa0]
+13a4 movups xmmword ptr [rax + 0xc8], xmm0
+13ab movups xmm0, xmmword ptr [rsp + 0x90]
+13b3 movups xmmword ptr [rax + 0xb8], xmm0
+13ba movups xmm0, xmmword ptr [rsp + 0x50]
+13bf movups xmm1, xmmword ptr [rsp + 0x60]
+13c4 movups xmm2, xmmword ptr [rsp + 0x70]
+13c9 movups xmm3, xmmword ptr [rsp + 0x80]
+13d1 movups xmmword ptr [rax + 0xa8], xmm3
+13d8 movups xmmword ptr [rax + 0x98], xmm2
+13df movups xmmword ptr [rax + 0x88], xmm1
+13e6 movups xmmword ptr [rax + 0x78], xmm0
+13ea mov byte ptr [rax + 0xf8], bl
+clean cases=72 timing_calls=36 byte_mismatches=0
+invert cases=72 timing_calls=36 byte_mismatches=50
+clobber cases=72 timing_calls=36 byte_mismatches=36

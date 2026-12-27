@@ -20,13 +20,15 @@ what, and what does the node refuse until then?
    (Local 0, Sandbox 1, Testnet 2, Mainnet 3), and the clock is later than `last_hlp_cancel_time` plus 30 seconds. Then
    the time becomes the clock plus 120 seconds, and the height becomes the height (+0x28) plus 200, at most 2^64 - 1. A
    time that cannot be represented becomes the last one there is.
-3. It does not look at the old words. Each block of a pause moves the end, so trading opens 120 seconds and 200 blocks
-   after the last block of the pause. A cancel does not end the period, it only stops it from moving.
+3. It does not look at the old words. Each run of the begin step in a pause moves the end, so trading opens 120 seconds and
+   200 blocks after the last of them. The step runs only in the first block of a period of `begin_block_logic_guard`
+   ([RE-012-i11358-state-file-clocks](../RE-012-i11358-state-file-clocks/README.md)). A cancel does not end the period, it
+   only stops it from moving.
 4. Place (read): after the step with number 7 of the step timer and before the new day (`0x54ae38a`), the TWAP slices
    and the repetition of an old price update. The caller has moved clock and height before (`0x5483fb2..0x5483fe5`).
 
 The earlier reading in `RE-010-i3919-set-global` (a chain of at least 2, more than 30 seconds, 120 seconds, 200 blocks)
-was right. "The first block after a pause" was not: it is every block during it.
+was right. "The first block after a pause" was not: it is every run of the begin step during it.
 
 ## Who asks
 
@@ -69,9 +71,9 @@ The age of a price update and the period of its guard come from the block time t
 
 - The value of `last_hlp_cancel_time` in the first state of a chain is not known. Until `hl-node` has run a cancel of an
   HLP address, it sets no period. #115 would be post-only if that value is older than 30 seconds.
-- A start from a state file does not read the three fields, and `write_state` leaves them as they were. After such a start
-  a cancel of an HLP address (`cancel_in_file`) keeps no time and no period begins, unlike in #115. Blocks cannot hold
-  orders or withdrawals then.
+- A start from a state file reads, keeps and writes the three fields
+  ([RE-012-i11358-state-file-clocks](../RE-012-i11358-state-file-clocks/README.md)). Blocks cannot hold orders or
+  withdrawals then, so nothing asks for the period.
 - `hl-node` drops the code of tags 0x78 and 0x79 in its replies.
 - Not connected in `hl-node`, which does not run them in blocks: TWAP orders and slices, triggered orders, spot orders.
   `exchange::spot_orders` and `exchange::perp_trailing` have the condition.

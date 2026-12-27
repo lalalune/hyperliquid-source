@@ -44,6 +44,9 @@ The other three actions are those of earlier packets:
 | exchange 6 | `sub_account_tracker` | Read | checks of `approveAgent` and `convertToMultiSigUser` |
 | exchange 10 | `c_staking` | Read | broadcasters and signers of validators, at the admission |
 | exchange 13 | `scheduled_freeze_height` | Read | stop at that height |
+| exchange 15 | `last_hlp_cancel_time` | Advanced | cancels of the HLP addresses |
+| exchange 16 | `post_only_until_time` | Advanced | begin of a bucket |
+| exchange 17 | `post_only_until_height` | Advanced | begin of a bucket |
 | exchange 19 | `user_to_display_name` | Advanced | `setDisplayName` |
 | exchange 21 | `user_to_scheduled_cancel` | Advanced | cancels that fall due |
 | exchange 33 | `begin_block_logic_guard` | Advanced | begin of a bucket |
@@ -51,16 +54,16 @@ The other three actions are those of earlier packets:
 | exchange 35 | `multi_sig_tracker` | Advanced | `convertToMultiSigUser`, admission |
 | exchange 38 | `evm_enabled` | Read | `evmUserModify` |
 | locus 0 | `ctx` | Advanced | time, previous time, height, round; hardfork is read |
-| locus 1 | `cls` | Advanced | only the open order tracker of the first DEX; prices, positions and margin tables are read |
-| locus 2 | `scl` | Advanced | only holds and `pmr`; pairs, tokens and frozen accounts are read |
-| locus 4 | `ust` | Advanced | `R`, `t` and `no` of a row |
+| locus 1 | `cls` | Advanced | only the open order tracker of the first DEX; prices, positions, margin tables and the list of approved accounts are read |
+| locus 2 | `scl` | Advanced | only holds and `pmr`; pairs, tokens, outcomes and frozen accounts are read |
+| locus 4 | `ust` | Advanced | `R`, `t`, `no` and `s` of a row |
 | locus 5 | `chn` | Read | chain |
 | locus 7 | `uaR` | Advanced | assets of cancelled orders |
 | locus 9 | `qus` | Read | restricted accounts |
 | locus 10 | `ctr` | Advanced | attempts, admitted actions, cancel rows |
 | locus 12 | `vlt` | Read | only which addresses are vaults |
 
-The other 46 + 7 fields are decoded, kept and written back as they were: among them
+The other 43 + 7 fields are decoded, kept and written back as they were: among them
 `staking`, `bridge2`, `hyper_evm`, and the votes. The state root of hl-node covers them
 through the digest
 of the file it started from.
@@ -70,7 +73,9 @@ Because of that, a block after such a start may hold only `noop`, `evmUserModify
 `cancelByCloid`. The node refuses the whole block, and its state stays as it was, for any
 other action, for opaque bytes and for a time that is not later than that of the state.
 [RE-012-i11358-state-file-cancels](../RE-012-i11358-state-file-cancels/README.md) has the
-cancels, the scheduled ones too, and what of them is refused. The node also refuses to
+cancels, the scheduled ones too, and what of them is refused.
+[RE-012-i11358-state-file-clocks](../RE-012-i11358-state-file-clocks/README.md) has the
+post-only period and field `s`. The node also refuses to
 serve `/info` and EVM requests then.
 
 ## Checks
@@ -87,7 +92,7 @@ with accounts for the signers.
   the written file, and the #115 root of that file (59 of 59 inputs, empty EVM) of a
   node that never stops.
 - Only `agent_tracker`, `user_to_display_name`, `user_to_evm_state`, `ctx`, `ust` and
-  `ctr` differ after the blocks (and the guard, if a bucket began).
+  `ctr` differ after the blocks (and the guard and the post-only period, if a bucket began).
 - The result of an action follows the file: a used nonce `0xcd`, a restricted account
   `0x120`, a name in use `0xe4`, a multi-sig account `0x124`, no EVM `0x92`.
 - Refused with no change: the blocks above, a shortened or longer file, a file with

@@ -1,0 +1,39 @@
+python3 -B research/work-items/RE-007-node115-dex-twin-dec27/verify.py
+RE-007 #3920 Linux x86-64 node #115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ELF VA [0x2beecd0,0x2bef496) file=0x2bedcd0 FDEs=135313
+Unlinked vote_step sha256=f2ef4601ac92eec9c9c7509d9f2d4a580f45280934d49d4ae4a6281fd055b9be length=1990
+Object candidates  owned=0x2bef7b0,0x54cbc70 deposit=0x283cc50,0x5869820 loop=0x2760230,0x2760380
+IntoIter=0x2823850,0x2825260,0x59d4f10 closure=0x50ee500 calls=0x3688520,0x3d9bd70
+Parent=0x28cd7a0 setter=0x2bf2a60 dispatch=0x2bdbaa0 wrapper=0x285c300 owned=0x2bef7b0
+Credit 0x283cc50+202 and 0x285eb90+290 -> 0x2c00e90
+Owned +135/+50b -> 0x2ce2ce0, +5ac -> 0x2913750 -> parent twice, +628/+658 -> 0x2ca1930
+state+0x3d98 0x283ad10+183 -> 0x27606d0+45b -> 0x27605d0 <- 0x2760230+d4
+state+0x3e50 0x294fdd0+183 -> 0x2760bc0+45b -> 0x27604d0 <- 0x2760380+d4
+Readiness pair callers=0x23489f0,0x50ee500. Pair collector=0x234d370 next=0x262ec80 reserve=0x231e050
+Iterator 0x2823850 element=0x2783150 six-arm=True shared pairs=0x230ff80,0x2312ce0
+Iterator 0x2825260 element=0x2781e60 six-arm=False shared pairs=-
+Iterator 0x59d4f10 element=0x5957250 six-arm=True shared pairs=-
+Error drop=0x2c94f00 external sites=0x477a,0x59cc
+Jump tables=0x60a4f4,0x60a504 all eleven arms exact
+External +d4 height edges exchanged in memory. Only +1d9 and +1f9 predictions exchanged.
+Added a second qualifying iterator at 0x2825260 in memory. Ambiguity rejected.
+FDE=0x1188758 LSDA=0x26bc90 compiler bytes=64 exact
++18c 0x2c00e90 30200100 rejected peer 0x54ee070 10f28f02
++1d9 0x2760230 8313b7ff rejected peer 0x5afa5d0 23b7f002
++1f9 0x2760380 b314b7ff rejected peer 0x5afa3b0 e3b4f002
++335 0x23489f0 e79975ff rejected peer 0x5b94490 8754fa02
++577 0x2ce2ce0 953a0f00 rejected peer 0x566e8e0 95f6a702
++66b 0x2913750 1144d2ff rejected peer 0x50d3f40 014c4e02
++6fb 0x2ca1930 61250b00 rejected peer 0x563cb50 81d7a402
++734 0x2823850 4844c3ff rejected peer 0x59d4f10 085bde02
++77f 0x2ca1930 dd240b00 rejected peer 0x563cb50 fdd6a402
++789 0x2823850 f343c3ff rejected peer 0x59d4f10 b35ade02
+Raw equal /1990 compiler=1895 prior=1944 placed=1990
+Prior sha256=d714f111a4fbd0367e7c7494a74c83f7e5090857259a0a0f285595dad0bcec76 placed sha256=76c7934822d7a71587cfeed2ac0e578bef88e9f7b4182f6025d47deebe7fa2c1
+Wrong choice rejected at 26/26 fields including all 10 disputed calls
+Rejected all peer: 48 unequal bytes
+Rejected swapped trackers: 4 unequal bytes
+Rejected second table at first: 2 unequal bytes
+Rejected both iterator edges to 0x2825260: 4 unequal bytes
+Rejected both iterator edges to 0x59d4f10: 8 unequal bytes
+Rejected flipped first opcode. No masks. 1/1 exact FDE, 26/26 assigned, 0 missing.

@@ -202,6 +202,28 @@ impl RpcError {
         }
     }
 
+    fn no_more_params() -> Self {
+        Self::with_data(
+            JSONRPC_INVALID_PARAMS,
+            MSG_INVALID_PARAMS,
+            r#""No more params""#,
+        )
+    }
+
+    fn invalid_params_at(detail: &str, consumed: &[u8]) -> Self {
+        let Response::Error {
+            data: Some(data), ..
+        } = node115_raw_response_translation::invalid_params_at(detail, consumed)
+        else {
+            unreachable!("invalid_params_at constructs an error with serialized data")
+        };
+        Self::with_data(
+            JSONRPC_INVALID_PARAMS,
+            MSG_INVALID_PARAMS,
+            String::from_utf8(data).expect("serialized JSON"),
+        )
+    }
+
     pub fn invalid_params(msg: impl Into<String>) -> Self {
         Self::new(JSONRPC_INVALID_PARAMS, msg)
     }
@@ -855,7 +877,7 @@ impl EvmRpcServer {
                     return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
                 }
             };
-            self.dispatch_method(canonical_method, params)
+            self.dispatch_method(canonical_method, params, &params_source)
         };
 
         match result {
@@ -963,7 +985,12 @@ impl EvmRpcServer {
         }
     }
 
-    fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+    fn dispatch_method(
+        &mut self,
+        method: &str,
+        params: &[JsonVal],
+        source: &ParamsSource<'_>,
+    ) -> Result<String, RpcError> {
         // The hl-node typed visitors for the account/storage reads
         // (`parse_single_address`, `parse_address_opt_block`,
         // `parse_storage_params`) report an exhausted positional list as
@@ -984,11 +1011,7 @@ impl EvmRpcServer {
         ) && params.is_empty())
             || (method == "eth_getStorageAt" && matches!(params, [JsonVal::Str(_)]));
         if missing_required {
-            return Err(RpcError::with_data(
-                JSONRPC_INVALID_PARAMS,
-                MSG_INVALID_PARAMS,
-                r#""No more params""#,
-            ));
+            return Err(RpcError::no_more_params());
         }
         match method {
             "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
@@ -1055,20 +1078,14 @@ impl EvmRpcServer {
                 Ok(json_quote(&encode_0x_bytes(&val)))
             }
             "eth_getBlockByNumber" => {
-                let Some(blk_param) = params.first() else {
-                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-                };
-                let full_txs = match params.get(1) {
-                    None => false,
-                    Some(v) => v
-                        .as_bool()
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
-                };
-                let selector = blk_param
+                let selector = params
+                    .first()
+                    .ok_or_else(|| source.missing_block_selector())?
                     .as_str()
                     .and_then(|text| parse_number_text(text).ok())
                     .and_then(crate::block_read::BlockSelector::from_number)
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                let full_txs = source.block_full(params.get(1))?;
                 Ok(match self.backend.read_block_115(selector)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
@@ -1077,13 +1094,11 @@ impl EvmRpcServer {
             "eth_getBlockByHash" => {
                 // Same B256 reader as the other by-hash methods: the 32-byte
                 // array form is accepted, not only the hex string.
-                let hash = parse_single_hash_param(params.first())?;
-                let full_txs = match params.get(1) {
-                    None => false,
-                    Some(v) => v
-                        .as_bool()
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
-                };
+                let first = params
+                    .first()
+                    .ok_or_else(|| source.missing_block_selector())?;
+                let hash = parse_single_hash_param(Some(first))?;
+                let full_txs = source.block_full(params.get(1))?;
                 Ok(match self.backend.block_by_hash_115(&hash)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
@@ -1325,7 +1340,11 @@ impl EvmRpcServer {
         let [Some(selector), Some(second)] = values else {
             return Err(invalid());
         };
-        self.dispatch_method(method, &[selector.clone(), second.clone()])
+        self.dispatch_method(
+            method,
+            &[selector.clone(), second.clone()],
+            &ParamsSource::default(),
+        )
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
@@ -3298,9 +3317,47 @@ struct ParamsSource<'a> {
     duplicate: Option<&'a [u8]>,
     argument_prefix: &'a [u8],
     argument_start: usize,
+    second_prefix: &'a [u8],
 }
 
 impl<'a> ParamsSource<'a> {
+    // 0x2d04779 / 0x2d05b0e collapse only the exact empty array. With
+    // intervening whitespace the first decoder reaches the closing bracket.
+    fn missing_block_selector(&self) -> RpcError {
+        match self.raw.strip_prefix(b"[") {
+            Some(rest) if rest != b"]" => RpcError::invalid_params_at("expected value", rest),
+            _ => RpcError::no_more_params(),
+        }
+    }
+
+    // Both polls call the required bool reader 0x2d0fff0 after the selector
+    // succeeds. Only a positional read starts a new stream following a comma.
+    fn block_full(&self, value: Option<&JsonVal>) -> Result<bool, RpcError> {
+        let mut consumed = self.second_prefix;
+        let kind = match value.ok_or_else(RpcError::no_more_params)? {
+            JsonVal::Bool(full) => return Ok(*full),
+            _ if consumed.is_empty() => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+            JsonVal::Null => "null".to_owned(),
+            JsonVal::Str(s) => format!("string {s:?}"),
+            JsonVal::Number(n) if forward_integer(n) => format!("integer `{n}`"),
+            JsonVal::Number(_) => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+            v @ (JsonVal::Array(_) | JsonVal::Object(_)) => {
+                // Collection types are rejected before the opening delimiter.
+                consumed = &consumed[..consumed.len() - consumed.trim_ascii_start().len()];
+                if matches!(v, JsonVal::Array(_)) {
+                    "sequence"
+                } else {
+                    "map"
+                }
+                .to_owned()
+            }
+        };
+        Err(RpcError::invalid_params_at(
+            &format!("invalid type: {kind}, expected a boolean"),
+            consumed,
+        ))
+    }
+
     // 0x17030e8 runs map cleanup before fixing the original type error.
     // It skips whitespace and consumes '}' only for an empty object.
     fn through_argument(self) -> Option<&'a [u8]> {
@@ -3553,11 +3610,15 @@ impl<'a> JsonParser<'a> {
             if self.depth == 1 {
                 self.params_source.push(ParamsSource::default());
             }
+            let start = self.pos;
             items.push(self.parse_val(false)?);
             if is_params && items.len() == 1 {
                 let source = self.params_source.last_mut().ok_or(())?;
                 source.argument_prefix = &self.bytes[argument_base..self.pos];
                 source.argument_start = first_start - argument_base;
+            } else if is_params && items.len() == 2 {
+                self.params_source.last_mut().ok_or(())?.second_prefix =
+                    &self.bytes[start..self.pos];
             }
             self.skip_ws();
             match self.peek().ok_or(())? {

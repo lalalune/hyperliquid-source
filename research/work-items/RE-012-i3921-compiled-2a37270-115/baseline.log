@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4f633c0668989b9123700d1860934c5c9822ff23210e6cb8c665c79815edc638
+0x2a37d0e e86d39fbff -> 0x29eb680
+rustc --target x86_64-unknown-linux-gnu --edition=2021 --crate-type staticlib --emit=obj -Copt-level=3 -Coverflow-checks=true -Clto=thin -Ccodegen-units=1 -Csave-temps probe.rs 4f633c0668989b9123700d1860934c5c9822ff23210e6cb8c665c79815edc638
+second -> _ZN5probe4tree17h3e09104c31f0be00E
+0x29eb680 object 7ef5d0bde505340d91af7320c718f5e89fcf804ade1fa21cfba2c9057c92e638 ELF c08f83b48bebed685d3d62b26e15463058da1fe3025a1072161439079da1e03c CFI  zR LSDA bytes 0
+48 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+58 4 -4 0x246f720 - _ZN5probe4tree17h3e09104c31f0be00E
+{'bytes': 62, 'raw_equal_bytes': 54, 'relocation_bytes': 8, 'non_relocation_bytes': 54, 'equal_non_relocation_bytes': 54, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [48, 49, 50, 51, 58, 59, 60, 61], 'non_relocation_difference_offsets': []}
+0x246f720 object 2734eba901b9800e74a4460546bd8e931bf17bb8b24788bf0ceb612532b212fd ELF 4aa06d946812fb14635d2cd32a7a21c455a068ab6a1d8689514b885c8f028465 CFI 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020314020e38410e30420e28420e20420e18420e10410e08410e4002db0e38410e30420e28420e20420e18420e10410e08460e40 zPLR LSDA bytes 16
+51 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+694 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+785 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+828 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+{'kind': 'location', 'file': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 'line': 600, 'column': 48}
+835 2 -4 0x642fba8 - .data.rel.ro..Lanon.59f0c803d8ecdd9e7afa1c35080ba781.1
+841 9 -4 0x64df830 0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+{'bytes': 849, 'raw_equal_bytes': 807, 'relocation_bytes': 24, 'non_relocation_bytes': 825, 'equal_non_relocation_bytes': 807, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [51, 52, 53, 54, 67, 68, 69, 70, 72, 73, 74, 270, 271, 272, 274, 500, 501, 502, 503, 505, 506, 507, 694, 695, 696, 697, 785, 786, 787, 788, 828, 829, 830, 831, 835, 836, 837, 838, 841, 842, 843, 844], 'non_relocation_difference_offsets': [67, 68, 69, 70, 72, 73, 74, 270, 271, 272, 274, 500, 501, 502, 503, 505, 506, 507]}

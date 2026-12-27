@@ -235,11 +235,10 @@ fn a_block_that_would_trade_changes_nothing() {
     for (body, reason) in [
         (orders(cross(10_000)), "an order that trades is not implemented"),
         (orders(cross(9_900)), "an order that trades is not implemented"),
-        (orders(vec![Order { asset: 10_000, ..bid }]), "spot orders are not implemented"),
+        (orders(vec![Order { asset: 10_000, ..bid }]), "the spot market is not known"),
         (orders(vec![Order { order_type: trigger, ..bid }]), "trigger orders are not implemented"),
         (encode(vec![bid], Grouping::NormalTpsl, None), "order grouping is not implemented"),
         (encode(vec![bid], Grouping::P(1), None), "order grouping is not implemented"),
-        (encode(vec![bid], Grouping::Na, Some(fee)), "builder fees on orders are not implemented"),
     ] {
         let bad = signed(&body, NOW);
         let good = orders(vec![bid]);
@@ -263,6 +262,9 @@ fn a_block_that_would_trade_changes_nothing() {
     let (_, result) = run(&mut engine, &repeated, NOW + 1, 10_000_000);
     assert_eq!(result, ActionResult::Placed(vec![Ok(102), Ok(103)]));
     assert_eq!(resting(&engine), vec![101, 102, 103, 100]);
+    // The user has not approved the builder.
+    let (_, result) = run(&mut engine, &encode(vec![bid], Grouping::Na, Some(fee)), NOW + 2, 10_000_000);
+    assert_eq!(result, ActionResult::Rejected(0x139));
 }
 
 #[test]

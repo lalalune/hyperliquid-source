@@ -5,10 +5,6 @@
 /// Raw binary64 encoding of the target's rounded `1e-15` threshold.
 pub const EPSILON_BITS: u64 = 0x3cd2_03af_9ee7_5616;
 
-const SIGN_BIT: u64 = 1 << 63;
-const ABS_MASK: u64 = SIGN_BIT - 1;
-const MAX_FINITE_BITS: u64 = 0x7fef_ffff_ffff_ffff;
-
 /// The two relevant output registers of the selected leaf.
 ///
 /// This is a logical projection, not the original function's source type or
@@ -20,10 +16,6 @@ pub struct Projection {
     pub rax: u64,
     /// Observed low 64 bits of XMM0 on return.
     pub xmm0_bits: u64,
-}
-
-const fn rejected(xmm0_bits: u64) -> Projection {
-    Projection { rax: 0, xmm0_bits }
 }
 
 /// Projects the complete leaf for raw binary64 numerator and divisor bits.
@@ -39,33 +31,34 @@ const fn rejected(xmm0_bits: u64) -> Projection {
 /// SSE exceptions, and DAZ/FTZ disabled, as required by the static evidence.
 /// The target leaf does not establish or set that floating-point environment.
 pub fn project_ratio(numerator_bits: u64, divisor_bits: u64) -> Projection {
-    let numerator_abs = numerator_bits & ABS_MASK;
-    let divisor_abs = divisor_bits & ABS_MASK;
-    if numerator_abs > MAX_FINITE_BITS || divisor_abs > MAX_FINITE_BITS {
-        return rejected(numerator_bits);
-    }
-
-    let mut numerator = f64::from_bits(numerator_bits);
-    let divisor = f64::from_bits(divisor_bits);
-
-    if numerator < 0.0 {
-        let epsilon = f64::from_bits(EPSILON_BITS);
-        if numerator <= -epsilon {
-            return rejected(numerator_bits);
-        }
-        numerator = 0.0;
-    }
-    let current_numerator_bits = numerator.to_bits();
-
-    if divisor < f64::from_bits(EPSILON_BITS) {
-        return rejected(current_numerator_bits);
-    }
-
-    let quotient = numerator / divisor;
+    let (rax, value) = checked_ratio(f64::from_bits(numerator_bits), f64::from_bits(divisor_bits));
     Projection {
-        rax: if quotient.is_finite() { 1 } else { 0 },
-        xmm0_bits: quotient.to_bits(),
+        rax,
+        xmm0_bits: value.to_bits(),
     }
+}
+
+/// Register-shaped core shared by the raw projection and floating-point callers.
+/// As in the batch 7 vaults reconstruction, keep the payload even on rejection.
+#[inline(never)]
+pub fn checked_ratio(n: f64, d: f64) -> (u64, f64) {
+    let original = n;
+    let epsilon = f64::from_bits(EPSILON_BITS);
+    if !n.is_finite() || !d.is_finite() {
+        return (0, n);
+    }
+    let q = if n < 0.0 && n > -epsilon {
+        if d < epsilon {
+            return (0, 0.0);
+        }
+        0.0 / d
+    } else {
+        if (original < 0.0) | (d < epsilon) {
+            return (0, original);
+        }
+        original / d
+    };
+    (u64::from(q.is_finite()), q)
 }
 
 #[cfg(test)]

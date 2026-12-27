@@ -22,6 +22,8 @@ pub struct PerpDexClearinghouse {
     pub perp_meta: PerpMeta,
     /// Token ID at clearinghouse +0x58 used by 0x2c2ebc0.
     pub quote_token: node115_assets::Token,
+    /// Main clearinghouse +0x4c0, set by VoteGlobalAction q.
+    pub bridge2_withdraw_fee: u64,
     /// Global perpetual asset indices in the set at row +0x4c8.
     pub halted_perps: BTreeSet<PerpAsset>,
     /// Per-DEX annotation map at +0x1e0 in the parallel 0x200-byte DEX row.

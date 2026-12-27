@@ -4,6 +4,7 @@ use super::{
     Arc, ChildPeerStatuses, DailyLiner, Duration, GossipRpc, Ipv4Addr, Mutex, NaiveDateTime,
     RootNodeIp, RwLock,
 };
+use crate::connections::ConnectionRejectReason;
 use net_utils::gossip::TcpGreeting;
 use node115_base::l1_map::Entry;
 
@@ -82,6 +83,47 @@ pub struct GossipConnectionLog {
 }
 
 impl GossipConnectionLog {
+    /// The parent logs the remote IP before handing the stream to a task.
+    /// Unlike the decoded greeting, this row has an untagged IPv4 string.
+    pub fn record_accept(&self, ip: Ipv4Addr, clock: impl FnOnce() -> NaiveDateTime) {
+        let mut log = self.output.lock().unwrap();
+        let time = clock();
+        let event = ("handle_stream_connection", ip);
+        log.write_line(&time, |line| serde_json::to_writer(line, &(time, event)));
+    }
+
+    pub(crate) fn record_read_error(&self, ip: Ipv4Addr, error: &net_utils::TcpError) {
+        let mut log = self.output.lock().unwrap();
+        let event = (
+            ConnectionRejectReason::CouldNotReadGreeting.as_str(),
+            ip,
+            error.to_string(),
+        );
+        let time = node115_base::time::utc_now();
+        log.write_line(&time, |line| serde_json::to_writer(line, &(time, event)));
+    }
+
+    pub(crate) fn record_verify_error(&self, ip: Ipv4Addr, error: &str) {
+        let mut log = self.output.lock().unwrap();
+        let event = (
+            ConnectionRejectReason::FailedToVerifyPeer.as_str(),
+            RootNodeIp::Ip(ip),
+            error,
+        );
+        let time = node115_base::time::utc_now();
+        log.write_line(&time, |line| serde_json::to_writer(line, &(time, event)));
+    }
+
+    pub(crate) fn record_rejection(&self, ip: Ipv4Addr, label: &str, peers: Option<usize>) {
+        let mut log = self.output.lock().unwrap();
+        let time = node115_base::time::utc_now();
+        let ip = RootNodeIp::Ip(ip);
+        log.write_line(&time, |line| match peers {
+            Some(n) => serde_json::to_writer(line, &(time, (label, ip, n))),
+            None => serde_json::to_writer(line, &(time, (label, ip))),
+        });
+    }
+
     /// Both listeners report a decoded greeting before checking quorum,
     /// verifying the peer or attempting to claim a slot.
     pub fn record_greeting(

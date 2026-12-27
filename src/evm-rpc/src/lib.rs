@@ -105,21 +105,25 @@ mod get_block_full_txs_tests {
         let mut server = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(2, 2, 5.0, 5.0));
         let hash_hex = format!("0x{}", "b1".repeat(32));
 
-        for (id, req) in [
+        for (id, data, req) in [
             (
                 "1",
+                r#"invalid type: string \"true\", expected a boolean at line 1 column 6"#,
                 r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x1","true"]}"#.to_string(),
             ),
             (
                 "2",
+                r#"invalid type: integer `1`, expected a boolean at line 1 column 1"#,
                 r#"{"jsonrpc":"2.0","id":2,"method":"eth_getBlockByNumber","params":["0x1",1]}"#.to_string(),
             ),
             (
                 "3",
+                r#"invalid type: string \"true\", expected a boolean at line 1 column 6"#,
                 format!(r#"{{"jsonrpc":"2.0","id":3,"method":"eth_getBlockByHash","params":["{hash_hex}","true"]}}"#),
             ),
             (
                 "4",
+                r#"invalid type: null, expected a boolean at line 1 column 4"#,
                 format!(r#"{{"jsonrpc":"2.0","id":4,"method":"eth_getBlockByHash","params":["{hash_hex}",null]}}"#),
             ),
         ] {
@@ -127,7 +131,7 @@ mod get_block_full_txs_tests {
             assert_eq!(status, 200);
             assert_eq!(
                 body,
-                format!(r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32602,"message":"Invalid params"}}}}"#)
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32602,"message":"Invalid params","data":"{data}"}}}}"#)
             );
         }
 
@@ -141,6 +145,9 @@ mod get_block_full_txs_tests {
             br#"{"jsonrpc":"2.0","id":6,"method":"eth_getBlockByNumber","params":["0x1"]}"#,
         );
         assert_eq!(status, 200);
-        assert!(body.contains(r#""result":{"#), "unexpected response: {body}");
+        assert_eq!(
+            body,
+            r#"{"jsonrpc":"2.0","id":6,"error":{"code":-32602,"message":"Invalid params","data":"No more params"}}"#
+        );
     }
 }

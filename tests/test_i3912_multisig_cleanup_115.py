@@ -72,3 +72,37 @@ class MultiSigPayload(unittest.TestCase):
                 raw[user['offset']] ^= 1
             with self.subTest(problem=problem), redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
                 trace.bindings(self.node, self.image, self.case['fields'], data, raw)
+
+    def test_missing_action_helper(self):
+        # The standalone process imports trace.py from this packet.
+        run = subprocess.run([sys.executable, '-B', str(P / 'missing.py')], cwd=ROOT,
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, (P / 'missing.log').read_text())
+        self.assertIn('74 bytes, 62 fixed', run.stdout)
+        self.assertIn('70 fixed bytes and LSDA still differ', run.stdout)
+
+    def test_missing_action_controls(self):
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location('missing_action', P / 'missing.py')
+        verifier = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {'trace': trace}):
+            spec.loader.exec_module(verifier)
+        proof = json.loads((P / 'missing.json').read_bytes())
+        for problem in ('return', 'field', 'frame', 'text', 'old body'):
+            bad, data = deepcopy(proof), deepcopy(self.data)
+            if problem == 'return':
+                body = bytearray.fromhex(bad['body'])
+                body[65] ^= 1
+                bad['body'] = body.hex()
+            elif problem == 'field':
+                bad['fields'][0][0] += 1
+            elif problem == 'frame':
+                bad['frame']['cfa'] = ''
+            elif problem == 'text':
+                data['refs']['2900'][1] = '00'
+            else:
+                old = data['helpers'][data['refs']['2072'][1]]
+                bad['body'] = self.raw[old['offset']:old['offset']+old['size']].hex()
+            with self.subTest(problem=problem), self.assertRaises(ValueError):
+                verifier.check(self.node, self.image, bad, data, self.raw)

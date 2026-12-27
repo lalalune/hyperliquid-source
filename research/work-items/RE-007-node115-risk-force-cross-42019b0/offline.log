@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-007-node115-risk-force-cross-42019b0/verify.py --rebuild --controls
+force_cross_leverage 0x42019b0..0x4201dc4 1044 B | rebuilt | live #115
+raw 970/1044, non-relocation 964/964 (100.00%), diffs [], 20 bindings, placed SHA-256 1ec107d9af9b29b937893a565a19eef17e4883ee516e1860a1ab31cc4df6a74f
+FDE 0xe88dd4, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 6277f3b3965a68cb0384a575abe52b7f3349215f82b7665f12d30f041b9d2711
+rejected {'literal_flips': 964, 'operand_flips': 80, 'structural': 9}
+$ python3 -B research/work-items/RE-007-node115-risk-force-cross-42019b0/verify.py --check --controls
+force_cross_leverage 0x42019b0..0x4201dc4 1044 B | committed | live #115
+raw 970/1044, non-relocation 964/964 (100.00%), diffs [], 20 bindings, placed SHA-256 1ec107d9af9b29b937893a565a19eef17e4883ee516e1860a1ab31cc4df6a74f
+FDE 0xe88dd4, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 6277f3b3965a68cb0384a575abe52b7f3349215f82b7665f12d30f041b9d2711
+rejected {'literal_flips': 964, 'operand_flips': 80, 'structural': 9}
+$ env -u HL_NODE_115_BIN python3 -B research/work-items/RE-007-node115-risk-force-cross-42019b0/verify.py --check --controls
+force_cross_leverage 0x42019b0..0x4201dc4 1044 B | committed | digest replay
+raw 970/1044, non-relocation 964/964 (100.00%), diffs [], 20 bindings, placed SHA-256 1ec107d9af9b29b937893a565a19eef17e4883ee516e1860a1ab31cc4df6a74f
+FDE 0xe88dd4, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 6277f3b3965a68cb0384a575abe52b7f3349215f82b7665f12d30f041b9d2711
+rejected {'literal_flips': 964, 'operand_flips': 80, 'structural': 9}
+$ cargo test --offline --locked --manifest-path research/work-items/RE-007-node115-risk-force-cross-42019b0/harness/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (/tmp/run816_opus/cargo_target_42019b0/debug/deps/risk_force_cross_115-a5bb501396cb3154)
+
+running 6 tests
+test tests::already_cross_table50_same_leverage_is_noop_and_skips_notify ... ok
+test tests::invalid_partition_or_index_panics_before_insert ... ok
+test tests::isolated_cash_add_overflow_alerts_and_saturates ... ok
+test tests::isolated_converts_when_leverage_leq_target_and_returns_margin ... ok
+test tests::isolated_skips_when_leverage_exceeds_target ... ok
+test tests::measured_offsets ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

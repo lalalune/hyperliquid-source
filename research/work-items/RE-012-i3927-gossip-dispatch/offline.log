@@ -1,0 +1,158 @@
+RE-012 #3927 Linux node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dc33ebd2a2b2e7ee8a827773f2fded950fde0028
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Capstone 5.0.7
+First two compile-only failures (excerpts) with the same hl-node test selector and --no-run
+  version: 4_1_1
+  This crate is only compatible with OpenSSL (version 1.0.1 through 1.1.1, or 3), or LibreSSL 2.5
+warning: librocksdb-sys@0.11.0+8.1.1: rocksdb/db/blob/blob_file_meta.h:28:7: error: 'uint64_t' has not been declared
+export CARGO_TARGET_DIR="$PWD/work/polls/target"
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4
+export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)"
+export OPENSSL_INCLUDE_DIR=/usr/include/openssl-3 OPENSSL_LIB_DIR=/usr/lib/openssl-3
+export CXXFLAGS='-include cstdint' CARGO_BUILD_JOBS=7
+Original sources 10489757694 plus only the new loopback test
++ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test loopback_peer_limits_and_failover -- gossip_records_the_remote_ip_before_receiving_any_greeting --exact
+    Finished `test` profile [unoptimized] target(s) in 17.63s
+     Running tests/loopback_peer_limits_and_failover.rs (work/polls/target/debug/deps/loopback_peer_limits_and_failover-22a45bd07905e0d7)
+
+running 1 test
+test gossip_records_the_remote_ip_before_receiving_any_greeting ... FAILED
+
+failures:
+
+---- gossip_records_the_remote_ip_before_receiving_any_greeting stdout ----
+
+thread 'gossip_records_the_remote_ip_before_receiving_any_greeting' (3839546) panicked at tests/loopback_peer_limits_and_failover.rs:481:9:
+no connection event before greeting
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gossip_records_the_remote_ip_before_receiving_any_greeting
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 3.05s
+
+error: test failed, to rerun pass `--test loopback_peer_limits_and_failover`
+Patched reconstruction
++ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test loopback_peer_limits_and_failover -- gossip_records_the_remote_ip_before_receiving_any_greeting --exact
+    Finished `test` profile [unoptimized] target(s) in 18.96s
+     Running tests/loopback_peer_limits_and_failover.rs (work/polls/target/debug/deps/loopback_peer_limits_and_failover-22a45bd07905e0d7)
+
+running 1 test
+test gossip_records_the_remote_ip_before_receiving_any_greeting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+export CARGO_TARGET_DIR=$PWD/work/polls/runtime
++ cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test gossip_listener_replies --test tcp_greeting --test gossip_verification --test gossip_disconnect --test connection_limits
+    Finished `test` profile [unoptimized] target(s) in 0.51s
+     Running tests/connection_limits.rs (work/polls/runtime/debug/deps/connection_limits-d79cebf7bc2a9344)
+
+running 5 tests
+test abci_window_uses_utc_ten_minute_buckets_and_private_ipv4_exemption ... ok
+test admission_order_prevents_charging_rejected_requests ... ok
+test rejection_tags_select_exact_diagnostics ... ok
+test reserved_addresses_bypass_capacity_and_are_excluded_when_recounting ... ok
+test admission_clips_but_preserves_the_file_value ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_disconnect.rs (work/polls/runtime/debug/deps/gossip_disconnect-11e66c90e9a3776e)
+
+running 1 test
+test disconnect_reports_the_original_start_and_only_releases_that_stream ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_listener_replies.rs (work/polls/runtime/debug/deps/gossip_listener_replies-736e877d9ec3db18)
+
+running 13 tests
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test empty_scan_ends_immediately_and_scan_error_sends_no_partial_page ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+test evm_pages_and_done_follow_the_greeting_on_the_admitted_stream ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test registered_gossip_events_follow_decode_and_precede_admission ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_verification.rs (work/polls/runtime/debug/deps/gossip_verification-995db3441f7190e4)
+
+running 3 tests
+test disconnect_during_first_report_does_not_recreate_the_key ... ok
+test ten_second_ticks_wait_for_the_verifier_and_stop_on_error ... ok
+test two_streams_have_one_row_and_independent_checks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tcp_greeting.rs (work/polls/runtime/debug/deps/tcp_greeting-e816cd6d0bfa01ca)
+
+running 7 tests
+test errors_preserve_field_names_and_decode_order ... ok
+test four_prefixes_and_the_u32_tag_budget ... ok
+test no_registry_still_requires_a_well_formed_greeting ... ok
+test first_flag_alone_charges_the_state_budget ... ok
+test two_claims_use_one_peer_row_and_last_release_removes_it ... ok
+test checked_stream_reads_before_quorum_and_only_state_needs_quorum ... ok
+test restricted_listener_resolves_both_roles_after_verification ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-012-i3927-gossip-dispatch/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 37 complete FDEs
+630 sites, 4 task routes, 12 handler copies, 8 event types
++ python3 -B tools/run_tests.py --only test_node_runtime_gossip_dispatch_115.py
+
+[1/1] test_node_runtime_gossip_dispatch_115.py
+test_address_family_and_handler_fields (test_node_runtime_gossip_dispatch_115.Dispatch.test_address_family_and_handler_fields) ... ok
+test_callback_table_swap_and_header_shift (test_node_runtime_gossip_dispatch_115.Dispatch.test_callback_table_swap_and_header_shift) ... ok
+test_registry_length_and_rejection_discriminants (test_node_runtime_gossip_dispatch_115.Dispatch.test_registry_length_and_rejection_discriminants) ... ok
+test_replay (test_node_runtime_gossip_dispatch_115.Dispatch.test_replay) ... ok
+test_timer_copies_and_flag_origin (test_node_runtime_gossip_dispatch_115.Dispatch.test_timer_copies_and_flag_origin) ... ok
+test_writer_aliases (test_node_runtime_gossip_dispatch_115.Dispatch.test_writer_aliases) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.196s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Live source pin for research/work-items/RE-012-i3927-firewall-gossip-quorum-emulation-115 on 633e1e8ddbb
+make verify initially failed on src/node-runtime/src/connections.rs
+prior sha256 29cc9693336010a0fc35815df59f16f2f4c00384e41f54f4a1c825006781888d
+updated sha256 f86fc8a578d24dbe84a926f6d5ff3a32705ba80ef7d5ca294bd93e1469d84cc5
++ cargo +1.95.0 test --manifest-path src/node-runtime/Cargo.toml --offline --locked --test firewall_gossip_quorum_emulation_115
+    Finished `test` profile [unoptimized] target(s) in 42.47s
+     Running tests/firewall_gossip_quorum_emulation_115.rs (work/polls/runtime/debug/deps/firewall_gossip_quorum_emulation_115-57ceb42a1ca29e48)
+
+running 3 tests
+test aws_name_skip_mask_and_constants_match_115 ... ok
+test differential_all_emulated_firewall_gossip_quorum_115_vectors ... ok
+test gossip_rpc_retain_client_evicts_oldest_above_150000_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
++ (cd research/work-items/RE-012-i3927-firewall-gossip-quorum-emulation-115 && sha256sum -c MANIFEST.sha256)
+README.md: OK
+offline.log: OK
+vectors.jsonl: OK
+verify.py: OK
+../../../src/node-runtime/src/firewall.rs: OK
+../../../src/node-runtime/src/gossip_rpc.rs: OK
+../../../src/node-runtime/src/connections/quorum.rs: OK
+../../../src/node-runtime/src/connections.rs: OK
+../../../src/node-runtime/src/lib.rs: OK
+../../../src/node-runtime/tests/firewall_gossip_quorum_emulation_115.rs: OK

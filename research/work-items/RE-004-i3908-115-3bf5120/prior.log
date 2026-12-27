@@ -1,0 +1,8 @@
+$ python3 research/work-items/RE-004-i3908-spot-genesis/emulate.py --verify
+verify: ok
+$ python3 research/work-items/RE-004-i3908-spot-genesis/emulate.py --self-test
+cases.tsv: 622 rows re-derived
+patch 0x3bf5189=0x01 (100M lots minimum -> 100M + 1 (0x3bf5188)): changes 416 rows
+patch 0x3bf549c=0x94 (supply equality inverted (setne -> sete at 0x3bf549b)): changes 499 rows
+patch 0x3bf56d4=0x72 (Hyperliquidity share compared the other way (jae -> jb at 0x3bf56d4)): changes 8 rows
+patch 0x3bf56df=0x46 (the name HYPE -> HYPF (0x3bf56da)): changes 2 rows

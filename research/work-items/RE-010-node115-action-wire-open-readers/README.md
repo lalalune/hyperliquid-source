@@ -1,10 +1,46 @@
-# RE-010 #3912 · Two readers that are not matched yet: 0x20f00b0 and 0x46c6460
+# RE-010 #3912 · Reader comparisons: 0x20f00b0 and 0x46c6460
 
 Component `action-wire`. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses. The node is read as data and
 never run; nothing that is built is run. rustc 1.95.0, no added passes, no flags for code generation, no edited library.
 
-**Neither function is a match. No window is registered, no owner is changed and nothing here counts for a gate.** The packet keeps the
+## Same-build comparison at 0x20f00b0
+
+The [three-unit result](../RE-010-node115-multisig-payload-20f00b0/README.md)
+reproduced the reader and its cleanup order. This follow-up tests whether the
+four-unit action harness can reproduce that result together with the
+74-byte missing-field routine. The earlier failures below remain controls.
+
+In the scratch crate, use the wrapped user model, retain a zero-size boxed
+marker as in #53443 and take the address of Serde's specialized
+`missing_field::<Action, serde_json::Error>` directly. Two clean builds under
+`work/ms4/directfresh` and an incremental build under `work/ms3/base` gave
+the [same comparison](multisig/matched.log). The complete 4,570-byte
+unlinked reader equals the three-unit object, including all 101 relocation
+slots. Its 4,166 fixed bytes and unwind agree with #115. The comparison
+ignores trailing CFI padding and compares the LSDA. It maps only the
+historical *reference keys* +4430 and +4448 to +4476 and +4494. No code
+or exception handlers are rearranged.
+
+The verifier follows symbols in the new objects before checking their bodies
+against the saved helpers. It separately checks the replacement at 0x2bd6070.
+**20 of 21** direct helper bodies agree outside relocation fields in this
+build. The drop at 0x2c97a00 still compiles to 5,009 bytes against 4,192.
+The previous wrapper with the same marker gives a matching parent but only
+71 bytes at 0x2bd6070, rejected as `missing helper shape`. A build in the
+shorter directory `work/ms4/replay20` produced no 4,570-byte candidate.
+The build remains sensitive to its environment. These observations do not
+identify the original crate layout or prove every helper or data target.
+
+```sh
+p=research/work-items/RE-010-node115-action-wire-open-readers/multisig
+WRAPPED_USER=1 MATCH_READER=1 bash "$p/build.sh" work/ms4/directfresh
+python3 -B "$p/matched.py" --objects work/ms4/directfresh/objects
+```
+
+## Original open candidates
+
+**Neither original candidate is a match. No window is registered, no owner is changed and nothing here counts for a gate.** The packet keeps the
 nearest compiled body of each, its true distance, and what was tried.
 
 | Node function | Bytes, node / built | Bytes that differ outside the relocation fields | Unwind record |
@@ -125,4 +161,41 @@ bash "$P/build.sh" "$D" && mv "$D" work/ms-flat
 python3 -B "$P/trace.py" --objects work/ms-wrapped/objects --flat work/ms-flat/objects
 python3 -B "$P/trace.py"
 python3 -B -m unittest tests.test_i3912_multisig_cleanup_115 tests.test_action_wire_open_readers_115
+```
+
+## Missing Action helper at 0x2bd6070
+
+The [follow-up](multisig/missing.py) resolves one of the two helper
+differences above. In #115 the PC-relative call operands at 0x20f00b0
++2072 and 0x1f5ab90 +2592 both reach 0x2bd6070. The latter caller reads
+DelayedAction. The reader's 71-byte compiled helper otherwise agrees
+with the 74-byte target except for `mov rax, rbx` at +65, which returns
+the output pointer in the expected register.
+
+Taking the address of a scratch user of Serde's missing-field routine
+specialized for Action and serde_json::Error produces the extra move.
+Separate users of a signed action envelope or of DelayedAction and
+Vec<Action> did not do so in the scratch builds. This is evidence for a
+code-generation difference. The node's original crate layout and Rust
+spelling are unknown.
+
+Two clean builds reproduced the [74-byte object](multisig/missing.json).
+All 62 fixed bytes and the unwind fields excluding CFI padding agree.
+Its PC32 operands point to Display at 0x24a7c50 and the missing-field
+format bytes at 0x4325c4. Its PLT32 call reaches Error::custom at 0x2e31fb0.
+The reader itself refers to the same two compiled symbols and format bytes.
+The verifier checks all of these links and requires every other helper
+body and its recorded fields to stay unchanged from the wrapped-user
+build. This gives 20 of 21 direct helper bodies equal outside fields.
+
+No credit is added. The helper already has its own registered comparison.
+The Action destructor at 0x2c97a00 still has a different size in this
+build. The parent's 70 fixed bytes and LSDA remain different.
+
+```sh
+p=research/work-items/RE-010-node115-action-wire-open-readers/multisig
+WRAPPED_USER=1 EXPOSE_MISSING=1 bash "$p/build.sh" work/ms-missing
+python3 -B "$p/missing.py" --objects work/ms-missing/objects
+python3 -B "$p/missing.py"
+python3 -B -m unittest tests.test_i3912_multisig_cleanup_115
 ```

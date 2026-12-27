@@ -53,6 +53,36 @@ def clone(img, std, a, size, rel):
     return out
 
 
+def record_operands(img, table, listed):
+    """Replace only missing builds. Require the same extent, body and operand set."""
+    p = V / 'records'
+    graph = json.loads((p / 'compiled.json').read_text())
+    need(graph['target'] == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301',
+         'wrong reader target')
+    content.load()
+    content.KEYS.update(graph['keys'])
+    starts = set(graph['windows'])
+    known = {(r[0], r[1]): r for r in table if r[0] in starts}
+    need(all(r[4] == NONE for r in known.values()), 'would replace an existing build')
+    cap, out = content.judge(graph, img)
+    for addr, window in graph['windows'].items():
+        a = int(addr, 16)
+        need(window['size'] == listed[a] and len(window['builds']) == 1, 'record extent or build count')
+        index = window['builds'][0][2]
+        need(cap.same_body(index, a) is True, 'record body differs ' + addr)
+        fields = [f[0] for f in graph['fns'][index][3]]
+        need(sorted(fields) == sorted(out[a]), 'missing or duplicate relocation ' + addr)
+    rows = [[content.clean(x) for x in r] for r in content.rows(graph, cap, out, img)]
+    need(len(rows) == len(known) and all(r[:4] == known[tuple(r[:2])][:4] for r in rows),
+         'record operands differ from original target')
+    text = '\n'.join('\t'.join(row).rstrip() for row in [content.COLUMNS] + rows) + '\n'
+    if '--write' in sys.argv:
+        (p / 'operands.tsv').write_text(text)
+    need((p / 'operands.tsv').read_text() == text, 'stale record comparisons')
+    checks = {'records ' + k: v for k, v in content.controls(graph, img).items()}
+    return [r for r in table if r[0] not in starts] + rows, checks
+
+
 def count(img, table, clones, listed):
     windows = json.loads(gzip.open(V / 'compiled.json.gz').read())['windows']; old = {int(a, 16): w for a, w in windows.items()}
     need(all((old[a]['size'] if a in old else clones.get(a)) == n for a, n in listed.items()), 'a function of the list is in neither source or has another extent')
@@ -65,7 +95,7 @@ def count(img, table, clones, listed):
     for a, o, k, c in lines: kinds[k][c] += 1; classes[a].add(c)
     classes = dict(classes)
     total = sum(kinds.values(), collections.Counter()); content_equal, named = total[EQ] + total[PATH], total[EXT] + total[LTO]
-    # A later packet built these again under their right record; its operands are not classed here
+    # Detect any later record builds still missing from this comparison.
     again = {int(w['start'], 16) for p in ('RE-001-i3925-vaults-enum-readers/records.json', 'RE-001-i3925-vaults-enum-readers/typed.json', 'RE-001-i3925-vaults-record-names/records.json')
              for w in json.loads((W / p).read_text())['windows']}
     none = [a for a in sorted(listed) if NONE in classes.get(a, ())]; h = lambda s: [hex(a) for a in sorted(s)]
@@ -98,7 +128,8 @@ def main():
               if r['decision'] in ('vaults', 'undecided') and r['owner_on_main'] == 'vaults'}
     clones = {int(r['start'], 16): r['bytes'] for r in json.loads(CLONES.read_text())['records']}; img = content.Image()
     table = [l.split('\t') for l in gzip.open(V / 'operands.tsv.gz', 'rt').read().splitlines()[1:]]
-    out = {**count(img, table, clones, listed), 'controls': controls(img, table, clones)}; text = json.dumps(out, indent=1) + '\n'
+    table, checks = record_operands(img, table, listed)
+    out = {**count(img, table, clones, listed), 'controls': {**controls(img, table, clones), **checks}}; text = json.dumps(out, indent=1) + '\n'
     if '--write' in sys.argv: (V / 'current.json').write_text(text)
     same = (V / 'current.json').read_text() == text
     print(text, end=''); print('current.json', 'recomputes' if same else 'DIFFERS')

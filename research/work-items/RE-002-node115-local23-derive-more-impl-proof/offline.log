@@ -1,0 +1,48 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+derive_more-impl-2.1.1/Cargo.toml a9c5ce200f3ea3822be272c1af53129a992b9e31f51b08c928ff340740d7c1c5
+derive_more-impl-2.1.1/src/lib.rs 895212067718a72aa9fff1c086ca67e90c8a97132b71406c95f9a390d67a41e8
+derive_more-impl-2.1.1/src/index.rs 6604e4c89286cfcb4973335cc8e680e4f2b92d5cfc22e2e88911f867dff65993
+derive_more-impl-2.1.1/src/deref.rs 1cc2efc33ac59ed083c7c56a6998094020a75ed5ee2ea79d4395431e7507765d
+derive_more-2.1.1/Cargo.toml f11dd5e6c080995c76e0916fc4e573b57457d145aff5c26e7bdcf243481a014c
+derive_more-2.1.1/src/lib.rs 0d33458fbff4a55b8d37b386aedafa50d77a0392934fc2e1caedce8deda636d9
+alloy-primitives-1.7.3/src/bits/fixed.rs 1cc8cd2d51b86abd61c36dd576303b4f485476a1fb8b37aad1d8b7dda5e0a969
+alloy-primitives-1.7.3/src/aliases.rs b74ea4f22bf747d9f41b7d66a466f927ef50b836e9603daa661dc01b878eef3f
+alloy-sol-types-1.7.3/src/lib.rs f58194fd805164d5e151e75a5fea9ad8bf46d215a509499d70da1ca8e640a011
+alloy-sol-types-1.7.3/src/abi/token.rs 402c8e406bfe0ef23f79c84a2b64925cf64a64761687ae86e6ab2c6d7f64e431
+alloy-sol-types-1.7.3/src/abi/decoder.rs 8de95cb15250f6944ef755a876e1e92d54218e731a6d60a9420fa75b49bc652e
+alloy-sol-types-1.7.3/src/utils.rs 0399a9dafc7e2059f0e25fa501bc683be82a4a5e05806822de8e45de6900294e
+alloy-sol-types-1.7.3/src/errors.rs 43209f007160f8b49639a2346a59f60a1fbdfee2cd0c9b37febcc4c75d9d4710
+fde=121e1dc 38bf120..38c044c sha256=341dbd3df425daaa199da74e1614b6837cda12ad56194b2ebf7c95d9ab6779df
+fde=e38f50 392c7a0..392c9b1 sha256=4859475cdecbdd51664ae84ac1ac83fdbf0030efaf81c3b4286fad6fc75212af
+fde=e32b64 3897760..38977d7 sha256=6192a1a64c52cf40f50929bbffa2c27628b24c429b8b9c67ab4315aeff5cc8f8
+fde=12b3000 4592620..4592794 sha256=d0c18f4ef9d9574448de8ac1e7cac94c06323f4928afc85881da256d4085d05f
+fde=1222e40 38f9750..38f9825 sha256=41d0442f02e007b7efb47f57631f71aaefa21a33c769acbd3b2f0bba8c509046
+38bf1a5 488b5720488b7f28 mov rdx, qword ptr [rdi + 0x20]; mov rdi, qword ptr [rdi + 0x28]
+392c7b1 4889fb4c8b6610 mov rbx, rdi; mov r12, qword ptr [rsi + 0x10]
+392c7c1 4c8b364c8b6e08 mov r14, qword ptr [rsi]; mov r13, qword ptr [rsi + 8]
+3897760 534889fbf30f6f06660fefc9660f74c1f30f7e5610660f74d1660fdbd00fc6d0e4660f71f207660fd7c2 push rbx; mov rbx, rdi; movdqu xmm0, xmmword ptr [rsi]; pxor xmm1, xmm1; pcmpeqb xmm0, xmm1; movq xmm2, qword ptr [rsi + 0x10]; pcmpeqb xmm2, xmm1; pand xmm2, xmm0; shufps xmm2, xmm0, 0xe4; psllw xmm2, 7; pmovmskb eax, xmm2
+38977c6 488b4618480fc8b10c48894308880b mov rax, qword ptr [rsi + 0x18]; bswap rax; mov cl, 0xc; mov qword ptr [rbx + 8], rax; mov byte ptr [rbx], cl
+459263c 4989d54989f44989fe mov r13, rdx; mov r12, rsi; mov r14, rdi
+459265c 4989c7 mov r15, rax
+392c989 e92cffffff jmp 0x392c8ba
+38bf232 488954243848897c244048c744244800000000c644245000488dbc2480000000488d742438e844d50600440fb68c24800000004180f90c0f8507010000 mov qword ptr [rsp + 0x38], rdx; mov qword ptr [rsp + 0x40], rdi; mov qword ptr [rsp + 0x48], 0; mov byte ptr [rsp + 0x50], 0; lea rdi, [rsp + 0x80]; lea rsi, [rsp + 0x38]; call 0x392c7a0; movzx r9d, byte ptr [rsp + 0x80]; cmp r9b, 0xc; jne 0x38bf376
+392c7f4 4d01f449896f10488d7c24104c89e6e858aff6ff0fb64c241080f90c7516 add r12, r14; mov qword ptr [r15 + 0x10], rbp; lea rdi, [rsp + 0x10]; mov rsi, r12; call 0x3897760; movzx ecx, byte ptr [rsp + 0x10]; cmp cl, 0xc; jne 0x392c828
+392c8cc 4c8b7c24184d29fd7306 mov r15, qword ptr [rsp + 0x18]; sub r13, r15; jae 0x392c8dc
+392c8f5 4d01fe add r14, r15
+392c907 488d7c24104c89f6e84caef6ff0fb64424104c8b7c24183c0c7526 lea rdi, [rsp + 0x10]; mov rsi, r14; call 0x3897760; movzx eax, byte ptr [rsp + 0x10]; mov r15, qword ptr [rsp + 0x18]; cmp al, 0xc; jne 0x392c948
+389778a 3dffff00007435488d7b20ba20000000e881aecf00 cmp eax, 0xffff; je 0x38977c6; lea rdi, [rbx + 0x20]; mov edx, 0x20; call 0x4592620
+38977a6 4889431048c743180e00000048b8000000000000008031c948894308880b mov qword ptr [rbx + 0x10], rax; mov qword ptr [rbx + 0x18], 0xe; movabs rax, 0x8000000000000000; xor ecx, ecx; mov qword ptr [rbx + 8], rax; mov byte ptr [rbx], cl
+4592629 4889d34801d3 mov rbx, rdx; add rbx, rdx
+4592745 49891e4d897e0849895e10 mov qword ptr [r14], rbx; mov qword ptr [r14 + 8], r15; mov qword ptr [r14 + 0x10], rbx
+description=79ec09 scalar_hex=455d40
+38bf406 e9bffeffff jmp 0x38bf2ca
+38bf357 488dbc2480000000e8eca30300 lea rdi, [rsp + 0x80]; call 0x38f9750
+head tag+fields 49/49 corrupt_store=392c8ae disp^8 rejected offsets=[32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+child tag+fields 49/49 corrupt_store=392c96e disp^8 rejected offsets=[32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+38f9754 0fb60783f80a0f8781000000b9fe0600000fa3c17308 movzx eax, byte ptr [rdi]; cmp eax, 0xa; ja 0x38f97e1; mov ecx, 0x6fe; bt ecx, eax; jae 0x38f9772
+38f9772 85c07532488b77084889f048f7d87017 test eax, eax; jne 0x38f97a8; mov rsi, qword ptr [rdi + 8]; mov rax, rsi; neg rax; jo 0x38f9799
+38f9799 488b77204885f674c8488b7f28eb53 mov rsi, qword ptr [rdi + 0x20]; test rsi, rsi; je 0x38f976a; mov rdi, qword ptr [rdi + 0x28]; jmp 0x38f97fb
+38f97fb 31d24883c4085b415eff25965cbe02 xor edx, edx; add rsp, 8; pop rbx; pop r14; jmp qword ptr [rip + 0x2be5c96]
+rela=1349b8 raw=a0f44d0600000000080000000000000030de350600000000 slot=64df4a0 RELATIVE=635de30
+635de34 4881fe001000000f878f00000085d20f8587000000 cmp rsi, 0x1000; ja 0x635ded0; test edx, edx; jne 0x635ded0
+PASS static only

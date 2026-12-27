@@ -1,0 +1,8 @@
+[workspace]
+members = ["dep", "move_5581cb0"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1

@@ -511,3 +511,167 @@ fn empty_scan_ends_immediately_and_scan_error_sends_no_partial_page() {
         assert!(!reg.disconnect(LOCAL));
     }
 }
+
+#[test]
+fn registered_gossip_events_follow_decode_and_precede_admission() {
+    use node115_base::time::{NaiveDateTime, utc_now};
+    use serde_json::{Value, json};
+    use std::fs;
+
+    let root = std::env::temp_dir().join(format!("gossip-dispatch-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let registry = Mutex::new(ConnectionRegistry::for_gossip(false));
+    let log =
+        registry
+            .lock()
+            .unwrap()
+            .gossip_connection_log(root.to_str().unwrap(), utc_now, || 115);
+    let mut listener = GossipListener::WithSharedRegistry {
+        connections: &registry,
+        policy: GossipPeerPolicy::Any,
+    };
+    let socket = TcpListener::bind((LOCAL, 0).into()).unwrap();
+    let failure = "verify failed: \"closed\"\nretry";
+    for (wire, expected) in [
+        ([2, 1, 0], Some(Reject::CouldNotReadGreeting)),
+        ([0, 1, 0], Some(Reject::FailedToVerifyPeer)),
+        ([0, 1, 0], None),
+        ([0, 1, 0], None),
+        ([0, 1, 0], Some(Reject::PeerAlreadyConnected)),
+        ([1, 0, 0], Some(Reject::NoQuorumYet)),
+        (
+            [1, 0, 0],
+            Some(Reject::PeerLimit(Limit::AbciStateRateLimited)),
+        ),
+        ([0, 1, 0], Some(Reject::PeerLimit(Limit::MaxPeersReached))),
+    ] {
+        if let Some(Reject::PeerLimit(limit)) = expected {
+            let mut reg = registry.lock().unwrap();
+            reg.set_quorum(true);
+            if limit == Limit::AbciStateRateLimited {
+                // The live streams share a single row. Charge the first state request.
+                let ms = node115_base::time::unix_millis(&utc_now());
+                assert_eq!(
+                    reg.maybe_reject_peer_reason(LOCAL, GossipPeerPolicy::Any, Some(ms)),
+                    None
+                );
+            } else {
+                for i in 1..=7 {
+                    reg.admit_connection(
+                        Ipv4Addr::new(192, 0, 2, i),
+                        true,
+                        true,
+                        Duration::ZERO,
+                        Instant::now(),
+                    )
+                    .unwrap();
+                }
+            }
+        }
+        let mut client = accepted_socket(socket.local_addr().unwrap());
+        client.send_bytes(&wire, None, None).unwrap();
+        let (mut server, _) = socket.accept().unwrap();
+        log.record_accept(LOCAL, utc_now);
+        let mut verified = false;
+        let mut admitted = false;
+        let session = listener
+            .serve_gossip_greeting_logged(
+                &mut server,
+                |peer| {
+                    assert_eq!(peer, LOCAL);
+                    drop(registry.try_lock().unwrap());
+                    verified = true;
+                    if expected == Some(Reject::FailedToVerifyPeer) {
+                        Err(failure.to_owned())
+                    } else {
+                        Ok(())
+                    }
+                },
+                || unreachable!(),
+                || unreachable!(),
+                |_| admitted = true,
+                Instant::now(),
+                Some(&log),
+            )
+            .unwrap();
+        assert_eq!(session.err(), expected);
+        assert_eq!(
+            verified,
+            !matches!(
+                expected,
+                Some(Reject::CouldNotReadGreeting | Reject::NoQuorumYet)
+            )
+        );
+        assert_eq!(admitted, expected.is_none());
+        if matches!(
+            expected,
+            None | Some(Reject::NoQuorumYet | Reject::PeerLimit(_))
+        ) {
+            let reply: Reply = client.recv_limited_bincode(4096).unwrap();
+            assert!(matches!(
+                (expected, reply),
+                (None, Reply::Kind3)
+                    | (Some(Reject::NoQuorumYet), Reply::Kind2)
+                    | (
+                        Some(Reject::PeerLimit(Limit::AbciStateRateLimited)),
+                        Reply::Kind5
+                    )
+                    | (
+                        Some(Reject::PeerLimit(Limit::MaxPeersReached)),
+                        Reply::Kind4
+                    )
+            ));
+        }
+    }
+    assert!(registry.lock().unwrap().disconnect(LOCAL));
+    assert!(registry.lock().unwrap().disconnect(LOCAL));
+    drop(log);
+    let hourly = root.join("data/node_logs/gossip_connections/hourly");
+    let mut files = vec![];
+    for day in fs::read_dir(hourly).unwrap() {
+        for file in fs::read_dir(day.unwrap().path()).unwrap() {
+            let file = file.unwrap();
+            let hour: u8 = file.file_name().to_str().unwrap().parse().unwrap();
+            files.push((file.path().parent().unwrap().to_owned(), hour, file.path()));
+        }
+    }
+    files.sort();
+    let mut rows = vec![];
+    for (_, _, file) in files {
+        for line in fs::read_to_string(file).unwrap().lines() {
+            let (_, event): (NaiveDateTime, Value) = serde_json::from_str(line).unwrap();
+            rows.push(event);
+        }
+    }
+    let accept = json!(["handle_stream_connection", "127.0.0.1"]);
+    let read = json!([
+        "could not read tcp greeting",
+        "127.0.0.1",
+        "TcpRead::bincode err: InvalidBooleanValue(2)"
+    ]);
+    let request = json!(["got tcp greeting", {"Ip":"127.0.0.1"}, true]);
+    let live = json!(["got tcp greeting", {"Ip":"127.0.0.1"}, false]);
+    let failed = json!(["closing gossip stream because failed to verify peer",
+        {"Ip":"127.0.0.1"}, failure]);
+    let duplicate =
+        json!(["closing gossip stream because peer is already connected", {"Ip":"127.0.0.1"}]);
+    let quorum = json!(["closing gossip stream because no quorum yet", {"Ip":"127.0.0.1"}, 1]);
+    let limited = json!(["abci state request rate limited", {"Ip":"127.0.0.1"}]);
+    let full = json!(["rejecting gossip stream because max peers reached", {"Ip":"127.0.0.1"}, 8]);
+    let mut expected = vec![];
+    for events in [
+        vec![read],
+        vec![live.clone(), failed],
+        vec![live.clone()],
+        vec![live.clone()],
+        vec![live.clone(), duplicate],
+        vec![request.clone(), quorum],
+        vec![request, limited],
+        vec![live, full],
+    ] {
+        expected.push(accept.clone());
+        expected.extend(events);
+    }
+    assert_eq!(rows, expected);
+    fs::remove_dir_all(root).unwrap();
+}

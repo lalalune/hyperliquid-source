@@ -1,0 +1,13 @@
+[package]
+name = "evm_rpc_fee_history_sort"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "evm_rpc"
+crate-type = ["rlib"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 2

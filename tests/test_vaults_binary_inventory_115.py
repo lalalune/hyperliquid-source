@@ -77,13 +77,31 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
         """Each owner move of this packet stands in moved-windows.tsv, with the owner before and after."""
         path = ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
         with path.open() as f:
-            logged = {(r["start_va"], r["window_id"], *("/".join(filter(None, (r[k + "_component"], r[k + "_dependency"]))) for k in ("old", "new")))
-                      for r in csv.DictReader(f, delimiter="\t")}
+            logged = {}
+            for r in csv.DictReader(f, delimiter="\t"):
+                key = (r["start_va"], r["window_id"])
+                pair = tuple("/".join(filter(None, (r[k + "_component"], r[k + "_dependency"]))) for k in ("old", "new"))
+                logged.setdefault(key, []).append(pair)
         moved = rows("moved.tsv")
         self.assertTrue(moved)
-        for r in moved:
-            self.assertIn((r["start"], r["window_id"], r["old_owner"], r["new_owner"]), logged)
-            self.assertNotIn((r["start"], r["window_id"], r["new_owner"], r["old_owner"]), logged)
+        # The registry logs each transition, while moved.tsv restores the
+        # owner before this inventory. Five earlier moves were superseded.
+        path = PKT.parent / "RE-001-i3925-vaults-library-boundaries/superseded.tsv"
+        with path.open() as f:
+            prior = {(r["start"], r["window_id"]): r for r in csv.DictReader(f, delimiter="\t")}
+        self.assertEqual(len(prior), 5)
+        library = "foundation/vendored-crates"
+        net = {(r["start"], r["window_id"]): (r["old_owner"], r["new_owner"]) for r in moved}
+        for key, r in prior.items():
+            self.assertEqual(logged[key], [(r["old_owner"], "vaults"), ("vaults", library)])
+            if r["old_owner"] == library:
+                self.assertNotIn(key, net)
+            else:
+                self.assertEqual(net[key], (r["old_owner"], library))
+        for key, (old, new) in net.items():
+            if key not in prior:
+                self.assertIn((old, new), logged[key])
+                self.assertNotIn((new, old), logged[key])
         self.assertEqual({r["start"] for r in moved} & {r["start"] for r in rows("moves.tsv")}, set())
 
     def test_measured_tables_add_up(self) -> None:

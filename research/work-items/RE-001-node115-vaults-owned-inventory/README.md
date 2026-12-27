@@ -37,8 +37,8 @@ three subaccount creation handlers to action-dispatch. It also finds the
 selected Vault receiver in the three distribution callers. They were leads
 here (8,649 bytes, no window). [Their state argument](../RE-001-i3925-vaults-handler-owners/)
 is that of Exchange and they use it after the vault call, so they and the three
-createVault handlers (5,382 bytes) belong to exchange. The scope is **269
-functions and 401,083 bytes**, all with a placement audit. The identity gate
+createVault handlers (5,382 bytes) belong to exchange. The [seven library bodies](../RE-001-i3925-vaults-library-boundaries/) also leave the audit. The scope is **262
+functions and 386,587 bytes**, all with a placement audit. The identity gate
 is open while the two weak owners are undecided. No whole-node claim.
 
 ## Evidence

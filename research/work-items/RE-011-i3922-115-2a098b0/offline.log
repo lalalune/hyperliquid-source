@@ -1,0 +1,176 @@
+RE-011-i3922-115-2a098b0 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 research/work-items/RE-011-i3922-115-2a098b0/replay.py
+FDE 0x1169474 5000000074be120034048a0109140000 CIE 0x103d604 1c00000000000000017a504c5200017810079b11244b051b1b0c0708 worker sha256 cae1a07755fa84da50e4118401daba69eed697f55dede2e7480c195e3e384970
+2a098c7 48897c2468 mov qword ptr [rsp + 0x68], rdi
+2a0a341 488dbc248b000000 lea rdi, [rsp + 0x8b]
+2a0a349 488db424d0010000 lea rsi, [rsp + 0x1d0]
+2a0a351 488d942478030000 lea rdx, [rsp + 0x378]
+2a0a359 e8825c0200 call 0x2a2ffe0
+2a0a35e 0fb684248b000000 movzx eax, byte ptr [rsp + 0x8b]
+2a0a366 3c02 cmp al, 2
+2a0a368 0f85dd020000 jne 0x2a0a64b
+2a0a64b a801 test al, 1
+2a0a64d 7439 je 0x2a0a688
+2a0a64f 488d84248c000000 lea rax, [rsp + 0x8c]
+2a0a657 8b08 mov ecx, dword ptr [rax]
+2a0a659 8b4003 mov eax, dword ptr [rax + 3]
+2a0a65c 8944240b mov dword ptr [rsp + 0xb], eax
+2a0a660 894c2408 mov dword ptr [rsp + 8], ecx
+2a0a664 488b9c2493000000 mov rbx, qword ptr [rsp + 0x93]
+2a0a66c 8b84249b000000 mov eax, dword ptr [rsp + 0x9b]
+2a0a673 440fb6bc249f000000 movzx r15d, byte ptr [rsp + 0x9f]
+2a0a67c 49c1e720 shl r15, 0x20
+2a0a680 4909c7 or r15, rax
+2a0a683 40b511 mov bpl, 0x11
+2a0a686 eb75 jmp 0x2a0a6fd
+2a0a688 0fb684248c000000 movzx eax, byte ptr [rsp + 0x8c]
+2a0a690 48c784241004000000000000 mov qword ptr [rsp + 0x410], 0
+2a0a69c 48c784241804000001000000 mov qword ptr [rsp + 0x418], 1
+2a0a6a8 48c784242004000000000000 mov qword ptr [rsp + 0x420], 0
+2a0a6b4 c1e003 shl eax, 3
+2a0a6b7 488d0d9a87bffd lea rcx, [rip - 0x2407866]
+2a0a6be 488b1408 mov rdx, qword ptr [rax + rcx]
+2a0a6c2 488d0da7b3a303 lea rcx, [rip + 0x3a3b3a7]
+2a0a6c9 488b3408 mov rsi, qword ptr [rax + rcx]
+2a0a6cd 488dbc2410040000 lea rdi, [rsp + 0x410]
+2a0a6d5 e866161700 call 0x2b7bd40
+2a0a6da 84c0 test al, al
+2a0a6dc 0f85af030000 jne 0x2a0aa91
+2a0a6e2 488b9c2410040000 mov rbx, qword ptr [rsp + 0x410]
+2a0a6ea 4c8bbc2418040000 mov r15, qword ptr [rsp + 0x418]
+2a0a6f2 4c8ba42420040000 mov r12, qword ptr [rsp + 0x420]
+2a0a6fa 40b51e mov bpl, 0x1e
+2a0a6fd 488dbc24e0080000 lea rdi, [rsp + 0x8e0]
+2a0a705 e89680feff call 0x29f27a0
+2a0a70a 488b842450030000 mov rax, qword ptr [rsp + 0x350]
+2a0a712 f048ff08 lock dec qword ptr [rax]
+2a0a716 0f854d010000 jne 0x2a0a869
+2a0a71c 488dbc2450030000 lea rdi, [rsp + 0x350]
+2a0a724 ff15aec5ad03 call qword ptr [rip + 0x3adc5ae]
+2a0a72a e93a010000 jmp 0x2a0a869
+2a0a869 488b442460 mov rax, qword ptr [rsp + 0x60]
+2a0a86e 4889842480000000 mov qword ptr [rsp + 0x80], rax
+2a0a876 0f28442450 movaps xmm0, xmmword ptr [rsp + 0x50]
+2a0a87b 0f29442470 movaps xmmword ptr [rsp + 0x70], xmm0
+2a0a880 0f288424a0000000 movaps xmm0, xmmword ptr [rsp + 0xa0]
+2a0a888 0f288c24b0000000 movaps xmm1, xmmword ptr [rsp + 0xb0]
+2a0a890 0f29842420010000 movaps xmmword ptr [rsp + 0x120], xmm0
+2a0a898 0f298c2430010000 movaps xmmword ptr [rsp + 0x130], xmm1
+2a0a8a0 8b442408 mov eax, dword ptr [rsp + 8]
+2a0a8a4 8b4c240b mov ecx, dword ptr [rsp + 0xb]
+2a0a8a8 488b542468 mov rdx, qword ptr [rsp + 0x68]
+2a0a8ad 894a14 mov dword ptr [rdx + 0x14], ecx
+2a0a8b0 894211 mov dword ptr [rdx + 0x11], eax
+2a0a8b3 48895a18 mov qword ptr [rdx + 0x18], rbx
+2a0a8b7 4c896228 mov qword ptr [rdx + 0x28], r12
+2a0a8bb 0f28442470 movaps xmm0, xmmword ptr [rsp + 0x70]
+2a0a8c0 0f114230 movups xmmword ptr [rdx + 0x30], xmm0
+2a0a8c4 488b842480000000 mov rax, qword ptr [rsp + 0x80]
+2a0a8cc 48894240 mov qword ptr [rdx + 0x40], rax
+2a0a8d0 660f6f842420010000 movdqa xmm0, xmmword ptr [rsp + 0x120]
+2a0a8d9 660f6f8c2430010000 movdqa xmm1, xmmword ptr [rsp + 0x130]
+2a0a8e2 f30f7f4248 movdqu xmmword ptr [rdx + 0x48], xmm0
+2a0a8e7 f30f7f4a58 movdqu xmmword ptr [rdx + 0x58], xmm1
+2a0a8ec 40886a10 mov byte ptr [rdx + 0x10], bpl
+2a0a8f0 4c897a20 mov qword ptr [rdx + 0x20], r15
+2a0a8f4 4c896a68 mov qword ptr [rdx + 0x68], r13
+2a0a8f8 48b80200000000000080 movabs rax, 0x8000000000000002
+2a0a902 488902 mov qword ptr [rdx], rax
+2b7bd40 4157 push r15
+2b7bd42 4156 push r14
+2b7bd44 4154 push r12
+2b7bd46 53 push rbx
+2b7bd47 50 push rax
+2b7bd48 4889d3 mov rbx, rdx
+2b7bd4b 4989fe mov r14, rdi
+2b7bd4e 488b07 mov rax, qword ptr [rdi]
+2b7bd51 4c8b7f10 mov r15, qword ptr [rdi + 0x10]
+2b7bd55 4c29f8 sub rax, r15
+2b7bd58 4839c2 cmp rdx, rax
+2b7bd5b 772a ja 0x2b7bd87
+2b7bd5d 4885db test rbx, rbx
+2b7bd60 7410 je 0x2b7bd72
+2b7bd62 498b7e08 mov rdi, qword ptr [r14 + 8]
+2b7bd66 4c01ff add rdi, r15
+2b7bd69 4889da mov rdx, rbx
+2b7bd6c ff1596379603 call qword ptr [rip + 0x3963796]
+2b7bd72 4901df add r15, rbx
+2b7bd75 4d897e10 mov qword ptr [r14 + 0x10], r15
+2b7bd79 31c0 xor eax, eax
+2b7bd7b 4883c408 add rsp, 8
+2b7bd7f 5b pop rbx
+2b7bd80 415c pop r12
+2b7bd82 415e pop r14
+2b7bd84 415f pop r15
+2b7bd86 c3 ret
+2b7bd87 b901000000 mov ecx, 1
+2b7bd8c 41b801000000 mov r8d, 1
+2b7bd92 4c89f7 mov rdi, r14
+2b7bd95 4989f4 mov r12, rsi
+2b7bd98 4c89fe mov rsi, r15
+2b7bd9b 4889da mov rdx, rbx
+2b7bd9e e8ad227aff call 0x231e050
+2b7bda3 4c89e6 mov rsi, r12
+2b7bda6 4d8b7e10 mov r15, qword ptr [r14 + 0x10]
+2b7bdaa ebb6 jmp 0x2b7bd62
+0x64df508 memcpy
+lengths 1c0000000000000024000000000000001c00000000000000 unrelocated pointers 000000000000000000000000000000000000000000000000
+0x6445a70 RELATIVE 0x941d03 28 b'Eip7702 is not 23 bytes long'
+0x6445a78 RELATIVE 0x941d1f 36 b'Bytecode is not starting with 0xEF01'
+0x6445a80 RELATIVE 0x941d43 28 b'Unsupported Eip7702 version.'
+offsets and constants ['0x0', '0x8000000000000002', '0x10', '0x1e', '0x18', '0x20', '0x28']
+rustc 1.95.0 (59807616e 2026-04-14)
+rustup run 1.95.0 rustc --target x86_64-unknown-linux-gnu --crate-type lib -O --emit=obj override.rs -o <temp>/candidate.o
+object sha256 5140b7b618e3066f71674a1a3487f6e86c90c8a8d41c0f21ef3ed6db232b89c2
+0 488d0500000000 lea rax, [rip]
+7 400fb6cf movzx ecx, dil
+b 488b14c8 mov rdx, qword ptr [rax + rcx*8]
+f 488d3500000000 lea rsi, [rip]
+16 4863048e movsxd rax, dword ptr [rsi + rcx*4]
+1a 4801f0 add rax, rsi
+1d c3 ret
+code relocation 3 2 -4 .rodata..Lswitch.table.message
+code relocation 18 2 -4 .rodata..Lswitch.table.message.1.rel
+.rela.rodata..Lswitch.table.message.1.rel 000000000000000000000000 lengths 1c0000000000000024000000000000001c00000000000000
+0 0 2 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.0 b'Eip7702 is not 23 bytes long'
+1 4 2 4 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.1 b'Bytecode is not starting with 0xEF01'
+2 8 2 8 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.2 b'Unsupported Eip7702 version.'
+MISMATCH 3 x 32-bit relative
+rustup run 1.95.0 rustc --target x86_64-unknown-linux-gnu --crate-type lib -O --emit=obj override.rs -C relocation-model=static -o <temp>/candidate.o
+object sha256 1feed899246d3de09fafbaa47b5db5ce4ae75f05677025565e1ea331bc9317f0
+0 400fb6c7 movzx eax, dil
+4 c1e003 shl eax, 3
+7 488b9000000000 mov rdx, qword ptr [rax]
+e 488b8000000000 mov rax, qword ptr [rax]
+15 c3 ret
+code relocation 10 11 0 .rodata..Lswitch.table.message
+code relocation 17 11 0 .rodata..Lswitch.table.message.1
+.rela.rodata..Lswitch.table.message.1 000000000000000000000000000000000000000000000000 lengths 1c0000000000000024000000000000001c00000000000000
+0 0 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.0 b'Eip7702 is not 23 bytes long'
+1 8 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.1 b'Bytecode is not starting with 0xEF01'
+2 16 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.2 b'Unsupported Eip7702 version.'
+placed pointers 031d9400000000001f1d940000000000431d940000000000
+PASS 3 x 64-bit
+REJECT lengths
+0 400fb6c7 movzx eax, dil
+4 c1e003 shl eax, 3
+7 488b9000000000 mov rdx, qword ptr [rax]
+e 488b8000000000 mov rax, qword ptr [rax]
+15 c3 ret
+code relocation 10 11 0 .rodata..Lswitch.table.message
+code relocation 17 11 0 .rodata..Lswitch.table.message.1
+.rela.rodata..Lswitch.table.message.1 000000000000000000000000000000000000000000000000 lengths 1c0000000000000024000000000000001c00000000000000
+0 0 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.0 b'Eip7702 is not 23 bytes long'
+REJECT payload
+0 400fb6c7 movzx eax, dil
+4 c1e003 shl eax, 3
+7 488b9000000000 mov rdx, qword ptr [rax]
+e 488b8000000000 mov rax, qword ptr [rax]
+15 c3 ret
+code relocation 10 11 0 .rodata..Lswitch.table.message
+code relocation 17 11 0 .rodata..Lswitch.table.message.1
+.rela.rodata..Lswitch.table.message.1 000000000000000000000000000000000000000000000000 lengths 1c0000000000000024000000000000001c00000000000000
+0 0 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.0 b'Eip7702 is not 23 bytes long'
+1 8 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.1 b'Bytecode is not starting with 0xEF01'
+2 16 1 0 .rodata..Lanon.09e5a17b045e2002141002a0b2a966fe.2 b'Unsupported Eip7702 version.'
+REJECT placement
+REJECT layout

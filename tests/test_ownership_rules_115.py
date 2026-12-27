@@ -42,7 +42,7 @@ class OwnershipRules(unittest.TestCase):
 
     def test_tables_follow_the_rules(self):
         self.assertEqual(self.errors(), [])
-        self.assertEqual(len(self.rows), 13563)
+        self.assertEqual(len(self.rows), 13748)
 
     def test_corrupted_rows_are_found(self):
         self.assertIn('0x2bb7270: a weak row changes an owner', self.errors({'strength': 'weak'}, '0x2bb7270'))
@@ -61,8 +61,8 @@ class OwnershipRules(unittest.TestCase):
     def test_answers_and_decided_types(self):
         self.assertEqual(len(self.answers), 1024)
         owners = {r['address']: r['owner_under_rules'] for r in self.rows}
-        for address, owner in {'0x25eb8a0': 'orderbook', '0x44dca90': 'orderbook', '0x51adb90': 'orderbook', '0x2420800': 'action-wire', '0x46ddef0': 'action-wire',
-                               '0x50d9040': 'action-wire', '0x180f630': 'action-wire', '0x53a7350': 'action-wire', '0x28bb280': 'vaults', '0x2773c30': 'fees'}.items():
+        for address, owner in {'0x25eb8a0': 'orderbook', '0x44dca90': 'orderbook', '0x51adb90': 'orderbook', '0x2420800': 'assets', '0x46ddef0': 'assets',
+                               '0x50d9040': 'assets', '0x180f630': 'action-wire', '0x53a7350': 'action-wire', '0x28bb280': 'vaults', '0x2773c30': 'assets'}.items():
             self.assertEqual(owners[address], owner, address)
         self.assertIn('0x25eb8a0: Relationships belongs to orderbook', self.errors({'owner_under_rules': 'vaults', 'change': 'keep'}, '0x25eb8a0'))
         self.assertIn('0x2773c30: effects.tsv says something else', self.errors({'strength': 'strong'}, '0x2773c30'))
@@ -80,13 +80,12 @@ class OwnershipRules(unittest.TestCase):
 
     def test_round_three(self):
         self.assertEqual(self.round_three(), [])
-        self.assertEqual(collections.Counter(r['answer'] for r in self.third), {'yes': 802, 'no': 293, 'open': 13})
+        self.assertEqual(collections.Counter(r['answer'] for r in self.third), {'yes': 638, 'no': 222, 'open': 248})
         # What contradicts itself stays on main, for every body of the type.
         for name, count in (('ActionDelayer', 3), ('UsdcRouting', 3), ('SetUsdcRouting', 3)):
             self.assertEqual(sum(r['type'] == name and r['answer'] == 'open' for r in self.third), count, name)
         # One answer for every body of a type that was open or contradicted before.
-        for name, answer, count in (('OrderTypeWire', ('orderbook', 'R1'), 31), ('Hip3CrossMarginTradingMode', ('risk', 'R1'), 42),
-                                    ('DelayedAction', ('action-wire', 'R1'), 23), ('SetBole', ('action-wire', 'R1'), 13)):
+        for name, answer, count in (('OrderTypeWire', ('orderbook', 'R1'), 31), ('SetBole', ('action-wire', 'R1'), 13)):
             rows = [r for r in self.third if r['type'] == name and (r['owner_under_rules'], r['rule']) == answer]
             self.assertEqual(len(rows), count, name)
             self.assertLessEqual({r['strength'] for r in self.third if r['type'] == name} - {'weak'}, {'strong', 'probable'})
@@ -94,16 +93,16 @@ class OwnershipRules(unittest.TestCase):
         # The 341-byte bodies: three serve VaultSpotMode, the other 21 do not.
         group = next(g for g in ({r['address'] for r in self.groups if r['group'] == n} for n in {r['group'] for r in self.groups}) if '0x2861470' in g)
         self.assertEqual(len(group), 24)
-        self.assertEqual({a for a in group if self.by[a]['owner_under_rules'] == 'vaults'}, {'0x2861470', '0x44403d0', '0x4d61060'})
+        self.assertEqual({a for a in group if 'VaultSpotMode has no owner' in self.by[a]['evidence']}, {'0x2861470', '0x44403d0', '0x4d61060'})
 
     def test_ranking_and_state_carriers(self):
         types = {t['type']: (t['owner'], t['strength']) for t in self.types}
         # T2 before T3: a contradicting T3 makes the type probable, never strong.
         self.assertEqual({n: types[n] for n in ('SpotMeta', 'GrowthMode', 'OrderTypeWire')},
                          {'SpotMeta': ('assets', 'probable'), 'GrowthMode': ('assets', 'probable'), 'OrderTypeWire': ('orderbook', 'probable')})
-        # A state carrier that holds the type directly silences T3; the table row decides, or nothing does.
-        for name, owner in {'Hip3CrossMarginTradingMode': 'risk', 'UserAbstraction': 'exchange', 'TwapTracker': 'orderbook', 'LiquidationCounters': 'risk',
-                            'DelayedAction': 'action-wire', 'ActionDelayer': 'undecided', 'ErrDurGuard': 'undecided'}.items():
+        # A state carrier that holds the type directly silences T3, and a reviewed row of the table is no evidence.
+        for name, owner in {'Hip3CrossMarginTradingMode': 'undecided', 'UserAbstraction': 'undecided', 'TwapTracker': 'undecided', 'LiquidationCounters': 'undecided',
+                            'DelayedAction': 'undecided', 'ActionDelayer': 'undecided', 'ErrDurGuard': 'undecided', 'Outcome': 'undecided', 'TokenGenesis': 'risk'}.items():
             self.assertEqual(types[name][0], owner, name)
         # T3 against a reviewed row is not settled: these keep the owner of the row.
         self.assertEqual(types['DeployerState'][0], 'exchange')
@@ -158,11 +157,11 @@ class OwnershipRules(unittest.TestCase):
         self.assertEqual(answer('0x28690c0', '0x3bd0d20', '0x59fe520'), {('assets', 'R1', 'probable', '-')})
         self.assertEqual(answer('0x2c7cd20', '0x1e9aec0'), {('staking', 'R1', 'probable', '-')})
         # Not one-key writers, and not drop glue.
-        self.assertEqual(answer('0x282fc30', '0x520cd30'), {('foundation', 'R1', 'strong', '-')})
+        self.assertEqual(answer('0x282fc30', '0x520cd30'), {('staking', 'R7', 'weak', '-'), ('abci', 'R7', 'weak', '-')})  # Address has no owner by evidence
         self.assertEqual(answer('0x28b53c0', '0x4d7d8b0'), {('exchange', 'R1', 'probable', '-')})
         self.assertEqual(answer('0x29f5610'), {('undecided', 'R7', 'weak', '-')})
         self.assertEqual({r['strength'] for r in self.rows if 'HashHardQuorum' in r['evidence']}, {'strong'})
-        self.assertEqual({r['strength'] for r in self.rows if 'derive text names Side (' in r['evidence']}, {'probable'})
+        self.assertEqual({r['strength'] for r in self.rows if 'derive text names Side (' in r['evidence']}, {'weak'})
         self.assertEqual({r['strength'] for r in self.rows if 'its callees reach' in r['evidence']}, {'probable'})
 
     def test_glue_argument_exemption_is_only_the_zeroing_idiom(self):

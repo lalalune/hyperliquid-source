@@ -1,0 +1,15 @@
+RE-001 #3917 bridge writers | Linux x86-64 node #115 | a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-001-node115-bridge-writers-dec27/verify.py --root "$ROOT"
+Python 3.12.14 Capstone 5.0.7 pyelftools 0.33
+rejected all three test bodies as witnesses
+test windows blocked during prediction, 18 separate FDEs decoded, 112 witness references
+before comparison placed.bin a8644871469fbc6625fb3954ac32c0ddc751e28187b045daee987b37261fdc46
+0x5afcc70 355/402 -> 402/402 fields=13 raw mismatches after=[] sha256=38a30a25b187c858653efa720aee1e23ae4fcd05965e298aef48d8443ba00441
+  prior same-body offsets [81, 212] wrong choices rejected [[228, '0x506b0f0', [228, 229, 230]], [212, '0x7d16c8', [212, 213, 214]]]
+0x5afd6b0 355/402 -> 402/402 fields=13 raw mismatches after=[] sha256=5efb395d2fd5be2194ea6e1c65fc74bc905c658e27c8e8583c44b2beb0d67832
+  prior same-body offsets [212, 228] wrong choices rejected [[81, '0x7d1144', [81, 82, 83]], [212, '0x7d0933', [212, 213, 214]], [228, '0x507d670', [228, 229, 230]]]
+0x44d46b0 696/770 -> 770/770 fields=20 raw mismatches after=[] sha256=ce3bdf6abc20e8782b185811dfdd6100b12f41db809f93c12411063da3249d7d
+  prior same-body offsets [87, 222, 304, 747, 760] wrong choices rejected [[304, '0x43c3b10', [304, 305, 306]], [304, '0x4504e20', [304, 305, 306, 307]], [747, '0x64787e0', [747, 748, 749]], [760, '0x64787c8', [760, 761, 762]]]
+R1 UserAndUsd bridge probable (T4)
+R1 UserAndNonce bridge probable (T3)
+3/3 exact, 1406 -> 1574/1574 bytes, 46/46 disjoint, 184 field byte controls, 9 wrong choices rejected

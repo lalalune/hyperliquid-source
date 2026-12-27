@@ -4,7 +4,12 @@
 basis      meaning
 file       the type's name is the stem of a first-party source file that a panic Location names
 path       a string in the binary gives the type's module path
-reviewed   the registered `expecting` functions of the type (or, marked by hand below, its decoders) carry one component
+reviewed   the registered `expecting` functions of the type (or, marked by hand below, its decoders) carry one component. That is our own
+           registration, so it is NO evidence for the owner: it says where the type is filed, not where it belongs. Never use it as
+           the ground of another owner. What #115 itself shows is in types.tsv of RE-001-node115-ownership-rules.
+binary     by a row of type-rulings.tsv: #115 shows the owner by two independent signs (T1 to T3 of those rules), or by an own source
+           line in a method of the type, at its proved layout
+sign       by a row of type-rulings.tsv: one such sign, so the owner is probable
 dependency a public type of a crate, recognised by name and field count
 split      reviewers registered functions of the type under different components; the owner is the one of `expecting`
 payload    every decoder of the type that has a type-naming caller is reached from the `enum Action` decoder (called by the decoders
@@ -22,7 +27,7 @@ holder     two components claimed the type and no Location or landed packet show
 ambiguous  two types or two source files share the name
 none       nothing found
 
-`type-rulings.tsv` corrects single rows after the fact (RE-001-node115-ownership-rules). A correction that rests on one sign only gets the basis `split`.
+`type-rulings.tsv` corrects single rows after the fact (RE-001-node115-ownership-rules). A correction that rests on one sign only has the basis `split` or `sign`.
 """
 import collections, json, re, sys
 from pathlib import Path

@@ -7,6 +7,9 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import packet_rows
+
 PACKET = ROOT / 'research/work-items/RE-010-i3912-hip3-sub-deployer-content-115'
 SHARD = ROOT / 'research/byte-windows/re-010-i3912-hip3-sub-deployer-content-115.json'
 
@@ -27,7 +30,7 @@ class Hip3SubDeployerContent(unittest.TestCase):
         for f in (SHARD, PACKET / 'body.bin', PACKET / 'rmp.bin', PACKET / 'record.json'):
             path = f.relative_to(ROOT).as_posix()
             self.assertEqual(registry['evidence_sha256'][path], sha256(f.read_bytes()).hexdigest())
-        good, candidate = json.loads(SHARD.read_bytes())['windows']
+        good, candidate = packet_rows(ROOT, json.loads(SHARD.read_bytes())['windows'], PACKET.name)
         for row, start, end, size in [(good, 0x459ec70, 0x459f3a1, 1841), (candidate, 0x45a09f0, 0x45a11c3, 1955)]:
             self.assertEqual((row['start'], row['end']), (start, end))
             self.assertEqual(row['dependency'], 'vendored-crates')

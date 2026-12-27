@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-node115-funding-tracker-rmp-ser-44da080",
+  "component": "risk",
+  "credit": "first-party",
+  "relocation_qualified": true,
+  "cfa_equal": true,
+  "lsda_equal": true,
+  "no_lsda": true,
+  "registered_in_byte_windows": false,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x44da080",
+    "va_end": "0x44da45d",
+    "start_dec": 72196224,
+    "end_dec": 72197213,
+    "file_offset": "0x44d9080",
+    "bytes": 989,
+    "fde_index": 49395,
+    "fde_va": "0xec2634",
+    "fde_bytes": 72,
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_callers": [
+      "0x4200f87"
+    ],
+    "body_sha256": "f8f40e85d3438c9b6fd20959c3fd46d41514e2c721e0b9829e4552bd47164c31",
+    "body_hex": "4157415641554154534883ec704989d74989f64889fb49bc0400000000000080807a0b007436488d7c24084c89feba09000000e8185687ff488b4424084883f8027436488b4c24104983c4fc4c89234889430848894b10e94b030000488d7c24084c89feba09000000e8826187ff488b4424084883f80275ca41807f0b01751a488d35d46b2ffcba110000004c89ffe8fcbfceff4883f8027573498b86200100004d8d6c24fc4c39e8752b498b862801000031c94889c74885c00f95c27407498bbe38010000498bb63001000088d131d24989c8eb77498bb6380100004885f67443498b963001000031c94839c2480f43c84829ca4889c74829d74889f14829f977284801d631c94889f0eb1e4983c4fc4c8964245048894424584889542460e94102000031d231c031c9498bb62801000048c1e2054801f248c1e0054801f048c1e1054801f141b8020000004c8944240848895424104889442418488974242048894c242848c7442430000000004889442438488974244048897c2448488d7c2450488d5424084c89fee88026c9ff4c396424500f85cb01000041807f0b01751e488d35c36a2ffcba130000004c89ffe8dabeceff4883f8020f85be010000488d7c24084c89fe4c89f2e8c000c6ff4c396424080f85b2010000f2410f10864001000041807f0b01752a488d358d6a2ffcba0d0000004c89fff20f11442468e88bbecefff20f104424684883f8020f8569010000488d7c24084c89fee8aef1cbff4c396424080f856001000041807f0b01751e488d35516a2ffcba120000004c89ffe848beceff4883f8020f856b010000498b9648010000488d7c24084c89fee8fa7487ff488b4424084883f8020f854301000041807f0b01751e488d351b6a2ffcba0d0000004c89ffe800beceff4883f8020f85e4000000498d9650010000488d7c24084c89fee87271c8ff4c396424080f85d4000000458b8668010000488d15e4692ffc488d7c2408b9130000004c89fee8971302004c396424080f85e60000004d8d4648488d15cf692ffc488d7c2408b91a0000004c89fee89f2402004c396424080f85be0000004d8d8690000000488d15be692ffc488d7c2408b91d0000004c89fee8742402004c396424080f85930000004981c6d8000000488d15b0692ffc488d7c2408b9150000004c89fe4d89f0e8462402004c3964240875694c8923eb41488b44246048894310488b442450488903488b442458eb254c896c240848894424104889542418488b44241848894310488b442408488903488b442410488943084889d84883c4705b415c415d415e415fc3488b5424104c892b4889430848895310ebdd488b442418488943100f104424080f1103ebca",
+    "cfa_hex": "420e10420e18420e20420e28410e30440ea00183068c058d048e038f0203a1030e30410e28420e20420e18420e10420e08410ea0010000"
+  },
+  "build": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": "release",
+    "opt_level": 3,
+    "overflow_checks": true,
+    "lto": "thin",
+    "codegen_units": 16,
+    "rustflags": "-Csymbol-mangling-version=v0 -Csave-temps",
+    "forbid_unsafe_code": true,
+    "layout_py": false,
+    "ir_edits": false,
+    "copied_vendor_crates_committed": false,
+    "codegen_context_control": "scratch-dir copy of in-tree src/node-runtime/vendor/rmp-serde-1.3.0 adding #[inline(never)] to <&mut Serializer>::serialize_f64 (matching RE-001-node115-p06-f64-outline and RE-001-i3917-bridge-vote-tracker-serializers for out-of-line callee 0x4199450)"
+  },
+  "compiled": {
+    "symbol": "<ft_ser_lib::trackers::FundingTracker as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "815c1dacacdb1e20ccbacf70b0c067fcdd9dd8e3ec6ed11eb0eed7c215258d85",
+    "fde_bytes": 72,
+    "cfa_hex": "420e10420e18420e20420e28410e30440ea00183068c058d048e038f0203a1030e30410e28420e20420e18420e10420e08410ea0010000",
+    "has_lsda": false,
+    "relocations": [
+      {
+        "offset": 52,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtCsgkuWm0o33zp_3rmp6encode13write_map_lenQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 106,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtCsgkuWm0o33zp_3rmp6encode15write_array_lenQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 131,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.2",
+        "data_hex": "61737365745f746f5f7072656d69756d736f766572726964655f696d706163745f75736464656661756c745f636c616d7064656661756c745f696d706163745f"
+      },
+      {
+        "offset": 144,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtNtCsgkuWm0o33zp_3rmp6encode3str9write_strQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 396,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsi_NtCs6yHVuCRv08n_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsh1RdHtoooYA_10serde_core3ser10Serializer11collect_seqINtNtCsfRykkRItiQY_10ft_ser_lib6l1_map4IterNtNtB2l_8trackers4PerpINtNtCslNYArtu3iFV_5alloc3vec3VecdEEECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<ft_ser_lib::l1_map::Iter<ft_ser_lib::trackers::Perp, alloc::vec::Vec<f64>>>",
+        "data_hex": ""
+      },
+      {
+        "offset": 421,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.3",
+        "data_hex": "6f766572726964655f696d706163745f75736464656661756c745f636c616d7064656661756c745f696d706163745f757364686c5f6f6e6c795f706572707375"
+      },
+      {
+        "offset": 434,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtNtCsgkuWm0o33zp_3rmp6encode3str9write_strQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 460,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsi_NtCs6yHVuCRv08n_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsh1RdHtoooYA_10serde_core3ser10Serializer11collect_seqRINtNtCsav61CHpL9UY_8indexmap3map8IndexMapNtNtCsfRykkRItiQY_10ft_ser_lib8trackers4PerpNtB2Y_3NtlEECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&indexmap::map::IndexMap<ft_ser_lib::trackers::Perp, ft_ser_lib::trackers::Ntl>>",
+        "data_hex": ""
+      },
+      {
+        "offset": 494,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.4",
+        "data_hex": "64656661756c745f636c616d7064656661756c745f696d706163745f757364686c5f6f6e6c795f70657270737573655f62696e616e63655f666f726d756c6170"
+      },
+      {
+        "offset": 513,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtNtCsgkuWm0o33zp_3rmp6encode3str9write_strQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 542,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RNvXsi_NtCs6yHVuCRv08n_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCsh1RdHtoooYA_10serde_core3ser10Serializer13serialize_f64Cs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_f64",
+        "data_hex": ""
+      },
+      {
+        "offset": 567,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.5",
+        "data_hex": "64656661756c745f696d706163745f757364686c5f6f6e6c795f70657270737573655f62696e616e63655f666f726d756c61706572705f746f5f66756e64696e"
+      },
+      {
+        "offset": 580,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtNtCsgkuWm0o33zp_3rmp6encode3str9write_strQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 610,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtNtCsgkuWm0o33zp_3rmp6encode4uint10write_uintQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 639,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.6",
+        "data_hex": "686c5f6f6e6c795f70657270737573655f62696e616e63655f666f726d756c61706572705f746f5f66756e64696e675f6d756c7469706c696572706572705f74"
+      },
+      {
+        "offset": 652,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvNtNtCsgkuWm0o33zp_3rmp6encode3str9write_strQNtNtCs6yHVuCRv08n_9rmp_serde6encode14FallibleWriterECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "data_hex": ""
+      },
+      {
+        "offset": 682,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsi_NtCs6yHVuCRv08n_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsh1RdHtoooYA_10serde_core3ser10Serializer11collect_seqRINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetNtNtCsfRykkRItiQY_10ft_ser_lib8trackers4PerpEECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::btree::set::BTreeSet<ft_ser_lib::trackers::Perp>>",
+        "data_hex": ""
+      },
+      {
+        "offset": 707,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.7",
+        "data_hex": "7573655f62696e616e63655f666f726d756c61706572705f746f5f66756e64696e675f6d756c7469706c696572706572705f746f5f66756e64696e675f696e74"
+      },
+      {
+        "offset": 725,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsc_NtCs6yHVuCRv08n_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCsh1RdHtoooYA_10serde_core3ser15SerializeStruct15serialize_fieldbECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<bool>",
+        "data_hex": ""
+      },
+      {
+        "offset": 747,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.8",
+        "data_hex": "706572705f746f5f66756e64696e675f6d756c7469706c696572706572705f746f5f66756e64696e675f696e7465726573745f72617465706572705f746f5f66"
+      },
+      {
+        "offset": 765,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsc_NtCs6yHVuCRv08n_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCsh1RdHtoooYA_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCsfRykkRItiQY_10ft_ser_lib8trackers6SeqMapNtB2R_4PerpdEECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<ft_ser_lib::trackers::SeqMap<ft_ser_lib::trackers::Perp, f64>>",
+        "data_hex": ""
+      },
+      {
+        "offset": 790,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.9",
+        "data_hex": "706572705f746f5f66756e64696e675f696e7465726573745f72617465706572705f746f5f66756e64696e675f636c616d706130613161326133613462316232"
+      },
+      {
+        "offset": 808,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsc_NtCs6yHVuCRv08n_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCsh1RdHtoooYA_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCsfRykkRItiQY_10ft_ser_lib8trackers6SeqMapNtB2R_4PerpdEECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<ft_ser_lib::trackers::SeqMap<ft_ser_lib::trackers::Perp, f64>>",
+        "data_hex": ""
+      },
+      {
+        "offset": 833,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.5b7099c9cba77b211addbe797aedf605.10",
+        "data_hex": "706572705f746f5f66756e64696e675f636c616d70613061316132613361346231623262336d316d324e746c0072757374632076657273696f6e20312e39352e"
+      },
+      {
+        "offset": 854,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvXsc_NtCs6yHVuCRv08n_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCsh1RdHtoooYA_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCsfRykkRItiQY_10ft_ser_lib8trackers6SeqMapNtB2R_4PerpdEECs8zifyATnzmb_10ft_ser_bin",
+        "demangled": "<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<ft_ser_lib::trackers::SeqMap<ft_ser_lib::trackers::Perp, f64>>",
+        "data_hex": ""
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 989,
+    "raw_equal_bytes": 895,
+    "relocation_bytes": 100,
+    "non_relocation_bytes": 889,
+    "equal_non_relocation_bytes": 889,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": [],
+    "cfa_equal": true,
+    "lsda_equal": true,
+    "no_lsda": true
+  }
+}

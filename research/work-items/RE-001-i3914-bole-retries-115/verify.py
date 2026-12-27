@@ -18,10 +18,16 @@ def require(condition, message):
 
 
 class Retry(cpu.Machine):
+    maximum = 0x2BBA100
+    reserve = 0x2BB55D4
+    join = 0x2BB598A
+    marker = cpu.RCX
+    copies = {0x2BB59B0: 255, 0x2BB680C: 272}
+
     def step(self, row):
         reg, mem = self.regs, self.memory
         if row.va == 0x2BB54AB:
-            require(row.target == 0x2BBA100 and reg[cpu.RSI] == USER, "maximum call")
+            require(row.target == self.maximum and reg[cpu.RSI] == USER, "maximum call")
             base = self.bases[self.iteration]
             self.lookups += 1
             out = reg[cpu.RDI]
@@ -29,29 +35,31 @@ class Retry(cpu.Machine):
             mem.write(out + 1, 1, -base if base < 0 else 0)
             mem.write(out + 8, 8, max(base, 0))
             return row.next
-        if row.va == 0x2BB55D4:
-            # Stop before the first reserve lookup. Inject the attempt's result
-            # at the common join where the latest tag and payload are saved.
+        if row.va == self.reserve:
+            # Supplying tags bypasses accounting. Otherwise follow the reserve search.
             self.quantities.append(reg[cpu.R14])
-            reg[cpu.R15] = self.tags[self.iteration]
-            reg[cpu.RCX] = 21 + self.iteration
-            return 0x2BB598A
-        if row.va == 0x2BB598A:
+            if self.tags is not None:
+                reg[cpu.R15] = self.tags[self.iteration]
+                reg[self.marker] = 21 + self.iteration
+                return self.join
+        if row.va == self.join:
             self.iteration += 1
-        if row.va in (0x2BB59B0, 0x2BB680C):
+        if row.va in self.copies:
             size = reg[cpu.RDX]
-            require(size == (255 if row.va == 0x2BB59B0 else 272), "payload size")
+            require(size == self.copies[row.va], "payload size")
             mem.copy(reg[cpu.RDI], reg[cpu.RSI], size)
             return row.next
         return super().step(row)
 
-    def evaluate(self, supplied, bases, tags):
+    def evaluate(self, supplied, bases, tags, setup=None):
         self.bases, self.tags = bases, tags
         self.iteration = self.lookups = 0
         self.quantities = []
         self.memory.reset(2048)
         self.memory.put_bytes(USER, bytes(80))
         self.memory.put_bytes(INPUT, struct.pack("<QQ", int(supplied is not None), supplied or 0) + bytes(72))
+        if setup is not None:
+            setup(self.memory)
         result = self.run(ENTRY, {cpu.RDI: OUTPUT, cpu.RSI: USER, cpu.RDX: INPUT})
         require(result == OUTPUT, "output pointer")
         return (self.lookups, self.quantities, self.memory.read(OUTPUT, 8), self.memory.read(OUTPUT+8, 1))

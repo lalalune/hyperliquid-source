@@ -1,0 +1,11 @@
+Operands {'bytes': 25, 'data': 8, 'helper': 55, 'strings': 5, 'symbol': 7, 'table': 1}
+Open helper 0x2bd6070 length 71 vs 74
+Open helper 0x2c97a00 length 5009 vs 4192
+Directly referenced helper bodies equal outside fields 19 / 21
+0x21224d0 +46, +74 -> 0x2122e30 (fields)
+0x2122e30 +90, +164 -> 0x1fee910 (fields)
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Four-unit build: 0x20f00b0, 4570 bytes, 101 fields, 4166 fixed bytes and unwind equal
+Same build replaces the historical 71-byte helper with 74 bytes at 0x2bd6070
+20 / 21 directly referenced helper bodies equal outside fields
+Remaining helper 0x2c97a00: 5009 vs 4192 bytes

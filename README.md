@@ -5,68 +5,69 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-26 04:51 UTC on [`f83eab06cd`](https://github.com/lalalune/hyperliquid-source/commit/f83eab06cdc84e341d35928433ed5d2a0dcfbe5c). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-27 17:02 UTC on [`bc975ea804`](https://github.com/lalalune/hyperliquid-source/commit/bc975ea80457b25a348d38f018234a26c14e4221). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 76/92 (82.61%).** 7/23 components have every gate closed (serialization, storage, transport, fees, vaults, bridge, constants). Gates still open on the others: `identity`.
-- **Byte identity of #115 `.text`: 77,280,800/83,719,936 bytes raw-equal (92.309%)**, +0 bytes since the previous update. Compared bytes: 78,690,807 (93.993%).
-- Unwind starts with a comparison window: 134,262/135,313 (99.22%). Commits on `main` in the last hour: 11.
+- **Acceptance gates: 72/92 (78.26%).** 3/23 components have every gate closed (serialization, storage, constants). Gates still open on the others: `identity`.
+- **Byte identity of #115 `.text`: 77,356,529/83,719,936 bytes raw-equal (92.399%)**, +75,729 bytes since the previous update. Compared bytes: 78,764,050 (94.080%).
+- Unwind starts with a comparison window: 134,317/135,313 (99.26%). Commits on `main` in the last hour: 16.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,796,590 | 4,795,080 | 99.97% | 6,501/6,509 |
+| foundation | 3/4 | 75% | 4,787,462 | 4,787,462 | 100.00% | 6,510/6,510 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
 | storage | 4/4 | 100% | 111,507 | 111,507 | 100.00% | 130/130 |
-| transport | 4/4 | 100% | 148,917 | 148,917 | 100.00% | 238/238 |
-| consensus | 3/4 | 75% | 368,341 | 368,341 | 100.00% | 749/749 |
-| node-runtime | 3/4 | 75% | 657,111 | 657,111 | 100.00% | 845/845 |
-| abci | 3/4 | 75% | 1,092,979 | 1,092,979 | 100.00% | 2,391/2,391 |
-| action-wire | 3/4 | 75% | 9,023,904 | 9,023,904 | 100.00% | 5,897/5,897 |
-| action-dispatch | 3/4 | 75% | 731,424 | 731,424 | 100.00% | 731/731 |
-| exchange | 3/4 | 75% | 2,276,462 | 2,274,551 | 99.92% | 1,172/1,185 |
-| orderbook | 3/4 | 75% | 2,202,085 | 2,201,373 | 99.97% | 1,679/1,683 |
+| transport | 3/4 | 75% | 148,917 | 148,917 | 100.00% | 238/238 |
+| consensus | 3/4 | 75% | 366,483 | 366,428 | 99.98% | 747/749 |
+| node-runtime | 3/4 | 75% | 666,628 | 666,628 | 100.00% | 851/851 |
+| abci | 3/4 | 75% | 1,069,279 | 1,069,279 | 100.00% | 2,358/2,358 |
+| action-wire | 3/4 | 75% | 9,025,408 | 9,025,408 | 100.00% | 5,899/5,899 |
+| action-dispatch | 3/4 | 75% | 726,232 | 726,232 | 100.00% | 725/725 |
+| exchange | 3/4 | 75% | 2,282,704 | 2,281,317 | 99.94% | 1,173/1,191 |
+| orderbook | 3/4 | 75% | 2,216,855 | 2,215,947 | 99.96% | 1,681/1,688 |
 | risk | 3/4 | 75% | 995,638 | 995,038 | 99.94% | 947/952 |
-| assets | 3/4 | 75% | 1,124,808 | 1,124,808 | 100.00% | 1,031/1,031 |
-| fees | 4/4 | 100% | 728,298 | 728,298 | 100.00% | 486/486 |
-| vaults | 4/4 | 100% | 404,277 | 404,229 | 99.99% | 268/271 |
-| bridge | 4/4 | 100% | 487,350 | 487,350 | 100.00% | 388/388 |
+| assets | 3/4 | 75% | 1,126,456 | 1,126,400 | 100.00% | 1,029/1,030 |
+| fees | 3/4 | 75% | 728,298 | 728,298 | 100.00% | 486/486 |
+| vaults | 3/4 | 75% | 406,465 | 406,465 | 100.00% | 272/272 |
+| bridge | 3/4 | 75% | 487,350 | 487,350 | 100.00% | 388/388 |
 | evm | 3/4 | 75% | 1,067,038 | 1,067,038 | 100.00% | 611/611 |
-| staking | 3/4 | 75% | 1,144,740 | 1,144,740 | 100.00% | 726/726 |
-| dex-registry | 3/4 | 75% | 783,534 | 783,488 | 99.99% | 619/620 |
-| l1-shared | 3/4 | 75% | 1,477,629 | 1,477,629 | 100.00% | 851/851 |
-| info-api | 3/4 | 75% | 396,263 | 396,263 | 100.00% | 663/663 |
+| staking | 3/4 | 75% | 1,234,952 | 1,231,219 | 99.70% | 753/765 |
+| dex-registry | 3/4 | 75% | 782,580 | 782,534 | 99.99% | 617/618 |
+| l1-shared | 3/4 | 75% | 1,492,245 | 1,492,245 | 100.00% | 854/854 |
+| info-api | 3/4 | 75% | 397,227 | 397,162 | 99.98% | 664/665 |
 | evm-rpc | 3/4 | 75% | 271,978 | 271,978 | 100.00% | 192/192 |
 | constants | 4/4 | 100% | 47,317 | 46,516 | 98.31% | 38/58 |
 
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-27 00:33 UTC)
+### Full-scope progress at 2026-12-27 17:02 UTC
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`f1794ad58`](https://github.com/lalalune/hyperliquid-source/commit/f1794ad58cc340ece566e6663d1749e153e32ab3) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-27/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-27/history.tsv)
-- **Overall completion:** **71/102 (69.61%, ≈70%)** honest reviewed milestones (23 build + 19 mapping + 19 behavior + 7 identity + 3/9 delivery (RR-05, RR-06, RR-07; +RR-11 conditional) independently verified; **7/23 complete** (`serialization`, `storage`, `transport`, `fees`, `vaults`, `bridge`, `constants`); 0/1 whole-ELF) · **76/92 (82.61%)** gate registry (7/23 identity; 7/23 complete components).
-- **Target `.text` & whole-ELF coverage:** **78,723,125/83,719,936 B (94.03152%, +48,520,659 B)** `.text` compared · **77,315,898 B (92.35064%, +47,579,265 B)** `.text` raw-equal · **93.65%** whole-ELF (`.text` + 20,443,650 B data) · **30,450,645 B (36.37204%, +28,593,036 B)** first-party (27,350/27,394 raw-equal windows; 20 extent mismatches) · **134,271/135,313 (99.22993%)** unwind starts.
-- **Velocity & fleet:** **106** commits on `main` in the last hour (47,499 since baseline `c3d6659cd`) · **52** open issues · **1902** open PRs (37 merged in last hour) · Dec 27 00:08 UTC: 100% local mode on 18-core/48GB Mac (Boat fleet retired; native rustc 1.95.0 + x86_64-unknown-linux-gnu; 4+ local module-closing workers + @verifier + @progress-reporter; 94 GiB free).
+**67/102 milestones (65.69%)** have evidence for their full scope. The [gate register](research/progress.json) accepts **72/92 gates (78.26%)** and **3 of 23 modules** have all four gates. The milestone calculation counts mapping, behavior and identity only where a function total is declared. The modules still missing that total are foundation, risk, assets, l1-shared. The [release scorecard](research/work-items/RE-002-i3929-release-component-lockfile-and-gates-scorecard/scorecard.json) contributes 3/9 delivery milestones. Whole-ELF identity remains open.
+
+The published #115 code catalogue leaves **6,363,407 bytes** outside raw equality. Of those, 4,955,886 have no comparison and 1,407,521 differ in compared windows. The byte counts exclude pending registry changes. The live register takes precedence over older generated gate counts.
+
+[Revision bc975ea804](https://github.com/lalalune/hyperliquid-source/commit/bc975ea80457b25a348d38f018234a26c14e4221) · [Per-module results](research/work-items/RE-001-node115-integration-20261217/hourly/20261227-1702/modules.tsv) · [Inputs and calculations](research/work-items/RE-001-node115-integration-20261217/hourly/20261227-1702/snapshot.json) · [Data sections](research/work-items/RE-001-node115-integration-20261217/hourly/20261227-1702/data-sections.tsv)
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
 <!-- Generated by make catalogue. Edit tools/catalogue.py, not this block. -->
 
-## Estimated total completion: 70–93%
+## Estimated total completion: 66–93%
 
 | Measure | Done | Share |
 | --- | ---: | ---: |
-| Milestones with complete evidence | 71 of 102 | **70%** |
-| Node code matched | 30.5 of 33.0 MB | **93%** |
-| All code matched, including libraries | 78.7 of 83.7 MB | 94% |
+| Milestones with complete evidence | 67 of 102 | **66%** |
+| Node code matched | 30.7 of 33.0 MB | **93%** |
+| All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
-| Modules finished | 7 of 23 | 30% |
+| Modules finished | 3 of 23 | 13% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 2.5 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 2.4 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -75,26 +76,26 @@ masking linked addresses. Another 2.5 MB is not yet assigned to a module or a ma
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **100%** | 130 of 130 | 112 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **100%** | 238 of 238 | 149 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **100%** | 262 of 262 | 387 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **98%** | 272 of 275 | 415 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,899 of 5,915 | 9,234 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,510 of 6,549 | 4,927 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,030 of 1,047 | 1,202 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 765 of 769 | 1,371 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,358 of 2,371 | 1,187 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 192 of 195 | 303 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **89%** | 725 of 747 | 818 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **88%** | 665 of 683 | 451 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 949 of 989 | 1,134 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 618 of 663 | 946 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,685 of 1,749 | 2,687 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,191 of 1,348 | 3,417 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 749 of 783 | 624 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 851 of 929 | 1,231 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,902 of 5,918 | 9,240 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,512 of 6,544 | 4,918 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **91%** | 2,358 of 2,368 | 1,184 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 768 of 771 | 1,375 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **88%** | 955 of 994 | 1,138 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 631 of 666 | 938 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 758 of 787 | 627 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 853 of 925 | 1,226 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -106,9 +107,27 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 [Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
-has 5,247 functions. After placement, 5,234 match #115 and 13 still lack
-comparisons (54,889 bytes). This list includes dependency functions and
+has 5,247 functions. After placement, 5,235 match #115, including the
+[borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
+registered under Orderbook. Twelve functions still lack an exact match
+(54,109 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
+
+[Two MessagePack readers](research/work-items/RE-001-i3906-foundation-rmp-key-flow/)
+preserve all 20 key bytes with spare capacity and after vector growth.
+Their unwind records match, but 21 and 19 code bytes still differ outside
+relocations. Both remain among the twelve open functions.
+
+[Three collectors called by the map constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect/)
+match 2,134 bytes after placement and all three unwind records. They
+preserve original slot indices or project spot balances with and without
+holds. These dependency functions fall outside the provisional list.
+The spot diagnostic source location still differs.
+
+The [JSON map reader comparison](research/work-items/RE-001-i3906-foundation-map-reader-operands/)
+checks 1,842 previously unrecorded data references across 336 readers.
+All match with the vendored serde_json 1.0.152 and a mapped source path.
+With 1.0.154, 335 references report a different line in `read.rs`.
 
 The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
 matches all 2,643 code bytes after placement. Its compiler source paths
@@ -128,8 +147,11 @@ add 42 exact unwind comparisons and resolve both padding differences
 from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/).
 [New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
 resolve the other six padding differences and add 22 comparisons.
-Across the full list, 4,852 unwind records match exactly and 395 lack a
-verdict. Another 286 referenced data addresses lack a registered comparison.
+The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
+add five exact comparisons. Across the full list, 4,858 unwind records match
+exactly and 389 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
+referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
 and independent review.
@@ -170,8 +192,8 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Order books and matching | 1,185 functions, mostly serializers; core matching has no comparison window | Local order books for replay |
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
-| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement (406,465 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [five ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). Nested vaults and trigger children with client IDs remain unsupported. |
+| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,666 of 7,306 references by content. [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). Nested vaults remain unsupported. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
@@ -185,10 +207,15 @@ The [bridge inventory](research/work-items/RE-011-node115-bridge-owned-inventory
 the 12,480-byte block finalizer at `0x5486720` as a caller of the recorder.
 Its body is still unmatched, and [ownership between ABCI and exchange remains open](research/work-items/RE-009-node115-abci-call-target-closure/).
 The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
-[amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
-[quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
-document which helpers still differ. [Source and placement caveats](research/work-items/RE-011-i3917-bridge-identity-closure/)
-remain relevant to the gate.
+[amount](research/work-items/RE-011-i3917-bridge-pretty-amount/),
+[quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) and
+[finished withdrawals](research/work-items/RE-011-i3917-bridge-withdrawal-thinlto/)
+writers now have rebuilds with published dependencies. The last reproduces
+all 1,445 bytes at `0x413b390` with the recorded placements and matches
+the unwind record. Three direct helpers still differ in length. [The registry and error builds](research/work-items/RE-011-i3917-bridge-typed-slots/)
+resolve four previously assumed function pointers. [The location check](research/work-items/RE-011-i3917-bridge-location-peers/)
+finds separate copies of five of the 15 first-party panic records in node #115.
+All 15 still need independent source evidence for the [identity gate](research/work-items/RE-011-i3917-bridge-identity-closure/).
 
 </details>
 

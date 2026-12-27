@@ -1,0 +1,80 @@
+RE-012 #3927 | broadcast constructor | Linux x86-64 node #115
+Compiler replay started on the parent c820f343d82336b324c1cd691f74acf1d9845b41 with the history change. Focused test base plus the local changes below
+6a2143fdb2583170715cbf21384f2f2bf82278f5
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e0ea4e945f98031575550c86c7bcd12b13619ce17dae2ac21ff853d7407e423d  research/work-items/RE-012-i3927-broadcast-placement/place.py
+08d0ce35276de90a0077c9cfc5b86c4139ced62a8031e45e48f9e868d14b7fd7  research/work-items/RE-012-i3927-broadcast-placement/comparison.json
+b82affa454447e0efbc2a5850f508734262af0c0a81176f50cdaf33d1857f69d  research/work-items/RE-012-i3927-broadcast-placement/placed.bin
+066feb44a8b349d3fc63462b4e8c4ed2a7d4faba5c6bcebd11758bbf613f6601  tests/test_node_runtime_broadcast_placement_115.py
+9fcc2e699693f40cedeab0fd8126e1c6fc56dc64e1c688858c0dac5be58b49c0  research/byte-windows/re-002-node115-broadcast-channel-new.json
+06f1f832d3fbb91448f0df6384b381bc60516a0fd53d069a99d08ddbcc832cb6  research/work-items/RE-002-node115-broadcast-channel-new/bodies.bin
+7caf9fd73928f5095bb7a180ecd20cc8e185da3fbdea01ecbcd28ce539e15154  research/work-items/RE-002-node115-broadcast-channel-new/records.json
+57ad1c15a3c94b2148a769c60013a1018c26ae8b074ea15b07ec5d7c3ab6f19f  research/work-items/RE-002-node115-broadcast-channel-new/cases.json
+eee9922dad0da66b47859568e37023fdfd31462df0d7d1044e9779c6dac4cd17  research/work-items/RE-002-node115-broadcast-channel-new/verify.py
+$ HLM_TARGET="$PWD/work/chan3927" python3 -B research/work-items/RE-002-node115-broadcast-channel-new/verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x5964590 377 bytes 333 raw equal 13 fields 52 lsda
+verified 1 functions 377 bytes
+controls rejected: 7 not applicable: 2
+$ python3 -B research/work-items/RE-012-i3927-broadcast-placement/place.py
+RE-012 #3927 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-fp-node-runtime-w14-4e00a30 438 6c8939b1033f98e5df4e9cac8cb8ef978efa4360ed135385e058e5ab4c7238b8
+node115-i3924-broadcast-recv-594de60 225 f85430bcc22a5d578a12055bc4354d7556e2f4c3d52a2d6ac6fa81a63f4e7e84
+0x5964590 fields 13 raw before 333 raw after 377 b82affa454447e0efbc2a5850f508734262af0c0a81176f50cdaf33d1857f69d
+$ python3 -B tools/run_tests.py --only test_node_runtime_broadcast_placement_115.py test_action_dispatch_i3924_broadcast_recv_115.py test_node_runtime_history_ownership_115.py
+
+[1/3] test_action_dispatch_i3924_broadcast_recv_115.py
+test_corruption_is_rejected (test_action_dispatch_i3924_broadcast_recv_115.BroadcastRecvTest.test_corruption_is_rejected) ... ok
+test_manifest (test_action_dispatch_i3924_broadcast_recv_115.BroadcastRecvTest.test_manifest) ... ok
+test_registered_once (test_action_dispatch_i3924_broadcast_recv_115.BroadcastRecvTest.test_registered_once) ... ok
+test_replay (test_action_dispatch_i3924_broadcast_recv_115.BroadcastRecvTest.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.350s
+
+OK
+0x59d6520 ok raw-equal 288/312
+0x5969290 ok raw-equal 409/463
+0x5963aa0 ok raw-equal 422/462
+0x594de60 ok raw-equal 209/225
+0x5956b80 ok raw-equal 130/148
+
+[2/3] test_node_runtime_broadcast_placement_115.py
+test_all_fields_and_zero_preconditions (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_all_fields_and_zero_preconditions) ... ok
+test_registry_preserves_compiler_object (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_registry_preserves_compiler_object) ... ok
+test_reject_redirected_got_and_plt (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_reject_redirected_got_and_plt) ... ok
+test_unmasked_fde_and_callees (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_unmasked_fde_and_callees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.177s
+
+OK
+
+[3/3] test_node_runtime_history_ownership_115.py
+test_capture (test_node_runtime_history_ownership_115.HistoryOwnership.test_capture) ... ok
+test_delayed_release (test_node_runtime_history_ownership_115.HistoryOwnership.test_delayed_release) ... ok
+test_eviction_cannot_drop_an_occupied_copy (test_node_runtime_history_ownership_115.HistoryOwnership.test_eviction_cannot_drop_an_occupied_copy) ... ok
+test_lost_temporary_marker (test_node_runtime_history_ownership_115.HistoryOwnership.test_lost_temporary_marker) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.925s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

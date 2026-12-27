@@ -1,0 +1,439 @@
+{
+  "utc": "2026-12-27T17:02:00+00:00",
+  "revision": "bc975ea80457b25a348d38f018234a26c14e4221",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs_sha256": {
+    "research/progress.json": "2f8ebb6f13ae4b5279bfed103bd0bc155d00812ccdaeeb6ec79bc0e178755c4e",
+    "research/catalogue/byte-coverage.json": "409ae907e201180d2259747e9e552f54bfab5564b2000de2f42884c10391b588",
+    "research/catalogue/data-coverage.json": "d739381044b779985676ecde328c59f31918a62a5ebbdb715e1d0372684330f6",
+    "research/work-items/RE-002-i3929-release-component-lockfile-and-gates-scorecard/scorecard.json": "60a3b587d20cc97fe0f4f541f49f3ae4f9177c92a10932eb533b655289eb26ce",
+    "README.md": "d91ce21b7eecad5a99b3416d52e41dc1f5dda454445aeb94068a0b2e31923b69"
+  },
+  "full_scope_milestones": [
+    67,
+    102
+  ],
+  "registered_gates": [
+    72,
+    92
+  ],
+  "completed_modules": [
+    "serialization",
+    "storage",
+    "constants"
+  ],
+  "components_without_denominator": [
+    "foundation",
+    "risk",
+    "assets",
+    "l1-shared"
+  ],
+  "delivery": [
+    3,
+    9
+  ],
+  "first_party_raw_equal_bytes": 30532797,
+  "text_bytes": 83719936,
+  "text_statistics": {
+    "bytes": 78764050,
+    "raw_equal_bytes": 77356529,
+    "relocation_bytes": 1558603,
+    "non_relocation_bytes": 77205447,
+    "equal_non_relocation_bytes": 77204411,
+    "windows": 134335,
+    "raw_equal_windows": 94629,
+    "relocation_qualified_windows": 134315
+  },
+  "unwind_start_comparisons": [
+    134317,
+    135313
+  ],
+  "extent_mismatches": 20,
+  "prior_tracker_delta_bytes": 75729,
+  "components": {
+    "foundation": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 4787462,
+      "raw_equal_bytes": 4787462,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 4787462,
+      "equal_non_relocation_bytes": 4787462,
+      "windows": 6510,
+      "raw_equal_windows": 6510,
+      "relocation_qualified_windows": 6510
+    },
+    "serialization": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": true
+      },
+      "bytes": 101429,
+      "raw_equal_bytes": 101429,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 101401,
+      "equal_non_relocation_bytes": 101401,
+      "windows": 192,
+      "raw_equal_windows": 192,
+      "relocation_qualified_windows": 192
+    },
+    "storage": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": true
+      },
+      "bytes": 111507,
+      "raw_equal_bytes": 111507,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 111507,
+      "equal_non_relocation_bytes": 111507,
+      "windows": 130,
+      "raw_equal_windows": 130,
+      "relocation_qualified_windows": 130
+    },
+    "transport": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 148917,
+      "raw_equal_bytes": 148917,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 148917,
+      "equal_non_relocation_bytes": 148917,
+      "windows": 238,
+      "raw_equal_windows": 238,
+      "relocation_qualified_windows": 238
+    },
+    "consensus": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 366483,
+      "raw_equal_bytes": 366428,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 366427,
+      "equal_non_relocation_bytes": 366427,
+      "windows": 749,
+      "raw_equal_windows": 747,
+      "relocation_qualified_windows": 749
+    },
+    "node-runtime": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 666628,
+      "raw_equal_bytes": 666628,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 666628,
+      "equal_non_relocation_bytes": 666628,
+      "windows": 851,
+      "raw_equal_windows": 851,
+      "relocation_qualified_windows": 851
+    },
+    "abci": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1069279,
+      "raw_equal_bytes": 1069279,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 1069279,
+      "equal_non_relocation_bytes": 1069279,
+      "windows": 2358,
+      "raw_equal_windows": 2358,
+      "relocation_qualified_windows": 2358
+    },
+    "action-wire": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 9025408,
+      "raw_equal_bytes": 9025408,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 9025408,
+      "equal_non_relocation_bytes": 9025408,
+      "windows": 5899,
+      "raw_equal_windows": 5899,
+      "relocation_qualified_windows": 5899
+    },
+    "action-dispatch": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 726232,
+      "raw_equal_bytes": 726232,
+      "relocation_bytes": 92,
+      "non_relocation_bytes": 726140,
+      "equal_non_relocation_bytes": 726140,
+      "windows": 725,
+      "raw_equal_windows": 725,
+      "relocation_qualified_windows": 725
+    },
+    "exchange": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 2282704,
+      "raw_equal_bytes": 2281317,
+      "relocation_bytes": 1800,
+      "non_relocation_bytes": 2280904,
+      "equal_non_relocation_bytes": 2280904,
+      "windows": 1191,
+      "raw_equal_windows": 1173,
+      "relocation_qualified_windows": 1191
+    },
+    "orderbook": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 2216855,
+      "raw_equal_bytes": 2215947,
+      "relocation_bytes": 552,
+      "non_relocation_bytes": 2216303,
+      "equal_non_relocation_bytes": 2215795,
+      "windows": 1688,
+      "raw_equal_windows": 1681,
+      "relocation_qualified_windows": 1685
+    },
+    "risk": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 995638,
+      "raw_equal_bytes": 995038,
+      "relocation_bytes": 488,
+      "non_relocation_bytes": 995150,
+      "equal_non_relocation_bytes": 994871,
+      "windows": 952,
+      "raw_equal_windows": 947,
+      "relocation_qualified_windows": 949
+    },
+    "assets": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1126456,
+      "raw_equal_bytes": 1126400,
+      "relocation_bytes": 164,
+      "non_relocation_bytes": 1126292,
+      "equal_non_relocation_bytes": 1126292,
+      "windows": 1030,
+      "raw_equal_windows": 1029,
+      "relocation_qualified_windows": 1030
+    },
+    "fees": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 728298,
+      "raw_equal_bytes": 728298,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 728274,
+      "equal_non_relocation_bytes": 728274,
+      "windows": 486,
+      "raw_equal_windows": 486,
+      "relocation_qualified_windows": 486
+    },
+    "vaults": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 406465,
+      "raw_equal_bytes": 406465,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 406465,
+      "equal_non_relocation_bytes": 406465,
+      "windows": 272,
+      "raw_equal_windows": 272,
+      "relocation_qualified_windows": 272
+    },
+    "bridge": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 487350,
+      "raw_equal_bytes": 487350,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 487350,
+      "equal_non_relocation_bytes": 487350,
+      "windows": 388,
+      "raw_equal_windows": 388,
+      "relocation_qualified_windows": 388
+    },
+    "evm": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1067038,
+      "raw_equal_bytes": 1067038,
+      "relocation_bytes": 80,
+      "non_relocation_bytes": 1066958,
+      "equal_non_relocation_bytes": 1066958,
+      "windows": 611,
+      "raw_equal_windows": 611,
+      "relocation_qualified_windows": 611
+    },
+    "staking": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1234952,
+      "raw_equal_bytes": 1231219,
+      "relocation_bytes": 4532,
+      "non_relocation_bytes": 1230420,
+      "equal_non_relocation_bytes": 1230420,
+      "windows": 765,
+      "raw_equal_windows": 753,
+      "relocation_qualified_windows": 765
+    },
+    "dex-registry": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 782580,
+      "raw_equal_bytes": 782534,
+      "relocation_bytes": 136,
+      "non_relocation_bytes": 782444,
+      "equal_non_relocation_bytes": 782444,
+      "windows": 618,
+      "raw_equal_windows": 617,
+      "relocation_qualified_windows": 618
+    },
+    "l1-shared": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1492245,
+      "raw_equal_bytes": 1492245,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 1492245,
+      "equal_non_relocation_bytes": 1492245,
+      "windows": 854,
+      "raw_equal_windows": 854,
+      "relocation_qualified_windows": 854
+    },
+    "info-api": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 397227,
+      "raw_equal_bytes": 397162,
+      "relocation_bytes": 204,
+      "non_relocation_bytes": 397023,
+      "equal_non_relocation_bytes": 397023,
+      "windows": 665,
+      "raw_equal_windows": 664,
+      "relocation_qualified_windows": 665
+    },
+    "evm-rpc": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 271978,
+      "raw_equal_bytes": 271978,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 271978,
+      "equal_non_relocation_bytes": 271978,
+      "windows": 192,
+      "raw_equal_windows": 192,
+      "relocation_qualified_windows": 192
+    },
+    "constants": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": true
+      },
+      "bytes": 47317,
+      "raw_equal_bytes": 46516,
+      "relocation_bytes": 1032,
+      "non_relocation_bytes": 46285,
+      "equal_non_relocation_bytes": 46285,
+      "windows": 58,
+      "raw_equal_windows": 38,
+      "relocation_qualified_windows": 58
+    }
+  },
+  "data_statistics": {
+    "bytes": 20446901,
+    "raw_equal_bytes": 20446901,
+    "relocation_bytes": 375472,
+    "non_relocation_bytes": 20071429,
+    "equal_non_relocation_bytes": 20071429,
+    "windows": 217708,
+    "raw_equal_windows": 217708,
+    "relocation_qualified_windows": 217708
+  },
+  "raw_text_equal_percent": 92.399174,
+  "remaining_raw_text_bytes": 6363407,
+  "uncompared_text_bytes": 4955886,
+  "compared_text_bytes_different": 1407521,
+  "catalogue_basis": "Published catalogue at the recorded revision. Later registrations pending regeneration are excluded.",
+  "limitations": "The live gate register and the release scorecard determine milestone counts. A registered comparison does not decide ownership or establish whole-image identity. No new gate accepted here."
+}

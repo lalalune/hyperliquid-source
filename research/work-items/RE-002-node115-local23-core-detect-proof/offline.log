@@ -1,0 +1,52 @@
+vendor 16 avx512f ebx 16
+vendor 22 avx512vl ebx 31
+vendor 19 avx512pf ebx 26
+vendor 25 avx512vpopcntdq ecx 14
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+.text RDRAND opcode candidates=0
+fde=131aa28 start=50d9c50 size=1154 sha256=1124ae6ac3bcd21fce5b702fcdb2935d6f71faa4b06ff5165092df015b4f2262
+fde=cbd568 start=160bee0 size=136 sha256=d8d1904f6a358c422bc106ddac428d105ef2ffeb8240d05d0275f5d9bc0f3088
+fde=fe3804 start=5cadd50 size=1674 sha256=f4cc818ee02b994599bfc53910323d3edf8420d0b404c2e5060faab72524c349
+fde=cbd494 start=160b3a0 size=2350 sha256=718fea7a4a812a1427c8f31251273982582b000fe8950a75a9d0d83de4144b6a
+50d9cee ff1594574001 via 64df488 -> 160bee0
+160bee1 488b1d783bed04 via 64dfa60 -> 6500098
+5cae3a1 488b0db8168300 via 64dfa60 -> 6500098
+160bf2a ff15383bed04 via 64dfa68 -> 5cadd50
+160bf4b ff15173bed04 via 64dfa68 -> 5cadd50
+50d9da3 ff1567574001 via 64df510 -> 160b3a0
+5caddac b807000000 mov eax, 7
+5caddb1 31c9 xor ecx, ecx
+5caddb6 0fa2 cpuid
+5caddb8 4c87d3 xchg rbx, r10
+5caddd8 4589d5 mov r13d, r10d
+5cae160 b900000080 mov ecx, 0x80000000
+5cae165 4489e8 mov eax, r13d
+5cae168 2500000100 and eax, 0x10000
+5cae179 8d04c2 lea eax, [rdx + rax*8]
+5cae1c0 4909d4 or r12, rdx
+5cae1c6 480d00000002 or rax, 0x2000000
+5cae1cc 4939cd cmp r13, rcx
+5cae1cf 490f42c4 cmovb rax, r12
+5cae3a8 488901 mov qword ptr [rcx], rax
+5cae3c4 48894110 mov qword ptr [rcx + 0x10], rax
+5cae3c8 4c89e8 mov rax, r13
+160bef5 7412 je 0x160bf09
+160beff b004 mov al, 4
+160bf07 7555 jne 0x160bf5e
+160bf11 b003 mov al, 3
+160bf13 6685c9 test cx, cx
+160bf16 7846 js 0x160bf5e
+160bf5f c3 ret
+50d9d83 8884245b010000 mov byte ptr [rsp + 0x15b], al
+50d9d95 488dbc24f0000000 lea rdi, [rsp + 0xf0]
+160b3b9 4989fe mov r14, rdi
+160b3ca 0f8442020000 je 0x160b612
+160b6ad 410fb7466a movzx eax, word ptr [r14 + 0x6a]
+160b704 66898424fa010000 mov word ptr [rsp + 0x1fa], ax
+160b813 410fb66e6b movzx ebp, byte ptr [r14 + 0x6b]
+160bef0 a900000800 mask=80000
+160bf01 f7c100000002 mask=2000000
+160bf30 a900000800 mask=80000
+160bf56 f7c100000002 mask=2000000
+cases=0..15 target 3334333433343334 vendor-raw 3333333333334444 vendor-remapped 3334333433343334
+corrupt hot=a900000100 mask=10000 cold=80000 case3=3 expected=4 REJECT

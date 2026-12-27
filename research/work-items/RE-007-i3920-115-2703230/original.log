@@ -1,0 +1,74 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash build.sh $TMPDIR/bch
+$TMPDIR/bch/release/chfold
+$ python3 compare.py --generate $TMPDIR/bch/release/chfold
+{"target": "node115", "start": "0x2703230", "end": "0x27039e1", "node_size": 1969, "ours_size": 1974, "node_sha256": "e8782ae4dee8174537e0b864cf701e1a5676a766fb70ff0ec19b8d595411212d", "ours_sha256": "1cbd5872cc5934569956db5dc85a9bb398cdef34a7ea8f8da7c9b27b30fd75b9", "node_instructions": 381, "ours_instructions": 380, "mnemonic_lcs": 302, "operand_exact_lcs": 85, "mnemonic_ratio": 0.794, "full_ratio": 0.223, "raw_equal_prefix_bytes": 13, "matched": false, "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterNtCs8J6xjqke6F9_6chfold5OrderENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNvXs_NtNtB1x_8adapters9enumerateINtB2C_9EnumeratepEB1r_4fold9enumerateBX_uNCINvNtB2E_3map8map_foldTjBX_EINtNtB1z_6result6ResultNtBZ_1RNtBZ_5ErrorEuNCNvNtBZ_14clearinghouses3run0NCINvNvB1r_8for_each4callB4d_NCINvMsj_B8_INtB8_3VecB4d_E14extend_trustedINtB3O_3MapIB34_BI_EB4U_EE0E0E0E0EBZ_"}
+$ sha256sum rebuilt.bin
+1cbd5872cc5934569956db5dc85a9bb398cdef34a7ea8f8da7c9b27b30fd75b9  rebuilt.bin
+$ bash build.sh $TMPDIR/bch2  (second clean build, same digest expected)
+$TMPDIR/bch2/release/chfold
+second build fold symbol size 1974
+$ python3 compare.py --check
+records reproduce: {"target": "node115", "start": "0x2703230", "end": "0x27039e1", "node_size": 1969, "ours_size": 1974, "node_sha256": "e8782ae4dee8174537e0b864cf701e1a5676a766fb70ff0ec19b8d595411212d", "ours_sha256": "1cbd5872cc5934569956db5dc85a9bb398cdef34a7ea8f8da7c9b27b30fd75b9", "node_instructions": 381, "ours_instructions": 380, "mnemonic_lcs": 302, "operand_exact_lcs": 85, "mnemonic_ratio": 0.794, "full_ratio": 0.223, "raw_equal_prefix_bytes": 13, "matched": false, "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterNtCs8J6xjqke6F9_6chfold5OrderENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNvXs_NtNtB1x_8adapters9enumerateINtB2C_9EnumeratepEB1r_4fold9enumerateBX_uNCINvNtB2E_3map8map_foldTjBX_EINtNtB1z_6result6ResultNtBZ_1RNtBZ_5ErrorEuNCNvNtBZ_14clearinghouses3run0NCINvNvB1r_8for_each4callB4d_NCINvMsj_B8_INtB8_3VecB4d_E14extend_trustedINtB3O_3MapIB34_BI_EB4U_EE0E0E0E0EBZ_"}
+$ python3 compare.py --diff | head -60
+--- node115
++++ rebuilt
+@@ -7,2 +7,2 @@
+-sub rsp, 0x288
+-mov r12, qword ptr [rdi + 8]
++sub rsp, 0x2e8
++mov r15, qword ptr [rdi + 8]
+@@ -12 +12 @@
+-cmp r12, rax
++cmp r15, rax
+@@ -14,10 +14,2 @@
+-je X
+-mov r13, qword ptr [rsi + 0x18]
+-mov rax, qword ptr [rsi + 0x20]
+-mov qword ptr [rsp + 0x50], rax
+-mov rdx, qword ptr [rsi + 0x28]
+-lea rax, [rdx + 0x20]
+-mov qword ptr [rsp + 0xa0], rax
+-mov rax, qword ptr [rsi + 0x30]
+-mov qword ptr [rsp + 0x30], rax
+-mov rbx, qword ptr [rsi + 0x38]
++je 0x6a6
++mov rcx, qword ptr [rsi + 0x40]
+@@ -28,12 +20,19 @@
+-mov rsi, qword ptr [rsi + 0x40]
+-mov qword ptr [rsp + 0x48], r13
+-mov qword ptr [rsp + 0xa8], rdx
+-nop word ptr cs:[rax + rax]
+-mov rax, qword ptr [r12]
+-mov qword ptr [rsp + 0x70], rax
+-mov rax, qword ptr [r12 + 8]
+-mov qword ptr [rsp + 0x68], rax
+-movzx r8d, byte ptr [r12 + 0x10]
+-mov rdi, qword ptr [r12 + 0x11]
+-movzx r14d, byte ptr [r12 + 0x19]
+-movzx eax, word ptr [r12 + 0x1e]
++mov r14, qword ptr [rsi + 0x18]
++mov rax, qword ptr [rsi + 0x20]
++mov qword ptr [rsp + 0x48], rax
++mov rdx, qword ptr [rsi + 0x28]
++lea rax, [rdx + 0x20]
++mov qword ptr [rsp + 0xa8], rax
++mov rax, qword ptr [rsi + 0x30]
++mov qword ptr [rsp + 0x20], rax
++mov rbp, qword ptr [rsi + 0x38]
++mov qword ptr [rsp + 0x50], rdx
++mov qword ptr [rsp + 0x60], r14
++mov qword ptr [rsp + 0xa0], rbp
++nop dword ptr [rax]
++mov rsi, qword ptr [r15]
++mov rdi, qword ptr [r15 + 8]
++movzx r14d, byte ptr [r15 + 0x10]
++mov r9, qword ptr [r15 + 0x11]
++movzx r13d, byte ptr [r15 + 0x19]
++movzx eax, word ptr [r15 + 0x1e]
+@@ -41 +40 @@
+-mov eax, dword ptr [r12 + 0x1a]
++mov eax, dword ptr [r15 + 0x1a]
+@@ -43,9 +42,10 @@
+-mov rax, qword ptr [r12 + 0x20]

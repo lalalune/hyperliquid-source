@@ -1,0 +1,12 @@
+--- a/l1/src/bole/user_state.rs
++++ b/l1/src/bole/user_state.rs
+@@ -217,6 +217,7 @@
+             }
+         } else {
+-            let burn = mul_div(amount, SCALE, index, true)?;
+-            if shares > burn {
++            let covered = mul_div(amount, SCALE, index, false)?;
++            if shares > covered {
++                let burn = mul_div(amount, SCALE, index, true)?;
+                 let left = mul_div(shares.saturating_sub(burn), index, SCALE, false)?;
+                 if left < min {

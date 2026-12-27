@@ -5,31 +5,31 @@ Checks six points for component `vaults` on Linux x86-64 node #115
 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301). Points 2 to 5 pass. Point 1 passes for the
 registration of the windows only: the owner of some functions is undecided, so the identity gate is open.
 
-  1. Denominator & scope reconciliation: all 269 pinned first-party `vaults` functions in
-     pinned_functions.tsv (401,083 B, post-RE-001-node115-vaults-binary-inventory owner moves,
+  1. Denominator & scope reconciliation: all 262 pinned first-party `vaults` functions in
+     pinned_functions.tsv (386,587 B, post-RE-001-node115-vaults-binary-inventory owner moves,
      0 open functions in open.tsv) are registered under `vaults` with no `dependency` tag in
      research/byte-windows.json + shards (0 missing, 0 reassigned). The functions whose owner the
      inventory leaves undecided are listed under `ownership`, counted or not.
-  2. Code identity: all 269/269 (100.00%) pinned first-party `vaults` windows equal #115
-     .text in every byte (401,083/401,083 B, 0 relocation-only, 0 byte diffs), with exact
+  2. Code identity: all 262/262 (100.00%) pinned first-party `vaults` windows equal #115
+     .text in every byte (386,587/386,587 B, 0 relocation-only, 0 byte diffs), with exact
      .eh_frame_hdr FDE extents and 0 global code-window overlaps across the registry.
   3. Call & GOT closure: all outgoing direct .text FDE call/jump targets (incl. 0x4e386d0,
-     the final previously open callee) and all .got .text targets across the 269 windows
+     the final previously open callee) and all .got .text targets across the 262 windows
      (audited relocation fields + binary-inventory calls.tsv + direct E8/E9/FF15/FF25 byte
      scan) are registered in research/byte-windows.json (0 unregistered); .plt target
      0x63f0a50 (_Unwind_Resume) is accounted for.
-  4. Data & vtable-slot closure: all 658/658 distinct data references (.rodata 449,
-     .data.rel.ro 203, .data 6) verified directly from #115 instruction displacements in
+  4. Data & vtable-slot closure: all 651/651 distinct data references (.rodata 449,
+     .data.rel.ro 196, .data 6) verified directly from #115 instruction displacements in
      data_refs.tsv are covered by research/data-windows.json + shards (0 uncovered), and all
      vtable .text slots in referenced .data.rel.ro tables are registered (0 unregistered).
-  5. Unwind & exception-table closure: all 269/269 (100.00%) first-party `vaults` windows and
+  5. Unwind & exception-table closure: all 262/262 (100.00%) first-party `vaults` windows and
      all 4/4 (100.00%) `vaults`-tagged dependency windows (dep_unwind_vas.txt) have verified
      `equal` unwind records in the repository unwind ledgers (0 missing/non-equal).
   6. Progress gate consistency: research/progress.json keeps `identity: false` while an owner is
      undecided, with
-     `total_function_windows == 269`, `raw_equal_bodies == 269`, `normalized_only_bodies == 0`.
+     `total_function_windows == 262`, `raw_equal_bodies == 262`, `normalized_only_bodies == 0`.
 
-The 269 pinned functions must match both the independent binary inventory and the live
+The 262 pinned functions must match both the independent binary inventory and the live
 first-party registry. Ownership proposals outside that inventory require separate review.
 
 Static parsing only; never executes artifacts/node/115/hl-node.
@@ -222,7 +222,7 @@ def load_pinned_functions(pkt: Path) -> list:
             continue
         s, e, sz, wid, sh = line.split("\t")
         rows.append((int(s, 16), int(e, 16), int(sz), wid, sh))
-    check(len(rows) == 269, f"expected 269 pinned vaults functions, got {len(rows)}")
+    check(len(rows) == 262, f"expected 262 pinned vaults functions, got {len(rows)}")
     inventory = pkt.parent / "RE-001-node115-vaults-binary-inventory/inventory.tsv"
     with inventory.open(encoding="utf-8") as f:
         expected = sorted((int(r["start"], 16), int(r["end"], 16), int(r["bytes"]))
@@ -230,7 +230,7 @@ def load_pinned_functions(pkt: Path) -> list:
                           if r["decision"] == "vaults" or
                           (r["decision"] == "undecided" and r["owner_on_main"] == "vaults"))
     check([r[:3] for r in rows] == expected, "pinned functions differ from binary inventory")
-    check(sum(r[2] for r in rows) == 401083, "vaults byte count")
+    check(sum(r[2] for r in rows) == 386587, "vaults byte count")
     return rows
 
 
@@ -258,7 +258,7 @@ def load_data_refs(pkt: Path) -> list:
             continue
         sec, addr, fn_va, disp_va, next_va, mode, gslot = line.split("\t")
         rows.append((sec, int(addr, 16), int(fn_va, 16), int(disp_va, 16), int(next_va, 16), mode, int(gslot, 16)))
-    check(len(rows) == 658, f"expected 658 data ref rows, got {len(rows)}")
+    check(len(rows) == 651, f"expected 651 data ref rows, got {len(rows)}")
     data = pkt.parent / "RE-001-node115-vaults-binary-inventory/data.tsv"
     with data.open(encoding="utf-8") as f:
         expected = sorted((r["section"], int(r["address"], 16)) for r in csv.DictReader(f, delimiter="\t"))
@@ -323,7 +323,7 @@ def compute_audit(
     check(overlaps == 0, f"code-window overlaps detected: {overlaps}")
 
     # Pillar 1 & 2: Denominator + 100% raw-equal code identity + exact FDE extents
-    check(len(pinned) == 269, f"pinned denominator truncated: {len(pinned)} != 269")
+    check(len(pinned) == 262, f"pinned denominator truncated: {len(pinned)} != 262")
     live = {a for a, w in code_by_start.items() if w["component"] == "vaults" and not w.get("dependency")}
     check(live == set(pinned_vas), f"live vaults and pinned list differ at {sorted(live ^ set(pinned_vas))}")
     file_cache = {}
@@ -352,7 +352,7 @@ def compute_audit(
         total_bytes += sz
         vaults_fp.append((s, e, sz, w))
 
-    check(raw_equal_cnt == 269 and norm_only_cnt == 0, f"expected 269 raw-equal / 0 reloc-only, got {raw_equal_cnt}/{norm_only_cnt}")
+    check(raw_equal_cnt == 262 and norm_only_cnt == 0, f"expected 262 raw-equal / 0 reloc-only, got {raw_equal_cnt}/{norm_only_cnt}")
 
     # Pillar 3: Call & GOT closure
     direct_targets = set()
@@ -383,7 +383,7 @@ def compute_audit(
         if img.in_sec(img.text, tgt) and tgt in img.fde_bounds:
             direct_targets.add(tgt)
 
-    # 3c. Direct pure-stdlib E8 / FF 15 / FF 25 scan across all 269 windows
+    # 3c. Direct pure-stdlib E8 / FF 15 / FF 25 scan across all 262 windows
     for s, e, sz, _w in vaults_fp:
         tb = img.read_text(s, sz)
         for i in range(sz - 4):
@@ -475,7 +475,7 @@ def compute_audit(
     unreg_vslots = sorted(t for t in vtable_slots if t not in code_starts)
     check(len(unreg_vslots) == 0, f"unregistered vtable .text slots: {[hex(x) for x in unreg_vslots]}")
 
-    # Pillar 5: Unwind closure (269 fp + 4 vaults-dep)
+    # Pillar 5: Unwind closure (262 fp + 4 vaults-dep)
     eq_unwind = set(ctx["eq_unwind"]) if ctx else load_equal_unwind_vas(root)
     if drop_unwind_va is not None:
         eq_unwind.discard(drop_unwind_va)
@@ -494,8 +494,8 @@ def compute_audit(
     check(bool(counted or uncounted), "every owner is decided: review the identity gate and this audit again")
     check(vrow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": False},
           f"vaults gates {vrow['gates']} with {len(counted) + len(uncounted)} undecided owners")
-    check(vrow["total_function_windows"] == 269, f"bad total_function_windows: {vrow['total_function_windows']}")
-    check(vrow["raw_equal_bodies"] == 269, f"bad raw_equal_bodies: {vrow['raw_equal_bodies']}")
+    check(vrow["total_function_windows"] == 262, f"bad total_function_windows: {vrow['total_function_windows']}")
+    check(vrow["raw_equal_bodies"] == 262, f"bad raw_equal_bodies: {vrow['raw_equal_bodies']}")
     check(vrow["normalized_only_bodies"] == 0, f"bad normalized_only_bodies: {vrow['normalized_only_bodies']}")
 
     return {

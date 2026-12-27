@@ -45,7 +45,7 @@ use crate::spot_orders::FIRST_SPOT_ASSET;
 const FIRST_OTHER_ASSET: u32 = 100_000;
 /// The first asset above the main DEX, and one that no DEX has.
 const TAG_NO_PERP: u16 = 0x64;
-const TAG_NO_SPOT: u16 = 0x195;
+pub(crate) const TAG_NO_SPOT: u16 = 0x195;
 const MAX_DEFAULT_LEVERAGE: u32 = 20;
 
 /// A book of this state.

@@ -423,9 +423,9 @@ fn serve_gossip(
         GossipListener::WithSharedRegistry { connections, policy: GossipPeerPolicy::Any };
     let lifetime = listener.handle_timeout();
     let session = listener
-        .serve_gossip_greeting_with(
+        .serve_gossip_greeting_logged(
             &mut stream,
-            |peer| verify(peer).is_ok(),
+            verify,
             // No state is offered to peers. #115 answers the same without one.
             || GossipSnapshot::from_client_block(None),
             || unreachable!("this listener has a registry"),
@@ -435,6 +435,7 @@ fn serve_gossip(
                 }
             },
             started,
+            Some(log),
         )
         .map_err(|e| error(&e))?;
     drop(handshake);
@@ -566,6 +567,10 @@ pub fn serve_with_gossip(
                 let engine = Arc::clone(&engine);
                 let rpc = rpc.clone();
                 let log = log.clone();
+                // #115 0x2ad6cc9 writes before either scheduler receives the handler.
+                if let Some(log) = &log {
+                    log.record_accept(peer, node115_base::time::utc_now);
+                }
                 let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
                 let relay = Arc::clone(&relay);
                 let _ = thread::Builder::new().spawn(move || {
