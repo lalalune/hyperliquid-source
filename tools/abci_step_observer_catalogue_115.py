@@ -17,6 +17,14 @@ constructor 0x1548bb0 (slot 0x64e1020). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import collections
 import json
@@ -312,7 +320,7 @@ def bind(data, fdes):
                        template_lea_va=hex(lea_va), format_call_va=hex(format_va))
         else:
             load_va, raw = detail
-            if read_va(data, load_va, len(raw) // 2)[1] != bytes.fromhex(raw):
+            if read_va(data, load_va, len(raw) // 2)[1] != strict_fromhex(raw):
                 raise ValueError(f'name pointer load at {load_va:#x} changed')
             row.update(name_pointer_load_va=hex(load_va), name_pointer_load_bytes=raw)
         ctor_frames[fde[0]] = row
@@ -324,7 +332,7 @@ def bind(data, fdes):
     records = []
     for site, getter_call, getter, rdi_va, rdi_bytes, lea_va, loc in RECORD_SITES:
         fde = frame(fdes, site)
-        if read_va(data, rdi_va, len(rdi_bytes) // 2)[1] != bytes.fromhex(rdi_bytes):
+        if read_va(data, rdi_va, len(rdi_bytes) // 2)[1] != strict_fromhex(rdi_bytes):
             raise ValueError(f'rdi setup at {rdi_va:#x} changed')
         if not fde[0] <= rdi_va < site:
             raise ValueError(f'rdi setup of {site:#x} left the function')
