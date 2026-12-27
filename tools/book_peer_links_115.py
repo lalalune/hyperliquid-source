@@ -599,6 +599,11 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x31 and not opsize and not rep and not repne:
+            return finish("rdtsc", w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xF9:
+            pos += 1
+            return finish("rdtscp", w=4)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1214,6 +1219,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdtsc", "rdtscp"):
+            # Deterministic timestamp counter: each read returns
+            # the current value and advances it by one, so two
+            # reads never report the same tick in this model.
+            tick = getattr(self, "tsc", 0)
+            self.tsc = tick + 1
+            self.regs[RAX] = tick & MASK[4]
+            self.regs[RDX] = (tick >> 32) & MASK[4]
+            if op == "rdtscp":
+                self.regs[RCX] = 0
         else:
             self.step_vector(row, op)
         return row.next
