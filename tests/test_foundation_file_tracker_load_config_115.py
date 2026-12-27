@@ -18,6 +18,7 @@ class FileTrackerLoadConfigTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'functions.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/base/Cargo.toml', 'harness/base/src/build_mode.rs', 'harness/base/src/file_mod_time_tracker.rs', 'harness/base/src/file_reader.rs', 'harness/base/src/lib.rs', 'harness/base/src/time.rs', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'verify.py'})
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             want, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
