@@ -48,6 +48,7 @@ class FeesClosure115Test(unittest.TestCase):
         )
         self.assertEqual(records["summary"]["combined_unique_fdes"], 32)
         self.assertEqual(records["summary"]["combined_unique_fde_bytes"], 57013)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'records.json', 'verify.py'})
         proc = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET,
