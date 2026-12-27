@@ -13,9 +13,9 @@ reached the comparison), accepts the non-JSON constants
 documents. Valid inventories are returned unchanged and still compare
 equal exactly when every value matches with its exact JSON type.
 """
+from decimal import Decimal
 from pathlib import Path
 import json
-import math
 import re
 import subprocess
 import sys
@@ -132,13 +132,6 @@ def _unique_object(pairs):
     return result
 
 
-def _finite_float(text):
-    value = float(text)
-    if not math.isfinite(value):  # e.g. 1e999 overflows to inf
-        raise ValueError(f'non-finite number: {text}')
-    return value
-
-
 def _reject_constant(text):
     raise ValueError(f'non-JSON constant: {text}')
 
@@ -148,8 +141,14 @@ def load_inventory(path):
     path = Path(path)
     try:
         text = path.read_bytes().decode('utf-8')
+        # Decimal, not float: a binary float collapses distinct
+        # JSON numbers onto one value (1e-999 underflows to 0.0,
+        # 1.0000000000000001 rounds to 1.0), so two different
+        # inventories compared equal. Decimal keeps the exact
+        # written value, and its type stays distinct from int, so
+        # 1.0 and 1 remain different inventories.
         value = json.loads(text, object_pairs_hook=_unique_object,
-                           parse_float=_finite_float,
+                           parse_float=Decimal,
                            parse_constant=_reject_constant)
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
         _fail(path, str(error))
