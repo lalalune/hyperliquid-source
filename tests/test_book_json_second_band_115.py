@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-006-i3915-book-json-second-band"
 
 class TestBookJsonSecondBand(unittest.TestCase):
     def test_manifest_and_vendored_crates(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'cases.json', 'offline.log', 'records.json', 'state/Cargo.lock', 'state/Cargo.toml', 'state/b/Cargo.toml', 'state/b/src/main.rs', 'state/l/Cargo.toml', 'state/l/build.rs', 'state/l/src/action_variants.rs', 'state/l/src/agents.rs', 'state/l/src/book.rs', 'state/l/src/bridge.rs', 'state/l/src/exch.rs', 'state/l/src/family.rs', 'state/l/src/lib.rs', 'state/l/src/locus.rs', 'state/l/src/oracle_hip3.rs', 'state/l/src/records.rs', 'state/l/src/small.rs', 'state/l/src/spot_evm.rs', 'state/l/src/trackers.rs', 'state/l/src/votes.rs', 'state/u/Cargo.toml', 'state/u/src/lib.rs', 'verify.py'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), want, rel)
