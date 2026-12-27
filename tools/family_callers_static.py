@@ -31,6 +31,25 @@ import struct
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -89,13 +108,13 @@ def _raw_ref_scan(data, secs, targets, slots):
     for match in re.finditer(rb'\xe8', blob):
         i = match.start()
         va = va0 + i
-        tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
+        tgt = va + 5 + _unpack_from_strict('<i', blob, i + 1)[0]
         if tgt in wanted:
             out[tgt]['call'].append(va)
     for match in re.finditer(rb'\xe9', blob):
         i = match.start()
         va = va0 + i
-        tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
+        tgt = va + 5 + _unpack_from_strict('<i', blob, i + 1)[0]
         if tgt in wanted:
             out[tgt]['jmp'].append(va)
     for match in re.finditer(rb'\xff', blob):
@@ -105,7 +124,7 @@ def _raw_ref_scan(data, secs, targets, slots):
         va = va0 + i
         b1 = blob[i + 1]
         if b1 in (0x15, 0x25):
-            slot = va + 6 + struct.unpack_from('<i', blob, i + 2)[0]
+            slot = va + 6 + _unpack_from_strict('<i', blob, i + 2)[0]
             if slot in slots:
                 kind = 'slot_call' if b1 == 0x15 else 'slot_jmp'
                 out[slots[slot]][kind].append(va)
@@ -114,11 +133,11 @@ def _raw_ref_scan(data, secs, targets, slots):
         b0, b1 = blob[i], blob[i + 1]
         if 0x48 <= b0 <= 0x4F and b1 in (0x8B, 0x8D) \
                 and (blob[i + 2] & 0xC7) == 0x05:
-            tgt = va + 7 + struct.unpack_from('<i', blob, i + 3)[0]
+            tgt = va + 7 + _unpack_from_strict('<i', blob, i + 3)[0]
             if tgt in wanted:
                 out[tgt]['lea' if b1 == 0x8D else 'load'].append(va)
         elif b0 in (0x8B, 0x8D) and (b1 & 0xC7) == 0x05:
-            tgt = va + 6 + struct.unpack_from('<i', blob, i + 2)[0]
+            tgt = va + 6 + _unpack_from_strict('<i', blob, i + 2)[0]
             if tgt in wanted:
                 out[tgt]['lea' if b0 == 0x8D else 'load'].append(va)
     return out
