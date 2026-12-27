@@ -16,6 +16,24 @@ from pathlib import Path
 
 from elf_index import sections
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts/node/115/hl-node"
@@ -103,7 +121,7 @@ def _rel32_target(data: bytes, site: int, opcode: bytes, length: int) -> int:
 
 
 def _packet_records() -> tuple[dict, dict]:
-    census = json.loads(VENDOR_CENSUS.read_text(encoding="utf-8"))
+    census = _strict_json_loads(VENDOR_CENSUS.read_text(encoding="utf-8"))
     matching = [row for row in census["records"]
                 if row.get("start") == AVX2_BODY[0]
                 and row.get("end") == AVX2_BODY[1]
@@ -115,7 +133,7 @@ def _packet_records() -> tuple[dict, dict]:
               and row.get("crate") == "const-hex"]
     _require(len(caller) == 1, "vendor census no longer identifies the caller FDE")
 
-    fields = json.loads(FIELD_MAP.read_text(encoding="utf-8"))
+    fields = _strict_json_loads(FIELD_MAP.read_text(encoding="utf-8"))
     a15 = [row for row in fields["field_map"]
            if row.get("word") == "A" and row.get("bit") == 15]
     _require(len(a15) == 1, "CPUID map must contain exactly one A bit 15 record")
