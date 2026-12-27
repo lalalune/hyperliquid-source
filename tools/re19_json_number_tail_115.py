@@ -8,6 +8,17 @@ sequence of boundary calls. Names are inferences from the code shape.
     python3 tools/re19_json_number_tail_115.py --out research/work-items/RE-019-json-number-tail-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -63,7 +74,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -104,7 +115,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -901,7 +912,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2340,7 +2351,7 @@ def table_actions(image):
     """The 33 rel32 jump-table entries of the byte dispatch: byte -> block address."""
     base = image.offset(JUMP_TABLE)
     values = struct.unpack_from("<%di" % TABLE_COUNT, image.blob, base)
-    return {TABLE_FIRST + i: JUMP_TABLE + v for i, v in enumerate(values)}
+    return strict_dict_comp(((TABLE_FIRST + i), (JUMP_TABLE + v)) for i, v in (enumerate(values)))
 
 
 def fixword(err, idx):
