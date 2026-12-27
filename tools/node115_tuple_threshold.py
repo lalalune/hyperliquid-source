@@ -11,6 +11,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-tuple-threshold'
@@ -109,19 +134,19 @@ def decode(code, start):
             d = imm(1, True)
             target = start + pos + d
             mnemonic = 'jmp' if op == 0xeb else 'j' + conditions[cc]
-            operands, fields = [hex(target)], {'target': target}
+            operands, fields = [_hex_strict(target)], {'target': target}
         elif op in (0xe8, 0xe9):
             d = imm(4, True)
             target = start + pos + d
             mnemonic = 'call' if op == 0xe8 else 'jmp'
-            operands, fields = [hex(target)], {'target': target}
+            operands, fields = [_hex_strict(target)], {'target': target}
         elif op == 0x84:
             demand(take(1) == b'\xc0', 'Unsupported TEST ModRM')
             mnemonic, operands = 'test', ['al', 'al']
         elif op in (0xb0, 0x3c):
             n = imm(1)
             mnemonic = 'mov' if op == 0xb0 else 'cmp'
-            operands, fields = ['al', hex(n)], {'immediate': n, 'width': 8}
+            operands, fields = ['al', _hex_strict(n)], {'immediate': n, 'width': 8}
         elif op == 0xc3:
             mnemonic, operands = 'ret', []
         elif op == 0x4c:
@@ -169,7 +194,7 @@ def decode(code, start):
                 demand(take(1) == b'\x3d', 'Unsupported RIP LEA')
                 d = imm(4, True)
                 target = start + pos + d
-                mnemonic, operands = 'lea', ['rdi', hex(target)]
+                mnemonic, operands = 'lea', ['rdi', _hex_strict(target)]
                 fields = {'target': target}
             else:
                 raise ValueError('Unsupported REX opcode')
@@ -415,7 +440,7 @@ def source_association(data, secs, fdes):
     demand(owner[0]['start'] <= SOURCE_LEA < CALL_SITES[2] < owner[0]['end'], 'Source association bounds')
     lea = decode(read_va(data, secs, SOURCE_LEA, 7), SOURCE_LEA)
     demand(len(lea) == 1 and lea[0]['mnemonic'] == 'lea'
-           and lea[0]['operands'] == ['rdi', hex(LOCATION)], 'Location LEA mismatch')
+           and lea[0]['operands'] == ['rdi', _hex_strict(LOCATION)], 'Location LEA mismatch')
     section = next((s for s in secs if s['name'] == '.rela.dyn'), None)
     demand(section is not None, 'missing.rela.dyn section')
     demand(section['size'] % 24 == 0, 'truncated.rela.dyn section')
