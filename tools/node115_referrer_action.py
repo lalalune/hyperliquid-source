@@ -252,12 +252,31 @@ def pinned_window(data, secs, address, end, expected):
 
 
 def decode_branch(address, raw):
-    if len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
-        displacement = struct.unpack_from('<b', raw, 1)[0]
-    elif len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        displacement = struct.unpack_from('<i', raw, 2)[0]
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode (or before a branch
+    # opcode) is ignored.  66h makes a near branch rel16.
+    legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
+    prefixes = []
+    i = 0
+    while i < len(raw):
+        if raw[i] in legacy:
+            prefixes.append(raw[i])
+            i += 1
+        elif 0x40 <= raw[i] <= 0x4f and i + 1 < len(raw) and raw[i + 1] in legacy:
+            i += 1  # ignored REX
+        else:
+            break
+    if i < len(raw) and 0x40 <= raw[i] <= 0x4f:
+        i += 1  # inert REX before a branch opcode
+    if len(raw) == i + 2 and i < len(raw) and 0x70 <= raw[i] <= 0x7f:
+        displacement = struct.unpack_from('<b', raw, i + 1)[0]
+    elif i + 1 < len(raw) and raw[i] == 0x0f and 0x80 <= raw[i + 1] <= 0x8f \
+            and len(raw) == i + (4 if 0x66 in prefixes else 6):
+        displacement = struct.unpack_from('<h' if 0x66 in prefixes else '<i', raw, i + 2)[0]
     else:
         raise ValueError('Unsupported or truncated conditional branch')
+    if len(raw) > 15:
+        raise ValueError('Conditional branch over the 15-byte length limit')
     return address + len(raw) + displacement
 
 
