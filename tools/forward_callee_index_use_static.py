@@ -62,6 +62,20 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _ascii_lower(text):
+    """Lowercase only ASCII A-Z, not Unicode case folds.
+
+    Bare str.lower() folds the Kelvin sign U+212A to ASCII 'k', so a
+    register operand spelled '%p\u212aru' silently canonicalises to
+    the real register 'pkru'. Non-ASCII characters now survive
+    unchanged and fail strict register validation downstream.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).translate(bytes.maketrans(
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZ", b"abcdefghijklmnopqrstuvwxyz"))
+    return text.translate(str.maketrans(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -337,7 +351,7 @@ _REG64 = {
 
 
 def base_reg(token):
-    token = token.strip().lower()
+    token = _ascii_lower(token.strip())
     if token in _REG64:
         return token
     if re.fullmatch(r'r\d{1,2}[dwb]', token):
@@ -356,7 +370,7 @@ def base_reg(token):
 
 def expr_regs(expr):
     regs = set()
-    for token in re.split(r'[^a-z0-9]', expr.lower()):
+    for token in re.split(r'[^a-z0-9]', _ascii_lower(expr)):
         reg = base_reg(token)
         if reg:
             regs.add(reg)
