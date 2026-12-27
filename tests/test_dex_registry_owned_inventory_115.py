@@ -11,6 +11,8 @@ PKT = ROOT / "research/work-items/RE-007-node115-dex-registry-owned-inventory"
 
 class DexRegistryOwnedInventory115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-owned-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'inventory.tsv', 'offline.log', 'records.json', 'verify.py'])
         checked = 0
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             if line.strip():
