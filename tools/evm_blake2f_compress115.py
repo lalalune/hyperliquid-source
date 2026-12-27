@@ -363,6 +363,77 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] in (0x24, 0x34):
+        # AVX512BW/VL VPMOVSXWQ (0F38 24) and
+        # VPMOVZXWQ (0F38 34), unmasked EVEX.128
+        # (pp=66, m-mmmm=0F38; EVEX.W ignored for
+        # both, native verified W=1 executes
+        # identically): dest xmm is ModRM reg
+        # (EVEX.R inverted; EVEX.R' must be 1 so
+        # dest stays xmm0-15); source is ModRM
+        # r/m xmm (only low 4 bytes read) or mem32
+        # with EVEX.X/B extension, disp8 scaled
+        # by 4. No first source: EVEX.vvvv must
+        # be 1111, EVEX.V' must be 1 (native #UD
+        # otherwise). Only unmasked accepted:
+        # writemask aaa!=0 (native-valid, no mask
+        # registers modelled), L'L!=00 (ymm/zmm
+        # native-valid; L'L=11 native #UD),
+        # R'=0 / X=0 mod=3 (xmm16-31 native-valid),
+        # z aaa=0 (native #UD), EVEX.b reg/mem
+        # (native #UD, no broadcast), pp!=66
+        # (none/F3 native #UD; F2 is VPMOVSQW /
+        # VPMOVQW, different instructions),
+        # m-mmmm!=0F38 (0F/0F3A native #UD),
+        # other opcode (23 vpmovsxwd, 25
+        # vpmovsxdq, 33 vpmovzxwd, 35 vpmovzxdq),
+        # legacy prefix/REX before EVEX (native
+        # #UD), VEX form (valid AVX, separate
+        # variant) all rejected.
+        opcode = window[pos + 3]
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpmovsxwq/vpmovzxwq src xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpmovsxwq" if opcode == 0x24 else "vpmovzxwq", ("x", reg | vex_r), operand, 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1418,6 +1489,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovsxwq", "vpmovzxwq"):
+            # AVX512BW/VL VPMOVSXWQ (0F38 24) /
+            # VPMOVZXWQ (0F38 34), EVEX.128 pp=66
+            # /r unmasked, no first source: dest
+            # xmm gets low 2 source words sign-
+            # (sx) or zero- (zx) extended to 2
+            # qwords; source xmm or mem32.
+            # vector() reads 16 bytes for memory,
+            # only low row.width (4) consumed.
+            # Source read before dest written, so
+            # dest may alias source. Native-
+            # verified: negative word, W ignored
+            # both, mem32 disp8 x4, SIB, high
+            # regs, aliasing; #UD vvvv!=1111,
+            # V'=0, EVEX.b reg/mem, z aaa=0,
+            # L'L=11, pp none/F3, m-mmmm 0F/0F3A,
+            # legacy/REX before EVEX; aaa!=0,
+            # L'L=01/10, xmm16-31, VEX native-
+            # valid rejected as variants; pp=F2
+            # vpmovsqw/vpmovqw, opcodes 23/25/33/35
+            # different instructions.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                value = src >> (16 * lane) & 0xFFFF
+                if op == "vpmovsxwq" and value & 0x8000:
+                    value -= 1 << 16
+                result |= (value & ((1 << 64) - 1)) << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
