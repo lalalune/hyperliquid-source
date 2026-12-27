@@ -7,6 +7,17 @@ identity, exhibit bytes + strict mnemonic counts, objdump regeneration
 .rela.dyn leaf-handler slots, single-pass E8/E9 direct-entry census,
 disjointness against all prior packets, and MANIFEST hashes.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -165,8 +176,8 @@ def main():
     targets["tls_helper"] = 0x63EF640
     targets["fn_eec10"] = 0x63EEC10
     targets["fn_ed870"] = 0x63ED870
-    inv = {v: k for k, v in targets.items()}
-    found = {k: {"E8": [], "E9": []} for k in targets}
+    inv = strict_dict_comp(((v), (k)) for k, v in (targets.items()))
+    found = strict_dict_comp(((k), ({"E8": [], "E9": []})) for k in (targets))
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     for off in range(len(text) - 5):
         byte = text[off]
