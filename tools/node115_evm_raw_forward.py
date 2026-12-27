@@ -367,22 +367,45 @@ def relative_target(image, site, opcode, length):
 
 
 def decode_branch(image, site, lower, upper):
-    first = image.read(site, 1, 4)[0]
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode (or before a branch
+    # opcode) is ignored.  66h makes a near branch rel16.
+    legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
+    prefixes = []
+    i = 0
+    while True:
+        b = image.read(site + i, 1, 4)[0]
+        if b in legacy:
+            prefixes.append(b)
+            i += 1
+        elif 0x40 <= b <= 0x4f and image.read(site + i + 1, 1, 4)[0] in legacy:
+            i += 1  # ignored REX
+        elif 0x40 <= b <= 0x4f:
+            i += 1  # inert REX before a branch opcode
+            break
+        else:
+            break
+    first = image.read(site + i, 1, 4)[0]
     if 0x70 <= first <= 0x7f:
-        raw = image.read(site, 2, 4)
-        cond, disp = first & 15, struct.unpack_from('<b', raw, 1)[0]
+        raw = image.read(site, i + 2, 4)
+        cond, disp = first & 15, struct.unpack_from('<b', raw, i + 1)[0]
     elif first == 0x0f:
-        raw = image.read(site, 6, 4)
-        if not 0x80 <= raw[1] <= 0x8f:
+        head = image.read(site + i, 2, 4)
+        if not 0x80 <= head[1] <= 0x8f:
             raise EvidenceError('not a relative conditional branch')
-        cond, disp = raw[1] & 15, struct.unpack_from('<i', raw, 2)[0]
+        size = i + (4 if 0x66 in prefixes else 6)
+        raw = image.read(site, size, 4)
+        cond = head[1] & 15
+        disp = struct.unpack_from('<h' if 0x66 in prefixes else '<i', raw, i + 2)[0]
     elif first in (0xe9, 0xeb):
-        size = 5 if first == 0xe9 else 2
+        size = i + (2 if first == 0xeb else 3 if 0x66 in prefixes else 5)
         raw = image.read(site, size, 4)
         cond = None
-        disp = struct.unpack_from('<i' if size == 5 else '<b', raw, 1)[0]
+        disp = struct.unpack_from('<b' if first == 0xeb else '<h' if 0x66 in prefixes else '<i', raw, i + 1)[0]
     else:
         raise EvidenceError('not a selected relative branch')
+    if len(raw) > 15:
+        raise EvidenceError('relative branch over the 15-byte length limit')
     target = site + len(raw) + disp
     if not (lower <= site and site + len(raw) <= upper and lower <= target < upper):
         raise EvidenceError('branch leaves selected unwind extent')
