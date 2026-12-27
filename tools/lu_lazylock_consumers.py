@@ -34,6 +34,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -310,7 +335,7 @@ def extent_of(extents, va):
 def body_record(data, secs, extent):
     lo, hi = extent
     b = va_bytes(data, secs, lo, hi - lo)
-    return {'start': hex(lo), 'end': hex(hi), 'size': hi - lo,
+    return {'start': _hex_strict(lo), 'end': _hex_strict(hi), 'size': hi - lo,
             'sha256': hashlib.sha256(b).hexdigest()}
 
 
@@ -396,7 +421,7 @@ def decode_location(data, secs, rec_va):
     # relocation at the record start supplies the string address
     ptr = relocation_addend(data, secs, rec_va)
     text = va_bytes(data, secs, ptr, ln).decode()
-    return {'record': hex(rec_va), 'file': text, 'line': line,
+    return {'record': _hex_strict(rec_va), 'file': text, 'line': line,
             'column': col}
 
 
@@ -429,14 +454,14 @@ def analyze(data):
         rec = body_record(data, secs, ext)
         rows = []
         for s in sorted(bodies[lo], key=lambda x: x['va']):
-            ctx = SITE_CONTEXT[hex(s['va'])]
+            ctx = SITE_CONTEXT[_hex_strict(s['va'])]
             ctx_counts[ctx] = ctx_counts.get(ctx, 0) + 1
-            rows.append({'site': hex(s['va']), 'context': ctx})
+            rows.append({'site': _hex_strict(s['va']), 'context': ctx})
         rec['sites'] = rows
         rec['ensure_blocks_in_body'] = cell_refs_in_body(
             data, secs, ext[0], ext[1])
-        if hex(lo) in BODY_FILES:
-            rec['panic_location_files'] = BODY_FILES[hex(lo)]
+        if _hex_strict(lo) in BODY_FILES:
+            rec['panic_location_files'] = BODY_FILES[_hex_strict(lo)]
         consumers.append(rec)
     loc28 = decode_location(data, secs, LOC_BUILD_MODE_28)
     loc30 = decode_location(data, secs, LOC_BUILD_MODE_30)
@@ -455,8 +480,8 @@ def analyze(data):
         'artifact': 'artifacts/node/115/hl-node',
         'artifact_sha256': hashlib.sha256(data).hexdigest(),
         'base_commit': BASE_COMMIT,
-        'accessor_slot': {'slot': hex(SLOT),
-                          'target': hex(ACCESSOR[0]),
+        'accessor_slot': {'slot': _hex_strict(SLOT),
+                          'target': _hex_strict(ACCESSOR[0]),
                           'relocation': 'R_X86_64_RELATIVE'},
         'accessor': body_record(data, secs,
                                 extent_of(extents, ACCESSOR[0])),
@@ -474,7 +499,7 @@ def analyze(data):
                                     '0x1568df6..0x1568e10',
             'source_locations': [loc28, loc30],
             'literal_block': [
-                {'va': hex(v), 'len': ln, 'text': t}
+                {'va': _hex_strict(v), 'len': ln, 'text': t}
                 for v, ln, t in LITERALS],
             'transform_fn': body_record(
                 data, secs, extent_of(extents, TRIM_FN[0])),
