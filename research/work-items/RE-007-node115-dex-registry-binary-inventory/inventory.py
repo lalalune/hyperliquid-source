@@ -301,9 +301,10 @@ def registry():
     load, data = byte_progress.load_registry, 'research/data-windows.json'
     byte_progress.load_registry = lambda root, path: {'evidence_sha256': {}, 'targets': {}} if str(path) == data else load(root, path)
     out = {}
-    for w in byte_progress.load_coverage(str(ROOT), 'research/byte-windows.json', components)['windows']:
+    coverage = byte_progress.load_coverage(str(ROOT), 'research/byte-windows.json', components)
+    for w in coverage['windows'] + coverage.get('extent_mismatches', []):  # the second list: a compiled body of another length, registered and not a match
         if w.get('target') == 'node115':
-            state = 'raw-equal' if w['raw_equal'] else 'relocation-qualified' if w['relocation_qualified'] else 'unmatched'
+            state = 'raw-equal' if w['raw_equal'] else 'relocation-qualified' if w['relocation_qualified'] else 'other-extent' if w.get('comparison_mode') == 'extent-mismatch' else 'unmatched'
             out[w['start']] = (w['component'] + ('/' + w['dependency'] if w.get('dependency') else ''), re.sub(r'\s+', ' ', w.get('label') or '')[:150], state, w['end'])
     return out
 

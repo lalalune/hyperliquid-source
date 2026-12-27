@@ -14,7 +14,7 @@ SETS = [(t, o, k.split()) for t, o, k in (
     ('Hip3BackstopLiquidatorState', 'dex-registry', 'user_to_deposit'),
     ('Hip3BackstopLiquidatorParams', 'dex-registry', 'half_life max_slippage max_n_depositors'),
     ('PerpDex', 'dex-registry', 'funding_tracker twap_tracker perp_to_annotation'),
-    ('Hip3SubDeployerActionVariant', 'dex-registry', 'modifyApproval modifyBackstopLiquidatorApproval setReduceOnly'),
+    ('Hip3StarSubDeployerVariant', 'dex-registry', 'modifyApproval modifyBackstopLiquidatorApproval setReduceOnly'),
     ('Hip3DeployAction', 'action-wire', 'registerAsset2 star disableDex'),
     ('Hip3SubDeployerActionVariant', 'dex-registry', 'registerAsset hip3Star disableDex'),
     ('KeywordHint', 'exchange', 'hlPerp shortString uDecimal'),

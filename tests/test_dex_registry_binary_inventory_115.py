@@ -99,6 +99,16 @@ class DexRegistryBinaryInventory115Test(unittest.TestCase):
         called = [r for r in rows("calls.tsv") if r["how"] != "address"]
         self.assertEqual([r["target"] for r in called if r["compare_state"] == "none"], self.measure["call_targets"]["without_a_window"])
 
+    def test_corrections_of_the_review(self) -> None:
+        by = {r["start"]: r for r in self.rows}
+        self.assertTrue(counted(by["0x2703230"]))
+        self.assertEqual(by["0x2703230"]["compare_state"], "other-extent")
+        self.assertNotIn("0x2703230", {r["window"] for r in rows("operands.tsv")})
+        for a in ("0x2b963d0", "0x2b96b70", "0x4449ec0", "0x546db90"):
+            self.assertEqual((by[a]["decision"], by[a]["strength"]), (ME, "probable"), a)
+        for a in ("0x5ab9560", "0x5b798d0", "0x231d880", "0x3c48b40", "0x2a83ae0", "0x2a88650"):
+            self.assertFalse(counted(by[a]), a)
+
     def test_corrupted_rows_are_noticed(self) -> None:
         for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "none"), ("strength", "none")):
             changed = [dict(r) for r in self.rows]

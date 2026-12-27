@@ -8,7 +8,7 @@ operands.tsv      one row per operand of a counted window that reaches .rodata, 
 notable.tsv       the operands whose recorded content is not equal, with both contents
 reuse.tsv         windows that carry a body compiled for another window, and what #115 says about the two (reuse.py of the same packet)
 unwind-open.tsv   counted functions without an equal compiled unwind record, the data windows over .eh_frame and .gcc_except_table included
-fields.tsv        relocation fields that a matching window leaves open, the destination in #115 and what is registered there
+fields.tsv        relocation fields that a matching window leaves open (the four bytes differ from #115), the destination in #115 and what is registered there
 unrecorded.tsv    operands that the linker filled, for which no evidence of the window has a relocation record
 callees.tsv       per window: relocation fields that reach code, and how many of them have a record that names the compiled symbol
 undecided.tsv     functions without evidence of an owner that are not counted, and the binary inventories that count them
@@ -48,7 +48,8 @@ def operands(b, starts):
 
 
 def windowed():
-    return [int(r['start'], 16) for r in I.read('inventory.tsv') if I.counted(r) and r['compare_state'] != 'none']
+    """Counted functions whose window is a match: only there does an operand of the compiled body stand where that of #115 stands."""
+    return [int(r['start'], 16) for r in I.read('inventory.tsv') if I.counted(r) and r['compare_state'] in ('raw-equal', 'relocation-qualified')]
 
 
 def template(r):

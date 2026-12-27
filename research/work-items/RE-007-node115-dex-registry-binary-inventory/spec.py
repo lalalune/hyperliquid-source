@@ -8,7 +8,7 @@ names    literal names that only this component has (a name also found in a func
 shared   types that sit in the component and also in another container: leads
 """
 # Types whose owner is only probable: a split in type-owners.tsv, or a reviewed row that types.tsv of the ownership rules contradicts.
-PROBABLE = {'Hip3BackstopLiquidatorParams', 'Hip3DeployerFee'}
+PROBABLE = {'Hip3BackstopLiquidatorParams', 'Hip3DeployerFee', 'Hip3StarSubDeployerVariant'}
 TABLE = 'type-owners.tsv, reviewed'
 SPEC = {
     'dex-registry': {
@@ -20,7 +20,8 @@ SPEC = {
             'Hip3Schema': TABLE + '; field schema of MainOrHip3', 'Hip3StarState': TABLE + '; field ss of MainOrHip3', 'Hip3DeployerFeeState': TABLE + '; field df of MainOrHip3',
             'Hip3DeployerFee': TABLE + '; the rules see it held by risk types, not settled there', 'DexDisabledState': TABLE + '; field disabled_state of Hip3State',
             'Hip3Deployer': TABLE + '; field deployer of Hip3Schema', 'Hip3ApprovedUserState': TABLE, 'Hip3BackstopLiquidatorState': TABLE,
-            'Hip3BackstopLiquidatorParams': 'type-owners.tsv, split', 'Hip3SubDeployerActionVariant': TABLE + ', T4 in types.tsv', 'SubDeployers': TABLE + '; field sub_deployers of Hip3Schema',
+            'Hip3BackstopLiquidatorParams': 'type-owners.tsv, split', 'Hip3SubDeployerActionVariant': TABLE + ', T4 in types.tsv',
+            'Hip3StarSubDeployerVariant': 'held only by Hip3SubDeployerActionVariant, as payload of its variant hip3Star (T3): its readers pass the name together with that array of eight variants', 'SubDeployers': TABLE + '; field sub_deployers of Hip3Schema',
         },
         'shared': {'DeployerState': 'held by OutcomeTracker only: exchange or assets (types.tsv); main has its readers under exchange', 'Time': 'base/src/time.rs',
                    'Hip3SchemaInput': 'type-owners.tsv, reviewed, says dex-registry; types.tsv says action-wire, probable (T3): not settled'},

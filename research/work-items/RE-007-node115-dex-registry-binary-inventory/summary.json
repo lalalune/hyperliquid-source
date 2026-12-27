@@ -1,64 +1,64 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 3931,
+  "functions_examined": 3949,
   "decisions": {
-    "dex-registry": 370,
+    "dex-registry": 379,
     "library": 151,
     "other:abci": 347,
     "other:action-dispatch": 34,
-    "other:action-wire": 772,
-    "other:assets": 149,
+    "other:action-wire": 780,
+    "other:assets": 150,
     "other:bridge": 61,
     "other:consensus": 2,
     "other:constants": 7,
     "other:evm": 67,
-    "other:exchange": 201,
+    "other:exchange": 204,
     "other:fees": 95,
     "other:foundation": 376,
-    "other:foundation/rust-core": 3,
+    "other:foundation/rust-alloc": 3,
+    "other:foundation/rust-core": 8,
     "other:foundation/vendored-crates": 14,
-    "other:info-api": 27,
+    "other:info-api": 26,
     "other:l1-shared": 164,
     "other:node-runtime": 1,
-    "other:orderbook": 344,
+    "other:orderbook": 339,
     "other:risk": 201,
     "other:staking": 131,
     "other:transport": 3,
     "other:vaults": 52,
-    "undecided": 359
+    "undecided": 354
   },
   "owned": {
-    "functions": 532,
-    "bytes": 712513,
+    "functions": 533,
+    "bytes": 708914,
     "states": {
       "none": 1,
-      "raw-equal": 516,
-      "relocation-qualified": 15
+      "other-extent": 1,
+      "raw-equal": 513,
+      "relocation-qualified": 18
     },
     "strength": {
       "strong": {
-        "functions": 321,
-        "bytes": 512664
+        "functions": 305,
+        "bytes": 500368
       },
       "probable": {
-        "functions": 49,
-        "bytes": 69721
+        "functions": 74,
+        "bytes": 90985
       },
       "weak": {
-        "functions": 162,
-        "bytes": 130128
+        "functions": 154,
+        "bytes": 117561
       }
     },
     "undecided_among_them": [
       "0x22927f0",
       "0x2299050",
-      "0x229bce0",
-      "0x229cf20",
       "0x22b2120",
       "0x22b2450",
       "0x22b2750",
-      "0x231d880",
       "0x25d5950",
+      "0x2703230",
       "0x274f9d0",
       "0x2753750",
       "0x2753a70",
@@ -108,7 +108,6 @@
       "0x37c1a00",
       "0x38b4cb0",
       "0x3be11d0",
-      "0x3c48b40",
       "0x41c2c30",
       "0x41d3d00",
       "0x4201850",
@@ -190,9 +189,6 @@
       "0x55f4580",
       "0x55f5af0",
       "0x55f5cc0",
-      "0x5ab8240",
-      "0x5ab8bd0",
-      "0x5ab9560",
       "0x5ac9df0",
       "0x5aca0f0",
       "0x5acab10",
@@ -209,17 +205,16 @@
       "0x5aedf90",
       "0x5aee050",
       "0x5b03a10",
-      "0x5b03ae0",
-      "0x5b798d0",
-      "0x5b86af0"
+      "0x5b03ae0"
     ]
   },
   "registered_under_dex_registry": {
-    "functions": 623,
-    "bytes": 788584,
+    "functions": 626,
+    "bytes": 792396,
     "states": {
+      "other-extent": 1,
       "raw-equal": 617,
-      "relocation-qualified": 6
+      "relocation-qualified": 8
     }
   },
   "registered_under_dex_registry_with_a_library_tag_not_counted": [
@@ -376,39 +371,40 @@
     "0x5b9bec0"
   ],
   "registered_under_dex_registry_not_owned": {
-    "functions": 134,
-    "bytes": 128798,
+    "functions": 145,
+    "bytes": 145177,
     "decisions": {
       "other:action-dispatch": 1,
       "other:action-wire": 39,
-      "other:assets": 5,
-      "other:exchange": 38,
+      "other:assets": 6,
+      "other:exchange": 40,
       "other:foundation": 9,
-      "other:foundation/rust-core": 3,
+      "other:foundation/rust-alloc": 3,
+      "other:foundation/rust-core": 8,
       "other:foundation/vendored-crates": 14,
       "other:info-api": 5,
       "other:orderbook": 3,
       "other:risk": 17
     },
     "needs_the_other_session": {
-      "functions": 76,
-      "bytes": 51233
+      "functions": 85,
+      "bytes": 65769
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 43,
-    "bytes": 52727,
+    "functions": 52,
+    "bytes": 61695,
     "owners": {
-      "action-wire": 19,
+      "action-wire": 25,
       "exchange": 6,
       "foundation": 4,
-      "foundation/vendored-crates": 12,
+      "foundation/vendored-crates": 15,
       "none": 1,
       "orderbook": 1
     },
     "needs_the_other_session": {
-      "functions": 35,
-      "bytes": 44925
+      "functions": 44,
+      "bytes": 53893
     }
   },
   "owned_without_a_window": [
@@ -424,6 +420,7 @@
     "0x2379b70",
     "0x237eb90",
     "0x2382fa0",
+    "0x23ce3e0",
     "0x23e0ef0",
     "0x23e6390",
     "0x2419810",
@@ -431,7 +428,6 @@
     "0x25dd010",
     "0x262aa00",
     "0x26f8c40",
-    "0x2703230",
     "0x273f660",
     "0x2830710",
     "0x285d440",
@@ -440,10 +436,8 @@
     "0x2947ff0",
     "0x2a48e80",
     "0x2a82ea0",
-    "0x2a83ae0",
     "0x2a83ef0",
     "0x2a84e60",
-    "0x2a88650",
     "0x2b7ca30",
     "0x2b7d0a0",
     "0x2b80e80",
@@ -478,6 +472,7 @@
     "0x2c57090",
     "0x2c65980",
     "0x2c767d0",
+    "0x2c7fd80",
     "0x2d1c6e0",
     "0x2d3a160",
     "0x2dd34f0",
@@ -600,6 +595,10 @@
     "0x58e36c0",
     "0x58ef750",
     "0x58f1c20",
+    "0x5901dd0",
+    "0x5909b30",
+    "0x5911dd0",
+    "0x5912740",
     "0x591b240",
     "0x591c1e0",
     "0x593a7a0",
@@ -614,7 +613,6 @@
     "0x5a33760"
   ],
   "users_of_owned_functions_without_a_window": [
-    "0x23ce3e0",
     "0x23ebea0",
     "0x2830710",
     "0x28946b0",
@@ -624,7 +622,6 @@
     "0x2a48e80",
     "0x2a84e60",
     "0x2b7ca30",
-    "0x2b7d0a0",
     "0x2bdf8f0",
     "0x2bf1e90",
     "0x2bf2ed0",
@@ -653,7 +650,6 @@
     "0x4481380",
     "0x4481b40",
     "0x4491d50",
-    "0x45a09f0",
     "0x50d3530",
     "0x50d3f40",
     "0x517a670",
@@ -715,8 +711,6 @@
     "0x560ada0",
     "0x560dd90",
     "0x560eb10",
-    "0x5901dd0",
-    "0x5909b30",
     "0x5a21510",
     "0x5a21ed0"
   ]
