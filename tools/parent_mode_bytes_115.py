@@ -26,6 +26,25 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -73,7 +92,7 @@ def dynsym_name(data, slot):
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
                 idx = info >> 32
-                name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * idx)[0]
+                name_off = _unpack_from_strict('<I', data, dynsym['offset'] + 24 * idx)[0]
                 end = data.index(b'\0', dynstr['offset'] + name_off)
                 return data[dynstr['offset'] + name_off:end].decode()
     raise ValueError(f'no GLOB_DAT at {slot:#x}')
@@ -120,7 +139,7 @@ def call_census(data, targets):
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
-            t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
+            t = base + i + 5 + _unpack_from_strict('<i', code, i + 1)[0]
             if t in out:
                 out[t].append(base + i)
     return out
