@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-caller'
@@ -302,7 +327,7 @@ def analyze(data):
 def branch_edges(asm,start):
     """Explicit direct-branch edges of one caller, parsed from objdump text."""
     edges={}
-    for line in asm.splitlines():
+    for line in _split_ascii_lines(asm):
         m=re.match(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$',line)
         if not m:
             continue
@@ -325,7 +350,7 @@ def generate(binary,output):
         specs+=[v['fde'][0:2] for v in CALLERS.values()]
         specs+=[v['fde'][0:2] for v in PARENTS.values()]
         for a,b in specs:
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in _split_ascii_lines(native) if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native priority supply FDE disagreement')
             lines.extend(rows)
