@@ -308,8 +308,8 @@ def authenticate(data, expected=TARGET_SHA256):
 
 
 def named_section(secs, name):
-    matches = [s for s in secs if s['name'] == name]
-    require(len(matches) == 1 and matches[0]['type'] != 8,
+    matches = [s for s in secs if s['name'] == name and s['type'] not in (0, 8)]
+    require(len(matches) == 1,
             'missing, duplicate, or fileless section: ' + name)
     return matches[0]
 
@@ -334,7 +334,7 @@ def file_offset(data, secs, va, size, executable=False):
             'invalid virtual address or size')
     found = []
     for s in secs:
-        if _exact_field(s, 'type') != 8 and (_exact_field(s, 'flags') & 2 if 'flags' in s else 2) and _exact_field(s, 'size') and \
+        if _exact_field(s, 'type') not in (0, 8) and (_exact_field(s, 'flags') & 2 if 'flags' in s else 2) and _exact_field(s, 'size') and \
                 (not executable or _exact_field(s, 'flags') & 4) and \
                 _exact_field(s, 'address') <= va \
                 and va + size <= _exact_field(s, 'address') + _exact_field(s, 'size'):
@@ -660,6 +660,9 @@ def verify_historical(data):
 
 def to_tsv(rows):
     require(bool(rows), 'empty evidence table')
+    for _v in [k for r in rows for k in r] + [v for r in rows for v in r.values()]:
+        if type(_v) is str and (any(_c in _v for _c in '\t\r\n"') or any(0xD800 <= ord(_c) <= 0xDFFF for _c in _v)):
+            raise ValueError('TSV cell would be quoted or is not UTF-8 text')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=list(rows[0]), delimiter='\t', lineterminator='\n')
     writer.writeheader()
