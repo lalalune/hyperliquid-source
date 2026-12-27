@@ -39,7 +39,7 @@ uses. The crate has 16 codegen units; the program is linked with ThinLTO. No oth
 |---|---|---|
 | two searches of the small form | `0x4559130` | our callee has the same 571 bytes outside its fields |
 | two inserts | `0x3ce1080` | our callee has the same 1,325 bytes outside its fields |
-| two texts | `0x7db46e`, `0x7db418` | all 46 and 44 bytes equal |
+| two texts | `0x7db46e`, `0x7db418` | all 45 and 43 bytes equal |
 | `memcmp` | GOT `0x64dfb50` | import |
 | `_rjem_malloc` | GOT `0x64df480` to `0x6355830` | the registry has this function as `_rjem_malloc` |
 | `raw_vec::handle_error` | GOT `0x64df498` to `0x141e264` | the registry has this function as `handle_error` |
