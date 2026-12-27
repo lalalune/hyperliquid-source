@@ -22,6 +22,21 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 import re
@@ -210,7 +225,7 @@ def bind(data, fdes):
                   'location': '%s %s:%d:%d' % (hex(LOCATION), path, line, col),
                   'slot': hex(PANIC_SLOT)},
         'check_sites': [
-            {'function': hex(f), 'role': r, 'location_ref': hex(next(v for v in refs if frame(fdes, v) == f))}
+            {'function': hex(f), 'role': r, 'location_ref': hex(_next_required((v for v in refs if frame(fdes, v) == f), 'v matching frame(fdes, v) == f'))}
             for f, r in sorted(CHECK_FUNCTIONS.items())],
         'byte_tests': {
             'bit0_set': ['0x5483903 (A +0x39b0)', '0x5484003 (B +0x4520)', '0x2bdf30d (A +0x39b0)'],
