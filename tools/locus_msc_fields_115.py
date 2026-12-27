@@ -27,6 +27,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, relative_relocations
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -205,23 +230,23 @@ def bind(data, fdes):
     calls = []
     for name, call, *_ in ELEMENTS:
         raw = read_va(data, call, 5)
-        calls.append(hex(call + 5 + struct.unpack_from('<i', raw, 1)[0]))
+        calls.append(_hex_strict(call + 5 + struct.unpack_from('<i', raw, 1)[0]))
     return {
         'target': RELATIVE,
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'names': {'table': hex(NAME_TABLE), 'record': hex(RECORD), 'record_string': hex(RECORD_STR[0])},
-        'matcher': {'fn': hex(MATCHER), 'length': 3, 'unknown_index': 16,
+        'names': {'table': _hex_strict(NAME_TABLE), 'record': _hex_strict(RECORD), 'record_string': _hex_strict(RECORD_STR[0])},
+        'matcher': {'fn': _hex_strict(MATCHER), 'length': 3, 'unknown_index': 16,
                     'indices': {n: i for n, i in idx.items()}},
-        'fields': [{'index': i, 'name': e[0], 'decoder': calls[i], 'decode_call': hex(e[1]),
-                    'stack_store': hex(e[2]), 'box_store': hex(e[3]),
-                    'box_offset': hex(e[4]), 'size': hex(e[5])} for i, e in enumerate(ELEMENTS)],
-        'layout': {'start': '0x0', 'end': hex(spans[-1][1]), 'contiguous': True},
+        'fields': [{'index': i, 'name': e[0], 'decoder': calls[i], 'decode_call': _hex_strict(e[1]),
+                    'stack_store': _hex_strict(e[2]), 'box_store': _hex_strict(e[3]),
+                    'box_offset': _hex_strict(e[4]), 'size': _hex_strict(e[5])} for i, e in enumerate(ELEMENTS)],
+        'layout': {'start': '0x0', 'end': _hex_strict(spans[-1][1]), 'contiguous': True},
         'slot0_order_equal': True,
         'labels_inferred': {'ctx': 'context: height +0x28, round +0x30, consensus time +0x60 (#6090, #5970 assertion text self.locus.context.height())',
                             'chn': 'selector byte +0xb9a tested against 2/3 by the simulate-panic check (#6091)'},
-        'msc_default': {'branch': hex(0x2fc2fcc), 'f64': hex(DEFAULT_F64[0]), 'value': DEFAULT_F64[1]},
+        'msc_default': {'branch': hex(0x2fc2fcc), 'f64': _hex_strict(DEFAULT_F64[0]), 'value': DEFAULT_F64[1]},
         'gates_changed': False,
     }
 
