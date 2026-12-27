@@ -207,6 +207,11 @@ def model(nodes, start, budget):
         raise ValueError('nodes must be an exact dict')
     current = _exact_pointer(start, 'start')
     while True:
+        # A start/successor with no node record is outside
+        # the modelled memory: it crashed with a raw KeyError
+        # instead of refusing like other malformed inputs.
+        if current not in nodes:
+            raise ValueError('node record missing for %#x' % current)
         record = nodes[current]
         if type(record) is not tuple or len(record) != 2:
             raise ValueError('node record must be an exact (u16, next) tuple')
