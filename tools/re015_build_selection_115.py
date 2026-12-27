@@ -9,6 +9,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -371,7 +390,7 @@ def relocations(data, secs, required):
     wanted = set(required)
     result = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        va, info, addend = struct.unpack_from('<QQq', data, off)
+        va, info, addend = _unpack_from_strict('<QQq', data, off)
         if va not in wanted:
             continue
         if va in result or addend < 0:
@@ -389,7 +408,7 @@ def relocations(data, secs, required):
                 _entsize = struct.unpack_from('<H', data, 58)[0]
                 if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
                     raise ValueError('invalid ELF section header table')
-                _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+                _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
                 if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
                     raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
                 strings = secs[_sh_link]
@@ -398,7 +417,7 @@ def relocations(data, secs, required):
             if symbol_index * 24 + 24 > dyn['size']:
                 raise ValueError('dynamic symbol outside table')
             sym_off = dyn['offset'] + symbol_index * 24
-            name_off, sym_info, sym_other, sym_section, sym_value, sym_size = struct.unpack_from('<IBBHQQ', data, sym_off)
+            name_off, sym_info, sym_other, sym_section, sym_value, sym_size = _unpack_from_strict('<IBBHQQ', data, sym_off)
             symbol_meta = {'binding': sym_info >> 4, 'type': sym_info & 15,
                            'visibility': sym_other & 3, 'section_index': sym_section,
                            'value': hex(sym_value), 'size': sym_size}
