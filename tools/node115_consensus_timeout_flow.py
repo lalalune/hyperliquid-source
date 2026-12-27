@@ -12,6 +12,31 @@ import mmap
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2651,10 +2676,10 @@ def generate(out):
         counts[kind] += 1
         results_digest.update(comparison_bytes((kind, case, observed)))
         if kind == "select":
-            categories[(kind, hex(observed[0]))] += 1
+            categories[(kind, _hex_strict(observed[0]))] += 1
             if case["poll_first"] in (0, 1, 2, 127, 255) and case["poll_second"] in (0, 1, 2, 127, 255):
-                examples.append((kind, json.dumps(case, sort_keys=True), hex(observed[0]),
-                                 hex(observed[1]), repr(observed[2:])))
+                examples.append((kind, json.dumps(case, sort_keys=True), _hex_strict(observed[0]),
+                                 _hex_strict(observed[1]), repr(observed[2:])))
         elif kind == "predicate":
             categories[(kind, str(observed[0]))] += 1
             if case["first_size"] == 0 and case["second_size"] == 0:
@@ -2710,14 +2735,14 @@ def generate(out):
             rows = decode_range(image, start, end)
             full_rows[label] = rows
             for row in rows:
-                target = hex(row.target) if row.target is not None else ""
+                target = _hex_strict(row.target) if row.target is not None else ""
                 handle.write(f"{label}\t{row.va:#x}\t{row.data.hex()}\t{row.op}\t{row.width}\t{row.a!r}\t{row.b!r}\t{target}\n")
         handler_seen = sorted(va for runner in runners.values() for va in runner.machine.seen
                               if SCOPED["event-handler"][0] <= va < SCOPED["event-handler"][1])
         for va in sorted(set(handler_seen)):
             row = decode(runners["timeout"].machine.read_code, va)
             data = image.blob[image.offset(va):image.offset(va) + row.size].hex()
-            target = hex(row.target) if row.target is not None else ""
+            target = _hex_strict(row.target) if row.target is not None else ""
             handle.write(f"event-handler-reached\t{va:#x}\t{data}\t{row.op}\t{row.width}\t{row.a!r}\t{row.b!r}\t{target}\n")
 
     handler_rows = decode_range(image, *SCOPED["event-handler"])
@@ -2728,7 +2753,7 @@ def generate(out):
         for block in basic_blocks(handler_rows, extra):
             data = b"".join(row.data for row in block)
             last = block[-1]
-            target = hex(last.target) if last.target is not None else ""
+            target = _hex_strict(last.target) if last.target is not None else ""
             seen = sum(row.va in handler_seen for row in block)
             handle.write(f"{block[0].va:#x}\t{last.next:#x}\t{len(block)}\t{hashlib.sha256(data).hexdigest()}\t{last.op}\t{target}\t{seen}\n")
 
@@ -2737,15 +2762,15 @@ def generate(out):
     functions = []
     for label, (start, end) in SCOPED.items():
         offset = image.offset(start)
-        functions.append(dict(label=label, start=hex(start), end=hex(end), file_offset=hex(offset),
+        functions.append(dict(label=label, start=_hex_strict(start), end=_hex_strict(end), file_offset=_hex_strict(offset),
                               size=end-start, sha256=hashlib.sha256(image.blob[offset:offset+end-start]).hexdigest()))
     evidence = dict(target_sha256=SHA256, source_location=location,
                     source_location_va="0x64481d8", fdes=functions,
-                    slot_bindings=[dict(slot=hex(slot), kind=value[0], addend=hex(value[1]), symbol=value[2])
+                    slot_bindings=[dict(slot=_hex_strict(slot), kind=value[0], addend=_hex_strict(value[1]), symbol=value[2])
                                    for slot, value in sorted(bindings.items())],
-                    selector_table=[hex(x) for x in jump_targets(image, 0x60bec4, 9)],
-                    outer_table=[hex(x) for x in jump_targets(image, 0x60433c, 10)],
-                    handler_table=[hex(x) for x in jump_targets(image, 0x6160e8, 9)],
+                    selector_table=[_hex_strict(x) for x in jump_targets(image, 0x60bec4, 9)],
+                    outer_table=[_hex_strict(x) for x in jump_targets(image, 0x60433c, 10)],
+                    handler_table=[_hex_strict(x) for x in jump_targets(image, 0x6160e8, 9)],
                     reached_handler_rows=len(handler_seen),
                     categories=[dict(entry=k[0], outcome=k[1], count=v) for k, v in sorted(categories.items())],
                     comparison_sha256=results_digest.hexdigest())
