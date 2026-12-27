@@ -145,6 +145,10 @@ def _qword(value, name):
     # refuse instead of aliasing a pointer (True == 1 read the
     # second byte) and bits above bit 63 never participate
     # (a raw cursor of 2**64 is cursor 0).
+    # MASK64 is the qword width: rebound, cursor/end
+    # read at a foreign width.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     if type(value) is not int:
         raise ValueError('%s must be an exact integer' % name)
     return value & MASK64
@@ -185,6 +189,11 @@ def model(data, cursor, end):
 
 
 def collect(data):
+    # Target size/digest are pinned: rebound, collect
+    # bound foreign evidence.
+    if globals().get("SIZE") != 105896032 or \
+            globals().get("SHA") != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
+        raise ValueError("cursor scalar constants are not pinned")
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('target size or SHA-256 mismatch')
     offset = TEXT_FILE + START - TEXT_START
