@@ -162,6 +162,7 @@ def flag_clear(owner, threshold, events):
     # clear behind a refused walk. The plan records the entries
     # to clear and the stop event, in walk order.
     plan = []
+    planned_entries = set()
     stop_event = None
     slot_index = 0
     while True:
@@ -186,6 +187,11 @@ def flag_clear(owner, threshold, events):
             stop_event = ("stop: key %#x above threshold %#x"
                           % (key, threshold))
             break
+        if id(entry) in planned_entries:
+            # Aliased chunk storage reached one entry twice;
+            # clearing/reporting it twice is not two entries.
+            raise ValueError("walk reaches an entry more than once")
+        planned_entries.add(id(entry))
         plan.append((entry, cursor))
         cursor = (cursor + ENTRY_SIZE) & MASK64
         if cursor != chunk_end:
