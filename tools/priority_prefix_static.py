@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-003-node115-priority-prefix'
@@ -161,14 +186,14 @@ def generate(binary, output):
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         for start, end, slot in OWNERS:
-            matched = [l for l in frames.splitlines() if f'pc={start:016x}..{end:016x}' in l]
+            matched = [l for l in _split_ascii_lines(frames) if f'pc={start:016x}..{end:016x}' in l]
             if len(matched) != 1:
                 raise ValueError('native priority FDE disagreement')
             lines.extend(matched)
             asm = subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16', f'--start-address={start:#x}',f'--stop-address={end:#x}',str(snap)],text=True)
             ins = decode_export(asm, start, end, read(data,start,end-start)[1])
             observed = {}
-            for line in asm.splitlines():
+            for line in _split_ascii_lines(asm):
                 if re.match(r'^\s*[0-9a-f]+:', line):
                     at = int(line.split(':',1)[0],16)
                     observed[at-start] = line.split('\t')[-1].split()[0]
