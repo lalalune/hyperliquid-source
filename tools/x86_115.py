@@ -516,6 +516,12 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x3A and window[pos] == 0x40 and opsize and not rep and not repne:
+            # SSE4.1 DPPS (66 0F 3A 40): masked dot product of four floats
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("dpps", ("x", reg), rm, 16, target=value)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 3, 6, 7):
@@ -1791,6 +1797,20 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "dpps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            total = 0.0
+            for index in range(4):
+                if row.target >> (4 + index) & 1:
+                    one = struct.unpack("<f", struct.pack("<I", (left >> (32 * index)) & MASK[4]))[0]
+                    two = struct.unpack("<f", struct.pack("<I", (right >> (32 * index)) & MASK[4]))[0]
+                    total += one * two
+            result = struct.unpack("<I", struct.pack("<f", total))[0]
+            lanes = 0
+            for index in range(4):
+                if row.target >> index & 1:
+                    lanes |= result << (32 * index)
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
