@@ -637,6 +637,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x40, 0x0C, 0x0D, 0x0E):
+            # SSE4.1 dpps / blendps / blendpd / pblendw, imm8.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x40: "dpps", 0x0C: "blendps",
+                    0x0D: "blendpd", 0x0E: "pblendw"}[third]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1220,6 +1229,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("dpps", "blendps", "blendpd", "pblendw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "dpps":
+                def single(bits):
+                    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                total = 0.0
+                for lane in range(4):
+                    if row.target >> (4 + lane) & 1:
+                        total += (single(left >> (32 * lane))
+                                  * single(right >> (32 * lane)))
+                bits = struct.unpack("<I", struct.pack("<f", total))[0]
+                self.xmm[row.a[1]] = sum(
+                    (bits if row.target >> lane & 1 else 0) << (32 * lane)
+                    for lane in range(4))
+            else:
+                size = {"blendps": 4, "blendpd": 8, "pblendw": 2}[op]
+                lanes_out = []
+                for lane in range(16 // size):
+                    pick = right if row.target >> lane & 1 else left
+                    lanes_out.append(
+                        (pick >> (8 * size * lane)) & ((1 << (8 * size)) - 1))
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * size * index)
+                    for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
