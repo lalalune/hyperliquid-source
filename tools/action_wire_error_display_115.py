@@ -56,10 +56,15 @@ class Image:
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s.get('flags', 2) & 2]
         self.rel = {}
-        rela = [s for s in self.secs if s['name'] == '.rela.dyn'][0]
+        relas = [s for s in self.secs if s['name'] == '.rela.dyn' and s['type'] == 4]
+        if len(relas) != 1 or relas[0]['size'] % 24:
+            raise Reject('expected one whole-entry SHT_RELA .rela.dyn')
+        rela = relas[0]
         for o in range(rela['offset'], rela['offset'] + rela['size'], 24):
             off, info, addend = struct.unpack_from('<QQq', data, o)
             if info & 0xffffffff == 8:
+                if off in self.rel:
+                    raise Reject('duplicate relocation at %#x' % off)
                 self.rel[off] = addend & M64
         self.patch = {}
 
