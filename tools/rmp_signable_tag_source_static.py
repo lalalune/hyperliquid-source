@@ -26,6 +26,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-tag-source'
@@ -319,12 +338,12 @@ def _pin(body, base, va, hexbytes, what):
 
 
 def _call_target(body, base, va, insn_len=5):
-    disp = struct.unpack_from('<i', body, va - base + 1)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _branch_target(body, base, va, insn_len, disp_at):
-    disp = struct.unpack_from('<i', body, va - base + disp_at)[0]
+    disp = _unpack_from_strict('<i', body, va - base + disp_at)[0]
     return va + insn_len + disp
 
 
@@ -352,7 +371,7 @@ def call_census(data, targets):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
+            tgt = site + 5 + _unpack_from_strict('<i', blob, idx + 1)[0]
             if tgt in by_va:
                 own = owner(site)
                 role = next((r for r, rng in OWNERS.items() if rng[0] == own), None)
@@ -378,7 +397,7 @@ def rip_relative_refs(data, target):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == target:
+            if site + 6 + _unpack_from_strict('<i', blob, idx + 2)[0] == target:
                 found.append({'site': hex(site), 'kind': kind, 'encoding': opcode.hex()})
             idx = blob.find(opcode, idx + 1)
     for rex in (b'\x48', b'\x4c'):
@@ -389,7 +408,7 @@ def rip_relative_refs(data, target):
                 while idx != -1:
                     site = base + idx
                     if idx + 7 <= len(blob) and \
-                            site + 7 + struct.unpack_from('<i', blob, idx + 3)[0] == target:
+                            site + 7 + _unpack_from_strict('<i', blob, idx + 3)[0] == target:
                         found.append({'site': hex(site),
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
