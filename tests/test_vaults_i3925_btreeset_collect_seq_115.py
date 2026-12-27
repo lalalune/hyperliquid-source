@@ -16,6 +16,8 @@ CLAIMED = ["0x2219b40", "0x2228ba0", "0x2236530", "0x527bfb0", "0x527eaf0", "0x5
 
 class VaultsBTreeSetCollectSeqTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3925-vaults-btreeset-collect-seq/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'control.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/sets/Cargo.toml', 'harness/sets/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'register.py', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().split(chr(10))
         entries = [l.split(None, 1) for l in lines if l.strip()]
         self.assertGreaterEqual(len(entries), 11)
