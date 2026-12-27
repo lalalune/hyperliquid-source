@@ -443,7 +443,11 @@ class Image:
         return self.data[offset:offset + size]
 
     def section(self, name):
-        found = [s for s in self.secs if s['name'] == name and s['type'] != 8]
+        expected_type = {'.dynsym': 11, '.dynstr': 3, '.rela.dyn': 4,
+                         '.rodata': 1, '.eh_frame_hdr': 1,
+                         '.gcc_except_table': 1}.get(name)
+        found = [s for s in self.secs if s['name'] == name and s['type'] != 8
+                 and (expected_type is None or s['type'] == expected_type)]
         require(len(found) == 1, 'missing or duplicate file-backed section')
         return found[0]
 
