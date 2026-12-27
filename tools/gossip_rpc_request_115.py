@@ -153,7 +153,10 @@ def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
+    return sec['address'], raw
 
 
 def direct_calls(data, target):
