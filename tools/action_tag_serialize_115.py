@@ -21,6 +21,25 @@ import json
 import os
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -202,7 +221,7 @@ def prologue(img, start):
         p, vals, lea_end = 0, [], None
         for part in parts:
             if isinstance(part, int):
-                vals.append(struct.unpack_from('<i', b, p)[0])
+                vals.append(_unpack_from_strict('<i', b, p)[0])
                 p += 4
                 if len(vals) == 3:
                     lea_end = start + p
@@ -252,7 +271,7 @@ NARROW_LOADS = ((b'\x8b', 'u32'), (b'\x0f\xb6', 'u8'), (b'\x0f\xb7', 'u16'))
 def step(b, va):
     """(length, effect) of one whitelisted instruction; any other byte sequence fails closed."""
     def i32(p):
-        return struct.unpack_from('<i', b, p)[0]
+        return _unpack_from_strict('<i', b, p)[0]
     hit = modrm(b, va)
     if hit:
         return hit
@@ -268,7 +287,7 @@ def step(b, va):
         k = len(pre)
         if b[:k] == pre and len(b) > k + 1 and b[k] in (0x76, 0x7f):
             reg = 'rsi' if b[k] == 0x76 else 'rdi'
-            return k + 2, ('load', reg, width, struct.unpack_from('<b', b, k + 1)[0], reg)
+            return k + 2, ('load', reg, width, _unpack_from_strict('<b', b, k + 1)[0], reg)
     if b[:1] == b'\xe8':
         return 5, ('call', va + 5 + i32(1))
     if b[:1] == b'\xe9':
