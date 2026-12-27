@@ -81,6 +81,34 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-s1226-exchange-02-4e2a7a0",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81962912,
+   "end": 81963636,
+   "label": "core (rustc 1.95.0) array iterator partial_drop for two rows of a word and a map from 20-byte keys to vectors of 16-byte rows, small ring or tree (0x4e2a7a0)",
+   "target_body_sha256": "b5daa2b7c61b5d000d4bccf7ac5e9b7988f1f3803767324f7a832b442a3c1fb6",
+   "source": {
+    "path": "research/work-items/RE-010-node115-array-rows-partial-drop-4e2a7a0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 724,
+    "body_sha256": "9598240e1c3b5312db26db84a5ade0080c0bf4dbab66f2602be5f5ee599c432d"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 5 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-array-rows-partial-drop-4e2a7a0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-array-rows-partial-drop-4e2a7a0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
   }
  ]
 }
