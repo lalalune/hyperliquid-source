@@ -36,6 +36,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 FAILURES = []
 
@@ -256,11 +267,11 @@ def main():
         scan_dirs = roots.split(":")
     else:
         scan_dirs = [os.path.join(root, "research/work-items")]
-        scan_dirs += glob.glob(
-            os.path.expanduser("~/workspace/hl-wt-calls*-115/research/work-items"))
+        scan_dirs += _sorted_paths(glob.glob(
+            os.path.expanduser("~/workspace/hl-wt-calls*-115/research/work-items")))
     prior = set()
     for d in scan_dirs:
-        for rf in glob.glob(os.path.join(d, "*/records.json")):
+        for rf in _sorted_paths(glob.glob(os.path.join(d, "*/records.json"))):
             slug = os.path.basename(os.path.dirname(rf))
             if slug == "RE-001-node115-lu-value-leaves-bin":
                 continue
