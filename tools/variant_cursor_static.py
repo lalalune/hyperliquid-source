@@ -21,6 +21,21 @@ research/work-items/RE-006-node115-variant-cursor/.
 
 from __future__ import annotations
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import os
@@ -1046,7 +1061,7 @@ def containing_fde(starts, by_start, va):
 
 def branch_census(data, secs, starts, by_start, opcode, targets):
     """All direct branch sites in .text whose target is in targets."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     found = {target: {} for target in targets}
     pos = blob.find(bytes([opcode]))
@@ -1252,7 +1267,7 @@ def analyze(data, binary):
 
     # Family census: the epilogue scan must find exactly the thirteen
     # standalone members plus the one inlined instance.
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     hit_fdes = set()
     pos = blob.find(EPILOGUE_SEQ)
