@@ -4,6 +4,14 @@
 This is a static, digest-bound extractor, not a disassembler or an execution
 harness. The selected transfer sites are instruction-aligned manual pins.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -452,7 +460,7 @@ def read_field(raw, expected, offset, width, signed=False):
             or type(offset) is not int or type(width) is not int
             or type(signed) is not bool):
         raise ValueError('read_field requires exact bytes/str/int/int/bool operands')
-    if raw != bytes.fromhex(expected) or width < 1 or offset < 0 or offset + width > len(raw):
+    if raw != strict_fromhex(expected) or width < 1 or offset < 0 or offset + width > len(raw):
         raise ValueError('selected operand instruction changed')
     return int.from_bytes(raw[offset:offset + width], 'little', signed=signed)
 
@@ -460,7 +468,7 @@ def read_field(raw, expected, offset, width, signed=False):
 def check_pattern(raw, expected):
     if type(raw) not in (bytes, bytearray) or type(expected) is not str:
         raise ValueError('check_pattern requires exact bytes raw and exact str expected')
-    if raw != bytes.fromhex(expected):
+    if raw != strict_fromhex(expected):
         raise ValueError('selected register/data-flow pattern changed')
 
 
@@ -862,7 +870,7 @@ def model_saturating_increment64(value):
 
 def rip_reference(data, secs, site, prefix):
     raw = get_bytes(data, secs, site, 7, executable=True)
-    if raw[:3] != bytes.fromhex(prefix):
+    if raw[:3] != strict_fromhex(prefix):
         raise ValueError('unexpected RIP-relative instruction')
     return site + 7 + struct.unpack_from('<i', raw, 3)[0]
 
@@ -915,7 +923,7 @@ def collect(data, expected=SHA256):
 
     field_values, field_rows = {}, []
     for name, va, expected_bytes, off, width, signed in FIELDS:
-        raw = get_bytes(data, secs, va, len(bytes.fromhex(expected_bytes)), executable=True)
+        raw = get_bytes(data, secs, va, len(strict_fromhex(expected_bytes)), executable=True)
         val = read_field(raw, expected_bytes, off, width, signed)
         if name in field_values:
             raise ValueError('duplicate selected field')
@@ -926,7 +934,7 @@ def collect(data, expected=SHA256):
 
     pattern_rows = []
     for label, va, expected_hex in PATTERNS:
-        expected_raw = bytes.fromhex(expected_hex)
+        expected_raw = strict_fromhex(expected_hex)
         raw = get_bytes(data, secs, va, len(expected_raw), executable=True)
         check_pattern(raw, expected_hex)
         pattern_rows.append((label, hex(va), hex(file_offset(data, secs, va, len(raw), True)), raw.hex()))
