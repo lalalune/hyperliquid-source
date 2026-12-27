@@ -449,6 +449,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xA2 and not opsize and not rep and not repne:
+            return finish("cpuid")
+        if two == 0x31 and not opsize and not rep and not repne:
+            return finish("rdtsc")
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] in (0xD0, 0xD1, 0xE8, 0xF9):
+            name = {0xD0: "xgetbv", 0xD1: "xsetbv", 0xE8: "serialize", 0xF9: "rdtscp"}[window[pos]]
+            pos += 1
+            return finish(name)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1302,6 +1310,46 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cpuid", "rdtsc", "rdtscp", "xgetbv", "xsetbv", "serialize"):
+            if op == "serialize":
+                pass
+            elif op in ("rdtsc", "rdtscp"):
+                value = getattr(self, "tsc_counter", 0)
+                self.tsc_counter = value + 1
+                self.regs[RAX] = value & MASK[4]
+                self.regs[RDX] = (value >> 32) & MASK[4]
+                if op == "rdtscp":
+                    self.regs[RCX] = 0
+            elif op == "xgetbv":
+                if self.regs[RCX] & MASK[4]:
+                    raise Halt("xgetbv of unmodelled xcr at %#x" % row.va)
+                self.regs[RAX] = getattr(self, "xcr0", 7)
+                self.regs[RDX] = 0
+            elif op == "xsetbv":
+                if self.regs[RCX] & MASK[4] or self.regs[RDX] & MASK[4] or self.regs[RAX] & ~7 or not self.regs[RAX] & 1:
+                    raise Halt("xsetbv of unmodelled xcr0 value at %#x" % row.va)
+                self.xcr0 = self.regs[RAX] & 7
+            else:
+                leaf = self.regs[RAX] & MASK[4]
+                if leaf == 0:
+                    self.regs[RAX] = 7
+                    self.regs[RBX] = 0x756E6547
+                    self.regs[RDX] = 0x49656E69
+                    self.regs[RCX] = 0x6C65746E
+                elif leaf == 1:
+                    self.regs[RAX] = 0x000906EA
+                    self.regs[RBX] = 0
+                    self.regs[RCX] = (1 << 0 | 1 << 9 | 1 << 19 | 1 << 20 | 1 << 23 |
+                                      1 << 25 | 1 << 26 | 1 << 27 | 1 << 28 | 1 << 29 | 1 << 30)
+                    self.regs[RDX] = (1 << 0 | 1 << 4 | 1 << 8 | 1 << 15 | 1 << 19 |
+                                      1 << 23 | 1 << 24 | 1 << 25 | 1 << 26)
+                elif leaf == 7 and not self.regs[RCX] & MASK[4]:
+                    self.regs[RAX] = 0
+                    self.regs[RBX] = 1 << 3 | 1 << 5 | 1 << 8 | 1 << 18 | 1 << 19 | 1 << 29
+                    self.regs[RCX] = 0
+                    self.regs[RDX] = 0
+                else:
+                    self.regs[RAX] = self.regs[RBX] = self.regs[RCX] = self.regs[RDX] = 0
         else:
             self.step_vector(row, op)
         return row.next
