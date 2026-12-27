@@ -43,6 +43,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (SHA256, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target, text)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -194,9 +219,9 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'fill': {
-            'fn': hex(FILL),
-            'slot': hex(FILL_SLOT),
-            'slot_calls': [hex(v) for v in fill_calls],
+            'fn': _hex_strict(FILL),
+            'slot': _hex_strict(FILL_SLOT),
+            'slot_calls': [_hex_strict(v) for v in fill_calls],
             'tag': 'input dword +0x0 == 2 -> output from a local whose first qword is 2; else output = copy of the input (0x420 bytes); output +0x0 tag == input tag',
             'singleton': "'abci_engine' (11) = 'true' (4) when tag 2, else 'false' (5)",
         },
@@ -206,19 +231,19 @@ def bind(data, fdes):
             'catch_up': '0x2b1e1d9 qword 2 at rsp+0x200 -> shim 0x2d275d0 (0x2b1e1f8) -> fill at 0x2d2760c',
         },
         'mismatch': {
-            'slot': hex(ASSERT_SLOT),
-            'target': hex(ASSERT_TRAMP),
-            'inner': '%s via slot %s; loads %s' % (hex(ASSERT_INNER), hex(ASSERT_INNER_SLOT), STRINGS[0x4338f7][1:].decode()),
-            'slot_calls': [hex(v) for v in assert_calls],
-            'args': 'edi = 0, ecx = 0, r9 = Location %s %s:%d:%d' % ((hex(LOC_ENGINE),) + loc),
+            'slot': _hex_strict(ASSERT_SLOT),
+            'target': _hex_strict(ASSERT_TRAMP),
+            'inner': '%s via slot %s; loads %s' % (_hex_strict(ASSERT_INNER), _hex_strict(ASSERT_INNER_SLOT), STRINGS[0x4338f7][1:].decode()),
+            'slot_calls': [_hex_strict(v) for v in assert_calls],
+            'args': 'edi = 0, ecx = 0, r9 = Location %s %s:%d:%d' % ((_hex_strict(LOC_ENGINE),) + loc),
         },
         'slow_lock_gate': {
-            'fn': hex(READ_BODY),
+            'fn': _hex_strict(READ_BODY),
             'threshold_s': threshold,
-            'root_cell': '%s via slot %s, byte +0x48 (state dword +0x50)' % (hex(ROOT_CELL), hex(ROOT_SLOT)),
-            'mask': hex(MASK),
+            'root_cell': '%s via slot %s, byte +0x48 (state dword +0x50)' % (_hex_strict(ROOT_CELL), _hex_strict(ROOT_SLOT)),
+            'mask': _hex_strict(MASK),
             'levels': levels,
-            'action': 'force lazy cell 0x64f01c0 (state %s) through slot %s, then return (no string loaded)' % (hex(LAZY_STATE), hex(ONCE_SLOT)),
+            'action': 'force lazy cell 0x64f01c0 (state %s) through slot %s, then return (no string loaded)' % (_hex_strict(LAZY_STATE), _hex_strict(ONCE_SLOT)),
         },
         'gates_changed': False,
     }
