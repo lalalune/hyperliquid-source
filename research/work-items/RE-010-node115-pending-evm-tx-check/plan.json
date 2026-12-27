@@ -1,0 +1,37 @@
+{
+ "harness": "../RE-001-i3917-bridge-retain-predicates/probe",
+ "packages": ["support"],
+ "externs": ["chrono", "support"],
+ "flags": ["--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=16", "-Clto=thin", "-Clinker=/usr/bin/true", "-Csave-temps", "--crate-name=probe", "--crate-type=bin"],
+ "builds": {
+  "main": {
+   "source": "main.rs",
+   "flags": []
+  }
+ },
+ "targets": [
+  {
+   "start": 69275552,
+   "name": "check_pending",
+   "build": "main",
+   "pattern": "check_pending",
+   "operands": [
+    ["memcmp", 9, 105773904, "memcmp"],
+    ["5probe8position", 4, 72687568],
+    [".LCPI0_0", 2, 4561600],
+    ["4base21duration_from_seconds", 9, 105779056, 22993248],
+    ["22overflowing_add_signed", 9, 105779064, 23243168],
+    ["8add_days", 9, 105777824, 23236816],
+    ["anon", 2, 4618708],
+    ["anon", 2, 4618712],
+    ["anon", 2, 4618704],
+    ["4hash", 4, 66010064],
+    ["4hash", 4, 66010064],
+    ["rodata", 2, 8156680],
+    ["rodata", 2, 8165408],
+    ["__udivti3", 9, 105773816, 104791744],
+    ["__udivti3", 9, 105773816, 104791744]
+   ]
+  }
+ ]
+}

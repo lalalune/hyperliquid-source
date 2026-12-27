@@ -1,0 +1,14 @@
+$ python3 -B research/work-items/RE-010-node115-pending-evm-tx-check/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+check_pending 0x4210fa0..0x42114d1 raw 1270/1329, 15 operands placed, unwind equal (0 bytes of padding)
+1 FDEs 1329 bytes
+$ python3 -B research/work-items/RE-010-node115-pending-evm-tx-check/verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+check_pending 0x4210fa0..0x42114d1 raw 1270/1329, 15 operands placed, unwind equal (0 bytes of padding)
+1 FDEs 1329 bytes
+$ python3 -B -m unittest tests.test_action_dispatch_pending_evm_tx_115
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 3.215s
+
+OK
