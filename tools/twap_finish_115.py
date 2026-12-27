@@ -362,8 +362,8 @@ def decode(read, va):
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte in (0x9C, 0x9D):
         # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
-        # there is no 32-bit form and REX.W is redundant.
-        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
+        # there is no 32-bit form; REX.W wins over 66 (PUSHFQ/POPFQ).
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize and not wide else 8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
