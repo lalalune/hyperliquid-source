@@ -20,7 +20,7 @@ import sys
 # those, and that must not turn a real GNU tool into a missing one.
 _VERSION_PATTERNS = {
     'python': r'Python \d+\.\d+(?:\.\d+)?(?:[a-z]+\d*)?\b',
-    'git': r'git version \d+\.\d+(?:\.\d+)?\b',
+    'git': r'git version \d+\.\d+(?:\.\d+)?(?:\.[A-Za-z]+\.\d+|-rc\d+)?(?=$|[\s(])',
     'git-lfs': r'git-lfs/\d+\.\d+\.\d+\b',
     'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
     'rg': r'ripgrep \d+\.\d+\.\d+\b',
