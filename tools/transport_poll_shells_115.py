@@ -280,12 +280,17 @@ def decode(code, va):
         # and truncated the 64-bit form at four bytes.
         return done('mov', osz, ('r', (op - 0xb8) | (b << 3)), ('i', imm(osz)))
     if op == 0xe8:
+        # 66h without REX.W makes this callw rel16, not rel32.
+        if pfx66 and not w:
+            raise ValueError('opsize16 near branch is outside the subset')
         d = sx(imm(4), 32)
         return done('call', 8, ('i', (va + p + d) & M64))
     if op == 0xeb:
         d = sx(imm(1), 8)
         return done('jmp', 8, ('i', (va + p + d) & M64))
     if op == 0xe9:
+        if pfx66 and not w:
+            raise ValueError('opsize16 near branch is outside the subset')
         d = sx(imm(4), 32)
         return done('jmp', 8, ('i', (va + p + d) & M64))
     if 0x72 <= op <= 0x77:
@@ -338,6 +343,10 @@ def decode(code, va):
                 byte_check(rm)
             return done('movzx' if op2 < 0xb8 else 'movsx', osz, ('r', reg), rm, src)
         if 0x82 <= op2 <= 0x87:
+            # 66h without REX.W makes this Jcc rel16 (objdump:
+            # 66 0f 84 01 00 is a 5-byte je), not rel32.
+            if pfx66 and not w:
+                raise ValueError('opsize16 near branch is outside the subset')
             d = sx(imm(4), 32)
             return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op2 - 0x82], 8, ('i', (va + p + d) & M64))
         if 0x92 <= op2 <= 0x97:
