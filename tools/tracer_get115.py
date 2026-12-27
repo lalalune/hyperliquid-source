@@ -268,8 +268,9 @@ def set_payload_map(payload_map, payload_type):
         raise ValueError(
             "set_payload_map requires exact int payload_map "
             "and payload_type")
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    payload_map &= 0xFFFFFFFFFFFFFFFF
+    new = payload_map | (1 << (payload_type & 63))
+    return new, new != payload_map
 
 
 def encode_varint32(value):
