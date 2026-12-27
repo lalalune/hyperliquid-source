@@ -340,6 +340,71 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x9F == 0x93 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0x08 and window[pos + 3] in (0x3E, 0x3F):
+        # AVX512BW/VL packed compare to mask,
+        # 128-bit unmasked (EVEX.128.66.0F3A
+        # 3F /r ib signed vpcmpb/vpcmpw, 3E /r ib
+        # unsigned vpcmpub/vpcmpuw; W selects
+        # byte/word lanes): dest is the k
+        # register in ModRM reg (EVEX.R/R' must
+        # be 11b, checked in the P0 mask), first
+        # source in EVEX.vvvv/V' (carried in cc
+        # low bits), second source in r/m, imm8
+        # predicate after the operand (cc high
+        # bits).  Only aaa=0, z=0, b=0, L'L=00
+        # accepted (P2 exactly 0x08, so a first
+        # source above xmm15 is rejected);
+        # second source above xmm15 raises
+        # EvidenceError.  Disp8 scaled by 16
+        # (m128 second source).
+        op = ("vpcmpu" if window[pos + 3] == 0x3E else "vpcmp") + ("w" if window[pos + 1] & 0x80 else "b")
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if src > 15:
+            raise EvidenceError("vpcmp register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpcmp register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("k", reg), operand, 16, cc=src | (imm8 << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1509,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcmpb", "vpcmpw", "vpcmpub", "vpcmpuw"):
+            # AVX512BW/VL packed compare to mask,
+            # 128-bit unmasked (EVEX.128.66.0F3A
+            # 3F /r ib signed vpcmpb/vpcmpw, 3E
+            # /r ib unsigned vpcmpub/vpcmpuw):
+            # per lane, imm8[2:0] selects equal
+            # (0), less-than (1), less-or-equal
+            # (2), false (3), not-equal (4),
+            # not-less-than (5), not-less-or-
+            # equal (6) or true (7) comparing
+            # the EVEX.vvvv source (row.cc low
+            # bits) against the r/m source;
+            # imm8[7:3] is ignored.  Result bit
+            # i goes to the destination k
+            # register (row.a), upper bits
+            # cleared; these emulators had no k
+            # model, so Machine now carries
+            # self.k[0..7].  Native-verified
+            # against AVX512BW/VL execution.
+            # Both sources are read before the
+            # mask is written.
+            first = self.xmm[row.cc & 31]
+            second = self.vector(row.b)
+            imm8 = row.cc >> 8
+            bits = 16 if op.endswith("w") else 8
+            result = 0
+            for lane in range(128 // bits):
+                a = (first >> (bits * lane)) & ((1 << bits) - 1)
+                b = (second >> (bits * lane)) & ((1 << bits) - 1)
+                if not op.startswith("vpcmpu"):
+                    if a >> (bits - 1):
+                        a -= 1 << bits
+                    if b >> (bits - 1):
+                        b -= 1 << bits
+                pred = imm8 & 7
+                if pred == 0:
+                    hit = a == b
+                elif pred == 1:
+                    hit = a < b
+                elif pred == 2:
+                    hit = a <= b
+                elif pred == 3:
+                    hit = False
+                elif pred == 4:
+                    hit = a != b
+                elif pred == 5:
+                    hit = not a < b
+                elif pred == 6:
+                    hit = not a <= b
+                else:
+                    hit = True
+                if hit:
+                    result |= 1 << lane
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
