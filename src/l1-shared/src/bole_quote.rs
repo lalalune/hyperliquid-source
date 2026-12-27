@@ -4,6 +4,7 @@
 
 use crate::state_guards::{try_bole_amount, BoleAccess, BoleOperation, BoleSimulationMode};
 
+mod uncapped;
 mod update;
 pub use update::ReserveMathError;
 
