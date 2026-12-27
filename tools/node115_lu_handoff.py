@@ -58,6 +58,17 @@ Usage: python3 tools/node115_lu_handoff.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -106,8 +117,7 @@ EXCERPTS = [
     ("hd_tail", 0x63d8879, 0x63d88a8, 15),
     ("hd_over", 0x63d88b0, 0x63d88c4, 4),
 ]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 
 # address, expected bytes (hex): FDE entry push %r14/%r13, flag
 # store, anchor store, the ret site, nopl padding between the
@@ -778,7 +788,7 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n, _a, _b, strict in EXCERPTS) != 82:
         raise ValueError("EXCERPTS strict total is not exact")
-    if {name: (start, stop) for name, start, stop, _s in EXCERPTS} != {
+    if strict_dict_comp(((name), ((start, stop))) for name, start, stop, _s in (EXCERPTS)) != {
             "hd_entry": (0x63D8790, 0x63D87F8),
             "hd_size": (0x63D8800, 0x63D8879),
             "hd_tail": (0x63D8879, 0x63D88A8),
@@ -789,8 +799,7 @@ def _validate_tables():
     for (a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         if a1 > b0:
             raise ValueError("exhibits overlap")
-    if EXHIBITS != {name: (start, stop, stop - start, strict)
-                    for name, start, stop, strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 6 or any(
             type(row) is not tuple or len(row) != 2
