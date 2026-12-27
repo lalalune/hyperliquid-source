@@ -10,6 +10,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -489,7 +514,7 @@ def checked_windows(data, sec_rows):
         if actual != expected:
             raise ValueError('changed selected instruction window: ' + label)
         off, _ = file_mapping(sec_rows, va, len(expected), True)
-        rows.append((label, scope, hex(va), hex(off), len(actual), actual.hex()))
+        rows.append((label, scope, _hex_strict(va), _hex_strict(off), len(actual), actual.hex()))
     return rows
 
 
@@ -530,7 +555,7 @@ def checked_edges(data, sec_rows):
         if actual != expected:
             raise ValueError('changed selected transfer: ' + label)
         off, _ = file_mapping(sec_rows, va, len(raw), True)
-        rows.append((label, scope, hex(va), hex(off), form, raw.hex(), hex(actual)))
+        rows.append((label, scope, _hex_strict(va), _hex_strict(off), form, raw.hex(), _hex_strict(actual)))
     return rows
 
 
@@ -548,7 +573,7 @@ def checked_operands(data, sec_rows):
         value = int.from_bytes(raw[offset:offset + size], 'little')
         if value != expected:
             raise ValueError('unexpected operand value: ' + label)
-        rows.append((label, hex(va), raw.hex(), offset, size, hex(value)))
+        rows.append((label, _hex_strict(va), raw.hex(), offset, size, _hex_strict(value)))
     return rows
 
 
@@ -568,7 +593,7 @@ def checked_locations(data, sec_rows, relocations):
         if (size, line, col) != (len(path), expected_line, expected_col):
             raise ValueError('changed Location record')
         off, _ = file_mapping(sec_rows, va, 24)
-        rows.append((hex(va), hex(off), path.decode('ascii'), size, line, col))
+        rows.append((_hex_strict(va), _hex_strict(off), path.decode('ascii'), size, line, col))
     return rows
 
 
@@ -579,7 +604,7 @@ def checked_literals(data, sec_rows):
         if raw != expected:
             raise ValueError('changed literal: ' + label)
         off, _ = file_mapping(sec_rows, va, len(raw))
-        rows.append((label, hex(va), hex(off), len(raw), raw.hex()))
+        rows.append((label, _hex_strict(va), _hex_strict(off), len(raw), raw.hex()))
     return rows
 
 
@@ -596,8 +621,8 @@ def checked_fields(data, sec_rows):
                            b'\x4d\x8d\x47', b'\x4d\x8b\x47') or raw[3] != expected_offset:
             raise ValueError('wrong field operand')
         target_value, call_bytes = decode_edge(data, sec_rows, value_site, 'call')
-        rows.append((name, hex(name_ref), hex(target), hex(operand_va), raw.hex(),
-                     hex(raw[3]), hex(value_site), call_bytes.hex(), hex(target_value)))
+        rows.append((name, _hex_strict(name_ref), _hex_strict(target), _hex_strict(operand_va), raw.hex(),
+                     _hex_strict(raw[3]), _hex_strict(value_site), call_bytes.hex(), _hex_strict(target_value)))
     return rows
 
 
@@ -636,9 +661,9 @@ def checked_fdes(data, sec_rows):
         off, section = file_mapping(sec_rows, start, end - start, True)
         raw = read_va(data, sec_rows, start, end - start, True)
         chosen[start] = fde
-        rows.append((label, hex(start), hex(end), hex(off), len(raw), section,
-                     hex(fde['fde']), hex(fde['cie']),
-                     '' if fde['lsda'] is None else hex(fde['lsda']),
+        rows.append((label, _hex_strict(start), _hex_strict(end), _hex_strict(off), len(raw), section,
+                     _hex_strict(fde['fde']), _hex_strict(fde['cie']),
+                     '' if fde['lsda'] is None else _hex_strict(fde['lsda']),
                      indexed['index'], hashlib.sha256(raw).hexdigest(), raw.hex()))
     for label, scope, va, expected_hex in WINDOWS:
         end = va + len(bytes.fromhex(expected_hex))
@@ -721,10 +746,10 @@ def checked_unwind(data, sec_rows, fdes):
             raise ValueError('ambiguous LSDA witness')
         if matches:
             off, a, z, dest, action = matches[0]
-            rows.append((label, hex(start), hex(site), hex(off), hex(a), hex(z),
-                         '' if dest is None else hex(dest), action))
+            rows.append((label, _hex_strict(start), _hex_strict(site), _hex_strict(off), _hex_strict(a), _hex_strict(z),
+                         '' if dest is None else _hex_strict(dest), action))
         else:
-            rows.append((label, hex(start), hex(site), '', '', '', '', ''))
+            rows.append((label, _hex_strict(start), _hex_strict(site), '', '', '', '', ''))
     return rows, sum(len(v) for v in tables.values())
 
 
@@ -736,8 +761,8 @@ def all_unwind_records(data, sec_rows, fdes):
         if lsda is None:
             continue
         for off, begin, end, landing, action in parse_lsda(data, sec_rows, start, fde['end'], lsda):
-            rows.append((hex(start), hex(lsda), hex(off), hex(begin), hex(end),
-                         '' if landing is None else hex(landing), action))
+            rows.append((_hex_strict(start), _hex_strict(lsda), _hex_strict(off), _hex_strict(begin), _hex_strict(end),
+                         '' if landing is None else _hex_strict(landing), action))
     return rows
 
 
@@ -892,7 +917,7 @@ def location_and_name_refs(data, sec_rows):
         if dest != expected:
             raise ValueError('changed selected reference')
         raw = read_va(data, sec_rows, va, 7, True)
-        rows.append((label, hex(va), raw.hex(), hex(dest)))
+        rows.append((label, _hex_strict(va), raw.hex(), _hex_strict(dest)))
     return rows
 
 
@@ -920,7 +945,7 @@ def checked_selector(data, sec_rows, relocations):
     fallback = read_va(data, sec_rows, 0x459f60, 4)
     if (matched, fallback) != (b'rmp', b'json'):
         raise ValueError('changed snapshot suffixes')
-    return {'descriptor_va': hex(va), 'key_va': hex(relocations[va][2]),
+    return {'descriptor_va': _hex_strict(va), 'key_va': _hex_strict(relocations[va][2]),
             'key': key.decode('ascii'), 'key_length': length,
             'key_first_u64': int.from_bytes(first, 'little'),
             'key_last_u16': int.from_bytes(last[:2], 'little'),
@@ -985,32 +1010,32 @@ def extract(data):
     reloc_rows = []
     for slot in sorted(relocations):
         typ, sym, addend, off = relocations[slot]
-        reloc_rows.append(('anchor-only', hex(slot), hex(off), typ, sym, hex(addend),
+        reloc_rows.append(('anchor-only', _hex_strict(slot), _hex_strict(off), typ, sym, _hex_strict(addend),
                            bytes(data[off:off + 24]).hex()))
     operand_values = {name: int(value, 16) for name, _va, _raw, _at, _size, value in operands}
     flow = {
         'interpretation': 'selected conditional dataflow only; no observed execution',
-        'state_height_offset': hex(operand_values['capture_height_offset']),
-        'state_db_subobject_offset': hex(operand_values['capture_db_object_offset']),
-        'capture_destination_pointer_offset': hex(operand_values['capture_destination_pointer']),
-        'capture_destination_length_offset': hex(operand_values['capture_destination_length']),
-        'output_first_tail_offset': hex(operand_values['result_first_tail']),
-        'output_second_part_offset': hex(operand_values['result_second_part']),
-        'output_second_tail_offset': hex(operand_values['result_second_tail']),
-        'digest_input_length_offset': hex(operand_values['digest_input_length_slot']),
-        'digest_root_pointer_offset': hex(operand_values['digest_root_pointer_slot']),
+        'state_height_offset': _hex_strict(operand_values['capture_height_offset']),
+        'state_db_subobject_offset': _hex_strict(operand_values['capture_db_object_offset']),
+        'capture_destination_pointer_offset': _hex_strict(operand_values['capture_destination_pointer']),
+        'capture_destination_length_offset': _hex_strict(operand_values['capture_destination_length']),
+        'output_first_tail_offset': _hex_strict(operand_values['result_first_tail']),
+        'output_second_part_offset': _hex_strict(operand_values['result_second_part']),
+        'output_second_tail_offset': _hex_strict(operand_values['result_second_tail']),
+        'digest_input_length_offset': _hex_strict(operand_values['digest_input_length_slot']),
+        'digest_root_pointer_offset': _hex_strict(operand_values['digest_root_pointer_slot']),
         'digest_first_component_length': operand_values['digest_first_component_length'],
         'digest_second_component_length': operand_values['digest_second_component_length'],
         'digest_order': ['serialized_span', 'first_32_byte_result', 'root_32_bytes', 'final_32_byte_result'],
         'dynamic_memcpy_symbol': 'memcpy',
         'bootstrap_post_copy_stack_writes': [
-            {'offset': hex(operand_values[name]), 'width': width}
+            {'offset': _hex_strict(operand_values[name]), 'width': width}
             for name, width in (('bootstrap_tail_qword', 8), ('bootstrap_tail_dword', 4),
                                 ('bootstrap_tail_byte', 1))
         ],
         'raw_state_pointer_offsets': ['input->state',
-                                      'state+' + hex(operand_values['capture_height_offset']),
-                                      'state+' + hex(operand_values['capture_db_object_offset'])],
+                                      'state+' + _hex_strict(operand_values['capture_height_offset']),
+                                      'state+' + _hex_strict(operand_values['capture_db_object_offset'])],
     }
     summary = {
         'target': 'linux-x86_64-node-115', 'target_sha256': SHA256,
@@ -1067,7 +1092,7 @@ def check_history(data, current=None):
         path = read_va(data, sec_rows, reloc[va][2], size)
         if not path.endswith(b'l1/src/abci/state.rs') or (got_line, got_col) != (line, col):
             raise ValueError('changed historical Location')
-        old_locations.append({'va': hex(va), 'line': line, 'column': col,
+        old_locations.append({'va': _hex_strict(va), 'line': line, 'column': col,
                               'file_suffix': 'l1/src/abci/state.rs', 'path_length': size})
     old_ranges = [(0x2208e98, '488b7628'), (0x2209015, '488d15344b4903'),
                   (0x2209243, '4c8d0536494903'), (0x220925c, 'ff1596a75603'),
@@ -1101,16 +1126,16 @@ def check_history(data, current=None):
     if current_path != b'l1/src/abci/state.rs' or current_record != (20, 123, 37):
         raise ValueError('changed current loader Location')
     return {'release': 94, 'sha256': OLD_SHA256, 'wrapper_start_va': '0x2208e60',
-            'wrapper_end_va': hex(found[0]['end']), 'locations': old_locations,
+            'wrapper_end_va': _hex_strict(found[0]['end']), 'locations': old_locations,
             'height_load_va': '0x2208e98', 'height_load_raw_hex': old_ranges[0][1],
-            'historical_digest_site_va': '0x220925c', 'historical_slot_va': hex(dest),
-            'historical_slot_addend_va': hex(reloc[dest][2]),
+            'historical_digest_site_va': '0x220925c', 'historical_slot_va': _hex_strict(dest),
+            'historical_slot_addend_va': _hex_strict(reloc[dest][2]),
             'historical_loader_start_va': '0x3273810',
-            'historical_loader_end_va': hex(old_loader[0]['end']),
+            'historical_loader_end_va': _hex_strict(old_loader[0]['end']),
             'historical_loader_location_reference_va': '0x3273856',
             'historical_loader_result_compare_va': '0x3273871',
             'historical_loader_result_compare_raw_hex': '4983fd02',
-            'node115_loader_location_va': hex(current_location),
+            'node115_loader_location_va': _hex_strict(current_location),
             'node115_loader_line': current_record[1],
             'node115_loader_column': current_record[2],
             'comparison_limit': 'separate releases and ABI/layout; no equivalence inferred'}
