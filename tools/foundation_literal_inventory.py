@@ -7,6 +7,17 @@ research/work-items/RE-015-node115-literal-inventory is derived again from
 those bytes and compared field by field. Corruption controls alter a derived
 record in memory and assert that the comparator rejects it.
 '''
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -243,8 +254,8 @@ def derive():
     hits = []
     with open(TARGET, 'rb') as handle:
         sections = parse_sections(handle)
-        blobs = dict((name, _scan_blob(handle, sections, name))
-                     for name in SCAN_SECTIONS)
+        blobs = strict_dict(((name, _scan_blob(handle, sections, name))
+                     for name in SCAN_SECTIONS))
         for name in SCAN_SECTIONS:
             section, blob = blobs[name]
             start = 0
@@ -271,7 +282,7 @@ def derive():
     return {
         'target': {'path': TARGET_REL, 'sha256': before, 'size_bytes': size_bytes},
         'captured_code_executed': False,
-        'sections': dict([(name, {'va_start': '0x%x' % sections[name]['addr'],
+        'sections': strict_dict([(name, {'va_start': '0x%x' % sections[name]['addr'],
                                   'va_end': '0x%x' % (sections[name]['addr'] + sections[name]['size']),
                                   'file_offset': '0x%x' % sections[name]['offset'],
                                   'size': sections[name]['size']})
