@@ -112,7 +112,18 @@ def shard(c):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ bash build.sh $TMPDIR/b2', '$ python3 verify.py $TMPDIR/b2/reference/objects', 'RE-001-node115-foundation-small-map-drop-bool-rows a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 1 bytes 294 raw equal 271 controls rejected 1', '$ python3 verify.py', 'RE-001-node115-foundation-small-map-drop-bool-rows a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 1 bytes 294 raw equal 271 controls rejected 1', 'scratch scan: #115 FDEs of 294 bytes equal to the drop_only body outside its relocation fields:', '0x2de1da0']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('objdirs', nargs='*')
     ap.add_argument('--write', action='store_true')
