@@ -1,14 +1,14 @@
-Linux x86-64 node #115, base f4e05bfc79d plus the #3927 step sampler registration. Static only.
+Linux x86-64 node #115, base 3e715b6c7c1 plus the #3927 artifact startup registration. Static only.
 Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 $ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 853,
-   "bytes": 672206,
-   "compared": 850,
-   "raw_equal": 850,
-   "compared_bytes": 664509
+   "functions": 854,
+   "bytes": 674325,
+   "compared": 851,
+   "raw_equal": 851,
+   "compared_bytes": 666628
   },
   "B own-location": {
    "functions": 14,
@@ -18,8 +18,8 @@ $ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/
    "compared_bytes": 0
   },
   "B own-location-majority": {
-   "functions": 15,
-   "bytes": 228510,
+   "functions": 14,
+   "bytes": 226391,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -49,10 +49,10 @@ $ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/
  "total_function_windows": {
   "functions": 886,
   "bytes": 1061462,
-  "compared": 850,
-  "raw_equal": 850,
+  "compared": 851,
+  "raw_equal": 851,
   "normalized_only": 0,
-  "compared_bytes": 664509
+  "compared_bytes": 666628
  }
 }
 $ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/verify.py
@@ -72,7 +72,7 @@ $ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/
  }
 }
 $ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/checks.py
-closure FDEs 99 {'A': 65, 'B': 32, 'absent': 2}
+closure FDEs 99 {'A': 66, 'B': 31, 'absent': 2}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
   closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
 A windows whose owners.tsv proved owner is not node-runtime 15 1712
