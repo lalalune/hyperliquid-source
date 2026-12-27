@@ -159,6 +159,11 @@ class EmulatedClockOptions:
         # 0x6025b70 sign-extends 32-bit int micros (%esi -> %rax) before
         # lock add %rax,0x40(%rdi), and the tail-jump passes %esi unchanged.
         duration_us = _i32(duration_us, "duration")
+        if duration_us < 0:
+            # A negative sleep is no duration: it would move the
+            # emulated offset backwards (NowMicros wrapping near
+            # 2**64) and hand a negative span to the real sleep.
+            raise ValueError("duration must not be negative")
         mock = _flag(self.mock_sleep, "mock_sleep")
         elapse = _flag(self.time_elapse_only_sleep,
                        "time_elapse_only_sleep")
