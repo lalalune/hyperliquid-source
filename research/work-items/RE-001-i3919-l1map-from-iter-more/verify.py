@@ -220,7 +220,18 @@ def rebuild(packet, image, spec, source):
     return bodies, json.dumps(doc, indent=1) + "\n"
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ python3 verify.py --write   (two rustc builds of probe.rs, compare, controls; writes bodies.bin and records.json)', 'rebuilt twice with identical bodies: 2 distinct functions', 'packet: RE-001-i3919-l1map-from-iter-more', 'functions: 3', 'bytes: 1131', 'relocation_fields: 25', 'compared_bytes: 1031', 'fields_reaching_a_function: 21', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 11', 'rebuilt_callee_differs: 7', 'rejected_byte_flips: 1031', 'rejected_shifts: 3', 'PASS', 'exit=0', '$ python3 verify.py   (rebuild must equal the committed bodies and records)', 'rebuilt twice with identical bodies: 2 distinct functions', 'packet: RE-001-i3919-l1map-from-iter-more', 'functions: 3', 'bytes: 1131', 'relocation_fields: 25', 'compared_bytes: 1031', 'fields_reaching_a_function: 21', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 11', 'rebuilt_callee_differs: 7', 'rejected_byte_flips: 1031', 'rejected_shifts: 3', 'PASS', 'exit=0', '$ python3 verify.py --static', 'packet: RE-001-i3919-l1map-from-iter-more', 'functions: 3', 'bytes: 1131', 'relocation_fields: 25', 'compared_bytes: 1031', 'fields_reaching_a_function: 21', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 11', 'rebuilt_callee_differs: 7', 'rejected_byte_flips: 1031', 'rejected_shifts: 3', 'PASS', 'exit=0']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(packet, source="probe.rs"):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     image = Image()
     spec = json.loads((packet / "spec.json").read_text())
     if "--static" not in sys.argv:
