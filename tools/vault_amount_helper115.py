@@ -334,6 +334,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x73 and ((window[pos + 1] >> 3) & 7) in (3, 6, 7):
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("dq shift memory operand at %#x" % va)
+        value = immediate(1) & 0xFF
+        return finish({3: "psrldq", 6: "psllq", 7: "pslldq"}[reg & 7], rm, ("i", value), 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -916,6 +923,21 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("psrldq", "psllq", "pslldq"):
+            count = row.b[1]
+            value = self.xmm[row.a[1]]
+            if op == "pslldq":
+                value = (value << (8 * count)) & ((1 << 128) - 1) if count < 16 else 0
+            elif op == "psrldq":
+                value = value >> (8 * count) if count < 16 else 0
+            else:
+                out = 0
+                for i in range(2):
+                    lane = (value >> (64 * i)) & ((1 << 64) - 1)
+                    lane = (lane << count) & ((1 << 64) - 1) if count < 64 else 0
+                    out |= lane << (64 * i)
+                value = out
+            self.xmm[row.a[1]] = value
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
