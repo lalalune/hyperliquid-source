@@ -27,6 +27,7 @@ class FeesTaggedRelocations(unittest.TestCase):
         cls.result, cls.previous, cls.image = load("comparison.json"), load("previous.json")["windows"], engine.Image()
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'comparison.json', 'content.json', 'contradicted.json', 'offline.log', 'origins.json', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'texts.json', 'windows.json', 'witnesses.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
