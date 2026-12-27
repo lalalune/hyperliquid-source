@@ -32,6 +32,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 BINARY_REL = os.path.join("artifacts", "node", "115", "hl-node")
 BINARY_SIZE = 105896032
@@ -120,7 +145,7 @@ def main():
     for ex in exhibits:
         s, e = int(ex["range"][0], 16), int(ex["range"][1], 16)
         stored = open(os.path.join(pkt, ex["name"] + ".objdump.txt")).read()
-        strict = sum(1 for l in stored.splitlines() if STRICT.match(l))
+        strict = sum(1 for l in _split_ascii_lines(stored) if STRICT.match(l))
         if strict == ex["strict"]:
             ok("strict count %s = %d" % (ex["name"], strict))
         else:
@@ -130,7 +155,7 @@ def main():
             ["objdump", "-d", "--start-address=%#x" % s,
              "--stop-address=%#x" % e, binary],
             capture_output=True, text=True, check=True).stdout
-        regen = "\n".join(out.splitlines()[2:]) + "\n"
+        regen = "\n".join(_split_ascii_lines(out)[2:]) + "\n"
         if regen == stored:
             ok("objdump regen %s" % ex["name"])
         else:
