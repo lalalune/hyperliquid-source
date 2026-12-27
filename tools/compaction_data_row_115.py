@@ -323,9 +323,18 @@ def format_row_bytes(label, metrics):
     def at(key):
         # map<int, double> keys are exact ints: a bool/float key
         # in the dict never aliases the int key being read.
+        matches = []
         for stored, value in metrics.items():
-            if type(stored) is int and stored == key:
-                return _double(value, "metric %d" % key)
+            if type(stored) is int:
+                native = stored & 0xFFFFFFFF
+                if native >= 1 << 31:
+                    native -= 1 << 32
+                if native == key:
+                    matches.append(value)
+        if len(matches) > 1:
+            raise ValueError("metric map keys collide at native int width")
+        if matches:
+            return _double(matches[0], "metric %d" % key)
         raise KeyError("map::at: missing metric key %d" % key)
 
     # 0x5eed719..0x5eedb61 (main.txt): all 21 map::at / inlined lower_bound
