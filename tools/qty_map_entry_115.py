@@ -374,6 +374,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        # AVX-512 mask shift by imm8 (VEX.L1.66.0F3A
+        # 30-33 /r ib): kshiftrb/kshiftrw opcode 30,
+        # kshiftrd/kshiftrq 31, kshiftlb/kshiftlw 32,
+        # kshiftld/kshiftlq 33, W=0 for b/d and W=1
+        # for w/q.  The VEX L bit is an opcode
+        # extension here and must be set, pp must be
+        # 01 (66), VEX.vvvv must be 1111 (unused),
+        # dest k is the ModRM reg (R must be set,
+        # k0-k7), src k is the ModRM r/m, register
+        # form only (mod=3), imm8 is carried in cc.
+        # X/B are ignored by the CPU for this form.
+        # Anything else falls through to
+        # EvidenceError.
+        _vex = window[pos:pos + 5]
+        if (_vex[0] & 0x9F == 0x83 and _vex[1] & 0x7F == 0x79
+                and _vex[2] in (0x30, 0x31, 0x32, 0x33)):
+            _op = {(0x30, 0): "kshiftrb", (0x30, 1): "kshiftrw",
+                   (0x31, 0): "kshiftrd", (0x31, 1): "kshiftrq",
+                   (0x32, 0): "kshiftlb", (0x32, 1): "kshiftlw",
+                   (0x33, 0): "kshiftld",
+                   (0x33, 1): "kshiftlq"}[(_vex[2], _vex[1] >> 7)]
+            _modrm = _vex[3]
+            if _modrm >> 6 != 3:
+                raise EvidenceError("kshift register at %#x" % va)
+            pos += 5
+            return finish(_op, ("k", (_modrm >> 3) & 7),
+                          ("k", _modrm & 7),
+                          {"b": 1, "w": 2, "d": 4, "q": 8}[_op[-1]],
+                          cc=_vex[4])
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1555,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kshiftlb", "kshiftlw", "kshiftld", "kshiftlq", "kshiftrb", "kshiftrw", "kshiftrd", "kshiftrq"):
+            # AVX-512 mask shift by imm8
+            # (VEX.L1.66.0F3A 30-33 /r ib):
+            # dest k (row.a) is src k (row.b)
+            # shifted left (kshiftl*) or right
+            # logically (kshiftr*) by imm8 (cc)
+            # within the operand width (8/16/32/
+            # 64 bits for b/w/d/q); a shift at
+            # or above the width gives zero and
+            # high source bits are ignored, so
+            # the result is zero-extended above
+            # the width.  These emulators had
+            # no k model in some modules, so
+            # Machine carries self.k[0..7].
+            # Native-verified against
+            # AVX512BW/DQ execution.  The source
+            # is read before dest is written,
+            # so dest may alias the source.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"b": 8, "w": 16, "d": 32, "q": 64}[op[-1]]
+            mask = (1 << bits) - 1
+            value = self.k[row.b[1]] & mask
+            if row.cc >= bits:
+                value = 0
+            elif op.startswith("kshiftl"):
+                value = (value << row.cc) & mask
+            else:
+                value >>= row.cc
+            self.k[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
