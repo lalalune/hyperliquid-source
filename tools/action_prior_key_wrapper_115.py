@@ -9,6 +9,21 @@ machine states with all callees replaced by recording stubs, and compares the
 observable behaviour with an independent pure-Python model.  Nothing is
 executed from the binary: bytes are only read and interpreted.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -69,7 +84,7 @@ def load_binary(path=BINARY):
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise Fail('input binary digest differs from node #115')
-    text = next(s for s in elf_index.sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in elf_index.sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return data, text
 
 
@@ -1031,7 +1046,7 @@ def controls(code, sinks, jcc, reference, data):
         k = first_diff_code(PatchedCode(code, patches))
         rows.append(('invert-jcc-%#05x' % off, 'byte-damage', int(k >= 0), k))
     # out-of-range and mismatched inputs
-    st = states[next(k for k, r in enumerate(reference) if r[2] and r[2][-1][0].startswith('tail@'))]
+    st = states[_next_required((k for k, r in enumerate(reference) if r[2] and r[2][-1][0].startswith('tail@')), "k matching r[2] and r[2][-1][0].startswith('tail@')")]
     probes = [
         ('entry-outside-text', lambda: run_case(code, 0x1000, sink, st)),
         ('entry-past-section', lambda: run_case(code, code.text['address'] + code.text['size'] + 8, sink, st)),
