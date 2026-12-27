@@ -415,8 +415,7 @@ def disasm_rows(data, start, end):
     finally:
         Path(name).unlink()
     rows = []
-    pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*'
-                     r'\t(.*)$')
+    pat = re.compile('^\\s+([0-9a-f]+):\\t((?:[0-9a-f]{2} )+)\\s*\\t(.*)\\Z', flags=re.ASCII)
     for line in text.splitlines():
         m = pat.match(line)
         if m:
@@ -676,7 +675,7 @@ def body_structure(data, start, end):
         if ins == 'ret' or ins.startswith('ret '):
             rets.append(va)
         if mnem.startswith('j'):
-            m = re.match(r'^j\w+\s+([0-9a-f]+)', ins)
+            m = re.match('^j\\w+\\s+([0-9a-f]+)', ins, flags=re.ASCII)
             if m and int(m.group(1), 16) < va:
                 backward.add(int(m.group(1), 16))
         if 'lock' in ins:
