@@ -6,6 +6,25 @@ from pathlib import Path
 import struct
 
 import foundation_libstdcxx_abi as elf
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-002-node115-versioned-imports/evidence.json"
 VERSIONS = {"GLIBC_2.39", "GLIBCXX_3.4.30"}
@@ -54,7 +73,7 @@ def derive(data):
     for index in range(census["symbols"]):
         so = symbols["offset"] + index * elf.SYM.size
         vo = versions["offset"] + index * 2
-        raw, = struct.unpack_from("<H", data, vo)
+        raw, = _unpack_from_strict("<H", data, vo)
         owner = version_records.get(raw & 0x7fff)
         if owner is None or owner["version"] not in VERSIONS:
             continue
