@@ -13,6 +13,7 @@ CENSUS = ROOT / "research/work-items/RE-008-alt-state-decoders/census.py"
 
 class RowsHintedSecondCopy(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/agents.rs', 'harness/l/src/book.rs', 'harness/l/src/bridge.rs', 'harness/l/src/exch.rs', 'harness/l/src/extra.rs', 'harness/l/src/levels.rs', 'harness/l/src/lib.rs', 'harness/l/src/prealloc.rs', 'harness/l/src/records.rs', 'harness/l/src/small.rs', 'harness/l/src/trackers.rs', 'harness/l/src/votes.rs', 'harness/u/Cargo.toml', 'harness/u/src/lib.rs', 'offline.log', 'plan.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
