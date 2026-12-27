@@ -44,7 +44,7 @@ EXPECTED_SITES = [0x63D4EED, 0x63D4F2B, 0x63D50AF, 0x63D50E7, 0x63D5267, 0x63D52
 EXPECTED_REJOINS = [0x63D4EF2, 0x63D4F30, 0x63D50B4, 0x63D50EC, 0x63D526C, 0x63D52A1]
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 CALL_RE = re.compile(r"^\s*([0-9a-f]+):\t[0-9a-f ]+\tcall\s+([0-9a-f]+)")
-RET_RE = re.compile(r"^\s*([0-9a-f]+):\t[0-9a-f ]+\tret\s*$")
+RET_RE = re.compile('^\\s*([0-9a-f]+):\\t[0-9a-f ]+\\tret\\s*\\Z', flags=re.ASCII)
 
 FAILURES = []
 PASSES = []
@@ -68,8 +68,7 @@ PASSES = []
 _U64 = (1 << 64) - 1
 _HEX_RE = re.compile(r"0x[0-9a-fA-F]+\Z")
 _RANGE_RE = re.compile(
-    r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
-    r"(?:\s*\((\d+) bytes\))?\s*\Z")
+    '\\s*(0x[0-9a-fA-F]+)\\s*\\.\\.\\s*(0x[0-9a-fA-F]+)(?:\\s*\\((\\d+) bytes\\))?\\s*\\Z', flags=re.ASCII)
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
     r"([a-z][a-z0-9]*)(?: +(\S(?:.*\S)?))?\Z")
@@ -600,7 +599,7 @@ def parse_fdes(data, secs):
 SKIP_KEYS = {"cited_not_claimed", "cited", "census", "raw_e8_census_top",
              "next_caller", "next_question", "fde",
              "direct_reference_scan", "text_scan", "cfg_edges"}
-RANGE_RE = re.compile(r"^0x[0-9a-f]+\.\.0x[0-9a-f]+$")
+RANGE_RE = re.compile('^0x[0-9a-f]+\\.\\.0x[0-9a-f]+\\Z', flags=re.ASCII)
 
 
 def is_addr(v):
