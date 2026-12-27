@@ -60,6 +60,46 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 TOOL = Path(__file__).resolve()
 ROOT = TOOL.parents[1]
@@ -651,7 +691,7 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_ascii_ws_strip(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -1119,9 +1159,9 @@ def parse_objdump(path):
     ins = []
     for line in lines:
         if parse_line(line) is not None:
-            addr_text = line.split(":", 1)[0].strip()
+            addr_text = _ascii_ws_strip(line.split(":", 1)[0])
             ins.append((int(addr_text, 16),
-                        line.split("\t", 2)[2].strip()))
+                        _ascii_ws_strip(line.split("\t", 2)[2])))
     if not ins:
         raise ValueError("objdump exhibit has no instruction")
     return ins
@@ -1161,7 +1201,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
                 raise ValueError("continuation does not tile: %r" % line)
-            cont_bytes = line.split("\t")[1].strip().split(" ")
+            cont_bytes = _ascii_ws_strip(line.split("\t")[1]).split(" ")
             strict[-1] = (addr_text, " ".join(shown + cont_bytes),
                           mnemonic, operands)
             continue
@@ -1275,7 +1315,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             cont_bytes = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+                _ascii_ws_strip(line.split("\t")[1]).replace(" ", ""))
             if cont_addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             if claimed is not None and claimed[
@@ -1478,7 +1518,7 @@ def _objdump_bytes(lines, start, end):
             if addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             shown = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+                _ascii_ws_strip(line.split("\t")[1]).replace(" ", ""))
             out += shown
             expect = addr + len(shown)
             continue
@@ -1618,7 +1658,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         nop_sites = tuple(int(row[0], 16) for row in rows
-                          if "nop" in (row[2] + " " + row[3]).split()[:5])
+                          if "nop" in _ascii_ws_split(row[2] + " " + row[3])[:5])
         _require(nop_sites == NOP_SITES,
                  "%s nop sites are not exact" % name)
         _require(strict - len(nop_sites) == 417,
