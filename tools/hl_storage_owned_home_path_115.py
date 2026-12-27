@@ -641,6 +641,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and 0x30 <= window[pos] <= 0x35:
+            # SSE4.1 zero-extending moves pmovzx*.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x30: "pmovzxbw", 0x31: "pmovzxbd", 0x32: "pmovzxbq",
+                    0x33: "pmovzxwd", 0x34: "pmovzxwq", 0x35: "pmovzxdq"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1231,6 +1239,21 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmovzxbw", "pmovzxbd", "pmovzxbq",
+                    "pmovzxwd", "pmovzxwq", "pmovzxdq"):
+            src_size, dst_size = {"pmovzxbw": (1, 2), "pmovzxbd": (1, 4),
+                                  "pmovzxbq": (1, 8), "pmovzxwd": (2, 4),
+                                  "pmovzxwq": (2, 8), "pmovzxdq": (4, 8)}[op]
+            count = 16 // dst_size
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = self.memory.read(
+                    self.address(row.b), src_size * count)
+            self.xmm[row.a[1]] = sum(
+                ((source >> (8 * src_size * lane))
+                 & ((1 << (8 * src_size)) - 1)) << (8 * dst_size * lane)
+                for lane in range(count))
         else:
             self.step_vector(row, op)
         return row.next
