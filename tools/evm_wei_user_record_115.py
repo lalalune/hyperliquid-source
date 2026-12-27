@@ -71,10 +71,12 @@ class Image:
             fail("input binary SHA-256 does not match node #115")
         self.data = data
         self.secs = elf_index.sections(data)
-        # SHT_NOBITS sections have no file bytes and are never used for VA reads.
+        # SHT_NULL/SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
-                       if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+                       if s["type"] not in (0, 8) and s["address"] and s["size"]]
+        rela = next((s for s in self.secs if s["name"] == ".rela.dyn" and s["type"] not in (0, 8)), None)
+        if rela is None or rela["size"] % 24 or rela["offset"] + rela["size"] > len(data):
+            fail("missing or truncated .rela.dyn section")
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -83,7 +85,9 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = next((s for s in self.secs if s["name"] == ".text" and s["type"] not in (0, 8)), None)
+        if self.text is None:
+            fail("missing file-backed .text section")
 
     def import_name(self, slot):
         ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
@@ -116,10 +120,14 @@ class Image:
         return None, None
 
     def read(self, va, size):
-        name, off = self.section_of(va)
-        if name is None:
-            fail(f"read outside file-backed sections at {va:#x}")
-        return self.data[off:off + size]
+        if type(size) is not int or size <= 0:
+            fail(f"read size must be positive at {va:#x}")
+        for addr, off0, sec_size, _name in self.mapped:
+            if addr <= va and va + size <= addr + sec_size:
+                off = off0 + va - addr
+                if off + size <= len(self.data):
+                    return self.data[off:off + size]
+        fail(f"read outside file-backed sections at {va:#x}")
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
@@ -131,7 +139,10 @@ class Image:
         t = self.text
         if not (t["address"] <= va and va + size <= t["address"] + t["size"]):
             fail(f"code outside .text at {va:#x}")
-        return self.data[va - t["address"] + t["offset"]:va - t["address"] + t["offset"] + size]
+        off = va - t["address"] + t["offset"]
+        if off + size > len(self.data):
+            fail(f"code outside .text at {va:#x}")
+        return self.data[off:off + size]
 
 
 def fde_rows(image, starts):
