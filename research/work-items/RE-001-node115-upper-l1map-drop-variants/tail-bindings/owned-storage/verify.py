@@ -15,6 +15,18 @@ sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['start layout bytes raw non_field slots skips calls', '0x15acda0 Mixed 52 44 44 2 2 5', '0x174ee40 Mixed 52 44 44 2 2 5', '0x23085b0 Triple 96 84 84 3 6 1', '0x2308610 Twins 66 58 58 2 4 1', '0x2abc870 Mixed 52 44 44 2 2 5', '0x2e7bfc0 Mixed 52 44 44 2 2 2', '0x5b1b7f0 Triple 96 87 84 3 6 4', '0x5b1b850 Twins 66 60 58 2 4 2']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-owned-storage.json")
