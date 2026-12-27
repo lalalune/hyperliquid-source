@@ -93,7 +93,15 @@ def _second_map(second):
     if type(second) is not dict or any(type(key) is not int
                                        for key in second):
         raise TypeError("second must be a dict with exact int keys")
-    return second
+    normalized = {}
+    for key, value in second.items():
+        native = key & 0xFFFFFFFF
+        if native >= 1 << 31:
+            native -= 1 << 32
+        if native in normalized:
+            raise TypeError("second map keys collide at native int width")
+        normalized[native] = value
+    return normalized
 
 
 HEADER_FMT = "\n** Compaction Stats [%s] **\n"
