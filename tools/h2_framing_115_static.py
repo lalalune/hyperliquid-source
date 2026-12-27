@@ -18,6 +18,31 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -73,8 +98,8 @@ class Image:
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
                 dst, info, addend = struct.unpack_from('<QQq', self.data, off)
                 require(dst not in self.relocations, 'duplicate relocation destination')
-                self.relocations[dst] = dict(slot=hex(dst), kind=info & 0xffffffff,
-                    symbol_index=info >> 32, addend=addend, file_offset=hex(off),
+                self.relocations[dst] = dict(slot=_hex_strict(dst), kind=info & 0xffffffff,
+                    symbol_index=info >> 32, addend=addend, file_offset=_hex_strict(off),
                     record_hex=self.data[off:off + 24].hex())
         self.md = Cs(CS_ARCH_X86, CS_MODE_64)
         self.md.detail = True
@@ -127,14 +152,14 @@ class Image:
             require(end >= 0, 'unterminated dynsym name')
             row['symbol'] = self.data[off:end].decode('ascii')
         elif row['kind'] == 8:
-            row['target'] = hex(row['addend'])
+            row['target'] = _hex_strict(row['addend'])
             owner = self.owner(row['addend'])
             if owner:
-                row['target_fde'] = [hex(owner['start']), hex(owner['end'])]
+                row['target_fde'] = [_hex_strict(owner['start']), _hex_strict(owner['end'])]
         return row
 
 def instruction(ins):
-    return {'va': hex(ins.address), 'bytes': bytes(ins.bytes).hex(),
+    return {'va': _hex_strict(ins.address), 'bytes': bytes(ins.bytes).hex(),
             'mnemonic': ins.mnemonic, 'operands': ins.op_str}
 
 def exception_sites(image, frame, starts):
@@ -172,12 +197,12 @@ def exception_sites(image, frame, starts):
         require(previous <= start <= start + length <= frame['end'], 'LSDA interval invalid')
         require(pad is None or pad in starts, 'landing pad not an instruction')
         previous = start + length
-        rows.append({'start': hex(start), 'end_exclusive': hex(start + length),
-                     'landing_pad': hex(pad) if pad else None, 'action_index': action,
+        rows.append({'start': _hex_strict(start), 'end_exclusive': _hex_strict(start + length),
+                     'landing_pad': _hex_strict(pad) if pad else None, 'action_index': action,
                      'hex': data[first:pos].hex()})
     require(pos == end, 'LSDA table overrun')
-    return {'va': hex(va), 'header_and_call_sites_hex': data[begin:end].hex(),
-            'type_encoding': typ, 'type_table_file_offset': hex(type_base) if type_base else None,
+    return {'va': _hex_strict(va), 'header_and_call_sites_hex': data[begin:end].hex(),
+            'type_encoding': typ, 'type_table_file_offset': _hex_strict(type_base) if type_base else None,
             'action_records_decoded': False, 'rows': rows}
 
 
@@ -211,7 +236,7 @@ def incoming_census(image):
             if start not in decoded:decoded[start]={i.address:i for i in image.decode(start,owner['end'])}
             ins=decoded[start].get(va)
             if ins is None or ins.mnemonic not in ('call','jmp'):continue
-            result.append(dict(site=hex(va),owner=[hex(start),hex(owner['end'])],target_or_slot=hex(dst),indirect_slot=indirect,bytes=bytes(ins.bytes).hex()))
+            result.append(dict(site=_hex_strict(va),owner=[_hex_strict(start),_hex_strict(owner['end'])],target_or_slot=_hex_strict(dst),indirect_slot=indirect,bytes=bytes(ins.bytes).hex()))
     result.sort(key=lambda x:int(x['site'],16))
     return result
 
@@ -236,15 +261,15 @@ def analyze(data, *, identity=True):
                     dst=i.address+i.size+op.mem.disp;binding=image.binding(dst)
                     if binding:
                         selected=selected_writer(image,dst,8);require(len(selected)==1,'ambiguous slot')
-                        bindings[hex(dst)]=binding
-                    rip.append(dict(site=hex(i.address),target=hex(dst),binding=binding))
+                        bindings[_hex_strict(dst)]=binding
+                    rip.append(dict(site=_hex_strict(i.address),target=_hex_strict(dst),binding=binding))
             if i.mnemonic in ('call','jmp'):
-                op=i.operands[0];edge=dict(site=hex(i.address),instruction=instruction(i))
+                op=i.operands[0];edge=dict(site=_hex_strict(i.address),instruction=instruction(i))
                 if op.type==X86_OP_IMM:
-                    target=op.imm;owner=image.owner(target);edge.update(target=hex(target),fde=owner)
+                    target=op.imm;owner=image.owner(target);edge.update(target=_hex_strict(target),fde=owner)
                 calls.append(edge)
         f=fdes[0];cie=image.cies[f['cie']]
-        bodies[name]=dict(start=hex(a),end=hex(z),bytes=z-a,sha256=digest(raw),fde=f,cie=cie,
+        bodies[name]=dict(start=_hex_strict(a),end=_hex_strict(z),bytes=z-a,sha256=digest(raw),fde=f,cie=cie,
             fde_bytes=image.read(f['fde'],struct.unpack('<I',image.read(f['fde'],4))[0]+4).hex(),cie_bytes=image.read(cie['va'],struct.unpack('<I',image.read(cie['va'],4))[0]+4).hex(),
             instructions=[instruction(i) for i in ins],calls=calls,rip=rip,
             lsda=exception_sites(image,f,starts))
@@ -280,7 +305,7 @@ def native_rows(text,start,end):
         a,raw=rows[i]
         if raw==b'\xf0':
             require(i+1<len(rows) and rows[i+1][0]==a+1,'unpaired LOCK prefix')
-            raw+=rows[i+1][1];joins.append(hex(a));i+=1
+            raw+=rows[i+1][1];joins.append(_hex_strict(a));i+=1
         out.append((a,raw));i+=1
     require(bool(out) and out[0][0]==start and out[-1][0]+len(out[-1][1])==end,'incomplete native export')
     require(all(a+len(x)==b for (a,x),(b,_) in zip(out,out[1:])),'native gap')
