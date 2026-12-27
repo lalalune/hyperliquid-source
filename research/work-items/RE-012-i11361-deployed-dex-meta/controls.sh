@@ -20,8 +20,8 @@ PY
         *) echo "$1: did not build" ;;
     esac
 }
-check "a new DEX has the table 49" deployed_dexs.rs 'const NEW_DEX_TABLE: u32 = 50;' 'const NEW_DEX_TABLE: u32 = 49;'
+check "a built-in table 51" deployed_dexs.rs 'if id >= FIRST_CUSTOM_MARGIN_TABLE_ID {' 'if id > FIRST_CUSTOM_MARGIN_TABLE_ID + 1 {'
 check "no tiers count as 1" deployed_dexs.rs 'map_or(3,' 'map_or(1,'
-check "a Star DEX has the scale 1" deployed_dexs.rs '(PerpGrowthMode::Enabled, 5.0)' '(PerpGrowthMode::Enabled, 1.0)'
+check "a Star DEX has the scale 1" deployed_dexs.rs '(PerpGrowthMode::Enabled, 5.0, None)' '(PerpGrowthMode::Enabled, 1.0, None)'
 check "the halted assets are those of the first created DEX" deployed_dexs.rs 'let first = slot.pdi.0 as u64 * ASSETS_PER_DEX;' 'let first = ASSETS_PER_DEX;'
 check "noCross is strictIsolated" deployed_dexs.rs '1 => PerpMarginMode::NoCross,' '1 => PerpMarginMode::StrictIsolated,'

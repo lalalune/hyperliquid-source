@@ -59,6 +59,9 @@ CODE = {
     0x5484EE6: ("498d5660", "the time of the block ..."),
     0x5484EF0: ("895038", "... goes to row +0x38 ..."),
     0x5484EF3: ("48894830", "... and +0x30"),
+    # the last check of the startup 0x595aff0 (rbx = version of the state, rax = that of the release)
+    0x595B108: ("4839c3", "the two hardfork versions are compared ..."),
+    0x595B10B: ("7505", "... and any other version is an error"),
     # evmUserModify 0x2c1d590 (rbx = Exchange, ebp = the choice)
     0x2C1D5A1: ("89cd", "the choice"),
     0x2C1D5A6: ("4889f3", "rbx = Exchange"),

@@ -5,6 +5,9 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-std-env-process-probe"
@@ -53,7 +56,7 @@ class StdEnvProcessTests(unittest.TestCase):
                 self.m.TARGETS[start] = row
 
     def test_registry_rows(self):
-        live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
+        live = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in self.m.join.load_registry(ROOT)["windows"]}
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertGreater(len(rows), 0)
         for w in rows:

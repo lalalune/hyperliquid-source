@@ -6,6 +6,9 @@ import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import unfilled  # noqa: E402  (default pattern: relocation-fill packets only, which include the RE-002 i11390 waves)
+
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-002-i11390-btree-set-bulk-push-3593650-115"
 SHARD = ROOT / "research/byte-windows/re-002-i11390-btree-set-bulk-push-3593650.json"
@@ -66,7 +69,8 @@ class BTreeSetBulkPush(unittest.TestCase):
     def test_registered_window_names_this_record(self):
         windows = json.loads(SHARD.read_text())["windows"]
         self.assertEqual(len(windows), 1)
-        window, record = windows[0], self.meta["records"][0]
+        # The row as this packet registered it, before the RE-002 rust-alloc relocation wave filled its fields from #115.
+        window, record = unfilled(windows[0]), self.meta["records"][0]
         self.assertEqual((window["id"], window["start"], window["end"]), (record["id"], record["start"], record["end"]))
         self.assertEqual(window["source"]["body_sha256"], record["source_body_sha256"])
         self.assertEqual(window["target_body_sha256"], record["target_body_sha256"])

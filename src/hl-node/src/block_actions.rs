@@ -222,6 +222,8 @@ struct Planned {
     /// The account that `vaultAddress` names, and the index of the action.
     named: Option<(Address, usize)>,
     multi_sig: Option<PlannedMultiSig>,
+    /// The broadcaster of the bundle of the action (`0x58674cf`).
+    broadcaster: Option<Address>,
     step: Step,
 }
 
@@ -394,6 +396,8 @@ pub(crate) fn plan(
 ) -> Result<Option<Plan>, String> {
     static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
     let mut bundles = Vec::new();
+    // One for each action of a bundle.
+    let mut senders = Vec::new();
     let mut sub_ms_ns = 0;
     let (time_ms, records) = if let Some(rest) = payload.strip_prefix(&MAGIC) {
         let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
@@ -418,6 +422,7 @@ pub(crate) fn plan(
         } else if bundles.is_empty() {
             return Ok(None);
         }
+        senders.extend(bundles.iter().flat_map(|bundle| bundle.actions().map(|_| bundle.broadcaster)));
         let records = bundles.iter().flat_map(|bundle| bundle.actions()).collect();
         let secs = u64::try_from(client_payload.timestamp_secs)
             .map_err(|_| "block time out of range".to_owned())?;
@@ -472,6 +477,7 @@ pub(crate) fn plan(
             known_user: action_class(body.variant().canonical_tag as u16) == Some(SignerClass::KnownUser),
             named: record.vault_address.map(|named| (named, body.variant().index)),
             multi_sig: multi_sig_plan,
+            broadcaster: senders.get(index).copied(),
             step,
         });
     }
@@ -825,24 +831,18 @@ impl Plan {
         }
         for (index, action) in self.actions.iter().enumerate() {
             let known = match &action.step {
-                Step::Noop | Step::BigBlocks(_) | Step::DisplayName(_) | Step::ConvertMultiSig(_) => true,
+                Step::Noop | Step::BigBlocks(_) | Step::DisplayName(_) | Step::ConvertMultiSig(_) | Step::Cancel(_) => true,
                 // A named one needs the volume of the account.
                 Step::ApproveAgent { name, .. } => name.is_none(),
                 _ => false,
             };
-            if !known || action.named.is_some() {
+            // Cancels inside a `multiSig` were not compared with #115.
+            let nested = action.multi_sig.is_some() && matches!(action.step, Step::Cancel(_));
+            if !known || nested || action.named.is_some() {
                 return Err(format!("action {index}: it needs more of the state file than hl-node uses"));
             }
         }
-        let now = schedule_cancel::moment(self.time_ms).ok_or("block time out of range")?;
-        let (days, secs, ns) = now.fields();
-        let now = exchange::action_dispatch::schedule_cancel::Moment::new(days, secs, ns + self.sub_ms_ns)
-            .ok_or("block time out of range")?;
-        let due = |deadline| deadline <= now;
-        if ledgers.scheduled_cancels.entries.values().any(|entry| entry.deadline.is_some_and(due)) {
-            return Err("a scheduled cancel is due, and hl-node does not use the orders of the state file".into());
-        }
-        Ok(())
+        schedule_cancel::precise(self.time_ms, self.sub_ms_ns).map(drop).ok_or_else(|| "block time out of range".into())
     }
 
     #[cfg(test)]
@@ -965,7 +965,11 @@ impl Plan {
             if cancel_at_cap {
                 perp_ledger::cancel_at_cap(venue)?;
             }
-            if new_bucket {
+            if let Some(started) = started.as_mut().filter(|_| new_bucket) {
+                for user in schedule_cancel::take_due(scheduled_cancels, previous_ms, (time_ms, self.sub_ms_ns)) {
+                    started.orders.cancel_all(&user)?;
+                }
+            } else if new_bucket {
                 let spot_pairs = deployment
                     .as_ref()
                     .and_then(|d| d.spot_market.as_ref())
@@ -1540,6 +1544,17 @@ impl Planned {
         };
         let replay = &mut *state.replay;
         let had_row = replay.usage.contains_key(&signer);
+        if let Some(started) = state.started.as_mut() {
+            // `0x5484961..0x5484b65`, before the action counts as an attempt: the account
+            // is a signer (`0x3c3d240`), or the bundle comes from a broadcaster.
+            let sent = self.broadcaster.is_some_and(|sender| started.broadcasters.contains(&sender));
+            if !had_row && !sent && !started.signers.contains(&signer) {
+                return Ok(ActionResult::Rejected(action_dispatch::checks::MISSING_USER));
+            }
+            if !replay.rings.contains_key(&key) {
+                started.new_rings.push(key);
+            }
+        }
         let mut usage = replay.usage.get(&signer).copied().unwrap_or_default();
         let admitted = ReplayAdmission {
             counters: &mut replay.counters,
@@ -1550,6 +1565,9 @@ impl Planned {
         .admit(&self.context, clock, weight);
         if had_row || usage != ExpiryUsage::default() {
             replay.usage.insert(signer, usage);
+            if let Some(started) = state.started.as_mut().filter(|_| !had_row) {
+                started.new_usage.push(signer);
+            }
         }
         if let Err(error) = admitted {
             return Ok(ActionResult::Rejected(error.tag()));
@@ -1563,6 +1581,7 @@ impl Planned {
         let result = match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
+            Step::Cancel(rows) if state.started.is_some() => state.cancel_in_file(&signer, rows)?,
             Step::Cancel(rows) if state.is_frozen(&signer, rows.iter().map(|(asset, _)| *asset)) => {
                 ActionResult::Rejected(FROZEN_TOKEN)
             }
@@ -2019,6 +2038,25 @@ impl State<'_> {
         false
     }
 
+    /// A cancel of orders of the state file. #115 looks up the assets of all rows
+    /// before the first cancel, and only then asks if a token is frozen.
+    fn cancel_in_file(&mut self, user: &Address, rows: Vec<(u32, OrderId)>) -> Result<ActionResult, String> {
+        let owner = self.effective_user(user);
+        let orders = &mut self.started.as_mut().ok_or("no state file")?.orders;
+        let mut places = Vec::with_capacity(rows.len());
+        for (asset, id) in rows {
+            match orders.place(asset)? {
+                Ok(place) => places.push((place, id)),
+                Err(tag) => return Ok(ActionResult::Rejected(tag)),
+            }
+        }
+        if places.iter().any(|(place, _)| orders.is_frozen(&owner, *place)) {
+            return Ok(ActionResult::Rejected(FROZEN_TOKEN));
+        }
+        let cancelled = places.into_iter().map(|(place, id)| orders.cancel(user, place, id));
+        Ok(ActionResult::Cancelled(cancelled.collect::<Result<_, _>>()?))
+    }
+
     /// Whether `asset` is a pair of the stored spot market.
     fn spot_pair(&self, asset: u32) -> bool {
         let pairs = self.deployment.as_ref().and_then(|d| d.spot_market.as_ref()).map_or(0, |m| m.pairs.pairs.len());
@@ -2137,6 +2175,7 @@ mod tests {
     mod register_referrer;
     mod set_global;
     mod set_referrer;
+    mod state_orders;
 
     use super::*;
     use crate::fee_tiers::FeeTiers;
@@ -2207,6 +2246,7 @@ mod tests {
             known_user: false,
             named: None,
             multi_sig: None,
+            broadcaster: None,
             step,
         };
         let actions = rows.into_iter().enumerate().map(plan).collect();
@@ -2251,6 +2291,7 @@ mod tests {
             known_user: matches!(step, Step::BigBlocks(_) | Step::ClaimRewards | Step::RegisterReferrer(_) | Step::SetReferrer(_)),
             named: None,
             multi_sig: None,
+            broadcaster: None,
             step,
         };
         let actions = rows.into_iter().map(plan).collect();
@@ -2290,6 +2331,7 @@ mod tests {
         at(&mut ledgers, START, vec![(OWNER, START, approve(AGENT, None))]);
         let expired = Planned {
         multi_sig: None,
+        broadcaster: None,
             context: ActionContext {
                 chain: ChainSelector::Testnet,
                 nonce: START,
@@ -2327,7 +2369,7 @@ mod tests {
                 expires_after: Some(START - 1),
             };
             let step = Step::Modify(modify::Request::new(&vec![row; rows], false, is_batch).unwrap());
-            let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, multi_sig: None, step };
+            let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, multi_sig: None, broadcaster: None, step };
             let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
             assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
             // An expired action is charged five times its weight.
@@ -2750,6 +2792,7 @@ mod tests {
         *ledgers = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
         let plan = |(signer, nonce, named, step): NamedRow| Planned {
         multi_sig: None,
+        broadcaster: None,
             context: ActionContext {
                 chain: ChainSelector::Testnet,
                 nonce,

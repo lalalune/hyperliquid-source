@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-alloc-vote-row-set-clone-subtree"
 sys.path.insert(0, str(ROOT / "tools"))
 import x86_115 as X  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 
 class VoteRowSetCloneSubtreeTest(unittest.TestCase):
@@ -55,7 +57,8 @@ class VoteRowSetCloneSubtreeTest(unittest.TestCase):
 
     def test_registered_once(self):
         shard = json.loads((ROOT / "research" / "byte-windows" / "rust-alloc-vote-row-set-clone-subtree.json").read_text())["windows"]
-        ids = {w["id"]: w for w in shard}
+        # The row as this packet registered it, under any rust-alloc relocation fill wave.
+        ids = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in shard}
         for rec in self.recs:
             w = ids[rec["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], rec["component"], rec.get("dependency")))

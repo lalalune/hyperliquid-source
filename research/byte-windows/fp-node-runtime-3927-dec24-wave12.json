@@ -10,24 +10,44 @@
    "end": 36736315,
    "target_body_sha256": "0a6406dbf86920abfc25f124f2cc73d7ed059fe341706fc692147cc1422d32d8",
    "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave12/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 455830,
     "length": 603,
-    "body_sha256": "34280fa26596ac5b5552d6ff44fbf378c5899d1707f5abf06da875a9e0f3dfa8"
+    "body_sha256": "0a6406dbf86920abfc25f124f2cc73d7ed059fe341706fc692147cc1422d32d8"
    },
    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave12/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave12/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   },
-   "dependency": "rust-core"
+   "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
+   "dependency": "rust-core",
+   "prior_candidate": {
+    "id": "node115-nr-dec24-w12-2308ae0",
+    "label": "core drop_in_place of a nested message enum with strings, vectors and a small-or-large map (layout stand-in) (0x2308ae0)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 36735712,
+    "end": 36736315,
+    "target_body_sha256": "0a6406dbf86920abfc25f124f2cc73d7ed059fe341706fc692147cc1422d32d8",
+    "source": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave12/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 603,
+     "body_sha256": "34280fa26596ac5b5552d6ff44fbf378c5899d1707f5abf06da875a9e0f3dfa8"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave12/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave12/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    },
+    "dependency": "rust-core"
+   }
   },
   {
    "id": "node115-nr-dec24-w12-2cf9e80",

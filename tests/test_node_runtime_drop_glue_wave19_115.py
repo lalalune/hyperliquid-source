@@ -2,10 +2,13 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-drop-glue-wave19"
 SPEC = importlib.util.spec_from_file_location("node_runtime_drop_glue_wave19_verify", PACKET / "verify.py")
 VERIFY = importlib.util.module_from_spec(SPEC)
@@ -57,7 +60,8 @@ class NodeRuntimeDropGlueWave19(unittest.TestCase):
         for shard in json.loads((ROOT / "research/byte-windows.json").read_text())["shards"]:
             for w in json.loads((ROOT / shard).read_text())["windows"]:
                 if w["target"] == "node115":
-                    windows.setdefault(w["start"], []).append(w)
+                    # The row as this packet registered it, under any dependency relocation fill wave.
+                    windows.setdefault(w["start"], []).append(unfilled(w, DEPENDENCY_WAVES))
         for r in self.stored:
             w, = windows[r["start"]]
             self.assertTrue(w["id"].startswith("node115-nr-drop19-"))

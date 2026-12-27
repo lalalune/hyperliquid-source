@@ -2,8 +2,11 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-drop-glue-wave16"
@@ -51,7 +54,7 @@ class NodeRuntimeDropGlueWave16(unittest.TestCase):
         for shard in json.loads((ROOT / "research/byte-windows.json").read_text())["shards"]:
             for w in json.loads((ROOT / shard).read_text())["windows"]:
                 if w["target"] == "node115":
-                    windows.setdefault(w["start"], []).append(w)
+                    windows.setdefault(w["start"], []).append(unfilled(w, DEPENDENCY_WAVES))
         # 0x5621630 was registered by another packet first, so this packet holds the other 17.
         for r in self.stored:
             w, = windows[r["start"]]

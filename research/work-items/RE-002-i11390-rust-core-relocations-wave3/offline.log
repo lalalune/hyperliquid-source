@@ -1,0 +1,310 @@
+check passed: {
+ "windows": 3413,
+ "bytes": 1306334,
+ "raw_equal_windows": 3382,
+ "raw_equal_bytes": 1305637,
+ "fields": 18335,
+ "placed": 18095,
+ "predicted_independently": 1371,
+ "read_from_115": 16724,
+ "left_open": {
+  "PLT32 on a rip operand of lea": 7,
+  "PLT32 on a rip operand of mov": 7,
+  "contradicted": 106,
+  "in a refuted window": 105,
+  "jump table entry outside the window's instructions": 4,
+  "refuted": 11
+ },
+ "by_rule": {
+  "got-import": 41,
+  "got-peer-symbol": 64,
+  "got-window-symbol": 814,
+  "jump-table": 356,
+  "plt": 94,
+  "read": 16724,
+  "unique-constant": 1,
+  "window-symbol": 1
+ },
+ "read_fields_also_checked_by": {
+  "body": 8,
+  "constant": 21,
+  "nothing else": 14914,
+  "peer": 1739,
+  "table": 42
+ },
+ "by_type": {
+  "GOTPCREL": 6562,
+  "GOTPCRELX": 4,
+  "GOTTPOFF": 3,
+  "PC32": 3546,
+  "PLT32": 7978,
+  "TPOFF32": 2
+ },
+ "by_destination": {
+  ".data": 106,
+  ".data.rel.ro": 1292,
+  ".got": 149,
+  ".rodata": 487,
+  "function": 8484,
+  "got function": 6217,
+  "got import": 349,
+  "jump table": 398,
+  "plt": 608,
+  "thread-local": 5
+ },
+ "fields_with_addend_other_than_-4": 239
+}
+open node115-fde-twin-44e5c20 0x44e5c20+12: PLT32 on a rip operand of mov
+open node115-fde-twin-44e5c20 0x44e5c20+31: PLT32 on a rip operand of lea
+open node115-fde-twin-44e61c0 0x44e61c0+12: PLT32 on a rip operand of mov
+open node115-fde-twin-44e61c0 0x44e61c0+31: PLT32 on a rip operand of lea
+open node115-fde-twin-457cee0 0x457cee0+12: PLT32 on a rip operand of mov
+open node115-fde-twin-457cee0 0x457cee0+31: PLT32 on a rip operand of lea
+open node115-fde-twin-46f3b70 0x46f3b70+12: PLT32 on a rip operand of mov
+open node115-fde-twin-46f3b70 0x46f3b70+31: PLT32 on a rip operand of lea
+open node115-dcopy-487be40 0x487be40+22: refuted: window-symbol _ZN4core3ptr46drop_in_place$LT$state..spot_evm..SpotMeta$GT$17h43bf2ac99499d77bE predicts 0x30266a0/0x3d09ce0/0x3f39200, #115 has 0x4872980
+open node115-dcopy-487be40 0x487be40+110: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+158: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+190: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+214: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+244: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+265: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+282: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+313: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+420: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+471: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+586: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+631: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+759: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+791: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+878: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+889: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+920: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1027: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1079: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1182: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1213: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1244: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1273: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x484e360
+open node115-dcopy-487be40 0x487be40+1280: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1289: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1295: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1343: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1367: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1402: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1413: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1459: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1495: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1508: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1516: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1544: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1556: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1582: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1614: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1626: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1638: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1650: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1658: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1673: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1685: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1697: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1712: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x484e360
+open node115-dcopy-487be40 0x487be40+1720: in a refuted window: see +22
+open node115-dcopy-487be40 0x487be40+1726: in a refuted window: see +22
+open node115-fde-twin-4e39690 0x4e39690+12: PLT32 on a rip operand of mov
+open node115-fde-twin-4e39690 0x4e39690+31: PLT32 on a rip operand of lea
+open node115-node115-revm-journal-drop-4f31150 0x4f31150+64: contradicted: the source packet compiled the callee at 0x4f2e5c0 with another body (different body: 613 bytes built, 744 in the node)
+open node115-node115-revm-journal-drop-4f31150 0x4f31150+247: contradicted: the source packet compiled the callee at 0x4f2e5c0 with another body (different body: 613 bytes built, 744 in the node)
+open node115-node115-revm-journal-drop-4f33780 0x4f33780+64: contradicted: the source packet compiled the callee at 0x4f2e5c0 with another body (different body: 613 bytes built, 744 in the node)
+open node115-node115-revm-journal-drop-4f33780 0x4f33780+247: contradicted: the source packet compiled the callee at 0x4f2e5c0 with another body (different body: 613 bytes built, 744 in the node)
+open node115-node115-exchange-state-clones-4fd63a0 0x4fd63a0+222: contradicted: the source packet compiled the callee at 0x58328b0 with another body (different body: 917 bytes built, 923 in the node)
+open node115-node115-exchange-state-clones-4fd63a0 0x4fd63a0+576: contradicted: the source packet compiled the callee at 0x58328b0 with another body (different body: 917 bytes built, 923 in the node)
+open node115-node115-exchange-state-clones-4fd95a0 0x4fd95a0+214: contradicted: the source packet compiled the callee at 0x5857570 with another body (different body: 911 bytes built, 1105 in the node)
+open node115-node115-exchange-state-clones-4fd95a0 0x4fd95a0+548: contradicted: the source packet compiled the callee at 0x5857570 with another body (different body: 911 bytes built, 1105 in the node)
+open node115-node115-exchange-state-clones-4fda120 0x4fda120+222: contradicted: the source packet compiled the callee at 0x584eee0 with another body (different body: 911 bytes built, 1105 in the node)
+open node115-node115-exchange-state-clones-4fda120 0x4fda120+576: contradicted: the source packet compiled the callee at 0x584eee0 with another body (different body: 911 bytes built, 1105 in the node)
+open node115-node115-exchange-state-clones-4fdb420 0x4fdb420+222: contradicted: the source packet compiled the callee at 0x5853850 with another body (different body: 914 bytes built, 920 in the node)
+open node115-node115-exchange-state-clones-4fdb420 0x4fdb420+570: contradicted: the source packet compiled the callee at 0x5853850 with another body (different body: 914 bytes built, 920 in the node)
+open node115-node115-exchange-state-clones-4fdb8a0 0x4fdb8a0+206: contradicted: the source packet compiled the callee at 0x5834be0 with another body (different body: 917 bytes built, 923 in the node)
+open node115-node115-exchange-state-clones-4fdb8a0 0x4fdb8a0+554: contradicted: the source packet compiled the callee at 0x5834be0 with another body (different body: 917 bytes built, 923 in the node)
+open node115-node115-exchange-state-clones-4fe1c00 0x4fe1c00+206: contradicted: the source packet compiled the callee at 0x582fba0 with another body (different body: 1247 bytes built, 1250 in the node)
+open node115-node115-exchange-state-clones-4fe1c00 0x4fe1c00+570: contradicted: the source packet compiled the callee at 0x582fba0 with another body (different body: 1247 bytes built, 1250 in the node)
+open node115-node115-exchange-state-clones-50f4580 0x50f4580+814: contradicted: the source packet compiled the callee at 0x5841080 with another body (different body: 899 bytes built, 905 in the node)
+open node115-node115-perp-notional-fold-1340-54413e0 0x54413e0+107: contradicted: the source packet compiled the callee at 0x44e0810 with another body (different body: 962 bytes built, 842 in the node)
+open node115-node115-perp-notional-fold-1340-54413e0 0x54413e0+118: contradicted: the source packet compiled the callee at 0x5b03a10 with another body (different body: 75 bytes built, 198 in the node)
+open node115-node115-perp-notional-fold-1340-54413e0 0x54413e0+133: contradicted: the source packet compiled the callee at 0x50eaf10 with another body (different body: 10 bytes built, 650 in the node)
+open node115-node115-perp-notional-fold-1340-54413e0 0x54413e0+295: contradicted: the source packet compiled the callee at 0x5630000 with another body (different body: 962 bytes built, 842 in the node)
+open node115-node115-perp-notional-fold-1340-54413e0 0x54413e0+348: contradicted: the source packet compiled the callee at 0x5630000 with another body (different body: 962 bytes built, 842 in the node)
+open node115-node115-perp-notional-fold-1340-54413e0 0x54413e0+437: contradicted: the source packet compiled the callee at 0x44e0810 with another body (different body: 962 bytes built, 842 in the node)
+open node115-rsc-5615b10 0x5615b10+9: jump table entry outside the window's instructions
+open node115-rsc-5615b10 0x5615b10+20: jump table entry outside the window's instructions
+open node115-dcopy-563fe00 0x563fe00+22: refuted: window-symbol _ZN4core3ptr46drop_in_place$LT$state..spot_evm..SpotMeta$GT$17h43bf2ac99499d77bE predicts 0x30266a0/0x3d09ce0/0x3f39200, #115 has 0x5631ab0
+open node115-dcopy-563fe00 0x563fe00+110: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+158: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+190: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+214: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+244: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+265: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+282: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+313: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+420: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+471: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+586: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+631: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+759: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+791: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+878: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+889: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+920: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1027: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1079: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1182: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1213: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1244: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1273: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x56206a0
+open node115-dcopy-563fe00 0x563fe00+1280: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1289: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1295: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1343: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1367: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1402: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1413: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1459: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1495: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1508: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1516: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1544: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1556: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1582: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1614: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1626: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1638: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1650: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1658: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1673: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1685: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1697: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1712: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x56206a0
+open node115-dcopy-563fe00 0x563fe00+1720: in a refuted window: see +22
+open node115-dcopy-563fe00 0x563fe00+1726: in a refuted window: see +22
+open node115-fde-twin-581fe40 0x581fe40+12: PLT32 on a rip operand of mov
+open node115-fde-twin-581fe40 0x581fe40+31: PLT32 on a rip operand of lea
+open node115-node115-exchange-ring-clones-5946460 0x5946460+22: contradicted: the source packet compiled the callee at 0x594b050 with another body (different body: 254 bytes built, 428 in the node)
+open node115-node115-exchange-ring-clones-5946460 0x5946460+30: contradicted: the source packet compiled the callee at 0x594a950 with another body (different body: 192 bytes built, 180 in the node)
+open node115-node115-exchange-ring-clones-5946460 0x5946460+352: contradicted: the source packet compiled the callee at 0x594a950 with another body (different body: 192 bytes built, 180 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+84: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+146: contradicted: the source packet compiled the callee at 0x5963c70 with another body (different body: 1000 bytes built, 1121 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+212: contradicted: the source packet compiled the callee at 0x5a47120 with another body (different body: 564 bytes built, 141 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+226: contradicted: the source packet compiled the callee at 0x5a45860 with another body (different body: 564 bytes built, 247 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+247: contradicted: the source packet compiled the callee at 0x5a462f0 with another body (different body: 564 bytes built, 141 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+281: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+335: contradicted: the source packet compiled the callee at 0x5963c70 with another body (different body: 1000 bytes built, 1121 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+358: contradicted: the source packet compiled the callee at 0x5a8e5b0 with another body (different body: 207 bytes built, 416 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+381: contradicted: the source packet compiled the callee at 0x5bb59d0 with another body (different body: 1709 bytes built, 1693 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+406: contradicted: the source packet compiled the callee at 0x5bb59d0 with another body (different body: 1709 bytes built, 1693 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+465: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+480: contradicted: the source packet compiled the callee at 0x5a3d650 with another body (different body: 137 bytes built, 128 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+503: contradicted: the source packet compiled the callee at 0x5a8e5b0 with another body (different body: 207 bytes built, 416 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+532: contradicted: the source packet compiled the callee at 0x5a8e5b0 with another body (different body: 207 bytes built, 416 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+558: contradicted: the source packet compiled the callee at 0x5a3d650 with another body (different body: 137 bytes built, 128 in the node)
+open node115-node115-session-task-glue-5a3ae50 0x5a3ae50+578: contradicted: the source packet compiled the callee at 0x5a3d650 with another body (different body: 137 bytes built, 128 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+67: contradicted: the source packet compiled the callee at 0x5a59590 with another body (different body: 564 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+130: contradicted: the source packet compiled the callee at 0x5b50990 with another body (different body: 238 bytes built, 183 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+207: contradicted: the source packet compiled the callee at 0x5a47120 with another body (different body: 564 bytes built, 141 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+238: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+246: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+272: contradicted: the source packet compiled the callee at 0x5a8e800 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+302: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+319: contradicted: the source packet compiled the callee at 0x5a462f0 with another body (different body: 564 bytes built, 141 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+410: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+418: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+444: contradicted: the source packet compiled the callee at 0x5a8e800 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+470: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+645: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+749: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+757: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+782: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+818: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-session-task-glue-5a5b3b0 0x5a5b3b0+837: contradicted: the source packet compiled the callee at 0x5a50650 with another body (different body: 565 bytes built, 184 in the node)
+open node115-duplicated-landing-tail-5a5b750 0x5a5b750+87: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-duplicated-landing-tail-5a5b750 0x5a5b750+130: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-duplicated-landing-tail-5a5b750 0x5a5b750+161: contradicted: the source packet compiled the callee at 0x5a41a80 with another body (different body: 564 bytes built, 124 in the node)
+open node115-duplicated-landing-tail-5a5b750 0x5a5b750+215: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-duplicated-landing-tail-5a5b750 0x5a5b750+274: contradicted: the source packet compiled the callee at 0x5a8c110 with another body (different body: 213 bytes built, 100 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+65: contradicted: the source packet compiled the callee at 0x5a4b7b0 with another body (different body: 426 bytes built, 287 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+79: contradicted: the source packet compiled the callee at 0x5a3a360 with another body (different body: 426 bytes built, 313 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+94: contradicted: the source packet compiled the callee at 0x4ee53c0 with another body (different body: 545 bytes built, 156 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+157: contradicted: the source packet compiled the callee at 0x5a3dc70 with another body (different body: 426 bytes built, 163 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+195: contradicted: the source packet compiled the callee at 0x5a3dc70 with another body (different body: 426 bytes built, 163 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+204: contradicted: the source packet compiled the callee at 0x5a59fb0 with another body (different body: 426 bytes built, 425 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+217: contradicted: the source packet compiled the callee at 0x5a4c110 with another body (different body: 279 bytes built, 193 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+234: contradicted: the source packet compiled the callee at 0x5a3dc70 with another body (different body: 426 bytes built, 163 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+262: contradicted: the source packet compiled the callee at 0x5a3dc70 with another body (different body: 426 bytes built, 163 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+369: contradicted: the source packet compiled the callee at 0x5a59fb0 with another body (different body: 426 bytes built, 425 in the node)
+open node115-node115-connection-task-glue-5a5c3f0 0x5a5c3f0+377: contradicted: the source packet compiled the callee at 0x5a4c110 with another body (different body: 279 bytes built, 193 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+66: contradicted: the source packet compiled the callee at 0x5a8e230 with another body (different body: 213 bytes built, 233 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+74: contradicted: the source packet compiled the callee at 0x5a4c1e0 with another body (different body: 565 bytes built, 274 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+144: contradicted: the source packet compiled the callee at 0x5ce8da0 with another body (different body: 821 bytes built, 801 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+192: contradicted: the source packet compiled the callee at 0x5a3c2b0 with another body (different body: 564 bytes built, 326 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+383: contradicted: the source packet compiled the callee at 0x5a49fd0 with another body (different body: 564 bytes built, 654 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+414: contradicted: the source packet compiled the callee at 0x5969290 with another body (different body: 1102 bytes built, 463 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+432: contradicted: the source packet compiled the callee at 0x5a8e5b0 with another body (different body: 207 bytes built, 416 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+451: contradicted: the source packet compiled the callee at 0x5a404e0 with another body (different body: 564 bytes built, 328 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+491: contradicted: the source packet compiled the callee at 0x5a8e230 with another body (different body: 213 bytes built, 233 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+499: contradicted: the source packet compiled the callee at 0x5a4c1e0 with another body (different body: 565 bytes built, 274 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+539: contradicted: the source packet compiled the callee at 0x5a8eef0 with another body (different body: 213 bytes built, 381 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+601: contradicted: the source packet compiled the callee at 0x5249e80 with another body (different body: 233 bytes built, 730 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+633: contradicted: the source packet compiled the callee at 0x5a52490 with another body (different body: 210 bytes built, 136 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+745: contradicted: the source packet compiled the callee at 0x5bb59d0 with another body (different body: 1709 bytes built, 1693 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+814: contradicted: the source packet compiled the callee at 0x5a52490 with another body (different body: 210 bytes built, 136 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+866: contradicted: the source packet compiled the callee at 0x5a4c1e0 with another body (different body: 565 bytes built, 274 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+912: contradicted: the source packet compiled the callee at 0x5a8eef0 with another body (different body: 213 bytes built, 381 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+966: contradicted: the source packet compiled the callee at 0x5a4c1e0 with another body (different body: 565 bytes built, 274 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+997: contradicted: the source packet compiled the callee at 0x5a8e5b0 with another body (different body: 207 bytes built, 416 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+1016: contradicted: the source packet compiled the callee at 0x5a404e0 with another body (different body: 564 bytes built, 328 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+1056: contradicted: the source packet compiled the callee at 0x5a8e230 with another body (different body: 213 bytes built, 233 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+1064: contradicted: the source packet compiled the callee at 0x5a4c1e0 with another body (different body: 565 bytes built, 274 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+1093: contradicted: the source packet compiled the callee at 0x5a8eef0 with another body (different body: 213 bytes built, 381 in the node)
+open node115-node115-follow-task-glue-5a5c610 0x5a5c610+1133: contradicted: the source packet compiled the callee at 0x5a8eef0 with another body (different body: 213 bytes built, 381 in the node)
+open node115-foundation-zip-5b1a1c0 0x5b1a1c0+41: in a refuted window: see +148
+open node115-foundation-zip-5b1a1c0 0x5b1a1c0+148: refuted: window-symbol _ZN4core3ptr82drop_in_place$LT$core..result..Result$LT$join..Row$C$alloc..string..String$GT$$GT$17h3c16f486e762f5ecE predicts 0x230f410, #115 has 0x5b232a0
+open node115-foundation-zip-5b1a1c0 0x5b1a1c0+184: in a refuted window: see +148
+open node115-foundation-zip-5b1a1c0 0x5b1a1c0+234: in a refuted window: see +148
+open node115-node115-event-pair-chain-drop-5b1b440 0x5b1b440+192: contradicted: the source packet compiled the callee at 0x5242f10 with another body (different body: 845 bytes built, 730 in the node)
+open node115-node115-event-pair-chain-drop-5b1b440 0x5b1b440+201: contradicted: the source packet compiled the callee at 0x5242f10 with another body (different body: 845 bytes built, 730 in the node)
+open node115-node115-event-pair-chain-drop-5b1b440 0x5b1b440+419: contradicted: the source packet compiled the callee at 0x5242f10 with another body (different body: 845 bytes built, 730 in the node)
+open node115-node115-event-pair-chain-drop-5b1b440 0x5b1b440+439: contradicted: the source packet compiled the callee at 0x5242f10 with another body (different body: 845 bytes built, 730 in the node)
+open node115-node115-event-pair-chain-drop-5b1b440 0x5b1b440+462: contradicted: the source packet compiled the callee at 0x5242f10 with another body (different body: 845 bytes built, 730 in the node)
+open node115-node115-event-pair-chain-drop-5b1b440 0x5b1b440+482: contradicted: the source packet compiled the callee at 0x5242f10 with another body (different body: 845 bytes built, 730 in the node)
+open serde-family-b-5b4ee10 0x5b4ee10+49: in a refuted window: see +115
+open serde-family-b-5b4ee10 0x5b4ee10+96: in a refuted window: see +115
+open serde-family-b-5b4ee10 0x5b4ee10+115: refuted: window-symbol _RNvNtCs_4core9panicking16panic_in_cleanup predicts 0x1680cab, #115 has 0x64df4c0
+open node115-b256-display-5bda6f0 0x5bda6f0+58: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+93: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+215: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+254: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+310: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+339: refuted: window-symbol _ZN9const_hex4arch3x8612encode_ssse317h196f079b723ae6d7E predicts 0x5bddee0, #115 has 0x5bd9eb0
+open node115-b256-display-5bda6f0 0x5bda6f0+367: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+396: refuted: window-symbol _ZN9const_hex4arch3x8612encode_ssse317h196f079b723ae6d7E predicts 0x5bddee0, #115 has 0x5bd9eb0
+open node115-b256-display-5bda6f0 0x5bda6f0+440: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+496: in a refuted window: see +339
+open node115-b256-display-5bda6f0 0x5bda6f0+525: refuted: window-symbol _ZN9const_hex4arch3x8612encode_ssse317h196f079b723ae6d7E predicts 0x5bddee0, #115 has 0x5bd9eb0
+open node115-rsc-5c4d2b9 0x5c4d2b9+9: jump table entry outside the window's instructions
+open node115-rsc-5c4d2b9 0x5c4d2b9+20: jump table entry outside the window's instructions
+open node115-fde-twin-5c4e060 0x5c4e060+12: PLT32 on a rip operand of mov
+open node115-fde-twin-5c4e060 0x5c4e060+31: PLT32 on a rip operand of lea
+self-test passed: {
+ "windows whose other bytes are the source's": 3413,
+ "flipped code byte refused": 3413,
+ "moved destination refused (function)": 57,
+ "moved destination refused (plt)": 50,
+ "refuted window left unfilled": 124,
+ "moved destination refused (predicted)": 203,
+ "moved jump table NOT noticed": 2,
+ "moved destination refused (.rodata)": 21,
+ "moved destination refused (jump table)": 23,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 29,
+ "moved witness refused": 32
+}

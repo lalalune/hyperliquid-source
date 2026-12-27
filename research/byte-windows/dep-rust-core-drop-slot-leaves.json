@@ -95,22 +95,42 @@
    "end": 74779145,
    "target_body_sha256": "125fad11fbe8b95f1cc360d6963e4c9a9b85d24aaa6ae530518510cee5687b87",
    "source": {
-    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
     "encoding": "binary",
-    "offset": 1,
+    "offset": 116158,
     "length": 9,
-    "body_sha256": "d5ddc04016bc0421925f8802a6bfaf930699b645eef4dfe512955e4635550bb0"
+    "body_sha256": "125fad11fbe8b95f1cc360d6963e4c9a9b85d24aaa6ae530518510cee5687b87"
    },
    "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of an io::Write fmt adapter, packet leaves.rs)",
    "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
-   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+   "prior_candidate": {
+    "id": "node115-core-drop-slot-leaf-4750a00",
+    "component": "foundation",
+    "dependency": "rust-core",
+    "target": "node115",
+    "label": "core::ptr::drop_in_place of a fmt::Write adapter (drop slot of the vtable at 0x6495478, size 16, align 8): loads its io::Result<()> / Option<io::Error> word at +8 and tail-jumps to the drop glue at 0x4750a10 (0x4750a00)",
+    "start": 74779136,
+    "end": 74779145,
+    "target_body_sha256": "125fad11fbe8b95f1cc360d6963e4c9a9b85d24aaa6ae530518510cee5687b87",
+    "source": {
+     "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+     "encoding": "binary",
+     "offset": 1,
+     "length": 9,
+     "body_sha256": "d5ddc04016bc0421925f8802a6bfaf930699b645eef4dfe512955e4635550bb0"
+    },
+    "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of an io::Write fmt adapter, packet leaves.rs)",
+    "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+    "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+     "pointer": [
+      "records",
+      3,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -123,22 +143,42 @@
    "end": 49065705,
    "target_body_sha256": "e065f74b8ccd051a4d18f0899770bfc4d27ed07a2dc24f61e478e96b5c140db8",
    "source": {
-    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
     "encoding": "binary",
-    "offset": 10,
+    "offset": 254961,
     "length": 9,
-    "body_sha256": "3d7d3d17a7cce79952c2200ff70466c4aaed1690a7ef544219cd8237df5df6f1"
+    "body_sha256": "e065f74b8ccd051a4d18f0899770bfc4d27ed07a2dc24f61e478e96b5c140db8"
    },
    "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of an io::Write fmt adapter, packet leaves.rs)",
    "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
-   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
+   "prior_candidate": {
+    "id": "node115-core-drop-slot-leaf-2ecaee0",
+    "component": "transport",
+    "dependency": "rust-core",
+    "target": "node115",
+    "label": "core::ptr::drop_in_place of a fmt::Write adapter (drop slot of the vtable at 0x6460ba8, size 24, align 8): loads its io::Result<()> / Option<io::Error> word at +16 and tail-jumps to the drop glue at 0x2ecaef0 (0x2ecaee0)",
+    "start": 49065696,
+    "end": 49065705,
+    "target_body_sha256": "e065f74b8ccd051a4d18f0899770bfc4d27ed07a2dc24f61e478e96b5c140db8",
+    "source": {
+     "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+     "encoding": "binary",
+     "offset": 10,
+     "length": 9,
+     "body_sha256": "3d7d3d17a7cce79952c2200ff70466c4aaed1690a7ef544219cd8237df5df6f1"
+    },
+    "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of an io::Write fmt adapter, packet leaves.rs)",
+    "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+    "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+     "pointer": [
+      "records",
+      4,
+      "relocations"
+     ]
+    }
    }
   }
  ]

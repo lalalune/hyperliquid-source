@@ -24,7 +24,7 @@ class DexRegistryBookCtor115Test(unittest.TestCase):
     def test_superseded_candidate_preserved_in_prior_candidate(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
         old_shard = str(PKT.relative_to(ROOT) / "windows.json")
-        new_shard = str(MATCH_PKT.relative_to(ROOT) / "windows.json")
+        new_shard = "research/byte-windows/restored-index-rows-1226.json"  # the matching packet's rows, lost in merge b15cf8d1ca
         self.assertNotIn(old_shard, reg["shards"])
         self.assertIn(new_shard, reg["shards"])
         self.assertNotIn("research/work-items/RE-007-node115-m-dex-registry-a/candidate.json", reg["shards"])

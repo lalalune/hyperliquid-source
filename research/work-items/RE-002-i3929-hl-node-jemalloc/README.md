@@ -36,11 +36,13 @@ option string was found; environment and file options are open.
 ## Change
 
 - `src/hl-node/src/main.rs`: `#[global_allocator]` is `tikv_jemallocator::Jemalloc` on Linux.
+  [RE-002-i3929-hl-node-build-settings](../RE-002-i3929-hl-node-build-settings/README.md) later moved it to
+  `src/node115-base/src/allocator.rs`, where #115 declares it.
 - `src/hl-node/Cargo.toml`, `Cargo.lock`: `tikv-jemallocator` 0.6.0 with `profiling` and `stats`, the features of the build that
   reproduces #115's jemalloc text. It and `tikv-jemalloc-sys` 0.6.1 were already vendored with their licences under
   `src/node115-risk-spot-keyed-refresh/vendor`. Nothing was downloaded.
 
-The library crate and its tests keep the default allocator. The program and every test that starts it use jemalloc.
+With this change the library crate and its tests kept the default allocator. Since the move they use jemalloc as well.
 
 ## Result in the linked node
 

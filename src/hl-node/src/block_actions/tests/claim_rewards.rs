@@ -33,6 +33,7 @@ fn run(
 ) -> Result<Vec<ActionResult>, String> {
     let action = Planned {
         multi_sig: None,
+        broadcaster: None,
         context: ActionContext {
             chain: ChainSelector::Testnet,
             nonce,

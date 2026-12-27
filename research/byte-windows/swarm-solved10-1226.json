@@ -10,24 +10,44 @@
    "label": "Vec::from_iter over the copied keys of an indexmap map with 20-byte keys and 152-byte buckets, as the first step of a BTreeSet (0x3dcffa0)",
    "target_body_sha256": "00c36a1dacfd4a0853488b9f93a2d1d3ff80a569f1973113fa41304a616f467c",
    "source": {
-    "path": "research/work-items/RE-001-node115-map-keys-to-set/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 250540,
     "length": 473,
-    "body_sha256": "e2ec3d69bbd89de6132dbd7cd81f42841a1788aedb8204bb6c3d4cafe974138a"
+    "body_sha256": "00c36a1dacfd4a0853488b9f93a2d1d3ff80a569f1973113fa41304a616f467c"
    },
    "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
    "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
-   "evidence": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   },
-   "dependency": "rust-alloc"
+   "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
+   "dependency": "rust-alloc",
+   "prior_candidate": {
+    "id": "sw1226-solved10-3dcffa0",
+    "component": "foundation",
+    "target": "node115",
+    "start": 64815008,
+    "end": 64815481,
+    "label": "Vec::from_iter over the copied keys of an indexmap map with 20-byte keys and 152-byte buckets, as the first step of a BTreeSet (0x3dcffa0)",
+    "target_body_sha256": "00c36a1dacfd4a0853488b9f93a2d1d3ff80a569f1973113fa41304a616f467c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-map-keys-to-set/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 473,
+     "body_sha256": "e2ec3d69bbd89de6132dbd7cd81f42841a1788aedb8204bb6c3d4cafe974138a"
+    },
+    "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
+    "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
+    "evidence": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
+     "pointer": [
+      "models",
+      0,
+      "fields"
+     ]
+    },
+    "dependency": "rust-alloc"
+   }
   },
   {
    "id": "sw1226-solved10-3dc4670",

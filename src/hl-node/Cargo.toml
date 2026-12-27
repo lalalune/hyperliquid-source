@@ -44,7 +44,8 @@ node115-assets = { path = "../node115-assets" }
 node115-token-id = { path = "../node115-token-id" }
 node115-token-name-gate = { path = "../node115-token-id/name-gate" }
 # Long-lived tasks end through the #115 supervision path (RE-012-worker-completion-115).
-node115-base = { path = "../node115-base", features = ["tokio-supervision"] }
+# Its allocator is the program's global allocator, as in #115 (RE-002 #3929).
+node115-base = { path = "../node115-base", features = ["global-allocator", "tokio-supervision"] }
 tokio = { version = "=1.53.1", default-features = false, features = ["rt", "rt-multi-thread", "sync", "time"] }
 node115-certificate-caller = { path = "../node115-certificate-caller" }
 node115-cli-validators = { path = "../node115-cli-validators" }
@@ -157,9 +158,6 @@ socket2 = "=0.6.4"
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-# Global allocator of the hl-node program (RE-002 #3929). Node #115 routes __rust_alloc to the _rjem_ copy of
-# jemalloc 5.3.0 that this version builds with these two features.
-tikv-jemallocator = { version = "=0.6.0", features = ["profiling", "stats"] }
 # Outgoing HTTPS/TLS client via OpenSSL (RE-002 #11387: adds libssl.so.3 and libcrypto.so.3).
 native-tls = "=0.2.12"
 tokio = { version = "=1.53.1", default-features = false, features = ["net", "io-util", "rt"] }

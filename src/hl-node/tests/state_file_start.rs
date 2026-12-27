@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
 use action_wire::user::nested::NestedAction;
+use action_wire::user::orders::{Cancel, CancelByCloid, OrderAction};
 use action_wire::user::{
     ContainerMode, DataMode, L1Action, SignedAction, UserAction, UserSignedAction,
 };
@@ -42,6 +43,12 @@ use node115_consensus::verification_primitives;
 const POPULATED: &[u8] = include_bytes!(
     "../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp"
 );
+/// Orders that #115 placed, and accounts [`OWNER`] and [`DUE`] that have some.
+const ORDERS: &[u8] = include_bytes!(
+    "../../../research/work-items/RE-012-i11358-state-file-cancels/orders.rmp"
+);
+const OWNER: Address = [0x23; 20];
+const DUE: Address = [0x91; 20];
 const MODE: ContainerMode = ContainerMode::Map;
 /// 2025-01-01T00:00:00Z.
 const NOW: u64 = 1_735_689_600_000;
@@ -138,7 +145,10 @@ fn state(known: &[Address]) -> NamedCheckpoint {
         row.t = None;
     }
     let row = state.locus.scl.user_states.0[0].1.clone();
+    let mut usage = state.locus.ust.rows[0].1.clone();
+    usage.upper_r = 0;
     for user in known {
+        state.locus.ust.rows.push((User(*user), usage.clone()));
         state.locus.scl.user_states.0.push((User(*user), row.clone()));
     }
     state
@@ -337,15 +347,89 @@ fn blocks_that_need_more_of_the_state_are_refused() {
     refused(&mut engine, early, "not after that of the state");
     assert_eq!(run(&mut engine, NOW + 1_000, &[good]).unwrap(), [APPLIED]);
 
-    // A scheduled cancel stops the node in time.
-    let dir = Dir::new("due");
-    let due = parse_time("2025-01-01T00:00:02").unwrap();
-    start.maps.user_to_scheduled_cancel.as_mut().unwrap().insert(User([3; 20]), ScheduledCancel { t: Some(due), n: 1 });
+    // The assets of other DEXes and of outcomes.
+    let other = (cancel(100_000, 1), NOW + 2_000);
+    start.agent_tracker.agent_to_user.0.push((User(signer(&other)), User(signer(&(name("somebody"), NOW + 1_000)))));
+    let dir = Dir::new("other");
     dir.file(&start.encode().unwrap());
     let mut engine = dir.open().unwrap();
-    run(&mut engine, NOW + 1_999, &[]).unwrap();
-    let error = run(&mut engine, NOW + 2_000, &[]).unwrap_err();
-    assert!(error.contains("a scheduled cancel is due"), "{error}");
+    let error = run(&mut engine, NOW + 2_000, &[other]).unwrap_err();
+    assert!(error.contains("an order of another DEX or of an outcome"), "{error}");
+}
+
+fn cancel(asset: u32, oid: u64) -> Vec<u8> {
+    OrderAction::Cancel { cancels: vec![Cancel { asset, oid }], f: false }.encode(MODE).unwrap()
+}
+
+#[test]
+fn orders_of_a_state_file_are_cancelled_with_or_without_a_restart() {
+    let mut start = decode_named_checkpoint(ORDERS).unwrap();
+    let time = |ms: u64| 1_704_164_645_678 + ms;
+    let by_id = OrderAction::CancelByCloid {
+        cancels: vec![CancelByCloid { asset: 10_000, cloid: 1u128.to_be_bytes() }],
+        f: false,
+    };
+    let blocks = [
+        vec![(cancel(0, 101), time(1_000)), (cancel(0, 101), time(1_001))],
+        vec![(by_id.encode(MODE).unwrap(), time(2_000))],
+        // The orders of `DUE` go before the actions of this block.
+        vec![(cancel(0, 102), time(3_000))],
+    ];
+    set(&mut start, 13, Scalar::None);
+    start.locus.ctx.hardfork.version = 1;
+    let agents = &mut start.agent_tracker;
+    for action in blocks.iter().flatten() {
+        agents.agent_to_user.0.push((User(signer(action)), User(OWNER)));
+    }
+    let schedule = start.maps.user_to_scheduled_cancel.as_mut().unwrap();
+    schedule.clear();
+    let due = parse_time("2024-01-02T03:04:08").unwrap();
+    schedule.insert(User(DUE), ScheduledCancel { t: Some(due), n: 1 });
+    let guard = start.guards.bucket.iter_mut().flatten().find(|guard| guard.bucket_millis.get() == 10_000_000_000_000);
+    guard.unwrap().bucket_millis = 1.try_into().unwrap();
+
+    let bytes = start.encode().unwrap();
+    let (whole, parts) = (Dir::new("orders"), Dir::new("orders-parts"));
+    whole.file(&bytes);
+    parts.file(&bytes);
+    let mut engine = whole.open().unwrap();
+    assert_eq!(write_state(&engine, &whole.data()).unwrap(), bytes);
+    let expected = [vec![Ok(101), Err(())], vec![Ok(120)], vec![Ok(102)]];
+    let mut last = Vec::new();
+    for (i, (actions, expected)) in blocks.iter().zip(expected).enumerate() {
+        let results = run(&mut engine, time(1_100 * (i as u64 + 1)), actions).unwrap();
+        let rows: Vec<_> = results
+            .into_iter()
+            .map(|result| match result {
+                ActionResult::Cancelled(rows) if rows.len() == 1 => rows[0].clone().map_err(drop),
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(rows, expected, "block {i}");
+        let mut other = parts.open().unwrap();
+        run(&mut other, time(1_100 * (i as u64 + 1)), actions).unwrap();
+        other.persist_checkpoint().unwrap();
+        drop(other);
+        let other = parts.open().unwrap();
+        assert_eq!(other.abci_state_root(), engine.abci_state_root());
+        last = write_state(&engine, &whole.data()).unwrap();
+        assert_eq!(write_state(&other, &parts.data()).unwrap(), last);
+        let after = decode_named_checkpoint(&last).unwrap();
+        let mut books = after.perp_dexs.0[0].books.0.iter().chain(&after.spot_books.0);
+        // `DUE` has orders until the last block.
+        assert_eq!(books.any(|book| book.user_states.contains_key(&User(DUE))), i < 2, "block {i}");
+    }
+    let after = decode_named_checkpoint(&last).unwrap();
+    let schedule = &after.maps.user_to_scheduled_cancel.as_ref().unwrap()[&User(DUE)];
+    assert_eq!(schedule, &ScheduledCancel { t: None, n: 2 });
+    assert_eq!(after.locus.ctr.tc, start.locus.ctr.tc + 4);
+    assert_eq!(after.locus.ctr.sc, start.locus.ctr.sc + 3);
+    let changed = differing(&bytes, &last);
+    let advanced: BTreeSet<_> = uses().filter(|row| row.2 == Use::Advanced).map(|row| row.1).collect();
+    assert!(changed.iter().all(|field| advanced.contains(field)), "{changed:?}");
+    for field in ["perp_dexs", "spot_books", "user_to_scheduled_cancel", "cls", "scl", "ust", "uaR", "ctr"] {
+        assert!(changed.contains(&field), "{field}: {changed:?}");
+    }
 }
 
 #[test]

@@ -1,8 +1,12 @@
 """Offline checks of the vec IntoIter drop over EVM tx groups (RE-001 3906)."""
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-evm-tx-group-iter-drop"
@@ -22,7 +26,10 @@ class TxGroupIterDrop(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual(json.loads(verify.SHARD.read_text()), verify.shard(c))
+        shard = json.loads(verify.SHARD.read_text())
+        # Each shard row as this packet registered it; a dependency wave may have filled its relocation fields since.
+        shard["windows"] = [unfilled(w, DEPENDENCY_WAVES) for w in shard["windows"]]
+        self.assertEqual(shard, verify.shard(c))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:

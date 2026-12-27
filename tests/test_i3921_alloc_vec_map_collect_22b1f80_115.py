@@ -7,6 +7,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80"
 
@@ -22,7 +24,7 @@ class VecMapCollectTest(unittest.TestCase):
         self.assertIn("symbol 0x64df508 memcpy", run.stdout)
 
     def test_registered_window(self):
-        rows = [r for r in load_registry(ROOT)["windows"] if r.get("target") == "node115"
+        rows = [unfilled(r, DEPENDENCY_WAVES) for r in load_registry(ROOT)["windows"] if r.get("target") == "node115"
                 and r["start"] < 0x22B2120 and r["end"] > 0x22B1F80]
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["start"], rows[0]["end"], rows[0]["component"]), (0x22B1F80, 0x22B2120, "foundation"))

@@ -213,13 +213,15 @@ fn blocks_in_range(
     engine: &NodeEngine,
     limits: &GossipLimits,
     ip: Ipv4Addr,
+    known_peer: bool,
     start_round: u64,
     end_round: u64,
 ) -> Result<Vec<ByteVec>, ClientBlocksError> {
     let blocks = engine.applied_blocks();
-    // This engine retains local heights, not native Client records. A connection
-    // does not establish membership. Only the runtime's address exceptions apply.
-    limits.range(ip, false, start_round, end_round, || {
+    // Non-quorum loopback peers are admitted into the server's registry after
+    // dial-back verification on 4002/3999; unadmitted sources rely only on the
+    // runtime's address exceptions (`127.0.0.1` and RFC 1918).
+    limits.range(ip, known_peer, start_round, end_round, || {
         Some((
             blocks.first()?.height.saturating_sub(1),
             blocks.last()?.height,
@@ -251,8 +253,19 @@ fn answer_rpc(
     request: GossipRpcRequest,
     engine: &SharedEngine,
     limits: &GossipLimits,
+    connections: &Mutex<ConnectionRegistry>,
+    peers: &GossipRpc,
     ip: Ipv4Addr,
 ) -> Result<Vec<u8>, String> {
+    let known = if matches!(request, GossipRpcRequest::ClientBlocks { .. }) {
+        connections
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .evict_expired(Instant::now());
+        peers.child_peers().get(ip).is_some()
+    } else {
+        false
+    };
     let reply = {
         let engine = engine.read().unwrap();
         match request {
@@ -265,12 +278,77 @@ fn answer_rpc(
                 &engine,
                 limits,
                 ip,
+                known,
                 start_height,
                 end_height,
             )),
         }
     };
     encode_to_vec(reply, standard()).map_err(|e| e.to_string())
+}
+
+fn dial_back_loopback_ports(
+    local: Ipv4Addr,
+    ip: Ipv4Addr,
+    rpc_port: u16,
+    abci_port: u16,
+) -> Result<(), String> {
+    if !ip.is_loopback() || !local.is_loopback() {
+        return Err("return check requires two loopback addresses".into());
+    }
+    let mut rpc = dial_addr(Some(local), SocketAddrV4::new(ip, rpc_port), SMALL_MESSAGE)?;
+    rpc.send_bincode(GossipRpcRequest::Peers)
+        .map_err(|e| e.to_string())?;
+    let reply: GossipRpcResponse = rpc
+        .recv_limited_bincode(SMALL_MESSAGE)
+        .map_err(|e| e.to_string())?;
+    if !matches!(reply, GossipRpcResponse::Peers(_)) {
+        return Err("unexpected reply to Peers return check".into());
+    }
+    let _abci = dial_addr(Some(local), SocketAddrV4::new(ip, abci_port), SMALL_MESSAGE)?;
+    Ok(())
+}
+
+/// Verify that a non-quorum listening loopback peer serves `4002` (`Peers`)
+/// and `3999` (`AbciStream`) on its source address before admitting it to
+/// `ClientBlocks`. States without stakes do not open port `4001`.
+fn dial_back_loopback_peer(local: Ipv4Addr, ip: Ipv4Addr) -> Result<(), String> {
+    dial_back_loopback_ports(
+        local,
+        ip,
+        NodePort::GossipRpc.port(),
+        NodePort::AbciStream.port(),
+    )
+}
+
+/// Admit a verified non-quorum listening loopback peer into `connections`
+/// without holding the mutex across network dial-back.
+fn admit_non_quorum_peer_with(
+    peer: Ipv4Addr,
+    connections: &Mutex<ConnectionRegistry>,
+    verify: impl FnOnce(Ipv4Addr) -> bool,
+) {
+    if peer == Ipv4Addr::LOCALHOST || peer.is_private() {
+        return;
+    }
+    let now = Instant::now();
+    {
+        let mut table = connections.lock().unwrap_or_else(|e| e.into_inner());
+        table.evict_expired(now);
+        if table.is_connected(peer) {
+            return;
+        }
+    }
+    let started = Instant::now();
+    if !verify(peer) {
+        return;
+    }
+    let mut table = connections.lock().unwrap_or_else(|e| e.into_inner());
+    let admitted_at = Instant::now();
+    table.evict_expired(admitted_at);
+    if !table.is_connected(peer) {
+        let _ = table.admit_connection(peer, true, true, started.elapsed(), admitted_at);
+    }
 }
 
 fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result<(), String> {
@@ -428,7 +506,7 @@ pub fn serve_with_gossip(
         let engine = engine.read().unwrap();
         (nv_state::has_stakes(&engine), Relay::new(engine.latest_round()))
     };
-    let mut connections = ConnectionRegistry::for_gossip(false);
+    let mut connections = ConnectionRegistry::for_gossip(!has_stakes);
     #[cfg(unix)]
     if let Some(startup) = gossip_startup {
         connections.set_gossip_startup(startup);
@@ -500,13 +578,30 @@ pub fn serve_with_gossip(
                             if has_stakes {
                                 answer_client_blocks_rpc(request, &engine, &limits, &peers, peer)
                             } else {
-                                answer_rpc(request, &engine, &limits, peer)
+                                answer_rpc(request, &engine, &limits, &connections, &peers, peer)
                             }
                         })
                     } else {
+                        let local = stream.local_addr().ok().and_then(|addr| match addr {
+                            SocketAddr::V4(v4) => Some(*v4.ip()),
+                            SocketAddr::V6(_) => None,
+                        });
                         framed(stream, SMALL_MESSAGE)
                             .map_err(|e| e.to_string())
-                            .and_then(|s| answer_greeting(s, &engine))
+                            .and_then(|mut s| {
+                                let _peer: AbciStreamGreeting = s
+                                    .recv_limited_bincode(SMALL_MESSAGE)
+                                    .map_err(|e| e.to_string())?;
+                                if !has_stakes
+                                    && let Some(local) = local
+                                {
+                                    admit_non_quorum_peer_with(peer, &connections, |p| {
+                                        dial_back_loopback_peer(local, p).is_ok()
+                                    });
+                                }
+                                let reply = greeting(&engine.read().unwrap());
+                                s.send_bincode(reply).map_err(|e| e.to_string())
+                            })
                     }
                 });
             }
@@ -515,18 +610,24 @@ pub fn serve_with_gossip(
     Ok(relay)
 }
 
-fn dial(ip: Ipv4Addr, port: NodePort, limit: u64) -> Result<FramedTcpStream, String> {
-    let addr = SocketAddr::from((ip, port.port()));
-    TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT)
-        .and_then(|stream| framed(stream, limit))
-        .map_err(|e| format!("cannot connect: {e}"))
+fn dial(
+    local: Option<Ipv4Addr>,
+    ip: Ipv4Addr,
+    port: NodePort,
+    limit: u64,
+) -> Result<FramedTcpStream, String> {
+    dial_addr(local, SocketAddrV4::new(ip, port.port()), limit)
 }
 
 /// Height and state root stated by a peer.
 type Claim = (u64, [u8; 32]);
 
-fn query_claim(ip: Ipv4Addr, own: AbciStreamGreeting) -> Result<Claim, String> {
-    let mut stream = dial(ip, NodePort::AbciStream, SMALL_MESSAGE)?;
+fn query_claim(
+    local: Option<Ipv4Addr>,
+    ip: Ipv4Addr,
+    own: AbciStreamGreeting,
+) -> Result<Claim, String> {
+    let mut stream = dial(local, ip, NodePort::AbciStream, SMALL_MESSAGE)?;
     stream.send_bincode(own).map_err(|e| e.to_string())?;
     match stream.recv_limited_bincode(SMALL_MESSAGE).map_err(|e| e.to_string())? {
         AbciStreamGreeting::Kind0 { blob, height, .. } => {
@@ -539,13 +640,18 @@ fn query_claim(ip: Ipv4Addr, own: AbciStreamGreeting) -> Result<Claim, String> {
 
 /// Fetch `own + 1..=target`. A node cannot checkpoint more than
 /// `MAX_CHECKPOINT_BYTES`, which also bounds what a peer can make it hold.
-fn fetch_blocks(ip: Ipv4Addr, own: u64, target: u64) -> Result<Vec<ByteVec>, String> {
+fn fetch_blocks(
+    local: Option<Ipv4Addr>,
+    ip: Ipv4Addr,
+    own: u64,
+    target: u64,
+) -> Result<Vec<ByteVec>, String> {
     let mut blocks = Vec::new();
     let mut bytes = 0;
     for (start_height, end_height) in block_ranges(own, target) {
         let request = GossipRpcRequest::ClientBlocks { start_height, end_height };
         let limit = request.response_limit().min(MAX_CHECKPOINT_BYTES);
-        let mut stream = dial(ip, NodePort::GossipRpc, limit)?;
+        let mut stream = dial(local, ip, NodePort::GossipRpc, limit)?;
         stream.send_bincode(request).map_err(|e| e.to_string())?;
         let batch = match stream.recv_limited_bincode(limit).map_err(|e| e.to_string())? {
             GossipRpcResponse::ClientBlocks(reply) => reply.map_err(|e| e.to_string())?,
@@ -626,6 +732,9 @@ pub struct Follower {
     prober: PeerProber<Ipv4Addr, Claim>,
     /// Follows `Client` records instead, when the state has stakes.
     quorum: Option<QcFollower>,
+    /// Listening address of this follower, when it serves loopback ports.
+    /// Catch-up dials bind it so the peer sees this listener, not 127.0.0.1.
+    local: Option<Ipv4Addr>,
     relay: Option<Arc<Relay>>,
     live: Option<LiveStream>,
     /// Blocks from the live stream after the last commit proof.
@@ -646,6 +755,7 @@ impl Follower {
             refused: BTreeMap::new(),
             prober: PeerProber::new(),
             quorum,
+            local: None,
             relay: None,
             live: None,
             pending: Vec::new(),
@@ -663,9 +773,12 @@ impl Follower {
         config: GossipStartup,
         watched: bool,
     ) {
-        let Some(quorum) = &mut self.quorum else { return };
         // INFERRED #115 RE-012-peer-ingress. Use the same source for
-        // probes before admission and for catch-up on the open stream.
+        // probes before admission and for catch-up on the open stream,
+        // with or without stakes: a listening follower must not let the
+        // OS pick 127.0.0.1 and hit the peer gate's localhost exception.
+        self.local = Some(ip);
+        let Some(quorum) = &mut self.quorum else { return };
         quorum.local = Some(ip);
         let (pair, round) = {
             let engine = self.engine.read().unwrap();
@@ -720,6 +833,7 @@ impl Follower {
 
         let own_greeting = greeting(&self.engine.read().unwrap());
         let peers = self.peers.clone();
+        let local = self.local;
         let live_ref = self.live.as_ref();
         let probes = self.prober.probe_batch(
             &peers,
@@ -727,7 +841,7 @@ impl Follower {
                 let own_greeting = own_greeting.clone();
                 let _ = thread::Builder::new().spawn(move || {
                     let started = Instant::now();
-                    let result = query_claim(ip, own_greeting);
+                    let result = query_claim(local, ip, own_greeting);
                     let _ = tx.send(PeerProbe {
                         peer: ip,
                         elapsed: started.elapsed(),
@@ -858,7 +972,7 @@ impl Follower {
 
     fn sync_from(&mut self, ip: Ipv4Addr) -> Result<String, String> {
         let own_greeting = greeting(&self.engine.read().unwrap());
-        let claim = match query_claim(ip, own_greeting) {
+        let claim = match query_claim(self.local, ip, own_greeting) {
             Ok(claim) => claim,
             Err(error) => return Ok(format!("unavailable: {error}")),
         };
@@ -884,7 +998,7 @@ impl Follower {
             return Ok(state.clone());
         }
         let fetch_started = Instant::now();
-        let blocks = match fetch_blocks(ip, own_height, height) {
+        let blocks = match fetch_blocks(self.local, ip, own_height, height) {
             Ok(blocks) => blocks,
             Err(error) => {
                 self.prober.mark_slow_failure(ip, fetch_started.elapsed());
@@ -1600,5 +1714,171 @@ impl QcFollower {
         }
         self.synced = Some((engine.latest_height(), engine.abci_state_root()));
         Ok(Ok(()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::NodeBlock;
+    use global_constants::ChainName;
+    use node_runtime::{Chain, GossipConfigInner};
+
+    fn test_engine(label: &str, heights: u64) -> (std::path::PathBuf, SharedEngine) {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-loopback-unit-{label}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.join("data")).unwrap();
+        for h in 1..=heights {
+            engine
+                .apply_block(NodeBlock {
+                    height: h,
+                    round: h,
+                    proposer_id: 0,
+                    tx_payload: vec![1],
+                    evm_kvs_writes: vec![(h.to_le_bytes().to_vec(), vec![1])],
+                })
+                .unwrap();
+        }
+        if heights > 0 {
+            engine.persist_checkpoint().unwrap();
+        }
+        (dir, Arc::new(RwLock::new(engine)))
+    }
+
+    #[test]
+    fn follow_live_records_local_address_without_stakes() {
+        let (dir, engine) = test_engine("follow-live-local", 0);
+        let peer_ip = Ipv4Addr::new(127, 0, 0, 2);
+        let listen_ip = Ipv4Addr::new(127, 0, 0, 3);
+        let mut follower = Follower::new(Arc::clone(&engine), vec![peer_ip]);
+        assert!(follower.quorum.is_none());
+        assert_eq!(follower.local, None);
+        let config = GossipConfigInner::default_for_chain(Chain::Testnet, vec![peer_ip]).unwrap();
+        follower.follow_live(
+            listen_ip,
+            Relay::new(0),
+            GossipStartup::Fixed(config),
+            true,
+        );
+        assert_eq!(follower.local, Some(listen_ip));
+        assert!(follower.live.is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn non_quorum_admission_gates_client_blocks_and_enforces_peer_limit() {
+        let (dir, engine) = test_engine("non-quorum-admit", 2);
+        let connections = Mutex::new(ConnectionRegistry::for_gossip(true));
+        let peers = connections.lock().unwrap().gossip_rpc();
+        let limits = GossipLimits::default();
+        let request = GossipRpcRequest::ClientBlocks {
+            start_height: 1,
+            end_height: 2,
+        };
+        let decode = |raw: Vec<u8>| -> GossipRpcResponse {
+            bincode_fork::decode_from_slice(&raw, standard()).unwrap().0
+        };
+
+        // 1. Unadmitted non-localhost loopback IP is rejected with PeerOnlyRequest.
+        let unverified = Ipv4Addr::new(127, 0, 0, 41);
+        let reply = decode(answer_rpc(request.clone(), &engine, &limits, &connections, &peers, unverified).unwrap());
+        assert!(matches!(
+            reply,
+            GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::PeerOnlyRequest))
+        ));
+
+        // 2. Failed dial-back leaves the IP unadmitted.
+        admit_non_quorum_peer_with(unverified, &connections, |_| false);
+        let reply = decode(answer_rpc(request.clone(), &engine, &limits, &connections, &peers, unverified).unwrap());
+        assert!(matches!(
+            reply,
+            GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::PeerOnlyRequest))
+        ));
+
+        // 3. Verified listening loopback peers up to DEFAULT_GOSSIP_PEERS (8) are admitted.
+        for octet in 50u8..58 {
+            let peer = Ipv4Addr::new(127, 0, 0, octet);
+            admit_non_quorum_peer_with(peer, &connections, |_| true);
+            let reply = decode(answer_rpc(request.clone(), &engine, &limits, &connections, &peers, peer).unwrap());
+            assert!(
+                matches!(reply, GossipRpcResponse::ClientBlocks(Ok(ref blocks)) if blocks.len() == 2),
+                "admitted peer {peer} should read blocks: {reply:?}"
+            );
+        }
+
+        // 4. Ninth ordinary peer hits MaxPeersReached and still gets PeerOnlyRequest.
+        let ninth = Ipv4Addr::new(127, 0, 0, 58);
+        admit_non_quorum_peer_with(ninth, &connections, |_| true);
+        let reply = decode(answer_rpc(request.clone(), &engine, &limits, &connections, &peers, ninth).unwrap());
+        assert!(matches!(
+            reply,
+            GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::PeerOnlyRequest))
+        ));
+
+        // 5. Reserving the ninth peer allows admission despite full ordinary slots.
+        let mut cfg = GossipConfigInner::default_for_chain(Chain::Testnet, vec![Ipv4Addr::LOCALHOST]).unwrap();
+        cfg.reserved_peer_ips.insert(ninth);
+        connections.lock().unwrap().set_gossip_config(&cfg);
+        admit_non_quorum_peer_with(ninth, &connections, |_| true);
+        let reply = decode(answer_rpc(request, &engine, &limits, &connections, &peers, ninth).unwrap());
+        assert!(matches!(reply, GossipRpcResponse::ClientBlocks(Ok(ref blocks)) if blocks.len() == 2));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dial_back_loopback_ports_requires_peers_rpc_and_abci_listener() {
+        let rpc_listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let rpc_port = rpc_listener.local_addr().unwrap().port();
+        let abci_listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let abci_port = abci_listener.local_addr().unwrap().port();
+        let closed_port = {
+            let tmp = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+            tmp.local_addr().unwrap().port()
+        };
+
+        // Serve one valid Peers response, then one wrong response (GossipStatus).
+        let rpc_handle = thread::spawn(move || {
+            for reply in [
+                GossipRpcResponse::Peers(Vec::new()),
+                GossipRpcResponse::Peers(Vec::new()),
+                GossipRpcResponse::GossipStatus(None),
+            ] {
+                let (stream, _) = rpc_listener.accept().unwrap();
+                let mut stream = framed(stream, SMALL_MESSAGE).unwrap();
+                let req: GossipRpcRequest = stream.recv_limited_bincode(SMALL_MESSAGE).unwrap();
+                assert_eq!(req, GossipRpcRequest::Peers);
+                stream.send_bincode(reply).unwrap();
+            }
+        });
+        let abci_handle = thread::spawn(move || {
+            let _ = abci_listener.accept().unwrap();
+        });
+
+        // 1. Both 4002 (Peers) and 3999 (AbciStream) listening -> Ok.
+        dial_back_loopback_ports(Ipv4Addr::LOCALHOST, Ipv4Addr::LOCALHOST, rpc_port, abci_port)
+            .unwrap();
+        // 2. Missing AbciStream listener -> Err.
+        assert!(
+            dial_back_loopback_ports(Ipv4Addr::LOCALHOST, Ipv4Addr::LOCALHOST, rpc_port, closed_port)
+                .is_err()
+        );
+        // 3. Wrong RPC response variant -> Err.
+        assert!(
+            dial_back_loopback_ports(Ipv4Addr::LOCALHOST, Ipv4Addr::LOCALHOST, rpc_port, abci_port)
+                .is_err()
+        );
+        // 4. Closed RPC listener -> Err.
+        assert!(
+            dial_back_loopback_ports(Ipv4Addr::LOCALHOST, Ipv4Addr::LOCALHOST, closed_port, abci_port)
+                .is_err()
+        );
+
+        rpc_handle.join().unwrap();
+        abci_handle.join().unwrap();
     }
 }

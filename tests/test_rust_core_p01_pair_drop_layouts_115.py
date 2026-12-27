@@ -5,6 +5,9 @@ import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'RE-001-node115-p01-pair-drop-layouts'
 ITEM = ROOT / 'research/work-items' / NAME
@@ -31,7 +34,10 @@ class PairDropLayouts(unittest.TestCase):
         records = json.loads((ITEM / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/rust-core-p01-pair-drop-layouts.json').read_text())['windows']
         self.assertEqual(len(shard), 1)
-        w, r = shard[0], records[2]
+        # The row as this packet registered it; the rust-core relocation wave 3 filled its fields since and stores
+        # the body at another offset of its own placed.bin.
+        w, r = unfilled(shard[0], DEPENDENCY_WAVES), records[2]
+        self.assertEqual(w['source']['path'], 'research/work-items/' + NAME + '/bodies.bin')
         self.assertEqual((w['start'], w['end'], r['start']), (r['start'], r['end'], 0x5a3ded0))
         self.assertEqual(w['source']['offset'], r['source_offset'])
         self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])

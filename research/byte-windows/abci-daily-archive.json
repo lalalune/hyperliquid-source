@@ -59,21 +59,13 @@
       "boundary_basis": "Complete indexed .text FDE and Rust STT_FUNC with caller, CFI and LSDA checks",
       "source_kind": "Rust 1.95.0 ThinLTO unplaced object with shlex 1.3.0",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 148189,
+        "offset": 80959,
         "length": 920,
-        "body_sha256": "2c78a825ebe03613544e1ab11bfb00e846108b1ab6aaaa9819561dd27bab1e29"
+        "body_sha256": "393fb6eb0ef67497e172df8fce9f957b43ffb813dd67d5bc839398515e50c15f"
       },
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          203,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
       "dependency": "rust-alloc",
       "prior_candidate": {
         "id": "node115-abci-daily-archive-words-3d71a60",
@@ -86,22 +78,50 @@
         "boundary_basis": "Complete indexed .text FDE and Rust STT_FUNC with caller, CFI and LSDA checks",
         "source_kind": "Rust 1.95.0 ThinLTO unplaced object with shlex 1.3.0",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-daily-archive/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 4350,
+          "offset": 148189,
           "length": 920,
-          "body_sha256": "3c7ceb8e03d20477c1c823178281544b6efe04e17047ae4356c4f258a57c409c"
+          "body_sha256": "2c78a825ebe03613544e1ab11bfb00e846108b1ab6aaaa9819561dd27bab1e29"
         },
-        "evidence": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            203,
             "relocations"
           ]
         },
-        "dependency": "rust-alloc"
+        "dependency": "rust-alloc",
+        "prior_candidate": {
+          "id": "node115-abci-daily-archive-words-3d71a60",
+          "component": "abci",
+          "target": "node115",
+          "label": "Vec::from_iter for six tar arguments chained with borrowed checkpoint heights (0x3d71a60)",
+          "start": 64428640,
+          "end": 64429560,
+          "target_body_sha256": "393fb6eb0ef67497e172df8fce9f957b43ffb813dd67d5bc839398515e50c15f",
+          "boundary_basis": "Complete indexed .text FDE and Rust STT_FUNC with caller, CFI and LSDA checks",
+          "source_kind": "Rust 1.95.0 ThinLTO unplaced object with shlex 1.3.0",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-daily-archive/bodies.bin",
+            "encoding": "binary",
+            "offset": 4350,
+            "length": 920,
+            "body_sha256": "3c7ceb8e03d20477c1c823178281544b6efe04e17047ae4356c4f258a57c409c"
+          },
+          "evidence": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-alloc"
+        }
       }
     }
   ]

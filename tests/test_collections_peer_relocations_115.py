@@ -13,7 +13,7 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
 from byte_progress import load_registry
 from elf_index import sections
 from fde_extents import fde_extents
-from replaced_rows import ReplacedRows
+from replaced_rows import DEPENDENCY_WAVES, ReplacedRows, unfilled
 
 PACKET = Path("research/work-items/RE-002-node115-collections-peer-relocations")
 # Later recorded dependency retags (defining crate of the recorded symbol); extents and bytes are unchanged.
@@ -41,7 +41,10 @@ class CollectionReferences(unittest.TestCase):
         placed, failed = load("placed.bin"), load("rejected.bin")
         self.assertEqual((digest(placed), digest(failed)), (report["placed_sha256"], report["rejected_sha256"]))
         db = load_registry(ROOT)
-        live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        # Each row as it was before the dependency waves filled its relocation fields from node #115;
+        # the wave packets' own tests recompare the filled bodies.
+        windows = [unfilled(w, DEPENDENCY_WAVES) for w in db["windows"]]
+        live = {w["start"]: w for w in windows if w["target"] == "node115"}
         retags = {c["id"]: c for c in json.loads((ROOT / RETAGS).read_bytes())["corrections"]}
         retagged = set()
         # Replay the original predictions for the deque and tree candidates,
@@ -174,7 +177,7 @@ class CollectionReferences(unittest.TestCase):
         copies = json.loads(data)
         self.assertEqual(copies["target_sha256"], NODE)
         witness_refs = {a: refs for a, _, _, refs in report["witnesses"]}
-        by_id = {w["id"]: w for w in db["windows"] if w["target"] == "node115"}
+        by_id = {w["id"]: w for w in windows if w["target"] == "node115"}
         rows = ReplacedRows(ROOT, db)
 
         def shape(fields):
@@ -231,7 +234,7 @@ class CollectionReferences(unittest.TestCase):
             matches = [(i, r) for i, r in enumerate(copies["records"]) if r["start"] == a]
             self.assertEqual(len(matches), 1)
             index, row = matches[0]
-            owners = [w for w in db["windows"] if w["target"] == "node115"
+            owners = [w for w in windows if w["target"] == "node115"
                       and w["start"] < row["end"] and a < w["end"]]
             self.assertEqual(len(owners), 1)
             self.assertEqual(owners[0], original[a])

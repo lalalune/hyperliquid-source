@@ -7989,23 +7989,15 @@
       "end": 57471954,
       "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1916905,
+        "offset": 454483,
         "length": 226,
-        "body_sha256": "d70c138e4627c9b465825cd3a90bc45ca21aac04f2eff755b85d2b1a34e81ee5"
+        "body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42"
       },
       "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
       "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          1510,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "dependency": "rust-core",
       "prior_candidate": {
         "id": "node115-i3923-vec-option-e70-drop-36cf2f0",
@@ -8016,23 +8008,51 @@
         "end": 57471954,
         "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
         "source": {
-          "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 808,
-          "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+          "offset": 1916905,
+          "length": 226,
+          "body_sha256": "d70c138e4627c9b465825cd3a90bc45ca21aac04f2eff755b85d2b1a34e81ee5"
         },
         "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
         "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
-        "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
             "records",
-            2,
+            1510,
             "relocations"
           ]
         },
-        "dependency": "rust-core"
+        "dependency": "rust-core",
+        "prior_candidate": {
+          "id": "node115-i3923-vec-option-e70-drop-36cf2f0",
+          "label": "core::ptr::drop_in_place::<Vec<Option<E>>>, 0x70-byte element, E drop 0x3d8d370 out of line (stand-in type) (0x36cf2f0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 57471728,
+          "end": 57471954,
+          "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 808,
+            "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+          },
+          "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+          "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+          "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-core"
+        }
       }
     },
     {
@@ -8152,23 +8172,15 @@
       "end": 64201972,
       "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1524633,
+        "offset": 50018,
         "length": 404,
-        "body_sha256": "336213c1bf9a5f670cf052a9886f876c20fd1d8a1d5976887c52fdcc3a185f75"
+        "body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473"
       },
       "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
       "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          754,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
       "dependency": "rust-alloc",
       "prior_candidate": {
         "id": "node115-i3923-error-row-describe-fold-3d3a360",
@@ -8179,23 +8191,51 @@
         "end": 64201972,
         "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
         "source": {
-          "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "78f9cb151f3b20d8cd22a96c797a8474960531e483b2ccc0b25bbdad775e712e"
+          "offset": 1524633,
+          "length": 404,
+          "body_sha256": "336213c1bf9a5f670cf052a9886f876c20fd1d8a1d5976887c52fdcc3a185f75"
         },
         "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
         "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
-        "evidence": "research/work-items/RE-009-i3923-error-row-describe-fold-115/README.md",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            754,
             "relocations"
           ]
         },
-        "dependency": "rust-alloc"
+        "dependency": "rust-alloc",
+        "prior_candidate": {
+          "id": "node115-i3923-error-row-describe-fold-3d3a360",
+          "label": "alloc <vec::IntoIter<Option<Error>> as Iterator>::fold for the Vec<Option<String>> collect of 0x3d72990: None rows (tag 0x1a2) give None, other rows go through the reply converter 0x46de430 with a captured byte, then the shared Error drop (row type is a 16-aligned 0x70-byte layout stand-in) (0x3d3a360)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 64201568,
+          "end": 64201972,
+          "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "78f9cb151f3b20d8cd22a96c797a8474960531e483b2ccc0b25bbdad775e712e"
+          },
+          "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
+          "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+          "evidence": "research/work-items/RE-009-i3923-error-row-describe-fold-115/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-alloc"
+        }
       }
     },
     {

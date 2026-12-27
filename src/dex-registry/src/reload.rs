@@ -97,7 +97,7 @@ fn backstop_payload(entries: Vec<(Address, u64)>) -> Result<Option<Vec<u8>>, Rel
 
 // 0x224b130 -> 0x228e480 -> 0x2bc4cf0. The writer copies the bits of fs
 // unchanged through bswap at 0x2bc4e02, including signed zero and NaNs.
-pub(crate) fn fee_payload(entries: Vec<(u64, DeployerFeeState)>) -> Result<Option<Vec<u8>>, ReloadError> {
+pub fn fee_payload(entries: Vec<(u64, DeployerFeeState)>) -> Result<Option<Vec<u8>>, ReloadError> {
     if entries.is_empty() {
         return Ok(None);
     }

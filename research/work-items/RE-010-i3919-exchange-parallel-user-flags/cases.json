@@ -1,0 +1,28 @@
+{
+ "shard": "seven-exchange-04b-1226",
+ "source_kind": "Independent Rust 1.95.0 probe",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "top",
+   "units": 4,
+   "all_units": 4
+  }
+ },
+ "cases": [
+  {
+   "address": "0x3876b80",
+   "build": "main",
+   "symbol": "^_ZN112_\\$LT\\$rayon\\.\\.iter\\.\\.filter_map\\.\\.FilterMapFolder\\$LT\\$C\\$C\\$P\\$GT\\$\\$u20\\$as\\$u20\\$rayon\\.\\.iter\\.\\.plumbing\\.\\.Folder\\$LT\\$T\\$GT\\$\\$GT\\$7consume17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "rayon FilterMapFolder::consume of the parallel pass that flags users by their margin health: rows (20-byte address, Result<bool, one-byte error>), the liquidator address left out (0x3876b80)",
+   "bindings": {
+    "^_ZN4rows6margin7summary17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x369d2c0",
+    "^_ZN4rows5roles10LIQUIDATOR17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x79d390",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc9f0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}

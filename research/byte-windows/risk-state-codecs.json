@@ -123,23 +123,43 @@
       "source_kind": "upstream source instantiated by a clean-room type",
       "target_body_sha256": "40dbce6dfd0feade7938c81e9d284ea303982880ffce6aefffe3824be1bc012c",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 3719,
+        "offset": 401346,
         "length": 518,
-        "body_sha256": "58fcc7b4f7a3d35f879cf3f7f96a9e7ec361df84347234581c74829c2cc0520a"
+        "body_sha256": "40dbce6dfd0feade7938c81e9d284ea303982880ffce6aefffe3824be1bc012c"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-risk-codecs-22931a0",
+        "component": "risk",
+        "target": "node115",
+        "start": 36254112,
+        "end": 36254630,
+        "label": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core:: (0x22931a0)",
+        "source_kind": "upstream source instantiated by a clean-room type",
+        "target_body_sha256": "40dbce6dfd0feade7938c81e9d284ea303982880ffce6aefffe3824be1bc012c",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 3719,
+          "length": 518,
+          "body_sha256": "58fcc7b4f7a3d35f879cf3f7f96a9e7ec361df84347234581c74829c2cc0520a"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-risk-codecs-2420340",
@@ -1165,21 +1185,13 @@
       "source_kind": "upstream source instantiated by a clean-room type",
       "target_body_sha256": "9329dfd273989b1c4d6c50b9e1c19572d396a29dd3cc6da1ee79940b0bf1c41b",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 270361,
+        "offset": 1075928,
         "length": 518,
-        "body_sha256": "779bd3c6d7552e498b94ea2482bce3e7e23ccdbb722bca93b28bb271ca206cbc"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          119,
-          "relocations"
-        ]
+        "body_sha256": "9329dfd273989b1c4d6c50b9e1c19572d396a29dd3cc6da1ee79940b0bf1c41b"
       },
       "dependency": "rust-core",
       "prior_candidate": {
@@ -1192,23 +1204,51 @@
         "source_kind": "upstream source instantiated by a clean-room type",
         "target_body_sha256": "9329dfd273989b1c4d6c50b9e1c19572d396a29dd3cc6da1ee79940b0bf1c41b",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
-        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 12011,
+          "offset": 270361,
           "length": 518,
-          "body_sha256": "58fcc7b4f7a3d35f879cf3f7f96a9e7ec361df84347234581c74829c2cc0520a"
+          "body_sha256": "779bd3c6d7552e498b94ea2482bce3e7e23ccdbb722bca93b28bb271ca206cbc"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            22,
+            119,
             "relocations"
           ]
         },
-        "dependency": "rust-core"
+        "dependency": "rust-core",
+        "prior_candidate": {
+          "id": "node115-risk-codecs-41c7cc0",
+          "component": "risk",
+          "target": "node115",
+          "start": 68975808,
+          "end": 68976326,
+          "label": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core:: (0x41c7cc0)",
+          "source_kind": "upstream source instantiated by a clean-room type",
+          "target_body_sha256": "9329dfd273989b1c4d6c50b9e1c19572d396a29dd3cc6da1ee79940b0bf1c41b",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
+          "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+            "encoding": "binary",
+            "offset": 12011,
+            "length": 518,
+            "body_sha256": "58fcc7b4f7a3d35f879cf3f7f96a9e7ec361df84347234581c74829c2cc0520a"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+            "pointer": [
+              "records",
+              22,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-core"
+        }
       }
     },
     {

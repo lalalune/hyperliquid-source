@@ -5,6 +5,9 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-fx-entry-pair"
@@ -54,7 +57,7 @@ class FxEntryPairTests(unittest.TestCase):
                     self.m.TARGETS[start] = keep
 
     def test_registry_rows(self):
-        live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
+        live = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in self.m.join.load_registry(ROOT)["windows"]}
         rows = self.m.windows(self.doc)
         self.assertEqual(len(rows), 2)
         for w in rows:

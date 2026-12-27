@@ -1,10 +1,13 @@
 """Check the rebuilt VecDeque fold and try_fold helpers of two VecDeque copies against node 115 and the registry shard."""
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ITEM = ROOT/'research/work-items/RE-001-node115-p08-l1map-vec-try-folds'
@@ -23,7 +26,25 @@ class L1MapVecTryFolds(unittest.TestCase):
         self.assertEqual((totals['windows'], totals['bytes']), (11, 5439))
 
     def test_shard_matches_records(self):
-        self.run_script('register.py')
+        # register.py compares the shard text with the rows it writes. The rust-core relocation wave later
+        # filled these rows from node #115 and kept each whole as prior_candidate, so compare the rows as this
+        # packet registered them; the wave's own test recomputes the filled bodies.
+        spec = importlib.util.spec_from_file_location('p08_vec_try_folds_register', ITEM/'register.py')
+        reg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reg)
+        stored = json.loads((ROOT/reg.SHARD).read_text())
+        self.assertEqual(set(stored), {'schema_version', 'windows'})
+        self.assertEqual(stored['schema_version'], 1)
+        rows = [unfilled(w, DEPENDENCY_WAVES) for w in stored['windows']]
+        foreign = [w for w in rows if not w['evidence'].startswith(reg.ITEM+'/') and not w['source']['path'].startswith(reg.ITEM+'/')]
+        self.assertEqual(rows, reg.windows(ROOT)+foreign)
+        registry = json.loads((ROOT/'research/byte-windows.json').read_text())
+        self.assertIn(reg.SHARD, registry['shards'])
+        for name in ('records.json', 'bodies.bin'):
+            self.assertEqual(registry['evidence_sha256'].get(reg.ITEM+'/'+name),
+                             hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), name)
+        if all(w is u for w, u in zip(stored['windows'], rows)):
+            self.run_script('register.py')  # no row replaced: the shard text itself must still be current
 
     def test_disjoint_from_ops_and_ring_packets(self):
         mine = {r['start'] for r in json.loads((ITEM/'records.json').read_text())['records']}

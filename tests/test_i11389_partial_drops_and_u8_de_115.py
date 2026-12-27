@@ -1,8 +1,12 @@
 import hashlib
 import importlib.util
 import json
+import sys
+import types
 import unittest
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET = REPO_ROOT / "research/work-items/RE-002-i11389-partial-drops-and-u8-de"
@@ -16,6 +20,16 @@ def _load_verifier():
     mod = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     spec.loader.exec_module(mod)
+    # verify.py reads the live registry rows; the RE-002-i11390-rust-*-relocations-waveN
+    # dependency fills later replaced this packet's rows and kept them whole as
+    # prior_candidate. Give it the rows this packet registered (the registry's own
+    # evidence pins are left as they are).
+    def loads(text, *args, **kwargs):
+        doc = json.loads(text, *args, **kwargs)
+        if isinstance(doc, dict) and "windows" in doc and "evidence_sha256" in doc:
+            doc["windows"] = [unfilled(w, DEPENDENCY_WAVES) for w in doc["windows"]]
+        return doc
+    mod.json = types.SimpleNamespace(loads=loads, load=json.load, dumps=json.dumps)
     return mod
 
 
@@ -42,7 +56,8 @@ class TestI11389PartialDropsAndU8De115(unittest.TestCase):
 
     def test_prior_candidates_preserved(self):
         reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text())
-        by_id = {w["id"]: w for w in reg["windows"]}
+        # The rows as this packet registered them, under any dependency relocation fill wave.
+        by_id = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in reg["windows"]}
         for wid in [
             "node115-i3929-hse2-29e9a40",
             "node115-i3929-hse2-29e9260",

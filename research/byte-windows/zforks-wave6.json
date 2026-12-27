@@ -11,22 +11,42 @@
       "end": 56351776,
       "target_body_sha256": "645a7970bf6ee1035c869d2a779d5e9751d980108f0dfad568cc6456fc344b1c",
       "source": {
-        "path": "research/work-items/RE-002-i3929-zforks-byte-matches-wave6/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1780811,
         "length": 240,
-        "body_sha256": "55609acbebd548825ed7343d91ace9739388dd3b272c7857435962ed6676249d"
+        "body_sha256": "645a7970bf6ee1035c869d2a779d5e9751d980108f0dfad568cc6456fc344b1c"
       },
       "source_kind": "independent pure-std rustc 1.95.0 private-fork rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals complete rustc 1.95.0 ThinLTO function outside relocation fields (zero external crates.io dependencies)",
-      "evidence": "research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-zforks-w6-35bdb30",
+        "label": "alloc::collections::btree::search::<&str, ForkCondition> (0x35bdb30)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 56351536,
+        "end": 56351776,
+        "target_body_sha256": "645a7970bf6ee1035c869d2a779d5e9751d980108f0dfad568cc6456fc344b1c",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-zforks-byte-matches-wave6/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 240,
+          "body_sha256": "55609acbebd548825ed7343d91ace9739388dd3b272c7857435962ed6676249d"
+        },
+        "source_kind": "independent pure-std rustc 1.95.0 private-fork rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals complete rustc 1.95.0 ThinLTO function outside relocation fields (zero external crates.io dependencies)",
+        "evidence": "research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

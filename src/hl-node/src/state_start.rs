@@ -4,18 +4,18 @@
 //! The engine has a home for some of the 58 Exchange and 16 Locus fields only.
 //! [`uses`] says for each what happens with it. Blocks after such a start may
 //! hold only the actions that read and write nothing else: `noop`,
-//! `evmUserModify`, `setDisplayName`, `approveAgent` without a name and
-//! `convertToMultiSigUser`. Any other action, opaque bytes, or a scheduled cancel
-//! that falls due refuses the block, because going on would give a wrong state.
+//! `evmUserModify`, `setDisplayName`, `approveAgent` without a name,
+//! `convertToMultiSigUser`, `cancel` and `cancelByCloid`. Any other action or
+//! opaque bytes refuse the block, because going on would give a wrong state. So
+//! does the cancel of an order that [`orders`] does not cover.
 //!
-//! Of the periodic work at the begin of a block, only that on the agents is done.
-//! So a file written by [`write_state`] is the state of #115 after the same blocks
-//! only in the fields that [`uses`] calls advanced. The named path keeps the
-//! nanoseconds of non-leap block timestamps. It does not record
-//! in which order accounts got their first row, so new rows follow the old ones in
-//! the order of the addresses.
+//! Of the periodic work at the begin of a block, only that on the agents and the
+//! scheduled cancels is done. So a file written by [`write_state`] is the state of
+//! #115 after the same blocks only in the fields that [`uses`] calls advanced. The
+//! named path keeps the nanoseconds of non-leap block timestamps.
 //!
-//! Evidence: `research/work-items/RE-012-i11358-state-file-start`.
+//! Evidence: `research/work-items/RE-012-i11358-state-file-start` and
+//! `research/work-items/RE-012-i11358-state-file-cancels`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -38,7 +38,7 @@ use node115_abci::state::named_checkpoint_typed::exchange::{
 use node115_abci::state::named_checkpoint_typed::{NamedCheckpoint, decode_named_checkpoint};
 use node115_abci::state::state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS};
 use node115_abci::state::state_guards::EXCHANGE_BUCKET_GUARDS;
-use node115_abci::state::state_maps::EvmUserState;
+use node115_abci::state::state_maps::{EvmUserState, ScheduledCancel};
 use node115_abci::state::state_records::User;
 use node115_abci::state::state_scalars::{EXCHANGE_SCALARS, Scalar};
 use node115_abci::state::state_times::parse_time;
@@ -53,6 +53,9 @@ use crate::hardfork::{GENESIS_HARDFORK_VERSION, HardforkStart};
 use crate::ledgers::{Ledgers, put, take};
 use crate::multi_sig_users::{MultiSigUsers, Signers};
 use crate::sub_accounts::SubAccount;
+
+pub(crate) mod orders;
+use orders::Orders;
 
 /// The state file that a data directory started from. The state root covers its digest.
 pub const START_FILE: &str = "start_state.rmp";
@@ -72,17 +75,17 @@ pub enum Use {
 pub fn uses() -> impl Iterator<Item = (&'static str, &'static str, Use)> {
     let exchange = |(index, field): (usize, &'static str)| {
         let what = match index {
-            3 | 19 | 33 | 34 | 35 => Use::Advanced,
-            // The time of a scheduled cancel only refuses blocks.
-            6 | 13 | 21 | 38 => Use::Read,
+            1 | 2 | 3 | 19 | 21 | 33 | 34 | 35 => Use::Advanced,
+            // Of `c_staking`, the broadcasters and the signers.
+            6 | 10 | 13 | 38 => Use::Read,
             _ => Use::Kept,
         };
         ("exchange", field, what)
     };
     let locus = |(index, field): (usize, &'static str)| {
         let what = match index {
-            0 | 4 | 10 => Use::Advanced,
-            1 | 2 | 5 | 9 | 12 => Use::Read,
+            0 | 1 | 2 | 4 | 7 | 10 => Use::Advanced,
+            5 | 9 | 12 => Use::Read,
             _ => Use::Kept,
         };
         ("locus", field, what)
@@ -105,6 +108,14 @@ pub(crate) struct Started {
     // the previous and current clocks copied at 0x54838b2..0x54838d3.
     pub previous_ns: u32,
     pub current_ns: u32,
+    pub orders: Orders,
+    /// An account without a row in `ust` is let in only if a broadcaster sent the bundle,
+    /// or if it is itself the signer of a validator.
+    pub broadcasters: BTreeSet<Address>,
+    pub signers: BTreeSet<Address>,
+    /// Keys and accounts that got their first row since, in that order.
+    pub new_rings: Vec<Address>,
+    pub new_usage: Vec<Address>,
 }
 
 type Row = ([u8; 32], (bool, (Vec<Address>, u64)));
@@ -123,6 +134,12 @@ impl Started {
             }
             _ => put(&mut out, started.map(row) as Option<Row>),
         }
+        if let Some(started) = started {
+            started.orders.encode(&mut out);
+            let list = |set: &BTreeSet<Address>| set.iter().copied().collect::<Vec<_>>();
+            put(&mut out, (list(&started.broadcasters), list(&started.signers)));
+            put(&mut out, (started.new_rings.clone(), started.new_usage.clone()));
+        }
         out
     }
 
@@ -137,13 +154,28 @@ impl Started {
         } else {
             (take::<Option<Row>>(input)?, 0, 0)
         };
-        Ok(row.map(|(digest, (evm_enabled, (users, previous_ms)))| Self {
+        let Some((digest, (evm_enabled, (users, previous_ms)))) = row else {
+            return Ok(None);
+        };
+        if input.is_empty() {
+            return Err("this directory was started without the open orders; start the file in a fresh directory".into());
+        }
+        let evm_users = users.into_iter().collect();
+        let orders = Orders::decode(input)?;
+        let (broadcasters, signers) = take::<(Vec<_>, Vec<_>)>(input)?;
+        let (new_rings, new_usage) = take(input)?;
+        Ok(Some(Self {
             digest,
             evm_enabled,
-            evm_users: users.into_iter().collect(),
+            evm_users,
             previous_ms,
             previous_ns,
             current_ns,
+            orders,
+            broadcasters: broadcasters.into_iter().collect(),
+            signers: signers.into_iter().collect(),
+            new_rings,
+            new_usage,
         }))
     }
 }
@@ -203,9 +235,11 @@ fn chain(name: &str) -> Result<ChainName, String> {
     })
 }
 
-/// The rows of `old` whose keys remain, in their order, and then the new ones.
-fn merge<T>(old: &mut SeqMap<T>, mut rows: BTreeMap<Address, T>) {
-    let mut out: Vec<_> = old.0.iter().filter_map(|(user, _)| Some((*user, rows.remove(&user.0)?))).collect();
+/// The rows of `old` whose keys remain, in their order, and then the new ones:
+/// those of `order` first, then the others.
+fn merge<T>(old: &mut SeqMap<T>, mut rows: BTreeMap<Address, T>, order: &[Address]) {
+    let keys = old.0.iter().map(|(user, _)| *user).chain(order.iter().copied().map(User));
+    let mut out: Vec<_> = keys.filter_map(|user| Some((user, rows.remove(&user.0)?))).collect();
     out.extend(rows.into_iter().map(|(user, row)| (User(user), row)));
     old.0 = out;
 }
@@ -328,9 +362,20 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
     out.spot.user_states = locus.scl.user_states.0.iter().map(|(user, _)| (user.0, BTreeMap::new())).collect();
 
     let evm_enabled = scalar(state, 38) == Scalar::Bool(true);
+    let orders = Orders::from_state(state);
+    let staking = &state.c_staking;
     out.started = Some(Started {
-        digest, evm_enabled, evm_users: BTreeSet::new(), previous_ms: 0,
-        previous_ns: 0, current_ns: ctx.time.nanos % 1_000_000,
+        digest,
+        evm_enabled,
+        evm_users: BTreeSet::new(),
+        previous_ms: 0,
+        previous_ns: 0,
+        current_ns: ctx.time.nanos % 1_000_000,
+        orders,
+        broadcasters: staking.broadcasters.iter().map(|user| user.0).collect(),
+        signers: staking.validator_to_profile.iter().map(|(_, profile)| profile.signer.0).collect(),
+        new_rings: Vec::new(),
+        new_usage: Vec::new(),
     });
     Ok(out)
 }
@@ -384,15 +429,21 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         let used = usage.remove(&user.0).ok_or("a row of ust is gone")?;
         put_usage(row, used)?;
     }
-    for (user, used) in usage {
+    for &user in &started.new_usage {
+        // A row that is charged nothing, for a bad nonce, is not in the ledger.
+        let Some(used) = usage.remove(&user) else { continue };
         let mut row = new_ust_row()?;
         put_usage(&mut row, used)?;
         state.locus.ust.rows.push((User(user), row));
     }
+    if !usage.is_empty() {
+        return Err("a new row of ust without its place".into());
+    }
+    started.orders.update(state)?;
 
     let agents = &mut state.agent_tracker;
     let rings = out.replay.rings.iter().map(|(user, ring)| (*user, ring.iter().collect())).collect();
-    merge(&mut agents.address_to_nonce_set, rings);
+    merge(&mut agents.address_to_nonce_set, rings, &started.new_rings);
     let tracker = &out.agents.0;
     let mut rows = BTreeMap::new();
     for (user, row) in &tracker.agents.user_to_main_agent {
@@ -402,7 +453,8 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         };
         rows.insert(*user, MainAgent { valid_until, address: User(row.address) });
     }
-    merge(&mut agents.user_to_main_agent, rows);
+    let order: Vec<_> = tracker.agents.user_to_main_agent.iter().map(|(user, _)| *user).collect();
+    merge(&mut agents.user_to_main_agent, rows, &order);
     let mut rows = BTreeMap::new();
     for (user, extra) in &tracker.user_to_extra_agents {
         let mut list = Vec::new();
@@ -415,9 +467,9 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         }
         rows.insert(*user, list);
     }
-    merge(&mut agents.user_to_extra_agents, rows);
+    merge(&mut agents.user_to_extra_agents, rows, &[]);
     let rows = tracker.agents.linked.agent_to_user.iter().map(|(agent, user)| (*agent, User(*user))).collect();
-    merge(&mut agents.agent_to_user, rows);
+    merge(&mut agents.agent_to_user, rows, &[]);
     let mut rows = BTreeMap::new();
     for (user, pending) in &tracker.agents.linked.state.pending {
         // Both sets order pairs by address, then by time.
@@ -427,7 +479,7 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         }
         rows.insert(*user, PendingRemovals(list));
     }
-    merge(&mut agents.user_to_pending_agent_removals, rows);
+    merge(&mut agents.user_to_pending_agent_removals, rows, &[]);
 
     let names = out.settings.names.iter().map(|(user, name)| (User(*user), name.clone())).collect();
     state.maps.user_to_display_name = Some(names);
@@ -439,6 +491,21 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
             None => drop(evm.insert(User(*user), EvmUserState { g: 0, t: 0, b, clock: date_time!(EPOCH) })),
         }
     }
+    let mut scheduled = BTreeMap::new();
+    for (user, entry) in &out.scheduled_cancels.entries {
+        let t = match entry.deadline.map(Moment::fields) {
+            Some((days, seconds, nanos)) => {
+                let day = NaiveDate::from_num_days_from_ce_opt(days).ok_or("a scheduled cancel out of range")?;
+                let time = NaiveTime::from_num_seconds_from_midnight_opt(seconds, nanos);
+                let at = day.and_time(time.ok_or("a scheduled cancel out of range")?);
+                let text = at.format("%Y-%m-%dT%H:%M:%S%.9f").to_string();
+                Some(parse_time(&text).map_err(|_| "a time that #115 cannot read")?)
+            }
+            None => None,
+        };
+        scheduled.insert(User(*user), ScheduledCancel { t, n: entry.fired_count });
+    }
+    state.maps.user_to_scheduled_cancel = Some(scheduled);
     let signers = |(user, s): (&Address, &Signers)| {
         let authorized_users = s.members.iter().map(|member| User(*member)).collect();
         (User(*user), MultiSigSigners { authorized_users, threshold: s.threshold })
@@ -573,16 +640,22 @@ mod clock_tests {
 
     #[test]
     fn precise_clocks_keep_the_original_whole_millisecond_format() {
+        let bytes = include_bytes!("../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp");
+        let state = decode_named_checkpoint(bytes).unwrap();
         let start = Started {
             digest: [42; 32], evm_enabled: true, evm_users: [[3; 20]].into(),
             previous_ms: 1_735_689_650_077, previous_ns: 0, current_ns: 0,
+            ..ledgers(&state, [42; 32]).unwrap().started.unwrap()
         };
         let row: Row = (start.digest, (true, (vec![[3; 20]], start.previous_ms)));
         let mut legacy = Vec::new();
         put(&mut legacy, Some(row.clone()));
         assert_eq!(Started::encode(None), [0]);
-        assert_eq!(Started::encode(Some(&start)), legacy);
-        assert_eq!(Started::decode(&mut &legacy[..]).unwrap(), Some(start.clone()));
+        // The orders follow. A ledger that ends before them is from an older hl-node.
+        let whole = Started::encode(Some(&start));
+        assert!(whole.starts_with(&legacy) && whole.len() > legacy.len());
+        assert_eq!(Started::decode(&mut &whole[..]).unwrap(), Some(start.clone()));
+        assert!(Started::decode(&mut &legacy[..]).unwrap_err().contains("fresh directory"));
         for (previous_ns, current_ns) in [(0, 1), (1, 0), (999_999, 999_998)] {
             let s = Started { previous_ns, current_ns, ..start.clone() };
             let mut bytes = Started::encode(Some(&s));

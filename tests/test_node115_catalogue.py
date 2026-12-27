@@ -305,8 +305,9 @@ class CatalogueTests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-std-')]
         # The constants CGU calls std::env::home_dir through GOT slot 0x64e2410.
         home, = [r for r in rows if r['start'] == 0x5c9abb0]
-        self.assertEqual((home['dependency'], home['bytes'], home['raw_equal_bytes']),
-                         ('rust-std', 490, 447))
+        self.assertEqual((home['dependency'], home['bytes']), ('rust-std', 490))
+        # 447 raw-equal bytes when it was compared; a relocation fill of the row (rust-std wave) can only raise it.
+        self.assertGreaterEqual(home['raw_equal_bytes'], 447)
         # Later sysroot links add node115-std- windows (325 at 5cb229b14d); none may be lost.
         self.assertGreaterEqual(len(rows), 306)
         # The old ParseIntError candidate shares the opcodes but selects gossip strings.

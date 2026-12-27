@@ -1,0 +1,64 @@
+check passed: {
+ "windows": 653,
+ "bytes": 287542,
+ "raw_equal_windows": 652,
+ "raw_equal_bytes": 287534,
+ "fields": 5127,
+ "placed": 5125,
+ "predicted_independently": 86,
+ "read_from_115": 5039,
+ "left_open": {
+  "jump table entry outside the window's instructions": 2
+ },
+ "by_rule": {
+  "got-import": 7,
+  "got-peer-symbol": 16,
+  "got-window-symbol": 44,
+  "jump-table": 4,
+  "plt": 6,
+  "read": 5039,
+  "window-symbol": 9
+ },
+ "read_fields_also_checked_by": {
+  "body": 9,
+  "nothing else": 4942,
+  "peer": 66,
+  "table": 22
+ },
+ "by_type": {
+  "GOTPCREL": 1758,
+  "GOTPCRELX": 12,
+  "GOTTPOFF": 46,
+  "PC32": 1863,
+  "PLT32": 1395,
+  "TPOFF32": 51
+ },
+ "by_destination": {
+  ".bss": 158,
+  ".data": 137,
+  ".data.rel.ro": 898,
+  ".rodata": 526,
+  "function": 1395,
+  "got function": 1587,
+  "got import": 183,
+  "jump table": 26,
+  "plt": 118,
+  "thread-local": 97
+ },
+ "fields_with_addend_other_than_-4": 214
+}
+open node115-dcopy-17a08d0 0x17a08d0+6: jump table entry outside the window's instructions
+open node115-dcopy-17a08d0 0x17a08d0+17: jump table entry outside the window's instructions
+self-test passed: {
+ "windows whose other bytes are the source's": 653,
+ "flipped code byte refused": 653,
+ "moved destination refused (plt)": 33,
+ "moved destination refused (function)": 30,
+ "refuted window left unfilled": 54,
+ "moved destination refused (predicted)": 73,
+ "moved destination refused (jump table)": 21,
+ "moved jump table NOT noticed": 1,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 25,
+ "moved witness refused": 29
+}

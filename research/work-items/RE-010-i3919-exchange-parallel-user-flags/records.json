@@ -1,0 +1,94 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x3876b80",
+   "end": "0x3876d39",
+   "label": "rayon FilterMapFolder::consume of the parallel pass that flags users by their margin health: rows (20-byte address, Result<bool, one-byte error>), the liquidator address left out (0x3876b80)",
+   "symbol": "^_ZN112_\\$LT\\$rayon\\.\\.iter\\.\\.filter_map\\.\\.FilterMapFolder\\$LT\\$C\\$C\\$P\\$GT\\$\\$u20\\$as\\$u20\\$rayon\\.\\.iter\\.\\.plumbing\\.\\.Folder\\$LT\\$T\\$GT\\$\\$GT\\$7consume17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "bytes": 441,
+   "raw_equal": 417,
+   "fields": [
+    {
+     "offset": 52,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4rows6margin7summary17h2503ea1c449730cfE",
+     "target": "0x369d2c0"
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN4rows5roles10LIQUIDATOR17h2dc2c1ea38e8b3f4E",
+     "target": "0x79d390",
+     "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": 12,
+     "symbol": "_ZN4rows5roles10LIQUIDATOR17h2dc2c1ea38e8b3f4E",
+     "target": "0x79d390"
+    },
+    {
+     "offset": 270,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hc695a285d871df2eE",
+     "target": "0x43bc9f0",
+     "slot": "0x64e8c90"
+    },
+    {
+     "offset": 429,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 437,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f038602034a010e38410e30420e28420e20420e18420e10410e08410e8001",
+   "lsda": "ffff011128108f030087020bfb02009202a7010000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "6ef3e6980c8ff0e1397dfd324a94a0bc5852f6e4a38ab4eb375e380706e58fd0",
+   "body_sha256": "19469a14b4a3d6d86de43c64a07ff7088d1223fc0d7620206ae9688874a8b5ea",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN4rows5roles10LIQUIDATOR17h2dc2c1ea38e8b3f4E",
+   "target": "0x79d390",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN4rows6margin7summary17h2503ea1c449730cfE",
+   "target": "0x369d2c0",
+   "basis": "different body: 91 bytes built, 2492 in the node"
+  },
+  {
+   "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hc695a285d871df2eE",
+   "target": "0x43bc9f0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

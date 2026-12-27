@@ -4,6 +4,8 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-i3910-storage-dec24-annotation-in-place-collect"
@@ -19,7 +21,8 @@ class StorageAnnotationInPlaceCollectTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
         rec = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(rec["total"], dict(windows=1, bytes=414, relocations=6))
-        windows = json.loads(SHARD.read_text())["windows"]
+        # The rows as this packet registered them, under any dependency relocation fill wave.
+        windows = [unfilled(w, DEPENDENCY_WAVES) for w in json.loads(SHARD.read_text())["windows"]]
         self.assertEqual([(w["start"], w["end"]) for w in windows], EXTENTS)
         for window, record in zip(windows, rec["records"]):
             self.assertEqual(window["source"]["body_sha256"], record["source_body_sha256"])

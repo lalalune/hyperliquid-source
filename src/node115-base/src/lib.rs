@@ -7,6 +7,8 @@
 
 pub mod accumulator;
 pub mod address_text;
+#[cfg(all(feature = "global-allocator", target_os = "linux"))]
+mod allocator;
 pub mod api_url;
 pub mod bucket_guard;
 pub mod build_mode;

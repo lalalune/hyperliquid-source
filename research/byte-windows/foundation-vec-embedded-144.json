@@ -11,22 +11,42 @@
       "start": 79862592,
       "end": 79862720,
       "target_body_sha256": "695ebf46eebd0d528f8cba6014060ef8a1e0b0e774f66b8e6753ccbf01f6c1eb",
-      "evidence": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
       "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
       "source": {
-        "path": "research/work-items/RE-001-i3906-vec-embedded-144/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 432184,
         "length": 128,
-        "body_sha256": "57282df070160c806023f00cb997ebf8de12cc0a447fb49a90e50b8d2698cdba"
+        "body_sha256": "695ebf46eebd0d528f8cba6014060ef8a1e0b0e774f66b8e6753ccbf01f6c1eb"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-vec-embedded-144-4c29b40",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "label": "vec embedded 144 model, original type unknown (first)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 79862592,
+        "end": 79862720,
+        "target_body_sha256": "695ebf46eebd0d528f8cba6014060ef8a1e0b0e774f66b8e6753ccbf01f6c1eb",
+        "evidence": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-vec-embedded-144/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 128,
+          "body_sha256": "57282df070160c806023f00cb997ebf8de12cc0a447fb49a90e50b8d2698cdba"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 PACKET = ROOT / 'research/work-items/RE-012-i3911-writer-iterator-cleanup'
 
@@ -22,7 +24,8 @@ class WriterIteratorCleanup(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(), report["target_sha256"])
         text = next(s for s in sections(node) if s["name"] == ".text")
         shift = text["offset"] - text["address"]
-        rows = {w["start"]: w for w in load_registry(ROOT)["windows"]
+        # The rust-core relocation wave later filled these rows from node #115; check them as registered before it.
+        rows = {w["start"]: unfilled(w, DEPENDENCY_WAVES) for w in load_registry(ROOT)["windows"]
                 if w["id"].startswith("node115-writer-iterator-cleanup-")}
         self.assertEqual(sorted(rows), sorted(r["start"] for r in report["records"]))
         self.assertEqual((len(rows), len(archive)), (3, 390))

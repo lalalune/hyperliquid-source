@@ -38,34 +38,40 @@ The other three actions are those of earlier packets:
 
 | State and index | Field | Use | By |
 |---|---|---|---|
+| exchange 1 | `perp_dexs` | Advanced | cancels in the books of the first DEX; the others are kept |
+| exchange 2 | `spot_books` | Advanced | cancels |
 | exchange 3 | `agent_tracker` | Advanced | nonces, signer lookup, `approveAgent`, begin of a bucket |
 | exchange 6 | `sub_account_tracker` | Read | checks of `approveAgent` and `convertToMultiSigUser` |
+| exchange 10 | `c_staking` | Read | broadcasters and signers of validators, at the admission |
 | exchange 13 | `scheduled_freeze_height` | Read | stop at that height |
 | exchange 19 | `user_to_display_name` | Advanced | `setDisplayName` |
-| exchange 21 | `user_to_scheduled_cancel` | Read | only to refuse a block at which one is due |
+| exchange 21 | `user_to_scheduled_cancel` | Advanced | cancels that fall due |
 | exchange 33 | `begin_block_logic_guard` | Advanced | begin of a bucket |
 | exchange 34 | `user_to_evm_state` | Advanced | `evmUserModify` |
 | exchange 35 | `multi_sig_tracker` | Advanced | `convertToMultiSigUser`, admission |
 | exchange 38 | `evm_enabled` | Read | `evmUserModify` |
 | locus 0 | `ctx` | Advanced | time, previous time, height, round; hardfork is read |
-| locus 1 | `cls` | Read | only which accounts exist |
-| locus 2 | `scl` | Read | only which accounts exist |
-| locus 4 | `ust` | Advanced | `R` and `t` of a row |
+| locus 1 | `cls` | Advanced | only the open order tracker of the first DEX; prices, positions and margin tables are read |
+| locus 2 | `scl` | Advanced | only holds and `pmr`; pairs, tokens and frozen accounts are read |
+| locus 4 | `ust` | Advanced | `R`, `t` and `no` of a row |
 | locus 5 | `chn` | Read | chain |
+| locus 7 | `uaR` | Advanced | assets of cancelled orders |
 | locus 9 | `qus` | Read | restricted accounts |
-| locus 10 | `ctr` | Advanced | attempts and admitted actions |
+| locus 10 | `ctr` | Advanced | attempts, admitted actions, cancel rows |
 | locus 12 | `vlt` | Read | only which addresses are vaults |
 
-The other 49 + 8 fields are decoded, kept and written back as they were: among them
-all orders (`perp_dexs`, `spot_books`), staking (`staking`, `c_staking`), `bridge2`,
-`hyper_evm`, and the votes. The state root of hl-node covers them through the digest
+The other 46 + 7 fields are decoded, kept and written back as they were: among them
+`staking`, `bridge2`, `hyper_evm`, and the votes. The state root of hl-node covers them
+through the digest
 of the file it started from.
 
 Because of that, a block after such a start may hold only `noop`, `evmUserModify`,
-`setDisplayName`, `approveAgent` without a name and `convertToMultiSigUser`. The node
-refuses the whole block, and its state stays as it was, for any other action, for
-opaque bytes, for a time that is not later than that of the state, and when a
-scheduled cancel is due. It also refuses to serve `/info` and EVM requests then.
+`setDisplayName`, `approveAgent` without a name, `convertToMultiSigUser`, `cancel` and
+`cancelByCloid`. The node refuses the whole block, and its state stays as it was, for any
+other action, for opaque bytes and for a time that is not later than that of the state.
+[RE-012-i11358-state-file-cancels](../RE-012-i11358-state-file-cancels/README.md) has the
+cancels, the scheduled ones too, and what of them is refused. The node also refuses to
+serve `/info` and EVM requests then.
 
 ## Checks
 
@@ -109,12 +115,17 @@ with accounts for the signers.
 - #115 does more at the begin of each block and at the start of a period (funding,
   staking, guards, pruning). Those fields stay as they were, so the file and its root
   are not claimed to be those of #115.
-- In which order #115 stores new rows. New rows go after the old ones, by address.
+- In which order #115 stores new rows of `agent_to_user`. Here they follow by address.
 - The last value of `tx_index` in a file that #115 writes. It is kept.
-- Times within a block finer than a millisecond are refused.
+- A state file at another hardfork version than that of the release (1 without a
+  `node_metadata.json`) is stored first and refused later. `open_from_state_file` writes
+  `start_state.rmp` and the first checkpoint, and only then does `hardfork::check_version`
+  panic, as #115 refuses any other version (`0x595b108`, `0x595b10b`). The directory stays
+  bound to that file, and each further start of it ends in the same way. For version 0
+  the start ends before the file or a checkpoint of it is stored.
 - The container was not run with such a file.
 
 ## Next question
 
-Take the open orders of `perp_dexs` and `spot_books` from the file, so that `cancel`
-and a due scheduled cancel can run.
+The open orders are now taken from the file (see the packet named above). Which state do
+`order` and `scheduleCancel` need beyond it?

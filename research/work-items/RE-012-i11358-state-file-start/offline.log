@@ -41,3 +41,19 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.53s
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.48s
+
+# with RE-012-i11358-state-file-cancels
+$ python3 -B research/work-items/RE-012-i11358-state-file-start/verify.py
+anchors 43 match; 43 flips each caught once
+uses: 14 fields advanced, 7 read, 53 kept
+$ cargo test --offline --locked --test state_file_start -- --test-threads=1 (src/hl-node)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.19s
+
+# hardfork versions 0 and 2 in orders.rmp of that packet, no node_metadata.json; the last one started twice
+$ hl-node --chain Testnet run-non-validator --abci-state v0.rmp --data-dir d0 --http-bind 127.0.0.1:0
+error: checkpoint restore failed: v0.rmp: hardfork version 0
+(no start_state.rmp in d0)
+$ hl-node --chain Testnet run-non-validator --abci-state v2.rmp --data-dir d2 --http-bind 127.0.0.1:0
+thread 'main' panicked at src/hardfork.rs:114:9:
+failed to validate hardfork version: unexpected state hardfork version: 2, expected hardfork version: 1
+(start_state.rmp is in d2, and the second start ends in the same way)

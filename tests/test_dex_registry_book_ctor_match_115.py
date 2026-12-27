@@ -25,10 +25,12 @@ class DexRegistryBookCtorMatch115Test(unittest.TestCase):
 
     def test_registered_windows(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-        shard = str(PKT.relative_to(ROOT) / "windows.json")
+        # Merge b15cf8d1ca took the packet's own shard out of the index; the rows are registered through this one.
+        shard = "research/byte-windows/restored-index-rows-1226.json"
         self.assertIn(shard, reg["shards"])
-        doc = json.loads((PKT / "windows.json").read_text())
-        windows = doc["windows"]
+        windows = json.loads((PKT / "windows.json").read_text())["windows"]
+        registered = json.loads((ROOT / shard).read_text())["windows"]
+        self.assertTrue(all(w in registered for w in windows))
         self.assertEqual(len(windows), 2)
         self.assertEqual([(w["start"], w["end"]) for w in windows], [(0x38cca40, 0x38ccc1d), (0x23e6390, 0x23e656d)])
         for w in windows:

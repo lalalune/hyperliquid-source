@@ -76,12 +76,14 @@ fn named_clock_preserves_one_nanosecond_steps_across_restart_and_checks_deadline
         assert_eq!(write_state(&engine, &home).unwrap(), bytes);
     }
     let bytes = write_state(&engine, &home).unwrap();
-    let err = engine
+    // The deadline is met, but its cancel waits for the begin of a period, and none
+    // begins within a millisecond (RE-012-i11358-state-file-cancels).
+    engine
         .apply_verified_clients(vec![block(qc, 77_000_008).0], &consensus)
-        .unwrap_err();
-    println!("precise deadline {err}");
-    assert!(err.to_string().contains("scheduled cancel is due"), "{err}");
-    assert_eq!(write_state(&engine, &home).unwrap(), bytes);
+        .unwrap();
+    let saved = decode_named_checkpoint(&write_state(&engine, &home).unwrap()).unwrap();
+    assert_eq!(saved.locus.ctx.time.nanos, 77_000_008);
+    assert_eq!(saved.maps.user_to_scheduled_cancel, state.maps.user_to_scheduled_cancel);
     assert_eq!(fs::read(&path).unwrap(), input);
     drop(engine);
 

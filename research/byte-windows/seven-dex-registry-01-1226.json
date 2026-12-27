@@ -11,22 +11,42 @@
    "start": 95962608,
    "end": 95963211,
    "target_body_sha256": "d6cd3ebc9e142bbff6e2560d6bdd4033b09c7da91ac74d507009eb1f91c7c069",
-   "evidence": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
+   "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "source": {
-    "path": "research/work-items/RE-007-node115-dex-position-close-orders/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 1547690,
     "length": 603,
-    "body_sha256": "7136d76cfb2124cd6fc8fa0b30d4ce76cdd612cbcba7b218ab0c3bc101d9ca9d"
+    "body_sha256": "d6cd3ebc9e142bbff6e2560d6bdd4033b09c7da91ac74d507009eb1f91c7c069"
    },
-   "relocations": {
-    "path": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "prior_candidate": {
+    "id": "s1226-dex-registry-01-close-orders-5b845f0",
+    "component": "dex-registry",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "label": "alloc (rustc 1.95.0) Vec<Order>::from_iter over the orders that close a user's positions, find_map 0x543e990 called per row (0x5b845f0)",
+    "source_kind": "sysroot rebuild with first-party types",
+    "start": 95962608,
+    "end": 95963211,
+    "target_body_sha256": "d6cd3ebc9e142bbff6e2560d6bdd4033b09c7da91ac74d507009eb1f91c7c069",
+    "evidence": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "source": {
+     "path": "research/work-items/RE-007-node115-dex-position-close-orders/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 603,
+     "body_sha256": "7136d76cfb2124cd6fc8fa0b30d4ce76cdd612cbcba7b218ab0c3bc101d9ca9d"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -39,22 +59,42 @@
    "start": 96013840,
    "end": 96014443,
    "target_body_sha256": "dfd55b08b2438fdc6f8350cd3771cdef9e59126f196ffbe853f3ae417997f090",
-   "evidence": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
+   "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "source": {
-    "path": "research/work-items/RE-007-node115-dex-position-close-orders/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
     "encoding": "binary",
-    "offset": 603,
+    "offset": 1590581,
     "length": 603,
-    "body_sha256": "7136d76cfb2124cd6fc8fa0b30d4ce76cdd612cbcba7b218ab0c3bc101d9ca9d"
+    "body_sha256": "dfd55b08b2438fdc6f8350cd3771cdef9e59126f196ffbe853f3ae417997f090"
    },
-   "relocations": {
-    "path": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
+   "prior_candidate": {
+    "id": "s1226-dex-registry-01-close-orders-5b90e10",
+    "component": "dex-registry",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "label": "alloc (rustc 1.95.0) Vec<Order>::from_iter over the orders that close a user's positions, second copy (0x5b90e10)",
+    "source_kind": "sysroot rebuild with first-party types",
+    "start": 96013840,
+    "end": 96014443,
+    "target_body_sha256": "dfd55b08b2438fdc6f8350cd3771cdef9e59126f196ffbe853f3ae417997f090",
+    "evidence": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "source": {
+     "path": "research/work-items/RE-007-node115-dex-position-close-orders/bodies.bin",
+     "encoding": "binary",
+     "offset": 603,
+     "length": 603,
+     "body_sha256": "7136d76cfb2124cd6fc8fa0b30d4ce76cdd612cbcba7b218ab0c3bc101d9ca9d"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-007-node115-dex-position-close-orders/census.json",
+     "pointer": [
+      "records",
+      1,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -67,22 +107,42 @@
    "start": 94626256,
    "end": 94627555,
    "target_body_sha256": "c5815e0155e11041a12d585f88bf48a8c51fede5b61215eb1fa3c76f16762ba8",
-   "evidence": "research/work-items/RE-007-node115-dex-event-record-drop/census.json",
+   "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "source": {
-    "path": "research/work-items/RE-007-node115-dex-event-record-drop/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 1099322,
     "length": 1299,
-    "body_sha256": "792e585e74b725fc7f4f74ae80d17e5aefc31f72ac40321e4f5357367a631dc6"
+    "body_sha256": "c5815e0155e11041a12d585f88bf48a8c51fede5b61215eb1fa3c76f16762ba8"
    },
-   "relocations": {
-    "path": "research/work-items/RE-007-node115-dex-event-record-drop/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "prior_candidate": {
+    "id": "s1226-dex-registry-01-event-record-drop-5a3e1d0",
+    "component": "orderbook",
+    "dependency": "rust-core",
+    "target": "node115",
+    "label": "core (rustc 1.95.0) drop_in_place of a 696-byte perpetual book event record, eight switch entries, 632-byte vector element (0x5a3e1d0)",
+    "source_kind": "sysroot rebuild with first-party types",
+    "start": 94626256,
+    "end": 94627555,
+    "target_body_sha256": "c5815e0155e11041a12d585f88bf48a8c51fede5b61215eb1fa3c76f16762ba8",
+    "evidence": "research/work-items/RE-007-node115-dex-event-record-drop/census.json",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "source": {
+     "path": "research/work-items/RE-007-node115-dex-event-record-drop/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1299,
+     "body_sha256": "792e585e74b725fc7f4f74ae80d17e5aefc31f72ac40321e4f5357367a631dc6"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-007-node115-dex-event-record-drop/census.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -95,22 +155,42 @@
    "start": 64712976,
    "end": 64713737,
    "target_body_sha256": "902f158b0b063e3f60446e138e0c0b4cfa4c7b74a4a7419e93ad42f92be5643c",
-   "evidence": "research/work-items/RE-008-node115-dex-market-rows-collect/census.json",
+   "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "source": {
-    "path": "research/work-items/RE-008-node115-dex-market-rows-collect/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 176158,
     "length": 761,
-    "body_sha256": "261c9a269bd6612f2862708ad668d3ac3318fccb6ce96c97f68b604cbec9213b"
+    "body_sha256": "902f158b0b063e3f60446e138e0c0b4cfa4c7b74a4a7419e93ad42f92be5643c"
    },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-dex-market-rows-collect/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "prior_candidate": {
+    "id": "s1226-dex-registry-01-market-rows-3db7110",
+    "component": "dex-registry",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "label": "alloc (rustc 1.95.0) Vec<(String, String, u32, u8, u8)>::from_iter over the shunt of the mapped market rows, step 0x37c20f0 (0x3db7110)",
+    "source_kind": "sysroot rebuild with first-party types",
+    "start": 64712976,
+    "end": 64713737,
+    "target_body_sha256": "902f158b0b063e3f60446e138e0c0b4cfa4c7b74a4a7419e93ad42f92be5643c",
+    "evidence": "research/work-items/RE-008-node115-dex-market-rows-collect/census.json",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "source": {
+     "path": "research/work-items/RE-008-node115-dex-market-rows-collect/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 761,
+     "body_sha256": "261c9a269bd6612f2862708ad668d3ac3318fccb6ce96c97f68b604cbec9213b"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-008-node115-dex-market-rows-collect/census.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   },
   {

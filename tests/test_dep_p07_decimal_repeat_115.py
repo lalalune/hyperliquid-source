@@ -1,7 +1,10 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-p07-decimal-repeat"
@@ -20,7 +23,9 @@ class P07DecimalRepeatTests(unittest.TestCase):
     def test_population(self):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (5, 3496, 3288, 41, 0))
         shard = json.loads((ROOT / census.SHARD).read_text())
-        self.assertEqual(shard, census.windows(self.doc))
+        # The shard rows as this packet wrote them, under any rust-alloc relocation fill wave.
+        self.assertEqual({**shard, "windows": [unfilled(w, DEPENDENCY_WAVES) for w in shard["windows"]]},
+                         census.windows(self.doc))
         self.assertEqual([w["start"] for w in shard["windows"]], [0x5C461A0])
 
     def test_display_calls_repeat(self):
