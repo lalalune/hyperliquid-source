@@ -79,6 +79,8 @@ class InfoApiSpotMetaTokenPair2f01d50Test(unittest.TestCase):
         self.assertEqual(found[0]["target_body_sha256"], self.doc["target"]["body_sha256"])
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-spot-meta-token-pair-2f01d50/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/ser_core/Cargo.toml', 'harness/ser_core/src/lib.rs', 'harness/ser_json/Cargo.toml', 'harness/ser_json/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         lines = [
             ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
