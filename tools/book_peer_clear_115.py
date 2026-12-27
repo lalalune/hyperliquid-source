@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reconstruct node 115 reciprocal peer clearing and associated order lookup."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 # Portions of the test-world builder adapt tools/book_peer_links_115.py,
 # Copyright (c) 2026 Hyperliquid Source contributors, under the MIT License.
 # See LICENSE at the repository root for permission and warranty terms.
@@ -64,7 +75,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -114,7 +125,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -932,7 +943,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2658,7 +2669,7 @@ MODEL_MUTATIONS = (
 def make_controls(image, decoded):
     controls = []
     for index, body in enumerate(BODIES):
-        by_va = {row.va: row for row in decoded[body["entry"]]}
+        by_va = strict_dict_comp(((row.va), (row)) for row in (decoded[body["entry"]]))
         for offset in BRANCH_OFFSETS[body["op"]]:
             va = body["entry"] + offset
             row = by_va.get(va)
@@ -2715,8 +2726,7 @@ def run_cases(image, count, sample_writer=None, witness_writer=None, test_contro
     boundary_ids = {0, 1, 2, (1 << 63) - 1, 1 << 63, (1 << 63) + 1, MASK[8] - 1, MASK[8]}
     boundary_keys = {(b"\x00" * KEY_BYTES).hex(), (b"\xff" * KEY_BYTES).hex(),
                      (b"\x00" + b"\xff" * 19).hex(), (b"\xff" + b"\x00" * 19).hex()}
-    coverage = {body["entry"]: {"instructions": set(), "edges": {}}
-                for body in BODIES}
+    coverage = strict_dict_comp(((body["entry"]), ({"instructions": set(), "edges": {}})) for body in (BODIES))
     case_count = 0
     sample_count = 0
     seen_labels = set()
