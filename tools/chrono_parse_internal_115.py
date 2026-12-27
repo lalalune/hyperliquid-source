@@ -22,6 +22,25 @@ import pathlib
 import re
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -304,7 +323,7 @@ class Spec:
     def put(self, st, offset, value):
         """Set-once: a present field must hold the same value, otherwise the parse is impossible. True means impossible."""
         _require_fields('struct', 'word')
-        flag, held = struct.unpack_from("<II", st, offset)
+        flag, held = _unpack_from_strict("<II", st, offset)
         if flag == 1 and "put-overwrites" not in self.m:
             return held != value & 0xFFFFFFFF
         st[offset:offset + 8] = word(1, value)
@@ -545,7 +564,7 @@ class Harness:
             statics[slot] = relative[slot]
         for table, count in ((LONG_WEEKDAY_TABLE, 7), (LONG_MONTH_TABLE, 12)):  # (pointer, length) pairs whose pointers are relocated
             for index in range(count):
-                statics[table + 16 * index] = relative.get(table + 16 * index, struct.unpack_from("<Q", image.blob, image.offset(table + 16 * index))[0])
+                statics[table + 16 * index] = relative.get(table + 16 * index, _unpack_from_strict("<Q", image.blob, image.offset(table + 16 * index))[0])
         machine.real = frozenset(ALL_BODIES) | {INTERNAL}
         machine.step_limit = 60000
 
@@ -730,7 +749,7 @@ def with_presets(stream, case):
             held = state[offset]
             pre.append((offset, bytes((held if mode < 13 and held != 7 else next(stream) % 8,))))
             continue
-        flag, value = struct.unpack_from("<II", state, offset)
+        flag, value = _unpack_from_strict("<II", state, offset)
         wanted = value if flag == 1 and mode < 13 else (next(stream) % 70)
         pre.append((offset, word(1, wanted)))
     if next(stream) % 11 == 0:
@@ -842,7 +861,7 @@ def classify(case, outcome):
     if outcome[0] == "panic":
         return "panic-" + outcome[1], 0
     blob = outcome[1]
-    stage = sum(1 for offset in WORD_FIELDS if struct.unpack_from("<I", outcome[2], offset)[0] == 1)
+    stage = sum(1 for offset in WORD_FIELDS if _unpack_from_strict("<I", outcome[2], offset)[0] == 1)
     if blob[0:8] == bytes(8):
         return "err-%d" % blob[8], stage
     return "ok", stage
@@ -898,7 +917,7 @@ def edit_rows(image):
 def table_targets(image, table, count):
     _require_fields('U64', 'struct')
     base = image.offset(table)
-    return [(table + struct.unpack_from("<i", image.blob, base + 4 * index)[0]) & U64 for index in range(count)]
+    return [(table + _unpack_from_strict("<i", image.blob, base + 4 * index)[0]) & U64 for index in range(count)]
 
 
 def dispatch_rows(image):
@@ -951,14 +970,14 @@ def text_calls(image):
         at = hit.start()
         if at + 5 > size:
             continue
-        target = (address + at + 5 + struct.unpack_from("<i", blob, at + 1)[0]) & U64
+        target = (address + at + 5 + _unpack_from_strict("<i", blob, at + 1)[0]) & U64
         if target in wanted:
             found.append((address + at, target, "call" if blob[at] == 0xE8 else "jmp"))
     for hit in re.finditer(rb"\xff[\x15\x25]", blob):
         at = hit.start()
         if at + 6 > size:
             continue
-        slot = (address + at + 6 + struct.unpack_from("<i", blob, at + 2)[0]) & U64
+        slot = (address + at + 6 + _unpack_from_strict("<i", blob, at + 2)[0]) & U64
         if slot in slots:
             found.append((address + at, slots[slot], "slot-call" if blob[at + 1] == 0x15 else "slot-jmp"))
     return found
