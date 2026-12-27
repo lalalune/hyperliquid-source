@@ -63,6 +63,18 @@ class InventoryPacketTests(unittest.TestCase):
                        packet='RE-011-node115-evm-owned-inventory')
             self.assertEqual(self.code(root)['evm'], {0x100: (10, False)})
 
+    def test_replaces_scope_of_cycle_is_refused(self):
+        # A hides B and B hides A: neither packet stands for the scope,
+        # so both silently left the denominator.
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW, json.dumps(
+                {'replaces_scope_of': ['RE-011-node115-evm-owned-inventory']}))
+            self.stage(folder, HEADER + '0x200\t0x214\t20\tevm_owned\n',
+                       json.dumps({'replaces_scope_of': [PACKET]}),
+                       packet='RE-011-node115-evm-owned-inventory')
+            with self.assertRaisesRegex(ValueError, 'replaces_scope_of cycle'):
+                self.code(root)
+
     def test_same_start_same_size_merges_across_packets(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.stage(folder, HEADER + ROW)
