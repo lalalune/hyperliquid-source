@@ -8,6 +8,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -398,7 +423,7 @@ def check_windows(data, secs):
         digest = hashlib.sha256(raw).hexdigest()
         if digest != wanted:
             raise ValueError('instruction window changed: ' + name)
-        rows.append([name, scope, hex(start), hex(end), hex(file_offset(data, secs, start, len(raw), True)),
+        rows.append([name, scope, _hex_strict(start), _hex_strict(end), _hex_strict(file_offset(data, secs, start, len(raw), True)),
                      len(raw), digest, raw.hex()])
     return rows
 
@@ -434,7 +459,7 @@ def decode_transfer(data, secs, name, va, form, expected):
     target = va + size + displacement
     if target != expected or not covered(va, size):
         raise ValueError('unexpected target or uncovered transfer: ' + name)
-    return [name, hex(va), hex(file_offset(data, secs, va, size, True)), raw.hex(), form, hex(target)]
+    return [name, _hex_strict(va), _hex_strict(file_offset(data, secs, va, size, True)), raw.hex(), form, _hex_strict(target)]
 
 
 def check_transfers(data, secs):
@@ -450,8 +475,8 @@ def check_operands(data, secs):
         actual = int.from_bytes(raw[pos:pos + width], 'little')
         if actual != wanted:
             raise ValueError('operand changed: ' + name)
-        rows.append([name, hex(va), hex(file_offset(data, secs, va, size, True)), raw.hex(),
-                     pos, width, hex(actual)])
+        rows.append([name, _hex_strict(va), _hex_strict(file_offset(data, secs, va, size, True)), raw.hex(),
+                     pos, width, _hex_strict(actual)])
     return rows
 
 
@@ -464,8 +489,8 @@ def check_tables(data, secs):
             dest = va + int.from_bytes(cell, 'little', signed=True)
             if dest != wanted:
                 raise ValueError('relative dispatch entry changed: ' + name)
-            rows.append([name, hex(va), i, hex(va + i * 4), hex(file_offset(data, secs, va + i * 4, 4)),
-                         cell.hex(), hex(dest)])
+            rows.append([name, _hex_strict(va), i, _hex_strict(va + i * 4), _hex_strict(file_offset(data, secs, va + i * 4, 4)),
+                         cell.hex(), _hex_strict(dest)])
     return rows
 
 
@@ -487,8 +512,8 @@ def check_relocations(data, secs, specs=RELOC_SPECS):
                 raise ValueError('unexpected relocation: ' + name)
             if bytes_at(data, secs, dst, 8) != bytes(8):
                 raise ValueError('unexpected relocated slot contents: ' + name)
-            found[dst] = [name, hex(dst), hex(file_offset(data, secs, dst, 8)), hex(off),
-                          hex(info), hex(addend)]
+            found[dst] = [name, _hex_strict(dst), _hex_strict(file_offset(data, secs, dst, 8)), _hex_strict(off),
+                          _hex_strict(info), _hex_strict(addend)]
     if len(found) != len(wanted):
         raise ValueError('missing required relocation')
     return [found[va] for _, va, _ in specs]
@@ -500,7 +525,7 @@ def decode_reference(data, secs, name, va, prefix, expected):
     target = va + len(raw) + int.from_bytes(raw[3:], 'little', signed=True)
     if raw[:3].hex() != prefix or target != expected or not covered(va, len(raw)):
         raise ValueError('reference changed: ' + name)
-    return [name, hex(va), hex(file_offset(data, secs, va, len(raw), True)), raw.hex(), hex(target)]
+    return [name, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(raw), True)), raw.hex(), _hex_strict(target)]
 
 
 def check_references(data, secs):
@@ -514,7 +539,7 @@ def check_key_descriptor(data, secs):
     value = bytes_at(data, secs, 0x60eb53, length)
     if ptr != 0 or length != 10 or value != b'abci_state':
         raise ValueError('cache key descriptor changed')
-    return [['local_state_key', hex(va), hex(file_offset(data, secs, va, 16)), raw.hex(),
+    return [['local_state_key', _hex_strict(va), _hex_strict(file_offset(data, secs, va, 16)), raw.hex(),
              hex(0x60eb53), length, value.hex()]]
 
 
@@ -524,7 +549,7 @@ def check_literals(data, secs):
         raw = bytes_at(data, secs, va, len(expected))
         if raw != expected:
             raise ValueError('literal changed: ' + name)
-        rows.append([name, hex(va), hex(file_offset(data, secs, va, len(raw))), len(raw), raw.hex()])
+        rows.append([name, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(raw))), len(raw), raw.hex()])
     return rows
 
 
@@ -540,7 +565,7 @@ def check_locations(data, secs):
         actual_path = bytes_at(data, secs, target, length)
         if ptr != 0 or actual_path != path or (line, col) != (want_line, want_col):
             raise ValueError('source location changed: ' + name)
-        rows.append([name, hex(va), hex(file_offset(data, secs, va, 24)), raw.hex(), hex(target),
+        rows.append([name, _hex_strict(va), _hex_strict(file_offset(data, secs, va, 24)), raw.hex(), _hex_strict(target),
                      actual_path.decode('ascii'), length, line, col])
     return rows
 
@@ -559,9 +584,9 @@ def check_fdes(data, secs, table, fdes):
         digest = hashlib.sha256(raw).hexdigest()
         if digest != wanted:
             raise ValueError('FDE contents changed: ' + name)
-        rows.append([name, hex(start), hex(end), hex(file_offset(data, secs, start, end-start, True)),
-                     hex(fde['fde']), hex(fde['cie']), '' if fde['lsda'] is None else hex(fde['lsda']),
-                     hex(index['next_index_upper_bound']), len(raw), digest])
+        rows.append([name, _hex_strict(start), _hex_strict(end), _hex_strict(file_offset(data, secs, start, end-start, True)),
+                     _hex_strict(fde['fde']), _hex_strict(fde['cie']), '' if fde['lsda'] is None else _hex_strict(fde['lsda']),
+                     _hex_strict(index['next_index_upper_bound']), len(raw), digest])
         selected.append((name, fde))
     ordered = sorted(selected, key=lambda item: item[1]['start'])
     if any(a['end'] > b['start'] for (_, a), (_, b) in zip(ordered, ordered[1:])):
@@ -607,9 +632,9 @@ def check_lsdas(data, secs, selected):
             action, pos = uleb(data, pos, end)
             if start + size > fde['end'] - fde['start'] or (landing and fde['start'] + landing >= fde['end']):
                 raise ValueError('LSDA call-site range outside FDE: ' + name)
-            rows.append([name, hex(va), hex(begin), data[begin:pos].hex(),
-                         hex(fde['start'] + start), hex(fde['start'] + start + size),
-                         '' if not landing else hex(fde['start'] + landing), action])
+            rows.append([name, _hex_strict(va), _hex_strict(begin), data[begin:pos].hex(),
+                         _hex_strict(fde['start'] + start), _hex_strict(fde['start'] + start + size),
+                         '' if not landing else _hex_strict(fde['start'] + landing), action])
     return rows
 
 
@@ -701,10 +726,10 @@ def model_cases():
             ['freeze', 'tag=1;height=5;freeze=6', freeze_decision(1, 5, 6)],
             ['freeze', 'tag=1;height=5;freeze=5', freeze_decision(1, 5, 5)],
             ['freeze', 'tag=0x100000001;height=0;freeze=0', freeze_decision(0x100000001, 0, 0)],
-            ['increment', '0xffffffffffffffff', hex(saturated_increment(MAX64))],
+            ['increment', '0xffffffffffffffff', _hex_strict(saturated_increment(MAX64))],
             ['suffix', 'abci_state', selected_suffix(b'abci_state')],
             ['suffix', 'abci_StATe', selected_suffix(b'abci_StATe')],
-            ['json_tail', '0x09,0x0a,0x0d,0x20', ','.join(hex(x) for x in range(256) if whitespace_byte(x))],
+            ['json_tail', '0x09,0x0a,0x0d,0x20', ','.join(_hex_strict(x) for x in range(256) if whitespace_byte(x))],
             ['selection', '0x8000000000000001', selection_class(0x8000000000000001)],
             ['selection', '0x8000000000000003', selection_class(0x8000000000000003)],
             ['selection', '0x8000000000000004', selection_class(0x8000000000000004)],
@@ -764,18 +789,18 @@ def check_historical(data94, data115, secs115):
         raise ValueError('historical stack-relative displacement underflow')
     return (
         'release 94 sha256=' + hashlib.sha256(data94).hexdigest(),
-        'release 94 location_va=' + hex(0x56dfbf8) + ' location_file_offset=' + hex(file_offset(data94, secs94, 0x56dfbf8, 24))
+        'release 94 location_va=' + hex(0x56dfbf8) + ' location_file_offset=' + _hex_strict(file_offset(data94, secs94, 0x56dfbf8, 24))
         + ' path_length=' + str(length) + ' line=' + str(line) + ' column=' + str(col),
         'release 94 caller_va=' + hex(0x32725d0) + ' call_va=' + hex(0x3272785)
-        + ' caller_end_va=' + hex(selected94[0x32725d0]['end']) + ' call_slot=' + hex(old_slot) + ' callee_va=' + hex(0x3273810)
-        + ' callee_end_va=' + hex(selected94[0x3273810]['end'])
+        + ' caller_end_va=' + _hex_strict(selected94[0x32725d0]['end']) + ' call_slot=' + _hex_strict(old_slot) + ' callee_va=' + hex(0x3273810)
+        + ' callee_end_va=' + _hex_strict(selected94[0x3273810]['end'])
         + ' location_reference_va=' + hex(0x3273856) + ' compare_va=' + hex(0x3273871) + ' compare_value=' + str(old_compare[3]),
-        'release 94 base_lea_va=' + hex(0x3272799) + ' base_stack_offset=' + hex(old_base)
-        + ' reset_va=' + hex(0x327280f) + ' reset_file_offset=' + hex(file_offset(data94, secs94, 0x327280f, 12, True))
-        + ' reset_stack_offset=' + hex(old_disp) + ' reset_relative_offset=' + hex(old_disp - old_base),
+        'release 94 base_lea_va=' + hex(0x3272799) + ' base_stack_offset=' + _hex_strict(old_base)
+        + ' reset_va=' + hex(0x327280f) + ' reset_file_offset=' + _hex_strict(file_offset(data94, secs94, 0x327280f, 12, True))
+        + ' reset_stack_offset=' + _hex_strict(old_disp) + ' reset_relative_offset=' + _hex_strict(old_disp - old_base),
         'release 115 sha256=' + hashlib.sha256(data115).hexdigest() + ' reset_va=' + hex(0x2cc1c8b)
-        + ' reset_file_offset=' + hex(file_offset(data115, secs115, 0x2cc1c8b, 11, True))
-        + ' reset_relative_offset=' + hex(new_disp),
+        + ' reset_file_offset=' + _hex_strict(file_offset(data115, secs115, 0x2cc1c8b, 11, True))
+        + ' reset_relative_offset=' + _hex_strict(new_disp),
     )
 
 
