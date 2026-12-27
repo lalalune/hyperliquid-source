@@ -7,6 +7,14 @@ the ELF entry `_start`, its glibc `__libc_start_main` call, and the Rust
 executed; only file-backed bytes, RIP displacements and dynamic relocations are
 read. Boundaries come from the authenticated FDE index, not inferred sizes.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -140,7 +148,7 @@ def anchors_ok(data, anchors):
         if type(raw) is not str or not raw or len(raw) % 2 or any(
                 ch not in '0123456789abcdefABCDEF' for ch in raw):
             raise ValueError('anchor raw must be exact contiguous hex')
-        b = bytes.fromhex(raw)
+        b = strict_fromhex(raw)
         if read(data, site, len(b))[1] != b:
             raise ValueError(f'entry opcode changed at {site:#x}')
 
