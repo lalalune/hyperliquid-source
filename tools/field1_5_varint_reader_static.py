@@ -29,6 +29,19 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-varint-reader'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -568,7 +581,7 @@ def generate(binary, output):
         wanted = []
         for a, b, _ in OWNERS.values():
             needle = f'pc={a:016x}..{b:016x}'
-            wanted += [ln for ln in native.splitlines() if needle in ln]
+            wanted += [ln for ln in _evidence_lines(native) if needle in ln]
         require(len(wanted) == len(OWNERS), 'owner frame lines missing')
         (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
         for role, (a, b, _) in OWNERS.items():
