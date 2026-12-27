@@ -79,7 +79,7 @@ masking linked addresses. Another 2.5 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **98%** | 272 of 275 | 415 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,898 of 5,914 | 9,233 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,899 of 5,915 | 9,234 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,510 of 6,549 | 4,927 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,030 of 1,047 | 1,202 KB |
@@ -92,8 +92,8 @@ masking linked addresses. Another 2.5 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 618 of 663 | 946 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,683 of 1,747 | 2,683 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,189 of 1,349 | 3,419 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 747 of 781 | 623 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,190 of 1,349 | 3,419 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 749 of 783 | 624 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 851 of 929 | 1,231 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
