@@ -1,5 +1,5 @@
-//! Independent MIT model of the node #115 receipt assembler at 0x171f7e0 (848 bytes).
-//! Layouts are taken from the target's loads and stores; names are inferred.
+//! Model of the node #115 receipt assembler at 0x171f7e0 (848 bytes). Several types follow reth and alloy (MIT OR Apache-2.0).
+//! Layouts are taken from the target's loads and stores; see the packet README.
 
 use bytes::Bytes;
 pub use ext::{from_eth, Converted, EthErr};

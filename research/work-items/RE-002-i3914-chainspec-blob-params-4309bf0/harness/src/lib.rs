@@ -1,5 +1,5 @@
-//! Independent MIT model of the node #115 chain-spec builder at 0x5bccf90 (2,645 bytes,
-//! `z_forks/reth-chainspec/src/spec.rs`). No upstream reth or alloy source is used.
+//! Harness of the node #115 chain-spec builder at 0x5bccf90 (2,645 bytes, `z_forks/reth-chainspec/src/spec.rs`).
+//! Its functions and types follow published reth and alloy source (MIT OR Apache-2.0); see the packet README.
 //! RE-002-i3914 adds ChainSpec::blob_params_at_timestamp (0x4309bf0, 915 bytes) to spec.rs.
 
 pub mod types;

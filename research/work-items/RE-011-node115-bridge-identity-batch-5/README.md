@@ -28,7 +28,12 @@ token type. The 369-byte FDE spans 0x4302cd0..0x4302e41.
   library attribution are inferred. Encoding the slice itself remains
   an unresolved import. This helper is allocated as shared dependency
   code like [the tuple encoders](../RE-001-i3917-bridge-abi-and-state-serialize/).
-  No upstream source was copied. Neither captured nor probe code runs.
+  The `Token` enum in the probe follows ethabi 18.0.0, `src/token/token.rs`
+  (https://github.com/rust-ethereum/ethabi): the same ten variants in the same
+  order, with payloads reduced to their storage. The earlier statement that no
+  upstream source was copied is withdrawn. ethabi is Apache-2.0
+  ([license](LICENSE-ethabi-Apache-2.0)). The rest of the probe is project
+  code. Neither captured nor probe code runs.
 
 ## Reproduction
 

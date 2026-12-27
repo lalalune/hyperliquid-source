@@ -8,7 +8,7 @@
   owner table had it as a lead for `crate:alloy_evm` because its only caller is alloy_evm code).
   Excluded: its caller 0x433dc40, linking and whole-module equivalence.
 
-Question: can an independently written Rust model, built with rustc 1.95.0 and ThinLTO, give
+Question: can a Rust model of the published function, built with rustc 1.95.0 and ThinLTO, give
 this function's bytes outside relocation fields?
 
 ## Reproduce
@@ -47,7 +47,25 @@ scheduled parameters first, then `is_osaka/prague/cancun_active_at_timestamp`, e
 `ChainHardforks::fork` (`get(..).unwrap_or(Never)`) and `ForkCondition::active_at_timestamp`.
 The harness is a copy of the RE-002-i11388 harness with one added `EthereumHardfork::Osaka`
 variant, the new methods appended to `z_forks/reth-chainspec/src/spec.rs`, and the function
-kept by `black_box` in `src/main.rs`. No upstream reth or alloy source is used.
+kept by `black_box` in `src/main.rs`.
+
+## Origin of the source
+
+An earlier version of this packet said that no upstream reth or alloy source is used. That claim is withdrawn.
+
+- `blob_params_at_timestamp` has the same statements as reth v2.4.1, `crates/chainspec/src/api.rs`
+  (https://github.com/paradigmxyz/reth). `build` follows `crates/chainspec/src/spec.rs`, and
+  `active_scheduled_params_at_timestamp` follows alloy-eips 2.5.0, `src/eip7892.rs`. 29 of the 39 code lines of
+  [spec.rs](harness/z_forks/reth-chainspec/src/spec.rs) equal lines of reth, alloy 2.5.0 or alloy-hardforks 0.4.12.
+- [types.rs](harness/src/types.rs) is the type file of [RE-002-i11388-chainspec-builder](../RE-002-i11388-chainspec-builder/README.md)
+  with one variant more. 236 of its 306 code lines equal lines of reth-chainspec, alloy-genesis (alloy main of 2026-12-26),
+  alloy-consensus, alloy-eips or alloy-hardforks.
+- The counts leave out white space, comments, attributes and very short lines. The node's exact reth revision is not established.
+  How the text came into the harness is not recorded.
+- reth, alloy and alloy-hardforks are MIT OR Apache-2.0. The MIT texts are in [harness/](harness/LICENSE-reth-MIT) and the adapted
+  parts keep those terms.
+
+The byte comparison is unchanged. It confirms published code in the fork, not an independent reconstruction.
 
 ## Result
 

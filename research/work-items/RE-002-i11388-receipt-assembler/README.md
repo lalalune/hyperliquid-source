@@ -8,7 +8,7 @@
   `reth-rpc-eth-types` functions listed in #11388. Excluded: its callees, the 8,013-byte
   fee-history function `0x2a1fd20`, linking and whole-module equivalence.
 
-Question: can an independently written Rust model, built with rustc 1.95.0 and ThinLTO, give
+Question: can a Rust model of the published function, built with rustc 1.95.0 and ThinLTO, give
 this function's bytes outside relocation fields?
 
 ## Reproduce
@@ -58,8 +58,22 @@ hash and the full verifier output. The probe and the node are never executed.
 
 ## Implementation and comparison
 
-[harness/](harness/) is an independent MIT model. It reuses no upstream reth code because
-none is on the box.
+[harness/](harness/) follows published reth and alloy source in part. An earlier version of this packet called it an
+independent model without upstream reth code. That claim is withdrawn:
+
+- [utils.rs](harness/z_forks/reth-rpc-eth-types/src/utils.rs) is `calculate_gas_used_and_next_log_index` of reth
+  v2.4.1, `crates/rpc/rpc-eth-types/src/utils.rs` (https://github.com/paradigmxyz/reth). 5 of its 8 code lines are equal.
+  The other three differ only in the receipt type and in field access instead of accessor calls. Upstream has the log
+  addition on line 19, column 13 as well.
+- In [src/lib.rs](harness/src/lib.rs), 20 of 73 code lines equal lines of reth or alloy 2.5.0. They are field lists:
+  `BlobParams` (alloy-eips), `Meta` (`TransactionMeta` of alloy-consensus), `Input` (`ConvertReceiptInput` of reth), logs
+  and receipts. The functions in this file are project code.
+
+The counts leave out white space, comments, attributes and very short lines. The node's exact reth revision is not
+established. How the text came into the harness is not recorded. reth and alloy are MIT OR Apache-2.0. The MIT texts are in
+[harness/](harness/LICENSE-reth-MIT) and the adapted parts keep those terms. The byte comparison is unchanged. For the
+receipt walk it confirms published code, not an independent reconstruction.
+
 [src/lib.rs](harness/src/lib.rs) declares the layouts above and asserts them at compile
 time. [utils.rs](harness/z_forks/reth-rpc-eth-types/src/utils.rs) keeps the walk on line 19,
 column 13. [ext/](harness/ext/src/lib.rs) is a separate crate, so the error conversion is a

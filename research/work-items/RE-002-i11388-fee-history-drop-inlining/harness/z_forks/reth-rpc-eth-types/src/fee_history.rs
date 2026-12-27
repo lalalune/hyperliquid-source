@@ -1,4 +1,4 @@
-//! Independent MIT model of the reward-percentile routine of node #115's private
+//! Follows reth's reward-percentile routine (MIT OR Apache-2.0), for node #115's private
 //! `z_forks/reth-rpc-eth-types` fork, as inlined into the fee-history poll 0x2a1fd20.
 //! Line and column numbers are placed where #115's Location records point:
 //! 34:28 (subtraction overflow, in the out-of-line collector 0x2355610),

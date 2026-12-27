@@ -5,7 +5,10 @@
   105,896,032 bytes, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Coordinates are ELF virtual addresses; window ends are exclusive.
 - Source commit / reference commit: origin/main
-  `43e2f2a989f2c1230946065795ee5f8f543964cc`. No upstream source was used.
+  `43e2f2a989f2c1230946065795ee5f8f543964cc`. The variant
+  and field names of `Entry` are those of revm's `JournalEntry` (MIT, see
+  [RE-011-node115-sstore-journaled-db](../RE-011-node115-sstore-journaled-db/README.md)).
+  The earlier statement that no upstream source was used is withdrawn.
 - Claim status: **observation** for every address, instruction, jump-table
   entry, relocation and panic Location below (re-derived by `verify.py`).
   **Reconstruction compared with executed #115 code** (interpreted by

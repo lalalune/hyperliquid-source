@@ -1,4 +1,4 @@
-//! MIT. Layout model of alloy-chains `Chain`. The name lookup (slot 0x64df740 -> 0x141eda0) is a stand-in, but it
+//! Layout model of `Chain`, after alloy-chains (MIT OR Apache-2.0). The name lookup (slot 0x64df740 -> 0x141eda0) is a stand-in, but it
 //! has a body in the crate of its caller: LLVM then sees that it does not unwind, and the node has no cleanup for it.
 #[repr(u64)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

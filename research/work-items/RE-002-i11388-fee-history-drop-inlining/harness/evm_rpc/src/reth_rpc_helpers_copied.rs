@@ -1,4 +1,4 @@
-//! Independent MIT model of the node #115 fee-history coroutine in
+//! Follows reth's `fee_history` (rpc-eth-api, helpers/fee.rs, MIT OR Apache-2.0): the node #115 coroutine in
 //! `evm_rpc/src/reth_rpc_helpers_copied.rs` (Location line 36, column 29; `expect`
 //! at line 145, column 54). Blank lines only keep the Location line numbers of #115.
 

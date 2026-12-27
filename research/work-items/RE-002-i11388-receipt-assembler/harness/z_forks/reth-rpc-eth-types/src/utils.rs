@@ -1,4 +1,4 @@
-//! Independent model of the receipt walk inlined into node #115 at 0x171f931..0x171f9ac.
+//! Adapted from reth (crates/rpc/rpc-eth-types/src/utils.rs, MIT OR Apache-2.0): the receipt walk inlined into node #115 at 0x171f931..0x171f9ac.
 //! The overflow Location in #115 (0x640eb38) names this path at line 19, column 13.
 
 use super::Receipt;

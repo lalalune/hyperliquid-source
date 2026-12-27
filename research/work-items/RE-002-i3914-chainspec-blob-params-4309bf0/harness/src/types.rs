@@ -1,6 +1,6 @@
-//! Independent MIT layout model of the data the #115 chain-spec builder at 0x5bccf90
-//! moves and default-initialises. Shapes come from the target's loads, stores, drop glue
-//! and memcpy sizes; names are inferences.
+//! The data that the #115 chain-spec builder at 0x5bccf90 moves and default-initialises.
+//! Largely follows the published definitions of reth-chainspec, alloy-genesis, alloy-consensus and
+//! alloy-hardforks (MIT OR Apache-2.0); shapes were checked against the target. See the README.
 
 use bytes::Bytes;
 use once_cell::sync::OnceCell;
