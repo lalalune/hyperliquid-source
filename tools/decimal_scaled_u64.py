@@ -192,11 +192,12 @@ PREFIXES = {0x66, 0x67, 0xf2, 0xf3, 0x2e, 0x36, 0x3e, 0x26, 0x64, 0x65, 0xf0}
 class Insn:
     """One decoded instruction: position, opcode key, REX byte and ModRM offset."""
 
-    __slots__ = ("va", "off", "size", "key", "rex", "modrm", "target", "wide16", "rep")
+    __slots__ = ("va", "off", "size", "key", "rex", "modrm", "target", "wide16", "rep", "addr32", "seg")
 
-    def __init__(self, va, off, size, key, rex, modrm, target, wide16, rep):
+    def __init__(self, va, off, size, key, rex, modrm, target, wide16, rep, addr32=False, seg=0):
         self.va, self.off, self.size, self.key = va, off, size, key
         self.rex, self.modrm, self.target, self.wide16, self.rep = rex, modrm, target, wide16, rep
+        self.addr32, self.seg = addr32, seg
 
 
 def decode(data, off, va):
@@ -204,8 +205,13 @@ def decode(data, off, va):
     p = off
     wide16 = False
     rep = 0
+    addr32 = False
+    seg = 0
     while data[p] in PREFIXES:
         wide16 = wide16 or data[p] == 0x66
+        addr32 = addr32 or data[p] == 0x67
+        if data[p] in (0x64, 0x65):
+            seg = data[p]
         if data[p] in (0xf2, 0xf3):
             rep = data[p]
         p += 1
@@ -220,7 +226,7 @@ def decode(data, off, va):
     def done(end, key, modrm=None, rel=None):
         size = end - off
         target = None if rel is None else va + size + rel
-        return Insn(va, off, size, key, rex, modrm, target, wide16, rep)
+        return Insn(va, off, size, key, rex, modrm, target, wide16, rep, addr32, seg)
 
     if op in (0xc4, 0xc5, 0x62):
         if op == 0xc5:
@@ -288,7 +294,8 @@ def decode(data, off, va):
     if op == 0xc2:
         return done(p + 2, op)
     if op in (0xa0, 0xa1, 0xa2, 0xa3):
-        return done(p + 8, op)
+        # moffs is address-size wide: 67h makes it addr32, not addr64.
+        return done(p + (4 if addr32 else 8), op)
     fail(f"unknown opcode {op:#x} at {va:#x}")
 
 
@@ -370,6 +377,11 @@ class Machine:
         rexb, rexx = (insn.rex & 1) << 3, (insn.rex & 2) << 2
         if mod == 3:
             return ("r", rm | rexb)
+        if getattr(insn, "seg", 0):
+            # FS/GS override reads through a segment base this
+            # evaluator does not model; it is not the plain address.
+            fail("fs/gs segment override at %#x" % insn.va)
+        self._addr32 = getattr(insn, "addr32", False)
         p = insn.modrm + 1
         base, index, scale = None, None, 1
         if rm == 4:
@@ -382,6 +394,10 @@ class Machine:
                 return ("m", None, index, scale, struct.unpack_from("<i", data, p)[0])
             base = (sib & 7) | rexb
         elif mod == 0 and rm == 5:
+            if getattr(insn, "addr32", False):
+                # 32-bit addressing: mod=0 r/m=5 is disp32 absolute,
+                # not RIP-relative.
+                return ("m", None, None, 1, struct.unpack_from("<i", data, p)[0])
             return ("m", None, None, 1, insn.va + insn.size + struct.unpack_from("<i", data, p)[0])
         else:
             base = rm | rexb
@@ -402,6 +418,10 @@ class Machine:
             if value is None:
                 fail(f"address uses an unknown register at {self.pc:#x}")
             total += value * factor
+        if getattr(self, "_addr32", False):
+            # 67h: the effective address wraps to 32 bits.
+            self._addr32 = False
+            return total & 0xFFFFFFFF
         return total & U64
 
     def load(self, at, size):
