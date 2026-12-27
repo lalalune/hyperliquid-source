@@ -29,6 +29,7 @@ class SpotSendSettle115(unittest.TestCase):
         return m.run(self.body, m.STATES[state], token, amount, dest, sender or m.S)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'cases.tsv', 'emulate.py', 'offline.log', 'states.tsv', 'summary.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
