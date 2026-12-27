@@ -383,34 +383,70 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x13 == 0x13 and window[pos + 1] & 0x07 == 0x05 and not window[pos + 2] & 0x97 and window[pos + 2] & 8 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 3] == 0x03 and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
-        # VALIGN EVEX forms (EVEX.66.0F3A.03 /r ib:
-        # W0 valignd, W1 valignq).  Destination is
-        # ModRM.reg, SRC1 is EVEX.vvvv (carried in
-        # cc low nibble, L'L above it like vpshufb),
-        # SRC2 is r/m and the imm8 element count is
-        # carried in target.  Only the unmasked
-        # form is modelled: mm=0F3A, pp=66, U=1,
-        # b=0, aaa=0, z=0, R' and V' set (X set for
-        # a register r/m) so vector registers stay
-        # in xmm0-15; anything else falls through
-        # to EvidenceError.  A memory SRC2 uses the
-        # EVEX compressed disp8 scaled by 16<<L'L,
-        # applied below.
-        ll = window[pos + 2] >> 5 & 3
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0x08 and window[pos + 3] == 0x03:
+        # AVX512F/VL align-right concatenate, 128-bit
+        # unmasked (EVEX.128.66.0F3A 03 /r ib: W=0
+        # valignd, W=1 valignq): dest in ModRM reg
+        # (EVEX.R/R'), first source in EVEX.vvvv/V'
+        # (carried in cc low bits), second source in
+        # r/m, imm8 element count after the operand
+        # (carried in cc high bits).  Only aaa=0, z=0,
+        # b=0, L'L=00, V' as source bit (P2 exactly
+        # 0x08, so a first source above xmm15 is
+        # rejected) accepted; registers above xmm15
+        # raise EvidenceError (no k registers).
+        # Disp8 scaled by 16 (m128 second source).
         op = "valignq" if window[pos + 1] & 0x80 else "valignd"
-        cc = (~(window[pos + 1] >> 3) & 15) | ll << 4
-        rex = ((4 if not window[pos] & 0x80 else 0)
-               | (2 if not window[pos] & 0x40 else 0)
-               | (1 if not window[pos] & 0x20 else 0))
-        mod = window[pos + 4] >> 6
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
         pos += 4
-        reg, rm = modrm(True)
-        if mod == 1 and rm[0] == "m":
-            rm = rm[:4] + (rm[4] << (4 + ll),) + rm[5:]
-        value = immediate(1) & 0xFF
-        return finish(op, ("x", reg), rm, 16, cc=cc,
-                      target=value)
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("valign register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("valign register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=src | (imm8 << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1486,44 +1522,30 @@ class Machine:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
         elif op in ("valignd", "valignq"):
-            # VALIGN, 128-bit forms: concatenate SRC1
-            # (xmm index in row.cc low nibble) above
-            # SRC2 in r/m row.b and shift right by
-            # imm8 (row.target) elements, count taken
-            # from imm8[1:0] for valignd dwords and
-            # imm8[0] for valignq qwords.  Wider
-            # encodings (L'L in row.cc bits 5:4
-            # nonzero) have a ymm/zmm destination
-            # this emulator does not model, so
-            # execution halts instead of silently
-            # pretending success.
-            if row.cc >> 4:
-                raise Halt("%s at %#x" % (op, row.va))
-            if row.b[0] == "x":
-                src2 = self.xmm[row.b[1]]
-            else:
-                src2 = self.memory.read(self.address(row.b), 16)
-            src1 = self.xmm[row.cc & 15]
+            # AVX512F/VL align-right concatenate,
+            # 128-bit unmasked (EVEX.128.66.0F3A 03
+            # /r ib, W=0 valignd / W=1 valignq): the
+            # EVEX.vvvv source (row.cc low bits) is
+            # concatenated above the r/m source and
+            # the 256-bit pair shifted right by an
+            # element count from imm8 (row.cc high
+            # bits): dword elements with the count
+            # masked to imm8[1:0] for valignd, qword
+            # elements with the count masked to
+            # imm8[0] for valignq; the low 128 bits
+            # are the result.  Native-verified
+            # against AVX512F/VL execution.  Both
+            # sources are read before dest is
+            # written, so dest may alias either.
+            first = self.xmm[row.cc & 31]
+            second = self.vector(row.b)
+            imm8 = row.cc >> 8
             if op == "valignd":
-                lanes = ([(src2 >> (32 * i)) & 0xFFFFFFFF
-                          for i in range(4)]
-                         + [(src1 >> (32 * i)) & 0xFFFFFFFF
-                            for i in range(4)])
-                count = row.target & 3
-                self.xmm[row.a[1]] = sum(
-                    lanes[count + i] << (32 * i)
-                    for i in range(4))
+                shift = 32 * (imm8 & 3)
             else:
-                lanes = ([(src2 >> (64 * i))
-                          & 0xFFFFFFFFFFFFFFFF
-                          for i in range(2)]
-                         + [(src1 >> (64 * i))
-                            & 0xFFFFFFFFFFFFFFFF
-                            for i in range(2)])
-                count = row.target & 1
-                self.xmm[row.a[1]] = sum(
-                    lanes[count + i] << (64 * i)
-                    for i in range(2))
+                shift = 64 * (imm8 & 1)
+            combined = (first << 128) | second
+            self.xmm[row.a[1]] = (combined >> shift) & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
