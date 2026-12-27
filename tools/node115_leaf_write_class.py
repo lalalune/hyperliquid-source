@@ -15,6 +15,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
@@ -56,7 +81,7 @@ def strip_header(text):
     # not by the exact path string (the saved files were made with a
     # relative path; the verifier runs with an absolute one).
     out = []
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         if "file format elf64-x86-64" in line:
             continue
         if line.startswith("Disassembly of section"):
@@ -207,7 +232,7 @@ def main():
     # rela.dyn slots for the eight leaf handlers (readelf)
     rela = subprocess.run(["readelf", "-r", BIN], capture_output=True, text=True).stdout
     rela_map = {}
-    for line in rela.splitlines():
+    for line in _split_ascii_lines(rela):
         m = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             # readelf zero-pads offsets/addends; compare as integers.
@@ -243,7 +268,7 @@ def main():
     print(f"INFO claimed ranges scanned: {len(uniq)}")
 
     # MANIFEST entries (sha256 of every listed file, MANIFEST itself excluded)
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = _split_ascii_lines(open(os.path.join(PACKET, "MANIFEST.sha256")).read())
     n_entries = 0
     for line in man:
         line = line.strip()
