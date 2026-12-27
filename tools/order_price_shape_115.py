@@ -369,6 +369,52 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x01 and window[pos + 1] == 0x73 and window[pos + 2] >> 6 == 3 and (window[pos + 2] >> 3) & 7 == 7) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x73 and window[pos + 3] >> 6 == 3 and (window[pos + 3] >> 3) & 7 == 7)):
+        # AVX VEX.128 byte shift left
+        # of a 128-bit vector
+        # (VEX.NDS.128.66.0F73.W0 /7 ib
+        # vpslldq, pp=66, m-mmmm=0F,
+        # W=0): dest xmm is VEX.vvvv
+        # (inverted), source xmm is
+        # ModRM r/m (mod=3 only, VEX.B
+        # inverted in the 3-byte form;
+        # the 2-byte VEX form has no B
+        # bit), ModRM reg field is the
+        # /7 opcode extension, and cc
+        # is the imm8 byte count.  The
+        # VEX form has no memory source
+        # (mod != 3 raises #UD on the
+        # CPU, verified natively; the
+        # EVEX form with a mem128 source
+        # is a separate variant).  Only
+        # the VEX.128 W0 form is
+        # accepted here: L=1 (the valid
+        # 256-bit form), W=1, pp other
+        # than 66, m-mmmm other than 0F,
+        # opcode other than 73, ModRM
+        # reg field other than /7 (/3 is
+        # vpsrldq, /2 and /6 are the
+        # qword imm8 shifts), a legacy
+        # prefix or REX before the VEX
+        # prefix, and the EVEX form are
+        # all rejected; pp/m-mmmm wrong,
+        # mod != 3 and a prefix or REX
+        # before VEX raise #UD natively.
+        # VEX.R and VEX.X extend no
+        # operand here and are ignored
+        # by the CPU (verified natively).
+        op = "vpslldq"
+        if byte == 0xC5:
+            dest = (~(window[pos] >> 3)) & 15
+            src = window[pos + 2] & 7
+            imm8 = window[pos + 3]
+            pos += 4
+        else:
+            dest = (~(window[pos + 1] >> 3)) & 15
+            src = (window[pos + 3] & 7) | (0 if window[pos] & 0x20 else 8)
+            imm8 = window[pos + 4]
+            pos += 5
+        return finish(op, ("x", dest), ("x", src), 16, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1443,6 +1489,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpslldq":
+            # AVX VEX.128 byte shift left
+            # (VEX.NDS.128.66.0F73.W0 /7
+            # ib): dest is row.a
+            # (VEX.vvvv), source xmm is
+            # row.b and cc is the imm8
+            # byte count.  The whole
+            # 128-bit source shifts left by
+            # cc bytes, zero bytes enter at
+            # the low end and bytes shifted
+            # past the top are discarded; a
+            # count of 16 or more (up to
+            # imm8 255) zeroes the dest.
+            # The source is read before
+            # dest is written, so dest may
+            # alias the source.
+            # Native-verified incl. both
+            # VEX forms, high registers,
+            # counts 0/1/3/15/16/255, and
+            # mod != 3 / wrong pp / wrong
+            # m-mmmm raising #UD.
+            src = self.xmm[row.b[1]]
+            self.xmm[row.a[1]] = 0 if row.cc >= 16 else (src << (8 * row.cc)) & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
