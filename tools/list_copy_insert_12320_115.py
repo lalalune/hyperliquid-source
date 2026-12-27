@@ -236,13 +236,13 @@ class ListCopyInsert:
             # untouched.
             if cur in seen:
                 for built in temp:
-                    _field(self, "free")(built, NODE)
+                    _field(self, "free")(built, 0x18)
                 raise ListCopyInsertError(
                     "source chain revisits node %#x before reaching "
                     "the end node" % cur)
             seen.add(cur)
             try:
-                node = _field(self, "alloc")(NODE)
+                node = _field(self, "alloc")(0x18)  # pinned node size
             except BaseException:
                 # Landing pad + shared cleanup: raw-delete every
                 # temp-list node (chain order), no unhook, and
@@ -252,7 +252,7 @@ class ListCopyInsert:
                 # raising KeyboardInterrupt/SystemExit leaked
                 # every temp copy built so far.
                 for built in temp:
-                    _field(self, "free")(built, NODE)
+                    _field(self, "free")(built, 0x18)
                 raise
             try:
                 node = _nonnull_qword(node, "allocated node")
@@ -264,7 +264,7 @@ class ListCopyInsert:
                 # allocation-failure cleanup; no transfer has
                 # run, so the destination is untouched.
                 for built in temp:
-                    _field(self, "free")(built, NODE)
+                    _field(self, "free")(built, 0x18)
                 raise
             # The body's only own store to the new node:
             # the payload qword, copied from the source.
@@ -282,7 +282,7 @@ class ListCopyInsert:
                 # temp copies like the cycle guard; no transfer
                 # has run, so the destination is untouched.
                 for built in temp:
-                    _field(self, "free")(built, NODE)
+                    _field(self, "free")(built, 0x18)
                 raise ListCopyInsertError(
                     "source chain steps onto the null node before "
                     "reaching the end node")
@@ -297,7 +297,7 @@ class ListCopyInsert:
         # the temp list. A contract-faithful transfer leaves
         # none; the loop is live code whenever it does not.
         for node in list(_field(self, "temp_members")):
-            _field(self, "free")(node, NODE)
+            _field(self, "free")(node, 0x18)
 
     # -- temp-list bookkeeping for the supplied primitives ----
     def temp_link(self, node):
