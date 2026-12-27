@@ -17,6 +17,7 @@ from verify_packets import parse_manifest, resolved
 
 class TestEvmRpcI3922VecVecDropRawEqual115(unittest.TestCase):
     def test_manifest_sha256(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'comparison.json', 'lib.rs', 'placed.bin', 'unlinked.bin', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 7)
