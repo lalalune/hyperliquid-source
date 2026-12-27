@@ -1,0 +1,4 @@
+#!/bin/sh
+# git renames are not known to the BSD patch
+export GIT_CEILING_DIRECTORIES="$(dirname "$(pwd -P)")"
+exec git apply -p1 -

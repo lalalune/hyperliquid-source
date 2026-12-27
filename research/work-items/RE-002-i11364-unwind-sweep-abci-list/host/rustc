@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""rustc for capture.py: compiles for x86-64 Linux on any host, never links, and keeps the relocatable objects in $UNWIND_KEEP.
+
+The options of the recipe stay as they are. Added: the Linux target where a script takes the host for it, a linker that does nothing, and
+-Csave-temps, which only keeps files. Left out: the number of linker threads, which a compiler on another host does not know.
+"""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+TRIPLE, args, real = 'x86_64-unknown-linux-gnu', sys.argv[1:], os.environ['UNWIND_RUSTC']
+wrapped = bool(args) and os.path.basename(args[0]) == 'rustc'       # called by cargo as RUSTC_WRAPPER
+if wrapped:
+    real = args[0] if '/' in args[0] else real
+    args = args[1:]
+parent = subprocess.run(['ps', '-o', 'comm=', '-p', str(os.getppid())], capture_output=True, text=True).stdout
+cargo = wrapped or 'cargo' in parent
+kept = []
+for x in args:
+    if x.startswith('llvm-args=-threads=') and kept[-1] == '-C':
+        kept.pop()
+    elif not x.startswith('-Cllvm-args=-threads='):
+        path = x.split('=', 1)[-1]                                  # a procedural macro is a .dylib on macOS
+        kept.append(x[:-2] + 'dylib' if x.endswith('.so') and os.path.exists(path[:-2] + 'dylib') else x)
+args = kept
+if any(x in ('-vV', '-Vv', '-V', '--version', '-') or x.startswith('--print') for x in args):
+    if not cargo and ('-vV' in args or '-Vv' in args):              # scripts ask for the host they were written on
+        out = subprocess.run([real, *args], capture_output=True, text=True)
+        sys.stdout.write('\n'.join(f'host: {TRIPLE}' if s.startswith('host: ') else s for s in out.stdout.split('\n')))
+        sys.exit(out.returncode)
+    os.execv(real, [real, *args])
+target = any(x == '--target' or x.startswith('--target=') for x in args)
+if not target and not cargo:
+    args += ['--target', TRIPLE]
+    target = True
+first_party = not any('.cargo/registry' in x and x.endswith('.rs') for x in args)
+if target:
+    args += [f"-Clinker={Path(__file__).resolve().parent / 'ld'}", '-Clinker-flavor=gcc'] + ['-Csave-temps'] * first_party
+start = time.time() - 1
+code = subprocess.run([real, *args], close_fds=False).returncode
+if target and first_party and code == 0:
+    folders = set()
+    for i, x in enumerate(args):
+        if x in ('-o', '--out-dir'):
+            folders.add(args[i + 1] if x == '--out-dir' else os.path.dirname(args[i + 1]) or '.')
+        elif x.startswith('--out-dir='):
+            folders.add(x[10:])
+    for path in (p for d in folders or {'.'} for p in Path(d).iterdir()):
+        if path.suffix == '.o' and '.no-opt.' not in path.name and path.is_file() and path.stat().st_mtime >= start:
+            data = path.read_bytes()
+            if data[:4] == b'\x7fELF' and data[16] == 1:
+                (Path(os.environ['UNWIND_KEEP']) / f'{hashlib.sha256(data).hexdigest()[:20]}.o').write_bytes(data)
+sys.exit(code)

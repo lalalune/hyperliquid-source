@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""cargo for capture.py: builds for x86-64 Linux where a script takes the host for it, and links the results to where the script looks.
+
+UNWIND_CRATES  directory source with crates that are on this machine, for harnesses whose lock file names one that the registry cache lacks
+UNWIND_NOLOCK  leave out --locked; used only on copies of a packet in work/
+`cargo test` does nothing: a test binary for Linux cannot run on another host, and no result of one is used.
+"""
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+TRIPLE, args, real, env = 'x86_64-unknown-linux-gnu', sys.argv[1:], os.environ['UNWIND_CARGO'], dict(os.environ)
+if 'UNWIND_CRATES' in env:
+    at = 1 if args and args[0].startswith('+') else 0
+    args[at:at] = ['--config', 'source.crates-io.replace-with="here"', '--config', f'source.here.directory="{env["UNWIND_CRATES"]}"']
+if any(x in ('fetch', 'metadata', '--version', '-V', '-vV', 'clippy', 'fmt') for x in args):
+    os.execv(real, [real, *args])
+if 'UNWIND_NOLOCK' in env:
+    args = [x for x in args if x != '--locked']
+if 'test' in args:
+    sys.exit(0)
+if 'CARGO_BUILD_TARGET' in env or any(x == '--target' or x.startswith('--target=') for x in args):
+    os.execv(real, [real, *args])
+
+
+def option(name):
+    for i, x in enumerate(args):
+        if x == name:
+            return args[i + 1]
+        if x.startswith(name + '='):
+            return x[len(name) + 1:]
+    return None
+
+
+folder = Path(option('--target-dir') or env.get('CARGO_TARGET_DIR') or Path(option('--manifest-path') or 'x').parent / 'target')
+code = subprocess.run([real, *args], env=dict(env, CARGO_BUILD_TARGET=TRIPLE)).returncode
+for profile in ('release', 'debug'):
+    for path in (folder / TRIPLE / profile).rglob('*'):
+        if path.is_file():
+            to = folder / profile / path.relative_to(folder / TRIPLE / profile)
+            to.parent.mkdir(parents=True, exist_ok=True)
+            if to.exists() and to.suffix in ('.rlib', '.rmeta', '.o'):
+                to.unlink()
+            if not to.exists():
+                os.link(path, to)
+    for path in list((folder / profile / 'deps').glob('*.dylib')):  # scripts of a Linux host look for procedural macros under .so
+        if not path.with_suffix('.so').exists():
+            os.link(path, path.with_suffix('.so'))
+sys.exit(code)
