@@ -30,6 +30,31 @@ import tempfile
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER, FAIL, RANGE_FAIL
 from fee_schedule_sources_static import match, disp
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-post'
 CHAIN = (0x36e1b90, 0x36e1bff)
@@ -65,9 +90,9 @@ def map_sum(data):
     limit_va, limit = rip_f64(data, 0x36a2d83, 8)
     cc, target = jcc(data, 0x36a2d8b)
     require(target == RANGE_FAIL, 'sum failure target changed')
-    return {'iterator_init': hex(init), 'iterator_next': hex(nxt), 'iterator_source': '[rsp+0x8] = &input+0x48 (0x36a247d)',
+    return {'iterator_init': _hex_strict(init), 'iterator_next': _hex_strict(nxt), 'iterator_source': '[rsp+0x8] = &input+0x48 (0x36a247d)',
             'value': 'f64 at returned rdx', 'start': start, 'start_bits': code(data, start_va, 8)[::-1].hex(),
-            'fail_if': f'sum {cc} {limit}', 'limit_va': hex(limit_va)}
+            'fail_if': f'sum {cc} {limit}', 'limit_va': _hex_strict(limit_va)}
 
 
 def discount_range(data):
@@ -77,7 +102,7 @@ def discount_range(data):
     match(data, 0x36a2d6d, '660f57c0' '660f2e442410')
     cc2, t2 = jcc(data, 0x36a2d77)
     require(t1 == RANGE_FAIL and t2 == RANGE_FAIL, 'discount failure target changed')
-    return {'value': '[rsp+0x10]', 'fail_if': [f'value {cc1} {hi}', f'0.0 {cc2} value'], 'upper_va': hex(hi_va),
+    return {'value': '[rsp+0x10]', 'fail_if': [f'value {cc1} {hi}', f'0.0 {cc2} value'], 'upper_va': _hex_strict(hi_va),
             'value_origin': '0x36a2a31 stores +0.0; 0x36a2a41 stores the last stake pair second when the list is nonempty'}
 
 
@@ -93,10 +118,10 @@ def floor_calls(data):
                 n = 5 if b[2] == 0x44 else 8
                 st = code(data, at+n, 8)
                 require(st[:4] == bytes.fromhex('48898424'), 'argument store changed')
-                rec[hex(struct.unpack_from('<i', st, 4)[0]-0x140)] = f'&[rsp+{d:#x}]'
+                rec[_hex_strict(struct.unpack_from('<i', st, 4)[0]-0x140)] = f'&[rsp+{d:#x}]'
                 at += n+8
             elif b[:4] == bytes.fromhex('4c89a424'):                                          # mov [rsp+d],r12
-                rec[hex(struct.unpack_from('<i', b, 4)[0]-0x140)] = 'r12 (=&[rsp+0x88], 0x36a2576)'
+                rec[_hex_strict(struct.unpack_from('<i', b, 4)[0]-0x140)] = 'r12 (=&[rsp+0x88], 0x36a2576)'
                 at += 8
             elif b[:3] in (bytes.fromhex('f20f10'), bytes.fromhex('0f2884'), bytes.fromhex('660f28')):
                 if b[0] == 0x0f:                                   # movaps xmm0,[rsp+d32]
@@ -110,7 +135,7 @@ def floor_calls(data):
                     st = code(data, at, 9)
                     if st[:5] != bytes.fromhex('f20f118424'):
                         break
-                    rec[hex(struct.unpack_from('<i', st, 5)[0]-0x140)] = f'[rsp+{src:#x}]'
+                    rec[_hex_strict(struct.unpack_from('<i', st, 5)[0]-0x140)] = f'[rsp+{src:#x}]'
                     at += 9
             else:
                 raise ValueError(f'unrecognised floor-argument instruction at {at:#x}')
@@ -118,7 +143,7 @@ def floor_calls(data):
         require(code(data, call, 1) == b'\xe8' and rel32(call, code(data, call, 5), 5) == 0x36a58d0, 'floor call changed')
         cc, t = jcc(data, call+7)
         require(code(data, call+5, 2) == bytes.fromhex('84c0') and cc == 'je' and t == RANGE_FAIL, 'floor result gate changed')
-        calls.append({'call': hex(call), 'callee': '0x36a58d0', 'record_at': 'rsp+0x140', 'fields': dict(sorted(rec.items(), key=lambda x: int(x[0], 16))),
+        calls.append({'call': _hex_strict(call), 'callee': '0x36a58d0', 'record_at': 'rsp+0x140', 'fields': dict(sorted(rec.items(), key=lambda x: int(x[0], 16))),
                       'fails_if': 'AL == 0'})
     return calls
 
@@ -140,7 +165,7 @@ def cross_range(data):
     require(t1 == t2 == RANGE_FAIL and t3 == t4 == 0x36a2efb and rel32(0x36a2f51, code(data, 0x36a2f51, 5), 5) == RANGE_FAIL, 'cross branch targets changed')
     return {'slices': ['rsp+0x90 / rsp+0x98 (slice 1)', 'rsp+0xc0 / rsp+0xc8 (slice 3)'],
             'fail_if': [f'0.0 {cc1} x', f'x {cc2} {mx}'], 'positive_test': f'continue if x {cc3} 0.0',
-            'positive_minimum': f'continue if {mn} {cc4} x, else fail', 'max_va': hex(max_va), 'min_va': hex(min_va)}
+            'positive_minimum': f'continue if {mn} {cc4} x, else fail', 'max_va': _hex_strict(max_va), 'min_va': _hex_strict(min_va)}
 
 
 def add_range(data):
@@ -172,9 +197,9 @@ def add_range(data):
     require(t1 == RANGE_FAIL and t2 == t3 == 0x36a2fee and code(data, 0x36a3054, 1) == b'\xe9'
             and rel32(0x36a3054, code(data, 0x36a3054, 5), 5) == RANGE_FAIL, 'add branch targets changed')
     return {'slices': ['A rsp+0xa8/0xb0 (slice 2)', 'B rsp+0x20/0x28 (slice 5)', 'C rsp+0xd8/0xe0 (slice 4)', 'D rsp+0x38/0x40 (slice 6, inline tail)'],
-            'chain_iterator': {'start': hex(CHAIN[0]), 'end': hex(CHAIN[1]), 'tag1': 'A then B, then tag 0', 'tag0': 'C, then tag 2', 'tag2': 'exhausted'},
+            'chain_iterator': {'start': _hex_strict(CHAIN[0]), 'end': _hex_strict(CHAIN[1]), 'tag1': 'A then B, then tag 0', 'tag0': 'C, then tag 2', 'tag2': 'exhausted'},
             'abs_mask': mask.hex(), 'fail_if': [f'|x| {cc1} {mx}'], 'positive_test': f'continue if x {cc2} 0.0',
-            'positive_minimum': f'continue if {mn} {cc3} x, else fail', 'max_va': hex(max_va), 'min_va': hex(min_va)}
+            'positive_minimum': f'continue if {mn} {cc3} x, else fail', 'max_va': _hex_strict(max_va), 'min_va': _hex_strict(min_va)}
 
 
 def success(data):
@@ -254,9 +279,9 @@ def _analyze(data):
     for kind in ['fde', 'cie']:
         v = fde[kind]
         n = struct.unpack('<I', code(data, v, 4))[0]+4
-        records[kind] = {'va': hex(v), 'bytes_hex': code(data, v, n).hex()}
+        records[kind] = {'va': _hex_strict(v), 'bytes_hex': code(data, v, n).hex()}
     return {'target_sha256': SHA, 'caller_sha256': gate.BODY_SHA[CALLER],
-            'chain_iterator': {'start': hex(CHAIN[0]), 'end': hex(CHAIN[1]), 'bytes': CHAIN[1]-CHAIN[0],
+            'chain_iterator': {'start': _hex_strict(CHAIN[0]), 'end': _hex_strict(CHAIN[1]), 'bytes': CHAIN[1]-CHAIN[0],
                                'sha256': hashlib.sha256(raw).hexdigest(), 'frames': records},
             'depends_on_packets': ['RE-001-node115-fee-schedule-gate', 'RE-001-node115-fee-schedule-sources', 'RE-001-node115-fee-schedule-finite'],
             'certificate': cert,
@@ -328,7 +353,7 @@ def generate(binary, output):
         'r12_written_between_0x36a2576_and_0x36a2dae': gate.path_through(succ, succ[0x36a2576][0], 0x36a2dae, r12_w),
         'rsp_0x8_stored_between_0x36a247d_and_0x36a2a93': gate.path_through(succ, succ[0x36a247d][0], 0x36a2a93, stores_to(r'rsp\+0x8')),
         'rsp_0x10_stored_between_0x36a2a41_and_0x36a2d59': gate.path_through(succ, succ[0x36a2a41][0], 0x36a2d59, stores_to(r'rsp\+0x10') - {0x36a2a41}),
-        'indirect_jumps_reachable_0x36a2576_to_0x36a2dae': sorted(hex(a) for a in indirect if a in gate.reach_until(succ, succ[0x36a2576][0], 0x36a2dae)),
+        'indirect_jumps_reachable_0x36a2576_to_0x36a2dae': sorted(_hex_strict(a) for a in indirect if a in gate.reach_until(succ, succ[0x36a2576][0], 0x36a2dae)),
         'scope': 'direct-edge GNU decode of the caller; indirect jumps listed, not followed'}
     require(not any(v for k, v in flow.items() if k.startswith(('r12', 'rsp'))) and not flow['indirect_jumps_reachable_0x36a2576_to_0x36a2dae'],
             'native dataflow disagreement')
