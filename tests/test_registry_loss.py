@@ -96,6 +96,21 @@ class RegistryLoss(unittest.TestCase):
         self.assertEqual(rl.file_loss(base, [gone, theirs], {"a.py": "2", "b.py": "3", "new.json": "1"}), [])
         self.assertEqual(rl.file_loss(base, [ours, theirs], {"a.py": "2", "b.py": "1", "new.json": "1"}), ["b.py"])
 
+    def test_file_loss_sees_mode_only_changes(self):
+        # blobs() must carry the tree mode beside the blob id, or a
+        # parent's chmod-only change set back by the merge is invisible.
+        out = (b"100644 blob aaaa\trun.sh\x00"
+               b"100755 blob aaaa\ttool.sh\x00")
+        with mock.patch.object(rl.subprocess, "run",
+                               return_value=mock.Mock(stdout=out)):
+            self.assertEqual(rl.blobs("HEAD"),
+                             {"run.sh": ("100644", "aaaa"),
+                              "tool.sh": ("100755", "aaaa")})
+        base = {"run.sh": ("100644", "aaaa")}
+        ours = {"run.sh": ("100755", "aaaa")}
+        self.assertEqual(rl.file_loss(base, [ours], dict(base)), ["run.sh"])
+        self.assertEqual(rl.file_loss(base, [ours], dict(ours)), [])
+
     def test_file_loss_registry_skip_is_not_a_bare_prefix(self):
         base = {"research/byte-windows.json": "1",
                 "research/byte-windows/fp-x.json": "1",
