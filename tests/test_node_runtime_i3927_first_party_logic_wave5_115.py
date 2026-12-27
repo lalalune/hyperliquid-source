@@ -29,6 +29,7 @@ def load_verify():
 
 class TestNodeRuntimeI3927FirstPartyLogicWave5115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/dep/Cargo.toml', 'harness/dep/src/lib.rs', 'harness/src/main.rs', 'placed.bin', 'records.json', 'verify.py'])
         rows = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(rows), 10)
         for want, rel in rows:
