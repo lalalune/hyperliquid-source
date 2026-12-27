@@ -37,6 +37,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -164,7 +189,7 @@ def field_table(data):
         raise ValueError('field table 0x7c01c0 changed')
     if arms[2] != M_ARM:
         raise ValueError('field index 2 (M) does not go to the M arm')
-    return {str(i): hex(a) for i, a in enumerate(arms)}
+    return {str(i): _hex_strict(a) for i, a in enumerate(arms)}
 
 
 def jumps(data):
@@ -172,7 +197,7 @@ def jumps(data):
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -183,11 +208,11 @@ def slots(data):
         raw = read_va(data, site, 6)
         if raw[:2] != b'\xff\x15' or site + 6 + struct.unpack('<i', raw[2:])[0] != slot:
             raise ValueError(f'call at {site:#x} is not through slot {slot:#x}')
-        out[hex(site)] = hex(slot)
+        out[_hex_strict(site)] = _hex_strict(slot)
     for slot, target in RELOCATED.items():
         if rel.get(slot) != target:
             raise ValueError(f'slot {slot:#x} is not relocated to {target:#x}')
-        out[hex(slot)] = hex(target)
+        out[_hex_strict(slot)] = _hex_strict(target)
     return out
 
 
@@ -198,7 +223,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if text is not None and read_va(data, addr, length) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'text': text}
     return out
 
 
@@ -245,11 +270,11 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'reader': hex(READER),
+        'reader': _hex_strict(READER),
         'field_table': field_table(data),
-        'm_arm': {'arm': hex(M_ARM), 'not_seen': 0, 'duplicate_name': 'M',
-                  'value_read': hex(M_READ), 'default': M_DEFAULT, 'stored_at': '+0x38'},
-        'm_read': {'number_parse': hex(NUMBER), 'accepts': '1..0xffffffff',
+        'm_arm': {'arm': _hex_strict(M_ARM), 'not_seen': 0, 'duplicate_name': 'M',
+                  'value_read': _hex_strict(M_READ), 'default': M_DEFAULT, 'stored_at': '+0x38'},
+        'm_read': {'number_parse': _hex_strict(NUMBER), 'accepts': '1..0xffffffff',
                    'range_tests': m_read_range(data),
                    'rejects': {'integer outside 1..0xffffffff (0 included)':
                                'slot 0x64e0910, Unexpected tag 1 or 2',
@@ -260,7 +285,7 @@ def bind(data):
         'leas': leas(data),
         'second_matcher': second_matcher(data),
         'same_as_msgpack': {'not_seen': 0, 'default': M_DEFAULT,
-                            'expected_vtable': hex(EXPECTED_VTABLE), 'range': '1..0xffffffff'},
+                            'expected_vtable': _hex_strict(EXPECTED_VTABLE), 'range': '1..0xffffffff'},
         'links': {'json_writer_reader': '#6577', 'msgpack_m_rules': '#6456'},
         'pins': len(PINS),
         'gates_changed': False,
