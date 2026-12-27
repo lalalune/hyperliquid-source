@@ -43,6 +43,25 @@ native tail leaves them before the noreturn call.
 """
 
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLOT_SIZE = 16
 DEVICE_OFFSET = 0x00
@@ -73,7 +92,7 @@ class SystemErrorThrow(Exception):
 
 
 def _load_qword(buf, offset):
-    return struct.unpack_from("<Q", buf, offset)[0]
+    return _unpack_from_strict("<Q", buf, offset)[0]
 
 
 def guard_release(slot, mem):
