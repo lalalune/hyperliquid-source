@@ -23,6 +23,8 @@ def _load_rebuild():
 
 class TestSerializationRelocationsRawEqual(unittest.TestCase):
     def test_manifest_and_summary(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-relocations-raw-equal/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py', 'specs.json'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
