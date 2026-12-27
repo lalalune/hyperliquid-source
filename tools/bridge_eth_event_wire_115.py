@@ -395,6 +395,29 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not repne and window[pos] == 0xC7
+            and window[pos + 1] >> 6 != 3
+            and ((window[pos + 1] >> 3) & 7) in (6, 7)
+            and not (opsize and rep)
+            and (((window[pos + 1] >> 3) & 7) == 6 or not (opsize or rep))):
+        vmx_reg = (window[pos + 1] >> 3) & 7
+        pos += 1
+        _, rm = modrm()
+        name = ("vmptrst" if vmx_reg == 7 else
+                "vmxon" if rep else "vmclear" if opsize else "vmptrld")
+        return finish(name, rm, w=8)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] == 0xC4):
+        pos += 2
+        return finish("vmxoff")
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x38 and window[pos + 1] in (0x80, 0x81)
+            and window[pos + 2] >> 6 != 3):
+        vmx_op = window[pos + 1]
+        pos += 2
+        reg, rm = modrm()
+        return finish("invept" if vmx_op == 0x80 else "invvpid",
+                      ("r", reg), rm, 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1198,6 +1221,23 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vmxon", "vmxoff", "vmptrld", "vmptrst", "vmclear",
+                    "invept", "invvpid"):
+            if op == "vmxon":
+                self.vmxon_region = self.memory.read(self.address(row.a), 8)
+            elif op == "vmxoff":
+                self.vmxon_region = None
+                self.vmcs_ptr = None
+            elif op == "vmptrld":
+                self.vmcs_ptr = self.memory.read(self.address(row.a), 8)
+            elif op == "vmptrst":
+                self.memory.write(self.address(row.a), 8,
+                                  getattr(self, "vmcs_ptr", None) or 0)
+            elif op == "vmclear":
+                if self.memory.read(self.address(row.a), 8) == getattr(
+                        self, "vmcs_ptr", None):
+                    self.vmcs_launched = False
+            self.cf = self.zf = False
         else:
             self.step_vector(row, op)
         return row.next
