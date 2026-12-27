@@ -23,6 +23,17 @@ exit block -- the {6, ...} discriminant arm versus the verbatim
 re-reading the out struct before the assertion arm.
 Static evidence only; no captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -305,9 +316,9 @@ def direct_call_census(data):
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    by_start = {f['start']: f for f in fs}
-    found = {name: [] for name in CALL_CENSUS_TARGETS}
-    wanted = {v: k for k, v in CALL_CENSUS_TARGETS.items()}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fs))
+    found = strict_dict_comp(((name), ([])) for name in (CALL_CENSUS_TARGETS))
+    wanted = strict_dict_comp(((v), (k)) for k, v in (CALL_CENSUS_TARGETS.items()))
     i = raw.find(b'\xe8')
     while i != -1:
         if i + 5 <= len(raw):
@@ -333,9 +344,9 @@ def slot_call_census(data):
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    by_start = {f['start']: f for f in fs}
-    found = {name: [] for name in SLOT_CALL_CENSUS}
-    wanted = {v: k for k, v in SLOT_CALL_CENSUS.items()}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fs))
+    found = strict_dict_comp(((name), ([])) for name in (SLOT_CALL_CENSUS))
+    wanted = strict_dict_comp(((v), (k)) for k, v in (SLOT_CALL_CENSUS.items()))
     i = raw.find(b'\xff\x15')
     while i != -1:
         if i + 6 <= len(raw):
@@ -402,7 +413,7 @@ def analyze(data):
     if slot_census['set_init_slot']['sites'] != ['0x474bc91']:
         raise ValueError('set init slot call census changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
