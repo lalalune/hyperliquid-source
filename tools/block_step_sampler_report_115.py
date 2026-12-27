@@ -129,6 +129,8 @@ def read_va(data, va, size):
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return data[off:off + size]
 
 
@@ -157,10 +159,12 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel or False:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
@@ -186,7 +190,10 @@ def call_census(data, fdes, lo, hi):
     if type(data) is not bytes or type(fdes) not in (list, tuple) or type(lo) is not int or type(hi) is not int:
         raise ValueError('call_census requires exact bytes data, list/tuple fdes and int lo/hi')
     starts = {f['start'] for f in fdes}
-    plt = next(s for s in sections(data) if s['name'] == '.plt')
+    _plt = [s for s in sections(data) if s['name'] == '.plt' and s['type'] != 8]
+    if len(_plt) != 1:
+        raise ValueError('expected one .plt section')
+    plt = _plt[0]
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'\xe8|\xff\x15', code):
@@ -204,7 +211,12 @@ def call_census(data, fdes, lo, hi):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct_calls requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    _secs = [s for s in sections(data) if s['name'] == '.text' and s['type'] != 8]
+    if len(_secs) != 1:
+        raise ValueError('expected one .text section')
+    sec = _secs[0]
+    if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated .text section')
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
