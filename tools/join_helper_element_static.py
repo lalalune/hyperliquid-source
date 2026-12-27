@@ -54,6 +54,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -565,7 +584,7 @@ def _rela_entries(data, secs):
         blob = _section_bytes(data, secs, sec['address'],
                               sec['address'] + sec['size'])
         for off in range(0, len(blob) - 23, 24):
-            r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
+            r_offset, r_info, r_addend = _unpack_from_strict('<QQq', blob, off)
             entries.append((r_offset, r_info & 0xFFFFFFFF, r_info >> 32,
                             r_addend))
     return entries
@@ -800,7 +819,7 @@ def analyze(data):
             pos = match.start()
             if pos + 5 > len(blob):
                 continue
-            disp = struct.unpack_from('<i', blob, pos + 1)[0]
+            disp = _unpack_from_strict('<i', blob, pos + 1)[0]
             for k in (0, 1, 2, 4):
                 if sec['address'] + pos + 5 + k + disp == HELPER_SLOT:
                     hits.setdefault(sec['address'] + pos, set()).add(k)
@@ -822,7 +841,7 @@ def analyze(data):
     i = text_blob.find(b'\xe8')
     while i != -1:
         if i + 5 <= len(text_blob):
-            rel = struct.unpack_from('<i', text_blob, i + 1)[0]
+            rel = _unpack_from_strict('<i', text_blob, i + 1)[0]
             if text_sec['address'] + i + 5 + rel == hs:
                 direct.append(text_sec['address'] + i)
         i = text_blob.find(b'\xe8', i + 1)
