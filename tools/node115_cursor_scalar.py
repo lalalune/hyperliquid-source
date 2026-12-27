@@ -212,7 +212,7 @@ def collect(data):
 
 
 def render(records):
-    return (json.dumps(records, indent=2) + '\n').encode()
+    return (json.dumps(records, indent=2, sort_keys=True) + '\n').encode()
 
 
 def main():
