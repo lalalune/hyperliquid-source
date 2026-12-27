@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-sequence-worker-5a7d380",
+      "component": "consensus",
+      "target": "node115",
+      "label": "Consensus sequence registration and two channel attempts",
+      "start": 94884736,
+      "end": 94887131,
+      "target_body_sha256": "4887f46b2f8782b1e05bc73738c2ad4ca04f23409abf8151eef16689306abd66",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-sequence-worker/object.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2514,
+        "body_sha256": "bc9de3252767a3328f6b70de805a29059047e77d672c2523c2867408c5c76cda"
+      },
+      "source_kind": "Rust 1.95.0 async worker poll, unequal length",
+      "boundary_basis": "Whole compiler symbol and node FDE",
+      "evidence": "research/work-items/RE-008-i3926-sequence-worker/records.json",
+      "comparison_mode": "extent-mismatch",
+      "relocations": null
+    }
+  ]
+}
