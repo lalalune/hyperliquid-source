@@ -116,4 +116,21 @@ def main():
    linux.append({'target':'x86_64-unknown-linux-gnu','optLevel':opt,'rlibSHA256':digest(lib.read_bytes()),'executed':False})
  result={'status':'PASS','target':oracle.SHA,'rustc':version,'compilerSHA256':digest(a.rustc.read_bytes()),'linkerSHA256':digest(a.linker.read_bytes()) if a.linker else None,'frozen':frozen,'sourceSHA256':digest((C/'lib.rs').read_bytes()),'dependencySHA256':digest((D/'lib.rs').read_bytes()),'dependencyCommit':'45e91f8499f1a78460407d235f580c1625f44d1a','dependencyNewReconstructionCredit':False,'profiles':results,'compiledMutants':mutants,'nativeCorruptionControls':controls,'linuxLibraryBuilds':linux,'commands':calls,'captureExecution':False,'targetMachineCodeEquivalence':'unmeasured; logical relation only, no registered byte credit'}
  (a.output/'RESULT.json').write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({'status':'PASS','cases':len(rows),'profiles':2,'compiledMutants':len(mutants),'nativeControls':len(controls)}),flush=True)
-if __name__=='__main__': main()
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
