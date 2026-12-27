@@ -11,6 +11,8 @@ PACKET = ROOT / 'research/work-items/RE-004-node115-fee-day-parent-owned-rmp'
 
 class FeeDayParentOwnedRmpTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fee-day-parent-owned-rmp/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/ftypes/Cargo.toml', 'harness/ftypes/src/lib.rs', 'harness/src/main.rs', 'harness/tracker/Cargo.toml', 'harness/tracker/src/lib.rs', 'offline.log', 'rebuilt.bin', 'rebuilt.hex', 'records.json', 'verify.py'])
         rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()]
         self.assertGreaterEqual(len(rows), 9)
         for digest, name in rows:
