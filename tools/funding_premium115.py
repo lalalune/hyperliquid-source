@@ -24,6 +24,54 @@ import pathlib
 import re
 import struct
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2156,7 +2204,7 @@ def check_stream(harness, cases, k, variants=(), keep=0, hits=None):
         expected, expected_log = spec_premium(case, k)
         stats["cases"] += 1
         arm = expected[0] if expected[0] == "panic" else "none" if expected[2] == 0 else "premium"
-        stats["kinds"][(case.flag and "binance" or "mid", arm if arm != "panic" else expected[1].split()[0])] += 1
+        stats["kinds"][(case.flag and "binance" or "mid", arm if arm != "panic" else _ascii_ws_split(expected[1])[0])] += 1
         if (got, log) != (expected, expected_log):
             stats["mismatches"] += 1
             if stats["first_mismatch"] is None:
