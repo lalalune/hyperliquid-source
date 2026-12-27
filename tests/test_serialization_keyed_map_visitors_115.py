@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-005-node115-serialization-keyed-map-visitor
 
 class TestSerializationKeyedMapVisitors115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'builds.tsv', 'census.json', 'census.py', 'links.patch', 'offline.log', 'windows.tsv'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), want, rel)
