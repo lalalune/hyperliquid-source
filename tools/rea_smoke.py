@@ -85,6 +85,11 @@ def validate_config(config):
     for field in _OPTIONAL_STRINGS:
         if field in config and not isinstance(config[field], str):
             raise ValueError(f'Invalid {label}: {field} must be a string')
+    # The launcher (tools/rea.py validate_config) refuses a
+    # default_target naming no target; the smoke check passing the same
+    # config attested to a default the launcher cannot select.
+    if 'default_target' in config and config['default_target'] not in targets:
+        raise ValueError(f'Invalid {label}: default_target names no target')
     profiles = config.get('profiles')
     if profiles is not None:
         if not isinstance(profiles, dict):
