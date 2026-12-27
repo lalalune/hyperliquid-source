@@ -143,6 +143,17 @@ def bind(data, fdes):
     if any(type(f) is not dict or type(f.get('start')) is not int
            or type(f.get('end')) is not int for f in fdes):
         raise ValueError('frame requires exact dict FDE entries')
+    # A second extent for a census target would silently overwrite
+    # the first in the ends dict below (and bisect would pick the
+    # later duplicate), changing fde_ends/caller attribution; the
+    # sibling digest_quorum_vote_item_115 refuses a duplicated
+    # twin extent for the same reason.
+    seen_targets = set()
+    for f in fdes:
+        if f['start'] in (WALKER, STAKE_CHECK, PREDICATE, VOTER_SUM):
+            if f['start'] in seen_targets:
+                raise ValueError('duplicate FDE extent for census target')
+            seen_targets.add(f['start'])
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
