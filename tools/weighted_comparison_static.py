@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: node115 checked folds and strict 128-bit weighted comparison, static only."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -39,7 +47,7 @@ def read(data,va,n):
 def parameters(data):
     for site,raw in [(0x422e3d6,'48c1e9'),(0x422e3da,'4d01e4'),(0x422e3dd,'ba'),
                      (0x422e3e5,'48f7e2'),(0x422e3e8,'4939c44819d1'),(0x422e3ee,'0f')]:
-        code=bytes.fromhex(raw)
+        code=strict_fromhex(raw)
         if read(data,site,len(code))[1]!=code:
             raise ValueError('wide comparison opcode changed')
     return {'left_carry_shift':read(data,0x422e3d9,1)[1][0],
