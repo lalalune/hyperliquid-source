@@ -11,7 +11,50 @@ import tempfile
 import unwind_compare_115 as uc
 
 
-def adapt(cwd, sibling, control):
+def integrate(root, text, lib):
+    """Use the map-insert and quorum probes in the same build as the caller."""
+    items = root / "research/work-items"
+    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text()
+    quorum = (items / "RE-008-node115-vote-quorum-variants/harness/src/lib.rs").read_text()
+
+    def span(source, start, end):
+        i = source.index(start)
+        return source[i:source.index(end, i)]
+
+    for start, end in (
+        ("    pub fn insert(&mut self, key: K, value: V)", "    /// Node #115 0x2dcd040"),
+        ("    pub fn into_mut(self)", "    pub fn remove_entry(self)"),
+        ("impl<'a, K: Ord, V> VacantEntry<'a, K, V> {", "impl<'a, K: Ord, V> Entry<'a, K, V> {"),
+    ):
+        lib = lib.replace(span(lib, start, end), span(alt, start, end), 1)
+    anchor = "impl<'a, K: Ord, V> VacantEntry<'a, K, V> {"
+    lib = lib.replace(anchor, span(alt, "/// The single bounds", anchor) + anchor, 1)
+    lib = lib.replace("    #[inline]\n    fn next(", "    fn next(", 1)
+    # Keep the opaque predicate in the upstream crate so its call goes through the GOT.
+    lib += """
+#[inline(never)]
+pub fn weight(w: &L1Map<Address, u64>, s: &std::collections::BTreeSet<Address>) -> bool {
+    std::hint::black_box((w, s)).1.len() > std::hint::black_box(w).len()
+}
+"""
+    text = text.replace("    #[inline(never)]\n    fn reached(&self, _: &Share",
+                        "    #[inline]\n    fn reached(&self, _: &Share", 1)
+    text = text.replace("black_box((self, set)).1.len() > black_box(self).0.len()", "base::weight(&self.0, set)")
+    for which in ("first", "second"):
+        text = text.replace("self." + which + ".iter().map(|(k, _)| k.clone()).collect()",
+                            "key_set(&self." + which + ")")
+    text += """
+fn key_set<K: Ord + Clone, V>(m: &L1Map<K, V>) -> BTreeSet<K> {
+    m.iter().map(|(k, _)| k.clone()).collect()
+}
+"""
+    text += span(quorum, "#[inline(never)]\npub fn use_addr_into_iter(", "#[inline(never)]\npub fn keep_fi1")
+    text = text.replace("fn main() {", """fn main() {
+    black_box((use_addr_into_iter as *const (), use_addr_into_iter2 as *const ()));""", 1)
+    return text, lib
+
+
+def adapt(cwd, sibling, control, root):
     replace = sibling["replace"]
     app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
     text, lib = sibling["traversal"](app.read_text(), base.read_text(), False)
@@ -66,6 +109,8 @@ pub struct Claim((Digest, u64, u64));""")
             Signer::First(a) => pairs.0.contains_key(a),
             Signer::Second(b) => pairs.1.contains_key(b),
         }""")
+    if control in ("paired", "replace"):
+        text, lib = integrate(root, text, lib)
     app.write_text(text)
     base.write_text(lib)
 
@@ -90,7 +135,7 @@ def compile_case(root, trees=(), control="tuple"):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         cwd = Path(tmp) / "harness"
         shutil.copytree(sibling["SOURCE"], cwd)
-        adapt(cwd, sibling, control)
+        adapt(cwd, sibling, control, root)
         flags = "-C save-temps -C symbol-mangling-version=v0"
         for name in trees:
             flags += f" -Cllvm-args=-force-attribute={name}:noinline"

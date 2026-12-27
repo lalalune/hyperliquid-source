@@ -378,8 +378,7 @@ def place_pair(target, body, fields, frame, locations, control):
     for key in (*uc.FIELDS, "sites"):
         value = linked[key]
         if key == "cfa":
-            # The object program has four additional terminal DW_CFA_nop bytes.
-            require(bytes.fromhex(frame[key]) == value + bytes(4), "paired CFA")
+            require(bytes.fromhex(frame[key]) == value, "paired CFA")
         else:
             expected = value.hex() if isinstance(value, bytes) else json.loads(json.dumps(value))
             require(frame[key] == expected, "paired " + key)

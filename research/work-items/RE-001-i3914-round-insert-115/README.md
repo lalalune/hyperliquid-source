@@ -30,15 +30,33 @@ checks all 39 call forms, 25 distinct destinations and GOT roles.
 All call offsets now agree. The four PC32 references agree on Rust
 source basename, line and column (accum.rs 204:1, filter.rs 243:17
 and map.rs 306:46 twice). The 97-byte LSDA, call sites, CIE,
-personality, types and range agree. The 72-byte object CFA program is
-the full 68-byte target program followed by four DW_CFA_nop bytes.
+personality, types and range agree. The 68-byte CFA programs agree
+in full, including terminal padding.
 
-The comparison is for the caller only. Eleven of 18 direct non-PLT
-helpers match outside their fields. In this build the history collector
-(0x234ab40), iterators (0x2385d50, 0x238db80), default insertions
-(0x24214d0, 0x24231d0), roster quorum (0x28aa050) and map insert
-(0x2dc4720) differ. The roster predicate remains a stand-in. The layout,
-source expressions and compiler choices are hypotheses. No gate change.
+## Direct helpers in the same build
+
+Fourteen of 18 non-PLT direct helpers match outside their own fields.
+Three source choices reproduce additional helpers without changing the
+5,216 caller bytes, even before placement.
+
+* The history collector at 0x234ab40 (834 bytes) uses the upstream
+  L1Map iterator without an inline hint on next. The two tree steps
+  remain out of line as in the caller.
+* The address map insertion at 0x2dc4720 (1,479 bytes) uses the by-value
+  closure, early return and shared bounds check of the
+  [map insertion probe](../RE-001-node115-alt-l1map-insert/README.md).
+* The quorum wrapper at 0x28aa050 (798 bytes) uses a shared key-set
+  collector and retains two iterator consumers from the
+  [quorum probe](../RE-008-node115-vote-quorum-variants/README.md).
+  Its roster predicate remains a stand-in in the base crate, reached
+  through the GOT. Matching the wrapper does not verify that predicate.
+
+The remaining differences are the two iterators at 0x2385d50 and
+0x238db80 (502 vs 534 and 523 vs 555 bytes) and the two default
+insertions at 0x24214d0 and 0x24231d0 (430 vs 427 and 335 vs 388).
+Every helper comparison uses its complete compiler body. The layout,
+source expressions and compiler choices are hypotheses. These helpers
+already have registrations. No additional helper credit or gate change.
 
 ## Earlier controls
 

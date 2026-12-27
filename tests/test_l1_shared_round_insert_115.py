@@ -59,7 +59,11 @@ class RoundInsert(unittest.TestCase):
         self.assertEqual(report["before"], 5051)
         self.assertEqual(len(report["destinations"]), 43)
         self.assertEqual(sum(r["equal_outside_fields"] for r in
-                             report["audit"]["comparisons"].values()), 11)
+                             report["audit"]["comparisons"].values()), 14)
+        different = {addr for addr, r in report["audit"]["comparisons"].items()
+                     if not r["equal_outside_fields"]}
+        self.assertEqual(different, {"0x2385d50", "0x238db80", "0x24214d0", "0x24231d0"})
+        self.assertEqual(bytes.fromhex(report["frame"]["cfa"]), self.target.frame(v.START)["cfa"])
         self.assertEqual(self.target.body(v.START, 5216), (PKT / "linked.bin").read_bytes())
 
     def test_pair_controls(self):
