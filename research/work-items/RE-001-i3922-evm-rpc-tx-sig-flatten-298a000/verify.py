@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """RE-001 (#3922 / #3918 / #3924): node #115 FDE 0x298a000..0x298a142 (322 B)
-static binary witness and clean-room rustc 1.95.0 reconstruction of the
+static binary witness and rustc 1.95.0 reconstruction of the
 Ethereum RPC signed-transaction JSON map serializer (inner tx + Cow<Signature>
 flattened `r`/`s`/`yParity`/`v` + `hash`).
 

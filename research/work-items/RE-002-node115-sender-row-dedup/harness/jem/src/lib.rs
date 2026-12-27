@@ -1,4 +1,4 @@
-//! Zero-dependency GlobalAlloc with the calls and size facts of the jemalloc crate the node links. The `_rjem_*` symbols
+//! Adapted from tikv-jemallocator 0.6.0, src/lib.rs (MIT OR Apache-2.0, Copyright (c) 2014 Alex Crichton), without its C library. The `_rjem_*` symbols
 //! stay undefined: a harness is only compiled and compared, never run.
 #![no_std]
 use core::alloc::{GlobalAlloc, Layout};

@@ -26,7 +26,8 @@ relocation fields, equal unwind programs and exception tables.
 
 | Node address | Role | Basis |
 | --- | --- | --- |
-| 0x3da37d0, 0x3da4d20, 0x39403e0, 0x4530ce0, 0x3f33130, 0x3f40070, 0x3f43800 | drops of the row's parts | equal bodies in the harness build |
+| 0x3da37d0, 0x39403e0, 0x4530ce0, 0x3f33130, 0x3f40070 | drops of the row's parts | equal bodies in the harness build |
+| 0x3da4d20, 0x3f43800 | drop of the elements of the system transactions, and drop of that whole vector | equal bodies, but of the **stand-in wrapper `Entries`** (see Limits) |
 | 0x3f2e610 | drop of the block body | **by place**; our body has 446 bytes, the node's 429 (the registered copies have both forms) |
 | 0x39077c0 | `BTreeMap` `IntoIter::dying_next` | **by place**; our body has 958 bytes, the node's 938 |
 | 0x3ce15b0 | insert in the map of rows, `L1Map::insert` | **by place**; our body has 1,242 bytes, the node's 353 |
@@ -34,6 +35,14 @@ relocation fields, equal unwind programs and exception tables.
 | 0x635de30, 0x63f0a50 | `sdallocx`, `_Unwind_Resume` | registered jemalloc function, PLT entry |
 
 ## Limits
+
+- `Entries` in [row/src/main.rs](row/src/main.rs) is a wrapper made for this project: a `Vec<ManuallyDrop<T>>` whose `Drop::drop` is `#[inline(never)]` and calls `drop_in_place` on the
+  slice. The row's system transactions use it in place of a `Vec`. In our build 0x3da4d20 is `<Entries<SystemTx> as Drop>::drop` and 0x3f43800 is the drop glue of `Entries<SystemTx>`.
+  The registry has 0x3da4d20 as an exact copy of `Drop::drop` of the archive block's vector of system transactions. The packet the wrapper comes from,
+  [RE-011-evm-archive-row-drop-230e6e0](../RE-011-evm-archive-row-drop-230e6e0/), found other lengths with a plain `Vec` for its function and calls the exact wrapper an inference.
+  No build with a plain `Vec` is recorded here.
+- Two things in the row harness are build devices and no claims about the node: the exported static `SKIP`, which keeps the method `skip` as a function of its own, and the list of 13 drop
+  roots in `main()`, which gives the drops of the row's parts further users.
 
 - Type, field and function names are descriptions. 0x3f10ac0 fixes only the sizes and offsets above; the 176-byte row is modelled as an enum
   with two variants because the test for an absent result is tag 2.
@@ -45,9 +54,22 @@ relocation fields, equal unwind programs and exception tables.
 ## Source
 
 `row/hlevm` is taken from [RE-011-node115-evm-block-node-176cc20](../RE-011-node115-evm-block-node-176cc20/). `row/rethp/src/lib.rs` is
-`transactions.rs` of [RE-011-evm-tx-collect-1768fe0](../RE-011-evm-tx-collect-1768fe0/); its declarations model the transaction types of the
-public crates reth and alloy-consensus (MIT OR Apache-2.0) and use their field names. `row/src/main.rs` declares the block row and the sink.
-`take/src/l1_map.rs` and `verify.py` come from [RE-001-node115-template-row-collects](../RE-001-node115-template-row-collects/).
+`transactions.rs` of [RE-011-evm-tx-collect-1768fe0](../RE-011-evm-tx-collect-1768fe0/). `row/src/main.rs` is `roots.rs` of
+[RE-011-evm-archive-row-drop-230e6e0](../RE-011-evm-archive-row-drop-230e6e0/) with four of its drop roots removed and the module `sink` added.
+`take/src/l1_map.rs` and `verify.py` come from [RE-001-node115-template-row-collects](../RE-001-node115-template-row-collects/), `take/src/jem.rs` too, with `realloc` added; it restates
+the flag logic and calls of tikv-jemallocator 0.6.0 (MIT OR Apache-2.0).
+
+Parts of `row/rethp/src/lib.rs` are adapted from published crates. They were compared with the crate files on 2026-12-26:
+
+- `struct Bytes` and `impl Drop for Bytes` are those of bytes 1.11.1, `src/bytes.rs` (MIT, [text](row/LICENSE-bytes-MIT)). `Vtable` has upstream's members `clone`, `is_unique` and `drop` with
+  the same signatures; the other two are named `to_vec` and `to_mut` here, `into_vec` and `into_mut` there, and the last one returns another type.
+- `TxLegacyWire`, `TxEip2930Wire`, `TxEip1559Wire`, `TxEip4844Wire` and `TxEip7702` have the fields of `TxLegacy`, `TxEip2930`, `TxEip1559`, `TxEip4844` and `TxEip7702` of alloy-consensus 2.1.1
+  (`src/transaction/`) in the same names and order, with `u64` for `ChainId`. `Signed` has the three fields of its `Signed`.
+- `Authorization` and `SignedAuthorization` have the fields of alloy-eip7702 0.6.3 (`src/auth_list.rs`), with `u8` for `U8`. `AccessListItem`, `TxKind` and `Signature` have the members of the types
+  of the same names in alloy-eip2930 and alloy-primitives, `Withdrawal` those of alloy-eips 2.1.1.
+
+alloy is MIT OR Apache-2.0 ([text](row/LICENSE-alloy-MIT)), and so is the alloy-rs/eips repository of alloy-eip7702 and alloy-eip2930 ([text](row/LICENSE-alloy-eips-MIT)). The adapted parts keep
+those terms. The `Wire` enums and the conversions are modelled on reth's types; they were not compared with reth source. How the text came into the earlier packets is not recorded.
 
 ```sh
 python3 -B research/work-items/RE-001-node115-block-sink-and-result-take/verify.py --controls
@@ -56,4 +78,4 @@ python3 -B tools/run_tests.py --only tests/test_block_sink_and_result_take_115.p
 
 [offline.log](offline.log) is the output of the first command: a replay of the stored bodies against the node with corrupted copies as controls.
 The stored bodies come from one build of each harness. A second build (`verify.py --rebuild --controls`) has not been run: builds were on
-hold on this machine when the packet was finished.
+hold on this machine when the packet was finished. The header lines of `row/src/main.rs` and `row/rethp/src/lib.rs` were changed after that build; no code line changed.

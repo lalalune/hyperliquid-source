@@ -1,4 +1,4 @@
-//! MIT. Node-side archive row cleanup, layout model.
+//! MIT. Node-side archive row cleanup, layout model: roots.rs of RE-011-evm-archive-row-drop-230e6e0 with four drop roots removed and `sink` added.
 #![allow(dead_code)]
 use hlevm::{BlockBody, EvmBlock};
 use rethp::{Bytes, TransactionWire};

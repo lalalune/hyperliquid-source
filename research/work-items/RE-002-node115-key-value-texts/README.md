@@ -6,7 +6,7 @@
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
-**Result.** 1 complete function(s) of the node (1,093 bytes, 1,032 equal without masking) equal functions that rustc 1.95.0 emits for the harness in this packet; every differing byte lies in a relocation field. The harness text was written for this packet, its types are stand-ins worked out from the binary, and the compared code is library code that the compiler emits for them. The map and its iterators are an enum of our own over the standard library's iterators. Codegen-unit counts are build devices, not claims about the node.
+**Result.** 1 complete function(s) of the node (1,093 bytes, 1,032 equal without masking) equal functions that rustc 1.95.0 emits for the harness in this packet; every differing byte lies in a relocation field. The harness text was written for this packet except for the allocator shim, which is adapted from tikv-jemallocator (see Origin). The types are stand-ins worked out from the binary, and the compared code is library code that the compiler emits for them. The map and its iterators are an enum of our own over the standard library's iterators. Codegen-unit counts are build devices, not claims about the node.
 
 | Node function | Bytes | Raw equal | Build | Compiled function |
 | --- | ---: | ---: | --- | --- |
@@ -42,6 +42,14 @@ One `String` per row of a map from text to text, `format!("{k}:{v}")`, collected
 | `_Unwind_Resume` | `0x63f0a50` | not registered | static or table |
 | `_rjem_malloc` | `0x6355830` | tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc | not compiled by this harness |
 | `_rjem_sdallocx` | `0x635de30` | tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx | not compiled by this harness |
+
+## Origin and build options
+
+- [harness/jem/src/lib.rs](harness/jem/src/lib.rs) is adapted from the published crate tikv-jemallocator 0.6.0, `src/lib.rs` (MIT OR Apache-2.0, Copyright (c) 2014 Alex Crichton;
+  [license text](../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/LICENSE-MIT)). The test that picks the alignment flag, the size and null assumptions, the calls
+  chosen in `alloc`, `alloc_zeroed`, `dealloc` and `realloc` and the derive line of `Jemalloc` are upstream's. An earlier version of this README said that the whole harness text was written for this packet.
+- `verify.py` passes `-Csymbol-mangling-version=v0` to rustc. Whether that option changes the bytes is not tested.
+- The header line of that file was changed after the recorded build. No code line changed, and the harness has not been built again since.
 
 ## Replay
 

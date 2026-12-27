@@ -1,4 +1,4 @@
-//! Clean-room `#![forbid(unsafe_code)]` reconstruction of node #115 FDE
+//! `#![forbid(unsafe_code)]` reconstruction (origin: see README) of node #115 FDE
 //! `0x298a000..0x298a142` (`322 B`, FDE index `33904`, FDE VA `0xd72c88`,
 //! `CIE 0xca6ed8`, `LSDA = None`, part of #3922 `evm-rpc`, cross-referenced
 //! with #3918 `evm` and #3924 `action-dispatch`).

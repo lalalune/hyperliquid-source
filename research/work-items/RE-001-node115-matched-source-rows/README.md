@@ -12,6 +12,10 @@ harnesses were also built again on 2026-12-26 on a Mac with `-Clinker=true`; the
 
 All five numbers and all five texts that the harnesses use are the ones #115 has at the same field.
 
+Build options differ. The harness of `0x298a000` sets only `opt-level`, `lto` and `codegen-units`, so its body was compiled without overflow checks; the harness of `0x3671530` sets
+`overflow-checks = true`. Whether overflow checks change the bytes of `0x298a000` is not tested. This packet holds no log of the two builds of 2026-12-26. The header comment of the
+`0x298a000` harness was changed after them; no code line changed.
+
 ## What the equal bytes do not prove
 
 - **Callees are bound by place only.** All callees in both harnesses are stand-ins with other bodies than the node's:

@@ -1,4 +1,4 @@
-//! Stand-in Ethereum primitive and transaction types (layout model only). MIT.
+//! Stand-in Ethereum primitive and transaction types (layout model only). Parts adapted from bytes 1.11.1 (MIT), alloy-consensus 2.1.1 and alloy-eip7702 0.6.3 (MIT OR Apache-2.0); see the packet README.
 use std::sync::atomic::AtomicPtr;
 
 pub struct Vtable {

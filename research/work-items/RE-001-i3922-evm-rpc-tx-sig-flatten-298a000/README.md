@@ -5,12 +5,12 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - **Coordinates:** Linked ELF virtual addresses (VAs), half-open `[start, end)`.
 - **Build / Tools:** `rustc 1.95.0 (59807616e 2026-04-14)`, `cargo +1.95.0 rustc --release --offline --locked -- -Csave-temps` with `opt-level = 3`, `lto = "thin"`, `codegen-units = 16`, `#![forbid(unsafe_code)]`, zero external crates, plain UTF-8 hex (`body.hex`, zero binary files), Python 3.12 stdlib verifier.
-- **Claim Status:** Observation for all ELF `.eh_frame` FDE extents (`FDE index 33904`, `FDE VA 0xd72c88`, `CIE 0xca6ed8`, `LSDA = None`), `.text` bytes, single direct `E8` caller `0x22d9f92` (`+0x1f2` inside FDE `17216`, `0x22d9da0..0x22da78f`, `2,543 B`), all 11 external RIP-relative relocation witnesses (5 `.rodata` JSON keys `"r"` `0x5ea95f`, `"s"` `0x5ea960`, `"yParity"` `0x5ea958`, `"v"` `0x5eabb3`, `"hash"` `0x459eb4` + 6 direct `E8` calls into registered Eth RPC JSON serializers `0x2961fa0`, `0x25b3530` ×2, `0x250efb0` ×2, `0x2595d80`), and compiled object comparison. Clean-room crate, type, field, and function names (`evm_tx_sig_ser`, `MapSer`, `FlatMapSer`, `U256`, `Signature`, `RpcSignature`, `SignedTxEnvelope`, `serialize_signed_tx`) are descriptive placeholders grounded in observed layouts, constants, and call edges, not recovered private identifiers.
+- **Claim Status:** Observation for all ELF `.eh_frame` FDE extents (`FDE index 33904`, `FDE VA 0xd72c88`, `CIE 0xca6ed8`, `LSDA = None`), `.text` bytes, single direct `E8` caller `0x22d9f92` (`+0x1f2` inside FDE `17216`, `0x22d9da0..0x22da78f`, `2,543 B`), all 11 external RIP-relative relocation witnesses (5 `.rodata` JSON keys `"r"` `0x5ea95f`, `"s"` `0x5ea960`, `"yParity"` `0x5ea958`, `"v"` `0x5eabb3`, `"hash"` `0x459eb4` + 6 direct `E8` calls into registered Eth RPC JSON serializers `0x2961fa0`, `0x25b3530` ×2, `0x250efb0` ×2, `0x2595d80`), and compiled object comparison. Crate, type, field, and function names (`evm_tx_sig_ser`, `MapSer`, `FlatMapSer`, `U256`, `Signature`, `RpcSignature`, `SignedTxEnvelope`, `serialize_signed_tx`) are descriptive placeholders grounded in observed layouts, constants, and call edges, not recovered private identifiers.
   **Comparison status:** exact **`322 / 322 B`** extent, **`278 / 322 B` (`86.34%`)** raw-equal, **`278 / 278 B` (`100.00%`)** non-relocation bytes equal (`relocation_qualified = true`, `non_relocation_difference_offsets = []`) across all eleven 4-byte relocation slots (`+0x18`, `+0x97`, `+0xa1`, `+0xbb`, `+0xc5`, `+0xd5`, `+0xe9`, `+0xfe`, `+0x10d`, `+0x129`, `+0x136`). **No window is registered in `research/byte-windows.json` (or `research/byte-windows/*.json`) and no existing or pinned file is modified.**
 
 ## Bounded Question
 
-What are the exact binary semantics, caller provenance, `.rodata` / direct-call witnesses, and clean-room `rustc 1.95.0` machine-code match for the uncovered node #115 FDE `0x298a000..0x298a142` (`322 B`, FDE index `33904`, FDE VA `0xd72c88`, `CIE 0xca6ed8`, `LSDA = None`), which flattens an Ethereum transaction envelope's inner fields, ECDSA signature (`r`, `s`, `yParity`, `v`), and 32-byte transaction `hash` into an RPC JSON map?
+What are the exact binary semantics, caller provenance, `.rodata` / direct-call witnesses, and `rustc 1.95.0` machine-code match for the uncovered node #115 FDE `0x298a000..0x298a142` (`322 B`, FDE index `33904`, FDE VA `0xd72c88`, `CIE 0xca6ed8`, `LSDA = None`), which flattens an Ethereum transaction envelope's inner fields, ECDSA signature (`r`, `s`, `yParity`, `v`), and 32-byte transaction `hash` into an RPC JSON map?
 
 ## Observations
 
@@ -30,7 +30,16 @@ What are the exact binary semantics, caller provenance, `.rodata` / direct-call 
    - `+0x126` (reloc `+0x129..+0x12d`, `R_X86_64_PC32`, width `4`): `.rodata` `0x459eb4` (`"hash"`).
    - `+0x135` (reloc `+0x136..+0x13a`, `R_X86_64_PLT32`, width `4`): `0x2595d80` (`node115-i3922-server-macro-2595d80`, `"hash"`).
 
-## Clean-Room Reconstruction & Honest Scope
+## Origin and Build Options
+
+- Earlier versions of this packet called the harness clean-room. Nothing in the packet supports that, and the word is withdrawn. How the harness text was written is not recorded.
+- The function is an instance of published serde code. The keys `r`, `s`, `yParity` and `v`, their order and the parity written to both of the last two are those of `HumanReadableRepr` and
+  `impl Serialize for Signature` in alloy-primitives (`src/signature/sig.rs`, read in 1.5.2); transaction, signature and `hash` in this order are the serde form of `Signed` in alloy-consensus
+  (`src/signed.rs`, read in 2.1.1). Both are MIT OR Apache-2.0. The harness does not use these crates, and its four callees are stand-ins.
+- `harness/Cargo.toml` does not set `overflow-checks`, so the body was compiled without them. Whether they change the bytes is not tested.
+- The header comment of `harness/src/main.rs` was changed on 2026-12-26 and its digest in `evidence.json` with it. No code line changed; the harness has not been built again since.
+
+## Reconstruction & Scope
 
 - `harness/src/main.rs` (`#![forbid(unsafe_code)]`, zero external crates, default `opt-level = 3, lto = "thin", codegen-units = 16` with no special LLVM flags) reconstructs `serialize_signed_tx(&SignedTxEnvelope<'_>, MapSer) -> SerResult`.
 - `tools/byte_progress.py::compare` confirms `322 / 322 B` exact extent, `278 / 322` raw-equal (`86.34%`), `278 / 278` non-relocation bytes equal (`100.00%`), `non_relocation_difference_offsets = []`, and `relocation_qualified = true`.

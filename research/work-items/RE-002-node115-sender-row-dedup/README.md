@@ -6,7 +6,7 @@
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
-**Result.** 1 complete function(s) of the node (567 bytes, 548 equal without masking) equal functions that rustc 1.95.0 emits for the harness in this packet; every differing byte lies in a relocation field. The harness text was written for this packet, its types are stand-ins worked out from the binary, and the compared code is library code that the compiler emits for them. The harness uses the published crate `tokio` 1.53.1 (MIT) as a Cargo dependency; nothing is copied from it. Codegen-unit counts are build devices, not claims about the node.
+**Result.** 1 complete function(s) of the node (567 bytes, 548 equal without masking) equal functions that rustc 1.95.0 emits for the harness in this packet; every differing byte lies in a relocation field. The harness text was written for this packet except for the allocator shim, which is adapted from tikv-jemallocator (see Origin). The types are stand-ins worked out from the binary, and the compared code is library code that the compiler emits for them. The harness uses the published crate `tokio` 1.53.1 (MIT) as a Cargo dependency; nothing is copied from it. Codegen-unit counts are build devices, not claims about the node.
 
 | Node function | Bytes | Raw equal | Build | Compiled function |
 | --- | ---: | ---: | --- | --- |
@@ -25,6 +25,9 @@ Builds: `main` is `harness/Cargo.toml`, target `tx`, 256 units.
 
 ## Not confirmed
 
+- Whether the match needs `entry`, `retain` and `insert` in [harness/src/main.rs](harness/src/main.rs). They are three further users of the row and its drop in the same crate, besides the
+  collect that is compared. No build without them is recorded, so they may be build devices.
+
 - The message type of the channel. The called `Tx::close` walks blocks of 0x320 bytes, so 32 messages take 0x300 bytes and one takes 24; with the harness's `Vec<u8>` that callee has equal bytes. Any other 24-byte type fits as well. `Arc::drop_slow` (`0x5a8bd00`) is another body in our build, so it is bound by its place.
 - The second word of the value (two 32-bit words here, never read).
 
@@ -36,6 +39,14 @@ Builds: `main` is `harness/Cargo.toml`, target `tx`, 256 units.
 | `_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup` | `0x1680cab` | rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | equal body |
 | `_Unwind_Resume` | `0x63f0a50` | not registered | static or table |
 | `_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h3f35578ec1ec198eE` | `0x5a8bd00` | same compiled body as node115-fp-consensus-5a8d420 (0x5a8d420), but 1 of 4 callee/data referents differ: +0xf 0x5a42870->0x5a43f70. Concrete type not  | different body: 330 bytes built, 109 in the node |
+
+## Origin and build options
+
+- [harness/jem/src/lib.rs](harness/jem/src/lib.rs) is adapted from the published crate tikv-jemallocator 0.6.0, `src/lib.rs` (MIT OR Apache-2.0, Copyright (c) 2014 Alex Crichton;
+  [license text](../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/LICENSE-MIT)). The test that picks the alignment flag, the size and null assumptions, the calls
+  chosen in `alloc`, `alloc_zeroed`, `dealloc` and `realloc` and the derive line of `Jemalloc` are upstream's. An earlier version of this README said that the whole harness text was written for this packet.
+- `verify.py` passes `-Csymbol-mangling-version=v0` to rustc. Whether that option changes the bytes is not tested.
+- The header line of that file was changed after the recorded build. No code line changed, and the harness has not been built again since.
 
 ## Replay
 

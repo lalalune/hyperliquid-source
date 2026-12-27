@@ -71,8 +71,8 @@
     "length": 620,
     "body_sha256": "8f8b7858409b5c7754406f6d63e120db60ade97f2e6b8ade77e82228398462de"
    },
-   "source_kind": "rustc 1.95.0, 16 codegen units (same body at 8), thin LTO, legacy symbol mangling; harness row/ with the block row of RE-011-node115-evm-block-node-176cc20 and transaction declarations modelled after reth and alloy-consensus (MIT OR Apache-2.0)",
-   "boundary_basis": "Whole FDE; unwind program and exception table equal. Component evm not proved: reached only through GOT slot 0x64e6e70 from the block builder 0x29a6b90 and 0x5605ee0. Callees bound by place only, their harness bodies differ: 0x3f2e610 (446 bytes against 429)",
+   "source_kind": "rustc 1.95.0, 16 codegen units (same body at 8), thin LTO, legacy symbol mangling; harness row/ after roots.rs of RE-011-evm-archive-row-drop-230e6e0 and the block row of RE-011-node115-evm-block-node-176cc20; declarations adapted from bytes 1.11.1 (MIT), alloy-consensus 2.1.1 and alloy-eip7702 0.6.3 (MIT OR Apache-2.0); build devices: the static SKIP and the drop roots in main()",
+   "boundary_basis": "Whole FDE; unwind program and exception table equal. Component evm not proved: reached only through GOT slot 0x64e6e70 from the block builder 0x29a6b90 and 0x5605ee0. Callees bound by place only, their harness bodies differ: 0x3f2e610 (446 bytes against 429). 0x3da4d20 and its drop glue 0x3f43800 have equal bodies, but in the harness they belong to the project-made wrapper Entries (Vec<ManuallyDrop<T>> with an outlined drop) that stands in for the vector of system transactions",
    "evidence": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
    "relocations": {
     "path": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
