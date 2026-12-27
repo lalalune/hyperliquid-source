@@ -23,6 +23,37 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -279,7 +310,7 @@ def fde_table():
         ['readelf', '--debug-dump=frames', str(TARGET)],
         capture_output=True, text=True, check=True).stdout
     table = []
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
             table.append((int(m.group(1), 16), int(m.group(2), 16)))
@@ -337,7 +368,7 @@ def rela_map():
                           capture_output=True, text=True,
                           check=True).stdout
     out = {}
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         parts = line.split()
         if len(parts) >= 4 and parts[2].startswith('R_X86_64'):
             try:
@@ -496,7 +527,7 @@ def exports(role):
         ['objdump', '-d', f'--start-address={va:#x}',
          f'--stop-address={fde[1]:#x}', str(TARGET)],
         capture_output=True, text=True, check=True).stdout
-    lines = out.splitlines()
+    lines = _split_ascii_lines(out)
     lines[0] = f'{SNAPSHOT}:     file format elf64-x86-64'
     return '\n'.join(lines) + '\n'
 
@@ -507,7 +538,7 @@ def frame_lines():
         capture_output=True, text=True, check=True).stdout
     keep = []
     wanted = {hex(va)[2:].zfill(16) for va in BODIES.values()}
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         m = re.search(r'pc=([0-9a-f]+)\.\.', line)
         if m and m.group(1) in wanted:
             keep.append(line + '\n')
