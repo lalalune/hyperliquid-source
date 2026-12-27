@@ -1,0 +1,24 @@
+{
+ "builds": {
+  "u5": {
+   "manifest": "harness/Cargo.toml",
+   "package": "app",
+   "all_units": 5
+  }
+ },
+ "bindings": {
+  "^_RNvYNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error14invalid_lengthCs[0-9A-Za-z]+_3eth(\\.llvm\\.\\d+)?$": "0x47d2d20",
+  "^_RINvYNtNvNtCs[0-9A-Za-z]+_10impl_serde9serialize21deserialize_check_len7VisitorNtNtCs[0-9A-Za-z]+_10serde_core2de7Visitor8visit_u8NtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorECs[0-9A-Za-z]+_3eth(\\.llvm\\.\\d+)?$": "0x4e1ff60",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_3eth3ips1__NtB5_9SentryIpsNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtNtBN_5value14U8DeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEEB7_(\\.llvm\\.\\d+)?$": "0x595a500",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x480e170",
+   "symbol": "15ValidatorConfig.*9___Visitor.*9visit_seq.*5value15SeqDeserializer",
+   "component": "consensus",
+   "label": "Consensus: visit_seq of the validator configuration (key and sentry addresses) over single bytes",
+   "build": "u5"
+  }
+ ]
+}

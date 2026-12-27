@@ -1,0 +1,25 @@
+{
+ "builds": {
+  "u5": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5
+  }
+ },
+ "bindings": {
+  "^_RINvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3mapINtB6_3MapINtNtCs[0-9A-Za-z]+_4base6l1_map4IterAhj14_yENCNvNtCs[0-9A-Za-z]+_6stakes6stakes8unjailed0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvNvB2o_4find5checkTB1x_yEQNCB1H_s_0E0INtNtNtBc_3ops12control_flow11ControlFlowB3s_EEB1L_(\\.llvm\\.\\d+)?$": "0x543ec80",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_6stakes(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5b7fca0",
+   "symbol": "SpecFromIterNested.*6stakes8unjailed.*9from_iter",
+   "component": "consensus",
+   "label": "Consensus: (address, stake) rows of an L1Map whose address is not in a B-tree set, collected into a Vec",
+   "build": "u5"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x5b7fca0",
+   "end": "0x5b7fe7e",
+   "label": "Consensus: (address, stake) rows of an L1Map whose address is not in a B-tree set, collected into a Vec",
+   "symbol": "SpecFromIterNested.*6stakes8unjailed.*9from_iter",
+   "component": "consensus",
+   "bytes": 478,
+   "raw_equal": 454,
+   "fields": [
+    {
+     "offset": 33,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtCseATFsq79EJV_4base6l1_map4IterAhj14_yENCNvNtCs6VPUSF7DHzp_6stakes6stakes8unjailed0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvNvB2o_4find5checkTB1x_yEQNCB1H_s_0E0INtNtNtBc_3ops12control_flow11ControlFlowB3s_EEB1L_",
+     "target": "0x543ec80"
+    },
+    {
+     "offset": 83,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 275,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtCseATFsq79EJV_4base6l1_map4IterAhj14_yENCNvNtCs6VPUSF7DHzp_6stakes6stakes8unjailed0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvNvB2o_4find5checkTB1x_yEQNCB1H_s_0E0INtNtNtBc_3ops12control_flow11ControlFlowB3s_EEB1L_",
+     "target": "0x543ec80"
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs6VPUSF7DHzp_6stakes",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 437,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 466,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 474,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602038d010e38410e30420e28420e20420e18420e10410e08410e9002",
+   "lsda": "ffff01110087020000870254b90300db0283010000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "a2562b211a9c449671fbf29c21d9d399161ad9fdb45c1495644b034b65cfff01",
+   "body_sha256": "0f2cc960a77f8f905007bca6f6e3f947417edfd85a94589f05773af0f03a4a7d",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs6VPUSF7DHzp_6stakes",
+   "target": "0x5963a10",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtCseATFsq79EJV_4base6l1_map4IterAhj14_yENCNvNtCs6VPUSF7DHzp_6stakes6stakes8unjailed0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvNvB2o_4find5checkTB1x_yEQNCB1H_s_0E0INtNtNtBc_3ops12control_flow11ControlFlowB3s_EEB1L_",
+   "target": "0x543ec80",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "target": "0x141e264",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_rjem_malloc",
+   "target": "0x6355830",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}
