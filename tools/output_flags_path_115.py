@@ -28,6 +28,17 @@ So setter byte s = argument byte s - 1 for s in +0x19..+0x24, and setter
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -246,8 +257,7 @@ def bind(data):
         arg = shift[byte]
         if arg not in reader or reader[arg] != 'write-' + writer.removeprefix('node_').replace('_', '-'):
             raise ValueError(f'gate {writer} does not line up with the reader')
-    setter_bytes = {hex(b): ('constant 0' if a is None else 'argument %s = %s' % (hex(a), reader.get(a, '?')))
-                    for b, a in sorted(shift.items())}
+    setter_bytes = strict_dict_comp(((hex(b)), ('constant 0' if a is None else 'argument %s = %s' % (hex(a), reader.get(a, '?')))) for b, a in (sorted(shift.items())))
     return {
         'target': RELATIVE,
         'sha256': SHA256,
