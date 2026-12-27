@@ -851,7 +851,7 @@ def analyse(data):
     if tip["target_sha256"] != SHA256:
         raise ValueError("tip packet is bound to a different capture")
 
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snapshot = Path(td) / "hl-node"
         snapshot.write_bytes(data)
         ranges, frame_lines = readelf_frames(snapshot)
