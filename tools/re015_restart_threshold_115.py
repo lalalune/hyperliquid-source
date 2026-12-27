@@ -239,6 +239,8 @@ def find_relocations(data, secs, specs=RELOCATIONS):
     if len(rela) != 1 or rela[0]['size'] % 24:
         raise ValueError('unsupported RELA section')
     section = rela[0]
+    if section['offset'] < 0 or section['offset'] + section['size'] > len(data):
+        raise ValueError('unsupported RELA section')
     requested = {slot: (role, expected) for role, slot, expected in specs}
     if len(requested) != len(specs):
         raise ValueError('duplicate requested relocation')
@@ -391,6 +393,8 @@ def parse_lsda(data, secs, fde):
     if sec['name'] != '.gcc_except_table':
         raise ValueError('LSDA outside exception section')
     limit = sec['offset'] + sec['size']
+    if sec['offset'] < 0 or limit > len(data):
+        raise ValueError('LSDA section is truncated')
     pos = off
     if pos + 2 > limit or data[pos] != 0xff:
         raise ValueError('unsupported LSDA LPStart encoding')
