@@ -81,6 +81,7 @@ def decode_export(output, start, end, body):
     require(0 <= start <= end, 'Disassembly extent is inverted or negative')
     require(len(body) == end - start, 'Disassembly bytes/extent changed')
     rows = []
+    relocations = []
     cursor = start
     last_chunk = 0
     # Split on LF only: splitlines() would also break rows at form feeds,
@@ -115,6 +116,12 @@ def decode_export(output, start, end, body):
             require(relocation[1] == format(address, 'x')
                     and start <= address < end,
                     'Relocation row outside the disassembly extent')
+            # A relocation names an instruction, so its address must be
+            # an instruction boundary the rows actually claim; a row
+            # naming a byte inside an instruction attests a binding
+            # objdump never printed. Judged after the walk, since the
+            # relocation row may precede its instruction row.
+            relocations.append(address)
             continue
         match = _ROW.match(line)
         if match is None:
@@ -148,4 +155,7 @@ def decode_export(output, start, end, body):
         cursor += len(raw)
     require(cursor == end and b''.join(raw for _, raw in rows) == body,
             'Disassembly bytes/extent changed')
+    boundaries = {address for address, _ in rows}
+    require(all(address in boundaries for address in relocations),
+            'Relocation row does not name an instruction boundary')
     return dict(rows)
