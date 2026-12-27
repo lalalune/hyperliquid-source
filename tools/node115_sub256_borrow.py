@@ -14,6 +14,25 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'RE-001-node115-sub256-borrow'
@@ -110,7 +129,7 @@ def decode_leaf(body, start=START):
         displacement = 0
         if mode == 1:
             require(p < len(body), 'truncated leaf displacement')
-            displacement = struct.unpack_from('<b', body, p)[0]
+            displacement = _unpack_from_strict('<b', body, p)[0]
             p += 1
         base = {2: 'rdx', 6: 'rsi', 7: 'rdi'}[base_code]
         if prefix == 0x48 and opcode in (0x8b, 0x29, 0x19):
@@ -192,11 +211,11 @@ def decode_context(body, start):
         elif body[p] == 0xe8:
             require(p + 5 <= len(body), 'truncated context CALL')
             p += 5
-            target = start + p + struct.unpack_from('<i', body, begin + 1)[0]
+            target = start + p + _unpack_from_strict('<i', body, begin + 1)[0]
             row = insn(start + begin, body[begin:p], 'call', [], target=target)
         elif body[p:p + 3] == b'\x80\x7c\x24':
             require(p + 5 <= len(body), 'truncated context CMP')
-            disp = struct.unpack_from('<b', body, p + 3)[0]
+            disp = _unpack_from_strict('<b', body, p + 3)[0]
             immediate = body[p + 4]
             p += 5
             row = insn(start + begin, body[begin:p], 'cmp',
@@ -204,7 +223,7 @@ def decode_context(body, start):
         elif body[p:p + 2] == b'\x0f\x85':
             require(p + 6 <= len(body), 'truncated context JNE')
             p += 6
-            target = start + p + struct.unpack_from('<i', body, begin + 2)[0]
+            target = start + p + _unpack_from_strict('<i', body, begin + 2)[0]
             row = insn(start + begin, body[begin:p], 'jne', [], target=target)
         else:
             raise ValueError('unsupported context opcode')
@@ -244,7 +263,7 @@ def check_frames(data, secs):
         row = dict(owners[0])
         for role, va, expected in (('fde_record', fde_va, fde_hex), ('cie_record', cie_va, cie_hex)):
             off = file_offset(secs, va, 4)
-            length = struct.unpack_from('<I', data, off)[0] + 4
+            length = _unpack_from_strict('<I', data, off)[0] + 4
             require(length == len(bytes.fromhex(expected)), 'frame record length changed')
             raw = read_va(data, secs, va, length)
             require(raw.hex() == expected, 'frame record bytes changed')
@@ -272,7 +291,7 @@ def scan_rel32(data, section, target):
             if pos < 0:
                 break
             va = section['address'] + pos - lo
-            destination = va + 5 + struct.unpack_from('<i', data, pos + 1)[0]
+            destination = va + 5 + _unpack_from_strict('<i', data, pos + 1)[0]
             if destination == target:
                 hits.append({'site': va, 'file_offset': pos, 'hex': data[pos:pos + 5].hex(),
                              'mnemonic': 'call' if opcode == 0xe8 else 'jmp', 'target': destination})
@@ -292,7 +311,7 @@ def source_context(data, secs):
     require(len(rela) == 1 and rela[0]['size'] % 24 == 0, 'invalid relocation section')
     bindings = []
     for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot == LOCATION:
             bindings.append({'file_offset': off, 'slot': slot, 'info': info, 'addend': addend,
                              'hex': data[off:off + 24].hex()})
