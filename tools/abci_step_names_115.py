@@ -13,6 +13,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -217,14 +242,14 @@ def bind_writer(data, fdes):
             raise ValueError(f'tag {tag} slice changed')
         if read_va(data, name_va, length)[1] != expect_name:
             raise ValueError(f'tag {tag} bytes changed')
-        tags.append({'tag': tag, 'arm_va': hex(dest), 'name_va': hex(name_va),
+        tags.append({'tag': tag, 'arm_va': _hex_strict(dest), 'name_va': _hex_strict(name_va),
                      'length': length, 'name': expect_name.decode('ascii')})
     outside = []
     for tag in (6, 7):
         dest = TABLE + struct.unpack_from('<i', table_bytes, tag * 4)[0]
         if START <= dest < END:
             raise ValueError(f'table entry {tag} lands inside the FDE')
-        outside.append(hex(dest))
+        outside.append(_hex_strict(dest))
     order = (0, 1, 2, 4, 5)
     packed = b''.join(NAMES[i][1] for i in order)
     cursor = NAMES[0][0]
@@ -274,8 +299,8 @@ def bind_host(data, fdes):
         body = bytes.fromhex(HOST_WINDOWS[arm])
         if rip_target(body, arm, 0, b'\xf2\x0f\x10\x05', 8) != const:
             raise ValueError(f'host tag {tag} constant address changed')
-        constants[tag] = {'arm_va': hex(arm), 'f64_va': hex(const), 'value': f64(data, const)}
-    host_outside = [hex(d) for d in dests[6:] if not HOST_START <= d < HOST_END]
+        constants[tag] = {'arm_va': _hex_strict(arm), 'f64_va': _hex_strict(const), 'value': f64(data, const)}
+    host_outside = [_hex_strict(d) for d in dests[6:] if not HOST_START <= d < HOST_END]
     if len(host_outside) != 2:
         raise ValueError('host table entries 6 and 7 changed')
     tag0 = bytes.fromhex(HOST_WINDOWS[TAG0_ARM])
@@ -335,21 +360,21 @@ def bind_host(data, fdes):
             rip_target(callback, STR_CALLBACK, 13, b'\xff\x25', 6) != WRITER_SLOT:
         raise ValueError('str callback body changed')
     return {
-        'fde': {'start_va': hex(HOST_START), 'end_va': hex(HOST_END)},
-        'tag_jump_table_va': hex(HOST_TABLE),
+        'fde': {'start_va': _hex_strict(HOST_START), 'end_va': _hex_strict(HOST_END)},
+        'tag_jump_table_va': _hex_strict(HOST_TABLE),
         'table_entries_6_7_outside_fde': host_outside,
         'tag_constants': {str(k): v for k, v in sorted(constants.items())},
         'tag0': {
-            'arm_va': hex(TAG0_ARM),
-            'global_got_va': hex(TAG0_GLOBAL_GOT),
-            'global_va': hex(TAG0_GLOBAL),
+            'arm_va': _hex_strict(TAG0_ARM),
+            'global_got_va': _hex_strict(TAG0_GLOBAL_GOT),
+            'global_va': _hex_strict(TAG0_GLOBAL),
             'state_dword_offset': '0x50',
             'index_byte_offset': '0x48',
             'index_bias': TAG0_BIAS,
-            'table_va': hex(TAG0_TABLE),
+            'table_va': _hex_strict(TAG0_TABLE),
             'table_len': TAG0_TABLE_LEN,
             'table': tag0_table,
-            'fallback_f64_va': hex(FALLBACK),
+            'fallback_f64_va': _hex_strict(FALLBACK),
             'fallback': f64(data, FALLBACK),
         },
         'post_select': {
@@ -358,17 +383,17 @@ def bind_host(data, fdes):
             'equal_or_unordered_result': 0.0,
         },
         'format': {
-            'site_va': hex(FORMAT_SITE),
-            'call_slot_va': hex(FORMAT_SLOT),
-            'call_target_va': hex(FORMAT),
-            'template_va': hex(TEMPLATE),
+            'site_va': _hex_strict(FORMAT_SITE),
+            'call_slot_va': _hex_strict(FORMAT_SLOT),
+            'call_target_va': _hex_strict(FORMAT),
+            'template_va': _hex_strict(TEMPLATE),
             'template_bytes': template.hex(),
             'arguments': [
-                {'value': 'stack &str', 'bytes': seq.decode(), 'callback_va': hex(STR_CALLBACK)},
-                {'value': hex(L1_PAIR), 'bytes': first.decode(), 'callback_va': hex(STR_CALLBACK)},
-                {'value': 'incoming rsi tag pointer', 'callback_va': hex(START)},
+                {'value': 'stack &str', 'bytes': seq.decode(), 'callback_va': _hex_strict(STR_CALLBACK)},
+                {'value': _hex_strict(L1_PAIR), 'bytes': first.decode(), 'callback_va': _hex_strict(STR_CALLBACK)},
+                {'value': 'incoming rsi tag pointer', 'callback_va': _hex_strict(START)},
             ],
-            'str_callback_tail_slot_va': hex(WRITER_SLOT),
+            'str_callback_tail_slot_va': _hex_strict(WRITER_SLOT),
         },
     }
 
@@ -391,23 +416,23 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'function': {
-            'start_va': hex(START),
-            'end_va': hex(END),
-            'file_offset': hex(fileoff),
+            'start_va': _hex_strict(START),
+            'end_va': _hex_strict(END),
+            'file_offset': _hex_strict(fileoff),
             'bytes': len(body),
             'sha256': hashlib.sha256(body).hexdigest(),
         },
-        'jump_table_va': hex(TABLE),
+        'jump_table_va': _hex_strict(TABLE),
         'tags': tags,
         'table_entries_6_7_outside_fde': outside,
-        'packed_names_va': hex(NAMES[0][0]),
+        'packed_names_va': _hex_strict(NAMES[0][0]),
         'packed_names': packed.decode('ascii'),
         'endblock_followed_by_nul': True,
-        'writer_slot_va': hex(WRITER_SLOT),
-        'writer_va': hex(WRITER),
-        'pointer_slot_va': hex(POINTER_SLOT),
+        'writer_slot_va': _hex_strict(WRITER_SLOT),
+        'writer_va': _hex_strict(WRITER),
+        'pointer_slot_va': _hex_strict(POINTER_SLOT),
         'pointer_reloc_count': 1,
-        'pointer_load_site_va': hex(LOAD_SITE),
+        'pointer_load_site_va': _hex_strict(LOAD_SITE),
         'pointer_load_count': 1,
         'pointer_load_encodings': '48/4c 8b, 48/4c 8d with RIP modrm, ff 15, ff 25',
         'host': host,
