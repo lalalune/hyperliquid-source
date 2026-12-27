@@ -1,0 +1,12 @@
+import pathlib, sys, unittest
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import digest_quorum_vote_item_115 as m
+class T(unittest.TestCase):
+    def test_non_finite_and_coerced_shapes_refused(self):
+        for bad in ({"x": float("nan")}, {"x": float("-inf")}, {1: "x"}, {"y": (1, 2)}, {"s": "\ud800"}):
+            with self.assertRaises(ValueError):
+                m.render(bad)
+    def test_exact_evidence_renders(self):
+        self.assertIn(b'"x": 1', m.render({"x": 1}))
+if __name__ == "__main__":
+    unittest.main()
