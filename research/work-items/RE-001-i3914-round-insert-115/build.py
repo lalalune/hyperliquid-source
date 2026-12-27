@@ -1,5 +1,6 @@
 """Compile the consensus specialization of the generic vote-insertion probe."""
 import os
+import struct
 from pathlib import Path
 import re
 import runpy
@@ -43,7 +44,7 @@ pub struct Claim((Digest, u64, u64));""")
     if control == "local":
         text = replace(text, "        let known = match signer.clone()",
                        "        let d = d.clone();\n        let known = match signer.clone()")
-    if control == "borrow":
+    if control in ("borrow", "replace", "paired"):
         text = replace(text, "signer, key.clone(), digest.clone(), value, qa, qb",
                        "signer, key.clone(), digest.clone(), &digest, value, qa, qb")
         text = replace(text, "        k: K,\n        d: D,",
@@ -51,6 +52,20 @@ pub struct Claim((Digest, u64, u64));""")
         text = replace(text, "        let known = match signer.clone()",
                        "        let k = height.clone();\n        let known = match signer.clone()")
         text = replace(text, "record.votes.entry(d.clone())", "record.votes.entry(claim.clone())")
+    if control in ("replace", "paired"):
+        text = replace(text, """            if r.is_some() {
+                if let Some(_old) = std::mem::replace(&mut result, r) {""",
+                       """            if let Some(win) = r {
+                if let Some(_old) = result.replace(win) {""")
+    if control == "paired":
+        text = replace(text, """        match s {
+            Signer::First(a) => self.first.contains_key(a),
+            Signer::Second(b) => self.second.contains_key(b),
+        }""", """        let pairs = (&self.first, &self.second);
+        match s {
+            Signer::First(a) => pairs.0.contains_key(a),
+            Signer::Second(b) => pairs.1.contains_key(b),
+        }""")
     app.write_text(text)
     base.write_text(lib)
 
@@ -85,8 +100,10 @@ def compile_case(root, trees=(), control="tuple"):
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
                        cwd=cwd, env=env, check=True)
         definitions = {}
+        units = []
         for path in sorted((out / "release/deps").glob("signature_pair_probe*.o")):
             obj = uc.Object(path.read_bytes())
+            units.append(obj)
             for names, section, pos, size in obj.functions():
                 for name in names:
                     definitions.setdefault(clean(name), []).append((obj, section, pos, size))
@@ -99,6 +116,47 @@ def compile_case(root, trees=(), control="tuple"):
         body, fields = extract(*driver)
         if not trees:
             return body, iters
+        if control in ("paired", "replace"):
+            import json
+            obj, section, pos, _ = driver
+            frame = obj.frame(section, pos)
+            unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()
+                      if k in uc.FIELDS or k == "sites"}
+            children = {}
+            for _, kind, _, label in fields:
+                if kind != 4 or label == "_Unwind_Resume":
+                    continue
+                name = label.removeprefix(".text.")
+                choices = definitions.get(name, [])
+                if label.startswith(".text."):
+                    choices = [d for d in choices if d[0] is obj]
+                for definition in choices:
+                    raw, refs = extract(*definition)
+                    value = [raw.hex(), refs]
+                    if children.setdefault(label, value) != value:
+                        raise ValueError("helper definitions disagree")
+            locations = {}
+            for at, (kind, symbol, add) in obj.relocations(section).items():
+                if kind != 2 or not pos <= at < pos + len(body):
+                    continue
+                here = obj
+                name, _, sec, start, _ = here.syms[symbol]
+                if not sec:
+                    name = obj.text(name)
+                    choices = [(unit, sh, at) for unit in units
+                               for text, _, sh, at, _ in unit.syms if sh and unit.text(text) == name]
+                    here, sec, start = choices[0]
+                    if len(choices) != 1:
+                        raise ValueError("ambiguous Location")
+                length, line, column = struct.unpack_from("<QII", here.section(sec), start+8)
+                typ, index, offset = here.relocations(sec)[start]
+                if typ != 1 or add != -4:
+                    raise ValueError("location relocation")
+                _, _, file_sec, begin, _ = here.syms[index]
+                begin += offset
+                path = here.section(file_sec)[begin:begin+length].decode()
+                locations[str(at-pos)] = [Path(path).name, line, column]
+            return body, fields, json.loads(json.dumps(unwind)), children, locations
         if control in ("local", "borrow"):
             frame = driver[0].frame(driver[1], driver[2])
             return body, fields, frame["sites"]
@@ -138,3 +196,13 @@ def rebuild_local(root, control="local"):
     if first != compile_case(root, trees, control):
         raise ValueError("local claim builds disagree")
     return first
+
+def rebuild_match(root):
+    baseline, trees = compile_case(root, control="paired")
+    main = compile_case(root, trees, "paired")
+    if main != compile_case(root, trees, "paired"):
+        raise ValueError("paired-map builds disagree")
+    other, refs, frame, _, _ = compile_case(root, trees, "replace")
+    if refs != main[1] or frame != main[2]:
+        raise ValueError("field or unwind drift in control")
+    return (*main, other, baseline, trees)

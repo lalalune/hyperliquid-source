@@ -3,7 +3,44 @@
 Target SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Component l1-shared per the [inventory](../RE-001-node115-l1-shared-binary-inventory/inventory.tsv).
 
-## Partial result
+## Matched caller
+
+At 0x28b1ab0..0x28b2f10 the paired-map build reproduces the full
+5,216-byte function, with 1,062 instructions and 39 calls. Two clean
+Rust 1.95.0 builds agree. Of 5,216 bytes, 5,051 already agree before
+placement and all 5,044 outside 43 compiler fields agree. Filling those
+fields from measured #115 destinations yields 5,216/5,216. This is
+target-assisted placement. It does not establish an independent link.
+
+[build.py](build.py) keeps the owned and borrowed claim from the
+5,166-byte experiment below. Two source changes close its differences:
+
+1. Destructure the optional winner and use Option::replace to retain it.
+   That build reproduces the function length, signer tests and alignment.
+   It still advances r14 before the shift and store at +0x8ac.
+2. Borrow both maps as a pair before matching the signer. This moves the
+   increment after the store. The [control](replace.bin) and the
+   [new Rust section](paired.bin) differ only in the 14 bytes at
+   +0x8ac..+0x8ba. The verifier checks the instruction order in both.
+   Neither the branches nor the padding are edited.
+
+[matched.json](matched.json) records compiler fields and the measured
+destinations in the same order. The [two-address audit](../RE-001-i3914-vote-tracker-28b1ab0/verify.py)
+checks all 39 call forms, 25 distinct destinations and GOT roles.
+All call offsets now agree. The four PC32 references agree on Rust
+source basename, line and column (accum.rs 204:1, filter.rs 243:17
+and map.rs 306:46 twice). The 97-byte LSDA, call sites, CIE,
+personality, types and range agree. The 72-byte object CFA program is
+the full 68-byte target program followed by four DW_CFA_nop bytes.
+
+The comparison is for the caller only. Eleven of 18 direct non-PLT
+helpers match outside their fields. In this build the history collector
+(0x234ab40), iterators (0x2385d50, 0x238db80), default insertions
+(0x24214d0, 0x24231d0), roster quorum (0x28aa050) and map insert
+(0x2dc4720) differ. The roster predicate remains a stand-in. The layout,
+source expressions and compiler choices are hypotheses. No gate change.
+
+## Earlier controls
 
 [build.py](build.py) specializes the [digest insertion probe](../RE-001-i3914-digest-vote-pair-115/README.md)
 using the opaque claim tuple from [round pruning](../RE-001-i3914-round-prune-115/README.md).
@@ -19,7 +56,7 @@ for decisions. No signing or stake calculation is reproduced here.
 
 The compiler symbol retains the sibling driver's name. The first build
 identifies the two tree iterators. Two clean builds with these iterators
-outlined must agree. The caller still differs in claim staging and loop
+outlined must agree. This earlier caller differs in claim staging and loop
 layout. It receives no aligned comparison, byte credit or gate change.
 [records.json](records.json) pairs calls in instruction order, checks
 operand forms and identifies repeated targets. This is a correspondence
@@ -84,7 +121,7 @@ a single tuple struct and clones the incoming claim into a local in
 add_one before membership testing. The explicit clone is intentional.
 Although the concrete type is Copy, the source form affects code generation.
 These two changes are tested together. The original 5,250-byte build
-remains registered as the control.
+is retained under prior_candidate.
 
 The alternate function is 5,199 bytes (1,056 instructions), 17 shorter
 than the 5,216-byte target. Both have 39 calls. In the [exception-table
@@ -151,6 +188,8 @@ the pinned node and a writable work/ directory.
 
 ```sh
 p=research/work-items/RE-001-i3914-round-insert-115
+python3 -B "$p/verify.py" --rebuild-match
+# Include all earlier experiments as well
 python3 -B "$p/verify.py" --rebuild
 python3 -B tools/run_tests.py tests --only tests/test_l1_shared_round_insert_115.py
 (cd "$p" && sha256sum -c MANIFEST.sha256)
