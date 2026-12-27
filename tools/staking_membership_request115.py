@@ -344,6 +344,60 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex and (byte == 0xC5 or window[pos] & 0x1F == 1) and window[pos + (1 if byte == 0xC4 else 0)] & 0x03 in (0, 1) and window[pos + (2 if byte == 0xC4 else 1)] in (0x41, 0x42, 0x44, 0x45, 0x46, 0x47, 0x4A):
+        # AVX512 mask logical ops, VEX-encoded
+        # k-register ops (VEX.0F 41 kand,
+        # 42 kandn, 44 knot, 45 kor, 46 kxnor,
+        # 47 kxor, 4A kadd; pp=66/W=0 byte,
+        # pp=none/W=0 word, pp=66/W=1 dword,
+        # pp=none/W=1 qword).  Binary forms
+        # require VEX.L=1 with src1 in inverted
+        # VEX.vvvv (carried in cc); knot
+        # requires VEX.L=0 and vvvv=1111.
+        # Two-byte VEX implies W=0; three-byte
+        # VEX (mmmmm=00001) carries W and is
+        # also accepted for byte/word forms.
+        # VEX.R/X/B must be set (k0-k7 only),
+        # ModRM mod must be 3 (k register r/m);
+        # anything else raises EvidenceError.
+        # Dest is ("k", reg), r/m src ("k", rm),
+        # width in bytes (1/2/4/8) in w.
+        if byte == 0xC5:
+            vex_w = 0
+            vex2 = window[pos]
+            opcode = window[pos + 1]
+            pos += 2
+            if not vex2 & 0x80:
+                raise EvidenceError("kmask VEX.R at %#x" % va)
+        else:
+            if window[pos] & 0xE0 != 0xE0:
+                raise EvidenceError("kmask VEX.RXB at %#x" % va)
+            vex2 = window[pos + 1]
+            vex_w = vex2 >> 7
+            opcode = window[pos + 2]
+            pos += 3
+        pp = vex2 & 3
+        suffix = ("b" if pp else "w") if not vex_w else ("d" if pp else "q")
+        width_bytes = {("b"): 1, ("w"): 2, ("d"): 4, ("q"): 8}[suffix]
+        src1 = (~(vex2 >> 3)) & 7
+        if opcode == 0x44:
+            if vex2 & 0x04 or (vex2 >> 3) & 15 != 15:
+                raise EvidenceError("knot VEX.L/vvvv at %#x" % va)
+            op = "knot" + suffix
+            cc = None
+        else:
+            if not vex2 & 0x04 or not (vex2 >> 3) & 8:
+                raise EvidenceError("kmask VEX.L/vvvv at %#x" % va)
+            op = {0x41: "kand", 0x42: "kandn", 0x45: "kor",
+                  0x46: "kxnor", 0x47: "kxor",
+                  0x4A: "kadd"}[opcode] + suffix
+            cc = src1
+        mod_rm = window[pos]
+        pos += 1
+        if mod_rm >> 6 != 3:
+            raise EvidenceError("kmask mod at %#x" % va)
+        return finish(op, ("k", (mod_rm >> 3) & 7),
+                      ("k", mod_rm & 7), width_bytes, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1512,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kaddb", "kandb", "kandnb", "korb", "kxorb", "kxnorb", "knotb", "kaddw", "kandw", "kandnw", "korw", "kxorw", "kxnorw", "knotw", "kaddd", "kandd", "kandnd", "kord", "kxord", "kxnord", "knotd", "kaddq", "kandq", "kandnq", "korq", "kxorq", "kxnorq", "knotq"):
+            # AVX512 mask logical ops (VEX.0F
+            # 41/42/44/45/46/47/4A, byte/word/
+            # dword/qword by pp+W, width bytes
+            # in row.width): dest k in row.a, r/m
+            # src k in row.b, binary src1 k in
+            # cc (knot has cc None and uses only
+            # row.b).  Result is computed at the
+            # operand width and upper bits are
+            # zeroed; kandn is (~src1) & src2,
+            # kxnor is ~(src1 ^ src2), kadd is
+            # addition modulo 2**bits.  These
+            # emulators had no k model, so
+            # Machine now carries self.k[0..7].
+            # Native-verified against AVX512
+            # BW/DQ execution.  Sources are read
+            # before dest is written, so dest
+            # may alias either source.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = 8 * row.width
+            mask = (1 << bits) - 1
+            right = self.k[row.b[1]] & mask
+            left = right if row.cc is None else self.k[row.cc] & mask
+            base = op[:-1]
+            if base == "kadd":
+                result = left + right
+            elif base == "kand":
+                result = left & right
+            elif base == "kandn":
+                result = ~left & right
+            elif base == "kor":
+                result = left | right
+            elif base == "kxor":
+                result = left ^ right
+            elif base == "kxnor":
+                result = ~(left ^ right)
+            else:
+                result = ~right
+            self.k[row.a[1]] = result & mask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
