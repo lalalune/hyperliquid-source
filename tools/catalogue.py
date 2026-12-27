@@ -541,6 +541,7 @@ def module_code(root, components, coverage):
             replaced.add(hidden)
     inventoried = {c['id']: {} for c in components}
     inventoried_extents = {c['id']: [] for c in components}
+    inventoried_owner = {}
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
@@ -548,6 +549,14 @@ def module_code(root, components, coverage):
         for start, size, owner_class in _inventory_entries(root, path):
             if start in registered or owner_class.startswith(NOT_OWNED):
                 continue
+            # One function belongs to one module: the same inventoried
+            # start claimed by two components counted its bytes in
+            # both modules' progress (and the merged total kept
+            # whichever component came last).
+            owner = inventoried_owner.setdefault(start, packet[1])
+            if owner != packet[1]:
+                raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                 f'start {start:#x} already inventoried for {owner}')
             previous = inventoried[packet[1]].get(start)
             if previous is not None:
                 if previous != size:
