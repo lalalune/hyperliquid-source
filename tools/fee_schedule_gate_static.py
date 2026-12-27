@@ -22,6 +22,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -406,7 +431,7 @@ CFG_TERMINAL = re.compile(r'^(ret|ud2|int3|hlt)\b')
 def native_cfg(asm, start, end):
     """Basic CFG of the caller from native GNU decoding (direct edges only)."""
     rows = []
-    for line in asm.splitlines():
+    for line in _split_ascii_lines(asm):
         m = re.match(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
         if m:
             rows.append((int(m[1], 16), m[2].strip()))
@@ -524,7 +549,7 @@ def generate(binary, output):
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         for a, b in [HELPER, CALLER]:
-            matched = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            matched = [l for l in _split_ascii_lines(frames) if f'pc={a:016x}..{b:016x}' in l]
             require(len(matched) == 1, 'native FDE disagreement')
             rows.extend(matched)
 
@@ -566,7 +591,7 @@ def generate(binary, output):
                 and not dataflow['indirect_jumps_reachable_from_rdi_copy_before_spill'],
                 'native dataflow disagreement')
         relocs = subprocess.check_output(['readelf', '-rW', str(snap)], text=True)
-        chosen = [l for l in relocs.splitlines() if re.match(r'^0000000006468b98\s|^00000000064df620\s', l)]
+        chosen = [l for l in _split_ascii_lines(relocs) if re.match(r'^0000000006468b98\s|^00000000064df620\s', l)]
         require(len(chosen) == 2, 'native relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(chosen)+'\n').encode('utf-8'))
     (output/'frames.txt').write_bytes(('\n'.join(rows)+'\n').encode('utf-8'))
