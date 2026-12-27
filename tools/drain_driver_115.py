@@ -87,6 +87,11 @@ def prepare(outer, move, init):
     # later reads see. Refuse before the swap, init, or release
     # bookkeeping lands; init may still fill the fields in.
     _exact_dict(new, "new inner")
+    if new is inner or new is outer:
+        # Copy-on-write must produce a fresh inner: returning
+        # the shared old inner (or the outer record) would init
+        # and then release the very object being protected.
+        raise ValueError("move must return a fresh inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
     inner["refcount"] = _signed_count(
