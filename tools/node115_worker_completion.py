@@ -462,8 +462,8 @@ def export(binary, output):
                     'display_joins': [hex(a) for a in LLVM_LOCK_JOINS if start <= a < end] if label == 'llvm' else []})
     for name, value in exports.items():
         (output / name).write_bytes(value)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2, sort_keys=True) + '\n')
     return report
 
 
