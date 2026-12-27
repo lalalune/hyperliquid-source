@@ -450,7 +450,7 @@ def parse_lsda(blob, function_start, function_end):
 
 
 def collect_lsda(data, sec, selected):
-    candidates = [s for s in sec if s['name'] == '.gcc_except_table' and s['type'] != 8]
+    candidates = [s for s in sec if s['name'] == '.gcc_except_table' and s['type'] == 1]
     if len(candidates) != 1:
         raise ValueError('exception section missing or ambiguous')
     section = candidates[0]
