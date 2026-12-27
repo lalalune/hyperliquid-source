@@ -26,7 +26,7 @@ class TimedRecordingRoutersAndAdmission115Test(unittest.TestCase):
     def test_manifest_and_fresh_rebuild_match(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 5)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'offline.log', 'rebuilt.hex', 'records.json', 'verify.py'})
         for line in lines:
             expected_hex, rel_name = line.split(None, 1)
             actual = hashlib.sha256((PACKET / rel_name).read_bytes()).hexdigest()
