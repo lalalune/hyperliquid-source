@@ -24,6 +24,21 @@ line-count caller 0x1563bc0 (base/src/u.rs:388, then a '{}.tolerance' path).
 
 The captured binary is not executed. Addresses are ELF virtual addresses.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import json
@@ -159,7 +174,7 @@ def location(data, va):
 
 def scan(data):
     """One pass over .text: slot calls, and RIP-relative refs into the lazy cell."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     slots = {LINE_COUNT_SLOT: [], SECOND_SLOT: [], TOLERANCE_SLOT: []}
     for m in re.finditer(rb'\xff\x15', code):
