@@ -650,6 +650,17 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 extending loads; cc carries the third byte.
+            # The source is the low 2/4/8 bytes (register or memory),
+            # never a full 16-byte vector read.
+            three = window[pos]
+            if three in (0x20, 0x21, 0x22, 0x23, 0x24, 0x25,
+                         0x30, 0x31, 0x32, 0x33, 0x34, 0x35):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish("pmovzx" if three >= 0x30 else "pmovsx",
+                              ("x", reg), rm, 16, cc=three)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1236,6 +1247,25 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmovsx", "pmovzx"):
+            # (source lane, destination lane) bytes by third byte:
+            # bw/bd/bq/wd/wq/dq; sign-extend for pmovsx, zero for pmovzx.
+            src_size, dst_size = {0: (1, 2), 1: (1, 4), 2: (1, 8),
+                                  3: (2, 4), 4: (2, 8), 5: (4, 8)}[row.cc & 15]
+            count = 16 // dst_size
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = self.memory.read(self.address(row.b),
+                                          count * src_size)
+            values = []
+            for index in range(count):
+                lane = (source >> (8 * src_size * index)) & MASK[src_size]
+                if op == "pmovsx" and lane & SIGN[src_size]:
+                    lane -= 1 << (8 * src_size)
+                values.append(lane & MASK[dst_size])
+            self.xmm[row.a[1]] = sum(value << (8 * dst_size * index)
+                                     for index, value in enumerate(values))
         else:
             self.step_vector(row, op)
         return row.next
