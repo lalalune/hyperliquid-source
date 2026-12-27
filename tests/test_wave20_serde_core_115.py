@@ -163,6 +163,7 @@ class TestWave20SerdeCore115(unittest.TestCase):
                 self._verify_corrupted(mutate)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_sc/Cargo.toml', 'harness/bin_sc/src/main.rs', 'harness/lib_sc/Cargo.toml', 'harness/lib_sc/src/lib.rs', 'licenses.json', 'windows.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split(maxsplit=1)
             rel = rel.lstrip('*').strip()
