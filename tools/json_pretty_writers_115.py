@@ -6,6 +6,17 @@ case, with the original machine code run on the shared concrete evaluator of
 object key writer 0x26077c0, the object closer 0x26079d0 and the struct opener 0x22ebc70.
 The binary is never executed; every number below comes from reading ELF bytes.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -836,8 +847,8 @@ def build(out_dir):
         img.fde_of(start)
     stats = {}
     samples = []
-    panels = {g: [] for g in GROUPS}
-    observed = {g: [] for g in GROUPS}
+    panels = strict_dict_comp(((g), ([])) for g in (GROUPS))
+    observed = strict_dict_comp(((g), ([])) for g in (GROUPS))
     total_cases = 0
     for group in GROUPS:
         digest = hashlib.sha256()
