@@ -15,6 +15,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups21-25-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -112,10 +131,10 @@ def parse_eh_frame(secs):
     data = open(BINARY, "rb").read()
 
     def u32(p):
-        return struct.unpack_from("<I", data, p)[0]
+        return _unpack_from_strict("<I", data, p)[0]
 
     def sdata4(p):
-        return struct.unpack_from("<i", data, p)[0]
+        return _unpack_from_strict("<i", data, p)[0]
 
     pos = off
     fdes = {}
@@ -255,7 +274,7 @@ def main():
     e8targets = {}
     for i in range(len(raw) - 5):
         if raw[i] == 0xE8:
-            tgt = taddr + i + 5 + struct.unpack_from("<i", raw, i + 1)[0]
+            tgt = taddr + i + 5 + _unpack_from_strict("<i", raw, i + 1)[0]
             e8targets[tgt] = e8targets.get(tgt, 0) + 1
 
     total_bytes = 0
@@ -384,22 +403,22 @@ def main():
             ok("%s 0 direct E8" % name)
         # .data file values where applicable.
         if name == "oversize_threshold":
-            if struct.unpack_from("<Q", data, 0x64FFB70 - 0x3000)[0] != 0x800000:
+            if _unpack_from_strict("<Q", data, 0x64FFB70 - 0x3000)[0] != 0x800000:
                 fail("oversize_threshold file qword != 0x800000")
             else:
                 ok("oversize_threshold file qword 0x800000")
         if name == "mutex_max_spin":
-            if struct.unpack_from("<Q", data, 0x64FFC98 - 0x3000)[0] != 0x258:
+            if _unpack_from_strict("<Q", data, 0x64FFC98 - 0x3000)[0] != 0x258:
                 fail("mutex_max_spin file qword != 0x258")
             else:
                 ok("mutex_max_spin file qword 0x258")
         if name == "max_background_threads":
-            if struct.unpack_from("<Q", data, 0x64FFBC8 - 0x3000)[0] != 0x1000:
+            if _unpack_from_strict("<Q", data, 0x64FFBC8 - 0x3000)[0] != 0x1000:
                 fail("max_background_threads file qword != 0x1000")
             else:
                 ok("max_background_threads file qword 0x1000")
         if name == "dirty_decay_ms":
-            if struct.unpack_from("<Q", data, 0x64FFB78 - 0x3000)[0] != 0x2710:
+            if _unpack_from_strict("<Q", data, 0x64FFB78 - 0x3000)[0] != 0x2710:
                 fail("dirty_decay_ms file qword != 0x2710")
             else:
                 ok("dirty_decay_ms file qword 0x2710")
