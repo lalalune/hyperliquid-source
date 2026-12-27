@@ -3,6 +3,25 @@ from pathlib import Path
 import hashlib, itertools, json, subprocess, time, struct
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -51,7 +70,7 @@ def native_record(D):
         require(b[:3] == bytes.fromhex('488d0d'), 'Native binding changed')
         va = pc + 7 + int.from_bytes(b[3:], 'little', signed=True)
         raw = im.read(va, 16)
-        actual = [va + struct.unpack_from('<i', raw, i * 4)[0] for i in range(4)]
+        actual = [va + _unpack_from_strict('<i', raw, i * 4)[0] for i in range(4)]
         require(actual == targets, 'Native binding changed')
         tables.append(dict(lea=hex(pc), table=hex(va), raw=raw.hex(), targets=[hex(t) for t in targets]))
     from capstone import Cs, CS_ARCH_X86, CS_MODE_64
@@ -75,7 +94,7 @@ def native_record(D):
         require(len(rr) == 1, 'Native binding changed')
         _, info, addend = rr[0]
         require(info & 4294967295 == 6 and (info >> 32) * 24 + 24 <= ss, 'Native binding changed')
-        nameoff = struct.unpack_from('<I', D, so + (info >> 32) * 24)[0]
+        nameoff = _unpack_from_strict('<I', D, so + (info >> 32) * 24)[0]
         require(nameoff < sts, 'Native binding changed')
         end = D.find(b'\x00', st + nameoff, st + sts)
         require(end >= 0, 'Native binding changed')
