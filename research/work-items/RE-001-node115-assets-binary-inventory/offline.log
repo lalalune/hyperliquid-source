@@ -1,7 +1,8 @@
 $ python3 inventory.py --check
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
-ok    4458 decisions are reproduced from the binary, the rules, the hand-written tables and the recorded owners
+ok    every argument of state.tsv is shown by the binary
+ok    4457 decisions are reproduced from the binary, the rules, the hand-written tables and the recorded owners
 ok    summary.json follows from inventory.tsv
 ok    open.tsv follows from inventory.tsv
 ok    weak.tsv follows from inventory.tsv
@@ -12,27 +13,30 @@ ok    every owned function has a strong or probable sign of its own
 ok    every function of decisions.tsv and keys.tsv is in the table, and what these files say holds in the body
 ok    all 783 functions with a Location in a file of assets are decided
 ok    a weak row changes no owner
-ok    control: without derive texts 190 functions of assets are no longer found
+ok    control: without derive texts 187 functions of assets are no longer found
 ok    control: without Locations 0x3c43150 is not the function with perp_meta.rs:247
 ok    control: without Locations 0x3d19800 has no proved receiver
 ok    control: without field names 0x26888b0 is not a reader of PerpAssetInfo
 ok    control: 0x180b830 does not compare its input with a key that TokenSpec lacks
 ok    control: a hand decision is refused when its condition fails: 0x23ca650: decisions.tsv needs named:SystemUsdClassTransferAction, the binary does not show it
+ok    control: 317 arguments of state.tsv are shown by the binary, and a wrong type for 0x22e8390 is refused
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
 $ python3 measure.py --check
-ok    the two decodes of the 792 owned functions find the same addresses, 191 operands of instructions with a 0x66 prefix included
-ok    1165 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    1616 called or referenced functions are reproduced
+ok    the two decodes of the 793 owned functions find the same addresses, 190 operands of instructions with a 0x66 prefix included
+ok    1158 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    1633 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
 ok    every owned function has an unwind row
+ok    targets.tsv says who owns each of the 4 callees without a matching window
+ok    targets.tsv calls a callee ours only if inventory.tsv owns it, and library code only if it names no source line of ours
 ok    control: one missing function changes the call table
 ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
 $ python3 operands.py --check
-ok    operands.tsv: 792 owned functions joined with the operand audit
+ok    operands.tsv: 793 owned functions joined with the operand audit
 ok    operands.json follows from operands.tsv
 ok    control: one missing function changes the totals

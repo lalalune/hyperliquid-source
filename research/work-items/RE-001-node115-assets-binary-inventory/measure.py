@@ -148,7 +148,19 @@ def call_table(code, how, reg):
 def unwind_table(starts, size):
     sys.path.insert(0, str(ROOT / 'tools'))
     import unwind_registry
-    got = unwind_registry.import_ledgers(unwind_registry.uc.load_target())
+    uc = unwind_registry.uc
+    elf = uc.load_target()
+    got = unwind_registry.import_ledgers(elf)
+    # The records that RE-004-node115-assets-data-objects rebuilt; each is compared with #115 again here.
+    path = 'RE-004-node115-assets-data-objects/unwind.json'
+    for r in json.loads((I.ITEMS / path).read_text()):
+        frame = {k: bytes.fromhex(v) if k in ('cfa', 'cie', 'lsda') and isinstance(v, str) else v for k, v in r['compiled'].items()}
+        if frame['types'] is not None:
+            frame['types'] = tuple(frame['types'])
+        result = uc.cause(frame, elf.frame(r['start']))
+        if result == 'equal' or result == 'padding' and r['start'] not in got:
+            if got.get(r['start'], {}).get('result') != 'equal':
+                got[r['start']] = {'result': result, 'evidence': 'research/work-items/' + path}
     return [['%#x' % a, str(size[a]), got[a]['result'] if a in got else 'no verdict', got[a]['evidence'].removeprefix('research/work-items/') if a in got else ''] for a in starts]
 
 

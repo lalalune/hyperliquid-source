@@ -37,8 +37,11 @@ Method, replay and stand-in build tools are those of [RE-008-node115-staking-dat
 They come from 159 compiled objects. Of the others, 7 are tables of pointers only (`0x641ce88` `0x6420040` `0x6433cd0` `0x64624c8` `0x647b330` `0x64978f0` `0x64a1fc8`): each slot is checked
 against `.rela.dyn`, but such a table has no comparable byte and gets no window. The rest lie in windows of other shards and are only checked.
 
-**Unwind records.** 32 records are equal, among them three that differed in padding before (`0x269c160`, `0x269c7a0`, `0x269ce60`), and 9 are equal except for the padding at the
-end: `0x25df3b0` `0x25e0f30` `0x25e1640` `0x269e4d0` `0x2c54190` `0x3c484f0` `0x46a69d0` `0x55c5da0` `0x55c5e70`. No record was rebuilt for `0x3be2a50` `0x43506c0` `0x38d9ee0` `0x3bf5120` `0x3c42880` `0x3c47b60` `0x421b2e0` `0x55c86c0`: the first two keep their earlier verdict (padding), the others have no matching body.
+**Unwind records.** 33 records are equal, among them three that differed in padding before (`0x269c160`, `0x269c7a0`, `0x269ce60`) and one that came
+to the list later (`0x2200060`, from round three of the rules), and 9 are equal except for the padding at the
+end: `0x25df3b0` `0x25e0f30` `0x25e1640` `0x269e4d0` `0x2c54190` `0x3c484f0` `0x46a69d0` `0x55c5da0` `0x55c5e70`. No record was rebuilt for the other functions of the list then: `0x3be2a50` and `0x43506c0` keep their earlier
+verdict (padding), `0x529f210`, which also came later, matched in a build with other compiler settings than the ones tried here, `0x3c42880` and `0x3c47b60` got their
+matching bodies later from other packets, and `0x38d9ee0` `0x3bf5120` `0x421b2e0` `0x55c86c0` have no matching body.
 
 Raw output: [offline.log](offline.log). One record per object: [records.json](records.json). Placed bytes: [placed.bin](placed.bin), the source of
 [the shard](../../data-windows/five-assets-1225-data.json).

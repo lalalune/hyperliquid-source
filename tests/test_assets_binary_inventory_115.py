@@ -2,15 +2,16 @@ import collections
 import csv
 import hashlib
 import json
+import runpy
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-001-node115-assets-binary-inventory"
-MODULES = ("inventory", "bodykeys", "features", "receiver", "spec", "scan", "windows")
+MODULES = ("inventory", "bodykeys", "features", "receiver", "spec", "scan", "state", "windows")
 GOOD = ("raw-equal", "relocation-qualified")
-PEER = {"action-wire", "bridge", "fees", "transport"}
+NOW = {"assets", "info-api", "action-dispatch", "staking", "evm-rpc", "abci", "vaults"}
 
 
 def rows(name):
@@ -58,7 +59,7 @@ class AssetsBinaryInventory115Test(unittest.TestCase):
             self.assertIn(r["strength"], ("strong", "probable"), r["start"])
             self.assertNotIn(r["start"], weak)
             if r["scope"] == "now":
-                self.assertFalse({r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & PEER, r["start"])
+                self.assertTrue({r["owner_on_main"], r["proposed"]} <= NOW, r["start"])
 
     def test_every_window_of_assets_is_decided(self) -> None:
         mine = [r for r in self.rows if r["owner_on_main"].split("/")[0] == "assets"]
@@ -68,6 +69,24 @@ class AssetsBinaryInventory115Test(unittest.TestCase):
             self.assertTrue(r["evidence"], r["start"])
             stays = r["decision"] in ("assets", "undecided") or r["decision"] == "library" and "/" in r["owner_on_main"]
             self.assertTrue(stays or r["start"] in moved, r["start"])
+
+    def test_moved_windows_are_logged(self) -> None:
+        """Each owner move of this packet stands in moved-windows.tsv, with the owner before and after, and assets_moves.py undoes it."""
+        path = ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
+        with path.open() as f:
+            logged = {(r["start_va"], r["window_id"], *("/".join(filter(None, (r[k + "_component"], r[k + "_dependency"]))) for k in ("old", "new")))
+                      for r in csv.DictReader(f, delimiter="\t")}
+        moved = rows("moved.tsv")
+        self.assertTrue(moved)
+        before = runpy.run_path(str(PKT / "assets_moves.py"))["before"]
+        for r in moved:
+            self.assertIn((r["start"], r["window_id"], r["old_owner"], r["new_owner"]), logged)
+            component, _, tag = r["new_owner"].partition("/")
+            row = {"id": r["window_id"], "component": component} | ({"dependency": tag} if tag else {})
+            got, other = before([row, row | {"component": "elsewhere"}])
+            self.assertEqual("/".join(filter(None, (got["component"], got.get("dependency")))), r["old_owner"])
+            self.assertEqual(other["component"], "elsewhere")
+        self.assertEqual({r["start"] for r in moved} & {r["start"] for r in rows("moves.tsv")}, set())
 
     def test_measured_tables_add_up(self) -> None:
         unwind = rows("unwind.tsv")

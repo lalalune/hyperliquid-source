@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-004-node115-agy-assets-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import owner_moved  # noqa: E402
 
 
 class TestAgyAssetsRelocationFields115(unittest.TestCase):
@@ -35,8 +37,8 @@ class TestAgyAssetsRelocationFields115(unittest.TestCase):
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]
-            self.assertEqual(w.get("component"), "assets")
-            self.assertNotIn("dependency", w)
+            if w.get("component") != "assets" or "dependency" in w:  # moved by a recorded owner move (moved-windows.tsv)
+                self.assertTrue(owner_moved({"component": "assets"}, w), wid)
             self.assertIsNone(w.get("relocations"))
             self.assertIn("prior_candidate", w)
             self.assertEqual(w["source"]["path"], "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin")

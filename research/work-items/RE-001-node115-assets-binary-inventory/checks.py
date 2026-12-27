@@ -22,6 +22,7 @@ def main():
     saved = I.read('inventory.tsv')
     owners = {int(r['start'], 16): (r['owner_on_main'], r['label_on_main']) for r in saved if r['owner_on_main']}
     owners |= {int(r['start'], 16): (r['owner_on_main'], '') for r in I.read('registered.tsv')}
+    need(I.state.proved(b), 'every argument of state.tsv is shown by the binary')
     d = I.Decider(b, owners)
     keep = [[r[k] for k in I.KEY] for r in saved]
     now = d.table_rows()
@@ -64,6 +65,15 @@ def main():
         need(False, 'control: a hand decision without its type name is refused')
     except SystemExit as x:
         need('0x23ca650' in str(x), 'control: a hand decision is refused when its condition fails: ' + str(x))
+    said = I.state.rows()
+    k = next(i for i, r in enumerate(said) if r[2:4] == ('Exchange', 'from'))
+    keep_rows, I.state.rows = I.state.rows, lambda: said[:k] + [(*said[k][:2], 'Clearinghouse', *said[k][3:])] + said[k + 1:]
+    try:
+        I.state.proved(b)
+        need(False, 'control: a wrong type in state.tsv is refused')
+    except SystemExit as x:
+        need(hex(said[k][0]) in str(x), 'control: %d arguments of state.tsv are shown by the binary, and a wrong type for %#x is refused' % (len(said), said[k][0]))
+    I.state.rows = keep_rows
     changed = [dict(r) for r in saved]
     changed[next(i for i, r in enumerate(changed) if I.counted(r))]['decision'] = 'library'
     need(I.summarize(changed) != summary, 'control: one changed decision changes the count')
@@ -96,6 +106,17 @@ def measured():
     order = ['equal', 'padding', 'call-site-ranges', 'cfa-and-table', 'no verdict']
     need(all(order.index(fresh[r[0]]) <= order.index(r[2]) for r in unwind), 'no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary')
     need(set(fresh) == {r[0] for r in unwind}, 'every owned function has an unwind row')
+
+    who = I.read('targets.tsv')
+    left = [r[0] for r in calls if r[5] in ('none', 'unmatched')]
+    need([r['target'] for r in who] == left and all(int(r['bytes']) == b.size[int(r['target'], 16)] for r in who), 'targets.tsv says who owns each of the %d callees without a matching window' % len(left))
+    decided = {r['start']: r for r in I.read('inventory.tsv')}
+    for r in who:
+        mine = decided.get(r['target'])
+        library = r['owner'] == 'foundation/vendored-crates'
+        if (r['owner'] == 'assets') != (mine is not None and I.counted(mine)) or library and mine is not None and mine['locations']:
+            need(False, 'targets.tsv and inventory.tsv agree on %s' % r['target'])
+    need(True, 'targets.tsv calls a callee ours only if inventory.tsv owns it, and library code only if it names no source line of ours')
 
     # Corruption controls
     fewer = M.references(b, starts[1:])

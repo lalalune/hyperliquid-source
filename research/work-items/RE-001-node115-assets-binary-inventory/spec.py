@@ -22,7 +22,7 @@ TYPES = {
     'PerpCoin': 'split in the type table, owner assets; name of a perp asset',
     'MarginMode': NAME + 'held by PerpAssetInfo and PerpCoin; its writers stand between writers of assets', 'GrowthMode': 'split in the type table, owner assets; its writers stand beside those of MarginMode',
     'Side': NAME + 'A or B', 'SideMap': NAME + 'a pair by Side', 'Perp': NAME + 'marker of a quantity', 'Spot': NAME + 'marker of a quantity',
-    'Token': NAME + 'token number', 'TokenId': NAME + '16 bytes', 'TokenName': NAME + 'name in TokenSpec', 'Boms': NAME + 'quantity',
+    'Token': NAME + 'token number', 'TokenId': NAME + '16 bytes', 'TokenName': NAME + 'name in TokenSpec',
     **{t: NAME + 'quantity of l1/src/qtys' for t in ('Px', 'Sz', 'Szi', 'Ntl', 'Ntli', 'Wei', 'UsdcNtl', 'UsdcNtli', 'UsdcPx', 'UsdcRoughNtli', 'UsdcBigSpotNtl', 'UsdcNtlScaleSerde')},
 }
 QUANTITY = {'Px', 'Sz', 'Szi', 'Ntl', 'Ntli', 'Wei', 'UsdcNtl', 'UsdcNtli', 'UsdcPx', 'Perp', 'Spot', 'Token'}
@@ -33,7 +33,7 @@ KEYS = [(t, k.split()) for t, k in (
     ('EvmContract', 'evm_extra_wei_decimals'), ('MarginMode', 'noCross strictIsolated !enab !noCros !marginMode !marginTableId'), ('GrowthMode', 'enabled blocked disabled !gm'), ('Side', 'A Ask B Bid'),
     ('TokenGenesis', 'existing_token_balances blacklist_users'), ('Aqav2TokenInfo', 'tes trs tea erc'))]
 PEER_TYPES = {t: ('action-wire', 'probable') for t in ('RegisterAssetRequest', 'RegisterAssetRequest2', 'AssetWire')}  # step T3 of the rules: every holder is an action
-PEER_TYPES['UserTokenState'] = ('fees', 'probable')  # agreed with the peer session on 2026-12-25
+PEER_TYPES |= {t: ('fees', 'probable') for t in ('UserTokenState', 'Boms')}  # agreed with the peer session on 2026-12-25; only FeeTracker and StakeDiscount hold Boms
 HELD = {'Aqav2DayHistory': 'the only field of this kind is h of Aqav2TokenInfo; probable by step T3 of the rules'}  # not in the type table
 PEER_KEYS = [('RegisterAssetRequest', 'coin oraclePx marginTableId'.split())]
 AGREED = '''0x1c29280 0x2022c50 0x20f1290 0x25132f0 0x2689110 0x292c810 0x2d3b990 0x33c52f0 0x38abeb0 0x39c76e0 0x3a72c40 0x3c4d4d0 0x45274a0 0x4d7e440 0x4fecdb0 0x5739240 0x58d5ff0 0x5a2f310'''.split()  # moves of moves.tsv that the peer session confirmed on 2026-12-25 and lands itself
