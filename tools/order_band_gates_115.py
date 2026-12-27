@@ -433,10 +433,15 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            # MOVAPS/MOVAPD (0F/66 0F 28/29) and MOVDQA (66 0F 6F/7F)
+            # require a 16-byte aligned m128 operand (#GP otherwise);
+            # MOVUPS/MOVUPD/MOVDQU do not.  Keep the aligned forms
+            # distinct so the executor can fault on a misaligned one.
             reg, rm = modrm(True)
+            name = "movxa" if two in (0x28, 0x29) or (opsize and two in (0x6F, 0x7F)) else "movx"
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish(name, ("x", reg), rm, 16)
+            return finish(name, rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd"}
@@ -952,7 +957,11 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
-        elif op == "movx":
+        elif op in ("movx", "movxa"):
+            if op == "movxa":
+                for operand in (row.a, row.b):
+                    if operand[0] == "m" and self.address(operand) % 16:
+                        raise Halt("misaligned aligned-SSE m128 operand at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
@@ -1467,8 +1476,8 @@ VOTE_LOW = 0.2
 VOTE_HIGH = 0.99
 
 ABS_MASK = bytes.fromhex("ffffffffffffff7fffffffffffffff7f")
-CONVERT_OPS = ("movq", "movq", "punpckldq", "movx", "subpd", "movx", "unpckhpd", "addsd",
-               "movq", "punpckldq", "subpd", "movx", "unpckhpd", "addsd")
+CONVERT_OPS = ("movq", "movq", "punpckldq", "movxa", "subpd", "movxa", "unpckhpd", "addsd",
+               "movq", "punpckldq", "subpd", "movxa", "unpckhpd", "addsd")
 CONVERT_CONSTANTS = {"exponents": bytes.fromhex("0000304300003045"), "offsets": bytes.fromhex("00000000000030430000000000003045")}
 
 META_POINTER = 0x18
@@ -1821,7 +1830,7 @@ class Walker:
             if op == "divsd" or op == "addsd" or op == "subsd" or op == "mulsd":
                 sign = {"divsd": "/", "addsd": "+", "subsd": "-", "mulsd": "*"}[op]
                 regs[row.a[1]] = "(%s%s%s)" % (show(regs[row.a[1]]), sign, show(self.scalar(regs, row.b)))
-            elif op == "movx":
+            elif op in ("movx", "movxa"):
                 if row.b[0] == "x":
                     regs[row.a[1]] = regs[row.b[1]]
                 elif self.constant(row.b, 16) == ABS_MASK:
