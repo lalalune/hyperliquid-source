@@ -619,6 +619,14 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two in (0xD1, 0xD2, 0xD3, 0xE1, 0xE2, 0xF1, 0xF2, 0xF3) and opsize and not rep and not repne:
+            # 66 0F D1/D2/D3 E1/E2 F1/F2/F3: packed shifts whose count is
+            # the low 64 bits of the xmm source, not an immediate
+            reg, rm = modrm(True)
+            return finish({0xD1: "psrlw", 0xD2: "psrld", 0xD3: "psrlq",
+                           0xE1: "psraw", 0xE2: "psrad",
+                           0xF1: "psllw", 0xF2: "pslld", 0xF3: "psllq"}[two] + "_reg",
+                          ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1791,6 +1799,26 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("psrlw_reg", "psrld_reg", "psrlq_reg", "psraw_reg", "psrad_reg",
+                    "psllw_reg", "pslld_reg", "psllq_reg"):
+            size = 2 if op[4] == "w" else 4 if op[4] == "d" else 8
+            count = self.vector(row.b) & MASK[8]
+            left = op.startswith("psll")
+            arithmetic = op.startswith("psra")
+            value = self.xmm[row.a[1]]
+            lanes = 0
+            for at in range(0, 128, 8 * size):
+                lane = (value >> at) & MASK[size]
+                if count > 8 * size:
+                    lane = (MASK[size] if lane & SIGN[size] else 0) if arithmetic else 0
+                elif left:
+                    lane = (lane << count) & MASK[size]
+                elif arithmetic:
+                    lane = ((lane - (1 << (8 * size)) if lane & SIGN[size] else lane) >> count) & MASK[size]
+                else:
+                    lane = lane >> count
+                lanes |= lane << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
