@@ -170,6 +170,8 @@ class NegativeTests(unittest.TestCase):
 class EvidenceTests(unittest.TestCase):
     def test_manifest_and_measure(self):
         manifest = FOLDER / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-014-book-impact-walk-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'branches.tsv', 'cases-next-sample.tsv', 'cases-scale-sample.tsv', 'cases-walk-sample.tsv', 'controls.tsv', 'coverage.tsv', 'field-offsets.tsv', 'field-rules.tsv', 'locations.tsv', 'measure.json', 'mutants.tsv', 'outcome-classes.tsv', 'pins.tsv'])
         if not manifest.exists():
             self.fail("evidence folder missing")
         for line in manifest.read_text().splitlines():
