@@ -12,6 +12,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -275,7 +300,7 @@ def main():
                   if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regen mismatch" % name)
         ok(fde_starts.get(s) == en, "%s FDE bounds %s != %s" %
-           (name, fde_starts.get(s), hex(en)))
+           (name, fde_starts.get(s), _hex_strict(en)))
         total_bytes += en - s
         total_strict += e["strict_instructions"]
         # one ret, one stack_chk_fail call, jumps inside FDE
