@@ -22,6 +22,8 @@ class TestI3929HlNodeIntegratedExecutable115(unittest.TestCase):
         self.assertIn("SELF-TEST PASS: 9/9 negative corruption controls rejected", res.stdout)
 
     def test_manifest_hashes(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3929-hl-node-integrated-executable/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'acceptance.json', 'offline.log', 'record.py', 'run_tests.sh', 'runtime-acceptance.log', 'tests.log', 'verify.py'])
         res = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=str(PKT),
