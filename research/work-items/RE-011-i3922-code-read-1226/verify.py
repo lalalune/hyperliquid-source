@@ -455,7 +455,10 @@ def basis(node, built, symbol, t):
 def load():
     rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
     out = []
+    at = 0
     for m in rec['models']:
+        need(m['source_offset'] == at, m['address'], 'stored body offset')
+        at += m['bytes']
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
         need(sha(body) == m['body_sha256'], m['address'], 'stored body')
         out.append(dict(body=body, rel=copy.deepcopy(m['fields']), cfi=bytes.fromhex(m['cfi']),
