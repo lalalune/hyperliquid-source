@@ -87,7 +87,7 @@ def _digest(data, secs, start, end):
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
-_LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+?)\s*(?:\t(.*))?$')
+_LINE_RE = re.compile('^\\s*([0-9a-f]+):\\t([0-9a-f ]+?)\\s*(?:\\t(.*))?\\Z', flags=re.ASCII)
 
 
 def _decode(data, secs, start, end):
@@ -201,9 +201,7 @@ _ALIASES = {'rax': ('rax', 'eax', 'ax', 'al'), 'rbx': ('rbx', 'ebx', 'bx', 'bl')
 for _i in range(8, 16):
     _ALIASES[f'r{_i}'] = (f'r{_i}', f'r{_i}d', f'r{_i}w', f'r{_i}b')
 _MNEM_RE = re.compile(
-    r'^(lea|mov|movabs|xor|movzbl|movzwl|movsbl|movswl|movslq|movsbq|'
-    r'movzbq|movzwq|add|sub|imul|and|or|shl|shr|sar|neg|not|pop|inc|dec|'
-    r'cdqe|movupd|movups|movdqa|movdqu|movaps|movapd)\s+(.*)$')
+    '^(lea|mov|movabs|xor|movzbl|movzwl|movsbl|movswl|movslq|movsbq|movzbq|movzwq|add|sub|imul|and|or|shl|shr|sar|neg|not|pop|inc|dec|cdqe|movupd|movups|movdqa|movdqu|movaps|movapd)\\s+(.*)\\Z', flags=re.ASCII)
 
 
 def _last_writer(rows, reg, before, window=16):
@@ -221,7 +219,7 @@ def _last_writer(rows, reg, before, window=16):
         src = parts[0] if len(parts) > 1 else ''
         out = {'addr': _hx(addr), 'text': text}
         if match.group(1) == 'lea':
-            found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
+            found = re.match('^(-?0x[0-9a-f]+)\\(%rsp\\)\\Z', src, flags=re.ASCII)
             if found:
                 out.update(form='lea_rsp', disp=int(found.group(1), 16))
             else:
@@ -231,10 +229,10 @@ def _last_writer(rows, reg, before, window=16):
             return dict(out, form='imm', value=0)
         if src.startswith('%'):
             return dict(out, form='reg', reg=src[1:])
-        found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
+        found = re.match('^(-?0x[0-9a-f]+)\\(%rsp\\)\\Z', src, flags=re.ASCII)
         if found:
             return dict(out, form='load_rsp', disp=int(found.group(1), 16))
-        found = re.match(r'^\$(-?0x[0-9a-f]+|\d+)$', src)
+        found = re.match('^\\$(-?0x[0-9a-f]+|\\d+)\\Z', src, flags=re.ASCII)
         if found:
             return dict(out, form='imm', value=int(found.group(1), 0))
         return dict(out, form='other', src=src)
