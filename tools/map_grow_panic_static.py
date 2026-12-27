@@ -69,6 +69,25 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -330,7 +349,7 @@ def _relocations(secs, data):
     rela = secs['.rela.dyn']
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
+        r_offset, r_info, r_addend = _unpack_from_strict('<QQq', data, offset)
         out[r_offset] = (r_info & 0xffffffff, r_addend, r_info >> 32)
     return out
 
@@ -343,7 +362,7 @@ def _dynsym_names(secs, data):
     dynsym = all_secs[ds_idx]
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     dynstr = all_secs[sh_link]
@@ -351,7 +370,7 @@ def _dynsym_names(secs, data):
     names = []
     for index in range(dynsym['size'] // 24):
         st_name, _info, _other, _shndx, _value, _size = \
-            struct.unpack_from('<IBBHQQ', data,
+            _unpack_from_strict('<IBBHQQ', data,
                                dynsym['offset'] + index * 24)
         if st_name >= dynstr['size']:
             raise ValueError(f'dynsym name offset {st_name} outside string table')
@@ -387,17 +406,17 @@ def _branch_to(read, start, body):
         if opcode in (0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77,
                       0x78, 0x79, 0x7a, 0x7b, 0x7c, 0x7d, 0x7e, 0x7f,
                       0xeb):
-            disp = struct.unpack_from('<b', body, i + 1)[0]
+            disp = _unpack_from_strict('<b', body, i + 1)[0]
             target = va + 2 + disp
         elif opcode == 0x0f and i + 5 < len(body) and \
                 0x80 <= body[i + 1] <= 0x8f:
-            disp = struct.unpack_from('<i', body, i + 2)[0]
+            disp = _unpack_from_strict('<i', body, i + 2)[0]
             target = va + 6 + disp
             if target in (STUB, TAIL):
                 found[va] = target
             continue
         elif opcode == 0xe9 and i + 4 < len(body):
-            disp = struct.unpack_from('<i', body, i + 1)[0]
+            disp = _unpack_from_strict('<i', body, i + 1)[0]
             target = va + 5 + disp
         if target in (STUB, TAIL):
             found[va] = target
@@ -623,7 +642,7 @@ def analyze(data):
         sites = []
         for i in range(len(text_bytes) - 4):
             if text_bytes[i] == 0xe8:
-                disp = struct.unpack_from('<i', text_bytes, i + 1)[0]
+                disp = _unpack_from_strict('<i', text_bytes, i + 1)[0]
                 if text['address'] + i + 5 + disp == target:
                     sites.append(text['address'] + i)
         if sites != want:
