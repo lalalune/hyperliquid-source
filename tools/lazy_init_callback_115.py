@@ -33,10 +33,19 @@ def _flag_byte(value, name):
     return value & 0xFF
 
 
+def _pinned_mask():
+    # MASK64 is the qword width: rebound, field18/amount
+    # subtracted at a foreign width and a live [inner]
+    # masked to the null qword.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
+    return (1 << 64) - 1
+
+
 def _qword(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
-    return value & MASK64
+    return value & _pinned_mask()
 
 
 def _exact_dict(value, name, keys=()):
@@ -68,7 +77,7 @@ def _is_null_qword(value):
         raise ValueError("pointer qword is not an exact integer: %r"
                          % (value,))
     return value is None or (type(value) is int
-                             and value & MASK64 == 0)
+                             and value & _pinned_mask() == 0)
 
 
 def callback(inner, amount):
@@ -84,7 +93,7 @@ def callback(inner, amount):
     # field18/amount are read only on the subtract arm.
     _exact_dict(inner, "inner", ("field18",))
     field18 = _qword(inner["field18"], "field18")
-    inner["field18"] = (field18 - _qword(amount, "amount")) & MASK64
+    inner["field18"] = (field18 - _qword(amount, "amount")) & _pinned_mask()
 
 
 def lazy_init(holder):
