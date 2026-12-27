@@ -249,6 +249,12 @@ def insertion_sort(container, lo, hi, key, tiebreak):
     past lo, if it is less than the element at lo the prefix is
     shifted right by one and it is stored at lo; otherwise the
     single-element insertion step finishes it."""
+    if type(lo) is not int or type(hi) is not int \
+            or not 0 <= lo <= hi <= len(container):
+        # An out-of-range hi sorted the prefix first and only
+        # then crashed in slot(), leaving a partially sorted
+        # container; a negative lo spelled a tail range.
+        raise ValueError("insertion_sort range out of bounds")
     for i in range(lo + 1, hi):
         if less_than(container.slot(i), container.slot(lo),
                      key, tiebreak):
