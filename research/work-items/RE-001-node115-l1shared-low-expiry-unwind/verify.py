@@ -166,7 +166,19 @@ def check_replay(r, *, links=None):
     require(r == original, 'expiry unwind report drift')
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = 'bf12c0fb7cefc53e9b206219fa6de1318013cd0b7053e6d8cc19c60304883e4d'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--builds', type=Path, help='reuse two explicitly built first/second directories')
