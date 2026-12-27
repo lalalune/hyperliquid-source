@@ -140,6 +140,17 @@ binary, all sections:
 
 Static evidence only; no captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -354,7 +365,7 @@ def _text(data):
 def _fde_bodies(data):
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    by_start = {f['start']: f for f in fs}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fs))
     return fs, starts, by_start
 
 
@@ -370,7 +381,7 @@ def _body_of(starts, by_start, va):
 def direct_call_census(data, targets):
     """E8 and E9 sites per target, as [site, opcode] pairs."""
     raw, base = _text(data)
-    found = {t: [] for t in targets}
+    found = strict_dict_comp(((t), ([])) for t in (targets))
     for op in (0xe8, 0xe9):
         for m in re.finditer(bytes([op]), raw):
             i = m.start()
@@ -380,7 +391,7 @@ def direct_call_census(data, targets):
             tgt = base + i + 5 + disp
             if tgt in found:
                 found[tgt].append([hex(base + i), hex(op)])
-    return {hex(k): v for k, v in found.items()}
+    return strict_dict_comp(((hex(k)), (v)) for k, v in (found.items()))
 
 
 def slot_call_census(data, slot):
@@ -406,7 +417,7 @@ def riprel_census(data, targets):
     corroborated for these two targets by a full objdump
     disassembly grep (see README)."""
     raw, base = _text(data)
-    hits = {t: set() for t in targets}
+    hits = strict_dict_comp(((t), (set())) for t in (targets))
     for m in re.finditer(
             rb'[\x48-\x4f][\x8d\x8b\x89\x3b\x39\x85\x63\x23\x2b\x03\x33]',
             raw):
@@ -433,8 +444,7 @@ def riprel_census(data, targets):
         tgt = base + i + 6 + disp
         if tgt in hits:
             hits[tgt].add(base + i)
-    return {hex(k): [hex(x) for x in sorted(v)]
-            for k, v in hits.items()}
+    return strict_dict_comp(((hex(k)), ([hex(x) for x in sorted(v)])) for k, v in (hits.items()))
 
 
 def fnv_bodies(data, starts, by_start):
@@ -671,7 +681,7 @@ def analyze(data):
         raise ValueError('grow rela entry layout changed')
 
     _, fs2, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs2}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs2))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
