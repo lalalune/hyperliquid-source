@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Extract the digest-bound Node115 option-registration contract without execution."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -80,8 +95,8 @@ def lsda_table(image, function):
         return None
     va = function['lsda']
     start = image.offset(va, 1)
-    section = next(s for s in image.sections if s['type'] != 8
-                   and s['address'] <= va < s['address'] + s['size'])
+    section = _next_required((s for s in image.sections if s['type'] != 8
+                   and s['address'] <= va < s['address'] + s['size']), "s matching s['type'] != 8 and s['address'] <= va < s['address'] + s['size']")
     end = section['offset'] + section['size']
     pos = start
 
