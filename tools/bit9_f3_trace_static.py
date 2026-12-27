@@ -65,6 +65,21 @@ private byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import os
@@ -931,7 +946,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
     instruction boundary whose operand target is `target`).
     Returns {"call": [sites], "jmp": [sites]} with hex strings.
     """
-    text_sec = next(s for s in secs if s["name"] == ".text")
+    text_sec = _next_required((s for s in secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
     blob = data[text_sec["offset"]:text_sec["offset"] + text_sec["size"]]
     base = text_sec["address"]
     raw = {"call": [], "jmp": []}
@@ -1096,8 +1111,8 @@ def analyse(data):
             raise ValueError(f"F3 placements changed: {f3_los}")
 
         # ---- trace the sole F3 placement ----
-        traced_row = next(t for t in tip["targets"]
-                          if parse_range(t["range"])[0] == TRACED)
+        traced_row = _next_required((t for t in tip["targets"]
+                          if parse_range(t["range"])[0] == TRACED), 't matching parse_range(t["range"])[0] == TRACED')
         tlo, thi = parse_range(traced_row["range"])
         targets_text, traced_insns = disassemble(snapshot, tlo, thi)
         trace, table_va = trace_f3_instance(
