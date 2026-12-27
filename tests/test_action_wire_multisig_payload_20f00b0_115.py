@@ -26,21 +26,34 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class MultiSigPayload20f00b0Test(unittest.TestCase):
-    def test_manifest_complete_and_clean(self) -> None:
-        manifest = PACKET / "MANIFEST.sha256"
-        self.assertTrue(manifest.is_file())
-        rows = [line.split("  ", 1) for line in manifest.read_text().splitlines() if line.strip()]
-        listed = {rel for _, rel in rows}
-        actual = {
-            str(p.relative_to(PACKET))
-            for p in PACKET.rglob("*")
-            if p.is_file() and "__pycache__" not in p.parts
-        } - {"MANIFEST.sha256"}
-        self.assertEqual(listed, actual, "MANIFEST.sha256 must pin 100% of committed packet files")
+    def test_manifest_complete_and_clean(self):
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual(list(PACKET.rglob("__pycache__")), [], "no __pycache__ allowed inside packet")
-        for digest, rel in rows:
-            self.assertEqual(sha256_file(PACKET / rel), digest, rel)
 
     def test_harness_source_hygiene(self) -> None:
         for root_rs in (
