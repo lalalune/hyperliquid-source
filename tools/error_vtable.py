@@ -103,6 +103,31 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -351,8 +376,8 @@ def slot_records(data, rel):
         require(kind == 'relative' and entry['type'] == 8
                 and entry['addend'] == want,
                 f'slot {slot:#x} is not RELATIVE to {want:#x}')
-        out.append({'slot': hex(slot), 'kind': 'relative',
-                    'target': hex(want)})
+        out.append({'slot': _hex_strict(slot), 'kind': 'relative',
+                    'target': _hex_strict(want)})
     return out
 
 
@@ -369,8 +394,8 @@ def bodies(data, fdes):
         require(fde is not None, f'{role} is not an FDE start')
         end = fde['end']
         blob = read(data, start, end - start)
-        out.append({'role': role, 'start': hex(start),
-                    'end': hex(end), 'bytes': end - start,
+        out.append({'role': role, 'start': _hex_strict(start),
+                    'end': _hex_strict(end), 'bytes': end - start,
                     'sha256': hashlib.sha256(blob).hexdigest()})
     return out
 
@@ -389,7 +414,7 @@ def all_pins(data):
         run_pins(data, role)
         for rel, want, label in PINS[role]:
             out.append({'body': role,
-                        'site': hex(BODIES[role] + rel),
+                        'site': _hex_strict(BODIES[role] + rel),
                         'bytes': want, 'label': label})
     return out
 
@@ -401,7 +426,7 @@ def string_records(data):
         got = read(data, va, length)
         require(got == text.encode(),
                 f'string {role} at {va:#x} changed')
-        out.append({'role': role, 'address': hex(va),
+        out.append({'role': role, 'address': _hex_strict(va),
                     'length': length, 'text': text})
     return out
 
@@ -432,28 +457,28 @@ def vtable_record(data, rel, fdes):
             'method GOT slot does not resolve to the method body')
     require(fdes.get(METHOD_BODY) is not None,
             'method body is not an FDE start')
-    landing = sorted(hex(o) for o in rel['map']
+    landing = sorted(_hex_strict(o) for o in rel['map']
                      if VTABLE <= o < VTABLE_HI)
-    require(landing == [hex(VTABLE), hex(VTABLE + 0x18)],
+    require(landing == [_hex_strict(VTABLE), _hex_strict(VTABLE + 0x18)],
             'relocations landing in the vtable changed')
-    return {'base': hex(VTABLE), 'size_bytes': 0x20,
+    return {'base': _hex_strict(VTABLE), 'size_bytes': 0x20,
             'section': '.data.rel.ro',
-            'drop_cell': hex(VTABLE),
-            'drop_in_place': hex(drop_e['addend']),
-            'size_cell': hex(VTABLE + 8), 'size': size,
-            'align_cell': hex(VTABLE + 0x10), 'align': align,
-            'method_cell': hex(VTABLE + 0x18),
-            'method_stub': hex(METHOD_STUB),
+            'drop_cell': _hex_strict(VTABLE),
+            'drop_in_place': _hex_strict(drop_e['addend']),
+            'size_cell': _hex_strict(VTABLE + 8), 'size': size,
+            'align_cell': _hex_strict(VTABLE + 0x10), 'align': align,
+            'method_cell': _hex_strict(VTABLE + 0x18),
+            'method_stub': _hex_strict(METHOD_STUB),
             'method_stub_bytes': stub.hex(),
-            'method_got_slot': hex(METHOD_SLOT),
-            'method_body': hex(METHOD_BODY),
+            'method_got_slot': _hex_strict(METHOD_SLOT),
+            'method_body': _hex_strict(METHOD_BODY),
             'relocations_landing': landing}
 
 
 def shared_method_census(data, rel, fdes):
     hits = sorted(o for o, e in rel['map'].items()
                   if e['type'] == 8 and e['addend'] == METHOD_STUB)
-    require(hex(METHOD_GOT_CELL) in [hex(h) for h in hits],
+    require(_hex_strict(METHOD_GOT_CELL) in [_hex_strict(h) for h in hits],
             'the .got cell naming the method stub is gone')
     bases = sorted(h - 0x18 for h in hits if h != METHOD_GOT_CELL)
     require(bases == SHARED_METHOD_VTABLES,
@@ -469,20 +494,20 @@ def shared_method_census(data, rel, fdes):
             '<QQ', read(data, base + 8, 16))
         require(size == 8 and align == 8,
                 f'shared vtable {base:#x} size/align changed')
-        out.append({'base': hex(base),
-                    'drop_in_place': hex(drop_e['addend']),
+        out.append({'base': _hex_strict(base),
+                    'drop_in_place': _hex_strict(drop_e['addend']),
                     'size': size, 'align': align,
                     'is_this_vtable': base == VTABLE})
     drops = [r['drop_in_place'] for r in out]
     require(len(set(drops)) == 30,
             'shared-method vtable drop census changed')
-    ours = [hex(o) for o, e in rel['map'].items()
+    ours = [_hex_strict(o) for o, e in rel['map'].items()
             if e['type'] == 8
             and e['addend'] == BODIES['error_drop']]
-    require(ours == [hex(VTABLE)],
+    require(ours == [_hex_strict(VTABLE)],
             'another vtable names the error_drop body')
-    return {'method_cells': [hex(h) for h in hits],
-            'got_cell': hex(METHOD_GOT_CELL),
+    return {'method_cells': [_hex_strict(h) for h in hits],
+            'got_cell': _hex_strict(METHOD_GOT_CELL),
             'vtable_count': len(out), 'vtables': out,
             'vtables_naming_error_drop': ours}
 
@@ -492,12 +517,12 @@ def jump_table_record(data):
     for tag in range(4):
         off = struct.unpack_from(
             '<i', read(data, JUMP_TABLE + tag * 4, 4))[0]
-        arms.append({'tag': tag, 'arm': hex(JUMP_TABLE + off)})
+        arms.append({'tag': tag, 'arm': _hex_strict(JUMP_TABLE + off)})
     require([a['arm'] for a in arms] == [
         '0x5ca7ecc', '0x5ca80fe', '0x5ca7f3f', '0x5ca8073'],
         'method jump-table arms changed')
-    return {'table': hex(JUMP_TABLE), 'arms': arms,
-            'kind_name_table': hex(KIND_NAME_TABLE)}
+    return {'table': _hex_strict(JUMP_TABLE), 'arms': arms,
+            'kind_name_table': _hex_strict(KIND_NAME_TABLE)}
 
 
 RIP_KINDS = {0x8d: 'lea', 0x8b: 'load', 0x89: 'store',
@@ -527,7 +552,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
         if i >= 0:
             f = fdes[starts[i]]
             if f['start'] <= va < f['end']:
-                return hex(f['start'])
+                return _hex_strict(f['start'])
         return None
 
     refs = []
@@ -537,8 +562,8 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
         disp = struct.unpack_from('<i', raw, m.start() + 3)[0]
         target = tb + m.start() + 7 + disp
         if lo <= target < hi:
-            refs.append({'site': hex(tb + m.start()),
-                         'target': hex(target),
+            refs.append({'site': _hex_strict(tb + m.start()),
+                         'target': _hex_strict(target),
                          'kind': RIP_KINDS[raw[m.start() + 1]],
                          'in_body': in_body(tb + m.start())})
     pat2 = re.compile(rb'(' + RIP_OPS + rb')(' + RIP_MODRM + rb')')
@@ -548,8 +573,8 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
         disp = struct.unpack_from('<i', raw, m.start() + 2)[0]
         target = tb + m.start() + 6 + disp
         if lo <= target < hi:
-            refs.append({'site': hex(tb + m.start()),
-                         'target': hex(target),
+            refs.append({'site': _hex_strict(tb + m.start()),
+                         'target': _hex_strict(target),
                          'kind': RIP_KINDS[raw[m.start()]],
                          'in_body': in_body(tb + m.start()),
                          'form': 'no_rex'})
@@ -579,11 +604,11 @@ def reference_census(data, rel, fdes):
         j = raw.find(needle, pos)
         if j < 0:
             break
-        movabs.append({'site': hex(tb + j)})
+        movabs.append({'site': _hex_strict(tb + j)})
         pos = j + 1
     require(movabs == [], 'a movabs immediate names the vtable')
 
-    addend_hits = [{'at': hex(o), 'addend': hex(e['addend'])}
+    addend_hits = [{'at': _hex_strict(o), 'addend': _hex_strict(e['addend'])}
                    for o, e in rel['map'].items()
                    if e['type'] == 8
                    and VTABLE <= e['addend'] < VTABLE_HI]
@@ -601,7 +626,7 @@ def reference_census(data, rel, fdes):
             v = struct.unpack_from('<Q', blob, i)[0]
             if v == VTABLE:
                 raw_hits.append({'section': s['name'],
-                                 'at': hex(s['address'] + i)})
+                                 'at': _hex_strict(s['address'] + i)})
     require(raw_hits == [], 'a raw data qword names the vtable')
 
     callers = []
@@ -615,8 +640,8 @@ def reference_census(data, rel, fdes):
             if i >= 0:
                 f = fdes[starts[i]]
                 if f['start'] <= tb + m.start() < f['end']:
-                    body = hex(f['start'])
-            callers.append({'site': hex(tb + m.start()),
+                    body = _hex_strict(f['start'])
+            callers.append({'site': _hex_strict(tb + m.start()),
                             'in_body': body})
     got = [(c['site'], c['in_body']) for c in callers]
     require(got == [tuple(x) for x in DROP_CALLERS],
@@ -639,8 +664,8 @@ def relro_record(data):
             require(p_va <= VTABLE
                     and VTABLE_HI <= p_va + p_memsz,
                     'PT_GNU_RELRO does not cover the vtable')
-            return {'start': hex(p_va),
-                    'end': hex(p_va + p_memsz),
+            return {'start': _hex_strict(p_va),
+                    'end': _hex_strict(p_va + p_memsz),
                     'covers_vtable': True}
     raise ValueError('no PT_GNU_RELRO segment')
 
