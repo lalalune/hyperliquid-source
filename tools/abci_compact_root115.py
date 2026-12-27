@@ -223,12 +223,15 @@ def _exact_tsv(headers, rows):
     if type(headers) not in (list, tuple) or not headers \
             or any(type(h) is not str for h in headers):
         raise ValueError('invalid TSV header')
+    if any(any(ch in h for ch in '\t\n\r\0') for h in headers):
+        raise ValueError('invalid TSV header')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid TSV rows')
     for row in rows:
         if type(row) not in (list, tuple) or len(row) != len(headers):
             raise ValueError('invalid TSV rows')
-        if any(type(cell) not in (str, int) for cell in row):
+        if any(type(cell) not in (str, int) or (type(cell) is str
+                and any(ch in cell for ch in '\t\n\r\0')) for cell in row):
             raise ValueError('invalid TSV rows')
     return rows
 
