@@ -108,6 +108,8 @@ def read_va(data, va, size):
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return off, data[off:off + size]
 
 
@@ -136,8 +138,12 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel or False:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
@@ -161,7 +167,12 @@ def direct_calls(data, targets):
         raise ValueError('direct calls requires exact bytes data')
     if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
         raise ValueError('direct calls requires exact bytes data and set of int targets')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    _secs = [s for s in sections(data) if s['name'] == '.text' and s['type'] != 8]
+    if len(_secs) != 1:
+        raise ValueError('expected one .text section')
+    sec = _secs[0]
+    if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated .text section')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = {t: [] for t in targets}, 0
     while True:
