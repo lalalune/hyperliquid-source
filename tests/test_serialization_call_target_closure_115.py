@@ -17,6 +17,7 @@ def stable(path):
 
 class SerializationCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'calltargets.py', 'got.tsv', 'offline.log', 'summary.json', 'targets.tsv', 'verify.py', 'vtable-targets.tsv', 'vtables.py'})
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual(len(lines), 9)
         for line in lines:
