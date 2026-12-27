@@ -56,6 +56,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-f64-scaling"
 ROOT = Path(__file__).resolve().parents[1]
@@ -976,7 +995,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -1108,7 +1127,7 @@ def _parse_eh_frame(data, base_va):
     while pos < n:
         if pos + 4 > n:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, pos)[0]
+        length = _unpack_from_strict("<I", data, pos)[0]
         if length == 0:
             if any(data[pos:n]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -1118,7 +1137,7 @@ def _parse_eh_frame(data, base_va):
         if length < 4 or pos + 4 + length > n:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = pos + 4 + length
-        cie_id = struct.unpack_from("<I", data, pos + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, pos + 4)[0]
         if cie_id == 0:
             body = pos + 8
             if body >= rec_end:
@@ -1191,8 +1210,8 @@ def _parse_eh_frame(data, base_va):
             if pos + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field = pos + 8
-            loc = struct.unpack_from("<i", data, field)[0] + field + base_va
-            rng = struct.unpack_from("<I", data, field + 4)[0]
+            loc = _unpack_from_strict("<i", data, field)[0] + field + base_va
+            rng = _unpack_from_strict("<I", data, field + 4)[0]
             _range_pair(loc, loc + rng, "FDE range")
             fdes.append((loc, loc + rng))
         pos = rec_end
@@ -1275,7 +1294,7 @@ def _rela_entries(data):
     _nm, _typ, _addr, off, size, entsize = sections[".rela.dyn"]
     if entsize != 24 or size % entsize:
         raise ValueError(".rela.dyn entry identity is not exact")
-    return [struct.unpack_from("<QQq", data, off + i * entsize)
+    return [_unpack_from_strict("<QQq", data, off + i * entsize)
             for i in range(size // entsize)]
 
 
@@ -1725,7 +1744,7 @@ def _validate_tables():
             _va(target, "dispatch target")
             if base + offset != target:
                 raise ValueError("dispatch entry is not exact")
-            shown = struct.unpack_from(
+            shown = _unpack_from_strict(
                 "<i", bytes.fromhex(raw_hex), index * 4)[0]
             if shown != offset:
                 raise ValueError("dispatch raw entry is not exact")
@@ -2000,7 +2019,7 @@ def _rela_relative(data, secs):
         raise ValueError('.rela.dyn span is outside the image')
     out = {}
     for i in range(size // 24):
-        slot, info, add = struct.unpack_from(
+        slot, info, add = _unpack_from_strict(
             '<QQq', data, off + i * 24)
         if info & 0xFFFFFFFF == 8:
             if slot in out and out[slot] != add:
@@ -2062,7 +2081,7 @@ def _location_at(data, secs, rel, slot):
         return None
     if off + 24 > len(data):
         return None
-    length, packed = struct.unpack_from('<QQ', data, off + 8)
+    length, packed = _unpack_from_strict('<QQ', data, off + 8)
     return (string, length, packed & 0xFFFFFFFF, packed >> 32)
 
 
@@ -2087,7 +2106,7 @@ def _lea_sites(data, secs, start, end):
             break
         modrm = body[j + 2]
         if (modrm >> 6) == 0 and (modrm & 0x07) == 0x05:
-            disp = struct.unpack_from('<i', body, j + 3)[0]
+            disp = _unpack_from_strict('<i', body, j + 3)[0]
             sites.append((start + j, start + j + 7 + disp))
         i = j + 2
     return sites
@@ -2128,7 +2147,7 @@ def _e8_sites(data, secs, wanted):
         j = body.find(b'\xe8', i)
         if j < 0 or j + 5 > len(body):
             break
-        disp = struct.unpack_from('<i', body, j + 1)[0]
+        disp = _unpack_from_strict('<i', body, j + 1)[0]
         tgt = addr + j + 5 + disp
         if tgt in sites:
             sites[tgt].append(addr + j)
@@ -2163,7 +2182,7 @@ def _eh_frame_records(data, sections):
     while pos < len(frame):
         if pos + 4 > len(frame):
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", frame, pos)[0]
+        length = _unpack_from_strict("<I", frame, pos)[0]
         if length == 0:
             terminated = True
             if any(frame[pos:]):
@@ -2176,7 +2195,7 @@ def _eh_frame_records(data, sections):
         if length < 4 or pos + 4 + length > len(frame):
             raise ValueError(".eh_frame record escapes the section")
         rec_end = pos + 4 + length
-        cie_delta = struct.unpack_from("<I", frame, pos + 4)[0]
+        cie_delta = _unpack_from_strict("<I", frame, pos + 4)[0]
         rec_va = base_va + pos
         if cie_delta == 0:
             body = pos + 8
@@ -2243,7 +2262,7 @@ def _eh_frame_records(data, sections):
                     if q + 4 > adata_end:
                         raise ValueError(
                             "CIE personality is truncated")
-                    rel = struct.unpack_from("<i", frame, q)[0]
+                    rel = _unpack_from_strict("<i", frame, q)[0]
                     cie["personality_slot"] = (
                         base_va + q + rel)
                     q += 4
@@ -2267,9 +2286,9 @@ def _eh_frame_records(data, sections):
             if pos + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field = pos + 8
-            begin = struct.unpack_from("<i", frame, field)[0] \
+            begin = _unpack_from_strict("<i", frame, field)[0] \
                 + base_va + field
-            rng = struct.unpack_from("<I", frame, field + 4)[0]
+            rng = _unpack_from_strict("<I", frame, field + 4)[0]
             _range_pair(begin, begin + rng, "FDE range")
             q = field + 8
             alen, q = _uleb(frame, q)
@@ -2281,7 +2300,7 @@ def _eh_frame_records(data, sections):
             if cie["lsda_encoding"] is not None:
                 if q + 4 > adata_end:
                     raise ValueError("FDE LSDA is truncated")
-                lsda = struct.unpack_from("<i", frame, q)[0] \
+                lsda = _unpack_from_strict("<i", frame, q)[0] \
                     + base_va + q
                 _va(lsda, "FDE LSDA")
                 q += 4
@@ -2305,7 +2324,7 @@ def _rel32_census_scan(text_bytes, text_va, opcode, target):
     found = {}
     for i in range(max(len(text_bytes) - 4, 0)):
         if text_bytes[i] == opcode:
-            rel = struct.unpack_from("<i", text_bytes, i + 1)[0]
+            rel = _unpack_from_strict("<i", text_bytes, i + 1)[0]
             va = text_va + i
             if va + 5 + rel == target:
                 found[va] = text_bytes[i:i + 5].hex()
@@ -2460,7 +2479,7 @@ def verify(data=None):
                     f"Dispatch table raw bytes changed at "
                     f"{table['base']}")
             for entry in table['entries']:
-                value = struct.unpack_from(
+                value = _unpack_from_strict(
                     '<i', raw, entry['index'] * 4)[0]
                 if value != entry['offset'] or base + value != int(
                         entry['target'], 16):
@@ -2482,7 +2501,7 @@ def verify(data=None):
             if off != int(rec['file_offset'], 16):
                 raise ValueError(
                     f"Location offset changed for {rec['slot']}")
-            length, packed = struct.unpack_from('<QQ', data, off + 8)
+            length, packed = _unpack_from_strict('<QQ', data, off + 8)
             if length != rec['length'] or (
                     packed & 0xFFFFFFFF) != rec['line'] or (
                     packed >> 32) != rec['col']:
