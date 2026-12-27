@@ -14,6 +14,17 @@ slot are recording contract stubs.  Every comparison is machine bytes against th
     python3 tools/ripemd160_precompile_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -69,7 +80,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -110,7 +121,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -904,7 +915,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1954,7 +1965,7 @@ def function_rows(image):
 
 def slot_rows(image):
     rows = []
-    rel = {slot: (kind, sym, add) for slot, kind, add, sym in image.relocations()}
+    rel = strict_dict_comp(((slot), ((kind, sym, add))) for slot, kind, add, sym in (image.relocations()))
     for role, slot in (("table entry sha256 body", TABLE_SLOT - 8), ("table entry ripemd body", TABLE_SLOT),
                        ("compress pointer", COMPRESS_SLOT), ("sha256 compress pointer", 0x64E1420), ("memcpy import", MEMCPY_SLOT), ("memset import", MEMSET_SLOT),
                        ("panic pointer", PANIC_SLOT)):
