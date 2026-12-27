@@ -109,7 +109,7 @@ def _native_launcher(directory):
     return (directory / name).is_file()
 
 
-_GHIDRA_DIR = re.compile(r'ghidra_(\d+(?:\.\d+)*)_PUBLIC')
+_GHIDRA_DIR = re.compile('ghidra_(\\d+(?:\\.\\d+)*)_PUBLIC', flags=re.ASCII)
 
 
 def _ghidra_version_key(directory):
