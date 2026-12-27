@@ -31,6 +31,21 @@ original per-field writer therefore sits above the drivers' element
 argument; the drivers' own E8 callers are censused as the boundary
 and are not traced, per the one-level rule of the lane brief.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -1261,7 +1276,7 @@ def _dynsym_name(data, secs, index):
     """Resolve a .dynsym index to its symbol name via sh_link."""
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = _next_required((i for i, s in enumerate(secs) if s['type'] == 11), "i matching s['type'] == 11")
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
@@ -1535,7 +1550,7 @@ def _census_body(data, secs, start, end):
 
 def _e8_callers(data, secs, ordered, targets):
     """Binary-wide E8 census: target -> [(site, (fde_start, fde_end))]."""
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
