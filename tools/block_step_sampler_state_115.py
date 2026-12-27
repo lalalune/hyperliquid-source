@@ -284,6 +284,22 @@ def bind(data, fdes):
 
 
 def render(result):
+    # The recursive check (and json.dumps after it) recurses
+    # once per nesting level, so deeply nested exact evidence
+    # (a few thousand nested lists, depth only) crashes with
+    # RecursionError instead of refusing with ValueError like
+    # every other malformed-evidence path here. Bound nesting
+    # depth iteratively first; real packets nest a few levels.
+    _stack = [(result, 0)]
+    while _stack:
+        _value, _depth = _stack.pop()
+        if _depth > 200:
+            raise ValueError(
+                'render requires at most 200 nesting levels')
+        if type(_value) is dict:
+            _stack.extend((v, _depth + 1) for v in _value.values())
+        elif type(_value) in (list, tuple):
+            _stack.extend((v, _depth + 1) for v in _value)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
