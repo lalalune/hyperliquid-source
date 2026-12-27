@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-014-node115-field-adapter-byte-arm'
@@ -152,7 +177,7 @@ def truth_table():
             for byte in [LF,0x61]:
                 row=byte_arm(flag_set,indent_al or 0,byte)
                 rows.append({'flag_set':flag_set,'indent_al':indent_al,
-                             'byte':hex(byte),**row})
+                             'byte':_hex_strict(byte),**row})
     return rows
 
 
@@ -216,25 +241,25 @@ def analyze(data):
     frames={}
     for kind in ['fde','cie']:
         va=fdes[(OWNER[0],OWNER[1])][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-        frames[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-    owner={'role':'adapter_table_byte_callee','start':hex(OWNER[0]),'end':hex(OWNER[1]),
-           'file_offset':hex(offset),'bytes':OWNER[1]-OWNER[0],'sha256':OWNER[2],'frames':frames}
-    table={'va':hex(TABLE),'header_words':[hex(w) for w in HEADER_WORDS],
-           'slots':[{'offset':slot,'slot':hex(TABLE+slot),'target':hex(SLOTS[slot]),
+        frames[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+    owner={'role':'adapter_table_byte_callee','start':_hex_strict(OWNER[0]),'end':_hex_strict(OWNER[1]),
+           'file_offset':_hex_strict(offset),'bytes':OWNER[1]-OWNER[0],'sha256':OWNER[2],'frames':frames}
+    table={'va':_hex_strict(TABLE),'header_words':[_hex_strict(w) for w in HEADER_WORDS],
+           'slots':[{'offset':slot,'slot':_hex_strict(TABLE+slot),'target':_hex_strict(SLOTS[slot]),
                      'status':SLOT_ROLES[slot]} for slot in sorted(SLOTS)]}
-    protocol={'state':{'data_offset':hex(constants['data_offset']),
-                       'table_offset':hex(constants['table_offset']),
-                       'flag_pointer_offset':hex(constants['flag_offset'])},
-              'flag_test':{'site':'0x1686b86','branch':'0x1686b8a','taken_target':hex(FLAG_TARGET)},
-              'indent':{'literal_va':hex(LITERAL_VA),'literal':'    ','length':constants['indent_length'],
-                        'method_offset':hex(INDENT_METHOD),'call_site':'0x1686ba1',
+    protocol={'state':{'data_offset':_hex_strict(constants['data_offset']),
+                       'table_offset':_hex_strict(constants['table_offset']),
+                       'flag_pointer_offset':_hex_strict(constants['flag_offset'])},
+              'flag_test':{'site':'0x1686b86','branch':'0x1686b8a','taken_target':_hex_strict(FLAG_TARGET)},
+              'indent':{'literal_va':_hex_strict(LITERAL_VA),'literal':'    ','length':constants['indent_length'],
+                        'method_offset':_hex_strict(INDENT_METHOD),'call_site':'0x1686ba1',
                         'result_test':'0x1686ba8','result_branch':'0x1686baa'},
               'error_return':{'site':'0x1686bac','result':'AL = 1','flag_written':False},
               'flag_update':{'compare_site':'0x1686bb7','constant':LF,'store_site':'0x1686bba'},
-              'byte_tail':{'method_offset':hex(BYTE_METHOD),'load_site':'0x1686bbe','jump_site':'0x1686bcd'}}
+              'byte_tail':{'method_offset':_hex_strict(BYTE_METHOD),'load_site':'0x1686bbe','jump_site':'0x1686bcd'}}
     return {'target_sha256':SHA,'owner':owner,'adapter_table':table,'protocol':protocol,
             'truth_table':truth_table(),
-            'census':{'direct_callers':0,'relocation_references':[hex(TABLE+32)],
+            'census':{'direct_callers':0,'relocation_references':[_hex_strict(TABLE+32)],
                       'raw_va_occurrences':occurrences},
             'captured_code_executed':False,'limits':LIMITS}
 
