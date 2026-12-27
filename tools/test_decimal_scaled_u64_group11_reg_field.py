@@ -4,7 +4,7 @@ import os
 import sys
 import unittest
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decimal_scaled_u64 as mod  # noqa: E402
 
 VA = 0x1000
