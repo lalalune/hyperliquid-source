@@ -231,7 +231,11 @@ def _ghidra_version(ghidra):
         return None
     version = None
     for line in text.splitlines():
-        match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
+        # java.util.Properties also spells the separator as bare
+        # whitespace ('application.version 11.4.2'); requiring = or :
+        # reported no version for that canonical spelling.
+        match = re.match(
+            r'\s*application\.version(?:\s*[=:]\s*|\s+)(.*?)\s*$', line)
         if match:
             version = match.group(1) or None
     return version
