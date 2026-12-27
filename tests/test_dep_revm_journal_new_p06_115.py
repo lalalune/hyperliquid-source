@@ -69,6 +69,8 @@ class RevmJournalNewTests(unittest.TestCase):
             census.check(self.image, self.blob, doc)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-p06-revm-journal-new/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'REVM-CONTEXT-LICENSE-MIT', 'bodies.bin', 'build.sh', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_revm/Cargo.toml', 'harness/bin_revm/src/main.rs', 'harness/lib_revm/Cargo.toml', 'harness/lib_revm/src/lib.rs', 'offline.log', 'records.json'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         listed = dict(reversed(line.split("  ", 1)) for line in lines)
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
