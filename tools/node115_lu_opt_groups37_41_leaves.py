@@ -24,6 +24,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -317,9 +342,9 @@ def main():
             ok(data[nameva:nm_end].decode() == name,
                "%s name addend resolves to %r" % (name, data[nameva:nm_end]))
         size, cmp_line, store_line, slot, fval = EXPECT[name]
-        ok(leaf["value"].endswith(hex(slot)),
+        ok(leaf["value"].endswith(_hex_strict(slot)),
            "%s records value slot mismatch" % name)
-        ok(leaf["file_value"] == hex(fval),
+        ok(leaf["file_value"] == _hex_strict(fval),
            "%s records file value mismatch" % name)
         fmt = {1: "B", 4: "I", 8: "Q"}[size]
         ok(struct.unpack_from("<" + fmt, data, slot - 0x3000)[0] == fval,
@@ -327,8 +352,8 @@ def main():
         text = "\n".join(stored)
         lea_targets = re.findall(r"lea\s+0x[0-9a-f]+\(%rip\),%r\w+\s+# ([0-9a-f]+)",
                                  text)
-        ok(hex(slot) in ["0x" + t for t in lea_targets],
-           "%s lea target %s not found" % (name, hex(slot)))
+        ok(_hex_strict(slot) in ["0x" + t for t in lea_targets],
+           "%s lea target %s not found" % (name, _hex_strict(slot)))
         ok("mov    $0x1" in text, "%s write->1 marker missing" % name)
         ok(cmp_line in text, "%s exact-size cmp missing" % name)
         ok(store_line in text, "%s exact-size store missing" % name)
