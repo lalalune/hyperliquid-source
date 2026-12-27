@@ -326,6 +326,8 @@ class Generated(unittest.TestCase):
             finally:
                 sys.argv = old
             names = sorted(p.name for p in Path(tmp).iterdir())
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/exchange-token-decimal-scaling-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'call_sites.tsv', 'callees.tsv', 'cases.tsv', 'controls.tsv', 'locations.tsv', 'measure.json', 'outcomes.tsv', 'scale_by_difference.tsv', 'scaler_by_exponent.tsv'])
             self.assertEqual(names, sorted(p.name for p in FOLDER.iterdir() if p.name not in ("README.md", "MANIFEST.sha256")))
             for name in names:
                 self.assertEqual((Path(tmp) / name).read_bytes(), (FOLDER / name).read_bytes(), name)
