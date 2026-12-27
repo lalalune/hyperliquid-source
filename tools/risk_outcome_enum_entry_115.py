@@ -26,6 +26,17 @@ Every interpreted result is compared with an independent pure-Python
 reconstruction; deliberately wrong reconstructions and corrupted code bytes
 must be caught.  The capture is never executed and no external program runs.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -319,7 +330,7 @@ class Rig:
                 slots.append(r.rm[4])
         if len(direct) != 10 or len(slots) != 4:
             raise Reject('entry 0x%x has %d direct and %d slot callees' % (entry, len(direct), len(slots)))
-        return rows, dict(zip(direct[:8], ENTRY_ROLES)), dict(zip(slots, SLOT_ROLES))
+        return rows, strict_dict(zip(direct[:8], ENTRY_ROLES)), strict_dict(zip(slots, SLOT_ROLES))
 
     def null_roles(self, va):
         rows = base.linear(self.image, va, self.by_start[va]['end'])
@@ -330,7 +341,7 @@ class Rig:
         slots = sorted(set(r.rm[4] for r in rows if r.op == 'callslot'))
         if len(direct) != 4 or len(slots) != 1:
             raise Reject('null matcher 0x%x callee shape differs' % va)
-        return dict(zip(direct, ('peek_error', 'error_at', 'peek_invalid_type', 'fix_position'))), slots[0]
+        return strict_dict(zip(direct, ('peek_error', 'error_at', 'peek_invalid_type', 'fix_position'))), slots[0]
 
 
 def make_stubs(rig, entry, fam, key, ident, null, payloads, errors):
