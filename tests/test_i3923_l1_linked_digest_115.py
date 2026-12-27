@@ -17,6 +17,8 @@ RANGES = [(0x457CF60, 0x457D46F)]
 
 class LinkedDigest(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-l1-linked-digest-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'harness/.gitignore', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/allocator/Cargo.toml', 'harness/allocator/src/lib.rs', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/digest/Cargo.toml', 'harness/digest/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'source_controls.py', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
