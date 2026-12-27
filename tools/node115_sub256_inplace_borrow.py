@@ -14,6 +14,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -296,7 +315,7 @@ def frame_record(data, secs, fdes, cies, start, end):
     record = dict(f)
     for name, va in [('fde', f['fde']), ('cie', f['cie'])]:
         p = offset(secs, va, 4)
-        size = 4 + struct.unpack_from('<I', data, p)[0]
+        size = 4 + _unpack_from_strict('<I', data, p)[0]
         record[name + '_file_offset'] = p
         record[name + '_hex'] = read_va(data, secs, va, size).hex()
     record['cie_fields'] = cies[f['cie']]
@@ -316,7 +335,7 @@ def scan_rel32(data, text, target):
             if p < 0:
                 break
             site = text['address'] + p - text['offset']
-            if site + 5 + struct.unpack_from('<i', data, p + 1)[0] == target:
+            if site + 5 + _unpack_from_strict('<i', data, p + 1)[0] == target:
                 hits.append({'site': site, 'opcode': opcode, 'hex': data[p:p + 5].hex(),
                              'target': target})
             p += 1
@@ -329,14 +348,14 @@ def source_location(data, secs, owner_rows):
            and lea['operands'][1].get('target') == 0x64768d8, 'source Location LEA changed')
     loc = lea['operands'][1]['target']
     p = offset(secs, loc, 24)
-    pointer, length, line, column = struct.unpack_from('<QQII', data, p)
+    pointer, length, line, column = _unpack_from_strict('<QQII', data, p)
     demand((pointer, length, line, column) == (0, 19, 119, 33), 'source Location fields changed')
     rel = [s for s in secs if s['name'] == '.rela.dyn']
     demand(len(rel) == 1 and rel[0]['size'] % 24 == 0, 'relocation section')
     rel = rel[0]
     found = []
     for q in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, q)
+        slot, info, addend = _unpack_from_strict('<QQq', data, q)
         if slot == loc:
             found.append((q, info, addend))
     demand(len(found) == 1 and found[0][1:] == (8, 0x432b6f), 'Location relocation changed')
