@@ -38,6 +38,7 @@ def _filter_evidence(ev: dict, wins: list[dict]) -> dict:
 
 class SerializationDropsAndDecodersWave2Test(unittest.TestCase):
     def test_manifest_and_rust_unit_tests(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'Cargo.lock', 'Cargo.toml', 'README.md', 'app/Cargo.toml', 'app/src/main.rs', 'bincode_fork/Cargo.toml', 'bincode_fork/src/lib.rs', 'bodies.bin', 'rebuild.py', 'records.json'})
         manifest = PACKET / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
         self.assertEqual(len(entries), 10)
