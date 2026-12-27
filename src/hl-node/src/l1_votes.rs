@@ -7,10 +7,14 @@
 //! action: the vote stays decided. The evidence is in
 //! `research/work-items/RE-010-node115-l1-vote-block`,
 //! `RE-010-node115-l1-vote-apply` and `RE-010-node115-l1-vote-outcome`.
+//!
+//! A decided `XX` for the tracker `v` also decides votes: `RE-009-i3923-l1-vote-recheck-115`
+//! and `RE-009-i3923-hard-policy-recheck-apply-115`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use action_dispatch::l1_vote::{TrackedVote, TrackerTime, VoteKey, VoteRound, VoteStaking, VoteTracker};
+use action_dispatch::l1_vote_recheck::set_signer_fraction_and_decide;
 use action_dispatch::selection::DispatchError;
 use action_wire::Address;
 use action_wire::user::nested::NestedAction;
@@ -161,6 +165,26 @@ impl L1Votes {
         }
     }
 
+    /// `XX` for the tracker `v`: the share of `members` that a vote needs.
+    /// `0x2beecd0` then changes the state for each open vote that has enough
+    /// now, in the order of the keys. A refusal of one goes nowhere
+    /// (`0x2c94f00`) and the others follow. `Err` refuses the block. #115 also
+    /// stores the second number of the policy, which nothing is known to read.
+    pub(crate) fn set_signer_fraction(
+        &mut self,
+        fraction: f64,
+        members: &BTreeSet<Address>,
+        now: JailingTime,
+        mut targets: Targets<'_>,
+    ) -> Result<(), String> {
+        let VoteTracker { tracked, signer_fraction, enabled } = &mut self.tracker;
+        *signer_fraction = fraction;
+        for key in set_signer_fraction_and_decide(tracked, *enabled, fraction, tracker_time(now), members) {
+            let _refusal = targets.reborrow().apply(&key)?;
+        }
+        Ok(())
+    }
+
     /// `0x3691520`. Whether the vote decided.
     fn count(&mut self, key: &VoteKey, signer: Address, voters: Voters<'_>) -> Result<Result<bool, u16>, String> {
         let Voters { validators, delegations, limit, members, chain, now } = voters;
@@ -216,6 +240,11 @@ impl L1Votes {
             votes.tracker.tracked.insert(key(row)?, tracked(vote));
         }
         Ok(Some(votes))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn tracker_mut(&mut self) -> &mut VoteTracker<VoteKey> {
+        &mut self.tracker
     }
 
     #[cfg(test)]
@@ -312,6 +341,19 @@ fn tracked(row: VoteRow) -> TrackedVote {
 }
 
 impl Targets<'_> {
+    fn reborrow(&mut self) -> Targets<'_> {
+        Targets {
+            restricted: self.restricted,
+            deployment: self.deployment.as_deref_mut(),
+            outcomes: self.outcomes.as_deref_mut(),
+            spot: self.spot,
+            ids: self.ids,
+            books: self.books,
+            venue: self.venue,
+            ..*self
+        }
+    }
+
     /// `0x2913750`. `Err` is where hl-node lacks the state that the vote changes.
     fn apply(self, key: &VoteKey) -> Result<Result<(), u16>, String> {
         let deployment = self.deployment.ok_or("a decided vote needs the deployment state");
