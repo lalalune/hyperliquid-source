@@ -69,6 +69,17 @@ fails, and prints the same success line.  Importing this
 module mutates nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import collections
 import hashlib
@@ -143,8 +154,8 @@ JUMPS = {
     "r18_wait": (),
     "r28_wait": (),
 }
-RET_SITES = {name: () for name in EXHIBIT_NAMES}
-NOP_COUNTS = {name: 0 for name in EXHIBIT_NAMES}
+RET_SITES = strict_dict_comp(((name), (())) for name in (EXHIBIT_NAMES))
+NOP_COUNTS = strict_dict_comp(((name), (0)) for name in (EXHIBIT_NAMES))
 REL32_CHECKS = [
     (0x63CFEF2, HELPER, "g_wait call 1"), (0x63CFF0A, HELPER, "g_wait call 2"),
     (0x6364334, HELPER, "r38_wait call"), (0x63B5B2C, HELPER, "r18_wait call"),
@@ -1637,7 +1648,7 @@ def _check_packet(packet):
              and census["rela_dyn_entries"] == EXPECT_RELA
              and census["rela_dyn_addend_hits"] == 0,
              "records census is not exact")
-    dist = {int(k): v for k, v in census["sites_per_fde"].items()}
+    dist = strict_dict_comp(((int(k)), (v)) for k, v in (census["sites_per_fde"].items()))
     _require(sum(dist.values()) == 385
              and sum(k * v for k, v in dist.items()) == 474
              and census["largest_caller_fde"]["sites"] == 18
