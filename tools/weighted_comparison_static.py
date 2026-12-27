@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-weighted-comparison'
@@ -158,7 +183,7 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for role,(a,b,_,count) in OWNERS.items():
-            rows=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in _split_ascii_lines(frames) if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native weighted FDE disagreement')
             lines.extend(rows)
@@ -170,7 +195,7 @@ def generate(binary,output):
                 raise ValueError('native weighted count/instruction boundary disagreement')
             (output/f'{role}.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
         raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True)
-        selected=[l for l in raw.splitlines() if l.startswith(('0000000006475bd8 ','00000000064dfb50 '))]
+        selected=[l for l in _split_ascii_lines(raw) if l.startswith(('0000000006475bd8 ','00000000064dfb50 '))]
         if len(selected)!=2 or 'memcmp@GLIBC_2.2.5' not in '\n'.join(selected):
             raise ValueError('native weighted source/import relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(selected)+'\n').encode('utf-8'))
