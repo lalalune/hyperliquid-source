@@ -39,6 +39,21 @@ are hash- and pin-pinned only; the lookup callee (1,541 B)
 and its helper (247 B) are exported in full.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import re
@@ -782,7 +797,7 @@ def rip_references(data, target):
     """Every rip-relative reference to target in .text (the
     series census: REX-prefixed modrm-checked scan plus the
     FF 15/FF 25 forms)."""
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
@@ -860,7 +875,7 @@ def slot_census(data):
 def gate_call_census(data):
     """Direct E8/E9 callers of both gates across .text, plus
     the (empty) set of relocation addends naming a gate."""
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
