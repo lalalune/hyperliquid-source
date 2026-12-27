@@ -17,7 +17,7 @@ import sys
 import unicodedata
 
 
-VALID_MODULE = re.compile(r'[_a-z]\w*\.py$', re.IGNORECASE)
+VALID_MODULE = re.compile('[_a-z]\\w*\\.py\\Z', (re.IGNORECASE) | re.ASCII)
 
 
 def _is_test_name(name):
