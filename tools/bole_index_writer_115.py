@@ -356,6 +356,53 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x00 and window[pos + 1] == 0x12) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x00 and window[pos + 2] == 0x12)):
+        # AVX VEX.128 move high packed
+        # single-precision floats
+        # (VEX.128.0F.WIG 12 /r
+        # vmovhlps, pp=none): dest xmm
+        # in ModRM reg field (VEX.R
+        # inverted), first source xmm
+        # in VEX.vvvv (inverted),
+        # second source xmm in ModRM
+        # r/m (VEX.B inverted in the
+        # C4 form).  Register form
+        # only: mod != 3 with opcode
+        # 12 is vmovlps (load low
+        # qword from memory), a
+        # separate variant, so a
+        # memory operand is rejected
+        # here.  L=1, pp=66 (vmovlpd
+        # memory form, invalid with
+        # mod=3), pp=F3/F2, m-mmmm
+        # 0F38/0F3A, other opcodes and
+        # any legacy prefix or REX
+        # before the VEX prefix are
+        # all rejected; the EVEX form
+        # is a separate encoding.
+        # VEX.W is ignored (WIG, C4
+        # form): W=0 and W=1 decode
+        # the same, native-verified.
+        # Operand width 8 matches the
+        # legacy movhlps convention.
+        op = "vmovhlps"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_b = 0
+            cc = (~(window[pos] >> 3)) & 15
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            cc = (~(window[pos + 1] >> 3)) & 15
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError(
+                "vmovhlps memory operand (vmovlps) at %#x" % va)
+        return finish(op, ("x", reg | vex_r), ("x", rm | vex_b), 8, cc=cc)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1490,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovhlps":
+            # AVX VEX.128 move high packed
+            # single-precision floats
+            # (VEX.128.0F.WIG 12 /r,
+            # register form only): dest
+            # bits 63:0 are the second
+            # source (r/m xmm) bits
+            # 127:64 and dest bits 127:64
+            # are the first source (xmm
+            # in cc, VEX.vvvv) bits
+            # 127:64, copied bit-exact
+            # with no NaN quieting; both
+            # source low qwords and the
+            # old dest are ignored
+            # (unlike legacy movhlps,
+            # which preserves the old
+            # dest high qword).  Both
+            # sources are read before
+            # dest is written, so dest
+            # may alias either source.
+            # Native-verified incl. C4
+            # W=0/W=1 (WIG), high
+            # registers, sNaN bit-exact,
+            # sentinel old dest, and
+            # aliasing dest with the
+            # first source, the second
+            # source, or both.
+            source1 = self.xmm[row.cc & 15]
+            source2 = self.xmm[row.b[1]]
+            self.xmm[row.a[1]] = (source1 >> 64 << 64) | (source2 >> 64)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
