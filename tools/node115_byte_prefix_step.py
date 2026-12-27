@@ -9,6 +9,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -76,7 +95,7 @@ def direct_refs(data, text):
             if pos < 0:
                 break
             va = text['address'] + pos - lo
-            if va + 5 + struct.unpack_from('<i', data, pos + 1)[0] == START:
+            if va + 5 + _unpack_from_strict('<i', data, pos + 1)[0] == START:
                 result.append({'address': va, 'bytes': bytes(data[pos:pos+5]).hex(),
                                'opcode': op.hex(), 'target': START})
             pos += 1
@@ -105,7 +124,7 @@ def inspect(data, authenticate=True):
     frame = next(s for s in secs if s['name'] == '.eh_frame')
     def frame_record(va):
         p = frame['offset'] + va - frame['address']
-        length = struct.unpack_from('<I', data, p)[0]
+        length = _unpack_from_strict('<I', data, p)[0]
         return bytes(data[p:p+4+length]).hex()
     off = text['offset'] + START - text['address']
     body = bytes(data[off:off+END-START])
