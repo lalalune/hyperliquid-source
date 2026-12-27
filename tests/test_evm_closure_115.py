@@ -32,6 +32,8 @@ class TestEvmClosure115(unittest.TestCase):
         self.assertIn("5/5 negative controls rejected", res.stdout)
 
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-evm-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json', 'verify.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = verify_packets.parse_manifest(manifest)
         self.assertEqual(len(rows), 3)
