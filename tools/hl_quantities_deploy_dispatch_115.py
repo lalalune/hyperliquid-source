@@ -667,6 +667,17 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC2 and not opsize and not rep and not repne:
+            # cmpps: packed single compare, imm8 predicate.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmpps", ("x", reg), rm, 16, target=value)
+        if two == 0x50 and not opsize and not rep and not repne:
+            # movmskps: sign bits of the four single lanes.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1244,6 +1255,26 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "cmpps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pred = row.target & 7
+            value = 0
+            for lane in range(4):
+                def single(bits):
+                    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                one = single(left >> (32 * lane))
+                two_ = single(right >> (32 * lane))
+                unordered = math.isnan(one) or math.isnan(two_)
+                hit = {0: one == two_, 1: one < two_, 2: one <= two_,
+                       3: unordered, 4: one != two_, 5: not one < two_,
+                       6: not one <= two_, 7: not unordered}[pred]
+                if hit:
+                    value |= MASK[4] << (32 * lane)
+            self.xmm[row.a[1]] = value
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((value >> (32 * lane + 31)) & 1) << lane
+                                   for lane in range(4)))
         else:
             self.step_vector(row, op)
         return row.next
