@@ -250,7 +250,7 @@ def build(binary,rustc,output):
             'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(original),
             'source_sha256':sha(source.encode()),'rustc':version,'commands':commands,
             'authorized_offline_python_instruction_evaluation':True,'native_capture_executed':False}
-    (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n')
+    (output/'build-result.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     return report
 
 
@@ -261,4 +261,4 @@ if __name__=='__main__':
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     report=build(args.binary,args.rustc,args.output)
-    print(json.dumps({k:report[k] for k in ('rows','distinct_inputs','profiles','compiled_mutants','raw_own_rlib_equal')}))
+    print(json.dumps({k:report[k] for k in ('rows','distinct_inputs','profiles','compiled_mutants','raw_own_rlib_equal')}, sort_keys=True))
