@@ -4,6 +4,14 @@
 All records are read from ELF file bytes. No target execution or external tool
 is used. Captured code windows are evidence only; they are never executed.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -430,7 +438,7 @@ def file_offset(rows, va, size):
 
 
 def frozen(actual, expected):
-    if actual != bytes.fromhex(expected):
+    if actual != strict_fromhex(expected):
         raise ValueError('frozen instruction window differs')
 
 
