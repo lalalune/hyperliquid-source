@@ -538,7 +538,8 @@ def generate_cases():
     rows += _gen_write_trace(rng)
     rows += _gen_header_footer(rng, "write_header")
     rows += _gen_header_footer(rng, "write_footer")
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
