@@ -340,8 +340,7 @@ def disasm_rows(data, start, end):
     finally:
         Path(name).unlink()
     rows = []
-    pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*'
-                     r'\t(.*)$')
+    pat = re.compile('^\\s+([0-9a-f]+):\\t((?:[0-9a-f]{2} )+)\\s*\\t(.*)\\Z', flags=re.ASCII)
     for line in text.splitlines():
         m = pat.match(line)
         if m:
@@ -641,8 +640,8 @@ def dispatcher_loop(data):
     tail = None
     for va, ins in rows:
         text = ins.split('#')[0].strip()
-        m = re.match(r'^(j[a-z]+)\s+([0-9a-f]+)(?:\s*<.*>)?$',
-                     text)
+        m = re.match('^(j[a-z]+)\\s+([0-9a-f]+)(?:\\s*<.*>)?\\Z',
+                     text, flags=re.ASCII)
         if m:
             tgt = int(m.group(2), 16)
             if tgt < va:
