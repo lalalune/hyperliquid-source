@@ -27,7 +27,8 @@ def run(code_hex, rax, rcx, slot):
     machine.r[0], machine.r[1] = rax, rcx
     machine.write(mod.SP0 - 8, slot.to_bytes(8, 'little'))
     result = machine.run(VA)
-    assert result == ('ret',)
+    if not (result == ('ret',)):
+        raise AssertionError("result == ('ret',)")
     return machine, int.from_bytes(machine.read(mod.SP0 - 8, 8), 'little')
 
 
