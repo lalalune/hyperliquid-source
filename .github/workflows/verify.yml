@@ -119,11 +119,14 @@ jobs:
               echo tests/test_makefile_setup_python_deps.py >> changed.txt
               echo tests/test_docs_reverse_engineering_setup.py >> changed.txt
             fi
-            # The devcontainer test pins .devcontainer/Dockerfile against
-            # .nvmrc, package.json and config/rea.json, none of which select
-            # it (CI never builds the devcontainer), so select it explicitly.
-            if git diff --name-only HEAD^1 HEAD -- .devcontainer/Dockerfile .nvmrc package.json config/rea.json | grep -q .; then
+            # The devcontainer tests pin .devcontainer/Dockerfile against
+            # .nvmrc, package.json and config/rea.json, and
+            # .devcontainer/devcontainer.json against the Dockerfile and
+            # scripts/setup.sh, none of which select them (CI never builds
+            # the devcontainer), so select them explicitly.
+            if git diff --name-only HEAD^1 HEAD -- .devcontainer/Dockerfile .devcontainer/devcontainer.json .nvmrc package.json config/rea.json | grep -q .; then
               echo tests/test_devcontainer_node_runtime.py >> changed.txt
+              echo tests/test_devcontainer_config_115.py >> changed.txt
             fi
             # A tool change that breaks its callers used to pass here and fail on main.
             # Test helpers (tests/*.py that are not test files) are loaded the same
