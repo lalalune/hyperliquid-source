@@ -40,6 +40,7 @@ class PeriodicAbciStatusesCallerTests(unittest.TestCase):
         cls.pinned = json.loads((promotion_path / "comparison.json").read_text(encoding="utf-8"))
 
     def test_manifest(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'REPLAY-3929.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/abci_paths/Cargo.toml', 'harness/abci_paths/src/lib.rs', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/liner_date/Cargo.toml', 'harness/liner_date/src/lib.rs', 'harness/statuses/Cargo.toml', 'harness/statuses/src/lib.rs', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'variants.py', 'verify.py'])
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
         self.assertGreaterEqual(len(lines), 12)
         for line in lines:
