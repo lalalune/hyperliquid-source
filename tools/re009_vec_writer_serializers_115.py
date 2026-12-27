@@ -14,6 +14,17 @@ reconstruction and by the stubs the machine code calls, so heap addresses, capac
 directly.  Negative controls show that wrong reconstructions and corrupted code bytes are caught.
 Role names (state-export writer, compact/pretty serializer) are inferences; the byte behaviour is observed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -911,7 +922,7 @@ def cases_for(fn, limit=None):
 
 def function_rows(img, name_to_va):
     _, fdes = ev.fde_extents.eh_frame_records(img.data, img.secs)
-    ext = {f["start"]: f["end"] for f in fdes}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes))
     return {n: (va, ext[va]) for n, va in name_to_va.items()}
 
 
@@ -987,14 +998,12 @@ def input_controls(img):
 
 def static_evidence(img, tables, extents):
     consts = {"binary_sha256": SHA256,
-              "got_slots": {f"{s:#x}": {"role": r, "target": f"{img.relative[s]:#x}",
-                                         "import": img.import_name(s) if s in img.imports else None}
-                            for s, r in sorted(SLOTS.items())},
-              "escape_table_nonzero": {f"{b:#04x}": f"{c:#04x}" for b, c in enumerate(tables.esc) if c},
+              "got_slots": strict_dict_comp(((f"{s:#x}"), ({"role": r, "target": f"{img.relative[s]:#x}",
+                                         "import": img.import_name(s) if s in img.imports else None})) for s, r in (sorted(SLOTS.items()))),
+              "escape_table_nonzero": strict_dict_comp(((f"{b:#04x}"), (f"{c:#04x}")) for b, c in (enumerate(tables.esc)) if (c)),
               "hex_digits": tables.hexd.decode(), "pretty_key": tables.pretty_key.decode("latin-1"),
               "pretty_key_va": f"{PRETTY_KEY_AT:#x}",
-              "pair_tables": {f"{a:#x}": img.read(a, 200) == b"".join(b"%02d" % i for i in range(100))
-                              for a in PAIR_TABLES},
+              "pair_tables": strict_dict_comp(((f"{a:#x}"), (img.read(a, 200) == b"".join(b"%02d" % i for i in range(100)))) for a in (PAIR_TABLES)),
               "functions": {n: {"start": f"{a:#x}", "end": f"{b:#x}", "bytes": b - a} for n, (a, b) in sorted(extents.items())},
               "panic_str_literal": img.read(PANIC_STR_ARGS[0], PANIC_STR_ARGS[1]).decode("latin-1")}
     return consts
@@ -1063,7 +1072,7 @@ def generate(out):
             cov[n][1] += 1
             ins.append(f"{n}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
     (out / "instructions.tsv").write_text("\n".join(ins) + "\n")
-    targets = {a: n for n, (a, _) in extents.items()}
+    targets = strict_dict_comp(((a), (n)) for n, (a, _) in (extents.items()))
     calls = ["target\tfunction\tsite\tcaller_fde_start"]
     for target, site, owner in caller_scan(img, targets):
         calls.append(f"{target:#x}\t{targets[target]}\t{site:#x}\t{owner:#x}" if owner is not None
