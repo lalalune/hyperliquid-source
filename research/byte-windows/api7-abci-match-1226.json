@@ -27,6 +27,33 @@
      "fields"
     ]
    }
+  },
+  {
+   "id": "node115-i3923-apply-block-timed-5a06600",
+   "label": "Application of one block to the engine: guards, begin, actions, end, digest quorums and commit; layout with part times (0x5a06600)",
+   "component": "abci",
+   "target": "node115",
+   "start": 94397952,
+   "end": 94404278,
+   "target_body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc",
+   "source": {
+    "path": "research/work-items/RE-009-node115-apply-block/bodies.bin",
+    "encoding": "binary",
+    "offset": 6072,
+    "length": 6326,
+    "body_sha256": "6326d86f7ea920191457278cd23261809c64284ab9bfa55d778ef94b5c32070b"
+   },
+   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 16 codegen units",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-009-node115-apply-block/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-node115-apply-block/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
   }
  ]
 }

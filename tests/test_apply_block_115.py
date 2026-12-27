@@ -20,7 +20,7 @@ class ApplyBlock(unittest.TestCase):
     def test_stored_bodies_replay(self):
         rec, bodies = verify.load()
         verify.replay(self.node, rec, bodies)
-        self.assertEqual([m["address"] for m in rec["models"]], ['0x5a04e40'])
+        self.assertEqual([m["address"] for m in rec["models"]], ['0x5a04e40', '0x5a06600'])
 
     def test_corrupted_inputs_are_rejected(self):
         out = io.StringIO()

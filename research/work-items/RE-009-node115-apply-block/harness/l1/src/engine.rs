@@ -15,6 +15,7 @@ unsafe extern "Rust" {
     fn end_ext(exchange: *mut u8, replay: bool) -> Ended;
     fn save_ext(exchange: *const u8, db: &str, state: &str) -> Checkpoint;
     fn commit_ext(engine: *mut u8) -> Option<Saved>;
+    fn publish_ext(saved: &Saved);
 }
 
 /// The block start of the node reaches most of this crate. rustc stops its search for call cycles
@@ -46,7 +47,9 @@ fn save_any(exchange: *const u8, db: &str, state: &str) -> Checkpoint {
 }
 #[inline(never)]
 fn commit_any(engine: *mut u8) -> Option<Saved> {
-    unsafe { commit_ext(engine) }
+    let saved = unsafe { commit_ext(engine) }?;
+    unsafe { publish_ext(&saved) };
+    Some(saved)
 }
 fn begin<T>(exchange: &mut Box<Exchange<T>>, time: &NaiveDateTime, round: u64, replay: bool) -> Vec<Receipt> {
     begin_any((exchange as *mut Box<Exchange<T>>).cast(), time, round, replay)
