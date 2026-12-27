@@ -34,6 +34,17 @@ FF 15 scan advancing two bytes past each candidate.
 Usage: python3 tools/node115_lu_free_dealloc.py   (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -824,7 +835,7 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n, _a, _b, strict in EXCERPTS) != 130:
         raise ValueError("EXCERPTS strict total is not exact")
-    starts = {name: start for name, start, _e, _s in EXCERPTS}
+    starts = strict_dict_comp(((name), (start)) for name, start, _e, _s in (EXCERPTS))
     if starts != {"free": FREE, "drop9f0": DROP9F0,
                   "drop110": DROP110, "dealloc": DEALLOC}:
         raise ValueError("EXCERPTS starts are not the claimed bodies")
