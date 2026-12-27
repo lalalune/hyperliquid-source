@@ -345,6 +345,72 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 1 and window[pos + 1] & 0x04 and (window[pos + 1] & 0x83) in (0x00, 0x81) and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0xC6:
+        # AVX512F/VL masked shuffle, 128-bit
+        # (EVEX.128.0F C6 /r ib: W=0/pp=00
+        # vshufps, W=1/pp=66 vshufpd): dest in
+        # ModRM reg, first source in EVEX.vvvv
+        # (cc low bits), second source in r/m,
+        # imm8 after the operand (cc bits 8-15),
+        # writemask k1-k7 in EVEX.aaa (cc bits
+        # 16-18), zeroing z in cc bit 19.  Only
+        # aaa!=0, b=0, L'L=00, V'=1 accepted;
+        # aaa=0 is the separate unmasked form.
+        # Registers above xmm15 raise
+        # EvidenceError.  Disp8 scaled by 16.
+        op = "vshufpd_masked" if window[pos + 1] & 0x80 else "vshufps_masked"
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_aaa = window[pos + 2] & 7
+        evex_z = (window[pos + 2] >> 7) & 1
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vshuf register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vshuf register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=vex_v | (imm8 << 8) | (evex_aaa << 16) | (evex_z << 19))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1558,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vshufps_masked", "vshufpd_masked"):
+            # AVX512F/VL masked shuffle, 128-bit
+            # (EVEX.128.0F C6 /r ib, W=0/pp=00
+            # vshufps / W=1/pp=66 vshufpd, aaa!=0):
+            # first source in EVEX.vvvv (cc low
+            # bits), second source r/m (row.b),
+            # imm8 in cc bits 8-15, writemask
+            # k1-k7 in cc bits 16-18, z in cc
+            # bit 19.  vshufps lanes
+            # 0,1 select dwords of the first source
+            # by imm8[1:0], imm8[3:2]; lanes 2,3
+            # select dwords of the second source
+            # by imm8[5:4], imm8[7:6].  vshufpd
+            # lane 0 selects a qword of the first
+            # source by imm8[0], lane 1 a qword of
+            # the second source by imm8[1]; higher
+            # imm8 bits are ignored.  Per element,
+            # a clear writemask bit keeps the old
+            # dest element (merging) or zeroes it
+            # when z=1.  Machine carries
+            # self.k[0..7].  Native-verified.
+            # Sources, mask and old dest are read
+            # before dest is written, so dest may
+            # alias either source.
+            first = self.xmm[row.cc & 15]
+            second = self.vector(row.b) & ((1 << 128) - 1)
+            imm8 = (row.cc >> 8) & 0xFF
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = self.k[(row.cc >> 16) & 7]
+            old = self.xmm[row.a[1]]
+            if op == "vshufps_masked":
+                picks = ((first, imm8 & 3),
+                         (first, (imm8 >> 2) & 3),
+                         (second, (imm8 >> 4) & 3),
+                         (second, (imm8 >> 6) & 3))
+                value = 0
+                for lane, (src, pick) in enumerate(picks):
+                    element = (src >> (32 * pick)) & 0xFFFFFFFF
+                    value |= element << (32 * lane)
+            else:
+                low = (first >> (64 * (imm8 & 1))) & ((1 << 64) - 1)
+                high = (second >> (64 * ((imm8 >> 1) & 1))) & ((1 << 64) - 1)
+                value = low | (high << 64)
+            bits = 32 if op == "vshufps_masked" else 64
+            result = 0
+            for lane in range(128 // bits):
+                lane_mask = (1 << bits) - 1
+                if mask >> lane & 1:
+                    element = (value >> (bits * lane)) & lane_mask
+                elif row.cc >> 19 & 1:
+                    element = 0
+                else:
+                    element = (old >> (bits * lane)) & lane_mask
+                result |= element << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
