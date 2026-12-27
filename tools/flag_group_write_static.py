@@ -62,7 +62,10 @@ def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     target_hits=[]
-    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+    blob=data[sec['offset']:sec['offset']+sec['size']]
+    if sec['size']%24 or len(blob)!=sec['size']:
+        raise ValueError('.rela.dyn section is truncated')
+    for a,i,v in struct.iter_unpack('<QQq',blob):
         by_offset.setdefault(a,[]).append((i,v))
         if v==WRITE:
             target_hits.append(a)
@@ -109,6 +112,8 @@ def address_as_data_count(data):
 def slot_call_census(data,fdes):
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     def via_slot(op):
         out=[];index=body.find(op)
         while index!=-1:
