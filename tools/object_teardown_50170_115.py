@@ -154,6 +154,12 @@ def object_teardown(obj):
         op = _read_string(key, members[key])
         if op is not None:
             ops.append(op)
+    seen_pointers = set()
+    for op in ops:
+        if type(op) is tuple and len(op) == 3 and op[0] == "delete":
+            if op[1] in seen_pointers:
+                raise ValueError("heap pointer deleted twice")
+            seen_pointers.add(op[1])
     return ops
 
 
