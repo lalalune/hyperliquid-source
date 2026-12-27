@@ -24,6 +24,14 @@ bpl != 0 at 0x2e3fd51. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import re
@@ -146,7 +154,7 @@ def fixed(data, va, expect):
     _require_fields('read_va')
     if type(expect) is not str or not expect or len(expect) % 2:
         raise ValueError('expect must be a non-empty exact hex str')
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
