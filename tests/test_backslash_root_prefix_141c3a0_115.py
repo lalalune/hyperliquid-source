@@ -131,6 +131,33 @@ def main():
     check(backslash_root_prefix(memoryview(b"xC:\\")[1:]) is True,
           "contiguous memoryview slice is a drive root")
 
+    # Exact-type gate must use identity, not tuple membership:
+    # ``type(buf) in (bytes, bytearray, memoryview)`` compares
+    # with ``==``, so a forged class whose metaclass __eq__
+    # always returns True used to pass and its __bytes__ then
+    # invented a drive-root buffer the caller never handed over.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class Forged(metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"C:\\evil"
+
+    expect_raises(lambda: backslash_root_prefix(Forged()),
+                  "lying-metaclass forged buffer raises")
+
+    class BytesSubclass(bytes):
+        pass
+
+    expect_raises(lambda: backslash_root_prefix(BytesSubclass(b"C:\\")),
+                  "bytes subclass raises")
+    # Exact controls still pass the identity gate unchanged.
+    check(backslash_root_prefix(bytearray(b"C:\\")) is True,
+          "exact bytearray drive root is true")
+
     print("%d checks pass" % CHECKS[0])
 
 
