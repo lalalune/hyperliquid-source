@@ -599,7 +599,7 @@ def check_excerpts(derived):
 
 
 def corruption_control(derived, recorded):
-    broken = json.loads(json.dumps(derived))
+    broken = json.loads(json.dumps(derived, sort_keys=True))
     broken["eh_frame_hdr"]["version"] = derived["eh_frame_hdr"]["version"] + 1
     try:
         compare(broken, recorded)
