@@ -28,6 +28,28 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+def _strict_json_loads(text, **kwargs):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    kwargs.setdefault("object_pairs_hook", _no_dup)
+    kwargs.setdefault("parse_constant", _no_const)
+    return json.loads(text, **kwargs)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 EVIDENCE = (ROOT / 'research' / 'work-items'
@@ -647,7 +669,7 @@ def negative_controls(report):
                 ('terminator offset', terminator),
                 ('lowest start va', lowest_start)]
     for name, mutate in controls:
-        candidate = json.loads(json.dumps(report))
+        candidate = _strict_json_loads(json.dumps(report))
         mutate(candidate)
         try:
             compare(report, candidate, '')
