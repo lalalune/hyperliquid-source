@@ -65,7 +65,7 @@ class MarginTable115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
-        self.assertGreaterEqual(len(rows), 12)
+        self.assertEqual({name.strip() for _, name in rows}, {'research/work-items/RE-007-node115-risk-margin-table/attribution.py', 'research/work-items/RE-007-node115-risk-margin-table/bodies.bin', 'research/work-items/RE-007-node115-risk-margin-table/comparison.txt', 'research/work-items/RE-007-node115-risk-margin-table/offline.log', 'research/work-items/RE-007-node115-risk-margin-table/packet.json', 'research/work-items/RE-007-node115-risk-margin-table/README.md', 'research/work-items/RE-007-node115-risk-margin-table/records.json', 'research/work-items/RE-007-node115-risk-margin-table/register.py', 'research/work-items/RE-007-node115-risk-margin-table/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-margin-table/verify.py', 'src/node115-risk-margin-table/Cargo.lock', 'src/node115-risk-margin-table/Cargo.toml', 'src/node115-risk-margin-table/main.rs', 'src/node115-risk-margin-table/README.md', 'tests/test_risk_margin_table_115.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
