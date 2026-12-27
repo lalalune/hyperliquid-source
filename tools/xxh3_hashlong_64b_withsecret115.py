@@ -146,6 +146,19 @@ def _u64(buf, off):
     return struct.unpack_from("<Q", buf, off)[0]
 
 
+def _checked_bytes(value, name):
+    # len()/slicing below are byte operations: a wide-element
+    # view's item count is not a byte length, so cast('Q')
+    # hashed with item geometry over byte reads (and a wide
+    # secret view sized the blocks by items too).
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.c_contiguous and value.itemsize == 1:
+        return value.tobytes()
+    raise ValueError("%s must be a contiguous byte buffer" % name)
+
+
 def _mul128_fold64(a, b):
     p = (a & M64) * (b & M64)
     return ((p & M64) ^ (p >> 64)) & M64
@@ -195,6 +208,8 @@ def _secret_limit(secret):
 def _hashlong_64b_with_secret(data, secret):
     """The withSecret inline >240 path: blocks, remaining stripes, last
     stripe, one merge. Lengths > 240 only, secretSize >= 136."""
+    data = _checked_bytes(data, "data")
+    secret = _checked_bytes(secret, "secret")
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
@@ -247,6 +262,8 @@ def _ref_merge(acc, secret, start, off):
 
 
 def _ref_hashlong_64b_with_secret(data, secret):
+    data = _checked_bytes(data, "data")
+    secret = _checked_bytes(secret, "secret")
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
