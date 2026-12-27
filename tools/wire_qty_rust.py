@@ -135,7 +135,7 @@ fn main() {
 
 def build(binary, rustc, output, controls=False):
     output = Path(output).absolute()
-    need(not output.exists(), 'output directory must be new')
+    need(not (output.exists() or output.is_symlink()), 'output directory must be new')
     expected = oracle(binary)
     need(FIXTURE.read_bytes() == expected['fixture'], 'frozen fixture differs')
     rustc = Path(rustc).absolute()
