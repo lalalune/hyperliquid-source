@@ -189,6 +189,11 @@ def helper_levelled(level, log_level):
     the header test is `cmp $0x5,%bpl` (0x5fcee4d), and the level
     is forwarded with `movzbl %bpl,%esi` (0x5fcee56).
     """
+    # Log levels are pinned: rebound, the helper routed
+    # headers at foreign levels.
+    if globals().get("INFO_LEVEL") != 1 or \
+            globals().get("HEADER_LEVEL") != 5:
+        raise ValueError("dump log levels are not pinned")
     _require_fields('HEADER_LEVEL', 'INFO_LEVEL', '_byte', 'logger_gate')
     level = _byte(level, "level")
     log_level = _byte(log_level, "log level")
@@ -312,6 +317,10 @@ def collector_to_string_for_class(class_name):
 
 def host_dump_gate(num_column_families):
     """The host ctor's gate: Dump runs iff fewer than 10 CFs."""
+    # HOST_DUMP_MAX_CFS is the dump gate: rebound, dumps
+    # ran past the pinned column-family limit.
+    if globals().get("HOST_DUMP_MAX_CFS") != 10:
+        raise ValueError("HOST_DUMP_MAX_CFS constant is not pinned")
     _require_fields('HOST_DUMP_MAX_CFS', '_exact')
     return "dump" if _exact(num_column_families,
                             "column family count") < HOST_DUMP_MAX_CFS \
