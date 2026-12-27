@@ -391,6 +391,16 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] in (0x31, 0x33, 0x37)):
+        name = {0x31: "rdtsc", 0x33: "rdpmc",
+                0x37: "getsec"}[window[pos]]
+        pos += 1
+        return finish(name)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] == 0xF9):
+        pos += 2
+        return finish("rdtscp")
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1172,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdtsc", "rdtscp", "rdpmc", "getsec"):
+            if op == "getsec":
+                ops = getattr(self, "getsec_ops", None)
+                if ops is None:
+                    ops = self.getsec_ops = []
+                ops.append(self.regs[0] & 0xFFFFFFFF)
+            else:
+                if op == "rdpmc":
+                    counters = getattr(self, "pmc", None) or {}
+                    value = counters.get(self.regs[1] & 0xFFFFFFFF, 0)
+                else:
+                    value = getattr(self, "tsc", 0)
+                self.regs[0] = value & 0xFFFFFFFF
+                self.regs[2] = (value >> 32) & 0xFFFFFFFF
+                if op == "rdtscp":
+                    self.regs[1] = getattr(self, "tsc_aux", 0) & 0xFFFFFFFF
         else:
             self.step_vector(row, op)
         return row.next
