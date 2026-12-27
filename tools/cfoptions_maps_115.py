@@ -198,6 +198,16 @@ VERIFICATION_IGNORED = 4
 
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def _pinned(name, expected):
     # MAPS are the five OptionTypeInfo map globals and
     # VERIFICATION_IGNORED the accepted-and-ignored
@@ -503,7 +513,7 @@ def parse_section(map_name, text):
     KeyError (lookup miss rejects the key).
     """
     values, ignored = {}, []
-    lines = text.splitlines()
+    lines = _evidence_lines(text)
     end = _parse_lines(map_name, lines, 0, values, ignored)
     if end < len(lines):
         raise KeyError(f"unknown option: {lines[end].strip()!r} "
