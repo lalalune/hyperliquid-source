@@ -73,6 +73,8 @@ VALUE_FIXED = {
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
+    if not expect or len(expect) % 2 or any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise ValueError('fixed requires a non-empty even-length hex pattern')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
