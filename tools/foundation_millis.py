@@ -60,17 +60,16 @@ def require(condition, message):
 # because skipping it would attest bytes and instruction boundaries the
 # output never actually claimed.
 _ROW = re.compile(
-    r"^ *([0-9a-f]+):[ \t]+((?:[0-9a-f]{2} )*[0-9a-f]{2})"
-    r"(?:[ \t]+(\S(?:.*\S)?))?[ \t]*$"
-)
+    '^ *([0-9a-f]+):[ \\t]+((?:[0-9a-f]{2} )*[0-9a-f]{2})(?:[ \\t]+(\\S(?:.*\\S)?))?[ \\t]*\\Z'
+, flags=re.ASCII)
 _ROW_LIKE = re.compile(r"^ *(?:0[xX][0-9A-Fa-f]+|[0-9A-Fa-f]+[ \t]*):")
-_LABEL = re.compile(r"^([0-9a-f]+) <.+>:$")
-_LABEL_LIKE = re.compile(r"^[0-9A-Fa-f]+ <.*>:$")
+_LABEL = re.compile('^([0-9a-f]+) <.+>:\\Z', flags=re.ASCII)
+_LABEL_LIKE = re.compile('^[0-9A-Fa-f]+ <.*>:\\Z', flags=re.ASCII)
 _RELOCATION = re.compile(
-    r"^ *([0-9a-f]+):[ \t]+R_[A-Z0-9_]+(?:[ \t]+\S.*)?$"
-)
-_FILE_HEADER = re.compile(r"^[^:\s][^:]*:[ \t]+file format \S+$")
-_SECTION_HEADER = re.compile(r"^Disassembly of section \S+:$")
+    '^ *([0-9a-f]+):[ \\t]+R_[A-Z0-9_]+(?:[ \\t]+\\S.*)?\\Z'
+, flags=re.ASCII)
+_FILE_HEADER = re.compile('^[^:\\s][^:]*:[ \\t]+file format \\S+\\Z', flags=re.ASCII)
+_SECTION_HEADER = re.compile('^Disassembly of section \\S+:\\Z', flags=re.ASCII)
 
 
 def decode_export(output, start, end, body):
