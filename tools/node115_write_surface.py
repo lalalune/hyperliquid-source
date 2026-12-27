@@ -95,6 +95,18 @@ def fail(msg):
     return False
 
 
+def rel32_census(text, base_va, targets):
+    found = {t: ([], []) for t in targets}
+    for i in range(len(text) - 4):
+        b = text[i]
+        if b in (0xE8, 0xE9):
+            rel = struct.unpack_from("<i", text, i + 1)[0]
+            tgt = base_va + i + 5 + rel
+            if tgt in found:
+                found[tgt][0 if b == 0xE8 else 1].append(hex(base_va + i))
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=None)
@@ -154,14 +166,7 @@ def main():
 
     # Single-pass raw E8/E9 census over .text.
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
-    found = {t: ([], []) for t in CENSUS}
-    for i in range(len(text) - 5):
-        b = text[i]
-        if b in (0xE8, 0xE9):
-            rel = struct.unpack_from("<i", text, i + 1)[0]
-            tgt = TEXT_OFF + i + 0x1000 + 5 + rel
-            if tgt in found:
-                found[tgt][0 if b == 0xE8 else 1].append(hex(TEXT_OFF + i + 0x1000))
+    found = rel32_census(text, TEXT_OFF + 0x1000, CENSUS)
     for tgt, (e8, e9) in CENSUS.items():
         g8, g9 = found[tgt]
         if g8 != e8 or g9 != e9:
