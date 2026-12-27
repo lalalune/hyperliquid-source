@@ -46,6 +46,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -127,11 +146,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -153,17 +172,17 @@ def _pin(body, base, va, hexbytes, what):
 
 
 def _call_target(body, base, va, insn_len=5):
-    disp = struct.unpack_from('<i', body, va - base + 1)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _slot_target(body, base, va):
-    disp = struct.unpack_from('<i', body, va - base + 2)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 2)[0]
     return va + 6 + disp
 
 
 def _lea_target(body, base, va, insn_len=7):
-    disp = struct.unpack_from('<i', body, va - base + 3)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 3)[0]
     return va + insn_len + disp
 
 
@@ -189,7 +208,7 @@ def call_census(data, targets):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
+            tgt = site + 5 + _unpack_from_strict('<i', blob, idx + 1)[0]
             if tgt in by_va:
                 own = owner(site)
                 role = next((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
@@ -221,7 +240,7 @@ def slot_census(data, slot):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
+            if site + 6 + _unpack_from_strict('<i', blob, idx + 2)[0] == slot:
                 own = owner(site)
                 role = next((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
                              if rng[0] == own), None)
@@ -393,7 +412,7 @@ REF_PINS = {
 
 
 def _imm32(body, base, va):
-    return struct.unpack_from('<I', body, va - base)[0]
+    return _unpack_from_strict('<I', body, va - base)[0]
 
 
 def _le_bytes(value, n):
