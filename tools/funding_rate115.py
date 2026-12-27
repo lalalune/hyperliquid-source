@@ -377,6 +377,31 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01
+            and window[pos + 1] in (0xC1, 0xC2, 0xC3, 0xC4)):
+        name = {0xC1: "vmcall", 0xC2: "vmlaunch",
+                0xC3: "vmresume", 0xC4: "vmxoff"}[window[pos + 1]]
+        pos += 2
+        return finish(name)
+    if (byte == 0x0F and not repne and not rex
+            and window[pos] == 0xC7 and window[pos + 1] >> 6 != 3
+            and (window[pos + 1] >> 3) & 7 in (6, 7)):
+        group = (window[pos + 1] >> 3) & 7
+        if group == 7 and not opsize and not rep:
+            name = "vmptrst"
+        elif group == 6 and opsize and not rep:
+            name = "vmclear"
+        elif group == 6 and rep and not opsize:
+            name = "vmxon"
+        elif group == 6 and not opsize and not rep:
+            name = "vmptrld"
+        else:
+            name = None
+        if name is not None:
+            pos += 1
+            reg, rm = modrm()
+            return finish(name, rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1180,6 +1205,22 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vmcall", "vmlaunch", "vmresume", "vmxoff",
+                    "vmptrld", "vmclear", "vmxon", "vmptrst"):
+            ops = getattr(self, "vmx_ops", None)
+            if ops is None:
+                ops = self.vmx_ops = []
+            if op == "vmptrst":
+                self.memory.write(self.address(row.a), 8,
+                                  getattr(self, "vmcs_ptr", 0))
+                ops.append((op, self.address(row.a)))
+            elif op in ("vmptrld", "vmclear", "vmxon"):
+                value = self.memory.read(self.address(row.a), 8)
+                if op == "vmptrld":
+                    self.vmcs_ptr = value
+                ops.append((op, value))
+            else:
+                ops.append((op, self.regs[0] & MASK[8]))
         else:
             self.step_vector(row, op)
         return row.next
