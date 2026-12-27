@@ -72,6 +72,25 @@ import json
 import random
 import struct
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 M64 = (1 << 64) - 1
 
@@ -404,7 +423,7 @@ def find_callers(binary_path, target):
     for i in range(len(text) - 5):
         if text[i] != 0xE8:
             continue
-        rel = struct.unpack_from("<i", text, i + 1)[0]
+        rel = _unpack_from_strict("<i", text, i + 1)[0]
         if text_va + i + 5 + rel == target:
             sites.append(text_va + i)
     return sites
