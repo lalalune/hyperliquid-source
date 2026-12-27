@@ -91,6 +91,8 @@ class ClassmergeTests(unittest.TestCase):
             entries = [line.split() for line in f if line.strip()]
         self.assertEqual(len(entries), 16)
         names = [path for _digest, path in entries]
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-classmerge/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_classmerge.py', '../../../tests/test_node115_lu_classmerge_identity.py', '../../../tools/node115_lu_classmerge.py', 'EVIDENCE.md', 'README.md', 'cs_entry.hex', 'cs_entry.objdump.txt', 'cs_final.hex', 'cs_final.objdump.txt', 'cs_loop.hex', 'cs_loop.objdump.txt', 'cs_pair.hex', 'cs_pair.objdump.txt', 'cs_phaseb.hex', 'cs_phaseb.objdump.txt', 'records.json'])
         self.assertNotIn("MANIFEST.sha256", names)
         for digest, path in entries:
             with open(os.path.normpath(os.path.join(PACKET, path)), "rb") as f:
