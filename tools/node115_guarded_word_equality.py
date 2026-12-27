@@ -6,6 +6,14 @@ leaf and its two caller excerpts. Unknown forms fail closed. No native code,
 disassembler, subprocess, network or target execution is used by this tool.
 New implementation: MIT, independently authored from the instruction evidence.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -78,7 +86,7 @@ FIXED = {
     '0f94c0': ('sete', 'al'),
     'c3': ('ret', ''),
 }
-FIXED = {bytes.fromhex(k): v for k, v in FIXED.items()}
+FIXED = {strict_fromhex(k): v for k, v in FIXED.items()}
 MEMORY = {
     bytes.fromhex('488b47'): ('mov', 'rax', 'rdi', 64, False),
     bytes.fromhex('4c8b46'): ('mov', 'r8', 'rsi', 64, False),
@@ -374,8 +382,8 @@ def analyze(data):
     require(overlapping == [{'fde': FDE_VA, 'cie': CIE_VA, 'start': START, 'end': END, 'lsda': None}],
             'Leaf FDE ownership mismatch')
     frame = frame_record(data, secs, overlapping[0], cies)
-    bind_fde(bytes.fromhex(frame['fde_record']['bytes']), FDE_VA,
-             bytes.fromhex(frame['cie_record']['bytes']))
+    bind_fde(strict_fromhex(frame['fde_record']['bytes']), FDE_VA,
+             strict_fromhex(frame['cie_record']['bytes']))
     body = bytes_at(data, secs, START, END - START)
     instructions = bind_body(body)
     previous_end = max(f['end'] for f in fdes if f['end'] <= START)
