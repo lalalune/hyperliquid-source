@@ -51,6 +51,17 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -468,7 +479,7 @@ def build_blocks(insns, fde):
     set of successor block indices (fallthrough + direct targets
     inside the FDE).  Calls do not split blocks.
     """
-    index = {insn.va: i for i, insn in enumerate(insns)}
+    index = strict_dict_comp(((insn.va), (i)) for i, insn in (enumerate(insns)))
     leaders = {insns[0].va}
     for i, insn in enumerate(insns):
         if insn.mnemonic.startswith("j") or insn.mnemonic == "ret":
@@ -1152,7 +1163,7 @@ def arm_cfg(insns, fde):
 
 def post_dominators(blocks, edges, exit_node):
     nodes = list(range(len(blocks) + 1))
-    pdom = {b: set(nodes) for b in nodes}
+    pdom = strict_dict_comp(((b), (set(nodes))) for b in (nodes))
     pdom[exit_node] = {exit_node}
     changed = True
     while changed:
@@ -1313,7 +1324,7 @@ def analyse_consumer_arms(insns, fde, events, slot_targets):
     """
     blocks, block_of, edges, exit_node = arm_cfg(insns, fde)
     pdom = post_dominators(blocks, edges, exit_node)
-    insn_index = {insn.va: i for i, insn in enumerate(insns)}
+    insn_index = strict_dict_comp(((insn.va), (i)) for i, insn in (enumerate(insns)))
     tests = [e for e in events if e["kind"] == "mask_test"
              and 9 in e.get("bits", [])]
     grouped = {}
@@ -1436,7 +1447,7 @@ def analyse(data):
         raise ValueError(f"refresh slot census changed: {slots_for_helper}")
     if slots_for_c1c2:
         raise ValueError(f"unexpected slots at C1/C2: {slots_for_c1c2}")
-    slot_targets = {off: add for off, _info, add in rel}
+    slot_targets = strict_dict_comp(((off), (add)) for off, _info, add in (rel))
 
     sites, neighbours = rip_census(data, secs)
     movabs = movabs_census(data, secs)
