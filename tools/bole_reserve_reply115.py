@@ -11,6 +11,21 @@ controls. No objdump or readelf output is parsed and the binary is never execute
     python3 tools/bole_reserve_reply115.py --out <dir>
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import hashlib
 import json
@@ -922,7 +937,7 @@ def structural_controls(image, harnesses, cases):
     relative = image.relative()
     rows.append(("table slot of the neighbour entry does not hold the body", "detected" if relative.get(TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
     rows.append(("f64 utilization slot is not the word utilization", "detected" if relative.get(SLOT_UTIL_F64) != UTIL_WORD else "MISSED"))
-    probe = next(case for case, stubbed in cases if case.name == "record: half used")
+    probe = _next_required((case for case, stubbed in cases if case.name == "record: half used"), 'case matching case.name == "record: half used"')
     layout, before, after, events, divides, panicked = harnesses[False].run(probe)
     other = Case("other reserve", rec=probe.rec, reserve=probe.reserve + E14 // 2)
     out, writes, _, _, _ = spec(other, Layout(other))
