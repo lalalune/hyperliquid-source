@@ -11,7 +11,9 @@ test_decimal96 loads elf_index and fde_extents through decimal96), and
 for a change to the workflow or the Makefile itself, for scripts/setup.sh
 or the fresh-clone doc whose tests pin them against the workflow, the
 Makefile and each other, for the devcontainer inputs whose test pins the
-Dockerfile against .nvmrc, package.json and config/rea.json, for a data file
+Dockerfile against .nvmrc, package.json and config/rea.json and the REA
+launcher test pinning package.json/package-lock.json against the same
+config, for a data file
 a tool loads (config/rea.json, the catalogue inputs, the artifacts
 manifest, the research/questions records), and for a change under
 src/<crate>/, whose source tests
@@ -72,11 +74,19 @@ class VerifyWorkflowSelection(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/verify.yml").read_text()
         self.assertIn(
             "git diff --name-only HEAD^1 HEAD -- .devcontainer/Dockerfile "
-            ".nvmrc package.json config/rea.json",
+            ".nvmrc package.json package-lock.json config/rea.json",
             workflow,
         )
         self.assertIn(
             "echo tests/test_devcontainer_node_runtime.py >> changed.txt",
+            workflow,
+        )
+        # The REA launcher test pins package.json/package-lock.json
+        # against config/rea.json and .nvmrc; a rea-agents bump in
+        # either package file alone must select it (package-lock.json
+        # previously selected no test at all).
+        self.assertIn(
+            "echo tests/test_rea_launcher.py >> changed.txt",
             workflow,
         )
 
