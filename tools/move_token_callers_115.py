@@ -30,6 +30,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, TARGET, direct_calls, fixed, frame, read_va
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-move-token-callers-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -195,11 +220,11 @@ def bind(data, fdes):
         if site == STAGE100_SITE:
             cls = 'early-exit (via #6213 caller)'
         rows.append({
-            'site': hex(site),
-            'function': hex(frame(fdes, site)),
+            'site': _hex_strict(site),
+            'function': _hex_strict(frame(fdes, site)),
             'r8': r8[0] if r8[0] != 'const' else r8[1],
             'arg0': a0[0] if a0[0] != 'const' else a0[1],
-            'pins': {role: hex(va) for role, (va, _) in sorted(roles.items())},
+            'pins': {role: _hex_strict(va) for role, (va, _) in sorted(roles.items())},
             'class': cls,
         })
     totals = Counter(r['class'] for r in rows)
@@ -211,7 +236,7 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'exchange',
-        'move_token': {'fn': hex(MOVE), 'early_exit': 'r8 == [rsp+0x1b0] and (r8 == 0 or r9 == [rsp+0x1b8])',
+        'move_token': {'fn': _hex_strict(MOVE), 'early_exit': 'r8 == [rsp+0x1b0] and (r8 == 0 or r9 == [rsp+0x1b8])',
                        'calls': len(calls), 'functions': len(by_fn)},
         'sites': rows,
         'totals': dict(sorted(totals.items())),
