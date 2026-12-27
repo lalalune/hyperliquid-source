@@ -60,6 +60,17 @@ addends; panic Location statics are read as raw qwords
 plus their RELATIVE addend.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import json
@@ -449,7 +460,7 @@ def rip_relative_refs(data, target):
             disp = struct.unpack_from('<i', blob, i + 2)[0]
             if va + 6 + disp == target:
                 out[va] = 'load32' if b0 == 0x8B else 'lea32'
-    return {hex(k): v for k, v in sorted(out.items())}
+    return strict_dict_comp(((hex(k)), (v)) for k, v in (sorted(out.items())))
 
 
 def bucket_call_sites(data):
