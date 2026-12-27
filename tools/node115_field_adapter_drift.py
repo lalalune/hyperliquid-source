@@ -62,7 +62,13 @@ def archive_member(data):
         header = data[cursor:cursor + 60]
         need(len(header) == 60 and header[58:60] == b'`\n', 'invalid ar member header')
         try:
-            size = int(header[48:58]); name = header[:16].decode('ascii').rstrip()
+            # The ar size is plain ASCII decimal: int() alone
+            # also reads b'1_0' and b'+8' spellings no ar
+            # writer emits.
+            size_field = header[48:58].strip()
+            if not size_field or not size_field.isdigit():
+                raise ValueError('ar size is not plain decimal')
+            size = int(size_field); name = header[:16].decode('ascii').rstrip()
         except (ValueError, UnicodeDecodeError) as error:
             raise EvidenceError('invalid ar name/size') from error
         offset = cursor + 60
@@ -89,6 +95,7 @@ class Image:
         need(type(data) is bytes and len(data) >= 64, 'expected immutable ELF bytes')
         need(data[:6] == b'\x7fELF\x02\x01' and struct.unpack_from('<H', data, 18)[0] == 62,
              'expected AMD64 ELF64 little-endian')
+        need(type(kind) is int, 'ELF object type must be an exact integer')
         need(struct.unpack_from('<H', data, 16)[0] == kind, 'unexpected ELF object type')
         self.data = data
         self.sections = elf_index.sections(data)
