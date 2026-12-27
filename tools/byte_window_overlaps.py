@@ -47,8 +47,20 @@ def _parse(path, raw):
     revisions stay readable (this tool takes a revision), but a recorded
     schema must be the reader's 1.
     """
+    def reject_constant(name):
+        raise ValueError(f'{name} is not JSON')
+    def finite_float(text):
+        number = float(text)
+        if number != number or number in (float('inf'), float('-inf')):
+            raise ValueError(f'{text} is not finite')
+        return number
     try:
-        value = json.loads(raw, object_pairs_hook=_unique_object)
+        # json.loads otherwise accepts NaN/Infinity spellings and
+        # 1e999 overflow, so a registry no strict JSON reader accepts
+        # could still produce the clean (empty, exit 0) report.
+        value = json.loads(raw, object_pairs_hook=_unique_object,
+                           parse_constant=reject_constant,
+                           parse_float=finite_float)
     except ValueError as error:
         malformed(path, f'is not valid JSON: {error}')
     if not isinstance(value, dict):
