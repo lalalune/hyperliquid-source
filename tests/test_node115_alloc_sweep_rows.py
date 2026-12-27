@@ -48,9 +48,19 @@ class AllocSweepRows(unittest.TestCase):
             mod.compare(target, record["start"], bytes(code), f["relocations"], bytes.fromhex(f["exception_table"]))
 
     def test_manifest(self):
+        entries = []
         for line in (ITEM / "MANIFEST.sha256").read_text().splitlines():
+            if not line.strip():
+                continue
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM / name).read_bytes()).hexdigest(), digest, name)
+            entries.append(name)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'gen.py', 'jobs.json', 'names.json', 'offline.log', 'rebuild.py', 'records.json', 'register.py', 'rust-toolchain.toml', 'src/bin/a20_w0.rs'],
+        )
+        self.assertEqual(len(entries), 13)
 
 
 if __name__ == "__main__":
