@@ -68,5 +68,8 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         (base / image).symlink_to((root / image).resolve(strict=True))
         return base
     except BaseException:
-        shutil.rmtree(base)
+        # Cleanup must not mask the original failure: a copied
+        # read-only packet makes rmtree raise PermissionError,
+        # replacing e.g. the missing-image FileNotFoundError.
+        shutil.rmtree(base, ignore_errors=True)
         raise
