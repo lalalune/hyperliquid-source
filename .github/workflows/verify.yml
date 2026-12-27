@@ -33,7 +33,13 @@ jobs:
       - run: make verify fde-index catalogue index reproduce
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-      - run: git diff --stat -- README.md docs research/catalogue
+      # git diff lists only tracked files: a generated catalogue file the
+      # pull request never committed (a new data-coverage shard, a new
+      # catalogue output) is untracked, so list those too or the stale
+      # catalogue is not even listed.
+      - run: |
+          git diff --stat -- README.md docs research/catalogue
+          git ls-files --others --exclude-standard -- README.md docs research/catalogue
   tests:
     runs-on: ubuntu-24.04
     strategy:
