@@ -14,6 +14,27 @@ model are the negative controls.
 """
 
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import hashlib
 import json
 import math
@@ -664,7 +685,7 @@ def static_rows(image):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--cases", type=int, default=10000)
+    parser.add_argument("--cases", type=_positive_int, default=10000)
     args = parser.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
