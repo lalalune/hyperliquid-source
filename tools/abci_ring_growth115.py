@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Extract the node 115 result-ring growth and cleanup boundary, without executing it."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 from bisect import bisect_left
 import csv
@@ -147,7 +155,7 @@ def read_va(data, secs, va, size):
 def check_window(actual, expected):
     if type(actual) is not bytes or type(expected) is not str:
         raise ValueError('window bytes and expected hex must be exact')
-    if bytes(actual) != bytes.fromhex(expected):
+    if bytes(actual) != strict_fromhex(expected):
         raise ValueError('selected instruction bytes changed')
 
 
