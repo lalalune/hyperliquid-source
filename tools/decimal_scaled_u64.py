@@ -192,11 +192,12 @@ PREFIXES = {0x66, 0x67, 0xf2, 0xf3, 0x2e, 0x36, 0x3e, 0x26, 0x64, 0x65, 0xf0}
 class Insn:
     """One decoded instruction: position, opcode key, REX byte and ModRM offset."""
 
-    __slots__ = ("va", "off", "size", "key", "rex", "modrm", "target", "wide16", "rep")
+    __slots__ = ("va", "off", "size", "key", "rex", "modrm", "target", "wide16", "rep", "lock")
 
-    def __init__(self, va, off, size, key, rex, modrm, target, wide16, rep):
+    def __init__(self, va, off, size, key, rex, modrm, target, wide16, rep, lock=False):
         self.va, self.off, self.size, self.key = va, off, size, key
         self.rex, self.modrm, self.target, self.wide16, self.rep = rex, modrm, target, wide16, rep
+        self.lock = lock
 
 
 def decode(data, off, va):
@@ -204,8 +205,10 @@ def decode(data, off, va):
     p = off
     wide16 = False
     rep = 0
+    lock = False
     while data[p] in PREFIXES:
         wide16 = wide16 or data[p] == 0x66
+        lock = lock or data[p] == 0xf0
         if data[p] in (0xf2, 0xf3):
             rep = data[p]
         p += 1
@@ -220,26 +223,36 @@ def decode(data, off, va):
     def done(end, key, modrm=None, rel=None):
         size = end - off
         target = None if rel is None else va + size + rel
-        return Insn(va, off, size, key, rex, modrm, target, wide16, rep)
+        return Insn(va, off, size, key, rex, modrm, target, wide16, rep, lock)
 
     if op in (0xc4, 0xc5, 0x62):
+        # Record the VEX map/pp/L/vvvv and the inverted R/X/B (and W)
+        # extension bits; the executor must not fall through to the
+        # legacy two-byte arms with only the opcode byte as its key.
         if op == 0xc5:
-            space = 1
+            b2 = data[p]
+            space, pp, vlen, vvvv = 1, b2 & 3, (b2 >> 2) & 1, (b2 >> 3) & 15
+            rex = ((~b2 >> 7) & 1) << 2
             p += 1
         elif op == 0xc4:
-            space = data[p] & 0x1f
+            b2, b3 = data[p], data[p + 1]
+            space, pp, vlen, vvvv = b2 & 0x1f, b3 & 3, (b3 >> 2) & 1, (b3 >> 3) & 15
+            rex = ((b3 >> 7) & 1) << 3 | ((~b2 >> 7) & 1) << 2 | ((~b2 >> 6) & 1) << 1 | ((~b2 >> 5) & 1)
             p += 2
         else:
             space = data[p] & 7
             p += 3
         code = data[p]
         p += 1
-        if space == 1 and code == 0x77:
-            return done(p, ("vex", code))
+        if op != 0x62 and space == 1 and code == 0x77:
+            return done(p, ("vex", space, code, pp, vlen, vvvv))
+        modrm = p
         p += modrm_length(data, p)
         if space == 3 or (space == 1 and code in (0x70, 0x71, 0x72, 0x73, 0xc2, 0xc4, 0xc5, 0xc6)):
             p += 1
-        return done(p, ("vex", code))
+        if op == 0x62:
+            return done(p, ("evex", code), modrm)
+        return done(p, ("vex", space, code, pp, vlen, vvvv), modrm)
     if op == 0x0f:
         two = data[p]
         p += 1
@@ -559,6 +572,43 @@ class Machine:
         rexr = (insn.rex & 4) << 1
         rex = insn.rex
         self.pc = here + insn.size
+        if insn.lock:
+            # LOCK is only defined for memory read-modify-write forms;
+            # a register destination or a plain move/nop is #UD, not a
+            # silently unlocked execution of the same bytes.
+            reg_field = (data[insn.modrm] >> 3) & 7 if insn.modrm is not None else None
+            memory = insn.modrm is not None and data[insn.modrm] >> 6 != 3
+            if isinstance(key, tuple):
+                allowed = len(key) == 2 and key[0] == 0x0f and (
+                    key[1] in (0xb0, 0xb1, 0xc0, 0xc1, 0xab, 0xb3, 0xbb)
+                    or (key[1] == 0xba and reg_field in (5, 6, 7)))
+            elif key in (0x00, 0x01, 0x08, 0x09, 0x10, 0x11, 0x18, 0x19,
+                         0x20, 0x21, 0x28, 0x29, 0x30, 0x31, 0x86, 0x87):
+                allowed = True
+            elif key in (0x80, 0x81, 0x83):
+                allowed = reg_field != 7
+            elif key in (0xf6, 0xf7):
+                allowed = reg_field in (2, 3)
+            elif key in (0xfe, 0xff):
+                allowed = reg_field in (0, 1)
+            else:
+                allowed = False
+            if not (allowed and memory):
+                fail(f"lock prefix on a non-RMW form at {here:#x}")
+        if isinstance(key, tuple) and key[0] in ("vex", "evex"):
+            if key[0] == "evex":
+                fail(f"EVEX instruction at {here:#x} is not modelled")
+            _, space, code, pp, vlen, vvvv = key
+            if space == 1 and code == 0x77 and pp == 0 and not vlen:
+                return  # vzeroupper: no ymm state is modelled
+            modelled = {0x10: (0, 1), 0x11: (0, 1), 0x28: (0, 1), 0x29: (0, 1),
+                        0x6f: (1, 2), 0x7f: (1, 2), 0x57: (0, 1)}
+            if space != 1 or vlen or vvvv != 15 or pp not in modelled.get(code, ()):
+                fail(f"VEX instruction {key} at {here:#x} is not modelled")
+            insn.wide16 = pp == 1
+            insn.rep = 0xf3 if pp == 2 else 0
+            self.two_byte(insn, (0x0f, code), bits, rexr, here)
+            return
         if isinstance(key, tuple):
             self.two_byte(insn, key, bits, rexr, here)
             return
