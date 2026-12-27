@@ -24,6 +24,17 @@ with one pure-Python reconstruction.  Allocator, free, vector-grow, memcmp and t
 that record their arguments.  Negative controls show that wrong reconstructions, inverted conditional
 branches in the code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -120,7 +131,7 @@ class PM(Machine):
 def facts(image):
     """FDE extents of every body, call sites in order, jcc positions; everything from the ELF bytes."""
     _, fdes = fde_extents.eh_frame_records(image.data, image.secs)
-    ends = {f["start"]: f["end"] for f in fdes}
+    ends = strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes))
     bodies = {}
     names = set(BURN) | set(TRANSFER) | set(FLUSH) | {GROW_VEC}
     for fl, (_, col, clo, srt, emi) in FLUSH.items():
@@ -502,7 +513,7 @@ def setup(m, c, E, F):
 def run_case(m, c, E, F, entry):
     m.reset()
     tr, _ = setup(m, c, E, F)
-    keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (PEND_AT, TABLE_AT, ARG_AT, ARG_AT + 0x40, ARG_AT + 0x80)}
+    keep = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in (PEND_AT, TABLE_AT, ARG_AT, ARG_AT + 0x40, ARG_AT + 0x80)))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     m.regs[7] = HOST_AT
@@ -525,7 +536,7 @@ def run_case(m, c, E, F, entry):
     got["blocks"] = {}
     for base, size in ((lo, hi - lo) for lo, hi, buf in m.regions if HEAP_AT <= lo < GROWVEC_AT):
         got["blocks"][base] = bytes(region(m, base))
-    got["rest_ok"] = {lo: bytes(region(m, lo)) for lo in keep} == keep
+    got["rest_ok"] = strict_dict_comp(((lo), (bytes(region(m, lo)))) for lo in (keep)) == keep
     return got
 
 
@@ -535,7 +546,7 @@ def expected(c, E, F, mut=frozenset()):
           "fail_at": c["fail_at"], "odd": c["odd"], "blocks": []}
     if c["kind"] == "flush":
         st["pending"] = c["pending"]
-        st["table"] = {a: v for a, v in c["order"]}
+        st["table"] = strict_dict_comp(((a), (v)) for a, v in (c["order"]))
         st["items"] = c["items"]
         ret = flush_model(st, E, F, mut)
     else:
@@ -915,7 +926,7 @@ def generate(out):
     ctx = Context(image)
     write_static(ctx, out)
     m = machine_for(ctx)
-    pools = {fn: [] for fn in BURN + TRANSFER + tuple(FLUSH)}
+    pools = strict_dict_comp(((fn), ([])) for fn in (BURN + TRANSFER + tuple(FLUSH)))
     stats = {}
     total = bad = 0
     pad_checked = pad_diff = 0
