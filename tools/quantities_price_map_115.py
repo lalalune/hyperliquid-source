@@ -1084,8 +1084,6 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
-            else:  # flags stay; a 32-bit register's upper half clears
-                self.put(row.a, width, self.get(row.a, width))
         elif op == "bt":
             if row.a[0] == "m" and row.b[0] == "r":
                 # Memory destination with a register index: the index
@@ -1186,7 +1184,8 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
-            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
+            if count:  # count 0 is a no-op: destination (incl. upper half) unchanged
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1276,8 +1275,6 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

@@ -993,8 +993,8 @@ class Machine:
             count = masked % bits
             value = self.get(row.a, width)
             result = (value >> count | value << (bits - count)) & MASK[width]
-            self.put(row.a, width, result)
-            if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+            if masked:
+                self.put(row.a, width, result)  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & SIGN[width])
                 if masked == 1:
                     self.of = self.cf != bool(result >> (bits - 2) & 1)
@@ -1004,8 +1004,8 @@ class Machine:
             count = masked % bits
             value = self.get(row.a, width)
             result = (value << count | value >> (bits - count)) & MASK[width]
-            self.put(row.a, width, result)
-            if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+            if masked:
+                self.put(row.a, width, result)  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
                 if masked == 1:
                     self.of = bool(result & SIGN[width]) != self.cf
@@ -1108,7 +1108,7 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
-            self.put(row.a, width, result)
+                self.put(row.a, width, result)  # count 0: no-op, upper half preserved
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1176,9 +1176,6 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:
-                # A zero count still writes a dword, which clears bits 63..32.
-                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
