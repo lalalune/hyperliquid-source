@@ -222,6 +222,7 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     key = _field(slot, "key")
     if type(key) is not bytearray or len(key) != KEY_SIZE:
         raise ValueError("slot key must be an exact 25-byte bytearray")
+    saved_key = bytes(key)
     key[0:16] = x[0:16]
     key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
@@ -232,6 +233,9 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
             # No pointer has been saved to the stack at this
             # call. The unwind releases and resumes for every
             # exception type, not only Exception subclasses.
+            # The slot stays empty, so its key must not keep
+            # the unpublished record's key either.
+            key[:] = saved_key
             _unwind(False, events)
             raise
     try:
@@ -240,7 +244,9 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
         # The allocation belongs to this frame until
         # publication, on BaseException unwinds too: a
         # KeyboardInterrupt/SystemExit from the builder
-        # skipped the free and the release/resume.
+        # skipped the free and the release/resume. Restore
+        # the empty slot's key on this unwind too.
+        key[:] = saved_key
         _unwind(True, events)
         raise
     slot.record = record
