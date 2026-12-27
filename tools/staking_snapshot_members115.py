@@ -391,6 +391,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x0B:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmulhrsw", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1202,6 +1206,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pmulhrsw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            out = 0
+            for lane in range(8):
+                a = (left >> (16 * lane)) & MASK[2]
+                b = (right >> (16 * lane)) & MASK[2]
+                a -= 1 << 16 if a & SIGN[2] else 0
+                b -= 1 << 16 if b & SIGN[2] else 0
+                out |= (((a * b) >> 14) + 1 >> 1 & MASK[2]) << (16 * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
