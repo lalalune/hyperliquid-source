@@ -47,14 +47,17 @@ Compiled counterparts of these destinations differ or are not compared:
 | Destination | Used by | State |
 |---|---|---|
 | 0x1548bb0 `Observer::new` | 0x4dfe550 | stand-in |
-| 0x5a8da20, 0x5a8ca60, 0x5a8b840 `Arc::drop_slow` | 0x4dfe550 | stand-in payloads; the check accepts any of the three at each of the three calls |
+| 0x5a8da20, 0x5a8ca60, 0x5a8b840 `Arc::drop_slow` | 0x4dfe550 | stand-in payloads of the same allocation sizes as in the node (0x730, 0x730, 0x2f0); 101 bytes against 903, 847 and 150. The check accepts any of the three at each of the three calls |
 | 0x4de6f50 drop of the sender | 0x4dfe550 | differs, 238 against 225 bytes |
 | 0x38d2920 `rmp_blake3`, 0x1536a90 recovery | 0x561b550 | stand-in |
-| 0x5630000 error drop | 0x561b550 | not compared; the error type is a stand-in with only the size taken from the node |
+| 0x5630000 error drop | 0x561b550 | differs, 842 against 294 bytes. The error type is a stand-in: its size, the tags 126 and 302 and the tags with a payload are read from the node, most payload types are not modelled |
 | 0x28b1ab0 vote count, 0x28ad910 prune | 0x2cc00c0 | stand-in |
-| 0x2c94910 drop of the decision | 0x2cc00c0 | not compared; stand-in type |
+| 0x2c94910 drop of the decision | 0x2cc00c0 | differs, 394 against 166 bytes; both hold two maps of 96-byte rows at +0 and +0x20 |
 | 0x64f01c0 lazy static | 0x2cc00c0 | our initializer is a stand-in for 0x1568de0 |
-| 0x63fe250, 0x63fe278 | 0x2cc00c0 | closure vtable and `Location` (std `once.rs`, 219:20); bound by address, not compared by the script |
+
+The vtable at 0x63fe250 (size, alignment and both closure functions, 0x1568980 and 0x155fd80) and the `Location` at
+0x63fe278 (std `once.rs`, 219:20) were compared with the build in an independent check and are equal, apart from
+relocation fields; `verify.py` binds them by address only.
 
 0x57faad0 (binary search), 0x51d2e70 (`BTreeMap::insert`), 0x51dcbd0 (`dying_next`) and 0x5624e00 (iterator drop)
 were compared with the build during the work and are equal outside relocation fields; `verify.py` does not repeat that.

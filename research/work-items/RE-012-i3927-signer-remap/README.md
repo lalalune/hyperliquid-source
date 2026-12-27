@@ -35,6 +35,8 @@ inventory, it has no location of its own), dependency `rust-core`.
 (0x4554cb0), `Option::unwrap_failed` (0x1680c10), `_Unwind_Resume` (0x63f0a50) and two `Location` values, 0x646ebd8
 (534:47) and 0x646aa60 (161:36), both in `alloc/src/collections/btree/navigate.rs`. The check accepts either
 location at either place. The body of our search and the content of our locations are not compared by the script.
+An independent check compared them with a rebuild: the search is equal outside relocation fields (455 bytes), and each
+of the two locations has the same file, line and column as the node at the same call.
 
 ## Limits
 
