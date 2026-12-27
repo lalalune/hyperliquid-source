@@ -26,6 +26,54 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -99,7 +147,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if match:
             rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
-                                             match.group(3).strip())
+                                             _ascii_ws_strip(match.group(3)))
     return rows
 
 
@@ -117,7 +165,7 @@ def _check_pins(rows, pins, what):
 def _check_calls(rows, calls):
     for address, target in calls.items():
         row = rows.get(address)
-        if row is None or row[1].split() != ['call', target]:
+        if row is None or _ascii_ws_split(row[1]) != ['call', target]:
             raise AssertionError(f'call at {address:#x} is not a call to {target}')
 
 
@@ -186,9 +234,9 @@ def _flag_jump(rows, flag, fde_end):
         if row is None:
             break
         text = row[1]
-        mnemonic = text.split()[0] if text.split() else ''
+        mnemonic = _ascii_ws_split(text)[0] if _ascii_ws_split(text) else ''
         if mnemonic.startswith('j'):
-            parts = text.split()
+            parts = _ascii_ws_split(text)
             if len(parts) == 2 and parts[1].startswith('0x'):
                 return addr, mnemonic, int(parts[1], 16)
             break
@@ -204,7 +252,7 @@ def _reaches(rows, start, goal):
             return True
         if address > goal:
             return False
-        mnemonic = rows[address][1].split()[0] if rows[address][1].split() else ''
+        mnemonic = _ascii_ws_split(rows[address][1])[0] if _ascii_ws_split(rows[address][1]) else ''
         if mnemonic.startswith(('j', 'loop')) or mnemonic in ('call', 'ret'):
             return False
     return False
@@ -247,7 +295,7 @@ def analyze(data):
         if any(text.startswith('call') for _raw, text in rows.values()):
             raise AssertionError(f'{slug} body contains a call')
         for address, (_raw, text) in rows.items():
-            parts = text.split()
+            parts = _ascii_ws_split(text)
             if parts and (parts[0].startswith('j') or parts[0].startswith('loop')):
                 if len(parts) == 2 and re.fullmatch(r'0x[0-9a-f]+', parts[1]):
                     if not start <= int(parts[1], 16) < end:
@@ -337,7 +385,7 @@ def analyze(data):
         body_start = BODIES[slug]['range'][0]
         rows = caller_rows[info['caller']]
         row = rows.get(site)
-        if row is None or row[1].split() != ['call', f'{body_start:#x}']:
+        if row is None or _ascii_ws_split(row[1]) != ['call', f'{body_start:#x}']:
             raise AssertionError(f'site {site:#x} is not a call to {body_start:#x}')
         base = info['base']
         flag_text = rows[info['flag']][1]
@@ -357,11 +405,11 @@ def analyze(data):
                 raise AssertionError(f'site {site:#x} flag register test differs')
         if info['fallback'] is not None:
             frow = rows.get(info['fallback_call'])
-            if frow is None or frow[1].split() != ['call', f"{info['fallback']:#x}"]:
+            if frow is None or _ascii_ws_split(frow[1]) != ['call', f"{info['fallback']:#x}"]:
                 raise AssertionError(f'site {site:#x} fallback call differs')
         else:
             for _a, (_r, text) in rows.items():
-                parts = text.split()
+                parts = _ascii_ws_split(text)
                 if len(parts) == 2 and parts[0] == 'call' and parts[1].startswith('0x'):
                     if int(parts[1], 16) in FALLBACK_SET:
                         raise AssertionError(
@@ -380,7 +428,7 @@ def analyze(data):
             pos_slot = f"{base + RECORD_LAYOUT['position']:#x}(%rsp)"
             if not (pos_text.startswith('mov') and pos_slot in pos_text):
                 raise AssertionError(f'site {site:#x} position load differs')
-            current = pos_text.split(',')[-1].strip().lstrip('%')
+            current = _ascii_ws_strip(pos_text.split(',')[-1]).lstrip('%')
             stride = 1
             for scale_addr in cons['scale']:
                 factor, current = _scale_factor(rows[scale_addr][1], current)
@@ -389,7 +437,7 @@ def analyze(data):
             node_slot = f"{base + RECORD_LAYOUT['node']:#x}(%rsp)"
             if add_text.startswith('add'):
                 if node_slot not in add_text or \
-                        add_text.split(',')[-1].strip() != f'%{current}':
+                        _ascii_ws_strip(add_text.split(',')[-1]) != f'%{current}':
                     raise AssertionError(f'site {site:#x} node add differs')
             else:
                 match = re.match(r'lea\s+\(%(\w+),%(\w+),(\d+)\),%(\w+)$', add_text)
@@ -432,7 +480,7 @@ def analyze(data):
         if sorted(reads) != SLOT_CENSUS[key]['height']:
             raise AssertionError(f'height attribution does not cover unit {key}')
         for address, cls in reads.items():
-            mnemonic = rows[address][1].split()[0]
+            mnemonic = _ascii_ws_split(rows[address][1])[0]
             if cls == 'vector_copy':
                 if mnemonic not in VECTOR_MNEMONICS:
                     raise AssertionError(
