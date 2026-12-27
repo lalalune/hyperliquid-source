@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "foundation-tables"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "tables"
+path = "table.rs"
+
+[dependencies]
+parking_lot = "=0.12.3"
+rustc-hash = "=2.1.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
