@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-004-node115-usdc-evm-contract-match/verify.py --rebuild --controls
+[ok] 2-build offline determinism (empty CARGO_HOME, --offline --locked): full=a2f39f44d08ff3e3... compact=0c7d0a35f21a36e6...
+[ok] compiled .rodata constants/strings and panic Locations (l1/src/spot_meta.rs:119:33, :125:37) verified
+[ok] rebuilt bodies.bin and records.json match committed artifacts identically
+[ok] 0x55c86c0..0x55c8c5f (1439 B): raw_equal=1341/1439, non_reloc=1327/1327, relocs=28, unwind=equal
+[ok] 0x55c8120..0x55c86bf (1439 B): raw_equal=1341/1439, non_reloc=1327/1327, relocs=28, unwind=equal
+[ok] 0x2c552f0..0x2c5588f (1439 B): raw_equal=1331/1439, non_reloc=1327/1327, relocs=28, unwind=equal
+[control] exhaustive non-reloc bit-flips rejected: 3981/3981
+[control] extent truncation (-1 B) and extension (+1 B) rejected
+[control] relocation drop, offset shift, and GOT target corruption rejected
+[control] cross-layout mismatch (Exch vs 0x55c8120 & ExchCompact vs 0x55c86c0) rejected (30 offset bytes)
+[control] corrupted .eh_frame FDE CFA byte rejected by unwind_compare_115.py
+[ok] MANIFEST.sha256: 12/12 packet files hashed and verified
