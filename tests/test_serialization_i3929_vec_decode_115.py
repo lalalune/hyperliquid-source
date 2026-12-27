@@ -50,6 +50,8 @@ def _windows_from_records(doc: dict) -> list[dict]:
 
 class SerializationVecDecode115Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3929-serialization-vec-decode/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'app.rs', 'bincode_fork.rs', 'bodies.bin', 'offline.log', 'rebuild.py', 'records.json', 'types_crate.rs'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 8)
         for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
