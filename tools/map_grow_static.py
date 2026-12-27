@@ -88,6 +88,21 @@ registers and reloads the control pointer and the mask
 from the map.  Static evidence only; no captured code is
 executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -251,7 +266,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -311,7 +326,7 @@ def slot_bindings(data):
 
 def _text(data):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return data[text['offset']:text['offset'] + text['size']], \
         text['address']
 
