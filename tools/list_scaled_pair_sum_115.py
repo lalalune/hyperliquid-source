@@ -118,6 +118,13 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         # (`mov (%rbx),%rbx`).
         payload = _field(node, "payload", "list node")
         _field(node, "next_node", "list node")
+        # rsi/rdx are qwords forwarded to every call: a bool/str
+        # spelling reached the callee as-is and a wide spelling
+        # kept bits above bit 63 the register never held. Read
+        # both at qword width before the first call; an empty
+        # list makes no call, so they stay unread there.
+        arg1 = _exact_qword(arg1, "arg1")
+        arg2 = _exact_qword(arg2, "arg2")
         if not callable(pair_total):
             raise ValueError("callee is not callable")
         result = pair_total(payload, arg1, arg2)
