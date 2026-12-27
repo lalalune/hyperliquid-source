@@ -332,14 +332,22 @@ def rela_map(data):
     for sh_type, sh_offset, sh_size, _link, sh_entsize in sections:
         if sh_type != 4:  # SHT_RELA
             continue
+        if sh_entsize != 24 or sh_size % 24:
+            raise ValueError('invalid .rela section entry size')
         for j in range(sh_size // sh_entsize):
             r_offset, r_info, r_addend = struct.unpack_from(
-                '<QqQ', data, sh_offset + j * sh_entsize)
+                '<QQq', data, sh_offset + j * sh_entsize)
             r_type = r_info & 0xffffffff
             r_sym = r_info >> 32
             if r_type == 8:  # R_X86_64_RELATIVE
+                if r_offset in rel:
+                    raise ValueError(
+                        f'duplicate relocation offset {r_offset:#x}')
                 rel[r_offset] = r_addend
             elif r_type == 6:  # R_X86_64_GLOB_DAT
+                if r_offset in glob:
+                    raise ValueError(
+                        f'duplicate relocation offset {r_offset:#x}')
                 glob[r_offset] = sym_names.get(r_sym, '')
     return rel, glob
 
