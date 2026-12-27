@@ -24,12 +24,11 @@ def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3914-l1-shared-relocations"
-sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+sys.path.insert(0, str(ROOT / "tools"))
 
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 import verify_packets  # noqa: E402
-from replaced_rows import earlier_registry  # noqa: E402
 
 
 def _load_rebuild():
@@ -42,6 +41,7 @@ def _load_rebuild():
 
 class L1SharedI3914Relocations115Tests(unittest.TestCase):
     def test_manifest_and_blind_derivation_match(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         manifest_entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(manifest_entries), 6)
         for digest, rel in manifest_entries:
@@ -49,8 +49,9 @@ class L1SharedI3914Relocations115Tests(unittest.TestCase):
             self.assertEqual(actual, digest, rel)
 
         mod = _load_rebuild()
-        with earlier_registry(ROOT, PACKET.name) as registry:
-            placed_bytes, rejected_bytes, comparison, _delta = mod.run_placement(ROOT, registry)
+        placed_bytes, rejected_bytes, comparison, _delta = mod.run_placement(
+            ROOT, ROOT / "research/byte-windows.json"
+        )
         self.assertEqual(placed_bytes, (PACKET / "placed.bin").read_bytes())
         self.assertEqual(rejected_bytes, (PACKET / "rejected.bin").read_bytes())
         expected_comp = json.loads((PACKET / "comparison.json").read_text(encoding="utf-8"))
@@ -115,15 +116,16 @@ class L1SharedI3914Relocations115Tests(unittest.TestCase):
 
     def test_staged_coverage_and_post_merge_idempotency(self) -> None:
         mod = _load_rebuild()
-        with earlier_registry(ROOT, PACKET.name) as registry:
-            placed_bytes, rejected_bytes, comparison, delta = mod.run_placement(ROOT, registry)
-            bw = json.loads(registry.read_text(encoding="utf-8"))
+        placed_bytes, rejected_bytes, comparison, delta = mod.run_placement(
+            ROOT, ROOT / "research/byte-windows.json"
+        )
         comp_bytes = (json.dumps(comparison, indent=2, sort_keys=False) + "\n").encode("utf-8")
         delta["evidence_sha256"] = {
             f"{mod.PACKET_REL}/comparison.json": hashlib.sha256(comp_bytes).hexdigest(),
             f"{mod.PACKET_REL}/placed.bin": hashlib.sha256(placed_bytes).hexdigest(),
         }
 
+        bw = _load_sharded_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         staged = copy.deepcopy(bw)
         staged["evidence_sha256"].update(delta["evidence_sha256"])
