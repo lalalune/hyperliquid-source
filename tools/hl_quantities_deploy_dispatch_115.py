@@ -651,6 +651,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and window[pos] == 0xF6 and (opsize != rep) and not repne:
+            # ADX adcx (66 prefix, carry in CF) and adox (F3
+            # prefix, carry in OF); the operand is r32, or r64
+            # with REX.W -- the 66 here is mandatory, not 16-bit.
+            pos += 1
+            reg, rm = modrm()
+            return finish("adcx" if opsize else "adox",
+                          ("r", reg), rm, 8 if wide else 4)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1244,6 +1252,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("adcx", "adox"):
+            carry = int(self.cf if op == "adcx" else self.of)
+            total = (self.get(row.a, width)
+                     + self.get(row.b, width) + carry)
+            self.put(row.a, width, total)
+            if op == "adcx":
+                self.cf = total > MASK[width]
+            else:
+                self.of = total > MASK[width]
         else:
             self.step_vector(row, op)
         return row.next
