@@ -1,3 +1,14 @@
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -597,7 +608,7 @@ def main():
         PACKET, "lockwait_caller_1site_resolver_fixed_300.objdump.txt")).decode()
     lines = strict_lines(objdump)
     check("strict lines 187", len(lines) == 187, str(len(lines)))
-    by_addr = {addr_of(l): l for l in lines}
+    by_addr = strict_dict_comp(((addr_of(l)), (l)) for l in (lines))
     calls = [l for l in lines if mnemonic_of(l) == "call"]
     check("call lines 6", len(calls) == 6, str(len(calls)))
     rets = [l for l in lines if mnemonic_of(l) == "ret"]
@@ -1028,7 +1039,7 @@ def main():
             if idx + 1 < len(ordered):
                 s.add(ordered[idx + 1])
         succ[a] = s
-    preds = {a: set() for a in ordered}
+    preds = strict_dict_comp(((a), (set())) for a in (ordered))
     for a, ss in succ.items():
         for t in ss:
             preds[t].add(a)
@@ -1125,8 +1136,8 @@ def main():
                     "r11"}
 
     def reaching_defs(reg):
-        IN = {a: set() for a in ordered}
-        OUT = {a: set() for a in ordered}
+        IN = strict_dict_comp(((a), (set())) for a in (ordered))
+        OUT = strict_dict_comp(((a), (set())) for a in (ordered))
         IN[START] = {("ENTRY",)}
 
         def is_def(x):
