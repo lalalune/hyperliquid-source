@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Static Node115 flag/two-word evidence, never executes the capture."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -101,8 +116,8 @@ def facts(data):
         if ins is None or ins["mnemonic"]!="call" or ins["operands"]!=hex(target):
             raise ValueError("Unqualified direct call")
     literal=b"invalid bool value, must be 0 or 1"
-    s=next(s for s in secs if s["type"]!=8 and
-           s["address"]<=0x602150<0x602150+len(literal)<=s["address"]+s["size"])
+    s=_next_required((s for s in secs if s["type"]!=8 and
+           s["address"]<=0x602150<0x602150+len(literal)<=s["address"]+s["size"]), 's matching s["type"]!=8 and s["address"]<=0x602150<0x602150+len(literal)<=s["address"]+s["size"]')
     off=s["offset"]+0x602150-s["address"]
     if data[off:off+len(literal)]!=literal:raise ValueError("Diagnostic changed")
     return secs,relocations(data)
