@@ -66,7 +66,9 @@ def chunked_array_teardown(holder, chunk_size):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
-    if not isinstance(holder, dict):
+    # Exact dict only: a subclass spells slots/inner_count
+    # through __getitem__ that it never stored.
+    if type(holder) is not dict:
         raise ValueError("holder must be a dict or the null inner")
     # The sized-delete size is a size_t qword: refuse bool/str
     # spellings and read wide values at native width, before any
