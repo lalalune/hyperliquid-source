@@ -21,6 +21,8 @@ class UnwindSweepBridgeLastRecords(unittest.TestCase):
         cls.compiled, cls.given = json.loads((PACKET / "compiled.json").read_text()), cls.tool["load"]()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-unwind-sweep-bridge-last-records/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.py', 'compiled.json', 'offline.log', 'results.tsv', 'steps.tsv', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
