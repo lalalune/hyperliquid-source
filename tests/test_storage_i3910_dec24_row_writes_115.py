@@ -14,6 +14,8 @@ EXTENTS = [(0x57C49F0, 0x57C5120), (0x57C5120, 0x57C58CF)]
 
 class StorageRowWritesTests(unittest.TestCase):
     def test_manifest_and_windows(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-row-writes/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/jem_shim.rs', 'harness/app/main.rs', 'harness/row/src/lib.rs', 'harness/row/src/put.rs', 'harness/serializer/lib.rs', 'harness/table/src/clock.rs', 'harness/table/src/lib.rs', 'harness/table/src/rocksdb.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
