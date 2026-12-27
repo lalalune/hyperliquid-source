@@ -44,7 +44,19 @@ def load_check():
     return mod
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '1b4345f75312740106988c12b3d421940b2209a34ea7e4d3c3c85cf2f50a730c'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     im = equiv.Image()
     cmp = equiv.Compare(im)
     pairs = json.loads((RETIRE / 'pairs.json').read_text())['pairs']
