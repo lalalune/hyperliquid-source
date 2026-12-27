@@ -21,6 +21,8 @@ class NodeRuntimeDelayedBuilderWave33(unittest.TestCase):
         _, cls.fresh, cls.target = VERIFY.derive(cls.functions, cls.blob)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-node-runtime-delayed-builder-wave33/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'functions.json', 'model/Cargo.lock', 'model/Cargo.toml', 'model/base/Cargo.toml', 'model/base/src/lib.rs', 'model/hl/Cargo.toml', 'model/hl/src/main.rs', 'model/net_utils/Cargo.toml', 'model/net_utils/src/channel.rs', 'model/net_utils/src/lib.rs', 'model/node/Cargo.toml', 'model/node/src/channel.rs', 'model/node/src/lib.rs', 'model/node/src/node.rs', 'model/node/src/senders.rs', 'model/node/src/users.rs', 'offline.log', 'records.json', 'verify.py', 'withdrawn.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
