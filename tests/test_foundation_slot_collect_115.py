@@ -1,4 +1,5 @@
 """RE-001 #3906. Offline controls for the borrowed index and slot collector."""
+import hashlib
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -7,6 +8,24 @@ import unittest
 
 PACKET = Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect'
 probe = runpy.run_path(str(PACKET / 'replay.py'))
+
+
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
 
 
 class SlotCollector(unittest.TestCase):
@@ -77,3 +96,12 @@ class SlotCollector(unittest.TestCase):
         doc['records'][-1]['frame']['cfa'] += '00'
         with self.assertRaisesRegex(ValueError, 'record digest'):
             probe['compare'](doc, self.image)
+
+    def test_manifest(self):
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
