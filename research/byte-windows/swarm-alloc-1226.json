@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "sw1226-alloc-3d6cba0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 64408480,
+      "end": 64409573,
+      "label": "Vec::from_iter of the texts \"key:value\" of a borrowed ring-or-tree map of strings (format!) [stand-in map type] (0x3d6cba0)",
+      "target_body_sha256": "0c79886b2b7eb83fb055e8091a164d06e928787f064370168734146d5f447400",
+      "source": {
+        "path": "research/work-items/RE-002-node115-key-value-texts/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1093,
+        "body_sha256": "b3b19d7f158a3920859bf30c2135c123de13695fd1df1f589c9f2d1f19008c1a"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness, 4 codegen units, three further users of the same map in the program (f2, f3, f4)",
+      "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound; by place only: 0x37c3fe0 (same length, 24 fixed bytes differ)",
+      "evidence": "research/work-items/RE-002-node115-key-value-texts/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-key-value-texts/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "sw1226-alloc-4d5b660",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81114720,
+      "end": 81115287,
+      "label": "DedupSortedIter::next over a vector of 20-byte keys and 16-byte values that hold a tokio bounded Sender [stand-in types] (0x4d5b660)",
+      "target_body_sha256": "ec984c086f3780333acf0a571470e9868ec82e8ce8a79da6f6d0ea6dccab321c",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sender-row-dedup/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 567,
+        "body_sha256": "23bc98798d8e0376ade3db83fbca5fbe4b079763c91f88808d72af3eccc5ae93"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness, 256 codegen units, tokio 1.53.1, a dependency crate that drops the sender first",
+      "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound; by place only: 0x5a8bd00 (different body: 330 bytes built, 109 in the node)",
+      "evidence": "research/work-items/RE-002-node115-sender-row-dedup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-sender-row-dedup/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ]
+}

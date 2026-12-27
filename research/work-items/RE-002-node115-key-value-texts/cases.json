@@ -1,0 +1,34 @@
+{
+ "builds": {
+  "fmtrows": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "fmtrows",
+   "cargo": [
+    "--bin",
+    "fmtrows"
+   ]
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_6string6StringEECs[0-9A-Za-z]+_7fmtrows(\\.llvm\\.\\d+)?$": "0x3d92cc0",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_7fmtrows(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$": "0x141e3a0",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtRNtNtCs[0-9A-Za-z]+_5alloc6string6StringNtB6_7Display3fmtCs[0-9A-Za-z]+_7fmtrows(\\.llvm\\.\\d+)?$": "0x44dbf70",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtNtBb_6string6StringB13_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_7fmtrows(\\.llvm\\.\\d+)?$": "0x37c3fe0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x3d6cba0",
+   "build": "fmtrows",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtB6_6string6StringE.*2f10EE9from_iter.*$",
+   "label": "Vec::from_iter of the texts \"key:value\" of a borrowed ring-or-tree map of strings (format!) [stand-in map type]",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  }
+ ]
+}
