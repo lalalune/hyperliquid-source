@@ -29,6 +29,8 @@ class SeqMapReaders(unittest.TestCase):
                          "each census window left out of the shard is registered by an earlier entry")
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-p06-l1map-drops-ptr/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/bin/Cargo.toml', 'crate/bin/src/main.rs', 'crate/lib/Cargo.toml', 'crate/lib/src/lib.rs', 'offline.log', 'plan.json'])
         import hashlib
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
