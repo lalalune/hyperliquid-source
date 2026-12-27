@@ -6,6 +6,25 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_HASH = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -51,7 +70,7 @@ def sections(data):
     entsize, count, names = struct.unpack_from('<HHH', data, 58)
     if entsize != 64 or not 0 < names < count or shoff + count * entsize > len(data):
         raise ValueError('invalid section table')
-    entries = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * entsize) for i in range(count)]
+    entries = [_unpack_from_strict('<IIQQQQIIQQ', data, shoff + i * entsize) for i in range(count)]
     strings = entries[names]
     if strings[4] + strings[5] > len(data):
         raise ValueError('invalid section strings')
@@ -118,7 +137,7 @@ def relocations(data, sec):
         raise ValueError('unexpected relocation section')
     found = []
     for pos in range(off, off + size, 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if addend == START and info == 8:
             found.append({'record_file_offset': hex(pos), 'slot_va': hex(slot), 'type': 'R_X86_64_RELATIVE', 'addend': hex(addend)})
     if [x['slot_va'] for x in found] != ['0x6441618', '0x6442308']:
@@ -136,7 +155,7 @@ def direct_transfers(data, sec):
             pos = data.find(op, pos, end - 4)
             if pos < 0:
                 break
-            destination = va + pos - off + 5 + struct.unpack_from('<i', data, pos + 1)[0]
+            destination = va + pos - off + 5 + _unpack_from_strict('<i', data, pos + 1)[0]
             if destination == START:
                 found.append({'site': hex(va + pos - off), 'kind': name})
             pos += 1
