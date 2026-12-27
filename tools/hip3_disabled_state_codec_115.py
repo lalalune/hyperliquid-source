@@ -1178,6 +1178,8 @@ def recon_record(flag, tag, n_reserve, m_byte, fail_at, keys=REC_KEYS, names=NAM
     # it with width 1; the writer cmpb's it), so only its low byte
     # decides the header/key arms: 256 reads as flag 0, 257 as flag 1.
     flag &= 0xff
+    if type(m_byte) is not int or not 0 <= m_byte <= 0xff:
+        raise ValueError('recon_record requires an exact u8 m_byte')
     log = []
 
     def call(entry, kind):
