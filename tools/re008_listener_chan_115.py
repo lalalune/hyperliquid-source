@@ -422,6 +422,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] in (0xF8, 0xFC) and window[pos + 1] == 0x77):
+        name = "vzeroall" if window[pos] == 0xFC else "vzeroupper"
+        pos += 2
+        return finish(name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1235,6 +1240,14 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vzeroupper", "vzeroall"):
+            ymm = getattr(self, "ymm", None)
+            if ymm is not None:
+                if op == "vzeroall":
+                    self.ymm = [0] * len(ymm)
+                    self.xmm = [0] * len(self.xmm)
+                else:
+                    self.ymm = [value & ((1 << 128) - 1) for value in ymm]
         else:
             self.step_vector(row, op)
         return row.next
