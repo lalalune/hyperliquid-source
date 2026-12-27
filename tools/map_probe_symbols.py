@@ -167,7 +167,7 @@ class _Reader:
                 self.fail("non-ASCII identifier without a 'u' prefix")
         if separator and kind != "u":
             first = self.text[name_start:name_start + 1]
-            if not (first.isdigit() or first == "_"):
+            if not ((first.isascii() and first.isdigit()) or first == "_"):
                 self.fail("identifier separator before a letter")
         end = self.pos
         self.pos = start
