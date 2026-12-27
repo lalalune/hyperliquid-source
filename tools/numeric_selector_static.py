@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Digest-bound numeric-selector projections, not an instruction interpreter."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -183,7 +191,7 @@ def extract(data):
             for line in asm.splitlines():
                 m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(\S+)\s*(.*)$',line)
                 if not m:continue
-                va=int(m[1],16);raw=bytes.fromhex(m[2]);rows.append((va,raw))
+                va=int(m[1],16);raw=strict_fromhex(m[2]);rows.append((va,raw))
                 if raw[:1]==b'\xe8':calls[str(va)]=va+len(raw)+int.from_bytes(raw[1:],'little',signed=True)
                 q=re.search(r'#\s*([0-9a-f]+)',m[4])
                 if q:
@@ -208,7 +216,7 @@ def analyze(data):
     branches=caller_branches(data);require(branches==spec['caller_zero_branches'],'caller zero-branch destination changed')
     certificates=division_certificates(p);actual,exports=extract(data)
     for key in ['functions','relocations','decimal_pair_table']:require(actual[key]==spec[key],'numeric '+key+' bindings changed')
-    table=bytes.fromhex(actual['decimal_pair_table']['bytes_hex']);require(table==''.join(f'{i:02d}' for i in range(100)).encode(),'decimal pair table changed')
+    table=strict_fromhex(actual['decimal_pair_table']['bytes_hex']);require(table==''.join(f'{i:02d}' for i in range(100)).encode(),'decimal pair table changed')
     examples=[]
     for value in [b'PURR/USDC',b'@0',b'@1',b'@99999999',b'@100000000',b'#0',b'#1',b'#2',b'#10',b'#01',b'#+1',b'#18446744073709551615',b'#18446744073709551616']:
         state=numeric_projection(value,p,table);row={'input_hex':value.hex(),'numeric_projection':state}
