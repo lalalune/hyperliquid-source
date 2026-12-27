@@ -499,9 +499,7 @@ def verify_from_file(cfg, db_options, lines):
     parsed = parse_options_file(cfg, lines)
     if _qword(parsed.log_readahead_size, "log_readahead_size") != _qword(
             db_options.log_readahead_size, "log_readahead_size"):
-        raise ValueError("persisted log_readahead_size %r != %r"
-                         % (parsed.log_readahead_size,
-                            db_options.log_readahead_size))
+        raise ValueError("persisted log_readahead_size mismatch")
     return parsed
 
 
@@ -525,7 +523,7 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
             section = line[1:-1].split()[0]
             continue
         if "=" not in line:
-            raise ValueError("not a statement: %r" % raw)
+            raise ValueError("not a statement")
         name, value = (part.strip() for part in line.split("=", 1))
         if section == "DBOptions" and name == "log_readahead_size":
             out.log_readahead_size = _qword(int(value),
