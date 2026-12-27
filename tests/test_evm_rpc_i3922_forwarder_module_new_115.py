@@ -15,7 +15,7 @@ DEPENDENCY = {0x16b4720: "vendored-crates"}
 class TestEvmRpcForwarderModuleNew115(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
-        self.assertGreaterEqual(len(rows), 6)
+        self.assertEqual({name.strip() for _, name in rows}, {'bodies.bin', 'cgusim-evmrpc.json', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/evmrpc/Cargo.toml', 'harness/evmrpc/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'README.md', 'records.json', 'simulate.py', 'targets.json', 'verify.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
