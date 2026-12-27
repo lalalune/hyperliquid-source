@@ -44,6 +44,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -180,7 +199,7 @@ def _rela_entries(data, secs):
         blob = _section_bytes(data, secs, sec['address'],
                               sec['address'] + sec['size'])
         for off in range(0, len(blob) - 23, 24):
-            r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
+            r_offset, r_info, r_addend = _unpack_from_strict('<QQq', blob, off)
             entries.append((r_offset, r_info & 0xFFFFFFFF, r_info >> 32,
                             r_addend))
     return entries
@@ -310,7 +329,7 @@ def analyze(data):
             pos = match.start()
             if pos + 5 > len(blob):
                 continue
-            disp = struct.unpack_from('<i', blob, pos + 1)[0]
+            disp = _unpack_from_strict('<i', blob, pos + 1)[0]
             # A reference's modrm sits at p; its target is p + 5 + k +
             # disp32, where k is a trailing-immediate length (0 for
             # call/mov/lea forms). The modrm position alone therefore
