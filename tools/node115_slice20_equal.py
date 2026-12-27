@@ -5,6 +5,17 @@ The deliberately finite x86-64 decoder accepts only the encodings used in the
 bound leaf and the selected caller slices. It is not a general disassembler.
 New code is independently authored under the repository MIT license.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 from bisect import bisect_right
 import hashlib
@@ -141,7 +152,7 @@ def leaf(code):
     starts = {r['address'] for r in rows}
     require(all(r.get('target', START) in starts for r in rows), 'leaf branch leaves instruction boundaries')
     require(not any(r['mnemonic'] in ('call', 'jmp') for r in rows), 'unexpected leaf callee')
-    p = {r['address']: r for r in rows}
+    p = strict_dict_comp(((r['address']), (r)) for r in (rows))
     rule = {
         'left_pointer_register': 'rdi', 'left_count_register': 'rsi',
         'right_pointer_register': 'rdx', 'right_count_register': 'rcx',
