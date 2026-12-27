@@ -1,4 +1,4 @@
-"""RE-001 #3914. Compare the typed exchange vote iterators and outer entry."""
+"""RE-001 #3914. Compare the typed exchange vote iterators and map operations."""
 import json
 import os
 from pathlib import Path
@@ -21,7 +21,9 @@ ROUND = runpy.run_path(str(HERE.parent / "RE-001-i3914-round-insert-115/verify.p
 require = V["check"]
 STEPS = (0x238EED0, 0x238F770)
 DEFAULT = 0x2422A40
-TARGETS = (*STEPS, DEFAULT)
+DIGEST = 0x2DC4330
+TARGETS = (*STEPS, DEFAULT, DIGEST)
+CHILDREN = (0x234A110, 0x244BE40, 0x24C58A0, 0x23B5550, 0x26D7CF0, 0x24C06D0)
 
 
 def signature(name):
@@ -50,10 +52,33 @@ def entries(cwd, out):
     return [out / "signature_pair_probe.o"]
 
 
+def insertion(cwd, out):
+    # Reuse the identifier set's occupied-entry construction with the tracker types.
+    path = cwd / "base/src/lib.rs"
+    lib = path.read_text()
+    model = (HERE.parent / "RE-001-node115-l1map-payload-inserts/entry.rs").read_text()
+    start = model.index("            let (ring, tree) = match self")
+    paired = model[start:model.index("\n        }\n        #[cfg(control)]", start)]
+    begin = lib.index("    /// The attribute and the early return")
+    end = lib.index("\n    }", lib.index("        let (map, idx, key) = match self", begin))
+    lib = lib[:begin] + lib[lib.index("    pub fn insert_entry(", begin):
+                            lib.index("        let (map, idx, key) = match self", begin)] + paired + lib[end:]
+    replace = B["replace"]
+    lib = replace(lib, "Entry::Occupied(entry) => Some(std::mem::replace(entry.into_mut(), value))",
+                  "Entry::Occupied(mut entry) => Some(entry.insert(value))")
+    lib = replace(lib, "                entry.insert(value);", "                entry.insert_entry(value).get_mut();")
+    path.write_text(replace(lib, 'map.get_mut(*idx).expect("Out of bounds access")', "map[*idx]"))
+    return cargo(cwd, out, "")
+
+
 def iterators(cwd, out):
+    return cargo(cwd, out, " -Ccodegen-units=4")
+
+
+def cargo(cwd, out, flags):
     env = dict(os.environ, CARGO_TARGET_DIR=str(out), CARGO_INCREMENTAL="0",
                CARGO_BUILD_JOBS="2", CARGO_HOME=str(out / "home"),
-               RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0 -Ccodegen-units=4")
+               RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" + flags)
     env.pop("CARGO_ENCODED_RUSTFLAGS", None)
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
                    cwd=cwd, check=True, env=env)
@@ -85,12 +110,30 @@ def extract(paths, names, addresses):
                         data.update(B["data_records"]((obj, sec, pos+off, 4), units))
                 found[addr] = dict(name=name, body=body, fields=fields, data=data,
                                    unwind=pack(obj.frame(sec, pos)))
+    if DIGEST in found:
+        report_children(units, found[DIGEST])
     return [found[a] for a in addresses]
+
+
+def report_children(units, row):
+    image = uc.load_target()
+    direct = [name for _, k, _, name in row["fields"] if k == 4 and name != "_Unwind_Resume"]
+    for addr, name in zip(CHILDREN, direct, strict=True):
+        definition, = [(obj, sec, pos, size) for obj in units
+                       for symbols, sec, pos, size in obj.functions()
+                       if name.removeprefix(".text.") in map(B["clean"], symbols)]
+        raw, refs = B["extract"](*definition)
+        node = image.body(addr, image.fdes[addr]["end"] - addr)
+        code = bytes.fromhex(raw)
+        V["fields"](code, refs)
+        match = uc.same_code(code, [(off, 4) for off, *_ in refs], node)
+        print("digest callee", hex(addr), "probe", len(code), "target", len(node), "fixed match", match)
+
 
 
 def build(names):
     result = []
-    for builder, addresses in ((iterators, STEPS), (entries, (DEFAULT,))):
+    for builder, addresses in ((iterators, STEPS), (entries, (DEFAULT,)), (insertion, (DIGEST,))):
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             cwd = Path(tmp) / "harness"
             B["specialize"](ROOT, cwd)
@@ -115,7 +158,7 @@ def primary(image):
 
 def check(image, names, addr, row):
     name, fields = row["name"], row["fields"]
-    require((name == names[addr] if addr in STEPS else signature(name) == signature(names[addr])),
+    require((name == names[addr] if addr != DEFAULT else signature(name) == signature(names[addr])),
             "type")
     raw = bytes.fromhex(row["body"])
     size = image.fdes[addr]["end"] - addr
@@ -126,6 +169,8 @@ def check(image, names, addr, row):
             "fixed bytes")
     require(row["unwind"] == pack(image.frame(addr)), "unwind")
     expected = [2, 9, 2, 9] if addr in STEPS else [4, 9, 4, 2, 2, 9]
+    if addr == DIGEST:
+        expected = [4, 4, 4, 4, 9, 4, 4, 2, 2, 9, 4]
     require([f[1] for f in fields] == expected, "relocation kinds")
     ends = {i.address+i.size: i for i in CLEAN["decode"](raw).values()}
     dst = []
@@ -140,18 +185,26 @@ def check(image, names, addr, row):
             record = row["data"][symbol]
             if addr in STEPS:
                 require(dest in CLEAN["location_copies"](image, record), "navigation location")
-            elif off == 272:
+            elif off in (272, 943):
                 index = image._offset(".rodata", dest)
                 require(record == "Out of bounds access" and
                         image.data[index:index+20] == record.encode(), "bounds")
             else:
+                coordinates = (203, 49) if addr == DIGEST else (211, 63)
                 require(record[1] == "base/src/lib.rs" and
-                        struct.unpack("<QQII", bytes.fromhex(record[0])) == (0, 15, 211, 63),
+                        struct.unpack("<QQII", bytes.fromhex(record[0])) == (0, 15, *coordinates),
                         "probe bounds location")
                 require(ROUND["location"](image, dest) == ["entry.rs", 64, 17], "node bounds location")
     if addr in STEPS:
         require(all(fields[i][3].endswith("13unwrap_failed") and image.slots[dst[i]] == "0x1680c10"
                     for i in (1, 3)), "unwrap")
+    elif addr == DIGEST:
+        roles = ("9from_iter", "10dying_next", "16binary_search_by", "9from_iter", "memcmp",
+                 "12insert_entry", "10insert_mut", "anon.", "anon.", "13expect_failed", "_Unwind_Resume")
+        require(all(role in f[3] for role, f in zip(roles, fields, strict=True)), "digest roles")
+        require(dst == [*CHILDREN[:4], 0x64DFB50, *CHILDREN[4:], 0x5EE15F, 0x642FAF0, 0x64DF770, 0x63F0A50]
+                and all(a in image.fdes for a in CHILDREN) and image.slots[dst[9]] == "0x1680bd0",
+                "digest destinations")
     else:
         require(dst == [0x26DD5F0, 0x64DF508, 0x24BCC30, 0x5EE15F, 0x642FAF0, 0x64DF770] and
                 dst[0] in image.fdes and dst[2] in image.fdes and "12insert_entry" in fields[0][3]
