@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-012: static Node115 declaration/validator producer record; never run the ELF."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -125,7 +140,7 @@ def lsda_table(blob, secs, function):
     if function['lsda'] is None:
         return None
     va = int(function['lsda'], 16)
-    sec = next(s for s in secs if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
+    sec = _next_required((s for s in secs if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']), "s matching s['type'] != 8 and s['address'] <= va < s['address'] + s['size']")
     start = sec['offset'] + va - sec['address']
     end = sec['offset'] + sec['size']
     pos = start
