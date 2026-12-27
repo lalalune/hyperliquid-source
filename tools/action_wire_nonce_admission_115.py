@@ -410,6 +410,16 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xAE and rep and not opsize and not repne and (window[pos] >> 3) & 7 in (0, 1, 2, 3, 5) and window[pos] >> 6 == 3:
+            reg, rm = modrm()
+            name = {0: "rdfsbase", 1: "wrfsbase", 2: "rdgsbase", 3: "wrgsbase", 5: "incsspq"}[reg & 7]
+            return finish(name, rm, w=width)
+        if two == 0xC7 and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 == 3:
+            reg, rm = modrm()
+            return finish("rdpid", rm, w=width)
+        if two == 0x1E and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 5 and window[pos] >> 6 == 3:
+            reg, rm = modrm()
+            return finish("rdsspq", rm, w=width)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1248,6 +1258,17 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase", "rdpid", "incsspq", "rdsspq"):
+            if op in ("rdfsbase", "rdgsbase"):
+                self.put(row.a, width, getattr(self, "fs_base" if op == "rdfsbase" else "gs_base", 0))
+            elif op in ("wrfsbase", "wrgsbase"):
+                setattr(self, "fs_base" if op == "wrfsbase" else "gs_base", self.get(row.a, width))
+            elif op == "rdpid":
+                self.put(row.a, width, getattr(self, "processor_id", 0))
+            elif op == "incsspq":
+                self.ssp = (getattr(self, "ssp", 0) + 8 * self.get(row.a, width)) & MASK[8]
+            else:
+                self.put(row.a, width, getattr(self, "ssp", 0))
         else:
             self.step_vector(row, op)
         return row.next
