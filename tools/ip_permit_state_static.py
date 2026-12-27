@@ -213,7 +213,7 @@ def generate(binary,output):
                 raise ValueError('permit certificate site not native instruction start')
             (output/f'{role}.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
     (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
@@ -222,4 +222,4 @@ if __name__=='__main__':
     ap.add_argument('--binary',type=Path,default=TARGET)
     ap.add_argument('--output',type=Path,default=ROOT/'work/ip-permit-state115')
     args=ap.parse_args();r=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}))
+    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}, sort_keys=True))
