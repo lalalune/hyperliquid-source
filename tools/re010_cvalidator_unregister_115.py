@@ -7,6 +7,14 @@ are linked ELF virtual addresses and extents are half-open. The selected branch
 and call sites were located by static inspection; no unselected instructions are
 inferred to be unreachable. Synthetic models below are not target executions.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -303,7 +311,7 @@ def expect(raw, prefix, label):
         label.encode('utf-8')
     except UnicodeEncodeError:
         raise ValueError('expect prefix and label must be UTF-8 text') from None
-    if not raw.startswith(bytes.fromhex(prefix)):
+    if not raw.startswith(strict_fromhex(prefix)):
         raise ValueError('unexpected bytes: ' + label)
 
 
@@ -353,14 +361,14 @@ def checked_transfer(raw, va, kind, target):
 
 
 def rip_lea(raw, va, prefix):
-    if len(raw) < 7 or raw[:3] != bytes.fromhex(prefix):
+    if len(raw) < 7 or raw[:3] != strict_fromhex(prefix):
         raise ValueError('unexpected RIP-relative lea')
     return va + 7 + struct.unpack_from('<i', raw, 3)[0]
 
 
 def fixed_immediate(data, secs, va, prefix, fmt):
     """Decode only a specified fixed instruction prefix and its next field."""
-    opcode = bytes.fromhex(prefix)
+    opcode = strict_fromhex(prefix)
     raw = get_bytes(data, secs, va, len(opcode) + struct.calcsize(fmt))
     if not raw.startswith(opcode):
         raise ValueError('fixed immediate prefix mismatch')
