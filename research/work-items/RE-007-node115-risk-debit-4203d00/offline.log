@@ -1,0 +1,35 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_BUILD_JOBS=1 nice -n 10 python3 -B verify.py --rebuild --controls
+debit 0x4203d00..0x42040ea 1002 B | rebuilt | live #115
+raw 948/1002, non-relocation 942/942 (100.00%), diffs [], 15 bindings, placed SHA-256 877e8051a56abaeaf6660e3fc96383d232ce6c4c2eda516f297e8c5dd991503b
+FDE 0xe88fb4, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 95b857007b6919566e13e09bb5093ceeab3aa77a6a7c81123333cc017769f94a
+rejected {'literal_flips': 942, 'operand_flips': 60, 'structural': 9}
+$ python3 -B verify.py --check --controls (live)
+debit 0x4203d00..0x42040ea 1002 B | committed | live #115
+raw 948/1002, non-relocation 942/942 (100.00%), diffs [], 15 bindings, placed SHA-256 877e8051a56abaeaf6660e3fc96383d232ce6c4c2eda516f297e8c5dd991503b
+FDE 0xe88fb4, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 95b857007b6919566e13e09bb5093ceeab3aa77a6a7c81123333cc017769f94a
+rejected {'literal_flips': 942, 'operand_flips': 60, 'structural': 9}
+$ CARGO_BUILD_JOBS=1 nice -n 10 cargo test --offline --locked --manifest-path harness/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (<repo>/work/cargo/debug/deps/risk_debit_115-95fc5abe908fc574)
+
+running 5 tests
+test tests::cross_debits_only_cash ... ok
+test tests::invalid_metadata_fails_before_insertion_or_debit ... ok
+test tests::isolated_debits_and_notifications ... ok
+test tests::measured_offsets ... ok
+test tests::overflow_alerts_and_saturates_only_the_selected_balance ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ python3 -B verify.py --check --controls (LFS pointer)
+debit 0x4203d00..0x42040ea 1002 B | committed | digest replay
+raw 948/1002, non-relocation 942/942 (100.00%), diffs [], 15 bindings, placed SHA-256 877e8051a56abaeaf6660e3fc96383d232ce6c4c2eda516f297e8c5dd991503b
+FDE 0xe88fb4, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 95b857007b6919566e13e09bb5093ceeab3aa77a6a7c81123333cc017769f94a
+rejected {'literal_flips': 942, 'operand_flips': 60, 'structural': 9}
