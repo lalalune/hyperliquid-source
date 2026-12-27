@@ -393,4 +393,4 @@ def level_record_flag_byte(builder, sixth_arg_byte=None):
     if builder == "lookup":
         # The sixth argument is unread on the lookup arm.
         return 0x00
-    raise ValueError("unknown builder %r" % (builder,))
+    raise ValueError("unknown builder")
