@@ -407,6 +407,11 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and rep and not repne and not opsize
+            and window[pos] == 0x5b):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("cvttps2dq", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1177,6 +1182,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "cvttps2dq":
+            def convert(value, mode):
+                if value != value or value in (math.inf, -math.inf):
+                    return 0x80000000
+                if mode == 0:
+                    rounded = round(value)
+                elif mode == 1:
+                    rounded = math.floor(value)
+                elif mode == 2:
+                    rounded = math.ceil(value)
+                else:
+                    rounded = math.trunc(value)
+                if not -0x80000000 <= rounded <= 0x7FFFFFFF:
+                    return 0x80000000
+                return rounded & MASK[4]
+            src = self.vector(row.b)
+            mode = 3
+            result = 0
+            for index in range(4):
+                shift = 32 * index
+                value = struct.unpack(
+                    "<f", struct.pack("<I", (src >> shift) & MASK[4]))[0]
+                result |= convert(value, mode) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
