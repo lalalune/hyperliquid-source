@@ -8,6 +8,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from drops import c, compare, timer, PLT
 
+EXPECTED_OFFLINE_LOG_EXACT = ['node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', '0x648a270 0x44dd420 0x459ca50 0x459c7e0', '0x648dda8 0x44e1ab0 0x141bed0 0x141bec0', '0x141a020 552 516 518 516 9 28 False', '0x141a8c0 311 255 249 247 16 56 True', '0x141bec0 6 2 2 2 1 0 True', '0x141bed0 35 31 33 31 1 0 True', '0x44dd420 21 21 21 21 0 0 True', '0x44e1ab0 21 21 21 21 0 0 True', '0x459c7e0 6 2 2 2 1 0 True', '0x459ca50 35 31 31 31 1 0 True', "8 {'size': 987, 'raw': 879, 'linked_raw': 877, 'fixed': 871, 'fields': 29, 'lsda': 84}"]
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 HERE = Path(__file__).resolve().parent
 TABLES = {
     0x648a270: (0x44dd420, 0x459ca50, 0x459c7e0),
