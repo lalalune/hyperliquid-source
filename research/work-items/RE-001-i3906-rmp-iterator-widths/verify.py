@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ['0x3006f50 41 0x3909130 0x656488 [35, 35, 234, 234, 234, 125, 125]', '0x3014530 41 0x3909130 0x657774 [35, 35, 234, 234, 234, 125, 125]', '0x3012550 12 0x390feb0 0x65749c [35, 35, 234, 234, 234, 125, 125]', '0x3018560 22 0x390e8f0 0x657e90 [35, 35, 234, 234, 234, 125, 125]', '0x300b150 48 0x3904b80 0x656a54 [35, 35, 234, 234, 234, 147, 147]', '0x300f600 48 0x3904b80 0x656fe8 [35, 35, 234, 234, 234, 147, 147]', 'registered 6 1410 1303 1290']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-rmp-iterator-widths.json")
 index = Path("research/byte-windows.json")
