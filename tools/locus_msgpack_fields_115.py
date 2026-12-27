@@ -28,6 +28,14 @@ starts from .eh_frame_hdr, and strings. The captured binary is not
 executed. objdump and readelf are not started. Addresses are ELF virtual
 addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -168,13 +176,13 @@ def table_entry(data, table, index):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
 
 def branch(data, site, op, length, target):
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+    if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
@@ -191,13 +199,13 @@ def arms(data, keys):
         got = table_entry(data, FIELD_TABLE, index)
         if got != arm:
             raise ValueError(f'table {FIELD_TABLE:#x} entry {index} is {got:#x}, not {arm:#x}')
-        if read_va(data, arm, len(bytes.fromhex(raw))) != bytes.fromhex(raw):
+        if read_va(data, arm, len(strict_fromhex(raw))) != strict_fromhex(raw):
             raise ValueError(f'instruction bytes changed at {arm:#x} (field {index} arm)')
         branch(data, site, op, 6, dup)
         name_va = NAMES + 3 * index
         if read_va(data, dup, 3) != bytes.fromhex('488d05') or rel_target(data, dup, 7) != name_va:
             raise ValueError(f'duplicate block {dup:#x} does not load name {index} at {name_va:#x}')
-        if read_va(data, dup + 7, len(DUP_TAIL) // 2) != bytes.fromhex(DUP_TAIL):
+        if read_va(data, dup + 7, len(DUP_TAIL) // 2) != strict_fromhex(DUP_TAIL):
             raise ValueError(f'duplicate block {dup:#x} does not store length 3')
         row = {'index': index, 'key': keys[index], 'arm': hex(arm),
                'duplicate_block': hex(dup), 'name_at': hex(name_va)}
