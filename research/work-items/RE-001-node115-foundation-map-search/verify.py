@@ -49,7 +49,18 @@ def bindings_ok(start, target, masks, slot):
     return True
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['103 rebuilt searches, 153 target FDEs, 58796 bytes', '78 unmasked bodies, 57417 raw equal bytes, 375 verified memcmp fields', 'Rejected changed opcodes and redirected memcmp slots.', '103 rebuilt searches, 153 target FDEs, 58796 bytes', '78 unmasked bodies, 57417 raw equal bytes, 375 verified memcmp fields', 'Rejected changed opcodes and redirected memcmp slots.', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s', 'test demotion_after_removals_waits_for_the_next_entry_lookup ... ok', 'test hit_and_insertion_point_across_every_split ... ok', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(image, deps):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     entry = check_entry(image)
     slot = memcmp_slot(image)
     witnesses = defaultdict(list)
