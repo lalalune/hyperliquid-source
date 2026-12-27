@@ -19,6 +19,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -91,13 +110,13 @@ def relocations(data, secs):
     symtab = secs[ds_idx]
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     strtab = secs[sh_link]
     out = {}
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        off, info, addend = struct.unpack_from('<QQq', data, pos)
+        off, info, addend = _unpack_from_strict('<QQq', data, pos)
         typ = info & 0xFFFFFFFF
         sym = info >> 32
         if typ == 8:  # R_X86_64_RELATIVE
@@ -106,7 +125,7 @@ def relocations(data, secs):
             if (sym + 1) * 24 > symtab['size']:
                 raise ValueError(f'dynsym index {sym} out of range')
             soff = symtab['offset'] + sym * 24
-            name_off = struct.unpack_from('<I', data, soff)[0]
+            name_off = _unpack_from_strict('<I', data, soff)[0]
             if name_off >= strtab['size']:
                 raise ValueError(f'symbol name offset {name_off} outside strtab')
             base = strtab['offset'] + name_off
@@ -177,27 +196,27 @@ def _modrm(body, pos, bits):
         if index == RSP and not ((bits >> 1) & 1):
             index = None
         if mod == 0 and base_bits == 5:
-            disp = struct.unpack_from('<i', body, pos)[0]
+            disp = _unpack_from_strict('<i', body, pos)[0]
             return reg, ('m', None, index, scale, disp), pos + 4
         base = base_bits | ((bits & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from('<b', body, pos)[0]
+            disp = _unpack_from_strict('<b', body, pos)[0]
             pos += 1
         elif mod == 2:
-            disp = struct.unpack_from('<i', body, pos)[0]
+            disp = _unpack_from_strict('<i', body, pos)[0]
             pos += 4
         return reg, ('m', base, index, scale, disp), pos
     if mod == 0 and rm == 5:  # RIP-relative
-        disp = struct.unpack_from('<i', body, pos)[0]
+        disp = _unpack_from_strict('<i', body, pos)[0]
         return reg, ('rip', disp), pos + 4
     base = rm | ((bits & 1) << 3)
     disp = 0
     if mod == 1:
-        disp = struct.unpack_from('<b', body, pos)[0]
+        disp = _unpack_from_strict('<b', body, pos)[0]
         pos += 1
     elif mod == 2:
-        disp = struct.unpack_from('<i', body, pos)[0]
+        disp = _unpack_from_strict('<i', body, pos)[0]
         pos += 4
     return reg, ('m', base, None, 1, disp), pos
 
@@ -252,7 +271,7 @@ def decode_body(body, start=BODY_START, end=BODY_END):
             pos = done('pop', ('r', reg), None, f'pop {REG_NAMES[reg]}')
         elif opcode == 0x83:
             reg, opnd, pos = _modrm(body, pos, bits)
-            imm = struct.unpack_from('<b', body, pos)[0]
+            imm = _unpack_from_strict('<b', body, pos)[0]
             pos += 1
             name = {0: 'add', 5: 'sub'}.get(reg)
             if name is None:
@@ -314,7 +333,7 @@ def decode_body(body, start=BODY_START, end=BODY_END):
                        f'lea {REG_NAMES[reg]}, [{target:#x}]')
         elif 0xB8 <= opcode <= 0xBF:
             reg = (opcode - 0xB8) | ((bits & 1) << 3)
-            imm = struct.unpack_from('<I', body, pos)[0]
+            imm = _unpack_from_strict('<I', body, pos)[0]
             pos += 4
             pos = done('mov', ('r', reg), ('i', imm),
                        f'mov {REG_NAMES[reg]}, {imm:#x}')
@@ -322,7 +341,7 @@ def decode_body(body, start=BODY_START, end=BODY_END):
             reg, opnd, pos = _modrm(body, pos, bits)
             if reg != 0 or not opsize:
                 raise DecodeError(f'{va:#x}: unsupported c7')
-            imm = struct.unpack_from('<H', body, pos)[0]
+            imm = _unpack_from_strict('<H', body, pos)[0]
             pos += 2
             pos = done('movw', opnd, ('i', imm),
                        f'movw {_mem_text(opnd, va, pos - at)}, {imm:#x}')
@@ -333,7 +352,7 @@ def decode_body(body, start=BODY_START, end=BODY_END):
                 _, _, pos = _modrm(body, pos, bits)
                 pos = done('nop', None, None, 'nop')
             elif 0x80 <= opcode2 <= 0x8F:
-                disp = struct.unpack_from('<i', body, pos)[0]
+                disp = _unpack_from_strict('<i', body, pos)[0]
                 pos += 4
                 name = {0x80: 'jo', 0x82: 'jb', 0x84: 'je', 0x85: 'jne'}[opcode2]
                 target = va + (pos - at) + disp
@@ -341,13 +360,13 @@ def decode_body(body, start=BODY_START, end=BODY_END):
             else:
                 raise DecodeError(f'{va:#x}: unsupported 0f {opcode2:#x}')
         elif 0x70 <= opcode <= 0x7F:
-            disp = struct.unpack_from('<b', body, pos)[0]
+            disp = _unpack_from_strict('<b', body, pos)[0]
             pos += 1
             name = {0x74: 'je', 0x75: 'jne', 0x79: 'jns'}[opcode]
             target = va + (pos - at) + disp
             pos = done(name, ('i', target), None, f'{name} {target:#x}')
         elif opcode == 0xEB:
-            disp = struct.unpack_from('<b', body, pos)[0]
+            disp = _unpack_from_strict('<b', body, pos)[0]
             pos += 1
             target = va + (pos - at) + disp
             pos = done('jmp', ('i', target), None, f'jmp {target:#x}')
@@ -958,7 +977,7 @@ def scan_call_sites(data, secs, extents):
                 if idx < 0:
                     break
                 pos = idx + 1
-                disp = struct.unpack_from('<i', blob, idx + 2)[0]
+                disp = _unpack_from_strict('<i', blob, idx + 2)[0]
                 slot = base + idx + plen + disp
                 if slot == LOOKUP_SLOT:
                     sites.append(base + idx)
@@ -970,7 +989,7 @@ def scan_call_sites(data, secs, extents):
                 if idx < 0:
                     break
                 pos = idx + 1
-                disp = struct.unpack_from('<i', blob, idx + 3)[0]
+                disp = _unpack_from_strict('<i', blob, idx + 3)[0]
                 slot = base + idx + 7 + disp
                 if slot == LOOKUP_SLOT:
                     sites.append(base + idx)
