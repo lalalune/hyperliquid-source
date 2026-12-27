@@ -22,6 +22,28 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+def _strict_json_loads(text, **kwargs):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    kwargs.setdefault("object_pairs_hook", _no_dup)
+    kwargs.setdefault("parse_constant", _no_const)
+    return json.loads(text, **kwargs)
+
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-error-str-select'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -32,7 +54,7 @@ def specification():
     raw = (PACKET / 'spec.json').read_bytes()
     if hashlib.sha256(raw).hexdigest() != SPEC_SHA:
         raise ValueError('error-str-select specification changed')
-    return json.loads(raw)
+    return _strict_json_loads(raw)
 
 
 def read(data, va, n):
