@@ -91,7 +91,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **88%** | 955 of 994 | 1,138 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 630 of 665 | 935 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 631 of 666 | 938 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 758 of 787 | 627 KB |
@@ -177,7 +177,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement (406,465 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [five ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). Nested vaults and trigger children with client IDs remain unsupported. |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [269 functions match after placement (401,083 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). Nested vaults remain unsupported. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
@@ -193,8 +193,10 @@ Its body is still unmatched, and [ownership between ABCI and exchange remains op
 The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
 [amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
 [quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
-document which helpers still differ. [Source and placement caveats](research/work-items/RE-011-i3917-bridge-identity-closure/)
-remain relevant to the gate.
+document which helpers still differ. [The registry and error builds](research/work-items/RE-011-i3917-bridge-typed-slots/)
+resolve four previously assumed function pointers. [The location check](research/work-items/RE-011-i3917-bridge-location-peers/)
+finds separate copies of five of the 15 first-party panic records in node #115.
+All 15 still need independent source evidence for the [identity gate](research/work-items/RE-011-i3917-bridge-identity-closure/).
 
 </details>
 
