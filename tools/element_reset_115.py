@@ -173,7 +173,10 @@ def element_reset(obj, node_callback):
 
     # Block + 0x48..+ 0x7f: everything zeroed except + 0x64..+ 0x67.
     block = obj["block_0x48"]
-    for index in range(len(block)):
+    # Only the documented +0x48..+0x7f block (0x38 bytes) is
+    # zeroed; a longer buffer's tail past +0x7f is adjacent state
+    # the reset never writes (validation accepts len >= 0x38).
+    for index in range(0x38):
         if 0x1C <= index <= 0x1F:
             continue
         block[index] = 0
