@@ -375,6 +375,12 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(op={0x0f74: 'pcmpeqb', 0x0fdb: 'pand',
                       0x0fd4: 'paddq'}[op], reg=reg, rm=rm, size=16)
+    elif two and op == 0x0fd8 and opsize16 and not rep:
+        # PSUBUSB xmm, xmm/m128 (66 0F D8): packed unsigned-byte
+        # saturating subtraction.  The 66h prefix is mandatory; the
+        # unprefixed MMX form and F2/F3 forms stay refused.
+        reg, rm, _ = modrm()
+        kw.update(op='psubusb', reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd7 and opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -606,6 +612,18 @@ class Machine:
                 self.xmm[ins.reg] = (
                     ((a & MASK) + (b & MASK)) & MASK
                     | ((((a >> 64) + (b >> 64)) & MASK) << 64))
+            elif op == 'psubusb':
+                # 66 0f d8 PSUBUSB xmm, xmm/m128: sixteen unsigned
+                # byte lanes saturating at zero, EFLAGS untouched; a
+                # legacy-SSE m128 source must be 16-byte aligned.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned psubusb m128 source at 0x%x' % pc)
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                r = 0
+                for k in range(16):
+                    r |= max(((a >> (8 * k)) & 0xff)
+                             - ((b >> (8 * k)) & 0xff), 0) << (8 * k)
+                self.xmm[ins.reg] = r
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
