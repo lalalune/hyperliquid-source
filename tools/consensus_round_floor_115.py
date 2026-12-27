@@ -410,6 +410,14 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and window[pos] == 0xAE
+            and (window[pos + 1] >> 3) & 7 == 6
+            and window[pos + 1] >> 6 == 3
+            and sum((bool(opsize), bool(rep), bool(repne))) == 1):
+        name = "umonitor" if rep else "umwait" if repne else "tpause"
+        pos += 1
+        reg, rm = modrm()
+        return finish(name, rm, w=8 if name == "umonitor" or wide else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1210,6 +1218,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("umonitor", "umwait", "tpause"):
+            waits = getattr(self, "waitpkg", None)
+            if waits is None:
+                waits = self.waitpkg = []
+            waits.append((op, self.get(row.a, width)))
+            if op != "umonitor":
+                self.cf = False
         else:
             self.step_vector(row, op)
         return row.next
