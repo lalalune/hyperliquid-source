@@ -6,8 +6,6 @@ import sys
 import unittest
 from pathlib import Path
 
-from replaced_rows import packet_rows
-
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-signer-filter-map"
 SHARD = "research/byte-windows/node-runtime-signer-filter-map.json"
@@ -15,6 +13,7 @@ SHARD = "research/byte-windows/node-runtime-signer-filter-map.json"
 
 class NodeRuntimeSignerFilterMap(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'body.bin', 'offline.log', 'records.json', 'signers.rs', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
@@ -29,7 +28,7 @@ class NodeRuntimeSignerFilterMap(unittest.TestCase):
         registry = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn(SHARD, registry["shards"])
         rec = json.loads((PACKET / "records.json").read_text())["record"]
-        [window] = packet_rows(ROOT, json.loads((ROOT / SHARD).read_text())["windows"], PACKET.name)
+        [window] = json.loads((ROOT / SHARD).read_text())["windows"]
         self.assertEqual((window["start"], window["end"]), (rec["start"], rec["end"]))
         self.assertEqual(window["component"], "node-runtime")
         self.assertEqual(window["source"]["body_sha256"], rec["source_body_sha256"])
