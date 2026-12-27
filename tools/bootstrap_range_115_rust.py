@@ -6,6 +6,28 @@ from pathlib import Path
 import subprocess
 import sys
 
+def _strict_json_loads(text, **kwargs):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    kwargs.setdefault("object_pairs_hook", _no_dup)
+    kwargs.setdefault("parse_constant", _no_const)
+    return json.loads(text, **kwargs)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-014-bootstrap-range-rust-115'
 COMPONENT = ROOT / 'src/node115-bootstrap-range'
@@ -53,9 +75,9 @@ def build(rustc, output):
     subprocess.run([sys.executable, str(ROOT / 'tools/bootstrap_range_115_freeze.py'), str(replay)], check=True)
     for file in ('native-context.json', 'native-controls.json', 'selected-instructions.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
-    freeze = json.loads((PACKET / 'FREEZE.json').read_text())
+    freeze = _strict_json_loads((PACKET / 'FREEZE.json').read_text())
     need(not freeze['node115_production_source_exists'], 'expected pre115source freeze')
-    current = json.loads((replay / 'FREEZE.json').read_text())
+    current = _strict_json_loads((replay / 'FREEZE.json').read_text())
     for field in freeze:
         if field != 'node115_production_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
