@@ -15,6 +15,19 @@ from bole_rate115 import SHA256, load_image
 from byte_progress import compare, digest, require, summarize
 from foundation_lsda_call_site import walk_eh_frame
 
+EXPECTED_OFFLINE_LOG_SHA256 = '8530561aa78288d7d4a2632f81f22b1d826236f6f81da5045ca713c626bceb2b'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 WORK = HERE.parent
 FRAMES = runpy.run_path(str(WORK / 'RE-001-node115-debug-formatter-bindings/verify.py'))
 CALLER = 0x55e3770
