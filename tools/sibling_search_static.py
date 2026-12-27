@@ -20,6 +20,17 @@ so counterfactual byte flips surface as the specific failed check.
 generate() authenticates the artifact first, then regenerates records.json,
 frames.txt and the sibling's full-body disassembly export byte-for-byte.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -1897,7 +1908,7 @@ def analyze(data):
     starts = [f['start'] for f in fdes]
     if len(set(starts)) != len(starts):
         raise PacketError('FDE starts are not unique')
-    extents = {f['start']: (f['start'], f['end']) for f in fdes}
+    extents = strict_dict_comp(((f['start']), ((f['start'], f['end']))) for f in (fdes))
 
     # --- the sibling body
     body = _section_bytes(secs, data, SIBLING_START, SIBLING_END)
@@ -2033,7 +2044,7 @@ def analyze(data):
                     raise PacketError(f'height read {read:#x} classed other_phase without a window')
             else:
                 raise PacketError(f'height read {read:#x} has unrecognised class {cls!r}')
-    census_height = {key: census[key]['height'] for key in census}
+    census_height = strict_dict_comp(((key), (census[key]['height'])) for key in (census))
     retained_height = {key: sorted(per) for key, per in HEIGHT_READS.items()}
     if census_height != retained_height:
         raise PacketError('height read census disagrees with the retained attribution')
@@ -2098,12 +2109,8 @@ def analyze(data):
         'record_layout': {'size': 32, 'flag': '0x0', 'node': '0x8', 'height': '0x10', 'position': '0x18'},
         'element_stride': hex(ELEMENT_STRIDE),
         'join_indirect_call_slot': hex(JOIN_INDIRECT_CALL_SLOT),
-        'boundaries': {
-            f'caller_{start:#x}': {'range': [hex(bs), hex(be)], 'sha256': digest}
-            for start, ((bs, be), digest) in sorted(BOUNDARIES.items())
-        },
-        'call_sites': {
-            hex(site): {
+        'boundaries': strict_dict_comp(((f'caller_{start:#x}'), ({'range': [hex(bs), hex(be)], 'sha256': digest})) for start, ((bs, be), digest) in (sorted(BOUNDARIES.items()))),
+        'call_sites': strict_dict_comp(((hex(site)), ({
                 'caller': hex(info['caller']),
                 'record_base': hex(info['base']),
                 'class': info['class'],
@@ -2111,15 +2118,13 @@ def analyze(data):
                 'presentation': info['presentation'],
                 'join': info['join'],
                 'window': f'site_{site:#x}',
-            }
-            for site, info in sorted(SITES.items())
-        },
+            })) for site, info in (sorted(SITES.items()))),
         'slot_census': {
             key: {field: [hex(a) for a in addrs] for field, addrs in fields.items()}
             for key, fields in sorted(census.items())
         },
         'height_reads': {
-            key: {hex(a): cls for a, cls in sorted(per.items())}
+            key: strict_dict_comp(((hex(a)), (cls)) for a, cls in (sorted(per.items())))
             for key, per in sorted(HEIGHT_READS.items())
         },
         'height_verdict': {
@@ -2131,8 +2136,8 @@ def analyze(data):
         'windows': {
             name: {
                 'range': [hex(win['range'][0]), hex(win['range'][1])],
-                'calls': {hex(a): hex(t) for a, t in sorted(win['calls'].items())},
-                'pins': {hex(a): [raw, text] for a, (raw, text) in sorted(win['pins'].items())},
+                'calls': strict_dict_comp(((hex(a)), (hex(t))) for a, t in (sorted(win['calls'].items()))),
+                'pins': strict_dict_comp(((hex(a)), ([raw, text])) for a, (raw, text) in (sorted(win['pins'].items()))),
             }
             for name, win in sorted(WINDOWS.items())
         },
