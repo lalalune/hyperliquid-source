@@ -271,6 +271,14 @@ their bodies are not reconstructed here. make verify/test/
 catalogue-check in a tooled environment is still owed upstream.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import random
@@ -1271,7 +1279,7 @@ def make_writer(overrides=None, file_overrides=None,
         _buf_hex = bytes(_brng.randrange(256)
                          for _ in range(_cursize))
     else:
-        _buf_hex = bytes.fromhex(o.get("buf_hex", ""))
+        _buf_hex = strict_fromhex(o.get("buf_hex", ""))
         if len(_buf_hex) < _cursize:
             _buf_hex = _buf_hex + bytes(_cursize - len(_buf_hex))
     buf = AlignedBuffer(o.get("alignment", 4096),
@@ -1308,7 +1316,7 @@ def make_writer(overrides=None, file_overrides=None,
         perf_level=o.get("perf_level", 0), clock=clock,
         sync_point_enabled=o.get("sync_point_enabled", False))
     if o.get("file_image_hex"):
-        f.image = bytearray(bytes.fromhex(o["file_image_hex"]))
+        f.image = bytearray(strict_fromhex(o["file_image_hex"]))
     state.script = {k: [dict(x) for x in v]
                     for k, v in (script or {}).items()}
     return state
@@ -1319,7 +1327,7 @@ def run_case(case):
     outcome dict (status summary + state snapshot)."""
     state = make_writer(case.get("writer"), case.get("file"),
                         case.get("script"))
-    data = bytes.fromhex(case["data_hex"])
+    data = strict_fromhex(case["data_hex"])
     s = append(state, data, case["crc32c"], case["priority"])
     out = state.snapshot()
     out["return_status"] = s.summary()
@@ -1676,7 +1684,7 @@ def case_outcome(case):
     eff = dict(case)
     if "data_len" in case:
         n = case["data_len"]
-        prefix = bytes.fromhex(case["data_hex"])
+        prefix = strict_fromhex(case["data_hex"])
         if len(prefix) < n:
             # Deterministic extension: repeat the prefix bytes.
             ext = (prefix * ((n // max(1, len(prefix))) + 1))[:n] \
@@ -1723,13 +1731,13 @@ def _binding_outcome(case):
         return {"ok": True, "file": p["file"], "op": p["op"],
                 "result": p["result"]}
     if kind in ("crc_vector", "crc_extend"):
-        data = bytes.fromhex(p["data_hex"])
+        data = strict_fromhex(p["data_hex"])
         return {"ok": True, "value": crc32c_value(data)}
     if kind == "crc_mask":
         return {"ok": True, "masked": crc32c_mask(p["crc"])}
     if kind == "crc_combine":
-        a = bytes.fromhex(p["a_hex"])
-        b = bytes.fromhex(p["b_hex"])
+        a = strict_fromhex(p["a_hex"])
+        b = strict_fromhex(p["b_hex"])
         return {"ok": True,
                 "combine": crc32c_combine(crc32c_value(a),
                                           crc32c_value(b), len(b)),
