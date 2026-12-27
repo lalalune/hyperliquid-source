@@ -361,7 +361,7 @@ def decode_uncached(img, va):
         return done('mov', bits=8, dst=('r', reg), imm=imm, src=('i',))
     if b == 0x63:
         _, reg, rm, p = modrm(img, p, rex)
-        return done('movsxd', bits=64 if rex & 8 else 32, dst=('r', reg), src=rm)
+        return done('movsxd', bits=wide, dst=('r', reg), src=rm)
     if b == 0x8d:
         _, reg, rm, p = modrm(img, p, rex)
         if rm[0] == 'r':
@@ -788,8 +788,12 @@ class Machine:
             self.set_logic(self.read(ins.dst, 8) & ins.imm, 8)
             return nxt
         if op == 'movsxd':
-            v = self.read(ins.src, 32)
-            self.write(ins.dst, bits, s32(v))
+            # Only REX.W sign-extends r/m32 to 64; plain 63 is r32
+            # identity (upper cleared) and 66 63 is r16 (upper kept).
+            if bits == 64:
+                self.write(ins.dst, 64, s32(self.read(ins.src, 32)))
+            else:
+                self.write(ins.dst, bits, self.read(ins.src, bits))
             return nxt
         if op in ('movzx', 'movsx'):
             v = self.read(ins.src, ins.imm)
