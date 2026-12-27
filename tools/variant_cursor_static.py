@@ -977,7 +977,7 @@ def section_bytes(data, secs, start, end):
     raise PacketError(f'range {start:#x}..{end:#x} is not file-backed')
 
 
-_LINE_RE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
+_LINE_RE = re.compile('^\\s+([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
 
 
 def decode_body(data, secs, start, end):
@@ -1060,7 +1060,7 @@ def branch_census(data, secs, starts, by_start, opcode, targets):
     return found
 
 
-_STORE_RE = re.compile(r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+_STORE_RE = re.compile('^mov\\w*\\s+[^,]+,\\s*0x[0-9a-f]+\\(%rsp\\)\\Z', flags=re.ASCII)
 
 
 def slot_reads_for(texts, base):
