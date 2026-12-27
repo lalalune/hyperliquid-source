@@ -35,8 +35,10 @@ node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
      - Both newly reconstructed callees 0x3968880 and 0x396d0a0 carry `result == equal`
        (range/cfa/cie/personality/lsda/types) in RE-011-node115-agy-bridge-bvs-callees/records.json.
   6. Progress gate consistency:
-     - research/progress.json records `bridge` 4/4 (`identity: true`, `total_function_windows: 424`,
-       `raw_equal_bodies: 424`, `normalized_only_bodies: 0`) and passes catalogue.validate_progress.
+     - research/progress.json records `bridge` with `identity: false`, `total_function_windows: 424`,
+       `raw_equal_bodies: 424`, `normalized_only_bodies: 0`, and passes catalogue.validate_progress.
+     - The gate is open since 2026-12-26: the pinned list is not the whole component
+       (RE-001-node115-identity-gate-scopes).
 
 Scoped strictly to the pinned VA subsets so unrelated upstream additions cannot break CI.
 Static parsing only; never executes artifacts/node/115/hl-node.
@@ -288,7 +290,7 @@ def compute_audit(root: Path = ROOT, ctx: dict | None = None) -> dict:
     # Pillar 6: Progress gate consistency
     catalogue.validate_progress(comps, prog, root)
     brow = prog["components"]["bridge"]
-    check(brow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": True}, f"bridge gates not 4/4: {brow['gates']}")
+    check(brow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": False}, f"bridge identity gate is not open: {brow['gates']}")
     check(brow["total_function_windows"] == 424, f"bad total_function_windows: {brow['total_function_windows']}")
     check(brow["raw_equal_bodies"] == 424, f"bad raw_equal_bodies: {brow['raw_equal_bodies']}")
     check(brow["normalized_only_bodies"] == 0, f"bad normalized_only_bodies: {brow['normalized_only_bodies']}")
@@ -400,10 +402,10 @@ def run_controls(root: Path = ROOT, ctx: dict | None = None) -> int:
     bad_ledgers.pop(first_va, None)
     must_fail("drop_unwind_verdict", dict(ctx, ledgers=bad_ledgers))
 
-    # 8. Flip bridge.gates.identity to False
+    # 8. Set bridge.gates.identity back to True
     bad_prog = copy.deepcopy(ctx["prog"])
-    bad_prog["components"]["bridge"]["gates"]["identity"] = False
-    must_fail("identity_gate_false", dict(ctx, prog=bad_prog))
+    bad_prog["components"]["bridge"]["gates"]["identity"] = True
+    must_fail("identity_gate_true", dict(ctx, prog=bad_prog))
 
     return passed
 
@@ -429,7 +431,7 @@ def main() -> int:
     if args.self_test:
         n = run_controls(ROOT, ctx=ctx)
         print(
-            f"SELF-TEST PASS: bridge 4/4 (counted={p['code_identity']['counted_raw_equal']}/424 raw-equal, "
+            f"SELF-TEST PASS: bridge windows, gate open (counted={p['code_identity']['counted_raw_equal']}/424 raw-equal, "
             f"fp={p['code_identity']['first_party_raw_equal']}/388 raw-equal, "
             f"code_dests={p['call_and_got_closure']['code_destinations_registered']}/{p['call_and_got_closure']['code_destinations_total']}, "
             f"data_refs={p['data_and_vtable_closure']['data_refs_covered']}/{p['data_and_vtable_closure']['data_refs_total']}, "
@@ -437,7 +439,7 @@ def main() -> int:
             f"{n}/8 controls rejected)"
         )
     else:
-        print("CHECK PASS: bridge 4/4 identity closure matches committed records.json")
+        print("CHECK PASS: bridge windows match committed records.json, gate open")
     return 0
 
 
