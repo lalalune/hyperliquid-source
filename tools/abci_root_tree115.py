@@ -7,6 +7,21 @@ are static and deliberately do not execute a captured executable.  The small
 encoding model below describes only the explicitly selected normal path.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import bisect
 import csv
@@ -592,7 +607,7 @@ def _validate_tables():
         if scope == 'context':
             context.add(label)
         else:
-            owner = next(r for r in FUNCTIONS if r[0] == scope)
+            owner = _next_required((r for r in FUNCTIONS if r[0] == scope), 'r matching r[0] == scope')
             if not owner[1] <= start < end <= owner[2]:
                 raise ValueError('selected window outside its function')
     if set(CONTEXT_HASHES) != context:
