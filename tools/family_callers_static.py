@@ -334,7 +334,7 @@ def _verify():
                  if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
     print(json.dumps({'matches': ok,
-                      'packet': 'RE-006-node115-family-callers'}))
+                      'packet': 'RE-006-node115-family-callers'}, sort_keys=True))
     return 0 if ok else 1
 
 
