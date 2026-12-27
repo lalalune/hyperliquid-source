@@ -132,7 +132,18 @@ def rows_for_registry(document):
     return rows
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 verify.py --write', 'two clean builds agree, 93 compiled bytes', '0x3be5730 93 bytes, 81 equal outside 3 operands, raw differences at [22, 23, 24, 25, 45, 46, 47, 48, 89, 90, 91, 92], called from 0x3be55f7', '0x3ced3b0 93 bytes, 81 equal outside 3 operands, raw differences at [22, 23, 24, 25, 45, 46, 47, 48, 89, 90, 91, 92], called from 0x3be558a', "{'byte_flips_rejected': 186, 'omitted_operands_rejected': 6}", '', '$ python3 verify.py', '0x3be5730 93 bytes, 81 equal outside 3 operands, raw differences at [22, 23, 24, 25, 45, 46, 47, 48, 89, 90, 91, 92], called from 0x3be55f7', '0x3ced3b0 93 bytes, 81 equal outside 3 operands, raw differences at [22, 23, 24, 25, 45, 46, 47, 48, 89, 90, 91, 92], called from 0x3be558a', "{'byte_flips_rejected': 186, 'omitted_operands_rejected': 6}", '', '$ objdump -d --no-show-raw-insn -M intel --start-address=0x3be55f2 --stop-address=0x3be55fc artifacts/node/115/hl-node', ' 3be55f2:\tmov    esi,edi', ' 3be55f4:\tmov    rdx,r14', ' 3be55f7:\tcall   3be5730 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2162d00>', '', '$ objdump -d --no-show-raw-insn -M intel --start-address=0x3be5584 --stop-address=0x3be558f artifacts/node/115/hl-node', ' 3be5584:\tmov    rsi,r15', ' 3be5587:\tmov    rdx,r14', ' 3be558a:\tcall   3ced3b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x205b080>', '', '$ readelf -rW artifacts/node/115/hl-node | grep -E 64df480/64df498/64df508', '00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830', '00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264', '00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(argv=None):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--write", action="store_true")
