@@ -15,6 +15,25 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-spot-scale-select-1310-115'
@@ -570,7 +589,7 @@ def produce(data=None):
         movs = [i for i in ins if i.mnemonic == 'mov' and i.op_str.startswith('esi,')]
         if len(lea) != 1 or len(movs) != 1:
             raise ValueError(f'Panic shim shape changed at {shim:#x}')
-        disp = struct.unpack_from('<i', lea[0].bytes, len(lea[0].bytes) - 4)[0]
+        disp = _unpack_from_strict('<i', lea[0].bytes, len(lea[0].bytes) - 4)[0]
         if lea[0].address + lea[0].size + disp != msg_va:
             raise ValueError(f'Panic shim does not load its message at {shim:#x}')
         if movs[0].op_str != f'esi, {len_imm:#x}':
@@ -598,7 +617,7 @@ def produce(data=None):
             i = blob.find(bytes([op]))
             while i != -1:
                 if i + 5 <= len(blob):
-                    disp = struct.unpack_from('<i', blob, i + 1)[0]
+                    disp = _unpack_from_strict('<i', blob, i + 1)[0]
                     va = tbase + i
                     if va + 5 + disp == target:
                         found.append((va, 'call' if op == 0xE8 else 'jmp'))
@@ -636,7 +655,7 @@ def produce(data=None):
         i = blob.find(op)
         while i != -1:
             if i + 6 <= len(blob):
-                disp = struct.unpack_from('<i', blob, i + 2)[0]
+                disp = _unpack_from_strict('<i', blob, i + 2)[0]
                 va = tbase + i
                 if va + 6 + disp == HELPER_SLOT:
                     enc = enclosing(va)
