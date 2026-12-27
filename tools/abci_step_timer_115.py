@@ -4,6 +4,14 @@
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -227,7 +235,7 @@ def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
     try:
-        want = bytes.fromhex(expect)
+        want = strict_fromhex(expect)
     except ValueError:
         raise ValueError('fixed check requires a hex expectation') from None
     if not want:
@@ -351,7 +359,7 @@ def bind_sites(data, fdes):
         fixed(data, *row['tag_insn'])
         fixed(data, *row['checkpoint_lea'])
         tag_va, tag_hex = row['tag_insn']
-        tag = 0 if tag_hex == '31f6' else struct.unpack('<I', bytes.fromhex(tag_hex)[1:])[0]
+        tag = 0 if tag_hex == '31f6' else struct.unpack('<I', strict_fromhex(tag_hex)[1:])[0]
         if tag != row['tag'] or tag_va + len(tag_hex) // 2 != row['site']:
             raise ValueError(f"site {row['site']:#x} tag changed")
         lea_va, lea_hex = row['checkpoint_lea']
