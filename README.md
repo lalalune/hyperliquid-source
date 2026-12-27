@@ -118,9 +118,11 @@ using observed #115 destinations. The [vote-map constructors and signed-upload r
 add 24,753 placed code bytes and six jump tables with 274 checked entries.
 
 The [diagnostic probe](research/work-items/RE-001-i3906-foundation-diagnostics/)
-adds 125 disjoint data windows. Of [101 unwind comparisons](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/),
+adds 125 disjoint data windows. The [four lazy tables](research/work-items/RE-001-i3906-foundation-lazy-tables/)
+account for 22 more referenced addresses and 208 file bytes.
+Of [101 unwind comparisons](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/),
 99 match exactly and two differ in padding. Across the full list, 459
-unwind records still lack a verdict and 308 referenced data addresses
+unwind records still lack a verdict and 286 referenced data addresses
 lack a registered comparison. [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
 and independent review.
