@@ -39,6 +39,31 @@ Usage: python3 -m tools.cfoptions_maps_115
 
 import math
 import re
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 if __package__:
     from . import optiontypeinfo_maps_115 as option
@@ -503,7 +528,7 @@ def parse_section(map_name, text):
     KeyError (lookup miss rejects the key).
     """
     values, ignored = {}, []
-    lines = text.splitlines()
+    lines = _split_ascii_lines(text)
     end = _parse_lines(map_name, lines, 0, values, ignored)
     if end < len(lines):
         raise KeyError(f"unknown option: {lines[end].strip()!r} "
