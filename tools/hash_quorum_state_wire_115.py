@@ -252,6 +252,12 @@ def decode(image, va):
         # unprefixed MMX form and F2/F3 forms stay refused.
         reg, rm, _ = modrm()
         kw.update(op='psubusb', reg=reg, rm=rm, size=16)
+    elif two and op == 0x0fd9 and opsize16:
+        # PSUBUSW xmm, xmm/m128 (66 0F D9): packed unsigned-word
+        # saturating subtraction, mirroring PSUBUSB above.  The 66h
+        # prefix is mandatory; MMX and F2/F3 forms stay refused.
+        reg, rm, _ = modrm()
+        kw.update(op='psubusw', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -495,6 +501,21 @@ class Machine:
                     a = (dst >> (8 * k)) & 0xff
                     b = (src >> (8 * k)) & 0xff
                     out |= max(a - b, 0) << (8 * k)
+                self.xmm[ins.reg] = out
+            elif op == 'psubusw':
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('misaligned psubusw at 0x%x' % pc)
+                    src = self.load(addr, 16)
+                else:
+                    src = self.xmm[ins.rm[1]]
+                dst = self.xmm[ins.reg]
+                out = 0
+                for k in range(8):
+                    a = (dst >> (16 * k)) & 0xffff
+                    b = (src >> (16 * k)) & 0xffff
+                    out |= max(a - b, 0) << (16 * k)
                 self.xmm[ins.reg] = out
             elif op == 'movsd_load':
                 self.xmm[ins.reg] = self.get(ins.rm, 8)
