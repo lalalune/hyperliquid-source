@@ -229,8 +229,13 @@ def erase(holder, slot):
     # own chain actually contains the node.
     if not _is_member(sentinel, node):
         raise ValueError("handle node is not linked into the list")
-    holder.size = (_qword("size", _field(holder, "size", "holder"))
-                   - 1) & MASK64
+    size = _qword("size", _field(holder, "size", "holder"))
+    if size == 0:
+        # A member node with a zero size count is a state no
+        # append sequence spells; decrementing wrapped the
+        # size to 2**64 - 1 while unlinking the sole node.
+        raise ValueError("handle node is not linked into the list")
+    holder.size = (size - 1) & MASK64
     prev.next = nxt
     nxt.prev = prev
     node.freed = True
