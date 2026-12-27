@@ -15,6 +15,8 @@ import byte_progress  # noqa: E402
 class TestConsensusPeerRelocations115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-consensus-peer-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertEqual(len(lines), 6)
         for line in lines:
