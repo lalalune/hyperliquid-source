@@ -59,6 +59,17 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 SLUG = "RE-001-node115-lu-opt-hpa-sec-leaves"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1567,14 +1578,14 @@ def main():
         roots = override.split(":")
         paths = []
         for r in roots:
-            paths += glob.glob(os.path.join(
-                r, "research", "work-items", "*", "records.json"))
+            paths += _sorted_paths(glob.glob(os.path.join(
+                r, "research", "work-items", "*", "records.json")))
     else:
-        paths = glob.glob(os.path.join(
-            repo, "research", "work-items", "*", "records.json"))
-        paths += glob.glob(os.path.join(
+        paths = _sorted_paths(glob.glob(os.path.join(
+            repo, "research", "work-items", "*", "records.json")))
+        paths += _sorted_paths(glob.glob(os.path.join(
             os.path.expanduser("~"), "workspace", "hl-wt-calls*",
-            "research", "work-items", "*", "records.json"))
+            "research", "work-items", "*", "records.json")))
     priors = []
     seen_dirs = set()
     for p in sorted(paths):
