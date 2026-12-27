@@ -100,14 +100,27 @@ def read(data: bytes, va: int, size: int) -> bytes:
     # unchecked, so a malformed operand could pin the wrong bytes.
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    if va < 0 or size < 1:
+        # A negative size used to slice data[off:off + size] -- nearly
+        # the whole file for size=-1 -- instead of refusing.
+        raise ValueError('read requires a non-negative va and positive size')
+    offsets = set()
     for sec in sections(data):
-        if not (sec.get("flags", 2) & 2):
+        if not (sec.get("flags", 2) & 2) or sec.get("type") == 8:
+            # SHT_NOBITS occupies no file space: its offset names bytes
+            # that belong to whatever follows, not to the section.
             continue
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
-            off = sec["offset"] + va - start
-            return data[off:off + size]
-    raise ValueError(f"unmapped read at {hx(va)}")
+            offsets.add(sec["offset"] + va - start)
+    if len(offsets) != 1:
+        # First-match used to let an overlapping allocated section
+        # shadow the bytes another mapping would have pinned.
+        raise ValueError(f"unmapped or ambiguous read at {hx(va)}")
+    off = offsets.pop()
+    if off < 0 or off + size > len(data):
+        raise ValueError(f"read at {hx(va)} overruns the file")
+    return data[off:off + size]
 
 
 def relocations(data: bytes) -> dict:

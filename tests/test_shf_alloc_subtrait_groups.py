@@ -37,12 +37,49 @@ def _build_elf_with_non_alloc_sections():
     return bytes(buf) + sh0 + sh1 + sh2 + sh3 + sh4
 
 
+def _build_elf_with_nobits_and_shadow():
+    shstr = b"\x00.text\x00.shstrtab\x00.bss\x00.shadow\x00"
+    shoff = 0x1C0
+    ehdr = bytearray(64)
+    ehdr[0:7] = b"\x7fELF\x02\x01\x01"
+    struct.pack_into("<H", ehdr, 18, 62)
+    struct.pack_into("<H", ehdr, 52, 64)
+    struct.pack_into("<Q", ehdr, 40, shoff)
+    struct.pack_into("<HHH", ehdr, 58, 64, 5, 2)
+    sh0 = b"\x00" * 64
+    sh1 = struct.pack("<IIQQQQIIQQ", 1, 1, 6, 0x1000, 0x100, 16, 0, 0, 16, 0)
+    sh2 = struct.pack("<IIQQQQIIQQ", 7, 3, 0, 0x0, 0x120, len(shstr), 0, 0, 1, 0)
+    # Allocated SHT_NOBITS: occupies no file space at 0x140.
+    sh3 = struct.pack("<IIQQQQIIQQ", 17, 8, 3, 0x2000, 0x140, 16, 0, 0, 8, 0)
+    # Allocated section overlapping .text's VA at a different offset.
+    sh4 = struct.pack("<IIQQQQIIQQ", 22, 1, 2, 0x1000, 0x160, 16, 0, 0, 1, 0)
+    buf = bytearray(shoff)
+    buf[0:64] = ehdr
+    buf[0x100:0x110] = b"\x90" * 16
+    buf[0x120:0x120 + len(shstr)] = shstr
+    buf[0x140:0x150] = b"NOBITS_SHADOW!!?"
+    buf[0x160:0x170] = b"SHADOW_BYTES!!!!"
+    return bytes(buf) + sh0 + sh1 + sh2 + sh3 + sh4
+
+
 class TestShfAllocFilter(unittest.TestCase):
     def test_ignores_non_alloc_sections_in_va_lookup(self):
         elf = _build_elf_with_non_alloc_sections()
         self.assertEqual(m.read(elf, 0x1000, 16), b"\x90" * 16)
         with self.assertRaises((ValueError, AssertionError, KeyError, RuntimeError)):
             m.read(elf, 0x5000, 16)
+
+    def test_read_refuses_negative_size_nobits_and_ambiguous(self):
+        elf = _build_elf_with_non_alloc_sections()
+        # size=-1 used to return nearly the whole file.
+        for size in (-1, 0):
+            with self.assertRaises(ValueError):
+                m.read(elf, 0x1000, size)
+        shadow = _build_elf_with_nobits_and_shadow()
+        with self.assertRaises(ValueError):   # SHT_NOBITS has no file bytes
+            m.read(shadow, 0x2000, 16)
+        with self.assertRaises(ValueError):   # .text vs .shadow ambiguity
+            m.read(shadow, 0x1000, 16)
 
 
 if __name__ == "__main__":
