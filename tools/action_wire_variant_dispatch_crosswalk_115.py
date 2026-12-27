@@ -205,41 +205,54 @@ def write_packet(out=OUT):
     image = load_image()
     table_base, rows = check_image(image)
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "crosswalk.tsv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-        writer.writerow([
-            "index", "tag_rule", "dispatch_rule", "rust_variant", "serde_wire_name",
-            "table_entry_va", "target_va", "target_prefix_12_bytes_hex",
-        ])
-        for row in rows:
+    try:
+        with (out / "crosswalk.tsv").open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
             writer.writerow([
-                row["index"], row["tag_rule"], row["dispatch_rule"], row["rust_variant"],
-                row["serde_wire_name"], f"{row['table_entry_va']:#x}",
-                f"{row['target_va']:#x}", row["target_prefix_12_bytes_hex"],
+                "index", "tag_rule", "dispatch_rule", "rust_variant", "serde_wire_name",
+                "table_entry_va", "target_va", "target_prefix_12_bytes_hex",
             ])
-    summary = {
-        "target_sha256": SHA256,
-        "dispatcher_fde": [f"{DISPATCH_FDE[0]:#x}", f"{DISPATCH_FDE[1]:#x}"],
-        "table_base": f"{table_base:#x}", "tag_base": f"{TAG_BASE:#x}",
-        "default_index_for_below_base_tags": DEFAULT_INDEX,
-        "serializer_variant_rows": len(rows),
-        "matched_indices": len({row["index"] for row in rows}),
-        "unique_dispatch_targets": len({row["target_va"] for row in rows}),
-        "special_below_base_variant": "VoteGlobal",
-        "runtime_object_identity_claimed": False,
-    }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    files = [out / "crosswalk.tsv", out / "summary.json"]
-    manifest_rows = []
-    for path in sorted(files, key=lambda path: path.name):
-        try:
-            name = path.relative_to(ROOT).as_posix()
-        except ValueError:
-            name = path.name
-        manifest_rows.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n")
-    manifest = "".join(manifest_rows)
-    (out / "MANIFEST.sha256").write_text(manifest, encoding="ascii")
-    return table_base, rows
+            for row in rows:
+                writer.writerow([
+                    row["index"], row["tag_rule"], row["dispatch_rule"], row["rust_variant"],
+                    row["serde_wire_name"], f"{row['table_entry_va']:#x}",
+                    f"{row['target_va']:#x}", row["target_prefix_12_bytes_hex"],
+                ])
+        summary = {
+            "target_sha256": SHA256,
+            "dispatcher_fde": [f"{DISPATCH_FDE[0]:#x}", f"{DISPATCH_FDE[1]:#x}"],
+            "table_base": f"{table_base:#x}", "tag_base": f"{TAG_BASE:#x}",
+            "default_index_for_below_base_tags": DEFAULT_INDEX,
+            "serializer_variant_rows": len(rows),
+            "matched_indices": len({row["index"] for row in rows}),
+            "unique_dispatch_targets": len({row["target_va"] for row in rows}),
+            "special_below_base_variant": "VoteGlobal",
+            "runtime_object_identity_claimed": False,
+        }
+        (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        files = [out / "crosswalk.tsv", out / "summary.json"]
+        manifest_rows = []
+        for path in sorted(files, key=lambda path: path.name):
+            try:
+                name = path.relative_to(ROOT).as_posix()
+            except ValueError:
+                name = path.name
+            manifest_rows.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n")
+        manifest = "".join(manifest_rows)
+        (out / "MANIFEST.sha256").write_text(manifest, encoding="ascii")
+        return table_base, rows
+    except BaseException:
+        # Do not strand a partial packet: a failure after
+        # crosswalk.tsv was written left a truncated packet
+        # beside a stale/absent manifest that later checks
+        # could read as evidence. Remove what this call wrote.
+        for _name in ('crosswalk.tsv', 'summary.json',
+                      'MANIFEST.sha256'):
+            try:
+                (out / _name).unlink()
+            except OSError:
+                pass
+        raise
 
 
 def main(argv=None):
