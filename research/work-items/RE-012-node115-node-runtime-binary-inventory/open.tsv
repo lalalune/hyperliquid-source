@@ -28,12 +28,13 @@ start	end	bytes	compare_state	owner_on_main	rule	strength	evidence
 0x2ad6560	0x2ad713e	3038	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/connections.rs:192 node/src/connections.rs:224
 0x2a64130	0x2a64bd7	2727	extent-mismatch	node-runtime	R5a	probable	own lines node/src/node_port.rs:32; its other lines are in net_utils, crates that node uses and that do not use node
 0x2b905a0	0x2b91042	2722	extent-mismatch	node-runtime	R5a	probable	own lines node/src/node_port.rs:32; its other lines are in net_utils, crates that node uses and that do not use node
-0x5b2a130	0x5b2aa61	2353	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source line node/src/group_and_seq_sampler.rs:169
 0x1eb4400	0x1eb4cf0	2288	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x526af20	0x526b810	2288	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x4fcb590	0x4fcbe58	2248	extent-mismatch	node-runtime	R7	weak	nothing in the body shows its owner, so it stays as on main. A type, key set or Location decides it
-0x4ec71b0	0x4ec79f7	2119	none		R5a	probable	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/artifact.rs:26 node/src/artifact.rs:30 node/src/artifact.rs:77; the file also appears in code of other components
 0x5a62220	0x5a628c8	1704	none		P	probable	effects.tsv of RE-001-node115-ownership-rules: RE-001-node115-open-lead-rulings (strong, reviewed): starts the gossip RPC status and request tasks; lu.rs:215 travels; between 0x5a61e40 (gossip_rpc.rs:62) and 0x5a628d0 (connections.rs:451). RE-001-node115-counter-owne
+0x5961a30	0x5961e32	1026	relocation-qualified	node-runtime/rust-alloc	R2b	probable	registered as a copy of library code (node-runtime/rust-alloc), with a closure of node inlined: own lines node/src/visor_time_lock.rs:233
+0x561b550	0x561b84f	767	relocation-qualified	node-runtime	R7	weak	nothing in the body shows its owner, so it stays as on main. A type, key set or Location decides it
+0x4dfe550	0x4dfe6c6	374	relocation-qualified	node-runtime	R7	weak	nothing in the body shows its owner, so it stays as on main. A type, key set or Location decides it
 0x18724a0	0x18725e1	321	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x4846e70	0x4846fb1	321	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x250dbf0	0x250dd0f	287	relocation-qualified	foundation/vendored-crates	R1	probable	answers.tsv of RE-001-node115-ownership-rules: newtype variant writer: enum and variant name come from the arguments, the only type it names is the value, a Content newtype "PriorityRate" (12) around a u32; T4 reviewed. The outer enum is not in the body

@@ -42,8 +42,18 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x250dbf0	287	foundation/vendored-crates	node-runtime	R1	probable	answers.tsv of RE-001-node115-ownership-rules: newtype variant writer: enum and variant name come from the arguments, the only type it names is the value, a Content newtype "PriorityRate" (12) around a u32; T4 reviewed. The outer enum is not in the body
 0x25f9d30	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x26a9c30	56	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x274b890	284	consensus	node-runtime	R1	probable	holds the field names of Hardfork: round version
+0x274b9b0	573	consensus	node-runtime	R1	probable	holds the field names of Hardfork: round version
+0x2772400	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
+0x2787940	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x292da70	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x29e2cf0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x29e3dc0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x29f4ca0	44	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2a937e0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2a94360	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2a94460	313	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2a945a0	188	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2a94660	18	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x5a3b760
 0x2a949b0	137	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x2a93270 0x2a93d90 0x2a96b10
 0x2a94d30	210	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -55,11 +65,16 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2a97cd0	163	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a97d80	693	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a991a0	124	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2a99580	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2a9c230	206	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2a9c440	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2a9e050	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2a9e0f0	570	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a9f350	327	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a9fca0	570	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a9fee0	122	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa1c40	316	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2aa2510	373	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2aa2d70	200	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa3380	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa3e30	338	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -67,6 +82,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2aa4010	199	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa4640	203	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa56f0	187	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2aa5eb0	345	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2aa7210	124	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa7c10	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aa8300	193	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -79,11 +95,14 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2aac1b0	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aac9d0	97	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aacbf0	68	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2aace10	97	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2aad520	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aadf50	96	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2aaf230	998	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2aaf620	213	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab0680	245	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab1370	156	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ab1600	583	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ab1ac0	140	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab2050	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab38c0	376	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -98,19 +117,25 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2abcba0	242	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abd220	123	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abd600	62	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2abe9e0	288	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2abf700	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abf8d0	117	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abf9f0	44	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abfa20	438	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abfeb0	375	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ac07c0	239	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ac25f0	202	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac3130	255	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac3830	167	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac4d80	145	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac4e20	455	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ac6550	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ac6d10	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac6e40	280	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ac7100	904	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ac7770	210	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ac8130	996	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2ac85c0	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ac8ac0	113	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac8bc0	353	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac95b0	104	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -118,28 +143,40 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2c7d190	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
 0x2c7d270	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
 0x2c7d4d0	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x2c82540	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c82b50	203	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c82e30	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2c82f30	313	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2c83070	188	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c83130	143	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c83740	326	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c83b40	1604	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c845c0	820	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c84be0	193	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c84ed0	1320	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c85af0	584	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c86020	693	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c864a0	1282	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c870b0	124	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c87260	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c87510	185	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c87760	203	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c891a0	206	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2c892d0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c89e20	1282	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8a330	711	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8b100	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c8c360	327	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8cee0	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8cfb0	433	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8d1c0	202	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8e280	373	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c8ec80	200	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8f290	338	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8f3f0	124	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8f470	199	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8f970	203	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c90c60	345	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c91250	247	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c91520	258	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c91630	193	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -150,6 +187,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2c94450	97	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c944c0	68	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c94b90	456	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c95690	998	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2c95a80	130	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c96b90	245	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c974e0	156	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -170,22 +208,31 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2ca1190	123	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca14a0	62	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca1b80	280	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca2550	288	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ca34e0	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca36b0	117	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca4090	493	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ca6190	202	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca69b0	255	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca8240	455	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca8dc0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2ca9d90	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2caa0b0	904	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2cab080	996	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x2cab510	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2cab890	113	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2cab910	353	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2cabf00	185	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2cac380	104	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2cd5190	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x2dd8990	137	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x2a93270 0x2a93d90 0x2a96b10
+0x2ddc850	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x2dde4b0	137	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x2a93270 0x2a93d90 0x2a96b10
 0x2dde540	137	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x2a93270 0x2a93d90 0x2a96b10
 0x2ddfbb0	327	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2df6a20	213	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2df90b0	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2e33800	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x2e8eff0	47	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2f96c30	331	node-runtime	orderbook	R1	probable	derive text names PriorityDequeEntry
 0x2fb78c0	255	foundation/vendored-crates	node-runtime	R1	probable	derive text names Hardfork
@@ -195,6 +242,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x31594f0	4966	node-runtime	orderbook	R1	probable	derive text names PriorityKey
 0x32b03e0	5194	consensus	node-runtime	R1	probable	derive text names Hardfork
 0x33210f0	6125	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x38ecfe0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x3c4d1d0	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
 0x3c4d390	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
 0x3c4d470	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
@@ -204,6 +252,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x4101270	1992	node-runtime	orderbook	R1	probable	derive text names PriorityDequeEntry
 0x41046b0	2023	foundation	node-runtime	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names Hardfork (T4)
 0x411ac80	1505	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x4200260	661	exchange	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x44dc7b0	25	node-runtime	orderbook	R1	probable	derive text names PriorityDequeEntry
 0x44dc850	25	node-runtime	orderbook	R1	probable	derive text names PriorityKey
 0x4515180	230	foundation/vendored-crates	node-runtime	R1	strong	answers.tsv of RE-001-node115-ownership-rules: Option reader: checks for nil, then passes the type name "PriorityRate" (12); PriorityKey (orderbook) and the grouping enum (action-wire) hold it, so T4 reviewed decides
@@ -225,6 +274,10 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x4bb81b0	4726	node-runtime	orderbook	R1	probable	derive text names PriorityDequeEntry
 0x4bd8210	4966	node-runtime	orderbook	R1	probable	derive text names PriorityKey
 0x4d443d0	230	foundation/vendored-crates	node-runtime	R1	strong	answers.tsv of RE-001-node115-ownership-rules: Option reader: checks for nil, then passes the type name "PriorityRate" (12); PriorityKey (orderbook) and the grouping enum (action-wire) hold it, so T4 reviewed decides
+0x4d522c0	354	consensus	node-runtime	R1	probable	holds the field names of Hardfork: round version
+0x4d6dbf0	573	consensus	node-runtime	R1	probable	holds the field names of Hardfork: round version
+0x4d6de30	284	consensus	node-runtime	R1	probable	holds the field names of Hardfork: round version
+0x4d9ab80	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x4d9c190	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
 0x4de7200	687	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4de91f0	687	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -255,16 +308,26 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x50ef6a0	44	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x158c370 0x29e5d40 0x29e9640
 0x51ad4b0	25	node-runtime	orderbook	R1	probable	derive text names PriorityKey
 0x51ad860	25	node-runtime	orderbook	R1	probable	derive text names PriorityDequeEntry
+0x51aefa0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x51af230	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x51af330	313	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x51af470	188	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x51b1ab0	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x51b3580	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x51b4130	60	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51b5bf0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x51c3060	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c3890	60	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c5b80	60	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c6040	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c61e0	242	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c6850	123	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: equal body to 0x2abd220: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51c7130	288	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x51c73c0	145	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: equal body to 0x563d820: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c7590	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c7760	117	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: equal body to 0x2abf8d0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51c8060	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x51c8400	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x525c200	64	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: equal body to 0x2c9cbb0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x525c240	45	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x5a509e0
 0x5264220	5478	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names SignedIndexedUpload (T4)
@@ -274,9 +337,16 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x56166d0	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
 0x5616850	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
 0x5616b50	25	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names NodeArtifact (T4)
+0x5620f90	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x56213f0	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x56214f0	313	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x5621630	188	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5623270	1363	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5624450	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5624700	185	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x56253f0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5625de0	1363	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5626c40	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x56280c0	327	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5629050	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5629120	433	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -285,6 +355,8 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x562d400	449	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x562e2a0	417	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x562f7c0	456	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x56305d0	998	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x56324b0	583	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5634390	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5636e60	138	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x56378d0	177	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -295,23 +367,33 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x563be00	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563c100	242	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563c600	123	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x563cfb0	288	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x563d3e0	241	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563d820	145	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563de90	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563e060	117	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5640ee0	167	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5641090	62	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5641b60	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x5643dd0	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x56441b0	185	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x564a680	101	abci	node-runtime	R5a	probable	own lines node/src/hl_node.rs:346; its other lines are in l1, crates that node uses and that do not use node
+0x57c3920	305	node-runtime	foundation	R1	probable	decisions.tsv: passes the type name IndexedArtifactSerde (T4, basis split) and its two field names to the JSON value reader
 0x57d19b0	25	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names IndexedArtifactSerde (T4)
 0x57d7990	56	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x57e2bd0	45	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x5a509e0
+0x5961a30	1026	node-runtime/rust-alloc	node-runtime	R2b	probable	registered as a copy of library code (node-runtime/rust-alloc), with a closure of node inlined: own lines node/src/visor_time_lock.rs:233
+0x59675e0	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x5a2f290	25	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names HotfixMetadata (T4)
 0x5a2f390	25	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names VisorMetadata (T4)
 0x5a2f3b0	25	node-runtime	foundation	R1	strong	effects.tsv of RE-001-node115-ownership-rules: derive text names NodeMetadata (T1)
 0x5a2f430	25	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names PublisherBinaryMetadata (T4)
 0x5a2f4d0	25	node-runtime	foundation	R1	probable	effects.tsv of RE-001-node115-ownership-rules: derive text names HotfixArgs (T4)
 0x5a3a360	313	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a3a690	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x5a3b460	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x5a3b560	313	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x5a3b6a0	188	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a3b760	18	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3b780	687	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3ba30	222	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -321,10 +403,13 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5a3d570	222	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: equal body to 0x5a59d10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3da50	113	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3dc70	163	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a3f030	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a3f810	687	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a3ff60	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a41000	455	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a41470	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a41860	124	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x2a991a0 0x2aa3f90 0x2aa7210
+0x5a41be0	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a427c0	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a42d10	169	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a42dc0	327	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -339,6 +424,8 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5a48950	68	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a49ac0	383	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a49ed0	226	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a49fd0	654	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
+0x5a4ac60	998	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a4bab0	156	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a4bb50	47	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a4be80	140	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -356,6 +443,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5a50e20	93	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a51500	43	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a51530	43	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a51670	124	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a51980	243	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a51cf0	138	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a525c0	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -363,6 +451,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5a52810	123	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a52890	142	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a54100	92	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a544e0	288	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a54a40	241	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a54b40	145	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a55150	206	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -371,13 +460,19 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5a55ca0	60	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a55ef0	94	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a59d10	222	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a59f10	153	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a5a300	222	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5a3e0	297	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5aca0	44	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a5ae00	531	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a5b020	276	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a5b920	249	node-runtime	foundation/rust-core	R2	probable	decisions.tsv: drop glue by the body: it takes the pointer alone, only drops fields, and every callee releases
 0x5a5bd80	113	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5cdc0	104	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5ce30	203	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a72a20	494	node-runtime	consensus	R1	strong	decisions.tsv: writes the fields of HeartbeatJailingConfig (dry_run latency_ema_jail_threshold); the list of consensus counts it
+0x5a72c10	661	node-runtime	consensus	R1	strong	decisions.tsv: writes the fields of HeartbeatJailingConfig (dry_run latency_ema_jail_threshold); the list of consensus counts it
+0x5aa9630	221	abci	node-runtime	R1	probable	holds the field names of Hardfork: round version
 0x5b0c100	584	node-runtime	foundation/rust-core	R2	strong	same masked body as the published drop glue 0x22fc050 0x2775db0 0x2c85af0
 0x5b118c0	185	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5b16900	94	node-runtime	foundation/rust-core	R2	strong	effects.tsv of RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
