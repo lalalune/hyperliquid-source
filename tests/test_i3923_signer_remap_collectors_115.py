@@ -15,6 +15,8 @@ RANGES = [(0x2357040, 0x2357A05), (0x5B7A830, 0x5B7B0D5)]
 
 class SignerRemapCollectors(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-signer-remap-collectors-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'harness/.gitignore', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/allocator/Cargo.toml', 'harness/allocator/src/lib.rs', 'harness/registry/Cargo.toml', 'harness/registry/src/lib.rs', 'harness/src/l1_map.rs', 'harness/src/main.rs', 'harness/src/other.rs', 'harness/src/second.rs', 'offline.log', 'records.json', 'source_controls.py', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
