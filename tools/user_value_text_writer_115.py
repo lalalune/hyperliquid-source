@@ -45,6 +45,25 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -217,7 +236,7 @@ def call_census(data):
         p = m.start()
         if p + 5 > len(body):
             break
-        target = base + p + 5 + struct.unpack_from('<i', body, p + 1)[0]
+        target = base + p + 5 + _unpack_from_strict('<i', body, p + 1)[0]
         if target in wanted:
             site = base + p
             callers.setdefault(target, set()).add(starts[bisect.bisect_right(starts, site) - 1])
@@ -231,7 +250,7 @@ def loads(data, function, addr):
     code = read_va(data, function, end - function)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         p = m.start()
-        if p + 7 <= len(code) and function + p + 7 + struct.unpack_from('<i', code, p + 3)[0] == addr:
+        if p + 7 <= len(code) and function + p + 7 + _unpack_from_strict('<i', code, p + 3)[0] == addr:
             return True
     return False
 
