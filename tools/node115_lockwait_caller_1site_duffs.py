@@ -2,6 +2,39 @@ import bisect
 import glob
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import os
 import re
 import struct
@@ -401,7 +434,7 @@ def main():
           hashlib.sha256(node).hexdigest() ==
           "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
-    rec = json.loads(read(os.path.join(PACKET, "records.json")).decode())
+    rec = _strict_json_loads(read(os.path.join(PACKET, "records.json")).decode())
     check("records base", rec["base"] ==
           "05bc2de303c05525b71e7e257426e741bc66a390", str(rec.get("base")))
 
@@ -1186,7 +1219,7 @@ def main():
     if cache_path:
         try:
             with open(cache_path) as f:
-                cache = json.load(f)
+                cache = _strict_json_load(f)
             if cache.get("fingerprint") == fp:
                 priors = [tuple(x) for x in cache["priors"]]
                 pskipped = cache["pskipped"]
@@ -1197,7 +1230,7 @@ def main():
         for d in cand:
             try:
                 with open(d) as f:
-                    collect_ranges(json.load(f), priors, pskipped)
+                    collect_ranges(_strict_json_load(f), priors, pskipped)
             except Exception:
                 pass
         if cache_path:
@@ -1246,7 +1279,7 @@ def main():
             same_window = False
             try:
                 with open(os.path.join(d, "records.json")) as f:
-                    r2 = json.load(f)
+                    r2 = _strict_json_load(f)
                 ranges2 = []
                 collect_ranges(r2, ranges2, [])
                 if (START, END) in ranges2:
