@@ -376,6 +376,95 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and (window[pos + 4] >> 3) & 7 == 6 and (window[pos + 3] == 0x71 or (window[pos + 3] == 0x72 and not window[pos + 1] & 0x80) or (window[pos + 3] == 0x73 and window[pos + 1] & 0x80)):
+        # AVX512BW/VL VPSLLW (66 0F71 /6
+        # ib, EVEX.W ignored, native
+        # verified), AVX512F/VL VPSLLD
+        # (66 0F72 /6 ib, W=0) and
+        # VPSLLQ (66 0F73 /6 ib, W=1;
+        # 72 with W=1 and 73 with W=0
+        # are native #UD), unmasked
+        # EVEX.128, pp=66, m-mmmm=0F.
+        # Dest xmm is EVEX.vvvv inverted
+        # (vvvv=1111 is dest xmm0, not a
+        # reserved field; native and
+        # objdump verified), EVEX.V'
+        # must be 1 so dest stays in
+        # xmm0-15; ModRM reg is the /6
+        # opcode extension, so EVEX.R
+        # and EVEX.R' are ignored
+        # (native verified).  Src is
+        # ModRM r/m (xmm, EVEX.B
+        # inverted, EVEX.X must be 1 for
+        # a register src or it is
+        # xmm16-31, or mem128 with
+        # EVEX.X/B GPR extension, disp8
+        # scaled by 16), then imm8
+        # follows ModRM/SIB/disp.  Only
+        # unmasked accepted: writemask
+        # aaa != 0 (native-valid masked,
+        # unmodelled), L'L != 00
+        # (ymm/zmm native-valid, 11
+        # native #UD), V'=0 (dest
+        # xmm16-31), X=0 with register
+        # src (xmm16-31), z with aaa=0
+        # (#UD), EVEX.b (#UD register
+        # and memory, no broadcast),
+        # pp != 66 (#UD), m-mmmm != 0F
+        # (0F38 #UD, 0F3A a different
+        # instruction), /6 extension
+        # other than 6 (other shifts or
+        # #UD), another opcode, legacy
+        # prefix or REX before EVEX
+        # (#UD), and the VEX form
+        # (valid AVX, separate variant)
+        # are all rejected.
+        opcode = window[pos + 3]
+        dest = (~(window[pos + 1] >> 3)) & 0xF
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpsllw/vpslld/vpsllq src xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpsllw" if opcode == 0x71 else "vpslld" if opcode == 0x72 else "vpsllq", ("x", dest), operand, 16, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1534,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpsllw", "vpslld", "vpsllq"):
+            # AVX512BW/VL VPSLLW (66 0F71
+            # /6 ib, W ignored) and
+            # AVX512F/VL VPSLLD (66 0F72 /6
+            # ib, W=0) / VPSLLQ (66 0F73 /6
+            # ib, W=1), EVEX.128 unmasked:
+            # dest row.a xmm (EVEX.vvvv)
+            # gets each word/dword/qword
+            # lane of src row.b (xmm or
+            # mem128) shifted left by imm8
+            # in row.cc; a count at or
+            # above the lane width gives
+            # zero in every lane (native:
+            # 16/32/64 and 255).  Src is
+            # read before dest is written,
+            # so dest may alias src.
+            # Native-verified incl. count
+            # 0, width-1, width and 255,
+            # W ignored for word, R/R'
+            # ignored, mem128, disp8
+            # scaling by 16, SIB index,
+            # high registers, aliasing,
+            # and #UD for EVEX.b, z/aaa=0,
+            # L'L=11, wrong pp, 0F38,
+            # 72 W=1, 73 W=0, /7, opcode
+            # 70 and legacy prefix or REX
+            # before EVEX; aaa != 0,
+            # L'L=01/10, xmm16-31 forms,
+            # 0F3A, other /ext shifts and
+            # the VEX form execute natively
+            # as separate variants and are
+            # rejected at decode.
+            src = self.vector(row.b)
+            bits = 16 if op == "vpsllw" else 32 if op == "vpslld" else 64
+            if row.cc >= bits:
+                self.xmm[row.a[1]] = 0
+            else:
+                mask = (1 << bits) - 1
+                result = 0
+                for lane in range(128 // bits):
+                    result |= (((src >> (bits * lane)) & mask) << row.cc & mask) << (bits * lane)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
