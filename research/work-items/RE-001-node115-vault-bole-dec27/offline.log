@@ -1,0 +1,60 @@
+RE-001-node115-vault-bole-dec27 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Replay: python3 -B research/work-items/RE-001-node115-vault-bole-dec27/verify.py
+Python 3, Capstone x86-64 Intel, pyelftools. Capture versions in README.md.
+ELF VAs and displacements in hex. Static only.
+prior evidence RE-001-i3925-vaults-holding-value raw equal 639/649
+prior evidence RE-001-node115-agy-vaults-relocation-fields raw equal 649/649
+research/byte-windows/vaults-lead.json node115-i3925-vaults-hv-3694920 vaults R7 weak, body SHA256 7ff1b4d12f9c12d89152d7f310cdb93b2c99ecb42ed7c93e80fcef54b5ddf641
+135313 FDEs, 33 of 649 bytes, only 3694920 has 181 instructions
+19 FDEs with E8/E9 to 455b7b0, indexed +58 and 10^14 in 36939f0 36945b0 3694920
+l1/src/bole/user_state.rs:239:44 at 644d5d8 64aa2a8
+FDE       LEA RDX   call 36a0040  call 36939f0  call 36945b0  (0 = absent)
+2bb52a0   2bb57b7   2bb57be       0             2bb644f
+2bb7270   2bb8853   2bb885a       2bb8c5c       2bb8ca3
+2bb98a0   2bb99d2   2bb99e4       2bb9fed       2bba023
+2c62820   2c63d7e   2c63d85       2c64228       2c6426d
+548ebd0   548ecf9   548ed0b       548f2ed       548f323
+5491190   5491756   549175d       0             5491cd9
+55defd0   55e0998   55e099f       55e0e2b       55e0e74
+55e16d0   55e2c6e   55e2c75       55e3128       55e316d
+36923b0 o+20/t+0 -> 417ca30 stride 28, 417cdea names SideMap. No LegMap inference from shape.
+44a95da -> 369a210 (+88, tree stride 38, ring stride 50 value +18), 44a9687 -> RSI=row R8=base+58 EDX=ECX=0
+306f9f0 UserState/2 t,o at 3070409 -> 33c42b0 -> 3738070 BoleToken:LegMap. Map [0,20), tail [20,38)
+2bb98a0 tail at 2bb9ad7 -> frame+68,+78. RDI=frame+48 at 2bb9fd1,2bb9fff, RSI=original at 2bba004
+548ebd0 tail at 548ede4 -> frame+68,+78. RDI=frame+48 at 548f2d1,548f2ff, RSI=original at 548f304
+3694920..3694ba9, E8/E9 inbound 44a9687 only, zero RELATIVE slots. U=RSI R=R8.
+R 3694920 header reads 369493d+0 369494c+8 369495a+10 36949e2+18 36949e9+10 36949fa+8
+R 4556410 header reads 4556410+18 455641d+0 4556420+10 455643f+8 45564c8+8
+U 3694920 header reads 3694a44+0 3694a4c+8 3694a59+10 3694ad4+18 3694add+10 3694aed+8
+U 455b7b0 header reads 455b7b0+18 455b7bd+0 455b7c0+10 455b7db+8 455b863+8
+Pivot XOR 1, lane 0/1 leg +08/+18 and reserve +58/+78. Divide slot 64dfaf8.
+3693a17 mov r15, qword ptr [rcx + rax + 0x58]
+3693aaf call 0x455b7b0
+3693af5 mov rax, qword ptr [rax + rbx + 8]
+3693aff mul r15
+3693b1d call qword ptr [rip + 0x2e4bfd5] -> 63efec0
+3693b8e call 0x4217e60
+36945e8 mov rax, qword ptr [rcx + rax + 0x58]
+369467f call 0x455b7b0
+36946df mov r14, qword ptr [rax + rcx + 8]
+36946e7 mul qword ptr [rsp + 0x30]
+3694707 call qword ptr [rip + 0x2e4b3eb] -> 63efec0
+3694801 call 0x455b7b0
+369484d mov rbx, qword ptr [rax + r12 + 8]
+3694855 mul qword ptr [rsp + 0x30]
+3694875 call qword ptr [rip + 0x2e4b27d] -> 63efec0
+36948ef call qword ptr [rip + 0x2e52f3b] -> 36a0040
+36949d9 call 0x4556410
+3694a3b mov r10, qword ptr [rax + rdx + 0x58]
+3694acb call 0x455b7b0
+3694b17 mov r14, qword ptr [rax + r12 + 8]
+3694b1f mul r10
+3694b3d call qword ptr [rip + 0x2e4afb5] -> 63efec0
+reject 3694aed mov rax, qword ptr [r15 + 0x20] (header boundary)
+reject 455b863 add rcx, qword ptr [rdi + 0x20] (header boundary)
+reject 3070bce movups xmmword ptr [rbx + 0x18], xmm2 (reader split)
+reject 369484d mov rbx, qword ptr [rax + r12 + 0x10] (lane 369484d)
+reject 3694a3b mov r10, qword ptr [rax + rdx + 0x60] (lane 3694a3b)
+reject 3694b17 mov r14, qword ptr [rax + r12] (lane 3694b17)
+reject 3694a2e xor dl, 0 (instruction 3694a2e)
+PASS 7 controls. U+00..1f only. R4 outer receiver unresolved. No placement or owner change.
