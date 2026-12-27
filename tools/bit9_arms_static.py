@@ -126,7 +126,7 @@ def sections(data):
     names_typ = raw[names_index][1]
     names_off = raw[names_index][4]
     names_size = raw[names_index][5]
-    if names_typ == 8 or names_off + names_size > len(data):
+    if names_typ != 3 or names_off + names_size > len(data):
         raise ValueError("Invalid ELF section name table")
     names_end = names_off + names_size
     result = []
@@ -145,7 +145,10 @@ def sections(data):
 
 
 def relocations(data, secs):
-    rela = next(s for s in secs if s["name"] == ".rela.dyn")
+    relas = [s for s in secs if s["name"] == ".rela.dyn" and s["type"] == 4]
+    if len(relas) != 1 or relas[0]["size"] % 24:
+        raise ValueError("expected one whole-entry SHT_RELA .rela.dyn")
+    rela = relas[0]
     rows = []
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from(
@@ -1418,7 +1421,10 @@ def normalised_stream(insns, fde):
 
 
 def body_sha256(data, secs, lo, hi):
-    text = next(s for s in secs if s["name"] == ".text")
+    texts = [s for s in secs if s["name"] == ".text" and s["type"] == 1]
+    if len(texts) != 1:
+        raise ValueError("expected one SHT_PROGBITS .text")
+    text = texts[0]
     off = text["offset"] + (lo - text["address"])
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
