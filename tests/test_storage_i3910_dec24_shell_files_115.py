@@ -14,6 +14,8 @@ EXTENTS = [(0x15024A0, 0x15026D1), (0x15028F0, 0x1502B78), (0x1505A50, 0x1505B69
 
 class StorageShellFilesTests(unittest.TestCase):
     def test_manifest_and_windows(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-shell-files/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/base/build_mode.rs', 'harness/base/fu.rs', 'harness/base/lib.rs', 'harness/base/limited.rs', 'harness/base/shell.rs', 'harness/base/static_config.rs', 'harness/base/word.rs', 'harness/jem_shim.rs', 'harness/main.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
