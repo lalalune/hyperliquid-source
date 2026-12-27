@@ -267,6 +267,8 @@ class IdentityTest(unittest.TestCase):
         walk.collect_ranges(rec, out, skipped)
         self.assertEqual(skipped, [])
         self.assertEqual(out, [(walk.START, walk.END)] * 2)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lockwait-caller-1site-resolver-fixed-380/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['EVIDENCE.md', 'README.md', 'lockwait_caller_1site_resolver_fixed_380.hex', 'lockwait_caller_1site_resolver_fixed_380.objdump.txt', 'records.json'])
         man = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8")
         entries = walk._manifest_entries(man)
         self.assertEqual(len(entries), 5)
