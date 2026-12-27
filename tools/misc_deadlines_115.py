@@ -114,7 +114,18 @@ def in_range(x):
     return ((x - 0x2761) % (1 << 64)) >= (1 << 64) - 0x275c
 
 
+_PINNED_FIXED = FIXED
+_PINNED_SLOTS = SLOTS
+
+
 def bind(data, fdes):
+    # Target identity/sites are pinned: rebound, bind
+    # emitted foreign digest/path evidence.
+    if globals().get("RELATIVE") != 'artifacts/node/115/hl-node' or \
+            globals().get("SHA256") != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
+        raise ValueError("misc deadlines constants are not pinned")
+    if globals().get('FIXED') is not _PINNED_FIXED or globals().get('SLOTS') is not _PINNED_SLOTS:
+        raise ValueError('misc deadlines sites are not pinned')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -198,7 +209,15 @@ def _exact_evidence(value, _seen=None):
         raise ValueError('render requires exact evidence values')
 
 
+_PINNED_JSON = json
+_PINNED_EXACT_EVIDENCE = _exact_evidence
+
+
 def render(result):
+    # Renderer/validator are pinned: rebound, foreign
+    # evidence was emitted unvalidated.
+    if globals().get('json') is not _PINNED_JSON or globals().get('_exact_evidence') is not _PINNED_EXACT_EVIDENCE:
+        raise ValueError('render helpers are not pinned')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     _exact_evidence(result)
