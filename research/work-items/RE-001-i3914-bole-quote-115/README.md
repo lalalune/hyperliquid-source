@@ -435,3 +435,63 @@ The rebuilt body is 10906 bytes against 9763, with stack allocation
 compiler table relocations target the same four arms with different
 offsets. No text or data window is registered. Unwind cleanup, larger
 accounts and elapsed time remain open.
+
+## Standalone retry callers and discarded updates
+
+[dual.py](dual.py) compares the two standalone Rust objects described above
+with the corresponding node FDEs. Both are rebuilt from the earlier
+RE-004 harness, first with the floor check, then with the policy argument
+as well. The saved [flag](quote-2c62820.json) and [policy](quote-55e16d0.json)
+records include raw text, literal bytes and relocation fields. Each includes
+the compiled 187-byte drop routine for Applied. The interpreter places the
+quote at 0x18010000 and its drop at 0x18000000. It never executes the
+captured ELF. The binding of the five registry searches to 0x4556410
+includes the initial membership check. The other two deque searches use
+the override and user-position bindings for the respective node caller.
+Valuation targets are 0x2bbd0b0 and 0x5493c30. Update arguments are checked
+at 0x2bbf970 and 0x5a0b300, including the flag or policy. Both Rust objects
+still have 23 unresolved fields each, including cold cleanup paths.
+The probe stops on an attempted call through an unresolved field.
+
+[Offline replay](dual.log) uses 768 deposits and 504 outflows per object.
+The result tags, moved amounts, saturation counts, update arguments, and
+71,813 visits to shared helper entries agree per comparison. Each compiled
+caller also enters its own drop routine 40 times. Only these entries are
+removed when comparing helper visits. The 954 successes per build agree
+on 244 of 248 output bytes and all 40 cloned bytes. Four bytes at +0xac
+behave as in the nested settlement experiment. Changing stack fill and
+input independently confirms the node leaves stack fill there while the
+rebuild copies the input. The exclusion is confined to those bytes.
+No cap or scale register values are compared across compiler layouts.
+
+Changing either floating-point retry factor in each compiled body turns a
+successful 90-unit result into a result without a transfer. Returning
+immediately from the compiled drop leaves an allocation live on the next
+attempt. Both controls are checked on copies in memory. An exploratory
+build that forced map lookup inlining had different sizes and required
+a separate UserBole drop binding. The comparisons here use the original
+inlining choices. The bodies still differ in size, stack and exception
+handling. The flag build has 40 call sites in the exception table and
+the policy build has 36, against 30 for each node FDE. These are partial
+behavioral comparisons with real node helpers, without new window credit.
+
+Run from the root with Rust 1.95.0 and the same Python dependencies.
+Omit both dependency directories and the build steps for stored replay.
+
+```sh
+q=research/work-items/RE-001-i3914-bole-quote-115
+base=research/work-items/RE-004-i3908-bole-quote-2c62820
+d=$(mktemp -d work/quote.XXXXXX)
+for variant in flag policy; do
+  mkdir "$d/$variant"
+  h="$d/$variant/harness"
+  cp -a "$base/harness" "$h"
+  patch -d "$h" -p1 < "$q/repayment.patch"
+  if [ "$variant" = policy ]; then patch -d "$h" -p1 < "$q/policy.patch"; fi
+  CARGO_TARGET_DIR="$PWD/$d/$variant/build" CARGO_INCREMENTAL=0 RUSTFLAGS='-C save-temps' \
+    cargo +1.95.0 build -j 4 --manifest-path "$h/Cargo.toml" \
+    --release --target x86_64-unknown-linux-gnu --offline --locked
+done
+deps=build/x86_64-unknown-linux-gnu/release/deps
+python3 -B "$q/dual.py" --deps "$d/flag/$deps" "$d/policy/$deps"
+```
