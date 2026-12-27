@@ -439,6 +439,9 @@ def one_section(rows, name):
     matches = [row for row in rows if row['name'] == name and row['type'] != 8]
     if len(matches) != 1:
         raise ValueError('missing, duplicate, or fileless section: ' + name)
+    _expected_type = {'.text': 1, '.rodata': 1, '.eh_frame': 1, '.eh_frame_hdr': 1, '.rela.dyn': 4, '.rela.plt': 4, '.dynsym': 11, '.dynstr': 3, '.shstrtab': 3}.get(name)
+    if _expected_type is not None and matches[0]['type'] != _expected_type:
+        raise ValueError('section ' + name + ' has wrong ELF type')
     return matches[0]
 
 
