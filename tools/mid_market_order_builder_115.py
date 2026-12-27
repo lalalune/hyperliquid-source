@@ -402,6 +402,25 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 3 == 1
+            and not window[pos + 1] & 0x04
+            and window[pos + 2] in (0x96, 0x97, 0x98, 0x9A, 0x9C, 0x9E,
+                                    0xA6, 0xA7, 0xA8, 0xAA, 0xAC, 0xAE,
+                                    0xB6, 0xB7, 0xB8, 0xBA, 0xBC, 0xBE)):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        opcode = window[pos + 2]
+        stem = {0x96: "vfmaddsub", 0x97: "vfmsubadd", 0x98: "vfmadd",
+                0x9A: "vfmsub", 0x9C: "vfnmadd", 0x9E: "vfnmsub"}[opcode if opcode < 0xA0 else opcode - 0x10 if opcode < 0xB0 else opcode - 0x20]
+        form = "132" if opcode < 0xA0 else "213" if opcode < 0xB0 else "231"
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        return finish(stem + form + ("pd" if vex_w else "ps"),
+                      ("x", reg), rm, w=16, target=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1220,6 +1239,41 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op.startswith(("vfmadd", "vfmsub", "vfnmadd", "vfnmsub")):
+            src3 = (self.xmm[row.b[1]] if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 16))
+            dest = self.xmm[row.a[1]]
+            src2 = self.xmm[row.target]
+            if "132" in op:
+                x_val, y_val, z_val = dest, src3, src2
+            elif "213" in op:
+                x_val, y_val, z_val = src2, dest, src3
+            else:
+                x_val, y_val, z_val = src2, src3, dest
+            size = 8 if op.endswith("pd") else 4
+            fmt = "<d" if size == 8 else "<f"
+            pack_fmt = "<Q" if size == 8 else "<I"
+            result = 0
+            for index in range(16 // size):
+                lanes = []
+                for value in (x_val, y_val, z_val):
+                    lane = (value >> (8 * size * index)) & ((1 << (8 * size)) - 1)
+                    lanes.append(struct.unpack(fmt, struct.pack(pack_fmt, lane))[0])
+                product = lanes[0] * lanes[1]
+                if op.startswith("vfmaddsub"):
+                    value = product - lanes[2] if index % 2 == 0 else product + lanes[2]
+                elif op.startswith("vfmsubadd"):
+                    value = product + lanes[2] if index % 2 == 0 else product - lanes[2]
+                elif op.startswith("vfnmadd"):
+                    value = -product + lanes[2]
+                elif op.startswith("vfnmsub"):
+                    value = -product - lanes[2]
+                elif op.startswith("vfmsub"):
+                    value = product - lanes[2]
+                else:
+                    value = product + lanes[2]
+                result |= struct.unpack(pack_fmt, struct.pack(fmt, value))[0] << (8 * size * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
