@@ -164,14 +164,17 @@ def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    mand = 0  # last F2/F3 seen: that one is the SSE mandatory prefix
     while True:
         byte = window[pos]
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
             rep = True
+            mand = 0xF3
         elif byte == 0xF2:
             repne = True
+            mand = 0xF2
         elif byte != 0x2E:
             break
         pos += 1
@@ -458,12 +461,12 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
-        if two in (0x10, 0x11) and repne:
+        if two in (0x10, 0x11) and mand == 0xF2:
             reg, rm = modrm(True)
             if two == 0x10:
                 return finish("movsd", ("x", reg), rm, 8)
             return finish("movsd", rm, ("x", reg), 8)
-        if two in (0x10, 0x11) and rep:
+        if two in (0x10, 0x11) and mand == 0xF3:
             reg, rm = modrm(True)
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
@@ -477,19 +480,19 @@ def decode(read, va):
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
-        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and mand == 0xF2:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
-        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and mand == 0xF3:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
-        if two == 0x2C and repne:
+        if two == 0x2C and mand == 0xF2:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, width)
-        if two == 0x2A and repne:
+        if two == 0x2A and mand == 0xF2:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, width)
         if two == 0xC4 and opsize:
@@ -500,18 +503,18 @@ def decode(read, va):
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
         if two == 0x51:
             reg, rm = modrm(True)
-            if repne:
+            if mand == 0xF2:
                 return finish("sqrtsd", ("x", reg), rm, 8)
-            if rep:
+            if mand == 0xF3:
                 return finish("sqrtss", ("x", reg), rm, 4)
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
         if two == 0x5A:
             reg, rm = modrm(True)
-            if rep:
+            if mand == 0xF3:
                 return finish("cvtss2sd", ("x", reg), rm, 4)
-            if repne:
+            if mand == 0xF2:
                 return finish("cvtsd2ss", ("x", reg), rm, 8)
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
