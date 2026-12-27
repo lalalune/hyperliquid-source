@@ -65,7 +65,15 @@ def model(spec, discriminant):
     if type(discriminant) is not int or not 0 <= discriminant <= 0xff:
         raise ValueError('discriminant is a single byte')
     p = spec['parameters']
+    if any(type(p.get(name)) is not int for name in
+           ('length_factor', 'xor_immediate', 'length_base',
+            'zero_pointer', 'nonzero_pointer')):
+        raise ValueError('selector parameters must be exact integers')
     length = p['length_factor'] * (discriminant ^ p['xor_immediate']) + p['length_base']
+    if length < 0:
+        # The result is a &'static str fat pointer: a negative
+        # computed length names no string the leaf can return.
+        raise ValueError('selected string length is negative')
     pointer = p['zero_pointer'] if discriminant == 0 else p['nonzero_pointer']
     return pointer, length
 
