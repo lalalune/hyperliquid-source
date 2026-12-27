@@ -57,11 +57,13 @@ def _exact_int(value, name):
 
 
 def _wrap64(value):
-    return value & MASK64
+    # Pinned qword width: a rebound MASK64 wrapped the
+    # selector object/records at a foreign width.
+    return value & ((1 << 64) - 1)
 
 
 def _signed32(value):
-    value &= MASK32
+    value &= 0xFFFFFFFF
     return value - (1 << 32) if value >> 31 else value
 
 
@@ -72,7 +74,9 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     source: (f20, f28, f40, f48) raw qwords. selector: oracle callable
     (selector_obj, index_signed32, rec1, rec2) -> 0 or 1.
     """
-    index32 = _exact_int(index, "index") & MASK32
+    # Pinned dword width: a rebound MASK32 collapsed a
+    # nonzero index onto the zero fast path.
+    index32 = _exact_int(index, "index") & 0xFFFFFFFF
     if index32 == 0:
         # Native fast path: return 1 before reading anything else.
         return 1
@@ -108,4 +112,4 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
     # 0x5ebd19b: `83 f0 01 xor $0x1,%eax` operates at 32-bit width and zero-extends into rax.
-    return (result & MASK32) ^ 1
+    return (result & 0xFFFFFFFF) ^ 1
