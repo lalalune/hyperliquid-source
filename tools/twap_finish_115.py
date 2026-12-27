@@ -1135,8 +1135,10 @@ class Machine:
                         else:
                             self.of = False
                     self.put(row.a, width, result)
-            else:  # flags stay; a 32-bit register's upper half clears
-                self.put(row.a, width, self.get(row.a, width))
+            else:
+                # Masked count 0 is a no-op: destination (including
+                # bits 63:32 of a 32-bit register) and flags unchanged.
+                pass
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1189,8 +1191,10 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
+            else:
+                # Masked count 0 is a no-op: destination (including
+                # bits 63:32 of a 32-bit register) and flags unchanged.
+                pass
         elif op == "bsf":
             # BSF defines ZF (set iff the source is zero); a zero source
             # leaves the destination unchanged, mirroring BSR in these tools.
