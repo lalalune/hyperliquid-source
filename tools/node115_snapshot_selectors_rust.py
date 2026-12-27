@@ -182,7 +182,7 @@ def oracle(binary=TARGET):
 
 def build(binary,rustc,output):
     output=Path(output)
-    need(not output.exists(),'output must be new')
+    need(not (output.exists() or output.is_symlink()),'output must be new')
     result=oracle(binary)
     freeze=json.loads((PACKET/'FREEZE.json').read_text())
     need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],
