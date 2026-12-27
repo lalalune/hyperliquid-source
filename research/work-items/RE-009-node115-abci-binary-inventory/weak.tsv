@@ -1,0 +1,343 @@
+start	bytes	users	label_on_main
+0x1419c90	166	0x4305830 0x43d5b50 0x46f53e0	ABCI state root 4-byte leaf writer (0x1419c90)
+0x141a250	1647	0x269a1b0 0x4e34320 0x4e34ce0	ABCI sparse tree reduction (0x141a250)
+0x141a8c0	311	0x141b610 0x141bed0 0x4303b90 0x43ce3f0 and 3 more	ABCI state root LE64 length and payload writer (0x141a8c0)
+0x141b1e0	451	0x156f3a0 0x262f520 0x3d5e950 0x4e1a9b0	Timestamp root visitor, packed calendar and two writes (0x141b1e0)
+0x141b470	166	0x43084e0 0x43d0cb0 0x459ca30	ABCI state root 4-byte leaf writer (0x141b470)
+0x141ba80	180	0x3d1af10 0x4302e50	ABCI state root 16-byte leaf writer (0x141ba80)
+0x141bd00	166	0x15b3fd0	ABCI state root 4-byte leaf writer (0x141bd00)
+0x141bdb0	265	0x150d550	ABCI state root calendar date in CE days (0x141bdb0)
+0x150d9b0	24	0x2d23610 0x5a04e40 0x5a06600	ABCI apply depth exit (0x150d9b0)
+0x156f3a0	6	0x15d1540	ABCI leaf packed_time forwarder to 0x141b1e0 (0x156f3a0)
+0x15ea310	575	0x153d7a0 0x15eae30	ABCI state diagnostic quoted duration, identical copy (0x15ea310)
+0x1867480	519	0x18ae870	HashHardQuorum field visitor visit_bytes_rmp (0x1867480)
+0x1867de0	554	0x18b3b60	HashSignatureTracker field visitor visit_bytes_rmp (0x1867de0)
+0x2200060	2093	0x293e190	map quote token to status, sequence of (token, enabled or disabled) (0x2200060)
+0x221a5c0	1445	0x2d56750	map of users to ordered sets, sequence of (user, set) (0x221a5c0)
+0x2221cf0	1887	0x2926290	tokens by id, sequence of (id, token) (0x2221cf0)
+0x22283f0	1955	0x2ce7b40	same compiled body as node115-fp-abci-priority-paid-sequence-4171970 (0x4171970), but 6 of 26 callee/data referents differ: +0x1d1 0x41cf6c0->0x2297f4
+0x223b660	2839	0x2d579b0	map of users to ordered token sets, sequence of (user, set) (0x223b660)
+0x2253210	1957	0x2a8b860	same compiled body as node115-fp-abci-ust-sequence-4180ab0 (0x4180ab0), but 7 of 26 callee/data referents differ: +0x1d1 0x41cf6c0->0x2297f40, +0x23f 
+0x2263480	1384	0x275ce30	validator votes on L1 actions, sequence of (action, tracker) (0x2263480)
+0x226bb10	556	0x21f7ff0	same compiled body as node115-fp-abci-nonce-deque-41a4c70 (0x41a4c70), but 1 of 9 callee/data referents differ: +0x154 0x450bb10->0x25189c0. Concrete 
+0x226c0f0	556	0x21f7ff0	same compiled body as node115-fp-abci-nonce-deque-41a3a60 (0x41a3a60), but 1 of 9 callee/data referents differ: +0x154 0x450ce90->0x2518da0. Concrete 
+0x22ebdc0	228	0x26a2810 0x26a2c80	ABCI state serialize wrapper (0x22ebdc0)
+0x22ed710	495	0x2d23610	ABCI batch runner, third copy (0x22ed710)
+0x22ee150	2308	0x2706500	Live batch checked action partition (0x22ee150)
+0x2357040	2501	0x239b320 0x239c8a0 0x24a7ef0 0x24a8510	Pending state heights: signers of a quorum by address, first copy set (0x2357040)
+0x23924f0	12	0x26e6c90	exact copy of node115-abci-tracker-option-4d3f7f0 (0x4d3f7f0); every callee and data referent is equivalent. Owner from this copy's own callers. Sourc
+0x239b320	2059	0x2dce720	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, keys at (0x239b320)
+0x239c8a0	2059	0x2dcdfa0	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, keys at (0x239c8a0)
+0x2414400	1824	0x2253210	Ust MessagePack buffered row, dynamic a key (0x2414400)
+0x2414b20	1311	0x2253210	Ust MessagePack borrowed row, dynamic a key (0x2414b20)
+0x24a7ef0	1562	0x24c3a60	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, keys at (0x24a7ef0)
+0x24a8510	1562	0x24c1690	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, keys at (0x24a8510)
+0x24c1690	484	0x2dcdfa0	VecDeque<(u64, time)>::retain calling an out-of-line deadline closure (0x24c1690)
+0x24c3a60	484	0x2dce720	VecDeque<(u64, time)>::retain calling an out-of-line deadline closure (0x24c3a60)
+0x25d9000	709	0x282e3a0	ABCI MessagePack ntt struct serializer (0x25d9000)
+0x2600610	120	0x22ed1f0 0x22ed900 0x24b7920 0x25d3f20 and 126 more	ABCI state diagnostic message (0x2600610)
+0x260df80	92	0x25db6d0	same compiled body as node115-fp-abci-high-exchange-abstraction-5675cd0 (0x5675cd0), but 3 of 3 callee/data referents differ: +0x14 0x929556->0x5f15ce
+0x26a41c0	198	0x26a3270 0x26a3610 0x26a3930 0x26a3cb0	same compiled body as node115-fp-abci-state-writer-26a6af0 (0x26a6af0), but 2 of 12 callee/data referents differ: +0x13 0x24a7c50->0x262da70, +0x33 0x
+0x26a6af0	198	0x26a2c80 0x26a4290 0x26a4970 0x26a4e10 and 5 more	ABCI state writer serde_json map_err closure savep (0x26a6af0)
+0x26a6bc0	182	0x26a2c80 0x26a4290 0x26a4970 0x26a4e10 and 5 more	ABCI state writer rmp_serde map_err closure savep (0x26a6bc0)
+0x2706500	839	0x22ed710	ABCI batch runner: one batch (0x2706500)
+0x2738c80	511	0x28a9db0	Digest candidate support by count of eligible 20-byte keys
+0x2754c70	476	0x2adce40 0x2cc1120	ABCI history record helper, Entry instance, CGU copy (0x2754c70)
+0x27551c0	1133	0x2ce6930	abci DelayedActions rmp_serde SerializeStruct (CGU-1, 0x27551c0)
+0x27564f0	279	0x2339870 0x282e340	abci <S279 as Serialize>::serialize (n skip_if_zero / m, copy 1) (0x27564f0)
+0x27596a0	1143	0x2221430	<state_rmp::book::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::ve (0x27596a0)
+0x2759eb0	1261	0x2546f80	<spot_user_state_json::state::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer (0x2759eb0)
+0x275d6d0	516	0x2a1d030	abci 2-field serializer (address_to_txs L1Map stride 0x30, len: u64, copy 1)
+0x275e1f0	320	0x222ac10	exact copy of node115-fp-abci-high-quorum-time-5af8590 (0x5af8590); every callee and data referent is equivalent. Source window: ABCI quorum htm buffe
+0x275f8b0	573	0x282ccc0	Serialize for HardforkHashTracker (trading state)
+0x275faf0	573	0x282c930	Serialize for HardforkHashTracker (trading state)
+0x275fe30	503	0x2c71eb0	ABCI live tracker timer scan and ready row drain (0x275fe30)
+0x2760030	503	0x2c71eb0	exact copy of node115-fp-abci-ready-drain-275fe30 (0x275fe30); every callee and data referent is equivalent. Source window: ABCI live tracker timer sc
+0x2760230	327	0x2beecd0	Exchange tracker loop calling the height watermark (0x2760230)
+0x2760380	327	0x2beecd0	exact copy of node115-i3919-tracker-loop-2760230 (0x2760230); every callee and data referent is equivalent. Source window: Exchange tracker loop calli
+0x2772400	221	0x2e30d40	hardfork_ref_fmt_2772400
+0x2772a90	296	0x2600490 0x27729d0	ABCI state diagnostic quoted duration (0x2772a90)
+0x2772da0	517	0x2600a10	result_abci_digest_ref_fmt_2772da0
+0x2774150	643	0x26a55a0	same compiled body as node115-abci-meta-rmp-51ae110 (0x51ae110), but 13 of 19 callee/data referents differ: +0x32 0x57ce100->0x25e7670, +0x61 0x57ceba
+0x27743e0	426	0x26a55a0	abci struct serialize AbciContextMeta (0x27743e0)
+0x2774590	224	0x2b1df60	ABCI apply flag and lazy argument-cache guard dispatching to 0x2d23610
+0x2785e50	326	0x254ee40	abci struct serialize HorizonAckStatus (0x2785e50)
+0x2785fa0	281	0x25bb0a0	abci struct serialize RoundHorizonStatus (0x2785fa0)
+0x27860c0	281	0x25ebdb0 0x25ec850 0x25edbb0	abci struct serialize ReplayRange (0x27860c0)
+0x2786e90	284	0x258f170	abci struct serialize HorizonMarginStats (0x2786e90)
+0x2787940	221	0x27726a0	hardfork_fmt_2787940
+0x282e8a0	716	0x275f130 0x275f560	abci Compound::serialize_field::<H716> (h: q/Option<H256>, copy 1) (0x282e8a0)
+0x2885cf0	187	0x195ee10	abci enum visit_bytes [Q, N] (0x2885cf0)
+0x2885db0	64	0x195ee10	l1/abci QuorumStatus (Q/N) RMP visit_str (0x2885db0)
+0x288a160	351	0x17b9fd0	Deserialize for QuorumStatus<VoteGlobalAction>: __Visitor::visit_enum (rmp_serde)
+0x28b54a0	607	0x2ce5100	exact copy of node115-validator-rate-writer-4d7d650 (0x4d7d650); every callee and data referent is equivalent. Source window: ABCI validator_l1_stream
+0x28b5780	323	0x25f19b0	abci struct serialize AbciDigestHash (0x28b5780)
+0x28b5950	281	0x25f4be0	Catch-up digest quorum, compact JSON (0x28b5950)
+0x2925930	516	0x220a3f0	ABCI spot_infos tokens and deploy_time MessagePack writer (0x2925930)
+0x29329b0	779	0x289be20 0x28b02b0 0x28cd7a0 0x292f7f0 and 2 more	same compiled body as node115-alt-action-deserialize-18a3bd0 (0x18a3bd0), but 2 of 32 callee/data referents differ: +0xfb 0x18a5c80->0x29330f0, +0x232
+0x29a67c0	844	0x2ce8fe0	abci Struct15 rmp_serde SerializeStruct standalone (0x29a67c0)
+0x2a1d030	431	0x29a67c0	abci Compound::serialize_field<ChainMempool> dyn-key (copy 1) (0x2a1d030)
+0x2a8b860	849	0x2c6bee0	abci Locus rmp_serde SerializeStruct standalone (0x2a8b860)
+0x2a8df90	81	0x2ae41e0	ABCI restore publisher live 1 (0x2a8df90)
+0x2b70b60	196	0x2a8b860	ABCI rmp_serde SerializeStruct::serialize_field, key hcm, HcmMode unit enum (own-module form) 0x2b70b60
+0x2b71080	192	0x2a8b860	ABCI rmp_serde SerializeStruct::serialize_field, key chn, Chain unit enum Local / Sandbox / Testnet / Mainnet via jump table 0x2b71080
+0x2b81650	12	0x26e6d40	exact copy of node115-abci-tracker-option-4d3f7f0 (0x4d3f7f0); every callee and data referent is equivalent. Owner from this copy's own callers. Sourc
+0x2bafce0	666	0x27606d0	exact copy of node115-abci-live-prior-2baff80 (0x2baff80); every callee and data referent is equivalent. Owner from this copy's own callers. Source wi
+0x2baff80	666	0x2760bc0	Live tracker prior digest lookup before the tag 11 report (0x2baff80)
+0x2bbb0b0	403	0x223a070	abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer over a borrowed writer (to_vec_named path
+0x2bbb250	680	0x223a070	abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer<Vec<u8>> owned buffer (one_buffered path)
+0x2bbb8d0	323	0x282f690	abci <S323 as Serialize>::serialize (e/er skip_serializing_if, copy 1) (0x2bbb8d0)
+0x2c67ba0	603	0x2243450	exact copy of node115-fp-abci-high-exchange-versions-55e83b0 (0x55e83b0); every callee and data referent is equivalent. Source window: ABCI Exchange b
+0x2c67e00	537	0x2243450	same compiled body as node115-fp-abci-high-exchange-versions-55e7ed0 (0x55e7ed0), but 6 of 12 callee/data referents differ: +0x33 0x57ce100->0x25e7670
+0x2c6bee0	2336	0x22ebdc0	abci Exchange rmp_serde SerializeStruct standalone (0x2c6bee0)
+0x2c6d280	767	0x223c800	ABCI user_to_evm_state row g t b T MessagePack writer (0x2c6d280)
+0x2c6d580	984	0x223c800	ABCI user_to_evm_state row g t b T MessagePack writer (0x2c6d580)
+0x2c6f7c0	565	0x2a1dd50 0x2d3cc30	State quote account predicate for checks 0x81 and 0x15c (0x2c6f7c0)
+0x2c7cba0	81	0x2cde430	ABCI restore publisher live 2 (0x2c7cba0)
+0x2c7d5f0	353	0x22ed1f0 0x2adce40 0x2b41b70 0x2cc1120	ABCI state data path builder, CGU copy (0x2c7d5f0)
+0x2c7d760	489	0x2d25620	ABCI visor_abci_state save wrapper: write_value(value, &data_path(name)).unwrap() with data_path inlined (0x2c7d760)
+0x2c7d950	505	0x2c7bb80	Line count watcher thread body (0x2c7d950)
+0x2cd5190	221	0x2c7c740	hardfork_fmt_2cd5190
+0x2ce7240	714	0x2c6bee0	abci Compound::serialize_field<HilConfig> key='hil' (copy 1) (0x2ce7240)
+0x2ce7b40	1442	0x2c6bee0	ABCI rmp_serde checkpoint pt field for PriorityTracker (0x2ce7b40)
+0x2d181b0	328	0x227d9f0	ABCI oracle snapshot pxs2 MessagePack writer (0x2d181b0)
+0x2d1d600	630	0x2becfd0	Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance looku
+0x2d275d0	322	0x2b1df60	Catch-up ABCI constructor with initial 0x2d25620 end step (0x2d275d0)
+0x2d293a0	766	0x2ce8ec0	abci <Local766 as Serialize>::serialize (running_heap/user_to_id_to_state/waiting, copy 1) (0x2d293a0)
+0x2d48220	20	0x22f4510 0x2320550 0x25f8440 0x2600890 and 4 more	ABCI state diagnostic quoted (0x2d48220)
+0x2d4ede0	704	0x2265670 0x2ce8360 0x2d18e80	ABCI funding_err_dur_guard MessagePack writer (0x2d4ede0)
+0x2d4f0a0	964	0x2288020 0x2d18590	ABCI shared err_dur_guard owned MessagePack writer (0x2d4f0a0)
+0x2dafd30	297	0x239b320 0x239c8a0 0x24a7ef0 0x24a8510 and 1 more	exact copy of node115-abci-replay-map-4dc0330 (0x4dc0330); every callee and data referent is equivalent. Source window: Replay address map from remapp
+0x2dbe650	1279	0x2754c70	ABCI history L1Map insert (0x2dbe650)
+0x2dcdfa0	967	0x275fe30	same compiled body as node115-abci-replay-pending-4de0540 (0x4de0540), but 2 of 7 callee/data referents differ: +0xbb 0x57f1690->0x24c1690, +0x247 0x5
+0x2dce720	967	0x2760030	same compiled body as node115-abci-replay-pending-4de0540 (0x4de0540), but 2 of 7 callee/data referents differ: +0xbb 0x57f1690->0x24c3a60, +0x247 0x5
+0x2dfd700	779	0x2d50400 0x2dbb700 0x2dea920 0x2df7e50	same compiled body as node115-alt-action-deserialize-18a3bd0 (0x18a3bd0), but 3 of 32 callee/data referents differ: +0xfb 0x18a5c80->0x2dfed20, +0x14b
+0x2e33800	221	0x2e30d40	hardfork_fmt_2e33800
+0x2feed70	519	0x303f760	HashHardQuorum field visitor visit_bytes_rmp (0x2feed70)
+0x2fef6d0	554	0x303c300	HashSignatureTracker field visitor visit_bytes_rmp (0x2fef6d0)
+0x3668d70	187	0x3140e50	abci enum visit_bytes [Q, N] (0x3668d70)
+0x3668e30	64	0x3140e50	l1/abci QuorumStatus (Q/N) RMP visit_str (0x3668e30)
+0x366c3a0	353	0x3d2f090	same compiled body as node115-fp-i3923-abci-w9-29a08e0 (0x29a08e0), but 5 of 12 callee/data referents differ: +0x87 0x25e8750->0x41c6110, +0xa7 0x226a
+0x36c5fa0	179	0x40833f0	<alt_state_decode::fam::RawHash as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x36c5fa
+0x36c6100	398	0x3c27a20 0x3c27ba0 0x3c27d10 0x3c287d0 and 5 more	LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row
+0x36dc900	97	0x3714e60	same compiled body as node115-alt-action-deserialize-3b624b0 (0x3b624b0), but 1 of 5 callee/data referents differ: +0x2b 0x3b61b60->0x36db930. Owner f
+0x37bb4f0	421	0x3699a90	node115-fp-i3923-abci-book-flags-b-37bb4f0
+0x37c0160	478	0x38c40f0	ABCI archive closure: Project selected checkpoint heights to decimal member names (0x37c0160)
+0x38b8760	328	0x41ac6a0	ABCI oracle snapshot pxs2 MessagePack writer (0x38b8760)
+0x38c6590	348	0x2d275d0 0x5a08f80 0x5a6bfb0	ABCI engine tag and boolean registration, layout probe (0x38c6590)
+0x38d8100	315	0x38d8240	STATIC_CONFIG consumer: format!("{}/{}/{}.rmp", format!("{}/data/{}", STATIC_CONFIG.cham_dir, "periodic_abci_states"), Day, height) (0x38d8100) [compo
+0x38d8240	470	0x22ed1f0 0x2b41b70 0x5485a60 0x5485f80	abci periodic ABCI state path pair: day = Utc::now().naive_local().date(); (periodic_abci_state_path(height, day) [0x38d8100], format!("{}/{}/{}", sta
+0x38dbd80	353	0x3c12800	ABCI state data path builder (0x38dbd80)
+0x38dbef0	964	0x38b8ee0 0x41be5b0	ABCI shared err_dur_guard owned MessagePack writer (0x38dbef0)
+0x38dc2c0	727	0x38b9390 0x3d331c0 0x4190f90	ABCI funding_err_dur_guard MessagePack writer (0x38dc2c0)
+0x38dddb0	566	0x3d71420	ABCI archive closure: Test checkpoint height against periodic state names (0x38dddb0)
+0x3bef6d0	489	0x4171970	same compiled body as node115-fees-skip-zero-quad-rmp-547a880 (0x547a880), but 10 of 14 callee/data referents differ: +0x50 0x57ce100->0x3d4f6d0, +0x8
+0x3befd50	863	0x4171970	same compiled body as node115-fees-skip-zero-quad-owned-rmp-547aa70 (0x547aa70), but 2 of 14 callee/data referents differ: +0x187 0x4e38270->0x3d50f20
+0x3bfed80	1093	0x417a2c0	<state_rmp::book::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_ (0x3bfed80)
+0x3bff1d0	1336	0x417a2c0	Spot user_states value b/D/S, owned MessagePack buffer
+0x3bff710	1163	0x4653f00	spot UserState, pretty JSON (0x3bff710)
+0x3c12010	607	0x3d2b9b0	same compiled body as node115-validator-rate-writer-4d7d650 (0x4d7d650), but 1 of 16 callee/data referents differ: +0xa7 0x5a03950->0x3672b10. Concret
+0x3c13610	221	0x2adce40 0x2cc1120 0x3c13520 0x56467d0	abci boxed state upgrade: Box::new(convert(&old, x, y)) from a boxed 0x27a8-byte value to a boxed 0x42c8-byte value, then frees the old box; convert 0
+0x3c136f0	613	0x422ed40	serde_json pretty JSON record writer, keys exchange (0x3c136f0)
+0x3c13960	7009	0x422ed40	Compact ABCI Exchange writer with 59 fields and nested records
+0x3c27f30	736	0x38c2690	LtHash accounts table: cached hash or rebuild from the prefix scan
+0x3c28210	736	0x38c2690	LtHash storage table: cached hash or rebuild from the prefix scan
+0x3c284f0	736	0x38c2690	LtHash contracts table: cached hash or rebuild from the prefix scan
+0x3c2d520	603	0x413cce0	same compiled body as node115-fp-abci-high-exchange-versions-55e83b0 (0x55e83b0), but 2 of 10 callee/data referents differ: +0xc6 0x57cf5d0->0x41c6610
+0x3c2da40	537	0x413cce0	same compiled body as node115-fp-abci-high-exchange-versions-55e7ed0 (0x55e7ed0), but 6 of 12 callee/data referents differ: +0x33 0x57ce100->0x3d4f6d0
+0x3c2e860	3067	0x3c13610	fam_a_decode::restore::restore (0x3c2e860)
+0x3c2fec0	767	0x417ad70	ABCI user_to_evm_state row g t b T MessagePack writer (0x3c2fec0)
+0x3c301c0	984	0x417ad70	ABCI user_to_evm_state row g t b T MessagePack writer (0x3c301c0)
+0x3c438d0	516	0x4158dc0	ABCI spot_infos tokens and deploy_time MessagePack writer (0x3c438d0)
+0x3c46f60	475	0x418c390	rmp-serde 1.3.0 derived Serialize of the ABCI Aqav2 h-map row {s, r, i, a} (harness DayHistory: s, i u64 newtypes, r f64, a bool) (0x3c46f60)
+0x3cdba10	1279	0x420b9c0	same compiled body as node115-fp-abci-history-insert-frame-2dbe650 (0x2dbe650), but 9 of 21 callee/data referents differ: +0xaf 0x2373100->0x3db01e0, 
+0x3cfcd00	204	0x3c57e90	same compiled body as node115-i3917-bridge-release-signature-entry-36d5a80 (0x36d5a80), but 2 of 5 callee/data referents differ: +0x5b 0x458cd30->0x45
+0x3d29510	641	0x36c3030	Preflight delay of a one-order action: zero only for a post-only limit order without the +0x50 flag (0x3d29510) [probe n (0x3d29510)
+0x3d2edf0	192	0x3c13960	ABCI rmp_serde SerializeStruct::serialize_field, key chn, Chain unit enum Local / Sandbox / Testnet / Mainnet via jump table 0x3d2edf0
+0x3d2f090	1111	0x3c13960	abci Msc12 rmp_serde Compound::serialize_field (3rd writer, 0x3d2f090)
+0x3d2fa20	196	0x3c13960	ABCI rmp_serde SerializeStruct::serialize_field, key hcm, HcmMode unit enum (own-module form) 0x3d2fa20
+0x3d30050	1030	0x3c13960	ABCI checkpoint msc field (0x3d30050)
+0x3d32d20	90	0x3c13960 0x3d36020	ABCI required f64 field with dynamic key (0x3d32d20)
+0x3d33340	552	0x3c13960	abci Soh rmp_serde Compound::serialize_field (3rd writer, 0x3d33340)
+0x3d336f0	95	0x3d30d90	ABCI required f64 field with three-byte key (0x3d336f0)
+0x3d33cc0	1245	0x3c13960	abci Outr rmp_serde Compound::serialize_field (3rd writer, 0x3d33cc0)
+0x3d34590	272	0x3c13960	abci ValidatorL1StreamTracker rmp_serde Compound::serialize_field (3rd writer, 0x3d34590)
+0x3d34dd0	316	0x3c13960 0x3d35550	ABCI optional f64 field for partial_liquidation_cooldown and pt.prp.A (0x3d34dd0)
+0x3d353d0	92	0x3be35f0	same compiled body as node115-abci-i3923-w1-serfield-5678e40 (0x5678e40), but 3 of 3 callee/data referents differ: +0x14 0x928f85->0x7b9b60, +0x24 0x5
+0x3d35550	1437	0x3c13960	ABCI priority tracker pt checkpoint field (0x3d35550)
+0x3d36020	1110	0x3c13960	abci ActionDelayer rmp_serde Compound::serialize_field (3rd writer, 0x3d36020)
+0x3d36b70	1027	0x3c13960	abci Ctr rmp_serde Compound::serialize_field (3rd writer, 0x3d36b70)
+0x412fcb0	1445	0x3d2e7f0	map of quote tokens to the time of enabling, sequence of (token, time) (0x412fcb0)
+0x41338d0	2839	0x3d2e920	map of users to ordered sets, sequence of (user, set) (0x41338d0)
+0x413dae0	1971	0x3c13960	ABCI address_to_nonce_set sequence (0x413dae0)
+0x4147640	3663	0x3c13960	second copy of the user_to_pending_agent_removals sequence writer (0x4147640)
+0x41496a0	1955	0x3c13960	same compiled body as node115-fp-abci-priority-paid-sequence-4171970 (0x4171970), but 2 of 26 callee/data referents differ: +0x290 0x3bef6d0->0x3be8ff
+0x4152840	1270	0x3c13960	ABCI agent_to_user sequence (0x4152840)
+0x4153a80	2093	0x3d339a0	map quote token to status, sequence of (token, enabled or disabled) (0x4153a80)
+0x415c1d0	3687	0x3c13960	second copy of the user_to_extra_agents sequence writer (0x415c1d0)
+0x41646f0	1733	0x3d36a40	deployers by token name, sequence of (name, user) (0x41646f0)
+0x4171970	1955	0x3d35550	ABCI priority tracker pgp sequence (0x4171970)
+0x417a2c0	2240	0x3c13960	SpotClearinghouse user_states, sequence of (user, spot UserState) (0x417a2c0)
+0x417ed50	1384	0x3690ec0	validator votes on L1 actions, sequence of (action, tracker) (0x417ed50)
+0x4180ab0	1957	0x3c13960	ABCI ust sequence (0x4180ab0)
+0x4182530	2042	0x3d35430	map of tokens to USDC prices, sequence of (token, price) (0x4182530)
+0x4186d30	660	0x3d36540	user_to_display_name sequence (0x4186d30)
+0x41a3a60	556	0x413dae0	ABCI NonceSet buffered value writer (0x41a3a60)
+0x41a4c70	556	0x413dae0	ABCI NonceSet direct value writer (0x41a4c70)
+0x41b97d0	455	0x4147640	second copy of the buffered (agent, time) pair writer (0x41b97d0)
+0x41c5140	714	0x2bb37c0 0x5484670 0x548d8c0 0x548dad0 and 1 more	ABCI root tree serialization, error fallback and BLAKE3 digest (0x41c5140)
+0x41c9f80	148	0x4da7e20	L1 step Display in the node sampler (0x41c9f80)
+0x41ca900	120	0x369f950 0x3876290 0x38b7320 0x38c40f0 and 9 more	ABCI EVM checkpoint message (0x41ca900)
+0x41f9720	1012	0x422c960	Stake-weighted median of the validators' prices (0x41f9720)
+0x420b900	190	0x3c12800	ABCI history record helper (0x420b900)
+0x420b9c0	476	0x3c12800 0x3c3f780	ABCI history record helper, Entry instance (0x420b9c0)
+0x420c210	279	0x37bc4e0 0x3d35af0	same compiled body as node115-fp-i3923-abci-w10-5184630 (0x5184630), but 6 of 8 callee/data referents differ: +0x3e 0x57ce100->0x3d4f6d0, +0x68 0x57ce
+0x4213230	320	0x4168e30	same compiled body as node115-fp-abci-high-quorum-time-5af8590 (0x5af8590), but 1 of 5 callee/data referents differ: +0x90 0x52f9680->0x419a5c0. Concr
+0x42135e0	237	0x4168e30	same compiled body as node115-fp-abci-high-quorum-time-5af8830 (0x5af8830), but 4 of 6 callee/data referents differ: +0x30 0x57ce100->0x3d4f6d0, +0x5f
+0x4214bd0	573	0x43082b0	Serialize for HardforkHashTracker (trading state)
+0x4214e10	573	0x43081e0	Serialize for HardforkHashTracker (trading state)
+0x421f360	1306	0x4180ab0	Ust MessagePack borrowed row, constant a key (0x421f360)
+0x421f880	1810	0x4180ab0	Ust MessagePack buffered row, constant a key (0x421f880)
+0x4308e50	716	0x4214250 0x4214480	same compiled body as node115-fp-i3923-abci-w10-5b6a7a0 (0x5b6a7a0), but 6 of 15 callee/data referents differ: +0x2d 0x57cf860->0x41c6110, +0x4e 0x57c
+0x4309120	167	0x421f880	exact copy of node115-fp-abci-high-exchange-abstraction-5673b90 (0x5673b90); every callee and data referent is equivalent. Owner from this copy's own 
+0x43093d0	92	0x421f360	same compiled body as node115-fp-abci-high-exchange-abstraction-5675cd0 (0x5675cd0), but 2 of 3 callee/data referents differ: +0x24 0x57cf860->0x41c61
+0x4309650	145	0x421d2c0	same compiled body as node115-fp-i3923-abci-struct-prim-w3-282efd0 (0x282efd0), but 2 of 3 callee/data referents differ: +0x37 0x25e8750->0x41c6110, +
+0x434b9f0	933	0x3c2e860	alt_evm_decode::restore::restore (0x434b9f0)
+0x4491230	431	0x3d33100	same compiled body as node115-fp-i3923-abci-w9-547d200 (0x547d200), but 4 of 5 callee/data referents differ: +0x32 0x57ce100->0x3d4f6d0, +0x64 0x57ceb
+0x44f8b80	92	0x449a0b0	same compiled body as node115-fp-abci-high-exchange-abstraction-5675cd0 (0x5675cd0), but 3 of 3 callee/data referents differ: +0x14 0x929556->0x7d0c8d
+0x44fc820	86	0x44da080	same compiled body as node115-abci-i3923-w1-serfield-5aad9a0 (0x5aad9a0), but 2 of 2 callee/data referents differ: +0x1e 0x57cf860->0x41c6110, +0x37 0
+0x452aab0	1033	0x2ad7140 0x2cad9b0 0x2d25620 0x5484670 and 3 more	Linked checkpoint run_maybe_blocking (0x452aab0)
+0x4545400	293	0x457cf60	l1_hash_fmt_4545400
+0x457cf60	1295	0x452aab0	Linked L1 hash: BLAKE3 over BLAKE3(state) and the app hash, timed and logged (0x457cf60)
+0x46dd3a0	575	0x41ca380	ABCI state diagnostic quoted duration, identical copy (0x46dd3a0)
+0x475b9e0	296	0x475b530 0x475bee0	same compiled body as node115-fp-w4-53d55c0 (0x53d55c0), but 3 of 8 callee/data referents differ: +0x26 0x924efc->0x7e03bf, +0x71 0x57d1260->0x475b740
+0x483bdc0	519	0x4888260	HashHardQuorum field visitor visit_bytes_rmp (0x483bdc0)
+0x483c8a0	554	0x488a7e0	HashSignatureTracker field visitor visit_bytes_rmp (0x483c8a0)
+0x4d74f40	1133	0x5675fc0	abci DelayedActions rmp_serde SerializeStruct (CGU-2, 0x4d74f40)
+0x4d762b0	284	0x507f8c0	abci struct serialize HeightTxIndex (0x4d762b0)
+0x4d78240	1163	0x501eb50	spot UserState, pretty JSON (0x4d78240)
+0x4d786d0	1336	0x528bf30	<state_rmp::book::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::ve (0x4d786d0)
+0x4d78c10	1093	0x528bf30	<state_rmp::book::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_ (0x4d78c10)
+0x4d7d650	607	0x5671390	ABCI validator_l1_stream_tracker risk_free_rate, pretty JSON (0x4d7d650)
+0x4d8ead0	4600	0x5922bd0	ABCI rmp-serde success reply {type, data}, Vec<u8>
+0x4d8fcd0	2790	0x59229a0	ABCI rmp-serde success reply {type, data}, FallibleWriter
+0x4d933e0	518	0x52d03a0	ABCI Exchange buffered ScheduledCancel value (0x4d933e0)
+0x4d935f0	351	0x52d03a0	ABCI Exchange direct ScheduledCancel value (0x4d935f0)
+0x4d95850	1215	0x52d4c90 0x5679120	same compiled body as node115-exchange-counter-fields-2418800 (0x2418800), but 16 of 25 callee/data referents differ: +0x177 0x25e7670->0x57ce100, +0x
+0x4d99190	229	0x2dd68b0 0x561fcc0	ABCI state decoding thread body (0x4d99190)
+0x4d9ab80	221	0x5a2c270 0x5a5d41d	hardfork_ref_fmt_4d9ab80
+0x4d9ca80	704	0x5180a30 0x5299f70 0x5673740	same compiled body as node115-residual-funding-guard-2d4ede0 (0x2d4ede0), but 8 of 14 callee/data referents differ: +0x33 0x25e7670->0x57ce100, +0x62 
+0x4da8f20	323	0x50fc360 0x50fd0e0 0x50fde50 0x50feba0	Filtered 136-byte row map constructor (0x4da8f20)
+0x4dc0330	297	0x51515f0 0x51520f0 0x57d3eb0 0x57d44d0 and 1 more	Replay address map from remapped 96-byte rows (0x4dc0330)
+0x4de0540	967	0x5afa030	Replay timer map retain and tree demotion
+0x4de1d80	967	0x5afa1f0	same compiled body as node115-abci-replay-pending-4de0540 (0x4de0540), but 1 of 7 callee/data referents differ: +0xbb 0x57f1690->0x57f14a0. Concrete t
+0x4f0d8d0	20	0x4e00bf0 0x4e03b50 0x4ecced0 0x50ede10 and 7 more	ABCI state diagnostic quoted (0x4f0d8d0)
+0x4faed00	281	0x50e1ef0 0x50e3dc0 0x50e4180 0x50e55f0 and 3 more	abci struct serialize ReplayRange (0x4faed00)
+0x4ff2800	12	0x5829540 0x58295f0	exact copy of node115-abci-tracker-option-4d3f7f0 (0x4d3f7f0); every callee and data referent is equivalent. Owner from this copy's own callers. Sourc
+0x50d9c50	1154	0x595aff0	ABCI startup, resolve signed node metadata and check the optional index (0x50d9c50)
+0x50df400	182	0x50dd6e0 0x50dd9d0 0x50ddcc0 0x50de010 and 5 more	ABCI state writer rmp_serde map_err closure savep (0x50df400)
+0x50ee500	723	0x5b8b5a0 0x5b94490	Validator L1 vote tracker: clone a vote that is neither done nor expired and has a ready round, mark it done (0x50ee500)
+0x51515f0	2059	0x4de1d80	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, second c (0x51515f0)
+0x51520f0	2059	0x4de0540	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, second c (0x51520f0)
+0x5184630	279	0x56737a0 0x5b68aa0	abci <S279 as Serialize>::serialize (n skip_if_zero / m, copy 2) (0x5184630)
+0x5185200	630	0x54c6c90	Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance looku
+0x5185480	630	0x54c6a10	Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance looku
+0x518cc60	516	0x5678810	abci 2-field serializer (address_to_txs L1Map stride 0x30, len: u64, copy 2)
+0x51addb0	427	0x50e50b0	abci struct serialize AbciContextMeta (0x51addb0)
+0x51adf60	426	0x50de010	abci struct serialize AbciContextMeta (0x51adf60)
+0x51ae110	643	0x50de010	ABCI context metadata MessagePack Serialize (0x51ae110)
+0x51cb290	329	0x50937f0 0x509e370 0x50e24f0	abci struct serialize BlockEventWrapper (0x51cb290)
+0x51cbc40	3870	0x50724d0	<bridge_events::Event as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>>> (0x51cbc40)
+0x5289200	3121	0x4daa6a0	map of users to ordered token sets, sequence of (user, set) (0x5289200)
+0x528a930	1687	0x518c8d0	validator votes on L1 actions, sequence of (action, tracker) (0x528a930)
+0x52971d0	2180	0x5ab0b40	deployers by token name, sequence of (name, user) (0x52971d0)
+0x52a4860	2182	0x5a28380	tokens by id, sequence of (id, token) (0x52a4860)
+0x52b2d80	2253	0x5aaf000	map of tokens to USDC prices, sequence of (token, price) (0x52b2d80)
+0x52bab90	3792	0x5678ae0	map of users to ordered sets of abstraction kinds, sequence of (user, set) (0x52bab90)
+0x52c7300	4003	0x5940170	withdrawal queue, sequence of (time, [Withdrawal]) (0x52c7300)
+0x52f8f80	556	0x52d8d30	same compiled body as node115-fp-abci-nonce-deque-41a3a60 (0x41a3a60), but 1 of 9 callee/data referents differ: +0x154 0x450ce90->0x4ff1e80. Concrete 
+0x52fcf20	556	0x52d8d30	same compiled body as node115-fp-abci-nonce-deque-41a4c70 (0x41a4c70), but 3 of 9 callee/data referents differ: +0xc4 0x3d50270->0x57ceba0, +0x154 0x4
+0x535a830	187	0x4bdbcc0	abci enum visit_bytes [Q, N] (0x535a830)
+0x535a8f0	64	0x4bdbcc0	l1/abci QuorumStatus (Q/N) RMP visit_str (0x535a8f0)
+0x535af40	351	0x478ede0	Deserialize for QuorumStatus<VoteGlobalAction>: __Visitor::visit_enum (rmp_serde, copy)
+0x537d5e0	323	0x50e5fc0	abci struct serialize AbciDigestHash (0x537d5e0)
+0x537d7b0	281	0x50e6fe0	Live digest quorum, compact JSON (0x537d7b0)
+0x537e940	680	0x52a53b0	same compiled body as node115-deps-pc-serialize-2bbb250 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x52a53b0 called from S
+0x537ebf0	403	0x52a53b0	same compiled body as node115-deps-pc-serialize-2bbb0b0 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x52a53b0 called from S
+0x537f140	323	0x5678fb0	abci <S323 as Serialize>::serialize (e/er skip_serializing_if, copy 2) (0x537f140)
+0x547d200	431	0x4e0df60	abci <S431 as Serialize>::serialize (ntt stride 152) (0x547d200)
+0x5480950	3388	0x4e4af80 0x4e4b860 0x50dd9d0	abci AbciState<NoopAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5480950)
+0x5481690	613	0x50deb30	serde_json pretty JSON record writer, keys exchange (0x5481690)
+0x5481900	3388	0x4e4b3f0 0x50deb30	abci AbciState<LiveAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5481900)
+0x5482640	613	0x50dd9d0	serde_json pretty JSON record writer, keys exchange (0x5482640)
+0x5483230	664	0x531e200	Buffered Serialize for Nested MessagePack ABCI user/res pair probe (0x5483230)
+0x54835f0	601	0x531e200	Serialize for Nested MessagePack ABCI user/res pair probe (0x54835f0)
+0x5484670	613	0x4fc3490 0x5444cb0 0x5660430 0x566b2d0 and 1 more	ABCI serialized state, height and root for cold quorum and hardfork hashes
+0x54864a0	366	0x5a06600	run (apply_block batch runner, 0x54864a0)
+0x5486610	263	0x5a04e40	run (apply_block batch runner, 0x5486610)
+0x548c8e0	1358	0x58679a0 0x5868030	Checked action priority partition (0x548c8e0)
+0x548ce30	2701	0x5a6bfb0	Exchange state: move every field into a new box together with the 0xb70-byte setup (0x548ce30)
+0x54a8880	1306	0x52b2230	Ust MessagePack borrowed row, constant a key (0x54a8880)
+0x54a8da0	1810	0x52b2230	Ust MessagePack buffered row, constant a key (0x54a8da0)
+0x54ca6b0	1990	0x5397b50 0x54cf3c0	Vote tracker step, recording copy (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply what became ready (0x54ca6
+0x54cae80	1990	0x538cd30 0x54cf1b0	Vote tracker step (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply what became ready (0x54cae80)
+0x55e7ed0	537	0x52845b0	ABCI Exchange direct version and time (0x55e7ed0)
+0x55e83b0	603	0x52845b0	ABCI Exchange buffered version and time (0x55e83b0)
+0x55fd910	767	0x5287460	same compiled body as node115-residual-user-evm-rows-3c2fec0 (0x3c2fec0), but 9 of 18 callee/data referents differ: +0x63 0x3d4f6d0->0x57ce100, +0x9a 
+0x55fe060	984	0x5287460	exact copy of node115-residual-user-evm-rows-2c6d580 (0x2c6d580); every callee and data referent is equivalent. Source window: ABCI user_to_evm_state 
+0x55ffa50	565	0x4fb7b60 0x4fb8990 0x5921480 0x5921e20	ABCI state account check over quote rows (0x55ffa50)
+0x5615f60	575	0x5829d20	ABCI state diagnostic quoted duration (0x5615f60)
+0x56185e0	224	0x5443930 0x59ec200	ABCI apply flag and lazy argument-cache guard dispatching to 0x5a04e40
+0x56186c0	224	0x4fcb590	ABCI apply flag and lazy argument-cache guard dispatching to 0x5a06600
+0x5620340	123		STATIC_CONFIG consumer: format!("{}/hyperliquid_data/freeze_abci_height", STATIC_CONFIG.cham_dir) (0x5620340) [component inferred from function: freez
+0x5649680	1899	0x5a6bfb0	Slow ABCI engine: constructor with its profiled state lock and worker pool (0x5649680)
+0x564a680	101	0x2ae41e0 0x2cde430	ABCI restore unwrap boundary (state.rs:102:40, hl_node.rs:346:66) (0x564a680)
+0x564b200	293	0x5444cb0 0x564a710	l1_hash_fmt_564b200
+0x5673b90	167	0x54a8da0	ABCI Exchange buffered abstraction field (0x5673b90)
+0x5673cd0	298	0x5480950 0x5481900	ABCI Exchange user_to_scheduled_cancel field (0x5673cd0)
+0x5673e00	295	0x5480950 0x5481900	same compiled body as node115-fp-i3923-abci-w12-3d2f750 (0x3d2f750), but 2 of 3 callee/data referents differ: +0x37 0x41c6110->0x57cf860, +0x117 0x418
+0x5673ff0	919	0x5480950 0x5481900	abci Struct15 rmp_serde SerializeStruct serialize_field wrapper (0x5673ff0)
+0x5674790	1886	0x5480950 0x5481900	ABCI rmp_serde checkpoint blp field for BolePool (0x5674790)
+0x5675cd0	92	0x54a8880	ABCI Exchange direct abstraction field (0x5675cd0)
+0x56762d0	286	0x5675850	ABCI Exchange vpv map field (0x56762d0)
+0x56763f0	192	0x5480950 0x5481900	ABCI rmp_serde SerializeStruct::serialize_field, key chn, Chain unit enum Local / Sandbox / Testnet / Mainnet via jump table 0x56763f0
+0x56764b0	212	0x5480950 0x5481900	ABCI rmp_serde SerializeStruct::serialize_field, constant key hcm, three-variant camelCase unit enum (disabled / reduceOnly / enabled) 0x56764b0
+0x5676590	1442	0x5480950 0x5481900	ABCI rmp_serde checkpoint pt field for PriorityTracker (0x5676590)
+0x5677610	714	0x5480950 0x5481900	abci Compound::serialize_field<HilConfig> key='hil' (copy 2) (0x5677610)
+0x5677a50	978	0x5480950 0x5481900	ABCI rmp_serde checkpoint msc field for LocusMisc (0x5677a50)
+0x5677e30	298	0x5674790	same compiled body as node115-fp-i3923-abci-l1map-w2-2830040 (0x2830040), but 2 of 3 callee/data referents differ: +0x37 0x25e8750->0x57cf860, +0x11a 
+0x5677fc0	328	0x5480950 0x5481900	abci Compound::serialize_field<Option<Address>> key='pmi' (0x5677fc0)
+0x5678810	431	0x5673ff0	abci Compound::serialize_field<ChainMempool> dyn-key (copy 2) (0x5678810)
+0x5678ae0	298	0x5480950 0x5481900	same compiled body as node115-fp-i3923-abci-w12-3d2e920 (0x3d2e920), but 3 of 3 callee/data referents differ: +0x21 0x7baa9c->0x92937f, +0x37 0x41c611
+0x5679120	1027	0x5480950 0x5481900	abci Ctr rmp_serde Compound::serialize_field (AbciState writer, 0x5679120)
+0x5679bf0	280	0x5677a50	ABCI Exchange uts address/u64 field (0x5679bf0)
+0x57d1030	330	0x564a710 0x564ad60 0x58299a0 0x5a5d351 and 1 more	abci abci_l1_hash_debug_alt_57d1030 (RE-009-node115-storage-abci-jemalloc-thinlto-byte-matches)
+0x57d3eb0	1565	0x57f14a0	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, payload dropped at row + 8) (0x57d3eb0
+0x57d44d0	1562	0x57f1690	Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, second c (0x57d44d0)
+0x57f14a0	484	0x4de1d80	VecDeque<(u64, time)>::retain calling an out-of-line deadline closure (0x57f14a0)
+0x57f1690	484	0x4de0540	VecDeque<(u64, time)>::retain calling an out-of-line deadline closure (0x57f1690)
+0x582a220	120	0x2af45f0 0x2cc1120 0x4d56d10 0x4d98c40 and 125 more	ABCI state diagnostic message (0x582a220)
+0x58679a0	881	0x5961480	Batch fold with gate at exchange +0xd88 (0x58679a0)
+0x5868030	881	0x59618e0	Batch fold with gate at exchange +0x18f8 (0x5868030)
+0x58c0aa0	511	0x5373810	exact copy of node115-abci-support-count-2738c80 (0x2738c80); every callee and data referent is equivalent. Source window: Digest candidate support by
+0x5921480	2450	0x5b35f80	ABCI recording worker action and named-account precheck (0x5921480) [rustc flag -Cllvm-args=-inline-threshold=100]
+0x5921e20	2450	0x5b3c230	ABCI timed worker action and named-account precheck (0x5921e20) [rustc flag -Cllvm-args=-inline-threshold=100]
+0x59229a0	547	0x54835f0	abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply 
+0x5922bd0	1267	0x5483230	abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply 
+0x5942870	353	0x5485a60 0x5485f80 0x5942b40 0x5a39630	ABCI state data path builder, CGU copy (0x5942870)
+0x5942b40	186	0x5443930 0x59ec200 0x5a07ec0 0x5a08720	ABCI replay visor state write (0x5942b40)
+0x59675e0	221	0x59406d0 0x59660c0	hardfork_fmt_59675e0
+0x5a03fa0	1868	0x5a07ec0 0x5a08720	End-of-block history record: L1Map insert of the new root, then keep the 50 largest heights via split_off, raw-root history at ctx+0x400 (caller 0x5a0
+0x5a046f0	1868	0x5a07ec0 0x5a08720	End-of-block history record: L1Map insert of the new root, then keep the 50 largest heights via split_off, linked-root history at ctx+0x3e0 (second in
+0x5a0cae0	766	0x5673650	abci <S766 as Serialize>::serialize (running_heap/user_to_id_to_state/waiting, copy 2) (0x5a0cae0)
+0x5a8aed0	293	0x59ed8f0 0x5a8a880	l1_hash_fmt_5a8aed0
+0x5aa9630	221	0x5a2c270 0x5a2e380	hardfork_fmt_5aa9630
+0x5af8590	320	0x52e6d40	ABCI quorum htm buffered Time row (0x5af8590)
+0x5af8830	237	0x52e6d40	ABCI quorum htm direct Time row (0x5af8830)
+0x5af9cf0	273	0x5b67ad0	abci HardforkHashTracker<H256> {q: bool, l: Option<H256>} serde Serialize for serde_json PrettyFormatter (field h of HashSignatureTracker; value seria
+0x5af9e10	273	0x5b676d0	abci HardforkHashTracker<H256> {q: bool, l: Option<H256>} serde Serialize for serde_json PrettyFormatter (field h of HashSignatureTracker; value seria
+0x5afa030	446	0x5486720 0x54897e0	Replay ready queue scan, take and retain
+0x5afa1f0	446	0x5486720 0x54897e0	same compiled body as node115-abci-replay-pending-5afa030 (0x5afa030), but 1 of 7 callee/data referents differ: +0x71 0x4de0540->0x4de1d80. Concrete t
+0x5b1b250	488	0x4f31a40 0x4f31fc0 0x4f333e0 0x53db880 and 60 more	ABCI action status error destruction, outer tag dispatch (0x5b1b250)
+0x5b6a7a0	716	0x5af9430 0x5af9ac0	abci Compound::serialize_field::<H716> (h: q/Option<H256>, copy 2) (0x5b6a7a0)
+0x5b7a830	2213	0x51515f0 0x51520f0 0x57d3eb0 0x57d44d0	Pending state heights: signers of a quorum by address, second copy set (0x5b7a830)
