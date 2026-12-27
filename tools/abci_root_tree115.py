@@ -826,7 +826,7 @@ def selected_fdes(data, secs):
         if f['end'] != expected_end or f['end'] <= start:
             raise ValueError('selected FDE extent mismatch')
         header = indexed.get(start)
-        if header is None or header['fde'] != f['fde']:
+        if header is None or header['fde'] != _int(f.get('fde'), 0, _U64, 'FDE fde'):
             raise ValueError('unwind index and selected FDE disagree')
         overlaps = [other for other in all_fdes
                     if other is not f and other['start'] < f['end']
@@ -835,7 +835,9 @@ def selected_fdes(data, secs):
             raise ValueError('selected FDE overlaps another unwind extent')
         off, body = validate_body(data, secs, start, f['end'], expected_hash)
         result.append({'role': role, 'start': start, 'end': f['end'],
-                       'fde': f['fde'], 'cie': f['cie'], 'lsda': f['lsda'],
+                       'fde': f['fde'],
+                       'cie': _int(f.get('cie'), 0, _U64, 'FDE cie'),
+                       'lsda': f.get('lsda'),
                        'file_offset': off, 'body_sha256': expected_hash,
                        'body_hex': body.hex()})
     return result
@@ -1563,7 +1565,7 @@ def render_fdes(fdes):
                        'file_offset': hex(f['file_offset']),
                        'length': f['end'] - f['start'], 'fde_va': hex(f['fde']),
                        'cie_va': hex(f['cie']),
-                       'lsda_va': hex(f['lsda']) if f['lsda'] is not None else None,
+                       'lsda_va': hex(f['lsda']) if f.get('lsda') is not None else None,
                        'body_sha256': f['body_sha256'], 'body_hex': f['body_hex']})
     return result
 
