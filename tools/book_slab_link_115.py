@@ -648,6 +648,19 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three in (0x0C, 0x0D, 0x0E):
+                # SSE4.1 blendps/blendpd/pblendw (66 0F3A 0C/0D/0E
+                # imm8): each imm8 bit picks the source lane (dword,
+                # qword or word) over the destination lane.
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish({0x0C: "blendps", 0x0D: "blendpd",
+                               0x0E: "pblendw"}[three],
+                              ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1514,6 +1527,17 @@ class Machine:
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
             low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
             self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op in ("blendps", "blendpd", "pblendw"):
+            # SSE4.1 blends: imm8 bit i selects lane i from the
+            # source when set, else keeps the destination lane;
+            # lane width is dword (blendps), qword (blendpd, low
+            # two imm8 bits) or word (pblendw).
+            size = {"blendps": 4, "blendpd": 8, "pblendw": 2}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                (((right if (row.target >> at) & 1 else left)
+                  >> (8 * size * at)) & MASK[size]) << (8 * size * at)
+                for at in range(16 // size))
         elif op == "pshufd":
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
