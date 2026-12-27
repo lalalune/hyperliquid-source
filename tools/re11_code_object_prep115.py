@@ -21,6 +21,17 @@ code with the concrete x86-64 evaluator of re11_transient_storage115 (extended f
 jcc), stubs the callees and compares every case with one pure-Python reconstruction.  The binary is
 never executed.  Negative controls show wrong models and corrupted code are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -347,7 +358,7 @@ def make_case(s, func, kind):
          "table": None, "v90": s.below(1 << 63), "ctx_fill": s.take(8),
          "secret": s.below(1 << 64), "seed": s.below(1 << 64)}
     c["arc_addr"] = {k: ARCS + 0x40 * k for k in range(8)}
-    c["slot_of"] = {ARCS + 0x40 * k: k for k in range(8)}
+    c["slot_of"] = strict_dict_comp(((ARCS + 0x40 * k), (k)) for k in (range(8)))
     if s.below(3) == 0:
         c["counts"][DEFAULT] = s.pick(COUNTS)
     if kind == "preset":
@@ -538,7 +549,7 @@ def evaluate(image, override=None, mut=frozenset(), stop_on_first=False, machine
 
 def static_evidence(image):
     _, fdes = base.fde_extents.eh_frame_records(image.data, image.secs)
-    rows = {f["start"]: f["end"] for f in fdes if f["start"] in FUNCS}
+    rows = strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes) if (f["start"] in FUNCS))
     for f in FUNCS:
         if f not in rows:
             fail(f"no FDE starts at {f:#x}")
@@ -556,18 +567,17 @@ def static_evidence(image):
         funcs[f"{f:#x}"] = {"fde_end": f"{hi:#x}", "fde_bytes": hi - lo,
                             "sha256": hashlib.sha256(image.code(lo, hi - lo)).hexdigest(),
                             "instructions": len(decoded[f])}
-        calls[f"{f:#x}"] = {f"{va:#x}": (f"{fm['target']:#x}" if "target" in fm else f"[{fm['bytes'].hex()}]")
-                            for va, fm in decoded[f] if fm["op"] == 0xe8 or (fm["op"] == 0xff and fm["reg"] & 7 == 2)}
-    got = {s: f"{image.word(s):#x}" for s in (GOT_MAKE, GOT_LAZY, GOT_DROP, GOT_DEALLOC)}
+        calls[f"{f:#x}"] = strict_dict_comp(((f"{va:#x}"), (f"{fm['target']:#x}" if "target" in fm else f"[{fm['bytes'].hex()}]")) for va, fm in (decoded[f]) if (fm["op"] == 0xe8 or (fm["op"] == 0xff and fm["reg"] & 7 == 2)))
+    got = strict_dict_comp(((s), (f"{image.word(s):#x}")) for s in ((GOT_MAKE, GOT_LAZY, GOT_DROP, GOT_DEALLOC)))
     want = {GOT_MAKE: MAKE_A, GOT_LAZY: LAZY_AT, GOT_DROP: DROP_SLOW, GOT_DEALLOC: DEALLOC}
     for s, v in want.items():
         if image.word(s) != v:
             fail(f"GOT slot {s:#x} changed")
-    consts = {f"{a:#x}": image.read(a, 16).hex() for a in (CONST_LO, CONST_HI, CONST_STEP)}
+    consts = strict_dict_comp(((f"{a:#x}"), (image.read(a, 16).hex())) for a in ((CONST_LO, CONST_HI, CONST_STEP)))
     if image.read(CONST_LO, 16) + image.read(CONST_HI, 16) != EMPTY_HASH:
         fail("empty-hash constants changed")
     return {"binary_sha256": SHA256, "functions": funcs, "direct_calls": calls,
-            "got_slots": {f"{k:#x}": v for k, v in sorted(got.items())}, "constants": consts,
+            "got_slots": strict_dict_comp(((f"{k:#x}"), (v)) for k, v in (sorted(got.items()))), "constants": consts,
             "empty_code_hash": EMPTY_HASH.hex(),
             "offsets": {"account_code_hash": A_HASH, "account_code_slot": A_SLOT, "hot_map": H_MAP_A,
                         "hot_loader_arg": H_LOAD_A, "twin_map": H_MAP_B, "bucket_bytes": BUCKET}}, decoded
