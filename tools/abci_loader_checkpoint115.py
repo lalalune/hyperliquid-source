@@ -4,6 +4,17 @@
 No captured code is executed. The selected instruction forms are fixed byte
 windows, not a general disassembler or a whole-program control-flow analysis.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -703,10 +714,10 @@ def collect(data):
     authenticate(data)
     secs, entries = unwind_index(data)
     _, all_fdes = eh_frame_records(data, secs)
-    by_fde = {f['fde']: f for f in all_fdes}
+    by_fde = strict_dict_comp(((f['fde']), (f)) for f in (all_fdes))
     if len(by_fde) != len(all_fdes):
         raise ValueError('duplicate FDE addresses')
-    idx_by_start = {e['start']: e for e in entries}
+    idx_by_start = strict_dict_comp(((e['start']), (e)) for e in (entries))
     if len(idx_by_start) != len(entries):
         raise ValueError('duplicate unwind starts')
     selected = {}
