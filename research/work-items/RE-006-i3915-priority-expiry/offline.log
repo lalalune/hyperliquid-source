@@ -1,0 +1,30 @@
+prune 0x518e690 2473 raw 2395 fixed 2393 unwind d391ea932ee0a365 LSDA 20
+remove 0x4de02d0 613 raw 594 fixed 589 unwind dff53a64f8e617f1 LSDA 21
+collect 0x5ba3a60 641 raw 593 fixed 585 unwind c586988f87823165 LSDA 61
+occupied 0x4da8860 416 raw 373 fixed 372 unwind db0d075f01414119 LSDA 0
+advance 0x51da3a0 938 raw 906 fixed 906 unwind a41a8447b2e4aa10 LSDA 20
++0x087 const:0000000000408f40 0x459a60
++0x08d round 0x64e1890
++0x0e3 const:000000000000f043 0x459090
++0x199 const:000000000000e043 0x459360
++0x1b4 const:ffffffffffffef43 0x458d58
++0x339 remove 0x4de02d0
++0x3dc collect 0x5ba3a60
++0x543 occupied 0x4da8860
++0x5ec const:0000000000408f40 0x459a60
++0x5f8 round 0x64e1890
++0x633 const:000000000000f043 0x459090
++0x645 const:000000000000f043 0x459090
++0x6d7 const:000000000000e043 0x459360
++0x6f2 const:ffffffffffffef43 0x458d58
++0x780 const:000000000000f043 0x459090
++0x82d const:000000000000e043 0x459360
++0x848 const:ffffffffffffef43 0x458d58
++0x91b _rjem_sdallocx 0x64df4a0
++0x947 advance 0x51da3a0
++0x9a5 _Unwind_Resume 0x63f0a50
+six caller slab arguments, placed 2473 7ac6fbd7060b27d71407569070f3188d9b4a11419ca3fb5b8500e0affd3e7af5
+rejected 20 field writes, 20 wrong addends, 11 destination shifts, 5 opcode flips and every main CFA/LSDA byte change
+slab False allow out-of-line remove_entry False extent 2792
+slab False allow out-of-line remove_entry True extent 2489
+slab True allow out-of-line remove_entry False extent 2792
