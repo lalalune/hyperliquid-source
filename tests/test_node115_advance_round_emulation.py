@@ -50,6 +50,8 @@ class AdvanceRoundEmulation(unittest.TestCase):
             v.decode_local_forms(lambda at, n: bytes([0x0F, 0xB0, 0x4D, 0x10] + [0] * 12)[:n], 0)  # no lock
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-advance-round-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'advance.tsv', 'controls.tsv', 'facts.tsv', 'rust-controls.log', 'rust_controls.py', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
