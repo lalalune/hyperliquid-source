@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-001-node115-foundation-sampled-histogram
 
 class SampledHistogram(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-sampled-histogram/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['./README.md', './base/Cargo.toml', './base/src/histogram.rs', './base/src/lib.rs', './base/src/sampled.rs', './base/src/sampler.rs', './bodies.bin', './callers.py', './harness/Cargo.lock', './harness/Cargo.toml', './harness/src/main.rs', './offline.log', './packet.json', './rebuild.py', './records.json', './sweep.py', './variants/few-first-or.rs', './variants/if-else-stride.rs', './variants/max-stride.rs', './variants/negated-and.rs', './variants/short-circuit-or.rs', './variants/store-in-both-arms.rs'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
