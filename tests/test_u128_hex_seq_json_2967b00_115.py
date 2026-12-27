@@ -53,6 +53,14 @@ class U128HexSeqJson2967B00Test(unittest.TestCase):
         self.assertTrue(self.doc["relocation_qualified"])
         self.assertTrue(self.doc["registered_in_byte_windows"])
 
+    def test_evidence_of_the_shard_is_pinned(self):
+        # Without these digests tools/byte_progress.py refuses the whole registry.
+        pins = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
+        shard = json.loads((ROOT / "research/byte-windows/finished-matches-1226b.json").read_text(encoding="utf-8"))
+        for row in shard["windows"]:
+            for path in (row["evidence"], row["source"]["path"]):
+                self.assertEqual(pins.get(path), hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), path)
+
     def test_only_the_registered_window_overlaps(self):
         found = []
         paths = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
