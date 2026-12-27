@@ -14,17 +14,64 @@ are rejected, and no path may leave the repository. Rows that
 resolve nowhere — historical snapshots whose payload was never committed —
 are grandfathered: they are counted and reported, since inventing an anchor
 would falsify what the packet attests.
+
+In a git checkout, every committed file of a packet that has a manifest must
+also be listed in one: a dropped line would otherwise leave its file unpinned
+without a trace. The packets that already had unlisted files when this rule
+was added are named in research/packets-with-unlisted-files.txt.
 """
 import hashlib
 import os
 import re
+import subprocess
 import unicodedata
 from pathlib import Path
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKETS = 'research/work-items'
 MANIFEST_NAMES = ('MANIFEST.sha256', 'manifest.sha256')
+UNLISTED = 'research/packets-with-unlisted-files.txt'
 ENTRY = re.compile(r'^([0-9a-f]{64})  (\S.*)$')
 
 
@@ -136,7 +183,7 @@ def parse_manifest(path):
     for line in text.split('\n'):
         if line.endswith('\r'):
             line = line[:-1]
-        stripped = line.strip()
+        stripped = _ascii_ws_strip(line)
         if not stripped or stripped.startswith('#'):
             continue
         # Match the raw line: stripping first let '  <digest>  a.txt  '
@@ -155,12 +202,37 @@ def parse_manifest(path):
     return rows
 
 
+def packet_name(root, path):
+    """The packet a path under research/work-items/ belongs to."""
+    return path.relative_to(root / PACKETS).parts[0]
+
+
+def unlisted_files(root, manifested, pinned):
+    """Committed files that no manifest lists, of the packets that have one.
+
+    None outside a git checkout, where committed files cannot be told apart.
+    """
+    query = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--', PACKETS],
+                           capture_output=True)
+    if query.returncode:
+        return None
+    found = []
+    for name in query.stdout.split(b'\0'):
+        path = root / os.fsdecode(name)
+        if (name and path.name not in MANIFEST_NAMES and os.path.lexists(path)
+                and packet_name(root, path) in manifested and path.resolve() not in pinned):
+            found.append(path)
+    return found
+
+
 def verify(root):
     """Hash every resolvable manifest entry against the bytes it references."""
     root = root.resolve()
     checked = total = dangling = 0
+    manifested, pinned = set(), set()
     for path in manifests_under(root):
         checked += 1
+        manifested.add(packet_name(root, path))
         seen_targets = set()
         for want, relative in parse_manifest(path):
             target = resolved(root, path.parent, relative)
@@ -182,7 +254,13 @@ def verify(root):
             seen_targets.add(identity)
             if digest(target) != want:
                 raise ValueError(f'Packet file digest mismatch: {relative}')
+            pinned.add(target)
             total += 1
+    known = root / UNLISTED
+    known = set(known.read_text().split('\n')) if known.is_file() else set()
+    for path in unlisted_files(root, manifested, pinned) or ():
+        if packet_name(root, path) not in known:
+            raise ValueError(f'No manifest lists the committed file {path.relative_to(root)}')
     print(f'Verified {checked} evidence-packet manifests and {total} entries '
           f'({dangling} grandfathered rows reference no committed file).')
 
