@@ -1,0 +1,33 @@
+$ python3 -B research/work-items/RE-004-node115-token-total-rows/verify.py
+tests total_rows test result: ok. 5 passed
+1 builds, each made twice: 12 identical objects
+0x234b000 total_rows: 1885 bytes, raw-equal 1780, outside fields 1773/1773, 28 operands, exception table 28 bytes equal, 1773 bit flips rejected
+  +0x081 -> 0x238aaf0 callee 551/551 bytes, equal outside fields
+  +0x0bd -> 0x2c622f0 callee 103/661 bytes, different
+  +0x161 -> 0x24c5280 callee 289/289 bytes, equal outside fields
+  +0x1ab -> 0x6487478 record with pointers, not compared
+  +0x1b6 -> 0x64e4ea8 GOT slot, RELATIVE 0x4524e40
+  +0x1e6 -> 0x64e4ec8 GOT slot, RELATIVE 0x3c07600
+  +0x27a -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x287 -> 0x451210 constant, 16 bytes equal
+  +0x297 -> 0x450170 constant, 16 bytes equal
+  +0x2b6 -> 0x7cab68 constant, 2048 bytes equal
+  +0x2c9 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x3b4 -> 0x231e050 callee 142/142 bytes, equal outside fields
+  +0x456 -> 0x238aaf0 callee 551/551 bytes, equal outside fields
+  +0x4b1 -> 0x2c622f0 callee 103/661 bytes, different
+  +0x57c -> 0x24c5280 callee 289/289 bytes, equal outside fields
+  +0x608 -> 0x64e4ec8 GOT slot, RELATIVE 0x3c07600
+  +0x635 -> 0x451210 constant, 16 bytes equal
+  +0x63d -> 0x450170 constant, 16 bytes equal
+  +0x650 -> 0x7cab68 constant, 2048 bytes equal
+  +0x69c -> 0x6487478 record with pointers, not compared
+  +0x6a2 -> 0x64e4ea8 GOT slot, RELATIVE 0x4524e40
+  +0x70e -> 0x64768d8 record with pointers, not compared
+  +0x714 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x71d -> 0x64768d8 record with pointers, not compared
+  +0x723 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x731 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x751 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x759 -> 0x63f0a50 external callee, not compared
+packet reproduced

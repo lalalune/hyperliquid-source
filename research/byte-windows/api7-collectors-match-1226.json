@@ -27,6 +27,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3908-total-rows-234b000",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: total amount of a user for each token of an L1Map, as a float (0x234b000)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 37007360,
+   "end": 37009245,
+   "target_body_sha256": "fae422db58c63b0cfc745906091a042857eea56a808a1b86a515863946e5069c",
+   "evidence": "research/work-items/RE-004-node115-token-total-rows/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-token-total-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1885,
+    "body_sha256": "7e3a28e2e80b770fd167e6fb8ff6635fe29d7c62297837029193fe0b990790bd"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-token-total-rows/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
