@@ -125,7 +125,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['No R_X86_64_RELATIVE entry in .rela.dyn has an addend equal to any packet window start.', 'The iterator vtables 0x64cc638+0x10 / 0x64cc600+0x10 / 0x64c8fe8+0x10 are RIP-relative leas in the host excerpt; their typeinfo names and slot targets resolve through R_X86_64_RELATIVE entries (see vtables.tsv and records.json).', 'The MemTableIterator vtable (stored 0x64cc648) has 24 slots, stored+0x00..+0xb8; the KeyComparator vtable (stored 0x64cc610) has 5 slots, stored+0x00..+0x20; the InternalKeyComparator vtable (stored 0x64c8ff8) has 3 slots, stored+0x00..+0x10.', 'No other relocation in the packet points at a window: the ReadOptions temp, the cache scratch and the stack canary are stack slots (no relocation).']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
