@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-001: digest-bound node115 cache suffix selector and two concrete key callers."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -83,7 +98,7 @@ def analyze(data):
     layout=suffix_layout(body)
     if layout!={'special_pointer':0x9382b9,'default_pointer':0x459f60,'base_length':3,'length_without_ten_byte_test':4}:
         raise ValueError('suffix pointer/length layout changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('cache formatting/global relocation changed')
