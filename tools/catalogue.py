@@ -400,7 +400,7 @@ def render_completion_details(components, progress, coverage=None, inventory=Non
 
 # Inventory rows with these classes name functions that belong to another module.
 NOT_OWNED = ('registered_elsewhere', 'caller')
-INVENTORY_PACKET = re.compile(r'RE-\d+-node115-(.+)-(?:mapped|owned)-inventory')
+INVENTORY_PACKET = re.compile('RE-\\d+-node115-(.+)-(?:mapped|owned)-inventory', flags=re.ASCII)
 
 
 def _replaced_packets(root, path):
