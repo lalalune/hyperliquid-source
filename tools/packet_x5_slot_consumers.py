@@ -19,6 +19,17 @@ answers with a census, not a sample:
   slot 0x64df508, the bool-indexed +0x1f8 pair-entry selection, the
   constant third argument 1, and the (al, rdx) return-pair test.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -252,7 +263,7 @@ def pair_add_before(data, segs, body, limit_va):
 def direct_caller_counts(data, secs, wanted):
     text = next(s for s in secs if s['name'] == '.text')
     base, off, size = text['address'], text['offset'], text['size']
-    counts = {w: 0 for w in wanted}
+    counts = strict_dict_comp(((w), (0)) for w in (wanted))
     for op in (0xE8, 0xE9):
         idx, limit = off, off + size - 5
         while idx < limit:
@@ -275,9 +286,8 @@ def analyze(data):
     segs = load_segments(data)
     extents, fdes = fde_index(data, secs)
     rels, rela_sec = relocations(data, secs)
-    exec_secs = {s['name']: s for s in secs
-                 if s['type'] != 8 and s.get('flags', 0) & 0x4
-                 and s['size']}
+    exec_secs = strict_dict_comp(((s['name']), (s)) for s in (secs) if (s['type'] != 8 and s.get('flags', 0) & 0x4
+                 and s['size']))
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
 
