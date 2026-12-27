@@ -336,9 +336,9 @@ def export(args):
             (args.out / (prefix + '.stderr')).write_bytes(p.stderr)
             commands.append({'argv': [s.replace(str(args.target), '<authenticated-node115>') for s in argv], 'exit': p.returncode,
                              'stdout_sha256': sha(p.stdout), 'stderr_sha256': sha(p.stderr)})
-    (args.out / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (args.out / 'commands.json').write_text(json.dumps(commands, indent=2, sort_keys=True) + '\n')
     print(json.dumps({'bodies': len(result['bodies']), 'bytes': sum(x['bytes'] for x in result['bodies']),
-                      'instructions': sum(x['instructions'] for x in result['bodies']), 'imports': len(IMPORTS)}))
+                      'instructions': sum(x['instructions'] for x in result['bodies']), 'imports': len(IMPORTS)}, sort_keys=True))
 
 
 if __name__ == '__main__':
