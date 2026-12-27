@@ -13,6 +13,19 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-format'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -579,7 +592,7 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for role,(a,b,_) in OWNERS.items():
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in _evidence_lines(native) if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native format FDE disagreement')
             lines.extend(rows)
