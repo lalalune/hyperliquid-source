@@ -762,7 +762,7 @@ def live_engine_check():
     except Exception as exc:  # noqa: BLE001 - report, do not raise
         report["ok"] = False
         report["error"] = repr(exc)
-    print("live engine check:", json.dumps(report))
+    print("live engine check:", json.dumps(report, sort_keys=True))
     return report["ok"], report
 
 
