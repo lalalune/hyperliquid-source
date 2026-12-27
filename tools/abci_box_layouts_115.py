@@ -31,6 +31,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, read_va
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -87,8 +106,8 @@ def classify(data, a0, b0, length, starts):
             for s in range(max(0, p - 3), p + 1):
                 if s + 4 > length:
                     continue
-                va = struct.unpack_from('<i', A, s)[0]
-                vb = struct.unpack_from('<i', B, s)[0]
+                va = _unpack_from_strict('<i', A, s)[0]
+                vb = _unpack_from_strict('<i', B, s)[0]
                 if any(A[q] != B[q] for q in range(p, s + 4)) is False:
                     continue
                 if kind == 'field' and vb - va == SHIFT:
