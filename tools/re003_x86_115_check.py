@@ -80,10 +80,19 @@ def code_reader(image, start, end):
 def prefix_key(window):
     if type(window) is not bytes:
         raise ValueError('prefix_key requires exact bytes window')
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode is ignored.
+    legacy = (0x66, 0x67, 0x2E, 0x3E, 0x26, 0x36, 0x64, 0x65, 0xF2, 0xF3, 0xF0)
     pos = 0
-    while window[pos] in (0x66, 0xF3, 0xF2, 0xF0, 0x2E):
-        pos += 1
-    if 0x40 <= window[pos] <= 0x4F:
+    while pos < len(window):
+        if window[pos] in legacy:
+            pos += 1
+        elif 0x40 <= window[pos] <= 0x4F and pos + 1 < len(window) \
+                and window[pos + 1] in legacy:
+            pos += 1  # ignored REX
+        else:
+            break
+    if pos < len(window) and 0x40 <= window[pos] <= 0x4F:
         pos += 1
     return window[pos:pos + 3].hex()
 
