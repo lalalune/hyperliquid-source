@@ -85,6 +85,17 @@ Usage: python3 tools/node115_lu_reregister.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -124,8 +135,7 @@ RELA_OFF = 0x6BE8
 RELA_SIZE = 0x163CC8
 EXPECT_RELA = 60723
 EXCERPTS = [('rg_entry', 0x63D9070, 0x63D909D, 12), ('rg_slot', 0x63D9108, 0x63D9156, 17), ('rg_remove', 0x63D9175, 0x63D91C2, 21), ('rg_200', 0x63D91C8, 0x63D9226, 17), ('rg_tail', 0x63D922C, 0x63D9264, 13), ('rg_insert', 0x63D9264, 0x63D92B7, 22)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63D9070, 'f30f1efa'), (0x63D9084, 'c6462300'), (0x63D914B, '807b1100'), (0x63D915C, '807b1300'), (0x63D9166, '807b1400'), (0x63D917A, 'c6432000'), (0x63D91DC, '4a8d8c0720100000'), (0x63D9269, 'c6432001'), (0x63D92D3, '4e8d940f50100000'), (0x63D9309, '48c7859814000000000000'), (0x63D9320, '41bb70290000'), (0x63D932B, '48898598140000')]
 PADDING = [(0x63D906B, 5), (0x63D9337, 9)]
 JUMP_SITES = [(0x63D908B, 6, 0x63D92C0), (0x63D9097, 6, 0x63D91C8), (0x63D92F2, 5, 0x63D914B), (0x63D9326, 5, 0x63D9108)]
@@ -794,8 +804,7 @@ def _validate_tables():
     for (a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         if a1 > b0:
             raise ValueError("exhibits overlap")
-    if EXHIBITS != {name: (start, stop, stop - start, strict)
-                    for name, start, stop, strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 12 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
