@@ -1,0 +1,58 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import book_peer_links_115 as target  # noqa: E402
+
+def window(raw):
+    data = bytes(raw) + bytes(16)
+    return lambda va, n: data[va - 0x1000:va - 0x1000 + n]
+
+def make():
+    machine = target.Machine.__new__(target.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.cf = machine.zf = machine.sf = machine.of = machine.pf = False
+    machine.df = False
+    return machine
+
+def make_mem():
+    machine = make()
+    machine.memory = target.Memory(None)
+    machine.regs[target.RSP] = target.STACK_TOP
+    return machine
+
+def lanes(value, size):
+    return [(value >> shift) & ((1 << (8 * size)) - 1)
+            for shift in range(0, 128, 8 * size)]
+
+def pack(values, size):
+    return sum((value & ((1 << (8 * size)) - 1)) << (8 * size * index)
+               for index, value in enumerate(values))
+
+class BlendTests(unittest.TestCase):
+    def test_blendps(self):
+        machine = make()
+        machine.xmm[0] = pack([10, 11, 12, 13], 4)
+        machine.xmm[1] = pack([20, 21, 22, 23], 4)
+        row = target.decode(window([0x66, 0x0F, 0x3A, 0x0C, 0xC1, 0b1010]), 0x1000)
+        self.assertEqual((row.op, row.target), ("blendps", 0b1010))
+        machine.step(row)
+        self.assertEqual(lanes(machine.xmm[0], 4), [10, 21, 12, 23])
+
+    def test_blendpd_and_pblendw(self):
+        machine = make()
+        machine.xmm[0] = pack([10, 11], 8)
+        machine.xmm[1] = pack([20, 21], 8)
+        machine.step(target.decode(window([0x66, 0x0F, 0x3A, 0x0D, 0xC1, 1]), 0x1000))
+        self.assertEqual(lanes(machine.xmm[0], 8), [20, 11])
+        machine.xmm[0] = pack(list(range(8)), 2)
+        machine.xmm[1] = pack(list(range(100, 108)), 2)
+        machine.step(target.decode(window([0x66, 0x0F, 0x3A, 0x0E, 0xC1, 0b10000001]), 0x1000))
+        self.assertEqual(lanes(machine.xmm[0], 2), [100, 1, 2, 3, 4, 5, 6, 107])
+
+    def test_bare_form_refused(self):
+        with self.assertRaises(target.EvidenceError):
+            target.decode(window([0x0F, 0x3A, 0x0C, 0xC1, 0]), 0x1000)
+
+if __name__ == "__main__":
+    unittest.main()
