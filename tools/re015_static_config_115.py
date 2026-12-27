@@ -12,6 +12,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -266,7 +285,7 @@ def relative_relocations(data, secs):
     sec = rs[0]
     result = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if info == 8:
             if slot in result:
                 raise ValueError('duplicate RELATIVE relocation')
@@ -288,7 +307,7 @@ def imported_relocations(data, secs, wanted):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = secs[_sh_link]
@@ -305,7 +324,7 @@ def imported_relocations(data, secs, wanted):
         if section['type'] != 4 or section['size'] % 24:
             raise ValueError('unexpected relocation section')
         for offset in range(section['offset'],section['offset'] + section['size'],24):
-            slot,info,addend = struct.unpack_from('<QQq',data,offset)
+            slot,info,addend = _unpack_from_strict('<QQq',data,offset)
             if slot not in wanted:
                 continue
             if slot in found or info & 0xffffffff != 6 or addend != 0:
@@ -314,7 +333,7 @@ def imported_relocations(data, secs, wanted):
             symbol_offset=dyn['offset']+index*24
             if index == 0 or symbol_offset+24 > dyn['offset']+dyn['size']:
                 raise ValueError('import symbol index out of range')
-            name_offset=struct.unpack_from('<I',data,symbol_offset)[0]
+            name_offset=_unpack_from_strict('<I',data,symbol_offset)[0]
             if name_offset >= strings['size']:
                 raise ValueError('import symbol name out of range')
             begin=strings['offset']+name_offset
