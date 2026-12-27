@@ -303,6 +303,9 @@ fn a_failed_peer_is_dialed_again_and_then_another_one() {
         value: 1,
     };
     let asked = list_peers(11, vec![row(12, true), row(13, false)]);
+    // INFERRED #115 RE-012-peer-ingress. An empty reply completes
+    // discovery immediately, leaving only the five-second queue delay.
+    let empty = list_peers(12, vec![]);
     let _running = Node::start(&node, Some(14), &[11]);
 
     // Closed without a reply: three dials two seconds apart, and the end of the
@@ -327,10 +330,13 @@ fn a_failed_peer_is_dialed_again_and_then_another_one() {
     let (at, mut stream) = next(&listed);
     near(end, at, 5.0);
     assert_eq!(read_frame(&mut stream), frame(&greeting(false, Whole)));
-    // A refusal is final. It has no other peer left, so it starts again.
+    // The refused stream is final. Peers returns no more candidates.
     stream.write_all(&frame(&[4])).unwrap();
+    let answered = empty.recv_timeout(Duration::from_secs(10)).unwrap();
     let (again, mut stream) = next(&first);
     near(at, again, 5.0);
+    near(answered, again, 5.0);
+    println!("empty Peers to next root: {:?}", again.duration_since(answered));
     assert_eq!(read_frame(&mut stream), frame(&greeting(false, Whole)));
     stream.write_all(&frame(&[3])).unwrap();
     // No message comes, so the stream ends after twenty seconds.
@@ -341,6 +347,28 @@ fn a_failed_peer_is_dialed_again_and_then_another_one() {
     near(ended, at, 0.1);
     assert!(first.try_recv().is_err() && listed.try_recv().is_err());
     assert!(unlisted.try_recv().is_err());
+}
+
+// INFERRED #115 RE-012-peer-ingress. Peers at 0x5a85a2c can spend the
+// full RPC deadline before the separate wait at 0x5a86a00 starts.
+#[test]
+fn unavailable_peers_rpc_precedes_the_five_second_queue_delay() {
+    use socket2::{Domain, Socket, Type};
+    let node = genesis("no-rpc", &cluster());
+    let incoming = accept(15);
+    // Reserve this loopback port without listening so every dial is refused.
+    let reserved = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+    reserved.bind(&SocketAddrV4::new(ip(15), 4002).into()).unwrap();
+    let _running = Node::start(&node, Some(16), &[15]);
+    let (_, mut first) = next(&incoming);
+    assert_eq!(read_frame(&mut first), frame(&greeting(false, Whole)));
+    let refused = Instant::now();
+    first.write_all(&frame(&[4])).unwrap();
+    let (again, mut next_root) = next(&incoming);
+    let elapsed = again.duration_since(refused);
+    println!("unreachable Peers to next root: {elapsed:?}");
+    assert!((14.95..16.0).contains(&elapsed.as_secs_f64()), "{elapsed:?}");
+    assert_eq!(read_frame(&mut next_root), frame(&greeting(false, Whole)));
 }
 
 #[test]
