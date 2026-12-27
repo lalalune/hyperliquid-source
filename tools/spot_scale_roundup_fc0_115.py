@@ -258,8 +258,11 @@ def round_to_scale(ref, scale, flag):
     if scale == 0:
         raise ValueError("scale 0 would fault the binary's division; "
                          "the pinned selector never returns it")
-    q = ref // scale  # the 32-bit and 64-bit div paths agree
-    nxt = q + 1
+    q, rem = divmod(ref, scale)  # the 32-bit and 64-bit div paths agree
+    # Rounding up only moves a value that is not already on the
+    # scale grid: an exact multiple (rem == 0) overshot by a full
+    # scale step when the quotient was unconditionally incremented.
+    nxt = q + 1 if rem else q
     if nxt > _MASK64:
         nxt = _MASK64  # inc wrapped to 0; the cmove restores -1
     # test %bl,%bl at 0x5a010d9: only the low byte counts here,
@@ -281,8 +284,8 @@ def round_to_scale_spec(ref, scale, flag):
     if scale == 0:
         raise ValueError("scale 0 would fault the binary's division; "
                          "the pinned selector never returns it")
-    q, _rem = divmod(ref, scale)
-    chosen = min(q + 1, _MASK64) if flag & 0xFF else q
+    q, rem = divmod(ref, scale)
+    chosen = min(q + 1, _MASK64) if flag & 0xFF and rem else q
     result = min(chosen * scale, _MASK64)
     return result if result != 0 else 1
 
