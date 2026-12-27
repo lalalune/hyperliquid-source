@@ -32,6 +32,7 @@ class TypeIdHttpStack(unittest.TestCase):
             self.assertNotEqual(module.cargo_metadata.evaluate(changed)["h2"], want["h2"], old)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'offline.log', 'search/axum.rs', 'search/graph.rs', 'types.json', 'units.tsv', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name.strip()).read_bytes()).hexdigest(), digest, name)
