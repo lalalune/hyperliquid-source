@@ -76,6 +76,8 @@ class U128HexSeqJson2967B00Test(unittest.TestCase):
         self.assertEqual(found, [("node115-vendored-u128-hex-seq-json-2967b00", 0x2967b00, 0x2967d02)])
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/ext/Cargo.toml', 'harness/ext/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(lines), 10)
         self.assertEqual(self.verifier.check_manifest(), 10)
