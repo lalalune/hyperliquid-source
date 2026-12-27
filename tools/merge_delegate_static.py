@@ -23,6 +23,21 @@ exit block -- the {6, ...} discriminant arm versus the verbatim
 re-reading the out struct before the assertion arm.
 Static evidence only; no captured code is executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -217,7 +232,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -301,7 +316,7 @@ def descriptor_template(data):
 
 
 def direct_call_census(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
@@ -329,7 +344,7 @@ def direct_call_census(data):
 
 
 def slot_call_census(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
