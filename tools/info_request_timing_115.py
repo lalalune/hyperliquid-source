@@ -176,11 +176,22 @@ def dynamic_symbol_name(data, index):
     if not 0 <= index < (1 << 32):
         raise ValueError('dynamic symbol index must fit the native 32-bit r_sym field')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = next((s for s in secs if s['name'] == '.dynsym'), None)
+    dynstr = next((s for s in secs if s['name'] == '.dynstr'), None)
+    if dynsym is None or dynstr is None:
+        # A missing section crashed with StopIteration instead
+        # of refusing like every other malformed image shape.
+        raise ValueError('dynamic symbol sections are missing')
+    if 24 * index + 4 > dynsym['size']:
+        raise ValueError('dynamic symbol index is past .dynsym')
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('dynamic symbol name is past .dynstr')
     start = dynstr['offset'] + name_off
-    return data[start:data.index(b'\0', start)].decode()
+    end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('dynamic symbol name is not terminated')
+    return data[start:end].decode()
 
 
 def location(data, rel, va):
