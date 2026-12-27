@@ -28,6 +28,19 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -104,7 +117,7 @@ def _decode(data, secs, start, end):
     _foundation_decode(out, start, end, body)
     rows = {}
     last = None
-    for line in out.splitlines():
+    for line in _evidence_lines(out):
         match = _LINE_RE.match(line)
         if not match:
             continue
@@ -347,7 +360,7 @@ def _fde_index(data):
     finally:
         Path(handle.name).unlink()
     index = {}
-    for line in out.splitlines():
+    for line in _evidence_lines(out):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
