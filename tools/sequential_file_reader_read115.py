@@ -238,6 +238,14 @@ verify/test/catalogue-check in a tooled environment is still owed
 upstream.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import random
@@ -459,7 +467,7 @@ class File:
 
     def _entry_bytes(self, entry):
         if "bytes" in entry:
-            return bytes.fromhex(entry["bytes"])
+            return strict_fromhex(entry["bytes"])
         if "pattern" in entry:
             length, seed = entry["pattern"]
             return _bytes(length, seed)
@@ -476,7 +484,7 @@ class File:
         if st is not None and st.get("state") is not None:
             state_hex = st["state"]
         state = (None if state_hex is None
-                 else bytes.fromhex(state_hex))
+                 else strict_fromhex(state_hex))
         if st is None:
             if not entry.get("ok", True):
                 return make_status(code=1, state=state)
@@ -912,7 +920,7 @@ def _run_scenario(p):
         if p.get("scratch_null", False):
             scratch = None
         else:
-            scratch = bytearray(bytes.fromhex(p.get("scratch_hex", "")))
+            scratch = bytearray(strict_fromhex(p.get("scratch_hex", "")))
             need = max(n, 1)
             if len(scratch) < need:
                 scratch.extend(b"\x00" * (need - len(scratch)))
