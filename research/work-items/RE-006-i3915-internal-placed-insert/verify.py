@@ -96,6 +96,8 @@ def externals(image):
 
 def piece(blob, row):
     start = row["offset"]
+    need(0 <= start and 0 <= row["length"] and start + row["length"] <= len(blob),
+         "object extent")
     data = blob[start:start + row["length"]]
     need(len(data) == row["length"] and sha(data) == row["sha256"], "object digest")
     return data
@@ -155,6 +157,8 @@ def unwind(row, target):
 
 
 def check(target, blob, records, placed, links, verbose=False):
+    need(set(records) == {"private", "private_drop", "public", "public_drop"},
+         "record set")
     cursor = 0
     for key in ("private", "private_drop", "public", "public_drop"):
         need(records[key]["offset"] == cursor, "source offset")
