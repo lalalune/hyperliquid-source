@@ -1190,7 +1190,7 @@ EXPECTED_CALLERS = {'wrap_a': [(47988030, 47986944)], 'wrap_b': [(63837736, 6383
 
 EXPECTED = {'bodies': 21, 'rows': 5506, 'alloc_sites': 27, 'alloc_leaf_0x7f8': 15, 'alloc_internal_0x858': 12, 'memcpy_whole_element_0xb0': 22, 'memcpy_tail_0xa8': 51, 'memmove_element_shifts': 15, 'other_copy_sites': 54, 'head_stores': 21, 'field_stores': 0, 'element_other_stores': 0, 'stores_at_eight_displacements_nonstack': 0, 'node_field_stores': 285, 'node_init_zero_stores': 54, 'sibling_e8_sites': 99, 'sibling_sites_in_pinned_bodies': 0, 'driver_caller_sites': 13}
 
-_LINE_RE = re.compile(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s)+)(.*)$')
+_LINE_RE = re.compile('^\\s*([0-9a-f]+):\\s*((?:[0-9a-f]{2}\\s)+)(.*)\\Z', flags=re.ASCII)
 
 
 def _hx(value):
@@ -1320,7 +1320,7 @@ for _i in range(8, 16):
         _REG64[f'r{_i}{_suf}'] = f'r{_i}'
 
 _MEMFULL_RE = re.compile(
-    r'^(-?0x[0-9a-f]+)?\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\)$')
+    '^(-?0x[0-9a-f]+)?\\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\\)\\Z', flags=re.ASCII)
 _EIGHT = {0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98}
 _NODEFIELD = {0x790, 0x798, 0x7A0, 0x7F0, 0x7F2, 0x7F8, 0x800, 0x808, 0x810}
 _SLOTS = {ALLOC_SLOT: 'alloc', MEMCPY_SLOT: 'memcpy',
