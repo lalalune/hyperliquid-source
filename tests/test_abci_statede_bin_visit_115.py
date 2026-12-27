@@ -25,6 +25,7 @@ class StateDeBinVisit(unittest.TestCase):
         cls.doc = cls.census.verify()
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'census.json', 'offline.log', 'plan.json', 'select.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
