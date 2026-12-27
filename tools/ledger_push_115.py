@@ -25,6 +25,31 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -540,7 +565,7 @@ def show_op(o):
     if o[0] == 'x':
         return f'xmm{o[1]}'
     if o[0] in ('i', 't'):
-        return hex(o[1]) if o[1] >= 0 else f'-{-o[1]:#x}'
+        return _hex_strict(o[1]) if o[1] >= 0 else f'-{-o[1]:#x}'
     _, base, index, scale, disp, _, bits = o
     terms = []
     if base is not None:
@@ -1928,7 +1953,7 @@ def main():
             if not agree(fn, obs, expected(fn, payload)):
                 raise EvidenceError(f'vector {idx} ({group}) disagrees with the model')
             if obs[0] == 'panic':
-                panics['alloc error' if isinstance(obs[1], tuple) else hex(obs[1])] += 1
+                panics['alloc error' if isinstance(obs[1], tuple) else _hex_strict(obs[1])] += 1
             row = f'{idx}\t{group}\t{NAMES[fn]}\t{summarise(fn, payload, obs)}\n'
             full.update(row.encode())
             groups[group] += 1
@@ -1965,19 +1990,19 @@ def main():
     unexecuted = sorted(v for v in code if v not in reached)
     evidence = {
         'binary': BINARY, 'sha256': digest,
-        'subjects': {NAMES[fn]: [hex(extents[fn][0]), hex(extents[fn][1])]
+        'subjects': {NAMES[fn]: [_hex_strict(extents[fn][0]), _hex_strict(extents[fn][1])]
                      for fn in SUBJECTS + CALLEES},
         'instructions': insn_total, 'executed_instructions': insn_reached,
-        'unexecuted': [hex(v) for v in unexecuted],
+        'unexecuted': [_hex_strict(v) for v in unexecuted],
         'groups': dict(groups), 'vectors': total, 'rows_sha256': full.hexdigest(),
         'reserve_rehash_body_calls': rehashes, 'panics': dict(sorted(panics.items())),
         'mutants': {'listed': len(mrows), 'detected': killed, 'survivors': equiv},
         'wrong_models': len(wrows), 'corrupted_inputs': len(crows),
-        'panic_locations': [hex(LOC_ITEMS_OVERFLOW), hex(LOC_BOUNDS_ENTRY)],
-        'stubbed_callees': {'memcpy_slot': hex(SLOT_MEMCPY), 'memmove_slot': hex(0x64df568),
+        'panic_locations': [_hex_strict(LOC_ITEMS_OVERFLOW), _hex_strict(LOC_BOUNDS_ENTRY)],
+        'stubbed_callees': {'memcpy_slot': _hex_strict(SLOT_MEMCPY), 'memmove_slot': hex(0x64df568),
                             'memset_slot': hex(0x64df750), 'allocator_slot': hex(0x64df480),
                             'deallocator_slot': hex(0x64df490), 'old_table_drop': hex(0x3ddd030),
-                            'finish_grow': hex(FINISH_GROW), 'alloc_error_slot': hex(SLOT_ALLOC_ERR)},
+                            'finish_grow': _hex_strict(FINISH_GROW), 'alloc_error_slot': _hex_strict(SLOT_ALLOC_ERR)},
     }
     (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n')
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': n_neg,
