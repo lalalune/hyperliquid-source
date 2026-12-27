@@ -405,6 +405,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two in (0xFC, 0xFE, 0xD4) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xFC: "paddb", 0xFE: "paddd", 0xD4: "paddq"}[two], ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1220,6 +1223,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("paddb", "paddd", "paddq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = {"paddb": 1, "paddd": 4, "paddq": 8}[op]
+            out = 0
+            for lane in range(16 // size):
+                total = ((left >> (8 * size * lane)) & MASK[size]) + ((right >> (8 * size * lane)) & MASK[size])
+                out |= (total & MASK[size]) << (8 * size * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
