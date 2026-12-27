@@ -20,6 +20,46 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -75,7 +115,7 @@ def objdump_lines(start, end):
          "--stop-address=%#x" % end, BINARY],
         capture_output=True, text=True, check=True).stdout.splitlines()
     # Strip the path-embedding header lines: blank lines + file-format line.
-    return [l for l in out if l.strip() and "file format" not in l]
+    return [l for l in out if _ascii_ws_strip(l) and "file format" not in l]
 
 
 def parse_eh_frame(data):
@@ -301,7 +341,7 @@ def main():
         regen = objdump_lines(start, end)
         with open(txt_path) as f:
             stored = [l for l in f.read().splitlines()
-                      if l.strip() and "file format" not in l]
+                      if _ascii_ws_strip(l) and "file format" not in l]
         ok(regen == stored, "%s objdump regeneration differs" % name)
         ok(fde_starts.get(start) == end, "%s FDE end mismatch" % name)
         leaf = leaves[name]
@@ -348,7 +388,7 @@ def main():
         ok("mov    $0x1" in text, "%s write->1 marker missing" % name)
         ok("mov    $0x16" in text, "%s short-read 0x16 marker missing" % name)
         strict = [l for l in stored if STRICT_RE.match(l)]
-        ok(sum(1 for l in strict if l.rstrip().endswith("\tret")) == 1,
+        ok(sum(1 for l in strict if _ascii_ws_strip(l, "right").endswith("\tret")) == 1,
            "%s ret count != 1" % name)
         calls = re.findall(r"\tcall\s+([0-9a-f]+)", text)
         ok(calls == ["63f0d70"], "%s calls != [stack_chk_fail]: %r" % (name, calls))
@@ -375,7 +415,7 @@ def main():
                 continue
             t = m.group(1)
             if re.match(r"(jmp|je|jne|jae|jb|ja|jbe|jge|jl|jle|jg|js|jns|jo|jno|jp|jnp)\s", t):
-                t = t.split()[0] + " TARGET"
+                t = _ascii_ws_split(t)[0] + " TARGET"
             t = re.sub(r"lea\s+0x[0-9a-f]+\(%rip\)", "lea DISP(%rip)", t)
             t = re.sub(r"#.*$", "#", t)
             out.append(t)
@@ -424,10 +464,10 @@ def main():
     # MANIFEST hashes
     with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
         for line in f:
-            line = line.strip()
+            line = _ascii_ws_strip(line)
             if not line:
                 continue
-            digest, path = line.split(None, 1)
+            digest, path = _ascii_ws_split(line, 1)
             if path.startswith("*"):
                 path = path[1:]
             if path.startswith("../../../"):
