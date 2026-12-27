@@ -22,7 +22,7 @@ class IncomingReferenceCensusTests(unittest.TestCase):
 
     def test_manifest(self) -> None:
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
-        self.assertGreaterEqual(len(lines), 4)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'census.py', 'census.json', 'offline.log'})
         for line in lines:
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
