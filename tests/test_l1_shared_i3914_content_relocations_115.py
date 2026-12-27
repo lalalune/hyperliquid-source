@@ -16,6 +16,8 @@ PACKET = ROOT / NAME
 
 class ContentRelocations(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3914-l1-shared-content-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'content.json', 'offline.log', 'placed.bin', 'records.json', 'verify.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual({r[1] for r in rows}, {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
         for digest, name in rows:
