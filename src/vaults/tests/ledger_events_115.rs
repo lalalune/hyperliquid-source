@@ -1148,3 +1148,64 @@ fn distribution_rows_match_the_recording_handler() {
     }
     assert_eq!(counts, [104, 52, 371]);
 }
+
+#[test]
+fn recording_create_routes_match_address_and_sink_in_lifecycle_order() {
+    use vaults::address::{caller_address, CreateVaultRequest};
+
+    let mut events = include_str!(
+        "../../../research/work-items/RE-010-i3925-vaults-create-receivers/create.tsv"
+    )
+    .lines();
+    let mut vectors =
+        include_str!("../../action-dispatch/tests/data/vault_lifecycle_115.tsv").lines();
+    let (mut accepted, mut rejected) = (0, 0);
+    while let Some(line) = vectors.next() {
+        if !line.starts_with("> create\t") {
+            continue;
+        }
+        let fields: Vec<_> = line.split('\t').collect();
+        let creator = [u8::from_str_radix(fields[1], 16).unwrap(); 20];
+        let request = CreateVaultRequest {
+            initial_usd: fields[2].parse().unwrap(),
+            max_usdc_fee: (fields[3] != "-").then(|| fields[3].parse().unwrap()),
+            nonce: fields[4].parse().unwrap(),
+            name: fields[5].to_owned(),
+            description: fields[6].to_owned(),
+        };
+        let reply = vectors.next().unwrap().strip_prefix("reply\t").unwrap();
+        if reply.len() != 40 {
+            rejected += 1;
+            continue;
+        }
+        let vault = caller_address(&creator, &request).unwrap();
+        assert_eq!(vault.as_slice(), hex(reply));
+        let row: Vec<_> = events.next().unwrap().split('\t').collect();
+        assert_eq!(row.len(), 4);
+        assert_eq!(request.initial_usd, row[0].parse::<u64>().unwrap());
+        let time = hex(row[3]).try_into().unwrap();
+        let calls = create_sink_calls(
+            &[0xa5; DELTA_LEN],
+            creator,
+            vault,
+            request.initial_usd,
+            0,
+            time,
+            [0; 32],
+        );
+        assert_eq!(calls.len(), 1);
+        let actual = &calls[0].row;
+        assert_eq!(actual.users.concat(), hex(row[1]));
+        assert_eq!(actual.delta[..44], hex(row[2]));
+        assert_eq!(&actual.image(0)[0xe8..0xf4], &time);
+        let mut bad = actual.delta;
+        bad[0] = 4;
+        assert_ne!(
+            LedgerDelta::from_image(&bad),
+            LedgerDelta::from_image(&actual.delta)
+        );
+        accepted += 1;
+    }
+    assert_eq!(events.next(), None);
+    assert_eq!((accepted, rejected), (55, 11));
+}
