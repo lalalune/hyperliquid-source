@@ -428,6 +428,9 @@ def decode(img, va):
                 raise Fault(f'pmovmskb memory source at {va:#x}')
             ins.op, ins.a, ins.b, ins.w = 'pmovmskb', ('r', reg), rm[1], 64 if W else 32
         elif 0xc8 <= op2 <= 0xcf:
+            if opsz == 16 and not W:
+                # 66h BSWAP r16 result is undefined (Intel SDM).
+                raise Fault(f'bswap r16 result is undefined at {va:#x}')
             ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
         elif op2 == 0x0b:
             ins.op = 'ud2'
