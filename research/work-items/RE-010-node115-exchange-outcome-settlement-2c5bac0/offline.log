@@ -1,0 +1,16 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x2c5bac0 direct outcome settlement: 974 bytes, raw equal 926, outside fields 926/926, 926 byte changes rejected
+  +0x090 0x4592b0 data equal (8 bytes) (the constant 1.0)
+  +0x0b8 0x3c08e50 other body: node 650 bytes, build 296 (stand-in for the fallback outcome of a question)
+  +0x0eb 0x2c20a90 other body: node 3890 bytes, build 263 (stand-in for the settlement of the books)
+  +0x129 0x2c20a90 other body: node 3890 bytes, build 263 (stand-in for the settlement of the books)
+  +0x159 0x60e7a4 data equal (24 bytes)
+  +0x202 0x635de30 defined outside the build
+  +0x228 0x644d798 location settle.rs:58:18 in the build [l1/src/exchange/impl_outcome.rs:355:50] (differs: the build's Location names its own file and line)
+  +0x233 0x4524e40 other body: node 369 bytes, build 74 (stand-in for the diagnostic event)
+  +0x2ae memcmp same import
+  +0x394 0x26dc590 body equal outside its fields (277 bytes) (vacant insertion into the B-tree set of 20-byte addresses)
+  +0x3c2 0x635de30 defined outside the build
+  +0x3ca 0x63f0a50 defined outside the build

@@ -109,6 +109,33 @@
     ]
    },
    "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-01-2c5bac0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46512832,
+   "end": 46513806,
+   "label": "Exchange outcome settlement: price in 0..=1 or 'invalid settlement price', settle the outcome, then its fallback outcome at 0; on failure mark, report and remember the user (0x2c5bac0) [stand-in callees; the panic Location of the report is l1/src/exchange/impl_outcome.rs:355:50 in the node, the harness's own in the build]",
+   "target_body_sha256": "191e37f27b7818670163ea4d3ae10b3c42d1afea67c23aa36bc8683dfff886d4",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-outcome-settlement-2c5bac0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 974,
+    "body_sha256": "2f11d31848dd7c858bd2590232ff3bd7c09f557c1dc2492e06d97b655af12d7c"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-outcome-settlement-2c5bac0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-outcome-settlement-2c5bac0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
