@@ -56,6 +56,46 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-first-byte'
@@ -178,15 +218,15 @@ def parse_asm(asm):
     insns=[]
     for line in asm.splitlines():
         parts=line.split('\t')
-        if len(parts)<3 or not parts[0].strip().endswith(':'):
+        if len(parts)<3 or not _ascii_ws_strip(parts[0]).endswith(':'):
             continue
         try:
-            va=int(parts[0].strip()[:-1],16)
+            va=int(_ascii_ws_strip(parts[0])[:-1],16)
         except ValueError:
             continue
-        text=parts[2].strip()
+        text=_ascii_ws_strip(parts[2])
         mnemonic=text.split(' ')[0]
-        ops=text[len(mnemonic):].strip()
+        ops=_ascii_ws_strip(text[len(mnemonic):])
         insns.append((va,mnemonic,ops))
     return insns
 
@@ -197,11 +237,11 @@ def split_ops(ops):
         if ch=='[': depth+=1
         if ch==']': depth-=1
         if ch==',' and depth==0:
-            out.append(cur.strip());cur=''
+            out.append(_ascii_ws_strip(cur));cur=''
         else:
             cur+=ch
-    if cur.strip():
-        out.append(cur.strip())
+    if _ascii_ws_strip(cur):
+        out.append(_ascii_ws_strip(cur))
     return out
 
 
