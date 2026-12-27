@@ -409,6 +409,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            name = {0x58: "addps", 0x59: "mulps", 0x5C: "subps", 0x5D: "minps",
+                    0x5E: "divps", 0x5F: "maxps"}[two]
+            return finish(name, ("x", reg), rm, 16)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1218,6 +1223,28 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("addps", "mulps", "subps", "minps", "divps", "maxps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if True:
+                def single(value, lane):
+                    return struct.unpack("<f", struct.pack("<I", (value >> (32 * lane)) & MASK[4]))[0]
+                out = 0
+                for lane in range(4):
+                    a, b = single(left, lane), single(right, lane)
+                    if op == "addps":
+                        result = a + b
+                    elif op == "mulps":
+                        result = a * b
+                    elif op == "subps":
+                        result = a - b
+                    elif op == "divps":
+                        result = a / b if b else math.copysign(math.inf, a) * math.copysign(1.0, b) if a == a and a else math.nan
+                    elif op == "minps":
+                        result = a if a < b else b
+                    else:
+                        result = a if a > b else b
+                    out |= struct.unpack("<I", struct.pack("<f", result))[0] << (32 * lane)
+                self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
