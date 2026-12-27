@@ -63,13 +63,25 @@ _decode = base.decode
 
 def decode(code, va):
     """base decoder plus the LOCK prefix (the lock byte is part of the instruction)."""
-    if code[0] == 0xf0:
-        form = _decode(code[1:], va + 1)
-        form["len"] += 1
-        form["bytes"] = bytes(code[:form["len"]])
-        form["lock"] = True
-        return form
-    return _decode(code, va)
+    p = 0
+    while p < len(code) and code[p] in (0xf0, 0x66, 0x67, 0xf2, 0xf3, 0x2e, 0x3e, 0x26, 0x64, 0x65):
+        p += 1
+    if not any(b == 0xf0 for b in code[:p]):
+        return _decode(code, va)
+    stripped = bytes(b for b in code[:p] if b != 0xf0) + bytes(code[p:])
+    form = _decode(stripped, va)
+    op, reg = form["op"], form.get("reg")
+    lockable = (op in (0x00, 0x01, 0x08, 0x09, 0x10, 0x11, 0x18, 0x19,
+                       0x20, 0x21, 0x28, 0x29, 0x30, 0x31)
+                or (op in (0x80, 0x81, 0x83) and reg != 7)
+                or (op == 0xff and reg in (0, 1))
+                or (op in (0xf6, 0xf7) and reg in (2, 3)))
+    if not lockable or form["rm"][0] != "m":
+        fail(f"unsupported lock prefix at {va:#x}")
+    form["len"] += code[:p].count(0xf0)
+    form["bytes"] = bytes(code[:form["len"]])
+    form["lock"] = True
+    return form
 
 
 base.decode = decode
