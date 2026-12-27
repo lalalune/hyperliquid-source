@@ -26,6 +26,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -320,38 +345,38 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'sink': {
-            'fde': [hex(v) for v in SINK], 'slot': hex(SINK_SLOT),
+            'fde': [_hex_strict(v) for v in SINK], 'slot': _hex_strict(SINK_SLOT),
             'slot_calls': len(sink_calls), 'direct_calls': len(sink_direct),
             'arguments': {'rdi': 'result (0x20 bytes)', 'rsi': 'writer state',
                           'rdx': 'record; only +0x0 (dword) and +0x4 (via hour helper) are read'},
-            'writer_state': {'+0x8': 'directory (ptr, len), Display via %s' % hex(STR_FMT),
+            'writer_state': {'+0x8': 'directory (ptr, len), Display via %s' % _hex_strict(STR_FMT),
                              '+0x98': 'cached date dword', '+0xa8': 'hourly mode byte (1 = hourly)',
                              '+0xa9': 'cached hour byte'},
             'decision': {'hourly': 'None when hour(record) == +0xa9 and date == +0x98, else Some',
                          'daily': 'None when date == +0x98, else Some'},
-            'templates': {hex(va): raw.hex() for va, raw in TEMPLATES.items()},
+            'templates': {_hex_strict(va): raw.hex() for va, raw in TEMPLATES.items()},
             'paths_inferred': {'hourly': '{dir}/hourly/{date:%Y%m%d}/{hour}',
                                'daily': '{dir}/{date:%Y%m%d}'},
-            'formatters': {'dir': hex(STR_FMT), 'date': hex(DATE_FMT) + ' (pattern %Y%m%d at '
-                           + hex(DATE_PATTERN) + ')', 'hour': hex(U8_FMT) + ' (u8 decimal)'},
+            'formatters': {'dir': _hex_strict(STR_FMT), 'date': _hex_strict(DATE_FMT) + ' (pattern %Y%m%d at '
+                           + _hex_strict(DATE_PATTERN) + ')', 'hour': _hex_strict(U8_FMT) + ' (u8 decimal)'},
             'result': {'+0x0': 'date dword', '+0x4': 'hourly byte', '+0x5': 'hour byte (hourly only)',
-                       '+0x8': 'path String (cap, ptr, len); cap %s = None' % hex(NONE)},
+                       '+0x8': 'path String (cap, ptr, len); cap %s = None' % _hex_strict(NONE)},
         },
-        'hour_helper': {'fde': [hex(v) for v in HOUR], 'slot': hex(HOUR_SLOT),
+        'hour_helper': {'fde': [_hex_strict(v) for v in HOUR], 'slot': _hex_strict(HOUR_SLOT),
                         'slot_calls': len(hour_calls), 'reads': 'record +0x4 (seconds of day)',
                         'returns': 'seconds / 3600 for seconds < %d (checked exhaustively)' % HOUR_LIMIT},
         'observer_use': {
             'call_va': '0x15488a3', 'writer_state': 'state +0x98',
-            'writer': {'offset': '+0xe0 (writer +0x48)', 'none': hex(NONE)},
+            'writer': {'offset': '+0xe0 (writer +0x48)', 'none': _hex_strict(NONE)},
             'no_writer': 'a new path is freed (0x154864f) and nothing is written',
             'writer_no_rotation': 'jump to the write at 0x1548989',
-            'rotation': {'open': hex(OPEN[0]) + ' via ' + hex(OPEN_SLOT),
+            'rotation': {'open': _hex_strict(OPEN[0]) + ' via ' + _hex_strict(OPEN_SLOT),
                          'open_panic_location': 'base/src/liner.rs:28:38',
-                         'drop_old': hex(DROP_OLD),
+                         'drop_old': _hex_strict(DROP_OLD),
                          'cache': {'+0x130': 'date', '+0x140': 'hourly', '+0x141': 'hour'}},
-            'write': hex(WRITE), 'last_time': '+0x134 (12 bytes from record +0x0)',
-            'optional_call': {'slot': hex(FLUSH_SLOT), 'target': hex(FLUSH),
-                              'when': 'byte +0x142 != 0 and byte at %s != 0' % hex(GLOBAL)},
+            'write': _hex_strict(WRITE), 'last_time': '+0x134 (12 bytes from record +0x0)',
+            'optional_call': {'slot': _hex_strict(FLUSH_SLOT), 'target': _hex_strict(FLUSH),
+                              'when': 'byte +0x142 != 0 and byte at %s != 0' % _hex_strict(GLOBAL)},
         },
         'gates_changed': False,
     }
