@@ -5,6 +5,17 @@ The fixed windows are instruction-aligned observations, not a general x86
 instruction decoder. Earlier proposals supply the surrounding context; the
 selected unwind ranges are the only new code bodies examined here.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -693,8 +704,8 @@ def check_historical(data):
         raise ValueError('historical Location reference mismatch')
     _, entries = unwind_index(data)
     _, fdes = eh_frame_records(data, secs)
-    by_start = {r['start']: r for r in fdes}
-    by_index = {r['start']: r for r in entries}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (fdes))
+    by_index = strict_dict_comp(((r['start']), (r)) for r in (entries))
     for start in (0x32725d0, 0x3273810):
         if start not in by_start or start not in by_index or by_start[start]['fde'] != by_index[start]['fde']:
             raise ValueError('historical FDE/header mismatch')
