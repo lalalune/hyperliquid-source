@@ -298,9 +298,13 @@ def decode(image, va):
     cur = Cursor(image, va)
     rex = 0
     lock = False
+    opsize16 = False
     while True:
         b = cur.take(1)
-        if b in (0x66, 0x2e):
+        if b == 0x66:
+            opsize16 = True
+            continue
+        if b == 0x2e:
             continue
         if b == 0xf0:
             lock = True
@@ -319,15 +323,24 @@ def decode(image, va):
 
     if 0x50 <= b <= 0x57 or 0x58 <= b <= 0x5f:
         n = (b & 7) | rexb
+        # 66h without REX.W is push/pop r16: a 2-byte stack slot,
+        # RSP moves by 2 and pop preserves the upper 48 bits.
+        # REX.W wins over 66h (still an 8-byte slot).
+        width = 2 if opsize16 and not rex & 8 else 8
         if b < 0x58:
-            def f(cpu, n=n):
-                cpu.r[4] = (cpu.r[4] - 8) & M64
-                cpu.mem.put(cpu.r[4], cpu.r[n], 8)
+            def f(cpu, n=n, width=width):
+                value = cpu.r[n]  # push rsp stores the pre-decrement value
+                cpu.r[4] = (cpu.r[4] - width) & M64
+                cpu.mem.put(cpu.r[4], value, width)
             return fin('push', f)
 
-        def f(cpu, n=n):
-            cpu.r[n] = cpu.mem.u(cpu.r[4], 8)
-            cpu.r[4] = (cpu.r[4] + 8) & M64
+        def f(cpu, n=n, width=width):
+            value = cpu.mem.u(cpu.r[4], width)
+            cpu.r[4] = (cpu.r[4] + width) & M64
+            if width == 2:
+                cpu.r[n] = (cpu.r[n] & ~0xFFFF & M64) | value
+            else:
+                cpu.r[n] = value
         return fin('pop', f)
     if b < 0x40 and (b & 7) in (1, 3) and ((b >> 3) & 7) in ALU:
         kind = ALU[(b >> 3) & 7]
