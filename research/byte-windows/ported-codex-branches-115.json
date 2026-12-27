@@ -8,24 +8,44 @@
       "target": "node115",
       "start": 87336496,
       "end": 87338086,
-      "source_kind": "first-party clean-room rebuild",
-      "evidence": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC, equal CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-childvault/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1720,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
         "length": 1590,
-        "body_sha256": "f6b52f59cd0da57c7cfbe3f5e2f76403d07838a18c25e194c6cba622f7b025cb"
+        "body_sha256": "37a2c2943531371ee5f79550657b3cb7269b6fe492e0d1e3f6cea15ddecef3da"
       },
       "target_body_sha256": "37a2c2943531371ee5f79550657b3cb7269b6fe492e0d1e3f6cea15ddecef3da",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-childvault-534a630",
+        "label": "Action dispatch timed net_child_vault_positions handler (0x534a630)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 87336496,
+        "end": 87338086,
+        "source_kind": "first-party clean-room rebuild",
+        "evidence": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC, equal CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-childvault/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1720,
+          "length": 1590,
+          "body_sha256": "f6b52f59cd0da57c7cfbe3f5e2f76403d07838a18c25e194c6cba622f7b025cb"
+        },
+        "target_body_sha256": "37a2c2943531371ee5f79550657b3cb7269b6fe492e0d1e3f6cea15ddecef3da",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -35,24 +55,44 @@
       "target": "node115",
       "start": 87334896,
       "end": 87336486,
-      "source_kind": "first-party clean-room rebuild",
-      "evidence": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC, equal CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-childvault/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3310,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 1590,
         "length": 1590,
-        "body_sha256": "c0906ffbb7c9a7799a83b62fbac1ade904e99213ca7fd9ce4fa0dbeb8fb0062b"
+        "body_sha256": "a1a20b100abac19db753387f38c280fa4e1da1af4fac974d065ce9bf77c955a0"
       },
       "target_body_sha256": "a1a20b100abac19db753387f38c280fa4e1da1af4fac974d065ce9bf77c955a0",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-childvault-5349ff0",
+        "label": "Action dispatch recording net_child_vault_positions handler (0x5349ff0)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 87334896,
+        "end": 87336486,
+        "source_kind": "first-party clean-room rebuild",
+        "evidence": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC, equal CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-childvault/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3310,
+          "length": 1590,
+          "body_sha256": "c0906ffbb7c9a7799a83b62fbac1ade904e99213ca7fd9ce4fa0dbeb8fb0062b"
+        },
+        "target_body_sha256": "a1a20b100abac19db753387f38c280fa4e1da1af4fac974d065ce9bf77c955a0",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-childvault/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -62,23 +102,43 @@
       "target": "node115",
       "start": 62836128,
       "end": 62838933,
-      "source_kind": "first-party rebuild",
-      "evidence": "research/work-items/RE-010-i3924-ad23-emptytime/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
+      "evidence": "research/work-items/RE-010-i3924-emptytime-placement-115/records.json",
       "boundary_basis": "Full #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC, equal CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-emptytime/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-emptytime-placement-115/linked.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 2805,
-        "body_sha256": "03e7f3af0ae6fee7b3c8c91353a7215f1916d5af0396eb95c057419ee72816d5"
+        "body_sha256": "07cc6346608a253681132c9379d391c284e97154626eae4da5bc548e5c3fa6eb"
       },
       "target_body_sha256": "07cc6346608a253681132c9379d391c284e97154626eae4da5bc548e5c3fa6eb",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-emptytime/records.json",
-        "pointer": [
-          "compiler",
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-preflight-3becda0",
+        "label": "Action dispatch empty-context timing and queue preflight at 0x3becda0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 62836128,
+        "end": 62838933,
+        "source_kind": "first-party rebuild",
+        "evidence": "research/work-items/RE-010-i3924-ad23-emptytime/records.json",
+        "boundary_basis": "Full #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC, equal CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-emptytime/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 2805,
+          "body_sha256": "03e7f3af0ae6fee7b3c8c91353a7215f1916d5af0396eb95c057419ee72816d5"
+        },
+        "target_body_sha256": "07cc6346608a253681132c9379d391c284e97154626eae4da5bc548e5c3fa6eb",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-emptytime/records.json",
+          "pointer": [
+            "compiler",
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -89,24 +149,44 @@
       "start": 46348416,
       "end": 46351273,
       "target_body_sha256": "6f2ed40a9e9d488ba71806980f548d07f47d731aabf819a9cbe844e5693460c3",
-      "evidence": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-dispatch-layout-placement/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE, rustc 1.95.0 STT_FUNC, equivalent CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-evmsend/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-dispatch-layout-placement/linked.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 2857,
-        "body_sha256": "a87bf273070a3b0407548b4a6138df2884c0b66817f870db4776d236f996ed46"
+        "body_sha256": "6f2ed40a9e9d488ba71806980f548d07f47d731aabf819a9cbe844e5693460c3"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
-        "pointer": [
-          "profiles",
-          "central",
-          "source",
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-send-to-evm-2c33880",
+        "label": "Action dispatch central SendToEvmWithData handler (0x2c33880)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 46348416,
+        "end": 46351273,
+        "target_body_sha256": "6f2ed40a9e9d488ba71806980f548d07f47d731aabf819a9cbe844e5693460c3",
+        "evidence": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE, rustc 1.95.0 STT_FUNC, equivalent CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-evmsend/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 2857,
+          "body_sha256": "a87bf273070a3b0407548b4a6138df2884c0b66817f870db4776d236f996ed46"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
+          "pointer": [
+            "profiles",
+            "central",
+            "source",
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -117,24 +197,44 @@
       "start": 89620176,
       "end": 89622744,
       "target_body_sha256": "d0980e34636862ec2ee1819f4837eb3ee944e37472a5f90add1d188f333a9c52",
-      "evidence": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-dispatch-layout-placement/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE, rustc 1.95.0 STT_FUNC, equivalent CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-evmsend/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-dispatch-layout-placement/linked.bin",
+        "encoding": "binary",
         "offset": 2857,
         "length": 2568,
-        "body_sha256": "6c1a9675e937f1027cc056cb8526155e6be1593523e7e81aa790010a759ef2d8"
+        "body_sha256": "d0980e34636862ec2ee1819f4837eb3ee944e37472a5f90add1d188f333a9c52"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
-        "pointer": [
-          "profiles",
-          "timed",
-          "source",
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-send-to-evm-5577ed0",
+        "label": "Action dispatch timed SendToEvmWithData handler (0x5577ed0)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 89620176,
+        "end": 89622744,
+        "target_body_sha256": "d0980e34636862ec2ee1819f4837eb3ee944e37472a5f90add1d188f333a9c52",
+        "evidence": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE, rustc 1.95.0 STT_FUNC, equivalent CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-evmsend/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2857,
+          "length": 2568,
+          "body_sha256": "6c1a9675e937f1027cc056cb8526155e6be1593523e7e81aa790010a759ef2d8"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
+          "pointer": [
+            "profiles",
+            "timed",
+            "source",
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -145,24 +245,44 @@
       "start": 89617600,
       "end": 89620168,
       "target_body_sha256": "2c8d7c4d7d2f31302c302ff834c4bdf1ffdf2e23fc20257fc289dfbcc8a854b6",
-      "evidence": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-dispatch-layout-placement/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE, rustc 1.95.0 STT_FUNC, equivalent CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-evmsend/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-dispatch-layout-placement/linked.bin",
+        "encoding": "binary",
         "offset": 5425,
         "length": 2568,
-        "body_sha256": "70eb78fb384f5ef850b04279bd6bdf88741a353b113882ec02b315ebef64b0d9"
+        "body_sha256": "2c8d7c4d7d2f31302c302ff834c4bdf1ffdf2e23fc20257fc289dfbcc8a854b6"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
-        "pointer": [
-          "profiles",
-          "recording",
-          "source",
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-send-to-evm-55774c0",
+        "label": "Action dispatch recording SendToEvmWithData handler (0x55774c0)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 89617600,
+        "end": 89620168,
+        "target_body_sha256": "2c8d7c4d7d2f31302c302ff834c4bdf1ffdf2e23fc20257fc289dfbcc8a854b6",
+        "evidence": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE, rustc 1.95.0 STT_FUNC, equivalent CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-evmsend/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5425,
+          "length": 2568,
+          "body_sha256": "70eb78fb384f5ef850b04279bd6bdf88741a353b113882ec02b315ebef64b0d9"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-evmsend/records.json",
+          "pointer": [
+            "profiles",
+            "recording",
+            "source",
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -170,134 +290,234 @@
       "label": "HIP-3 central deployment gate, owned clone and dispatch",
       "start": 43280352,
       "end": 43286512,
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE, ThinLTO STT_FUNC, two callers, two tables and unwind",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipdeploy/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-hipdeploy-relocation-fields/placed.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 6160,
-        "body_sha256": "845e5952624663838ff385aa00c421f2b5f96bcb4a37be48d62da53f84962247"
+        "body_sha256": "387ad094bfeb01913eb0641c0fb5adc019abf5794d1480114c163b9e8020d077"
       },
       "target_body_sha256": "387ad094bfeb01913eb0641c0fb5adc019abf5794d1480114c163b9e8020d077",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipdeploy/records.json",
-        "pointer": [
-          "record",
-          "build",
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "target": "node115",
       "component": "action-dispatch",
-      "evidence": "research/work-items/RE-010-i3924-ad23-hipdeploy/records.json"
+      "evidence": "research/work-items/RE-010-i3924-hipdeploy-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-ad23-hipdeploy-29467e0",
+        "label": "HIP-3 central deployment gate, owned clone and dispatch",
+        "start": 43280352,
+        "end": 43286512,
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE, ThinLTO STT_FUNC, two callers, two tables and unwind",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipdeploy/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 6160,
+          "body_sha256": "845e5952624663838ff385aa00c421f2b5f96bcb4a37be48d62da53f84962247"
+        },
+        "target_body_sha256": "387ad094bfeb01913eb0641c0fb5adc019abf5794d1480114c163b9e8020d077",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipdeploy/records.json",
+          "pointer": [
+            "record",
+            "build",
+            "relocations"
+          ]
+        },
+        "target": "node115",
+        "component": "action-dispatch",
+        "evidence": "research/work-items/RE-010-i3924-ad23-hipdeploy/records.json"
+      }
     },
     {
       "id": "node115-i3924-ad23-hipkeys-2947ff0",
       "label": "HIP-3 admission key selector (central)",
       "start": 43286512,
       "end": 43288313,
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Full #115 FDE, post-ThinLTO STT_FUNC, caller xrefs, table and unwind",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-hipkey-relocation-fields/placed.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 1801,
-        "body_sha256": "01ce696d3151b18547a4aaf5581901cdfb28443a061da67aa8a198d7c343adf1"
+        "body_sha256": "b611e9eef5fa7f3d35d3aea01c0e0517fcaf44d7308b7108143a79c9e655104a"
       },
       "target_body_sha256": "b611e9eef5fa7f3d35d3aea01c0e0517fcaf44d7308b7108143a79c9e655104a",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "target": "node115",
       "component": "action-dispatch",
-      "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+      "evidence": "research/work-items/RE-010-i3924-hipkey-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-ad23-hipkeys-2947ff0",
+        "label": "HIP-3 admission key selector (central)",
+        "start": 43286512,
+        "end": 43288313,
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Full #115 FDE, post-ThinLTO STT_FUNC, caller xrefs, table and unwind",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipkeys/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1801,
+          "body_sha256": "01ce696d3151b18547a4aaf5581901cdfb28443a061da67aa8a198d7c343adf1"
+        },
+        "target_body_sha256": "b611e9eef5fa7f3d35d3aea01c0e0517fcaf44d7308b7108143a79c9e655104a",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "target": "node115",
+        "component": "action-dispatch",
+        "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+      }
     },
     {
       "id": "node115-i3924-ad23-hipkeys-52564e0",
       "label": "HIP-3 admission key selector (recording)",
       "start": 86336736,
       "end": 86338511,
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Full #115 FDE, post-ThinLTO STT_FUNC, caller xrefs, table and unwind",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-hipkey-relocation-fields/placed.bin",
         "encoding": "binary",
         "offset": 1801,
         "length": 1775,
-        "body_sha256": "fb0c80a3e14833777b9afa0b2dc00cacaa8d9a7e63914f2033e84d3d8870a5ce"
+        "body_sha256": "93e7e2b099f858a0e1cf0aa67a6a46d669220f35aff186e2f48d7fcd50f05c54"
       },
       "target_body_sha256": "93e7e2b099f858a0e1cf0aa67a6a46d669220f35aff186e2f48d7fcd50f05c54",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "target": "node115",
       "component": "action-dispatch",
-      "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+      "evidence": "research/work-items/RE-010-i3924-hipkey-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-ad23-hipkeys-52564e0",
+        "label": "HIP-3 admission key selector (recording)",
+        "start": 86336736,
+        "end": 86338511,
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Full #115 FDE, post-ThinLTO STT_FUNC, caller xrefs, table and unwind",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipkeys/bodies.bin",
+          "encoding": "binary",
+          "offset": 1801,
+          "length": 1775,
+          "body_sha256": "fb0c80a3e14833777b9afa0b2dc00cacaa8d9a7e63914f2033e84d3d8870a5ce"
+        },
+        "target_body_sha256": "93e7e2b099f858a0e1cf0aa67a6a46d669220f35aff186e2f48d7fcd50f05c54",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "target": "node115",
+        "component": "action-dispatch",
+        "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+      }
     },
     {
       "id": "node115-i3924-ad23-hipkeys-5256bd0",
       "label": "HIP-3 admission key selector (timed)",
       "start": 86338512,
       "end": 86340287,
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Full #115 FDE, post-ThinLTO STT_FUNC, caller xrefs, table and unwind",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-hipkey-relocation-fields/placed.bin",
         "encoding": "binary",
         "offset": 3576,
         "length": 1775,
-        "body_sha256": "44eb821ef35960444de06631cdaeb096bf5e18d6579d1301eb4a8a067b0f24dd"
+        "body_sha256": "efe3da1fff3bced358867928cc5b450593f2aa087d0fb745a31717be16003189"
       },
       "target_body_sha256": "efe3da1fff3bced358867928cc5b450593f2aa087d0fb745a31717be16003189",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "target": "node115",
       "component": "action-dispatch",
-      "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+      "evidence": "research/work-items/RE-010-i3924-hipkey-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-ad23-hipkeys-5256bd0",
+        "label": "HIP-3 admission key selector (timed)",
+        "start": 86338512,
+        "end": 86340287,
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Full #115 FDE, post-ThinLTO STT_FUNC, caller xrefs, table and unwind",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipkeys/bodies.bin",
+          "encoding": "binary",
+          "offset": 3576,
+          "length": 1775,
+          "body_sha256": "44eb821ef35960444de06631cdaeb096bf5e18d6579d1301eb4a8a067b0f24dd"
+        },
+        "target_body_sha256": "efe3da1fff3bced358867928cc5b450593f2aa087d0fb745a31717be16003189",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "target": "node115",
+        "component": "action-dispatch",
+        "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+      }
     },
     {
       "id": "node115-ad23-l1vote-2bef7b0",
       "target": "node115",
       "component": "action-dispatch",
       "label": "validatorL1Vote owned handler (central)",
-      "source_kind": "Independent unlinked Rust ABI probe, rustc 1.95.0",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "start": 46069680,
       "end": 46071323,
       "target_body_sha256": "b9321e51f4312a52cce40d243576e1375116be82d1aa488703487873d84bfdc6",
-      "evidence": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
       "boundary_basis": "Whole FDE and Rust symbol, arm 21 entry call and both jump tables",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-l1vote/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 11583,
         "length": 1643,
-        "body_sha256": "86de63127d21c954f07f9f8ccef5d001c5d6da99de013013f43045780b46dd38"
+        "body_sha256": "b9321e51f4312a52cce40d243576e1375116be82d1aa488703487873d84bfdc6"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-ad23-l1vote-2bef7b0",
+        "target": "node115",
+        "component": "action-dispatch",
+        "label": "validatorL1Vote owned handler (central)",
+        "source_kind": "Independent unlinked Rust ABI probe, rustc 1.95.0",
+        "start": 46069680,
+        "end": 46071323,
+        "target_body_sha256": "b9321e51f4312a52cce40d243576e1375116be82d1aa488703487873d84bfdc6",
+        "evidence": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+        "boundary_basis": "Whole FDE and Rust symbol, arm 21 entry call and both jump tables",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-l1vote/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1643,
+          "body_sha256": "86de63127d21c954f07f9f8ccef5d001c5d6da99de013013f43045780b46dd38"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -305,26 +525,46 @@
       "target": "node115",
       "component": "action-dispatch",
       "label": "validatorL1Vote owned handler (timed)",
-      "source_kind": "Independent unlinked Rust ABI probe, rustc 1.95.0",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "start": 88915056,
       "end": 88916699,
       "target_body_sha256": "1edb6a05587b484a7e505809c3c145a1be8a980f476c79d34d8598a28bb4ec4d",
-      "evidence": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
       "boundary_basis": "Whole FDE and Rust symbol, arm 21 entry call and both jump tables",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-l1vote/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 13226,
         "length": 1643,
-        "body_sha256": "86de63127d21c954f07f9f8ccef5d001c5d6da99de013013f43045780b46dd38"
+        "body_sha256": "1edb6a05587b484a7e505809c3c145a1be8a980f476c79d34d8598a28bb4ec4d"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-ad23-l1vote-54cbc70",
+        "target": "node115",
+        "component": "action-dispatch",
+        "label": "validatorL1Vote owned handler (timed)",
+        "source_kind": "Independent unlinked Rust ABI probe, rustc 1.95.0",
+        "start": 88915056,
+        "end": 88916699,
+        "target_body_sha256": "1edb6a05587b484a7e505809c3c145a1be8a980f476c79d34d8598a28bb4ec4d",
+        "evidence": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+        "boundary_basis": "Whole FDE and Rust symbol, arm 21 entry call and both jump tables",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-l1vote/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1643,
+          "body_sha256": "86de63127d21c954f07f9f8ccef5d001c5d6da99de013013f43045780b46dd38"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -332,54 +572,94 @@
       "target": "node115",
       "component": "action-dispatch",
       "label": "validatorL1Vote owned handler (recording)",
-      "source_kind": "Independent unlinked Rust ABI probe, rustc 1.95.0",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "start": 88916704,
       "end": 88918347,
       "target_body_sha256": "39312afa81031e213543c715a617245fbcb5e8766db92cd8071a9a12eb154d57",
-      "evidence": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
       "boundary_basis": "Whole FDE and Rust symbol, arm 21 entry call and both jump tables",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-l1vote/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1643,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 14869,
         "length": 1643,
-        "body_sha256": "c91e85430da79c779ec4668e8a1f36f04b60badce4c4f51df90f89d099f4efb7"
+        "body_sha256": "39312afa81031e213543c715a617245fbcb5e8766db92cd8071a9a12eb154d57"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-ad23-l1vote-54cc2e0",
+        "target": "node115",
+        "component": "action-dispatch",
+        "label": "validatorL1Vote owned handler (recording)",
+        "source_kind": "Independent unlinked Rust ABI probe, rustc 1.95.0",
+        "start": 88916704,
+        "end": 88918347,
+        "target_body_sha256": "39312afa81031e213543c715a617245fbcb5e8766db92cd8071a9a12eb154d57",
+        "evidence": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+        "boundary_basis": "Whole FDE and Rust symbol, arm 21 entry call and both jump tables",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-l1vote/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1643,
+          "length": 1643,
+          "body_sha256": "c91e85430da79c779ec4668e8a1f36f04b60badce4c4f51df90f89d099f4efb7"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-l1vote/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
       "boundary_basis": "Complete #115 FDE, wrapper and router callers, STT_FUNC, CIE, CFA and LSDA",
       "component": "action-dispatch",
       "end": 40024935,
-      "evidence": "research/work-items/RE-010-i3924-ad23-liquidate-handlers/records.json",
+      "evidence": "research/work-items/RE-010-i3924-handler-placement-115/records.json",
       "id": "node115-i3924-ad23-liquidate-handler-262aa00",
       "label": "Liquidate arm 10 central handler (0x262aa00)",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-liquidate-handlers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "source": {
-        "body_sha256": "8cae8c8317c2efd8bcd04e3bb13b103b1d37e27077377ca139eb961e8c328ca6",
-        "encoding": "hex",
-        "length": 4455,
+        "path": "research/work-items/RE-010-i3924-handler-placement-115/linked.bin",
+        "encoding": "binary",
         "offset": 0,
-        "path": "research/work-items/RE-010-i3924-ad23-liquidate-handlers/central.hex"
+        "length": 4455,
+        "body_sha256": "c13aa49244e7015ef6195b6479ef5194ad4aba0ed1c2c40a1b55ad0d7af0de6a"
       },
-      "source_kind": "Rust 1.95.0 unplaced compiler object with ThinLTO",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "start": 40020480,
       "target": "node115",
-      "target_body_sha256": "c13aa49244e7015ef6195b6479ef5194ad4aba0ed1c2c40a1b55ad0d7af0de6a"
+      "target_body_sha256": "c13aa49244e7015ef6195b6479ef5194ad4aba0ed1c2c40a1b55ad0d7af0de6a",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 FDE, wrapper and router callers, STT_FUNC, CIE, CFA and LSDA",
+        "component": "action-dispatch",
+        "end": 40024935,
+        "evidence": "research/work-items/RE-010-i3924-ad23-liquidate-handlers/records.json",
+        "id": "node115-i3924-ad23-liquidate-handler-262aa00",
+        "label": "Liquidate arm 10 central handler (0x262aa00)",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-liquidate-handlers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "8cae8c8317c2efd8bcd04e3bb13b103b1d37e27077377ca139eb961e8c328ca6",
+          "encoding": "hex",
+          "length": 4455,
+          "offset": 0,
+          "path": "research/work-items/RE-010-i3924-ad23-liquidate-handlers/central.hex"
+        },
+        "source_kind": "Rust 1.95.0 unplaced compiler object with ThinLTO",
+        "start": 40020480,
+        "target": "node115",
+        "target_body_sha256": "c13aa49244e7015ef6195b6479ef5194ad4aba0ed1c2c40a1b55ad0d7af0de6a"
+      }
     },
     {
       "boundary_basis": "Complete #115 FDE, three GOT callers, STT_FUNC, CIE, CFA and LSDA",
@@ -415,24 +695,44 @@
       "target": "node115",
       "start": 40025088,
       "end": 40026747,
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "target_body_sha256": "8c67d6f001b371c0dfd83b2ef64598914f1786d443ce6a56059910722adb2a4e",
-      "evidence": "research/work-items/RE-010-i3924-ad23-liquidgroup-selectors/records.json",
+      "evidence": "research/work-items/RE-010-i3924-selector-placement-115/records.json",
       "boundary_basis": "Complete #115 FDE and equal Rust STT_FUNC, CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-liquidgroup-selectors/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-selector-placement-115/linked.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 1659,
-        "body_sha256": "510f7643a33fdc8129e603a1fd4b991167f213a8e9160f0f32a93d2fb6d48bbb"
+        "body_sha256": "8c67d6f001b371c0dfd83b2ef64598914f1786d443ce6a56059910722adb2a4e"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-liquidgroup-selectors/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-ad23-liquidgroup-262bc00",
+        "label": "Liquidate asset group selector (central arm 10)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 40025088,
+        "end": 40026747,
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "8c67d6f001b371c0dfd83b2ef64598914f1786d443ce6a56059910722adb2a4e",
+        "evidence": "research/work-items/RE-010-i3924-ad23-liquidgroup-selectors/records.json",
+        "boundary_basis": "Complete #115 FDE and equal Rust STT_FUNC, CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-liquidgroup-selectors/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1659,
+          "body_sha256": "510f7643a33fdc8129e603a1fd4b991167f213a8e9160f0f32a93d2fb6d48bbb"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-liquidgroup-selectors/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -470,23 +770,43 @@
       "start": 42141456,
       "end": 42144257,
       "target_body_sha256": "e3fd8c51ec36e0fe4ee8f9eb02bc8f86a38859ebd1d6550bd22664930629b632",
-      "evidence": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC with identical CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-setglobal/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 3180,
         "length": 2801,
-        "body_sha256": "3cdead146b3547179e92f5625188eb3bcbbee656d00bd3f6e7d68db7852805f3"
+        "body_sha256": "e3fd8c51ec36e0fe4ee8f9eb02bc8f86a38859ebd1d6550bd22664930629b632"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-setglobal-2830710",
+        "label": "Action dispatch central set_global handler (0x2830710)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 42141456,
+        "end": 42144257,
+        "target_body_sha256": "e3fd8c51ec36e0fe4ee8f9eb02bc8f86a38859ebd1d6550bd22664930629b632",
+        "evidence": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC with identical CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-setglobal/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 2801,
+          "body_sha256": "3cdead146b3547179e92f5625188eb3bcbbee656d00bd3f6e7d68db7852805f3"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -497,23 +817,43 @@
       "start": 88296864,
       "end": 88299665,
       "target_body_sha256": "ad840587908a6dfb6b0c0caafe104bb9b94d4e194a268d4a7d91078f4ee730cd",
-      "evidence": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC with identical CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-setglobal/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2801,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 5981,
         "length": 2801,
-        "body_sha256": "3cdead146b3547179e92f5625188eb3bcbbee656d00bd3f6e7d68db7852805f3"
+        "body_sha256": "ad840587908a6dfb6b0c0caafe104bb9b94d4e194a268d4a7d91078f4ee730cd"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-setglobal-5434da0",
+        "label": "Action dispatch timed set_global handler (0x5434da0)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 88296864,
+        "end": 88299665,
+        "target_body_sha256": "ad840587908a6dfb6b0c0caafe104bb9b94d4e194a268d4a7d91078f4ee730cd",
+        "evidence": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC with identical CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-setglobal/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2801,
+          "length": 2801,
+          "body_sha256": "3cdead146b3547179e92f5625188eb3bcbbee656d00bd3f6e7d68db7852805f3"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -524,23 +864,43 @@
       "start": 88299680,
       "end": 88302481,
       "target_body_sha256": "5d2635dfe791fca3e8ebeb4845a0732b92e1bafd291e9faafb17c61ebb5b59bb",
-      "evidence": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-layout-cross-checks/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC with identical CIE, CFA and LSDA",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-setglobal/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 5602,
+        "path": "research/work-items/RE-010-i3924-layout-cross-checks/placed.bin",
+        "encoding": "binary",
+        "offset": 8782,
         "length": 2801,
-        "body_sha256": "fc862c001b20c86d59e48fd34ab95de641ce7ec8f5e8d0e76c8e5a773c8654ab"
+        "body_sha256": "5d2635dfe791fca3e8ebeb4845a0732b92e1bafd291e9faafb17c61ebb5b59bb"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-setglobal-54358a0",
+        "label": "Action dispatch recording set_global handler (0x54358a0)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 88299680,
+        "end": 88302481,
+        "target_body_sha256": "5d2635dfe791fca3e8ebeb4845a0732b92e1bafd291e9faafb17c61ebb5b59bb",
+        "evidence": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 STT_FUNC with identical CIE, CFA and LSDA",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-setglobal/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5602,
+          "length": 2801,
+          "body_sha256": "fc862c001b20c86d59e48fd34ab95de641ce7ec8f5e8d0e76c8e5a773c8654ab"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-setglobal/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -551,23 +911,43 @@
       "start": 92695728,
       "end": 92697302,
       "target_body_sha256": "f4c0fbfad3d586322ad78d29122a25b68aced3c9953e107ca29791c466544597",
-      "evidence": "research/work-items/RE-010-i3924-ad23-streamfold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-streamfold-placement-115/records.json",
       "boundary_basis": "Complete #115 FDE and Rust 1.95.0 STT_FUNC with equal CIE, CFA and LSDA",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-streamfold/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-streamfold-placement-115/linked.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 1574,
-        "body_sha256": "1951a6a3d1bcccb015b86e1e05cd207c48212c63d9b9cbef15ee52ea7a50a0a6"
+        "body_sha256": "f4c0fbfad3d586322ad78d29122a25b68aced3c9953e107ca29791c466544597"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-streamfold/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-recording-stream-fold-5866cb0",
+        "label": "Recording action stream fold at 0x5866cb0",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 92695728,
+        "end": 92697302,
+        "target_body_sha256": "f4c0fbfad3d586322ad78d29122a25b68aced3c9953e107ca29791c466544597",
+        "evidence": "research/work-items/RE-010-i3924-ad23-streamfold/records.json",
+        "boundary_basis": "Complete #115 FDE and Rust 1.95.0 STT_FUNC with equal CIE, CFA and LSDA",
+        "source_kind": "first-party clean-room rebuild",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-streamfold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1574,
+          "body_sha256": "1951a6a3d1bcccb015b86e1e05cd207c48212c63d9b9cbef15ee52ea7a50a0a6"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-streamfold/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -578,23 +958,43 @@
       "start": 42321888,
       "end": 42324379,
       "target_body_sha256": "5793b1bf73ddfadec3f9e285a9fa090bd16f94644731c124f3d3c1507971e80c",
-      "evidence": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-subaccount-layout-placement/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete node #115 FDE and rustc 1.95.0 STT_FUNC with every relocation independently bound",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-subaccount/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-subaccount-layout-placement/linked.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 2491,
-        "body_sha256": "cacf9104ef7dba8632c174267d15b8d4fb3a49951abed4e831bcedcdf57c5a41"
+        "body_sha256": "5793b1bf73ddfadec3f9e285a9fa090bd16f94644731c124f3d3c1507971e80c"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-subaccount-285c7e0",
+        "label": "Action dispatch central create_sub_account handler (0x285c7e0)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 42321888,
+        "end": 42324379,
+        "target_body_sha256": "5793b1bf73ddfadec3f9e285a9fa090bd16f94644731c124f3d3c1507971e80c",
+        "evidence": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 FDE and rustc 1.95.0 STT_FUNC with every relocation independently bound",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-subaccount/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 2491,
+          "body_sha256": "cacf9104ef7dba8632c174267d15b8d4fb3a49951abed4e831bcedcdf57c5a41"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -605,23 +1005,43 @@
       "start": 87308032,
       "end": 87310653,
       "target_body_sha256": "8e886aeed29a011f49bb7ec49df5a8a38cad05baf6c84fb3010f02e87d0cec8e",
-      "evidence": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-subaccount-layout-placement/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer functions and layout-specific bindings",
       "boundary_basis": "Complete node #115 FDE and rustc 1.95.0 STT_FUNC with every relocation independently bound",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-subaccount/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 4737,
+        "path": "research/work-items/RE-010-i3924-subaccount-layout-placement/linked.bin",
+        "encoding": "binary",
+        "offset": 2491,
         "length": 2621,
-        "body_sha256": "498f555bf4e25e86f93ab6f33109a7e2612003f3620f521f0dfabf4151b6d7bc"
+        "body_sha256": "8e886aeed29a011f49bb7ec49df5a8a38cad05baf6c84fb3010f02e87d0cec8e"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-subaccount-5343700",
+        "label": "Action dispatch recording create_sub_account handler (0x5343700)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 87308032,
+        "end": 87310653,
+        "target_body_sha256": "8e886aeed29a011f49bb7ec49df5a8a38cad05baf6c84fb3010f02e87d0cec8e",
+        "evidence": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 FDE and rustc 1.95.0 STT_FUNC with every relocation independently bound",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-subaccount/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4737,
+          "length": 2621,
+          "body_sha256": "498f555bf4e25e86f93ab6f33109a7e2612003f3620f521f0dfabf4151b6d7bc"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-subaccount/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
