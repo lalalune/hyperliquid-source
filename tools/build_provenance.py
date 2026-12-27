@@ -342,7 +342,7 @@ def derive(data):
         f.exact('string.overflow_panic', msg, off, n)
     ub = data.find(b'unsafe precondition(s) violated')
     f.exact('string.ub_checks_message_present', ub >= 0, ub if ub >= 0 else None)
-    for (triple,), (off, n) in grouped(data, rb'(x86_64-unknown-linux-(?:gnu|musl))').items():
+    for (triple,), (off, n) in grouped(data, rb'(x86_64-unknown-linux-(?:gnu|musl))(?![A-Za-z0-9_-])').items():
         f.exact('string.target_triple', triple, off, n)
     if '.gcc_except_table' in by_name:
         f.exact('section.gcc_except_table_size', by_name['.gcc_except_table']['size'],
