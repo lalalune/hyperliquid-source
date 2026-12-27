@@ -7,6 +7,7 @@ and a later packet can replace a row by a better comparison of the same
 function and keep the old row as its `prior_candidate`. None of that is a
 defect of the older packet, so registry files are compared by content.
 """
+import copy
 import json
 from pathlib import Path
 
@@ -34,7 +35,11 @@ def _records(path):
     key = path, 'json'
     if key not in _cache:
         _cache[key] = loads_evidence(_read(path))
-    return _cache[key]
+    # Return a copy: the cached parse is shared process-wide, so
+    # handing it out directly let any caller mutate the cached
+    # records (and every later reader, e.g. replaced()/measure())
+    # by mutating what it was given.
+    return copy.deepcopy(_cache[key])
 
 
 def _target(row):
@@ -84,7 +89,9 @@ def replaced(row):
         for key in reference['pointer']:
             prior = prior[key]
     if all(key in prior for key in INTERVAL):
-        return prior
+        # Copy: prior may be the caller's own prior_candidate
+        # dict; returning it directly aliased the caller's row.
+        return copy.deepcopy(prior)
     shared = {k: v for k, v in row.items() if k != 'prior_candidate'}
     if prior.get('component', row.get('component')) != row.get('component'):
         shared.pop('dependency', None)  # the tag belongs to the new owner
