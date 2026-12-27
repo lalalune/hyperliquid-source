@@ -475,6 +475,19 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x01 and window[pos] in (0xC8, 0xC9, 0xCA, 0xCB) and not opsize and not rep and not repne:
+            name = {0xC8: "monitor", 0xC9: "mwait", 0xCA: "clac", 0xCB: "stac"}[window[pos]]
+            pos += 1
+            return finish(name)
+        if two == 0x01 and window[pos] == 0xF0 and repne and not opsize and not rep:
+            pos += 1
+            return finish("umwait")
+        if two == 0x01 and window[pos] == 0xF1 and opsize and not rep and not repne:
+            pos += 1
+            return finish("tpause")
+        if two == 0xAE and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 6 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("umonitor")
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1300,6 +1313,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("monitor", "mwait", "clac", "stac", "umonitor", "umwait", "tpause"):
+            if op in ("clac", "stac"):
+                self.ac_flag = op == "stac"
+            elif op in ("umwait", "tpause"):
+                self.cf = False
         else:
             self.step_vector(row, op)
         return row.next
