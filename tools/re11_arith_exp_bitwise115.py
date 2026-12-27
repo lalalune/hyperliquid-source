@@ -22,6 +22,21 @@ their libc contract; panic helpers are boundaries named by the message text they
 programs, the binary is never executed) and compares every case with one pure-Python reconstruction.
 Negative controls show that wrong reconstructions, corrupted code bytes and bad inputs are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -83,7 +98,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -92,7 +107,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         _require_fields(self, 'secs', 'data', 'imports')
@@ -2645,7 +2660,7 @@ EX_EXPECTED_CALLS = {EX_EXP_BODY: [(0x298f7b1, "direct", EX_POW)]}  # every othe
 def ex_role(f):
     if f == EX_POW:
         return "0xa", "256-bit wrapping square-and-multiply power, exponent consumed in place (inferred role)"
-    op = next(op for op in EX_OPS if EX_HANDLERS[op][0] == f)
+    op = _next_required((op for op in EX_OPS if EX_HANDLERS[op][0] == f), 'op matching EX_HANDLERS[op][0] == f')
     return f"{op:#x}", EX_HANDLERS[op][1] + " handler (inferred name)"
 
 
@@ -2928,8 +2943,8 @@ def input_controls(image):
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     # .bss, not .tbss: TLS NOBITS addresses alias the file-backed sections that follow them
-    bss = next(s for s in image.secs if s["type"] == 8 and s["name"] == ".bss")
-    good = next(c for c in ex_exp_cases() if len(c["stack"]) >= 2)
+    bss = _next_required((s for s in image.secs if s["type"] == 8 and s["name"] == ".bss"), 's matching s["type"] == 8 and s["name"] == ".bss"')
+    good = _next_required((c for c in ex_exp_cases() if len(c["stack"]) >= 2), 'c matching len(c["stack"]) >= 2')
     m = Machine(image)
     end = image.text["address"] + image.text["size"]
     checks = (
