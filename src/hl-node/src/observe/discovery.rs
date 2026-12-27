@@ -8,7 +8,7 @@ use super::{
 };
 use net_utils::PeerEntry;
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     io,
     net::{Ipv4Addr, SocketAddrV4, TcpStream},
     thread,
@@ -46,10 +46,42 @@ pub(super) fn connect(
 pub(super) struct Search {
     queried: BTreeSet<Ipv4Addr>,
     selected: BTreeSet<Ipv4Addr>,
+    // INFERRED #115 RE-012-peer-ingress. Only filtered referrals from
+    // startup, at most MAX_NEW rows total. No sessions or trust inputs.
+    startup: BTreeMap<Ipv4Addr, Vec<PeerEntry>>,
 }
 
 impl Search {
-    pub(super) fn from_root(
+    pub(super) fn for_state(
+        &mut self,
+        config: &GossipConfigInner,
+        ip: Ipv4Addr,
+        bind: Option<Ipv4Addr>,
+    ) -> Result<Vec<PeerEntry>, NodeError> {
+        let rows = self.from_root(config, ip, bind)?;
+        if !rows.is_empty() {
+            self.startup.insert(ip, rows.clone());
+        }
+        Ok(rows)
+    }
+
+    // The live worker starts at the roots again (0x5a84f2c). Only on
+    // its failed-greeting edge (0x5a859be) can a root supply candidates.
+    // Reuse its filtered reply once, even when the shared budget is full.
+    pub(super) fn for_stream(
+        &mut self,
+        config: &GossipConfigInner,
+        ip: Ipv4Addr,
+        bind: Option<Ipv4Addr>,
+    ) -> Result<Vec<PeerEntry>, NodeError> {
+        if let Some(rows) = self.startup.remove(&ip) {
+            eprintln!("{ip} Peers: startup referrals queued for live={}", rows.len());
+            return Ok(rows);
+        }
+        self.from_root(config, ip, bind)
+    }
+
+    fn from_root(
         &mut self,
         config: &GossipConfigInner,
         ip: Ipv4Addr,
