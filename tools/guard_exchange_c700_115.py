@@ -37,7 +37,17 @@ def _exact(value, name):
     return value
 
 
+def _pinned_masks():
+    # MASK32/MASK64 are the dword/qword widths: rebound or
+    # deleted masks exchanged the slot at a foreign width and
+    # tested the gate at a foreign width (or crashed raw).
+    if globals().get("MASK32") != (1 << 32) - 1 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("mask constants are not the pinned widths")
+
+
 def _u32(value, name="value"):
+    _pinned_masks()
     return _exact(value, name) & MASK32
 
 
@@ -48,6 +58,7 @@ def _flag(value):
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
+    _pinned_masks()
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -127,6 +138,7 @@ def guard_exchange(state, value):
     argument, which the exchange never dereferences.
     """
     _exact_dict(state, "state", {"gate", "object"})
+    _pinned_masks()
     if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
         # Gate closed: the value dword is never read.
         return 0
