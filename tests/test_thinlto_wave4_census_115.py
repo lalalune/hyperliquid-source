@@ -28,7 +28,7 @@ class ThinLtoWave4Census115Tests(unittest.TestCase):
     def test_packet_verifies_and_manifest(self):
         self.mod.verify()
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 5)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines if ln.strip()}, {'README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json'})
         for line in lines:
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
