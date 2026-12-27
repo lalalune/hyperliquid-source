@@ -112,7 +112,16 @@ def height_stores(data, lo, hi):
         if modrm & 7 == 4 or rm == 5:  # SIB (rsp-based) or rbp frame slot
             continue
         out.append(va)
-    return out
+    for m in re.finditer(rb'[\x48\x49\x4c\x4d]\x89([\x80-\xbf])\x28\x00\x00\x00', code):
+        va = base + m.start()
+        if not lo <= va < hi:
+            continue
+        rex, modrm = code[m.start()], code[m.start() + 2]
+        rm = (modrm & 7) | ((rex & 1) << 3)
+        if modrm & 7 == 4 or rm == 5:  # SIB or rbp frame slot
+            continue
+        out.append(va)
+    return sorted(out)
 
 
 def bind(data, fdes):
