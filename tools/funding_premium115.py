@@ -378,6 +378,27 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 3 and vex_pp == 1 and vex_l and not vex_w
+                and vex_op in (0x38, 0x39, 0x46)
+                and (vex_op != 0x39 or vex_v == 0)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            if vex_op == 0x39:
+                return finish("vextracti128", rm, ("x", reg), 16,
+                              target=value)
+            name = "vinserti128" if vex_op == 0x38 else "vperm2i128"
+            return finish(name, ("x", reg), rm, 32, cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1203,6 +1224,37 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vextracti128", "vinserti128", "vperm2i128"):
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = list(self.xmm)
+            mask128 = (1 << 128) - 1
+            if op == "vextracti128":
+                half = ymm[row.b[1]] >> (128 * (row.target & 1)) & mask128
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = half
+                else:
+                    self.memory.write(self.address(row.a), 16, half)
+            else:
+                if row.b[0] == "x":
+                    source = ymm[row.b[1]] if op == "vperm2i128" else self.xmm[row.b[1]]
+                elif op == "vperm2i128":
+                    source = int.from_bytes(
+                        self.memory.bytes_at(self.address(row.b), 32), "little")
+                else:
+                    source = self.vector(row.b)
+                if op == "vinserti128":
+                    shift = 128 * (row.target & 1)
+                    result = (ymm[row.cc] & ~(mask128 << shift)
+                              | (source & mask128) << shift)
+                else:
+                    halves = [ymm[row.cc] & mask128, ymm[row.cc] >> 128,
+                              source & mask128, source >> 128]
+                    low = 0 if row.target & 8 else halves[row.target & 3]
+                    high = 0 if row.target & 128 else halves[row.target >> 4 & 3]
+                    result = low | high << 128
+                ymm[row.a[1]] = result & ((1 << 256) - 1)
+                self.xmm[row.a[1]] = result & mask128
         else:
             self.step_vector(row, op)
         return row.next
