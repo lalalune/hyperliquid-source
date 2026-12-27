@@ -23,6 +23,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -236,7 +255,7 @@ def sections(data):
     if e_shoff and (e_shnum == 0 or e_shstrndx == 0xffff):
         if e_shentsize < 64 or e_shoff + e_shentsize > len(data):
             raise ValueError('Invalid or unsupported ELF section table')
-        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff)
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = _unpack_from_strict('<IIQQQQIIQQ', data, e_shoff)
         if e_shnum == 0:
             e_shnum = _sh0_size
         if e_shstrndx == 0xffff:
@@ -244,7 +263,7 @@ def sections(data):
     raw = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        name, typ, flags, addr, offset, size = struct.unpack_from(
+        name, typ, flags, addr, offset, size = _unpack_from_strict(
             '<IIQQQQ', data, off)
         raw.append((name, typ, flags, addr, offset, size))
     strbase, strsize = raw[e_shstrndx][4], raw[e_shstrndx][5]
@@ -302,7 +321,7 @@ def rel32_census(data, secs, targets):
     for i in range(len(blob) - 5):
         op = blob[i]
         if op in (0xe8, 0xe9):
-            rel = struct.unpack_from('<i', blob, i + 1)[0]
+            rel = _unpack_from_strict('<i', blob, i + 1)[0]
             tgt = base + i + 5 + rel
             if tgt in found:
                 found[tgt].append((base + i, 'call' if op == 0xe8
@@ -317,7 +336,7 @@ def rip_census(data, secs, table, globals_map):
     found = {name: [] for name in globals_map}
     wanted = {g: name for name, g in globals_map.items()}
     for i in range(len(blob) - 4):
-        disp = struct.unpack_from('<i', blob, i)[0]
+        disp = _unpack_from_strict('<i', blob, i)[0]
         tgt = base + i + 4 + disp
         if tgt in wanted:
             found[wanted[tgt]].append(base + i + 4)
