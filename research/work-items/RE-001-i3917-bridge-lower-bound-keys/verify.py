@@ -176,7 +176,18 @@ def rows_for_registry(document):
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ python3 verify.py --build', 'two clean builds agree, 1771 compiled bytes', '0x35c0bd0 287 bytes, 283 equal outside 1 operands: btree NodeRef::lower_bound, 1-byte fieldless-enum key, 24-byte value [stand-in types]', '0x35c0f20 697 bytes, 693 equal outside 1 operands: btree NodeRef::lower_bound, 1-byte niche-enum key (16 variants, variant 15 holds an 8-value enum), 24-byte value [stand-in types]', '0x35c0a10 437 bytes, 433 equal outside 1 operands: btree NodeRef::lower_bound, 12-byte (i32, u32, u32) time key, 24-byte value [stand-in types]', '0x4d38e70 350 bytes, 346 equal outside 1 operands: btree NodeRef::lower_bound, BTreeSet of 4-byte address references (&Ipv4Addr) [stand-in types]', "4 functions, 1771 bytes; {'byte_flips_rejected': 1771, 'omitted_operands_rejected': 4}", 'exit 0', '$ python3 verify.py', '0x35c0bd0 287 bytes, 283 equal outside 1 operands: btree NodeRef::lower_bound, 1-byte fieldless-enum key, 24-byte value [stand-in types]', '0x35c0f20 697 bytes, 693 equal outside 1 operands: btree NodeRef::lower_bound, 1-byte niche-enum key (16 variants, variant 15 holds an 8-value enum), 24-byte value [stand-in types]', '0x35c0a10 437 bytes, 433 equal outside 1 operands: btree NodeRef::lower_bound, 12-byte (i32, u32, u32) time key, 24-byte value [stand-in types]', '0x4d38e70 350 bytes, 346 equal outside 1 operands: btree NodeRef::lower_bound, BTreeSet of 4-byte address references (&Ipv4Addr) [stand-in types]', "4 functions, 1771 bytes; {'byte_flips_rejected': 1771, 'omitted_operands_rejected': 4}", 'exit 0']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(argv=None):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--write", action="store_true")
