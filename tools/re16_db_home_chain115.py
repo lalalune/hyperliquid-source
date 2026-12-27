@@ -13,6 +13,21 @@ a chosen outcome).  Each case is compared with the pure-Python reconstruction `m
 symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.  Role
 names are inferences, not proven by any string.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -77,7 +92,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -86,7 +101,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         _require_fields(self, "data", "secs", "imports")
@@ -2031,7 +2046,7 @@ def static_evidence(image):
         rets = [va for va, fm in decoded if fm["op"] == 0xc3]
         if len(rets) != 1:
             fail("expected exactly one ret")
-        pad = next(va for va, fm in decoded if va > rets[0])
+        pad = _next_required((va for va, fm in decoded if va > rets[0]), 'va matching va > rets[0]')
         fns[which] = {"start": f"{lo:#x}", "fde_end": f"{hi:#x}", "fde_bytes": hi - lo,
                       "sha256": hashlib.sha256(image.code(lo, hi - lo)).hexdigest(), "instructions": len(decoded),
                       "ret": f"{rets[0]:#x}", "landing_pad_start": f"{pad:#x}"}
@@ -2139,11 +2154,11 @@ def plan_errors(which, plan, mode_zero, aborted, mut=""):
 def plan_controls(rows_by_func):
     """Mutate real plans; every mutation must violate an invariant (counts how many do)."""
     out = []
-    a = next(plan_of(g["calls"]) for c, w, g, ok in rows_by_func["a"] if plan_of(g["calls"]) == ("is_dir", "is_dir", "remove_dir"))
-    b1 = next(plan_of(g["calls"]) for c, w, g, ok in rows_by_func["b"]
-              if not g["abort"] and c["mode"] & 0xff and "op_09e0" in plan_of(g["calls"]))
-    b0 = next(plan_of(g["calls"]) for c, w, g, ok in rows_by_func["b"] if not g["abort"] and not c["mode"] & 0xff)
-    d = next(plan_of(g["calls"]) for c, w, g, ok in rows_by_func["d"] if not g["abort"])
+    a = _next_required((plan_of(g["calls"]) for c, w, g, ok in rows_by_func["a"] if plan_of(g["calls"]) == ("is_dir", "is_dir", "remove_dir")), 'plan_of(g["calls"]) matching plan_of(g["calls"]) == ("is_dir", "is_dir", "remove_dir")')
+    b1 = _next_required((plan_of(g["calls"]) for c, w, g, ok in rows_by_func["b"]
+              if not g["abort"] and c["mode"] & 0xff and "op_09e0" in plan_of(g["calls"])), 'plan_of(g["calls"]) matching not g["abort"] and c["mode"] & 0xff and "op_09e0" in plan_of(g["calls"])')
+    b0 = _next_required((plan_of(g["calls"]) for c, w, g, ok in rows_by_func["b"] if not g["abort"] and not c["mode"] & 0xff), 'plan_of(g["calls"]) matching not g["abort"] and not c["mode"] & 0xff')
+    d = _next_required((plan_of(g["calls"]) for c, w, g, ok in rows_by_func["d"] if not g["abort"]), 'plan_of(g["calls"]) matching not g["abort"]')
     tests = (
         ("a: remove_dir before the second probe", "a", ("is_dir", "remove_dir", "is_dir"), False, False),
         ("a: remove_dir twice", "a", a + ("remove_dir",), False, False),
