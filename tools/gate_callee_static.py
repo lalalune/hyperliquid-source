@@ -19,6 +19,21 @@ binary-wide census starts from a raw byte scan of .text (a superset
 of every instruction-boundary reference) and validates each candidate
 against the decoded rows of its containing FDE.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -164,7 +179,7 @@ def _rela_entries(data, secs):
 def _dynsym_name(data, secs, index):
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = _next_required((i for i, s in enumerate(secs) if s['type'] == 11), "i matching s['type'] == 11")
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
@@ -390,7 +405,7 @@ def _export_name(name, start, end):
 
 def _raw_slot_scan(data, secs, slot):
     """Raw rip-relative references to `slot` in .text (superset scan)."""
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
     blob = data[fo0:fo0 + size]
     out = {}
