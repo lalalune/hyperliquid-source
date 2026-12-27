@@ -66,6 +66,8 @@ recorded exactly as decoded.
 """
 
 from __future__ import annotations
+import os
+import sys
 
 import bisect
 import hashlib
@@ -972,11 +974,27 @@ def generate():
 
 
 if __name__ == '__main__':
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--generate', action='store_true')
-    args = parser.parse_args()
-    if args.generate:
-        generate()
-    else:
-        print(json.dumps(analyze(), indent=1, sort_keys=True))
+    try:
+        import argparse
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--generate', action='store_true')
+        args = parser.parse_args()
+        if args.generate:
+            generate()
+        else:
+            print(json.dumps(analyze(), indent=1, sort_keys=True))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
