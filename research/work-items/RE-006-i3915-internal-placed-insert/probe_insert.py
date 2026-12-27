@@ -71,8 +71,17 @@ def find(objects, pattern):
 def extract(hit):
     obj, name, sh, pos, size = hit
     data, spans = obj.body(sh, pos, size)
-    fields = [dict(offset=k-pos, width=4, kind=kind, addend=add, symbol=obj.symbol(sym))
-              for k, (kind, sym, add) in sorted(obj.relocations(sh).items()) if pos <= k < pos+size]
+    fields = []
+    for k, (kind, sym, add) in sorted(obj.relocations(sh).items()):
+        if not pos <= k < pos+size:
+            continue
+        need(k + 4 <= pos + size, "relocation field crosses the function end")
+        need(kind in (4, 9), "relocation kind is not a 4-byte PC-relative field")
+        need(add == -4, "relocation addend is not -4")
+        need(not fields or fields[-1]["offset"] + 4 <= k - pos,
+             "relocation fields overlap")
+        fields.append(dict(offset=k-pos, width=4, kind=kind, addend=add,
+                           symbol=obj.symbol(sym)))
     need(tuple((r["offset"], 4) for r in fields) == spans, "compiler spans")
     frame = obj.frame(sh, pos)
     need(frame["range"] == size, "compiler extent")
