@@ -11,6 +11,17 @@ import re
 import struct
 import subprocess
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -155,7 +166,7 @@ def run(target=TARGET):
                                         f'--stop-address={lo + LENGTH}', str(target)],
                                        text=True, timeout=30)
         # Remove only the input-path banner, retaining original native lines.
-        text = '\n'.join(line for line in text.splitlines()
+        text = '\n'.join(line for line in _evidence_lines(text)
                          if not line.endswith('file format elf64-x86-64')) + '\n'
         native[f'native-{lo:x}.txt'] = text
         regions.append(check_native(elf, i, text))
