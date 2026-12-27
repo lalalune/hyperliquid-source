@@ -14,6 +14,8 @@ PACKET_DIR = REPO_ROOT / "research/work-items/RE-012-i3927-node-runtime-first-pa
 
 class NodeRuntimeWave14Tests(unittest.TestCase):
     def test_manifest_and_offline_lockfile(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/dep/Cargo.toml', 'harness/dep/src/lib.rs', 'harness/src/main.rs', 'placed.bin', 'records.json', 'verify.py'])
         lock = (PACKET_DIR / "harness/Cargo.lock").read_text(encoding="utf-8")
         self.assertNotIn("registry+", lock)
         manifest = PACKET_DIR / "MANIFEST.sha256"
