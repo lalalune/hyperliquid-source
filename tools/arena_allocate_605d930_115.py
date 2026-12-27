@@ -46,6 +46,13 @@ VTABLE_SLOT = 0x64D1FC8
 def _exact_qword(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
+    # MASK64 is the window's 64-bit width: rebound, the size and
+    # both fields were read and carved at the wrong width (a
+    # zero mask made every carve a no-op returning end 0);
+    # deleted, it crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("arena mask constant is not the qword mask")
     return value & MASK64
 
 
