@@ -69,7 +69,10 @@ class SsoList:
         return len(self.data)
 
     def address_kind(self, i):
-        if type(i) is not int or i < 0:
+        # Slot i exists only below len(data): the one-past-the-end
+        # index and beyond reported inline/heap storage for a slot
+        # slot()/store() refuse, so the boundary matches _index.
+        if type(i) is not int or i < 0 or i >= len(self.data):
             raise IndexError("slot index out of range")
         return "inline" if i <= INLINE_CAPACITY - 1 else "heap"
 
