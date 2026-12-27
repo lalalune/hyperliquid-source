@@ -3479,7 +3479,7 @@ PINNED_ROWS_PARTIAL = {
     },
 }
 
-_LINE_RE = re.compile(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s)+)(.*)$')
+_LINE_RE = re.compile('^\\s*([0-9a-f]+):\\s*((?:[0-9a-f]{2}\\s)+)(.*)\\Z', flags=re.ASCII)
 
 
 def _hx(value):
@@ -3635,7 +3635,7 @@ for _n8 in ('al', 'ah', 'bl', 'bh', 'cl', 'ch', 'dl', 'dh',
     _REG_WIDTH[_n8] = 1
 
 _MEMFULL_RE = re.compile(
-    r'^(-?0x[0-9a-f]+)?\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\)$')
+    '^(-?0x[0-9a-f]+)?\\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\\)\\Z', flags=re.ASCII)
 _STORE_BASES = {'mov', 'movabs', 'movups', 'movaps', 'movdqa', 'movdqu',
                 'movupd', 'movapd', 'movsd', 'movss'}
 _XMM_STORES = {'movups', 'movaps', 'movdqa', 'movdqu', 'movupd', 'movapd'}
