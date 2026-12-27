@@ -81,7 +81,7 @@ def release_control(count, flag_nonzero):
     # before comparing or reporting the old count. A bool count
     # must not alias 1 (the destroy-helper arm).
     count = _exact(count, "count", MASK64)
-    if count == SENTINEL:
+    if count == 0x100000001:  # pinned sentinel qword
         return [("zero_count",), ("call_vtable_slot_0x10",),
                 ("call_vtable_slot_0x18",)]
     form = ("decrement_plain" if _flag_byte(flag_nonzero)
