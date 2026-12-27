@@ -101,9 +101,9 @@ def lea_refs(data, target):
         raise ValueError('lea census requires exact bytes data and int target')
     base, code = text(data)
     out = []
-    for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
-        i = m.start()
-        if i + 7 <= len(code) and base + i + 7 + struct.unpack_from('<i', code, i + 3)[0] == target:
+    for m in re.finditer(rb'(?:[\x40-\x4f])?\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
+        i, size = m.start(), m.end() - m.start() + 4
+        if i + size <= len(code) and base + i + size + struct.unpack_from('<i', code, m.end())[0] == target:
             out.append(base + i)
     return out
 
