@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Verify one E114A payload helper's fixed 40-byte result envelope."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -45,7 +60,7 @@ def require(ok, message):
 
 
 def section_at(all_sections, name):
-    return next(s for s in all_sections if s['name'] == name and s['type'] != 8)
+    return _next_required((s for s in all_sections if s['name'] == name and s['type'] != 8), "s matching s['name'] == name and s['type'] != 8")
 
 
 def read_at(data, section, address, size):
@@ -56,7 +71,7 @@ def read_at(data, section, address, size):
 
 
 def relocations(data, all_sections):
-    section = next(s for s in all_sections if s['name'] == '.rela.dyn')
+    section = _next_required((s for s in all_sections if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     require(section['size'] % 24 == 0, '.rela.dyn has a non-RELA64 size')
     found = {}
     for offset in range(section['offset'], section['offset'] + section['size'], 24):
