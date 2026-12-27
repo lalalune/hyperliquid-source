@@ -121,6 +121,54 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -589,7 +637,7 @@ def fde_extents():
     for line in text.splitlines():
         if 'pc=' not in line:
             continue
-        needle = line.split('pc=')[1].split()[0]
+        needle = _ascii_ws_split(line.split('pc=')[1])[0]
         lo, hi = needle.split('..')
         if int(lo, 16):
             extents.append((int(lo, 16), int(hi, 16)))
@@ -622,7 +670,7 @@ def disasm_rows(data, start, end):
         if match:
             va = int(match.group(1), 16)
             raw = bytes.fromhex(match.group(2))
-            rows[va] = (raw, match.group(3).strip())
+            rows[va] = (raw, _ascii_ws_strip(match.group(3)))
     return rows
 
 
@@ -797,7 +845,7 @@ def tail_census(data):
         if raw[0] in (0xE8, 0xE9) or \
                 (raw[0] == 0x0F and 0x80 <= raw[1] <= 0x8F) or \
                 0x70 <= raw[0] <= 0x7F or raw[0] == 0xEB:
-            verified[hex(va)] = text.split()[0]
+            verified[hex(va)] = _ascii_ws_split(text)[0]
     pred = rows.get(0x5CE069A)
     if pred is None:
         raise AssertionError('tail fall-through pred missing')
@@ -810,7 +858,7 @@ def tail_census(data):
         'verified': verified,
         'fallthrough': {
             'predecessor': '0x5ce069a',
-            'predecessor_text': ptext.split()[0],
+            'predecessor_text': _ascii_ws_split(ptext)[0],
             'lands_on': hex(TAIL)},
     }
 
@@ -832,7 +880,7 @@ def tag3_store_census(data):
 
 
 def _writes_reg(text, regs):
-    t = text.strip()
+    t = _ascii_ws_strip(text)
     for prefix in ('lock ', 'rep ', 'repz ', 'repnz '):
         if t.startswith(prefix):
             t = t[len(prefix):]
@@ -841,9 +889,9 @@ def _writes_reg(text, regs):
                     'ret') or mnemonic.startswith('j'):
         return False
     if ',' in t:
-        return t.rsplit(',', 1)[1].strip() in regs
+        return _ascii_ws_strip(t.rsplit(',', 1)[1]) in regs
     parts = t.split(' ', 1)
-    return len(parts) == 2 and parts[1].strip() in regs
+    return len(parts) == 2 and _ascii_ws_strip(parts[1]) in regs
 
 
 def reg_write_scan(data, lo, hi, regs):
@@ -1016,7 +1064,7 @@ def frame_lines(spans):
     for line in text.splitlines():
         if 'pc=' not in line:
             continue
-        needle = line.split('pc=')[1].split()[0]
+        needle = _ascii_ws_split(line.split('pc=')[1])[0]
         lo, hi = needle.split('..')
         if (int(lo, 16), int(hi, 16)) in spans:
             lines.append(line)
