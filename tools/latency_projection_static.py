@@ -13,6 +13,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-latency-projection'
@@ -174,13 +199,13 @@ def generate(binary,output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
-        rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
+        rows=[l for l in _split_ascii_lines(frames) if f'pc={START:016x}..{END:016x}' in l]
         if len(rows)!=1:raise ValueError('native latency FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
         ins=decode_export(asm,START,END,read(data,START,END-START)[1])
         if len(ins)!=143 or not set(RIP)|set(DIRECT)<=set(ins):raise ValueError('native latency instruction disagreement')
         raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True)
-        rels=[l for l in raw.splitlines() if any(l.startswith(f'{a:016x} ') for a in BINDINGS)]
+        rels=[l for l in _split_ascii_lines(raw) if any(l.startswith(f'{a:016x} ') for a in BINDINGS)]
         if len(rels)!=len(BINDINGS):raise ValueError('native latency relocations disagreement')
         for name,value in [('entry.objdump.txt',asm.replace(str(snapshot),'<authenticated-node115>')),('frames.txt','\n'.join(rows)+'\n'),('selected-relocations.txt','\n'.join(rels)+'\n')]:
             (output/name).write_bytes(value.encode('utf-8'))
