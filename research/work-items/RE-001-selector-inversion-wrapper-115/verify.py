@@ -188,7 +188,25 @@ def check_tests():
     print("ok: model tests")
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['FDE records for the selector-inversion wrapper windows (from .eh_frame, CIE at the', '.eh_frame start, file offset 0xca6ed8, augmentation "zR"; FDE', 'initial_location uses pcrel sdata4, range uses sdata4):', '', "wrapper 0x5ebd130..0x5ebd1b8 (136 bytes):  FDE file offset 0xffccac, total 28 bytes, length field 0x18, no LSDA field; the FDE range covers the stack-canary failure call at 0x5ebd1b3, which is part of the function's epilogue handling", 'selector 0x5f6c2a0..0x5f6c2f3 (83 bytes):  FDE file offset 0x1004db0, total 20 bytes, length field 0x10, no LSDA field']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocations for the selector-inversion wrapper windows (from .rela.dyn and .rela.plt):', '', 'wrapper 0x5ebd130: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', 'selector 0x5f6c2a0: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', '', 'The wrapper is reached only through its three direct calls (sites', '0x5ebd203, 0x5ec9076, 0x5ec9394); it is never tail-jumped to and never', 'referenced through a function-pointer slot. The wrapper itself makes', 'exactly one direct call, to the index selector 0x5f6c2a0 at site', '0x5ebd196, plus a PLT call to the stack check; it makes no tail jumps.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
