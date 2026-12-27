@@ -86,14 +86,21 @@ def _exact_field(record, name):
 def _check_fdes(fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
+    starts = set()
     for fde in fdes:
         if type(fde) is not dict:
             raise ValueError('fde record is not an exact start/end record')
-        _exact_va(_exact_field(fde, 'start'), 'fde start')
-        # end is exclusive, so the one-past-the-top spelling is legal.
+        start = _exact_va(_exact_field(fde, 'start'), 'fde start')
         end = _exact_field(fde, 'end')
         if type(end) is not int or not 0 <= end <= MASK64 + 1:
             raise ValueError('fde end is not an exact qword bound')
+        # A duplicate start silently overwrote the earlier end in
+        # string_ties' ends dict (last wins) and function_of's
+        # bisect picked the later record, so the census attributed
+        # sites/segments to whichever duplicate came last.
+        if start in starts:
+            raise ValueError(f'duplicate fde start {start:#x}')
+        starts.add(start)
     return fdes
 
 
