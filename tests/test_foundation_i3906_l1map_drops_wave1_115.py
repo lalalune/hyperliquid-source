@@ -41,6 +41,8 @@ class TestFoundationI3906L1MapDropsWave1(unittest.TestCase):
         cls.bodies = BODIES_PATH.read_bytes()
 
     def test_manifest_and_packet_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-l1map-drops-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/dep/Cargo.toml', 'crate/dep/src/lib.rs', 'crate/src/main.rs', 'evidence.md', 'target_specs.json', 'verify.py', 'verify_result.json'])
         manifest_lines = [l.strip() for l in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if l.strip()]
         self.assertGreaterEqual(len(manifest_lines), 8)
         listed = set()
