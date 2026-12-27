@@ -32,6 +32,14 @@ targets, RIP-relative references, relocations, function extents from
 .eh_frame_hdr, and strings. The captured binary is not executed. objdump and
 readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -143,7 +151,7 @@ def relocation(data, slot):
 def pin(data, va, want, meaning):
     if type(data) is not bytes or type(va) is not int or type(want) is not str or type(meaning) is not str:
         raise ValueError('pin requires exact bytes data, int va and str want/meaning')
-    raw = bytes.fromhex(want)
+    raw = strict_fromhex(want)
     if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -151,7 +159,7 @@ def pin(data, va, want, meaning):
 def jump(data, site, op, length, target):
     if type(data) is not bytes or type(site) is not int or type(op) is not str or type(length) is not int or type(target) is not int:
         raise ValueError('jump requires exact bytes data, int site/length/target and str op')
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+    if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
