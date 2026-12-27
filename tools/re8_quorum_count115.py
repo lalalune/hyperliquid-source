@@ -606,6 +606,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0xDB, 0xDC, 0xDD, 0xDE, 0xDF):
+            sub = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0xDB: "aesimc", 0xDC: "aesenc", 0xDD: "aesenclast", 0xDE: "aesdec", 0xDF: "aesdeclast"}[sub], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0xDF:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("aeskeygenassist", ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1221,6 +1231,65 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("aesenc", "aesenclast", "aesdec", "aesdeclast", "aesimc", "aeskeygenassist"):
+            def gf_mul(a, b):
+                result = 0
+                for _ in range(8):
+                    if b & 1:
+                        result ^= a
+                    a = ((a << 1) ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                return result
+            def sbox_byte(value):
+                inverse = 0
+                if value:
+                    inverse = 1
+                    for _ in range(253):
+                        inverse = gf_mul(inverse, value)
+                result = inverse
+                for shift in (1, 2, 3, 4):
+                    result ^= ((inverse << shift) | (inverse >> (8 - shift))) & 0xFF
+                return (result ^ 0x63) & 0xFF
+            sbox = [sbox_byte(value) for value in range(256)]
+            inv_sbox = [0] * 256
+            for index, value in enumerate(sbox):
+                inv_sbox[value] = index
+            def to_state(value):
+                return [[(value >> (8 * (4 * col + row))) & 0xFF for col in range(4)] for row in range(4)]
+            def from_state(state):
+                return sum(state[row][col] << (8 * (4 * col + row)) for row in range(4) for col in range(4))
+            def mix(state, coeffs):
+                out = [[0] * 4 for _ in range(4)]
+                for row in range(4):
+                    for col in range(4):
+                        value = 0
+                        for k in range(4):
+                            value ^= gf_mul(coeffs[(k - row) % 4], state[k][col])
+                        out[row][col] = value
+                return out
+            source = self.vector(row.b)
+            if op == "aeskeygenassist":
+                words = [(source >> (32 * lane)) & MASK[4] for lane in range(4)]
+                def sub_word(word):
+                    return sum(sbox[(word >> (8 * lane)) & 0xFF] << (8 * lane) for lane in range(4))
+                rotated = ((words[3] >> 8) | (words[3] << 24)) & MASK[4]
+                out_words = [sub_word(words[3]), sub_word(rotated) ^ row.target,
+                             sub_word(words[3]), sub_word(rotated) ^ row.target]
+                self.xmm[row.a[1]] = sum(word << (32 * lane) for lane, word in enumerate(out_words))
+            elif op == "aesimc":
+                self.xmm[row.a[1]] = from_state(mix(to_state(source), (14, 11, 13, 9)))
+            elif op in ("aesenc", "aesenclast"):
+                state = to_state(self.xmm[row.a[1]])
+                state = [[sbox[state[row][(col + row) % 4]] for col in range(4)] for row in range(4)]
+                if op == "aesenc":
+                    state = mix(state, (2, 3, 1, 1))
+                self.xmm[row.a[1]] = from_state(state) ^ source
+            else:
+                state = to_state(self.xmm[row.a[1]])
+                state = [[inv_sbox[state[row][(col - row) % 4]] for col in range(4)] for row in range(4)]
+                if op == "aesdec":
+                    state = mix(state, (14, 11, 13, 9))
+                self.xmm[row.a[1]] = from_state(state) ^ source
         else:
             self.step_vector(row, op)
         return row.next
