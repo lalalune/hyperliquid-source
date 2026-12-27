@@ -8,6 +8,17 @@ mutations of every executed instruction as negative controls. The interpreter se
     python3 tools/hl_quantities_deploy_dispatch_115.py --out research/work-items/RE-009-quantities-deploy-dispatch-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -64,7 +75,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -107,7 +118,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -913,7 +924,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1693,7 +1704,7 @@ SPEC = H + 0x1C000            # char-searcher record for the direct search runs
 
 GOT = dict(memcpy=0x64DF508, dealloc=0x64DF4A0, lookup_a=0x64E6A68, asset=0x64E69B8, rec_check=0x64E4E58, lookup_b=0x64E6C18,
            flag=0x64E6C20, divide=0x64E6AD8, finish=0x64E6C28, account=0x64E6FF8, panic=0x64DF830, panic_str=0x64DF770, memcmp=0x64DF9F8, memchr=0x64DFCB0, slice_panic=0x64DF570)
-FAKE = {name: 0xF0000000 + 0x100 * index for index, name in enumerate(sorted(GOT))}
+FAKE = strict_dict_comp(((name), (0xF0000000 + 0x100 * index)) for index, name in (enumerate(sorted(GOT))))
 DIRECT = dict(find_sep=0x43CD290, emit=0x538CD30, btree_insert=BTREE_FN, post=0x55BD6B0, big=BIG_FN, pair=PAIR_FN, vec_of=0x5ACC8C0,
               per_elem=0x54CA190, drop=0x50F1840, cdd30=0x55CDD30, set_has=0x4EF42F0, map_find=0x4DC31D0, record_at=0x4DA8DA0,
               map_insert=0x4DA8390, map_finish=0x4DA8E10, tree_insert=0x51F3910, hash_key=0x4EF4560, table_find=0x4EFF000, ring_insert=0x57EC4D0)
@@ -2658,10 +2669,10 @@ def evidence(image, out):
             table.write("%#x\t%d\t%#x\t%s\t%s\t%s\n" % (patch[0], patch[1], patch[2], patch[3], patch[4], equivalent_reason(image, patch, executed)))
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(missed))
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    summary = dict(binary_sha256=SHA256, functions={name: hex(start) for start, name in FUNCTIONS}, cases=CASES, detect_cases=DETECT, second_stage=SECOND,
+    summary = dict(binary_sha256=SHA256, functions=strict_dict_comp(((name), (hex(start))) for start, name in (FUNCTIONS)), cases=CASES, detect_cases=DETECT, second_stage=SECOND,
                    executed_instructions=len(executed),
                    callees_stubbed={name: hex(va) for name, va in sorted(DIRECT.items()) if name not in ("pair", "record_at", "map_insert", "map_finish")},
-                   real_functions={name: hex(start) for start, name in FUNCTIONS})
+                   real_functions=strict_dict_comp(((name), (hex(start))) for start, name in (FUNCTIONS)))
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
 
 
