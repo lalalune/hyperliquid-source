@@ -179,6 +179,16 @@ def build_cfoptions_configurable() -> GroupVector:
     The vector starts empty (begin=end=capacity-end=0), so both calls
     take the growth path.
     """
+    # Registered maps/geometry are pinned constants: rebound,
+    # foreign groups were registered at foreign sizes.
+    if globals().get("SSO_LIMIT") != 15 or \
+            globals().get("ELEMENT_SIZE") != 0x30 or \
+            globals().get("MAX_SIZE") != (2**63 - 1) // 48 or \
+            globals().get("MUTABLE_MAP") != 0x6506B20 or \
+            globals().get("MUTABLE_ENTRIES") != 62 or \
+            globals().get("IMMUTABLE_MAP") != 0x6506AE0 or \
+            globals().get("IMMUTABLE_ENTRIES") != 31:
+        raise ValueError("cfoptions constants are not pinned")
     _require_fields('GroupVector', 'IMMUTABLE_ENTRIES', 'IMMUTABLE_MAP', 'MUTABLE_ENTRIES', 'MUTABLE_MAP')
     vec = GroupVector()
     vec.register("MutableCFOptions", 0x20, MUTABLE_MAP, MUTABLE_ENTRIES)
