@@ -405,6 +405,26 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 2 and vex_pp == 1 and not vex_l and not vex_w
+                and vex_op in (0x2C, 0x2D, 0x2E, 0x2F)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("vmaskmov register operand at %#x" % va)
+            name = {0x2C: "vmaskmovps", 0x2D: "vmaskmovpd",
+                    0x2E: "vmaskmovpsout",
+                    0x2F: "vmaskmovpdout"}[vex_op]
+            return finish(name, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1213,6 +1233,25 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vmaskmovps", "vmaskmovpd",
+                    "vmaskmovpsout", "vmaskmovpdout"):
+            size = 8 if op.startswith("vmaskmovpd") else 4
+            mask = self.xmm[row.cc]
+            addr = self.address(row.b)
+            if op.endswith("out"):
+                source = self.xmm[row.a[1]]
+                for lane in range(16 // size):
+                    if mask >> (8 * size * lane + 8 * size - 1) & 1:
+                        self.memory.write(
+                            addr + size * lane, size,
+                            (source >> (8 * size * lane)) & MASK[size])
+            else:
+                result = 0
+                for lane in range(16 // size):
+                    if mask >> (8 * size * lane + 8 * size - 1) & 1:
+                        result |= self.memory.read(
+                            addr + size * lane, size) << (8 * size * lane)
+                self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
