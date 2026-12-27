@@ -46,6 +46,14 @@ line, and exits 1 through fail() naming the failing check,
 the ten-entry MANIFEST included.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import os
@@ -1100,7 +1108,7 @@ def _hex_bytes(raw, what="hex exhibit"):
     line = text[:-1]
     if not re.fullmatch(r"[0-9a-f]+", line) or len(line) % 2:
         raise ValueError("%s is not exact single-line hex" % what)
-    return bytes.fromhex(line)
+    return strict_fromhex(line)
 
 
 def _packet_dir(packet_dir):
@@ -1264,7 +1272,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
@@ -1329,7 +1337,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
                     prev_addr is not None and addr <= prev_addr):
                 raise ValueError("objdump (bad) line is not exact: %r"
                                  % (line,))
-            shown = bytes.fromhex(bad.group(2).replace(" ", ""))
+            shown = strict_fromhex(bad.group(2).replace(" ", ""))
             if claimed is not None and claimed[
                     addr - start:
                     addr - start + len(shown)] != shown:
@@ -1350,8 +1358,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             cont_addr = int(cont.group(1), 16)
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
-            cont_bytes = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+            cont_bytes = strict_fromhex(line.split("\t")[1].strip().replace(" ", ""))
             if cont_addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             if claimed is not None and claimed[
@@ -1373,7 +1380,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
         if prev_addr is not None and addr <= prev_addr:
             raise ValueError("objdump addresses do not increase: %r"
                              % (line,))
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if claimed is not None and claimed[
                 addr - start:addr - start + len(shown)] != shown:
             raise ValueError("objdump bytes != binary at %#x" % addr)
@@ -1534,8 +1541,7 @@ def _objdump_bytes(lines, start, end):
             addr = int(cont.group(1), 16)
             if addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
-            shown = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+            shown = strict_fromhex(line.split("\t")[1].strip().replace(" ", ""))
             out += shown
             expect = addr + len(shown)
             continue
@@ -1547,7 +1553,7 @@ def _objdump_bytes(lines, start, end):
         if addr != expect:
             raise ValueError("instruction addresses do not tile: "
                              "%#x != %#x" % (addr, expect))
-        shown = bytes.fromhex(parsed[1].replace(" ", ""))
+        shown = strict_fromhex(parsed[1].replace(" ", ""))
         out += shown
         expect = addr + len(shown)
     if expect != end or len(out) != end - start:
@@ -1690,7 +1696,7 @@ def _check_packet(packet):
                  "%s nop count is not exact" % name)
         exhibits[name] = (claimed, lines)
     for addr, hexs in BYTE_CHECKS:
-        want = bytes.fromhex(hexs)
+        want = strict_fromhex(hexs)
         inside = [n for n in EXHIBIT_NAMES
                   if EXHIBITS[n][0] <= addr
                   and addr + len(want) <= EXHIBITS[n][1]]
