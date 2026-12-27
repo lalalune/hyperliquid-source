@@ -18,6 +18,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -373,9 +398,9 @@ def indexed_functions(data, secs):
             raise ValueError('selected FDE/index mismatch')
         body, digest = check_body(data, secs, start, f['end'], expected_hash)
         selected[role] = f
-        rows.append((role, hex(start), hex(f['end']),
-                     hex(section_offset(secs, start, len(body), executable=True)),
-                     hex(f['fde']), hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']),
+        rows.append((role, _hex_strict(start), _hex_strict(f['end']),
+                     _hex_strict(section_offset(secs, start, len(body), executable=True)),
+                     _hex_strict(f['fde']), _hex_strict(f['cie']), '' if f['lsda'] is None else _hex_strict(f['lsda']),
                      len(body), digest))
     return selected, rows
 
@@ -425,13 +450,13 @@ def extract_constants(data, secs):
     for name, site, prefix, fmt in specs:
         value, raw = decode_immediate(data, secs, site, prefix, fmt)
         values[name] = value
-        rows.append((name, hex(site), hex(section_offset(secs, site, len(raw))), raw.hex(), value, hex(value)))
+        rows.append((name, _hex_strict(site), _hex_strict(section_offset(secs, site, len(raw))), raw.hex(), value, _hex_strict(value)))
     site = 0x2c2cb8e
     raw = read_va(data, secs, site, 8, executable=True)
     addr = decode_rip(site, raw, b'\xf2\x0f\x5e\x05')
     literal = read_va(data, secs, addr, 8)
     values['volume_divisor'] = struct.unpack('<d', literal)[0]
-    rows.append(('volume_divisor_binary64', hex(addr), hex(section_offset(secs, addr, 8)),
+    rows.append(('volume_divisor_binary64', _hex_strict(addr), _hex_strict(section_offset(secs, addr, 8)),
                  literal.hex(), values['volume_divisor'], ''))
     for name, site, prefix in (
             ('fallback_date', 0x2c2ce16, b'\x4c\x8d\x25'),
@@ -441,8 +466,8 @@ def extract_constants(data, secs):
         addr = decode_rip(site, raw, prefix)
         literal = read_va(data, secs, addr, 4)
         values[name] = struct.unpack('<I', literal)[0]
-        rows.append((name, hex(addr), hex(section_offset(secs, addr, 4)), literal.hex(),
-                     values[name], hex(values[name])))
+        rows.append((name, _hex_strict(addr), _hex_strict(section_offset(secs, addr, 4)), literal.hex(),
+                     values[name], _hex_strict(values[name])))
     # These exact shifts combine with the three extracted multiply constants in
     # time_fields_from_magic. The checks are independent of disassembler text.
     for site, expected in (
@@ -467,7 +492,7 @@ def state_writes(data, secs):
         raw = read_va(data, secs, site, len(expected), executable=True)
         if raw != expected:
             raise ValueError('selected state write changed')
-        rows.append((label, hex(site), hex(section_offset(secs, site, len(raw))),
+        rows.append((label, _hex_strict(site), _hex_strict(section_offset(secs, site, len(raw))),
                      raw.hex(), displacement, width, source))
     return rows
 
@@ -486,7 +511,7 @@ def expiry_writes(data, secs):
         raw = read_va(data, secs, site, len(expected), executable=True)
         if raw != expected:
             raise ValueError('selected expiry write changed')
-        rows.append((label, hex(site), hex(section_offset(secs, site, len(raw))), raw.hex()))
+        rows.append((label, _hex_strict(site), _hex_strict(section_offset(secs, site, len(raw))), raw.hex()))
     return rows
 
 
@@ -512,9 +537,9 @@ def lazy_descriptors(data, secs):
         if struct.unpack('<QQQ', header) != (0, 8, 8):
             raise ValueError('selected callback vtable header changed')
         state_raw = read_va(data, secs, state_va, 4)
-        descriptors.append((role, hex(global_va), hex(section_offset(secs, global_va, 8)),
-                            hex(state_va), state_raw.hex(), struct.unpack('<I', state_raw)[0],
-                            hex(table_va), header.hex()))
+        descriptors.append((role, _hex_strict(global_va), _hex_strict(section_offset(secs, global_va, 8)),
+                            _hex_strict(state_va), state_raw.hex(), struct.unpack('<I', state_raw)[0],
+                            _hex_strict(table_va), header.hex()))
         for suffix, slot, target in zip(('initializer', 'once_first', 'once_second'),
                                         (global_va, table_va + 24, table_va + 32), targets):
             if slot in expectations:
@@ -531,7 +556,7 @@ def check_lazy_relocations(relocations, expectations):
         rtype, sym, addend, file_offset = relocations[slot]
         if (rtype, sym, addend) != (8, 0, target):
             raise ValueError('lazy relocation does not match selected callback')
-        rows.append((role, hex(slot), rtype, hex(addend), hex(file_offset)))
+        rows.append((role, _hex_strict(slot), rtype, _hex_strict(addend), _hex_strict(file_offset)))
     return rows
 
 
@@ -646,7 +671,7 @@ def source_locations(data, secs):
         path = read_va(data, secs, path_va, length)
         if path != expected:
             raise ValueError('source location path changed')
-        rows.append((role, hex(site), raw.hex(), hex(slot), hex(rela_off), hex(path_va),
+        rows.append((role, _hex_strict(site), raw.hex(), _hex_strict(slot), _hex_strict(rela_off), _hex_strict(path_va),
                      length, line, column, path.decode('ascii')))
     return rows
 
@@ -707,11 +732,11 @@ def dispatch_context(data, secs):
                 raise ValueError('dispatch arm prefix changed')
             call_hex = check_direct_call(call_site,
                 read_va(data, secs, call_site, 5, executable=True), target).hex()
-        rows.append((role, hex(site), raw.hex(), hex(bias), default, index, hex(bias + index),
-                     hex(table), hex(slot), hex(section_offset(secs, slot, 4)), slot_raw.hex(),
-                     hex(arm), arm_bytes.hex(), '' if call_site is None else hex(call_site),
-                     call_hex, '' if target is None else hex(target), hex(name_slot),
-                     hex(rela_off), hex(literal), length, name.decode('ascii')))
+        rows.append((role, _hex_strict(site), raw.hex(), _hex_strict(bias), default, index, _hex_strict(bias + index),
+                     _hex_strict(table), _hex_strict(slot), _hex_strict(section_offset(secs, slot, 4)), slot_raw.hex(),
+                     _hex_strict(arm), arm_bytes.hex(), '' if call_site is None else _hex_strict(call_site),
+                     call_hex, '' if target is None else _hex_strict(target), _hex_strict(name_slot),
+                     _hex_strict(rela_off), _hex_strict(literal), length, name.decode('ascii')))
     return rows
 
 
@@ -746,15 +771,15 @@ def generate_evidence(data):
             op, target, used = decode_control(site, raw)
             if not f['start'] <= target < f['end']:
                 raise ValueError('selected local branch leaves FDE')
-            branch_rows.append((role, hex(site), hex(section_offset(secs, site, len(used))),
-                                used.hex(), op, hex(target)))
+            branch_rows.append((role, _hex_strict(site), _hex_strict(section_offset(secs, site, len(used))),
+                                used.hex(), op, _hex_strict(target)))
 
     calls = []
     for role, site, expected in DIRECT_CALLS:
         raw = read_va(data, secs, site, 5, executable=True)
         used = check_direct_call(site, raw, expected)
-        calls.append((role, hex(site), hex(section_offset(secs, site, len(used))),
-                      used.hex(), 'direct', hex(expected), '', '', '', ''))
+        calls.append((role, _hex_strict(site), _hex_strict(section_offset(secs, site, len(used))),
+                      used.hex(), 'direct', _hex_strict(expected), '', '', '', ''))
     slots = ({slot for _, _, slot in INDIRECT_CALLS} |
              {entry[-1] for entry in REGISTER_CALLS} | set(lazy_expectations))
     reloc = checked_relocations(data, unique_section(secs, '.rela.dyn'), slots)
@@ -767,8 +792,8 @@ def generate_evidence(data):
         rtype, sym, addend, rela_off = reloc[slot]
         if rtype not in (6, 8) or (rtype == 8 and sym != 0):
             raise ValueError('unsupported selected relocation')
-        calls.append((role, hex(site), hex(section_offset(secs, site, 6)), raw.hex(),
-                      'rip_slot', hex(slot), rtype, hex(addend), hex(rela_off), symbol_name(data, secs, sym)))
+        calls.append((role, _hex_strict(site), _hex_strict(section_offset(secs, site, 6)), raw.hex(),
+                      'rip_slot', _hex_strict(slot), rtype, _hex_strict(addend), _hex_strict(rela_off), symbol_name(data, secs, sym)))
 
     register_calls = []
     for role, load_site, prefix, call_site, expected_call, expected_slot in REGISTER_CALLS:
@@ -778,8 +803,8 @@ def generate_evidence(data):
         if slot != expected_slot or call != expected_call:
             raise ValueError('selected register-indirect call changed')
         rtype, sym, addend, rela_off = reloc[slot]
-        register_calls.append((role, hex(load_site), load.hex(), hex(call_site), call.hex(),
-                               hex(slot), rtype, hex(addend), hex(rela_off), symbol_name(data, secs, sym)))
+        register_calls.append((role, _hex_strict(load_site), load.hex(), _hex_strict(call_site), call.hex(),
+                               _hex_strict(slot), rtype, _hex_strict(addend), _hex_strict(rela_off), symbol_name(data, secs, sym)))
 
     windows = []
     for role, start, end in WINDOWS:
@@ -787,13 +812,13 @@ def generate_evidence(data):
         if len(owners) != 1:
             raise ValueError('window has no unique selected FDE owner')
         raw = read_va(data, secs, start, end - start, executable=True)
-        windows.append((role, owners[0], hex(start), hex(end),
-                        hex(section_offset(secs, start, len(raw))), raw.hex()))
+        windows.append((role, owners[0], _hex_strict(start), _hex_strict(end),
+                        _hex_strict(section_offset(secs, start, len(raw))), raw.hex()))
 
     bodies = []
     for role, start, end, _ in FDE_PINS:
         raw = read_va(data, secs, start, end - start, executable=True)
-        bodies.append((role, hex(start), hex(end), raw.hex()))
+        bodies.append((role, _hex_strict(start), _hex_strict(end), raw.hex()))
 
     variants = []
     levels = (0, constants['volume_minimum'] - 1, constants['volume_minimum'],
@@ -802,7 +827,7 @@ def generate_evidence(data):
     for volume, present, valid, ordering, found, counter in itertools.product(
             levels, (0, 1), (0, 1), (-1, 0, 1), (0, 1), counts):
         status, mutation = abstract_case(constants, volume, present, valid, ordering, found, counter)
-        variants.append((volume, present, valid, ordering, found, counter, hex(status), mutation))
+        variants.append((volume, present, valid, ordering, found, counter, _hex_strict(status), mutation))
 
     time_rows = []
     billion = constants['nanoseconds_per_second']
