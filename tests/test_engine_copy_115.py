@@ -16,6 +16,8 @@ BINARY = ROOT / "artifacts/node/115/hl-node"
 
 class EngineCopyPacket(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-engine-copy/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../src/exchange/tests/data/whole_call_115.tsv', '../../../tests/test_engine_copy_115.py', 'README.md', 'copy_replay.log', 'copy_replay.py', 'pairs.log', 'pairs.py', 'records.json'])
         rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text().splitlines() if r.strip()]
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
