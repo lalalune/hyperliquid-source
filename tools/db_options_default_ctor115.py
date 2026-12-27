@@ -843,7 +843,7 @@ def verify_cases():
 
 def _bin_path():
     for path in (BIN_WORK, BIN_LFS):
-        if not path.exists():
+        if not path.is_file():
             continue
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
