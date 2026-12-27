@@ -17,6 +17,17 @@ evidence files (prefixed with the layer name). `--out DIR` regenerates every evi
 """
 
 
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
+
 import argparse
 
 import hashlib
@@ -1595,7 +1606,7 @@ def sa_all_cases(per_body=sa_PER_BODY):
 
 def sa_extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(sa_BODIES) + list(sa_REAL) + list(sa_STUBS):
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1825,7 +1836,7 @@ fh_HELPERS = {
 
 fh_COPIES = {0x44f67b0: 0x24599a0, 0x44fb0c0: 0x2458f40, 0x44fb870: 0x24585c0}
 
-fh_FAMILY = {va: "a" for va in fh_HELPERS}
+fh_FAMILY = strict_dict_comp(((va), ("a")) for va in (fh_HELPERS))
 
 for _copy, _base in fh_COPIES.items():
     fh_HELPERS[_copy] = fh_HELPERS[_base]
@@ -2086,7 +2097,7 @@ def fh_all_cases(per_helper=fh_PER_HELPER):
 
 def fh_extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(fh_HELPERS) + list(fh_REAL) + [fh_NEWTYPE]:
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -2640,7 +2651,7 @@ def nt_all_cases(per_body=nt_PER_BODY):
 
 def nt_extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(nt_BODIES) + list(nt_REAL):
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -2788,7 +2799,7 @@ def nt_generate(out, per_body=nt_PER_BODY):
     image = Image(BINARY.read_bytes())
     ext = nt_extents(image)
     static = nt_static_rows(image, ext)
-    msgs = {r["va"]: r["msg"] for r in static}
+    msgs = strict_dict_comp(((r["va"]), (r["msg"])) for r in (static))
     sites = nt_byte_sites(image, ext)
     cases = nt_all_cases(per_body)
     results, bad = nt_evaluate(image, ext, msgs, cases)
@@ -3055,8 +3066,8 @@ def generate(out, layers=None):
         return per
     summary = {
         "binary_sha256": SHA256,
-        "layers": {label: {k: per[label][k] for k in ("cases", "mismatches", "controls", "controls_detected",
-                                                       "outputs_sha256")} for label in per},
+        "layers": strict_dict_comp(((label), ({k: per[label][k] for k in ("cases", "mismatches", "controls", "controls_detected",
+                                                       "outputs_sha256")})) for label in (per)),
         "cases": sum(s["cases"] for s in per.values()),
         "mismatches": sum(s["mismatches"] for s in per.values()),
         "controls": sum(s["controls"] for s in per.values()),
