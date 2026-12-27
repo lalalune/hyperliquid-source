@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reproduce bounded node #115 freeze-state and snapshot evidence without execution."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -316,7 +327,7 @@ def frames_for(data, secs, table, selected):
     by_start = {}
     for fde in raw:
         by_start.setdefault(fde['start'], []).append(fde)
-    indexed = {row['start']: row for row in table}
+    indexed = strict_dict_comp(((row['start']), (row)) for row in (table))
     ordered = []
     for label, start in selected:
         matches = by_start.get(start, [])
