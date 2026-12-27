@@ -30,6 +30,14 @@ branch and call targets, relocation values and strings. The captured binary
 is not executed. objdump and readelf are not started. Addresses are ELF
 virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -152,7 +160,7 @@ def relative_relocations(data):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -170,7 +178,7 @@ def field_table(data):
 def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
-        if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+        if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
         out[hex(site)] = hex(target)
     return out
@@ -207,7 +215,7 @@ def second_matcher(data):
     for name, value in SECOND.items():
         if name == 'ok_tag':
             for site, raw in value.items():
-                if read_va(data, site, 3) != bytes.fromhex(raw):
+                if read_va(data, site, 3) != strict_fromhex(raw):
                     raise ValueError(f'ok tag changed at {site:#x}')
             continue
         first, second, length = value
@@ -229,13 +237,13 @@ KIND_TESTS = {0x3ef3399: ('83f901', 0x3ef339c, '74', 2, 0x3ef33c5),
 def m_read_range(data):
     out = {}
     for site, (cmp, br, op, length, target) in KIND_TESTS.items():
-        if read_va(data, site, 3) != bytes.fromhex(cmp) or read_va(data, br, 1) != bytes.fromhex(op) \
+        if read_va(data, site, 3) != strict_fromhex(cmp) or read_va(data, br, 1) != strict_fromhex(op) \
                 or rel_target(data, br, length) != target:
             raise ValueError(f'number kind test changed at {site:#x}')
     for kind, (site, br, op, length, target, meaning) in RANGE_TESTS.items():
         if read_va(data, site, len(RANGE)) != RANGE:
             raise ValueError(f'kind {kind}: range test changed at {site:#x}')
-        if read_va(data, br, 1) != bytes.fromhex(op) or rel_target(data, br, length) != target:
+        if read_va(data, br, 1) != strict_fromhex(op) or rel_target(data, br, length) != target:
             raise ValueError(f'kind {kind}: range branch at {br:#x} changed')
         out[str(kind)] = meaning
     return out
