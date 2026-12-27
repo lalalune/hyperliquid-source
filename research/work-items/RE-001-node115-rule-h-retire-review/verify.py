@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(COPY))
 import equiv  # noqa: E402
 from byte_progress import load_registry  # noqa: E402
+from packet_files import packet_row  # noqa: E402
 
 failures = []
 
@@ -107,6 +108,9 @@ def main():
     check(all(r['registered_now'] for r in rows), 'every twin is covered by a registry window today')
     for r in false:
         w = r['registered_now']
+        if w['id'].startswith('node115-alt-decode7-'):  # a later packet only filled this row's relocation fields
+            row = packet_row(by_start[r['twin']], 'RE-008-alt-global-votes')
+            w = {**w, 'source': row['source']['path']}
         check(w['end'] - r['twin'] == r['bytes'] and w['source'] == 'research/work-items/RE-008-alt-global-votes/bodies.bin',
               f"{r['twin']:#x} is registered as {w['id']} (RE-008-alt-global-votes) over its full extent")
     agree = [r for r in rows if r.get('copy_record', {}).get('same_reference')]

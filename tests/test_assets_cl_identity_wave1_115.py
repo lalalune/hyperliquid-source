@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import ReplacedRows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
@@ -53,8 +55,10 @@ class AssetsIdentityWave1(unittest.TestCase):
 
     def test_registered_windows_match_packet(self):
         reg = load_registry(ROOT)
+        chain = ReplacedRows(ROOT, reg)
         for w in self.doc['windows']:
             row, = [x for x in reg['windows'] if x['start'] == w['start']]
+            row = chain.pinned(row, lambda old: old['source']['body_sha256'] == w['source']['body_sha256'])
             for field in ('end', 'target', 'component', 'dependency', 'target_body_sha256'):
                 self.assertEqual(row.get(field), w.get(field))
             self.assertEqual(row['source']['body_sha256'], w['source']['body_sha256'])

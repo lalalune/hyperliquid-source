@@ -15,6 +15,7 @@ PKG = HERE.relative_to(Path.cwd()).as_posix()
 sys.path[:0] = ['research/work-items/RE-012-node115-replay-counter-5647da0']
 import census  # noqa: E402  (adds tools and the RE-002 reader helpers to sys.path)
 from census import bp, readers, require, eh_frame_records  # noqa: E402
+import packet_files  # noqa: E402
 
 HASHES, PAYLOAD_DROP, DISPATCH, CALLER = 0x5647720, 0x5637a00, 0x4e46b50, 0x5a34472
 SIZE = 1656
@@ -141,7 +142,8 @@ def main():
     registry = bp.load_registry(Path.cwd())
     rows = [w for w in registry['windows'] if w['target'] == 'node115'
             and w['start'] < HASHES + SIZE and w['end'] > HASHES]
-    require(rows == [window], 'registered window')
+    # A later packet may have filled the relocation fields; this one's row is then its history.
+    require([packet_files.packet_row(w, HERE.name) for w in rows] == [window], 'registered window')
     require(registry['evidence_sha256'][window['evidence']] == bp.digest(payload.encode()) and
             registry['evidence_sha256'][window['source']['path']] == bp.digest(body), 'evidence pins')
     print('registered', WINDOW, 'in', SHARD)

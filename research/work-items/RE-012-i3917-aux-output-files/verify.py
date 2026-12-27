@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, digest, load_registry, require
 from elf_index import sections
 from fde_extents import eh_frame_records
+from packet_files import packet_row
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["-Csave-temps", "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"]
@@ -306,7 +307,8 @@ def registry_check(report, before):
     if before:
         require(not hits, "already covered")
     else:
-        w, = hits
+        w = packet_row(hits[0], HERE.name)  # before later relocation packets
+        require(len(hits) == 1, "overlap")
         require((w["start"], w["end"], w["component"]) == (rec["start"], rec["end"], "node-runtime"), "overlap")
         require(w["source"]["body_sha256"] == rec["source_body_sha256"]
                 and w["target_body_sha256"] == rec["target_sha256"], "registration drift")

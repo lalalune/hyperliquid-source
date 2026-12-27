@@ -8,10 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-btree-layout-census'
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 import byte_progress  # noqa: E402
 from packet_files import previous as step_back  # noqa: E402
 from elf_index import sections  # noqa: E402
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 NODE = ROOT / 'artifacts/node/115/hl-node'
 RUSTC = b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/'
@@ -59,9 +60,10 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         records = self.census['records']
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(self.census['summary']['windows'], len(records))
-        # The foundation relocation waves place references on rows that are checked below. Step back over them.
+        # The dependency and foundation relocation waves place references on rows that are checked below. Step back over them.
         registered = []
         for w in self.registry['windows']:
+            w = unfilled(w, DEPENDENCY_WAVES)
             # The archive shrink_to now has a fully linked Storage build.
             # Verify it against #115, then keep checking all seven wave 4 fields.
             if w['id'] == 'node115-rust-alloc-storage-archive-24d2dd0':

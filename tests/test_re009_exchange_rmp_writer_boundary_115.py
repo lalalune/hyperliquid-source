@@ -57,13 +57,16 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             registry.write_text(json.dumps({"windows": [], "shards": [verify.SUCCESSOR]}))
             data = json.loads((REPO_ROOT / verify.SUCCESSOR).read_text())
             row = data["windows"][0]
-            for path in (row["source"]["path"], row["evidence"]):
+            reviewed = row["prior_candidate"]
+            paths = row["source"]["path"], reviewed["source"]["path"], reviewed["evidence"]
+            for path in paths:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(REPO_ROOT / path, root / path)
             shard.write_text(json.dumps(data))
             self.assertEqual(verify.verify_windows(root)["verified_successors"], 1)
             for changed in (dict(row, component="other"), dict(row, start=row["start"] + 1),
-                            dict(row, target_body_sha256="0" * 64)):
+                            dict(row, target_body_sha256="0" * 64), dict(row, prior_candidate=None),
+                            dict(row, prior_candidate=dict(reviewed, label="other")), dict(row, relocations={})):
                 shard.write_text(json.dumps({"windows": [changed]}))
                 with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
                     verify.verify_windows(root)
@@ -76,7 +79,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
                 verify.verify_windows(root)
             other.unlink()
-            for path in (row["source"]["path"], row["evidence"]):
+            for path in paths:
                 (root / path).write_bytes(bytes(7009))
                 with self.assertRaisesRegex(verify.VerificationError, "digest mismatch"):
                     verify.verify_windows(root)
@@ -90,7 +93,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path.parent.mkdir()
             path.write_text(verify.SUCCESSOR_ROW)
             verify.verify_progress(root, census, None, True)
-            for text in ("", verify.SUCCESSOR_ROW.replace("6,239", "7,009"),
+            for text in ("", verify.SUCCESSOR_ROW.replace("7,009/", "6,239/"),
                          verify.SUCCESSOR_ROW + "\n" + verify.SUCCESSOR_ROW,
                          verify.SUCCESSOR_ROW + "\n| [RE-009-extra](x) | covers 0x3c13960 |"):
                 path.write_text(text)

@@ -189,7 +189,10 @@ class AccountReports(unittest.TestCase):
 
     def test_registry(self):
         from byte_progress import load_registry
+        from packet_files import as_registered
         reg = load_registry(ROOT)
+        # As this packet registered them; later packets only filled in relocation fields.
+        reg["windows"] = as_registered(reg["windows"], HERE.name)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
         batch = (HERE / "batch.json").relative_to(ROOT).as_posix()
         rows = [w for w in reg["windows"] if w.get("evidence") in (path, batch)]

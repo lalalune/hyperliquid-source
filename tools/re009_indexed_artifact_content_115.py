@@ -77,7 +77,7 @@ class Reject(Exception):
 # masking in u64/sx/put (the semantics those helpers exist for), and
 # stub-less Machine construction (stubs installed before run).
 
-_OPS = frozenset(('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'shl', 'mov', 'movimm',
+_OPS = frozenset(('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'shl', 'mov', 'movimm',
                   'lea', 'setb', 'imul', 'cmovs', 'movsxd', 'movzx8', 'movzx16',
                   'movups_load', 'movups_store', 'movaps_load', 'movaps_store', 'movd', 'pcmpeqb', 'pand', 'pmovmskb',
                   'neg', 'bt', 'inc', 'dec', 'je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle',

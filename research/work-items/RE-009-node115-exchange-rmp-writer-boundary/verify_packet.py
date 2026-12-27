@@ -225,8 +225,9 @@ SUCCESSOR_WINDOW = "6dcec9321f9905197b5be173786a20e60e8c1a2135953c358cd53b85d21e
 SUCCESSOR_EVIDENCE = "6969d0c03cbe5001a97cda4c1c51b5a0549f568d72ade979e345bbb842acc5e5"
 SUCCESSOR_ROW = (
     "| [Compact ABCI Exchange writer with 59 fields and nested records]"
-    "(../research/work-items/RE-009-node115-abci-exchange-writer/records.json) | "
-    "`0x3c13960..0x3c154c1` | rustc 1.95.0 unplaced compiler section | 6,239/7,009 (89.01%) |"
+    "(../research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json) | "
+    "`0x3c13960..0x3c154c1` | audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); "
+    "zero non-relocation bytes modified | 7,009/7,009 (100.00%) |"
 )
 LIVE_ZERO_COUNTS = ("re009_rows_0x3c13960", "all_rows_0x3c13960",
                     "re009_rows_exchange_state", "re009_rows_state_export")
@@ -322,6 +323,20 @@ def verify_repo_evidence(repo_root: Path, census: dict) -> dict:
             "snapshot_evidence_verified": snapshots_verified, **registry}
 
 
+def reviewed_row(repo_root: Path, window: dict) -> dict:
+    """The row below one that only filled its relocation fields and now holds all bytes of the target."""
+    prior = window.get("prior_candidate")
+    filled = {"source", "source_kind", "evidence", "relocations", "prior_candidate"}
+    if (not isinstance(prior, dict) or window.get("relocations") is not None
+            or {k: v for k, v in window.items() if k not in filled} != {k: v for k, v in prior.items() if k not in filled}):
+        return window
+    source = window["source"]
+    body = (repo_root / source["path"]).read_bytes()[source["offset"]:source["offset"] + source["length"]]
+    require(hashlib.sha256(body).hexdigest() == source["body_sha256"] == window["target_body_sha256"],
+            "Exchange writer placement digest mismatch")
+    return prior
+
+
 def verify_windows(repo_root: Path) -> dict:
     registry_files = [repo_root / "research/byte-windows.json"]
     shard_dir = repo_root / "research/byte-windows"
@@ -335,6 +350,7 @@ def verify_windows(repo_root: Path) -> dict:
         for window in windows:
             if window.get("start", -1) < FDE_END and FDE_START < window.get("end", -1):
                 overlaps += 1
+                window = reviewed_row(repo_root, window)
                 canonical = json.dumps(window, sort_keys=True, separators=(",", ":")).encode()
                 if path == repo_root / SUCCESSOR and hashlib.sha256(canonical).hexdigest() == SUCCESSOR_WINDOW:
                     source = window["source"]

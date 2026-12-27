@@ -12,6 +12,7 @@ M = runpy.run_path(str(HERE.parent / "RE-008-alt-staking-field-placement/replay.
 V, check, sha, compare = M["V"], M["check"], M["sha"], M["compare"]
 OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
 VAULTS = runpy.run_path(str(HERE.parent / "RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
+MOVED = runpy.run_path(str(HERE.parent / "RE-001-node115-function-owners/moved.py"))["restore"]
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REPORT = str((HERE / "linked-comparison.json").relative_to(ROOT))
 CODE = str((HERE / "linked.bin").relative_to(ROOT))
@@ -30,6 +31,13 @@ SIBLINGS = {
 
 ABI = "research/work-items/RE-008-alt-serializer-abi/linked-comparison.json"
 PEER = "research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json"
+
+
+def former_owner(row):
+    """The row and the ones it replaced, under the owner they had before the moves of moved-windows.tsv and OWNERS."""
+    row, = MOVED(OWNERS(dict(windows=[row]))["windows"])
+    prior = row.get("prior_candidate")
+    return dict(row, prior_candidate=former_owner(prior)) if isinstance(prior, dict) and "id" in prior else row
 
 
 def predecessor(current, report, write):
@@ -147,12 +155,14 @@ def replay(write):
         r, code = sources[start]
         i = indices[start]
         current = windows[i]
-        while (("relocations-wave" in current.get("evidence", "") or current.get("evidence", "").endswith("-relocations-final/comparison.json"))
+        while (("relocations-wave" in current.get("evidence", "") or current.get("evidence", "").endswith(("-relocations-final/comparison.json", "-relocation-fields/records.json")))
                and "prior_candidate" in current):
             nxt = current["prior_candidate"]
             check((nxt["start"], nxt["end"], nxt["target_body_sha256"]) ==
                   (current["start"], current["end"], current["target_body_sha256"]), "wave identity")
             current = nxt
+        if not write:
+            current = former_owner(current)
         if current["evidence"] == PEER:
             current = predecessor(current, ABI, write)
         if start not in SIBLINGS and current["evidence"] in (

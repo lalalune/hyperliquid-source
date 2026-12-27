@@ -43,8 +43,9 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        # Later layout links of the alloy-trie callers also equal every byte of these rows.
-        linked = [r for r in rows if '/RE-002-node115-tokio-alloy-trie-' in r['evidence']]
+        # Later layout links of the alloy-trie callers and transport release bodies also equal every byte of these rows.
+        linked = [r for r in rows if '/RE-002-node115-tokio-alloy-trie-' in r['evidence']
+                  or '/RE-012-i3911-transport-plain-release-bodies/' in r['evidence']]
         for row in linked:
             self.assertTrue(row['raw_equal'])
             self.assertIsNone(row.get('relocations'))

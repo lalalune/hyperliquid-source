@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-first-party-serialize-wave3-census"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -94,7 +96,7 @@ class FirstPartySerializeWave3Census115Test(unittest.TestCase):
         self.assertEqual((owner["start"], owner["end"], owner["id"]),
                          (start, end, "node115-fp-ser3-node-runtime-5a80250"))
         self.assertEqual(owner["target_body_sha256"], census.sha(tgt))
-        prior = owner["prior_candidate"]
+        prior, = packet_rows(ROOT, [owner], PACKET.name)
         self.assertEqual(prior["evidence"], str(PACKET.relative_to(ROOT) / "records.json"))
         self.assertEqual(prior["source"]["body_sha256"], census.sha(src))
         self.assertEqual(prior["source"]["offset"], offset)

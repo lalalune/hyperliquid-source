@@ -6,12 +6,14 @@ body and owner (or the owner from which
 RE-001-node115-four-list-owner-moves moved this window), and its own stored body passes the registry comparison: every
 byte without a relocation mask, every byte outside it with one.
 """
+import contextlib
 import csv
 import hashlib
 import json
 import re
 import runpy
 import sys
+import tempfile
 from pathlib import Path
 
 NODE = "artifacts/node/115/hl-node"
@@ -93,6 +95,8 @@ class ReplacedRows:
             kept = {k: v for k, v in row.items() if k != "prior_candidate"}
             if prior.get("component", row["component"]) != row["component"]:
                 kept.pop("dependency", None)  # the tag belongs to the new owner
+            if all(key in prior for key in ("id", "start", "end", "source")):
+                kept.pop("relocations", None)  # a complete row without this field equalled the target
             prior = {**kept, **prior}
             moved = owner_moved(prior, row)
             for key in same:
@@ -182,3 +186,46 @@ def placed_rows(root, rows, packet, same=SAME):
     chain = ReplacedRows(root, json.loads((Path(root) / "research/byte-windows.json").read_bytes()))
     path = f"research/work-items/{packet}/placed.bin"
     return [chain.pinned(row, lambda old: old["source"]["path"] == path, same) for row in rows]
+
+
+FILLED = r"-relocation-fields(-w\d+)?/records\.json$"
+
+
+@contextlib.contextmanager
+def earlier_registry(root, packet, priors=None):
+    """The path of a temporary registry without the improvements made after `packet`, for a rebuild that starts from registered rows.
+
+    A window that `packet` registered has that row again. One in `priors` ({id: (evidence path, component)}) has the row with that
+    evidence, under that owner if a recorded owner move took it away since. Of the others, only the ones whose operands a
+    relocation-fields packet filled later are taken back, to the row it filled. Every row passed over must equal node #115
+    outside its relocation fields."""
+    sys.path.insert(0, str(Path(root) / "tools"))
+    from byte_progress import load_registry
+    from packet_files import replaced
+    registry = load_registry(Path(root))
+    chain = ReplacedRows(root, registry)
+    own, priors, rows = f"research/work-items/{packet}/", priors or {}, []
+    for live in registry["windows"]:
+        history = [live]
+        while (older := replaced(history[-1])) is not None:
+            history.append(older)
+        if live["id"] in priors:
+            evidence, owner = priors[live["id"]]
+            at = next(i for i, row in enumerate(history) if row["evidence"] == evidence)
+            if history[at]["component"] != owner:
+                before = {**history[at], "component": owner}
+                require(owner_moved(before, history[at]), live["id"] + ": owner changed without a recorded move")
+                history[at] = before
+        else:
+            at = next((i for i, row in enumerate(history) if row["evidence"].startswith(own)), None)
+            if at is None:
+                at = next((i for i, row in enumerate(history) if not re.search(FILLED, row["evidence"])), 0)
+        for row in history[:at]:
+            chain.compare(row)
+        rows.append(history[at])
+    folder = Path(root) / "work"
+    folder.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as temporary:
+        path = Path(temporary) / "registry.json"
+        path.write_text(json.dumps({**registry, "windows": rows}, separators=(",", ":")))
+        yield path

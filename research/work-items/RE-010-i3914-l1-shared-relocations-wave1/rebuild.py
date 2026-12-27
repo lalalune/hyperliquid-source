@@ -45,8 +45,9 @@ COMP_PATH = PACKET_DIR / "comparison.json"
 PLACED_PATH = PACKET_DIR / "placed.bin"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
-sys.path.insert(0, str(REPO_ROOT / "tools"))
+sys.path[:0] = [str(REPO_ROOT / "tools"), str(REPO_ROOT / "tests")]
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 from elf_index import sections  # noqa: E402
 
 
@@ -137,6 +138,7 @@ class ElfTables:
 
 def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
     reg = byte_progress.load_registry(REPO_ROOT)
+    replaced_rows = ReplacedRows(REPO_ROOT, reg)
     reg_by_span: dict[tuple[int, int], dict] = {}
     for w in reg.get("windows", []):
         s = parse_addr(w["start"])
@@ -245,13 +247,17 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
             seen_offs.add(ro)
 
         resolved_slots.sort(key=lambda x: x[0])
-        raw_src = bytearray(read_source_bytes(win, length))
-        for ro, _rt, _ra, _tva in resolved_slots:
-            raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"
-        require(
-            sha256_bytes(bytes(raw_src)) == t["masked_source_sha256"],
-            f"Masked source SHA-256 mismatch for 0x{start:x} ({t['id']})",
-        )
+        # Later packets can have replaced the row; this wave starts from the body whose masked digest it recorded.
+        replacements: list[dict] = []
+        for source_row in replaced_rows.chain(win):
+            raw_src = bytearray(read_source_bytes(source_row, length))
+            for ro, _rt, _ra, _tva in resolved_slots:
+                raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"
+            if sha256_bytes(bytes(raw_src)) == t["masked_source_sha256"]:
+                break
+            replacements.append(source_row)
+        else:
+            raise RuntimeError(f"Masked source SHA-256 mismatch for 0x{start:x} ({t['id']})")
 
         placed_buf = bytearray(raw_src)
         for ro, _rt, ra, tva in resolved_slots:
@@ -263,6 +269,7 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
                 "spec": t,
                 "resolved_slots": resolved_slots,
                 "placed_bytes": bytes(placed_buf),
+                "replacements": replacements,
             }
         )
 
@@ -289,6 +296,9 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
 
         toff = tables.text_off + (start - tables.text_va)
         target_bytes = elf[toff : toff + length]
+
+        for replacement in row["replacements"]:
+            replaced_rows.compare(replacement)
 
         for ro, _rt, _ra, tva in resolved_slots:
             require(

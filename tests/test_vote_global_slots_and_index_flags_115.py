@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-010-node115-vote-global-slots-and-index-flags'
 spec = importlib.util.spec_from_file_location('vote_global_slots_and_index_flags_115_packet', PACKET / 'verify.py')
@@ -49,7 +51,8 @@ class VoteGlobalSlotsAndIndexFlags115(unittest.TestCase):
 
     def test_registry_rows_come_from_the_records(self):
         records, _ = packet.load()
-        self.assertEqual(json.loads(packet.shard().read_text())['windows'], packet.windows(records))
+        rows = json.loads(packet.shard().read_text())['windows']
+        self.assertEqual(packet_rows(ROOT, rows, PACKET.name), packet.windows(records))
 
 
 if __name__ == '__main__':

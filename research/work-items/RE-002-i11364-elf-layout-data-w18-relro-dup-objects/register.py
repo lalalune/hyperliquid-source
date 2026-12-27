@@ -46,6 +46,8 @@ _spec = importlib.util.spec_from_file_location(
     'w17_register', ROOT / 'research/work-items/RE-002-i11364-elf-layout-data-w17-rodata-dup-constants/register.py')
 W17 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(W17)
+sys.path.insert(0, str(ROOT / 'tools'))
+from packet_files import replaced  # noqa: E402
 SHA = W17.SHA
 PACKET = 'research/work-items/' + HERE.name
 SHARD = 'research/data-windows/elf-layout-data-w18-relro-dup-objects.json'
@@ -101,7 +103,7 @@ class Node(W17.Node):
 
 
 def matched_text():
-    """{start: (end, compiled source body sha256, id, component, dependency)} of matched .text windows."""
+    """{start: (end, compiled source body sha256, id, component, dependency, registry row)} of matched .text windows."""
     cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())['windows']
     meta = {w['id']: w for _, w in W17.rows(ROOT / 'research/byte-windows.json', 'windows')}
     out = {}
@@ -109,8 +111,17 @@ def matched_text():
         if (w['target'] == 'node115' and w['relocation_qualified'] and not w['non_relocation_difference_offsets']
                 and w['id'] in meta):
             m = meta[w['id']]
-            out[w['start']] = (w['end'], m['source'].get('body_sha256'), w['id'], m['component'], m.get('dependency'))
+            out[w['start']] = (w['end'], m['source'].get('body_sha256'), w['id'], m['component'], m.get('dependency'), m)
     return out
+
+
+def compiled(row):
+    """Digests of the bodies registered for a window, now and before later packets filled its address fields."""
+    found = set()
+    while row is not None:
+        found.add(row['source'].get('body_sha256'))
+        row = replaced(row)
+    return found - {None}
 
 
 def same_target(node, text, rodata, ao, ac, body, off):
@@ -122,7 +133,7 @@ def same_target(node, text, rodata, ao, ac, body, off):
         a, c = text.get(ao), text.get(ac)
         if not a or not c:
             return '.text target is not a matched window start'
-        if a[0] - ao != c[0] - ac or not a[1] or a[1] != c[1]:
+        if a[0] - ao != c[0] - ac or a[1] != c[1] and not compiled(a[5]) & compiled(c[5]) or not a[1]:
             return '.text target compiles from another source'
         return None
     if so == '.rodata':
