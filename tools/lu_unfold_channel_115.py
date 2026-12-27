@@ -38,6 +38,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -259,13 +284,13 @@ def bind(data, fdes):
             raise ValueError(f'poll {poll:#x} reference census changed')
 
     frame = frames(fdes)
-    builders = {hex(b): [hex(v) for v in census(data, b, 'e8')] for b in (BUILD_118, BUILD_108)}
-    vt_refs = {hex(v): [hex(x) for x in census(data, v, 'lea7')] for v in (VT_118, VT_108)}
+    builders = {_hex_strict(b): [_hex_strict(v) for v in census(data, b, 'e8')] for b in (BUILD_118, BUILD_108)}
+    vt_refs = {_hex_strict(v): [_hex_strict(x) for x in census(data, v, 'lea7')] for v in (VT_118, VT_108)}
     unfold_sites = census(data, UNFOLD, 'e8')
     sleep_sites = census(data, SLEEP, 'e8')
-    if builders != {hex(BUILD_118): ['0x2af0b57', '0x2cbc15c'], hex(BUILD_108): ['0x2ace102', '0x2ad211e']}:
+    if builders != {_hex_strict(BUILD_118): ['0x2af0b57', '0x2cbc15c'], _hex_strict(BUILD_108): ['0x2ace102', '0x2ad211e']}:
         raise ValueError('builder census changed')
-    if vt_refs != {hex(VT_118): ['0x2e0702a'], hex(VT_108): ['0x2e06caa']}:
+    if vt_refs != {_hex_strict(VT_118): ['0x2e0702a'], _hex_strict(VT_108): ['0x2e06caa']}:
         raise ValueError('vtable reference census changed')
 
     return {
@@ -274,18 +299,18 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'forwarders': {
-            hex(POLL_118): {
-                'vtable': hex(VT_118), 'drop': hex(DROP_118), 'box_size': '0x118',
-                'builder': hex(BUILD_118), 'builder_calls': builders[hex(BUILD_118)],
+            _hex_strict(POLL_118): {
+                'vtable': _hex_strict(VT_118), 'drop': _hex_strict(DROP_118), 'box_size': '0x118',
+                'builder': _hex_strict(BUILD_118), 'builder_calls': builders[_hex_strict(BUILD_118)],
                 'name': 'client block or tx (name flag 1 -> task name "client block or tx_forwarder")',
                 'channels': 'two, capacity 5000 (0x2cef4d0, 0x2cef6e0)',
                 'receive': '0x2ce0f40; item first dword 0 -> loop ends',
                 'deadline': 'item +0x0..+0xc (date, seconds, fraction) stored at future +0x0',
                 'payload': 'item +0x10..+0x20 (16 bytes) stored at +0x108, sent by 0x2ced920 at channel.rs:20:33',
             },
-            hex(POLL_108): {
-                'vtable': hex(VT_108), 'drop': hex(DROP_108), 'box_size': '0x108',
-                'builder': hex(BUILD_108), 'builder_calls': builders[hex(BUILD_108)],
+            _hex_strict(POLL_108): {
+                'vtable': _hex_strict(VT_108), 'drop': _hex_strict(DROP_108), 'box_size': '0x108',
+                'builder': _hex_strict(BUILD_108), 'builder_calls': builders[_hex_strict(BUILD_108)],
                 'name': 'node_stream_connection (name flag 0 -> no task name)',
                 'channels': 'two, capacity 5000 (0x2cef2c0, 0x2cef0b0)',
                 'receive': '0x2cddeb0; item first dword 0 -> loop ends',
@@ -293,18 +318,18 @@ def bind(data, fdes):
                 'payload': 'item +0x10 (8 bytes) stored at +0x68, sent by 0x2cee110 at channel.rs:20:33',
             },
             'sleep': 'max(0, deadline - now): wall clock slot %s, difference slot %s, sleep %s'
-                     % (hex(CLOCK_SLOT), hex(DIFF_SLOT), hex(SLEEP)),
-            'task_name_template': hex(TEMPLATE[0]) + ' ' + TEMPLATE[1].hex() + ' = {}_forwarder',
-            'spawn': 'slot %s -> %s' % (hex(SPAWN_SLOT), hex(SPAWN)),
+                     % (_hex_strict(CLOCK_SLOT), hex(DIFF_SLOT), _hex_strict(SLEEP)),
+            'task_name_template': _hex_strict(TEMPLATE[0]) + ' ' + TEMPLATE[1].hex() + ' = {}_forwarder',
+            'spawn': 'slot %s -> %s' % (_hex_strict(SPAWN_SLOT), _hex_strict(SPAWN)),
             'send_ok_value': 5,
         },
         'unfold': {
-            'poll': hex(UNFOLD),
-            'direct_calls': [[hex(v), hex(frame(v))] for v in unfold_sites],
+            'poll': _hex_strict(UNFOLD),
+            'direct_calls': [[_hex_strict(v), _hex_strict(frame(v))] for v in unfold_sites],
             'select_site': '0x2ce0de0: random start over 2 branches (0x5ce2080), branch 1 = unfold poll '
                            '(state pointer [[rsi+0x8]+0x30]), result 2 = not ready; branch 2 = receive 0x2ced6b0',
         },
-        'sleep_calls': [[hex(v), hex(frame(v))] for v in sleep_sites],
+        'sleep_calls': [[_hex_strict(v), _hex_strict(frame(v))] for v in sleep_sites],
         'gates_changed': False,
     }
 
