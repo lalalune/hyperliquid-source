@@ -651,6 +651,7 @@ impl Ledgers {
         let epoch_histories = self.epochs.encode_histories();
         let post_only = self.perps.prices.encode_post_only();
         let hlp_cancel = self.perps.prices.encode_hlp_cancel();
+        let reserved = self.replay.encode_reserved();
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -659,7 +660,7 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &reserved]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -669,6 +670,7 @@ impl Ledgers {
             sections.push(epoch_histories);
             sections.push(post_only);
             sections.push(hlp_cancel);
+            sections.push(reserved);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -935,6 +937,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps.prices.decode_hlp_cancel(input)?;
+        }
+        if !input.is_empty() {
+            out.replay.decode_reserved(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1252,9 +1257,16 @@ mod tests {
         ledgers
     }
 
+    /// The state before the weight that users bought was stored.
+    fn without_reserved() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.replay.reserved.clear();
+        ledgers
+    }
+
     /// The state before the time of the last HLP cancel was stored.
     fn without_hlp_cancel() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_reserved();
         ledgers.perps.prices.last_hlp_cancel = None;
         ledgers
     }
@@ -1589,6 +1601,7 @@ mod tests {
             without_epoch_histories,
             without_post_only,
             without_hlp_cancel,
+            without_reserved,
         ]
         .map(|state| state().encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

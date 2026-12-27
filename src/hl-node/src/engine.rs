@@ -1390,9 +1390,8 @@ impl NodeEngine {
         // the third fill amount of every perp DEX. This engine refuses spot
         // orders and has only Main, whose third amount has scale 0.0.
         let total = self.ledgers.perps.trading.as_ref().map_or(0, |trading| trading.volume(user));
-        // Row +0x28 grows only by reserveRequestWeight, which refuses the block here.
-        let reserved = 0;
-        crate::user_rate_limit::json(total, self.ledgers.replay.charged(user), reserved)
+        let replay = &self.ledgers.replay;
+        crate::user_rate_limit::json(total, replay.charged(user), replay.reserved(user))
     }
 
     /// The `userFees` reply of `user` (reader `0x297b000`), for the day of the
