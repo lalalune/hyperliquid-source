@@ -796,7 +796,7 @@ def byte_mutants(image):
         rows = decode_function(image, start)
         for row in rows:
             if row.op == "jcc":
-                yield name, start, row.va, row.size - (2 if row.size == 2 else 5), "branch"
+                yield name, start, row.va, row.imm_at - 1, "branch"
             elif row.op in ("set", "cmov"):
                 yield name, start, row.va, None, row.op
             if row.imm_at is not None and row.op not in ("jcc", "call", "jmp"):
