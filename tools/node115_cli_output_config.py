@@ -16,6 +16,17 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -323,7 +334,7 @@ def native_crosscheck(image, records, executable, cwd, artifact):
         p = subprocess.run(args, cwd=cwd, check=True, capture_output=True, timeout=30)
         text = p.stdout.decode('utf8')
         found = []
-        for line in text.splitlines():
+        for line in _evidence_lines(text):
             m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
             if m:
                 found.append((int(m[1], 16), bytes.fromhex(m[2])))
