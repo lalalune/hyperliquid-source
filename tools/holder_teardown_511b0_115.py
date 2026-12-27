@@ -211,8 +211,11 @@ def teardown_holder(holder):
                 events.append(("delete", ptr, size))
         record["heap_items_cleared"] = True
         _emit_pointer_list(ptrs, REC_DTOR, 0x290, events)
-        if ptr_count != 0:
-            record["ptr_count"] = 0
+        # Unconditional, like inline_count/phase2_count above:
+        # ptr_count is read at qword width, so a wide spelling
+        # of zero (1<<64) is the cleared count too and must not
+        # survive teardown un-normalized.
+        record["ptr_count"] = 0
         record["ptrs_heap_cleared"] = True
     _emit_pointer_list(phase2, PHASE2_DTOR, 0xD20, events)
     holder["phase2_count"] = 0
