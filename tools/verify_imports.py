@@ -29,8 +29,26 @@ _SHA256 = re.compile(r'[0-9a-f]{64}\Z')
 _COMMIT = re.compile(r'[0-9a-f]{40}\Z')
 
 
+# Location variables inherited from the caller's environment would
+# redirect every git call below at a different repository than the
+# pinned source named by path: with GIT_DIR set, rev-parse HEAD and
+# status answered for that repository, so a modified pinned source
+# verified clean against a clean foreign HEAD. Only an explicitly
+# passed GIT_INDEX_FILE (the fresh-index comparison) survives.
+_GIT_LOCATION_ENV = ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE',
+                     'GIT_OBJECT_DIRECTORY',
+                     'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_COMMON_DIR',
+                     'GIT_NAMESPACE', 'GIT_PREFIX')
+
+
 def git(root, path, *args, env=None):
-    env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS='0')
+    index_file = env.get('GIT_INDEX_FILE') if env is not None else None
+    env = {key: value for key, value in
+           (os.environ if env is None else env).items()
+           if key not in _GIT_LOCATION_ENV}
+    if index_file is not None:
+        env['GIT_INDEX_FILE'] = index_file
+    env['GIT_OPTIONAL_LOCKS'] = '0'
     try:
         return subprocess.check_output(['git', '-C', str(root / path), *args], text=True, stderr=subprocess.DEVNULL, env=env, encoding='utf-8').strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
