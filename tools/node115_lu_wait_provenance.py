@@ -69,6 +69,17 @@ success line.  Importing this module mutates nothing and reads
 nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import json
@@ -110,7 +121,7 @@ EXHIBITS = {
     "pv_glob_wait": (0x63A645E, 0x63A6470, 4,
                      "f9b6fe7305fae58f6d2f7a4dedf6655aa5b73afa2057b31ff4fb17f147b434bb"),
 }
-FDE_OF = {name: (FDE_LO, FDE_HI) for name in EXHIBIT_NAMES}
+FDE_OF = strict_dict_comp(((name), ((FDE_LO, FDE_HI))) for name in (EXHIBIT_NAMES))
 CITED_FDES = ((FDE_LO, FDE_HI),)
 HELPER_FDE = (0x63BF680, 0x63BF7EE)
 CITED_ONLY_FDES = ((0x63B8820, 0x63B8D85), (0x63B91E0, 0x63B930C))
@@ -130,8 +141,8 @@ JUMPS = {
     "pv_ptr_wait": ((0x63A619E, 0x63A6024),),
     "pv_glob_wait": ((0x63A646B, 0x63A62AE),),
 }
-RET_SITES = {name: () for name in EXHIBIT_NAMES}
-NOP_COUNTS = {name: 0 for name in EXHIBIT_NAMES}
+RET_SITES = strict_dict_comp(((name), (())) for name in (EXHIBIT_NAMES))
+NOP_COUNTS = strict_dict_comp(((name), (0)) for name in (EXHIBIT_NAMES))
 SITES = [0x63A610A, 0x63A615F, 0x63A6178, 0x63A6191, 0x63A61A6,
          0x63A61C0, 0x63A61DA, 0x63A61F4, 0x63A620D, 0x63A6227,
          0x63A6240, 0x63A63F8, 0x63A640B, 0x63A641D, 0x63A642C,
