@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reproduce selected node-115 state read, serialization and output evidence."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -553,7 +564,7 @@ def selected_tables(data, secs):
             rows.append({'label': label, 'index': index, 'entry': site,
                          'file_offset': file_offset(secs, site, 4),
                          'bytes': raw.hex(), 'target': target})
-    by_key = {(r['label'], r['index']): r['target'] for r in rows}
+    by_key = strict_dict_comp((((r['label'], r['index'])), (r['target'])) for r in (rows))
     if (by_key['a_resume', 0], by_key['a_command', 2], by_key['b_resume', 0],
             by_key['b_command', 2]) != (0x2ae420b, 0x2ae4ebc, 0x2cde4b0, 0x2cdefb5):
         raise ValueError('selected dispatch targets mismatch')
@@ -666,7 +677,7 @@ def selected_fields(data, secs, names):
             or item['instruction'] < 0 or type(item.get('name')) is not str
             for item in names) or len({item['instruction'] for item in names}) != len(names):
         raise ValueError('selected names must be unique exact records')
-    names = {item['instruction']: item for item in names}
+    names = strict_dict_comp(((item['instruction']), (item)) for item in (names))
     rows = []
     for name_site, op_site, kind in FIELD_PINS:
         if name_site not in names:
