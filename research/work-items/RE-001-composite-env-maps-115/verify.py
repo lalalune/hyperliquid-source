@@ -52,7 +52,18 @@ def va_bytes(data, secs, va, n):
     raise KeyError(f"{va:#x} not in any section")
 
 
+EXPECTED_LITERALS_TSV_EXACT = ['address\tbytes\tmeaning', '0x44a390\ttarget\t"target" map key, 6 bytes + NUL (insert 0x5fe0b4a)', '0x44b349\tfile_system\t"file_system" map key, 11 bytes + NUL (insert 0x5fe0d4b)', '0x4496d9\tclock\t"clock" map key, 5 bytes + NUL (insert 0x5fe0ed1)', '0x458f68\t0x100000016\tfile_system/clock record pack (type 22, verification 1)', '0x4593c0\t0x10000001a\ttarget record pack (type 26, verification 1)']
+
+def literals_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LITERALS_TSV_EXACT else 'literals.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if literals_tsv_exact_mismatch(open(_exact_dir / 'literals.tsv').read().splitlines()):
+        raise AssertionError('literals.tsv exact mismatch')
     data = BIN.read_bytes()
     secs = sections(data)
 
