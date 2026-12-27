@@ -362,6 +362,81 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x03 and window[pos + 1] == 0x79 and window[pos + 2] == 0x04:
+        # AVX VEX.128 imm8 dword permute
+        # of packed single-precision
+        # floats (VEX.128.66.0F3A.W0 04
+        # /r ib vpermilps, pp=66,
+        # m-mmmm=0F3A, W=0, L=0,
+        # VEX.vvvv reserved 1111): dest
+        # xmm is ModRM reg (VEX.R
+        # inverted), source is r/m (xmm
+        # or mem128, VEX.B inverted),
+        # and cc is the imm8 whose four
+        # 2-bit fields select a source
+        # dword per dest lane.  Only
+        # this VEX.128 imm8 form is
+        # accepted here: L=1 (the valid
+        # 256-bit form), W=1, pp other
+        # than 66, m-mmmm other than
+        # 0F3A (0F38 04 is vpshufb),
+        # opcode 05 (vpermilpd imm8) or
+        # other opcodes, VEX.vvvv other
+        # than 1111, the 2-byte VEX
+        # form, any legacy prefix or
+        # REX before the VEX prefix, and
+        # the EVEX form are all
+        # rejected; W=1, pp wrong,
+        # m-mmmm 0F/none, vvvv != 1111
+        # and a prefix or REX before VEX
+        # raise #UD natively.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32; the
+        # memory source is 16 bytes.
+        op = "vpermilps"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1470,6 +1545,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermilps":
+            # AVX VEX.128 imm8 dword
+            # permute (VEX.128.66.0F3A.W0
+            # 04 /r ib): dest is row.a,
+            # source is row.b (xmm or
+            # mem128) and cc is the imm8.
+            # Each dest dword lane takes
+            # the source dword selected by
+            # its 2-bit imm8 field, copied
+            # bit-exact so a NaN payload
+            # (including an sNaN) is never
+            # quieted.  The source is read
+            # before dest is written, so
+            # dest may alias the source.
+            # Native-verified incl. high
+            # registers, mem128 source,
+            # imm8 00/1b/e4/ff, and W=1 /
+            # wrong pp / vvvv != 1111 /
+            # m-mmmm 0F raising #UD.
+            src = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ((src >> (32 * ((row.cc >> (2 * lane)) & 3)))
+                 & 0xFFFFFFFF) << (32 * lane)
+                for lane in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
