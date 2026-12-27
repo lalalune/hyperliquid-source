@@ -372,6 +372,9 @@ def authenticate(data, expected=TARGET_SHA256):
 def named_section(secs, name):
     matches = [s for s in secs if s['name'] == name and s['type'] != 8]
     require(len(matches) == 1, 'missing, duplicate, or NOBITS section: ' + name)
+    _expected_type = {'.text': 1, '.rodata': 1, '.eh_frame': 1, '.eh_frame_hdr': 1, '.rela.dyn': 4, '.rela.plt': 4, '.dynsym': 11, '.dynstr': 3, '.shstrtab': 3}.get(name)
+    if _expected_type is not None and matches[0]['type'] != _expected_type:
+        raise ValueError('section ' + name + ' has wrong ELF type')
     return matches[0]
 
 
