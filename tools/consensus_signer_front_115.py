@@ -631,6 +631,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x2D and (rep or repne) and not opsize:
+            # CVTSS2SI (F3) / CVTSD2SI (F2): round to nearest even
+            # under the default MXCSR, unlike the truncating 0F 2C.
+            reg, rm = modrm(True)
+            return finish("cvtss2si" if rep else "cvtsd2si",
+                          ("r", reg), rm, width)
+        if two == 0x2C and rep and not repne and not opsize:
+            # CVTTSS2SI (F3); the F2 form cvttsd2si already exists.
+            reg, rm = modrm(True)
+            return finish("cvttss2si", ("r", reg), rm, width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1218,6 +1228,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cvtss2si", "cvtsd2si", "cvttss2si"):
+            if op == "cvtsd2si":
+                value = to_float(self.low(row.b))
+            else:
+                bits = self.xmm[row.b[1]] & MASK[4] \
+                    if row.b[0] == "x" else self.memory.read(
+                        self.address(row.b), 4)
+                value = struct.unpack("<f", struct.pack(
+                    "<I", bits))[0]
+            bound = float(1 << (8 * row.width - 1))
+            if value != value or not -bound <= value < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
+            elif op == "cvttss2si":
+                self.put(row.a, row.width, int(value))
+            else:
+                self.put(row.a, row.width, round(value))
         else:
             self.step_vector(row, op)
         return row.next
