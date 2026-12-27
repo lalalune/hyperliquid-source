@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-i3926-output-switch-5ea6cc",
+      "component": "consensus",
+      "target": "node115",
+      "address": 6203084,
+      "size": 36,
+      "section": ".rodata",
+      "label": "Output filter prefix dispatch table",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-output-filter/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 36,
+        "body_sha256": "3f9066cfb9e53708d65fb84f3f109b00f8add919f18d3d8f403f025d265ff00c"
+      },
+      "source_kind": "Rust 1.95.0 signed PC32 case destinations at the observed table base",
+      "boundary_basis": "Nine consecutive compiler cells reached by one RIP-relative table reference in the matched filter",
+      "evidence": "research/work-items/RE-008-i3926-output-filter/compiler.json",
+      "target_body_sha256": "3f9066cfb9e53708d65fb84f3f109b00f8add919f18d3d8f403f025d265ff00c",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3926-output-switch-5ea6f0",
+      "component": "consensus",
+      "target": "node115",
+      "address": 6203120,
+      "size": 36,
+      "section": ".rodata",
+      "label": "Output filter compaction dispatch table",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-output-filter/tables.bin",
+        "encoding": "binary",
+        "offset": 36,
+        "length": 36,
+        "body_sha256": "ea4e3ed8ef6efda9675a2ed90bfb718047c6e483f39ca548bd7e174b81c7fee5"
+      },
+      "source_kind": "Rust 1.95.0 signed PC32 case destinations at the observed table base",
+      "boundary_basis": "Nine consecutive compiler cells reached by one RIP-relative table reference in the matched filter",
+      "evidence": "research/work-items/RE-008-i3926-output-filter/compiler.json",
+      "target_body_sha256": "ea4e3ed8ef6efda9675a2ed90bfb718047c6e483f39ca548bd7e174b81c7fee5",
+      "relocations": null
+    }
+  ]
+}
