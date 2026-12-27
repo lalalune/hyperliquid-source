@@ -1128,8 +1128,8 @@ def generate(out_dir, data=None):
                                           if v == 'static_fault' or v)
     summary['image_mutants_total'] = len(summary['image_mutants'])
     for name, lines in files.items():
-        (out_dir / name).write_text('\n'.join(lines) + '\n')
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+        (out_dir / name).write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     return summary
 
 
