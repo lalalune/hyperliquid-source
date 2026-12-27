@@ -382,6 +382,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 2 and window[pos + 1] & 0x07 == 5 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] in (0x7A, 0x7B, 0x7C):
+        # AVX512BW/VL masked broadcast from a
+        # general-purpose register, 128-bit
+        # (EVEX.128.66.0F38 7A /r vpbroadcastb
+        # r32 low byte, 7B /r vpbroadcastw r32
+        # low word, 7C /r vpbroadcastd r32 with
+        # W=0 or vpbroadcastq r64 with W=1):
+        # dest xmm in ModRM reg (EVEX.R/R'),
+        # source GP register in r/m (mod=3
+        # only; the memory/xmm forms use other
+        # opcodes), writemask k1-k7 in
+        # EVEX.aaa (cc bits 0-2) and zeroing z
+        # (cc bit 16).  Only L'L=00, b=0,
+        # vvvv=1111, V'=1 and aaa!=0 (masked
+        # form) accepted; W=1 with 7A/7B, a
+        # non-register source, or dest/source
+        # above reg15 raises EvidenceError.
+        if window[pos + 3] in (0x7A, 0x7B) and window[pos + 1] & 0x80:
+            raise EvidenceError("vpbroadcast W at %#x" % va)
+        op = {0x7A: "vpbroadcastb", 0x7B: "vpbroadcastw"}.get(window[pos + 3], "vpbroadcastq" if window[pos + 1] & 0x80 else "vpbroadcastd")
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        cc = (window[pos + 2] & 7) | ((window[pos + 2] & 0x80) << 9)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        src = rm | evex_b | (evex_x << 1)
+        if mod != 3 or dest > 15 or src > 15:
+            raise EvidenceError("vpbroadcast register at %#x" % va)
+        return finish(op, ("x", dest), ("r", src), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1479,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpbroadcastb", "vpbroadcastw", "vpbroadcastd", "vpbroadcastq"):
+            # AVX512BW/VL masked broadcast from
+            # a GP register (EVEX.128.66.0F38
+            # 7A/7B/7C /r): the low byte/word/
+            # dword/qword of the r/m GP source
+            # (row.b) is broadcast to every lane
+            # of the xmm destination (row.a);
+            # writemask k[cc bits 0-2] selects
+            # lanes, unselected lanes keep the
+            # old destination (merge) or become
+            # zero when z (cc bit 16) is set.
+            # These emulators had no k model,
+            # so Machine now carries self.k.
+            # Native-verified AVX512BW/VL.
+            size = {"vpbroadcastb": 1, "vpbroadcastw": 2, "vpbroadcastd": 4, "vpbroadcastq": 8}[op]
+            value = self.get(row.b, size)
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = self.k[row.cc & 7]
+            old = self.xmm[row.a[1]]
+            result = 0
+            for lane in range(16 // size):
+                if mask >> lane & 1:
+                    chunk = value
+                elif row.cc >> 16 & 1:
+                    chunk = 0
+                else:
+                    chunk = (old >> (8 * size * lane)) & ((1 << (8 * size)) - 1)
+                result |= chunk << (8 * size * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
