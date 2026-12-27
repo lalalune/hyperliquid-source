@@ -362,6 +362,87 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x07 == 0x06 and window[pos + 2] == 0x08 and window[pos + 3] == 0x27:
+        # AVX512F/VL VPTESTNMD/VPTESTNMQ,
+        # unmasked EVEX.128.F3.0F38 27 /r
+        # (W=0 dword, W=1 qword; pp=F3,
+        # m-mmmm=0F38): dest k register
+        # is the ModRM reg field (EVEX.R
+        # and EVEX.R' must both be 1,
+        # else #UD, so dest stays
+        # k0-k7), src1 xmm is EVEX.vvvv
+        # carried in cc (EVEX.V' must
+        # be 1 so it stays in xmm0-15)
+        # and src2 is ModRM r/m (xmm,
+        # EVEX.B inverted, or mem128
+        # with EVEX.X/B GPR extension,
+        # disp8 scaled by 16).  Only
+        # the unmasked 128-bit form:
+        # writemask aaa != 0 (valid, but
+        # masked form unmodelled),
+        # L'L != 00 (ymm/zmm, valid but
+        # unmodelled), EVEX.V' = 0 or
+        # EVEX.X = 0 with a register
+        # src2 (xmm16-31, valid but
+        # unmodelled), z (also with a
+        # writemask), EVEX.b (register
+        # form #UD; memory broadcast
+        # valid but unmodelled),
+        # pp other than F3 (pp=66 is
+        # VPTESTMD/MQ, a separate
+        # instruction), m-mmmm other
+        # than 0F38, another opcode, a
+        # legacy prefix or REX before
+        # EVEX, and the VEX form are
+        # all rejected (native #UD for
+        # z, EVEX.b register, pp none/F2,
+        # m-mmmm 0F/0F3A, EVEX.R/R'
+        # cleared and a legacy prefix
+        # or REX).
+        wide = window[pos + 1] & 0x80
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vptestnmd/vptestnmq src2 xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vptestnmq" if wide else "vptestnmd", ("k", reg), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1534,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vptestnmd", "vptestnmq"):
+            # AVX512F/VL VPTESTNMD/VPTESTNMQ
+            # (EVEX.128.F3.0F38 27, W=0
+            # dword / W=1 qword, unmasked):
+            # dest k (row.a) bit i is 1
+            # iff the AND of dword/qword
+            # element i of src1 xmm[cc]
+            # (EVEX.vvvv) and src2 row.b
+            # (xmm or mem128) is zero;
+            # bits above the element count
+            # are zero, no old-dest merge.
+            # Machine carries self.k[0..7]
+            # (added if absent).
+            # Native-verified incl. mem128,
+            # disp8 scaling, SIB, high
+            # registers and #UD list in
+            # decode; masked, ymm/zmm and
+            # xmm16-31 forms are valid but
+            # rejected at decode.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = 32 if op == "vptestnmd" else 64
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.vector(row.b)
+            mask = (1 << bits) - 1
+            result = 0
+            for i in range(128 // bits):
+                if not ((src1 >> (i * bits)) & mask & (src2 >> (i * bits)) & mask):
+                    result |= 1 << i
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
