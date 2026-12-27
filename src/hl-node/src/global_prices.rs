@@ -9,12 +9,14 @@
 //! `research/work-items/RE-010-i3919-set-global`.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroU64;
 
 use action_wire::user::nested::NestedAction;
 use clearinghouse::margin_user_state::MarginRequirement;
 use exchange::Address;
 use exchange::action_dispatch::reference_oracle::MarkAverage;
 use exchange::action_dispatch::set_referrer::Moment;
+use exchange::begin_block::{Bucket, MainOracleGuard};
 use exchange::clock::ExchangeTime;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::set_global::{GlobalPrices, SetGlobal};
@@ -24,7 +26,9 @@ use node115_base::bucket_guard::BucketGuard;
 
 use crate::ledgers::{put, take};
 use crate::leverage::available;
-use crate::trades::{Venue, advance, main_dex};
+use crate::trades::{Venue, main_dex};
+
+const UNIX_EPOCH: [u32; 3] = [0xf6401a, 0, 0];
 
 /// What the node keeps of the prices of the main DEX besides `PerpMarket`. The
 /// price at the start of the day (row word `+0x08`) and the history at `+0x48e8`
@@ -38,11 +42,16 @@ pub struct PriceLedger {
     /// `+0x7a0` and `+0x7a8`, in USD.
     pub usdt_usdc_px: f64,
     pub native_px: f64,
-    /// `+0x4478`: the age in seconds from which an update is repeated.
+    /// `+0x4480` if the tag at `+0x4478` is 1: the age in seconds from which an
+    /// update is repeated.
     pub stale_after: Option<f64>,
     /// `+0x4528`. #115 reads its period from the state file. With 0 no update
     /// is repeated.
     pub refresh_guard: BucketGuard,
+    /// `+0x4e04` and `+0x4d98`, `post_only_until_time` and `post_only_until_height`.
+    /// #115 sets them in the first block after a pause (`0x54ae09d..0x54ae383`).
+    /// Blocks here do not, and only the repetition of an update reads them.
+    pub post_only_until: Option<([u32; 3], u64)>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -65,6 +74,7 @@ impl Default for PriceLedger {
             native_px: 0.0,
             stale_after: None,
             refresh_guard: BucketGuard::new(0),
+            post_only_until: None,
         }
     }
 }
@@ -119,6 +129,19 @@ impl PriceLedger {
         put(&mut out, self.stale_after.map(f64::to_bits));
         put(&mut out, (self.refresh_guard.bucket_millis, self.refresh_guard.last_bucket));
         out
+    }
+
+    /// A section of its own at the end, so that a state without it still decodes. One zero byte for `None`.
+    pub(crate) fn encode_post_only(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.post_only_until.map(|(at, height)| (time_row(at), height)));
+        out
+    }
+
+    pub(crate) fn decode_post_only(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        let words = take::<Option<(Time, u64)>>(input)?;
+        self.post_only_until = words.map(|(at, height)| Ok::<_, String>((time(at)?, height))).transpose()?;
+        Ok(())
     }
 
     pub(crate) fn decode(input: &mut &[u8]) -> Result<Self, String> {
@@ -184,14 +207,25 @@ impl PriceLedger {
         (self.usdt_usdc_px, self.native_px) = (prices.usdt_usdc_px, prices.native_px);
     }
 
-    /// Is the last update to be repeated in this block? The guard moves only for
-    /// an old update (`0x54b0ee5`).
-    pub(crate) fn refresh_is_due(&mut self, now: ExchangeTime, time_ms: u64) -> bool {
-        let Some(age) = self.stale_after.and_then(|age| std::time::Duration::try_from_secs_f64(age).ok()) else {
-            return false;
+    /// Is the last update to be repeated in this block (`0x54b0cca..0x54b1036`)?
+    /// Not while orders can only be post-only, unless the hardfork that began at
+    /// `initial_height` is 5,000 blocks old. The guard moves only for an old update.
+    pub(crate) fn refresh_is_due(&mut self, now: ExchangeTime, height: u64, initial_height: u64) -> bool {
+        let Some(interval_ms) = NonZeroU64::new(self.refresh_guard.bucket_millis) else { return false };
+        let opened = self.post_only_until.and_then(|(at, height)| Some((ExchangeTime::from_words(at)?, height)));
+        let (activation_time, activation_counter) = opened.unwrap_or((now, 0));
+        let mut guard = MainOracleGuard {
+            delay_seconds: self.stale_after,
+            activation_time,
+            activation_counter,
+            base_counter: initial_height,
+            bucket: Bucket { interval_ms, last_bucket: self.refresh_guard.last_bucket },
         };
-        let updated = self.updated.and_then(ExchangeTime::from_words);
-        updated.is_none_or(|at| at.deadline(age) <= now) && advance(&mut self.refresh_guard, time_ms)
+        // An update that never came is as old as can be.
+        let updated = self.updated.and_then(ExchangeTime::from_words).or(ExchangeTime::from_words(UNIX_EPOCH));
+        let is_due = guard.advance(now, now, height, updated) == Ok(true);
+        self.refresh_guard.last_bucket = guard.bucket.last_bucket;
+        is_due
     }
 }
 
@@ -317,6 +351,7 @@ impl PriceLedger {
             native_px: 20.5,
             stale_after: Some(10.0),
             refresh_guard: BucketGuard { bucket_millis: 185, last_bucket: 186 },
+            post_only_until: Some((time(187), 188)),
         }
     }
 

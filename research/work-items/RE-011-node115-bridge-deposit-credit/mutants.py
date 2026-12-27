@@ -20,8 +20,9 @@ MUTANTS = [
      "VoteEthDeposit(vote) => Some(Self { vote, by_member: true })"),
     (VOTES, "store.periodic_publish(round,", "store.periodic_publish(0,"),
     (ACTIONS, "= publish(&mut ledgers.l1_validators) {", "= None::<u64> {"),
-    (ACTIONS, "if ledgers.l1_validators.store.is_some() && !ledgers.perps", "if !ledgers.perps"),
-    (ACTIONS, "usd_sends, native, (signer, unpaid)", "usd_sends, native, (signer, unpaid && false)"),
+    (ACTIONS, '"l1ValidatorVoteBridgeDeposit", _)\n                if ledgers.l1_validators.store.is_some() && !ledgers.perps',
+     '"l1ValidatorVoteBridgeDeposit", _)\n                if !ledgers.perps'),
+    (ACTIONS, "usd_sends, &mut moves, native, (signer, unpaid)", "usd_sends, &mut moves, native, (signer, unpaid && false)"),
     (USD, "!unpaid && (known", "(known"),
 ]
 
