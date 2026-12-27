@@ -112,8 +112,11 @@ jobs:
             # either, although tests pin setup.sh against this workflow's
             # package pins and the Makefile's venv, and the documented fresh
             # clone sequence against setup.sh; a setup-only or docs-only
-            # change must run those tests too.
-            if git diff --name-only HEAD^1 HEAD -- .github/workflows/verify.yml Makefile scripts/setup.sh docs/REVERSE-ENGINEERING.md | grep -q .; then
+            # change must run those tests too. rust-toolchain.toml selects
+            # none either, although its channel must be a toolchain
+            # setup.sh installs and the one CI invokes as cargo +<channel>,
+            # or local and CI Rust silently diverge.
+            if git diff --name-only HEAD^1 HEAD -- .github/workflows/verify.yml Makefile scripts/setup.sh docs/REVERSE-ENGINEERING.md rust-toolchain.toml | grep -q .; then
               echo tests/test_verify_workflow_selection_115.py >> changed.txt
               echo tests/test_run_tests.py >> changed.txt
               echo tests/test_makefile_setup_python_deps.py >> changed.txt
