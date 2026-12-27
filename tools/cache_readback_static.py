@@ -36,6 +36,14 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import os
@@ -643,7 +651,7 @@ def disassemble(snapshot, lo, hi):
         if raw_text and (len(raw_text) % 2
                          or not re.fullmatch(r"[0-9a-f]+", raw_text)):
             raise ValueError("objdump instruction bytes are not exact")
-        raw = bytes.fromhex(raw_text) if raw_text else b""
+        raw = strict_fromhex(raw_text) if raw_text else b""
         body = m.group(3)
         if body == "":
             if current is None or va != current.va or not raw:
