@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Extract the digest-bound Node115 option-registration contract without execution."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -174,7 +185,7 @@ def derive(image, spec):
     for row in spec['relativeWriters']:
         expected = (8, 0, int(row['target'], 16))
         require(image.relative_writers(int(row['slot'], 16)) == [expected], 'unique RELATIVE writer')
-    by_name = {f['name']: f['value'] for f in facts}
+    by_name = strict_dict_comp(((f['name']), (f['value'])) for f in (facts))
     a, b = bytes.fromhex(by_name['version-first']), bytes.fromhex(by_name['version-overlap'])
     require(a[-1:] == b[:1], 'overlapping version literal')
     version = (a + b[1:]).decode('ascii')
