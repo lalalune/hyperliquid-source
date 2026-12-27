@@ -103,7 +103,25 @@ def bindings(im, obj, sec, a, kind, names, found, labels):
     return rows
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Offline build a', 'Checked 105 opcode mutations, 508 operand redirects and 8 table mutations.', "New {'bytes': 7860, 'raw_equal_bytes': 6440, 'relocation_bytes': 1548, 'non_relocation_bytes': 6312, 'equal_non_relocation_bytes': 6312, 'windows': 85, 'raw_equal_windows': 0, 'relocation_qualified_windows': 85}", "{'scheduler handle release': 33, 'timer entry release': 30, 'Sleep release': 17, 'timer wait release': 4, 'zero bypass and timer poll': 1}", "Rechecked {'offset-aligned': 15, 'extent-mismatch': 5}", 'Unbound handle candidates 14', 'Unmatched inner polls [(772, 784), (772, 784)]', 'Offline build b', 'Checked 105 opcode mutations, 508 operand redirects and 8 table mutations.', "New {'bytes': 7860, 'raw_equal_bytes': 6440, 'relocation_bytes': 1548, 'non_relocation_bytes': 6312, 'equal_non_relocation_bytes': 6312, 'windows': 85, 'raw_equal_windows': 0, 'relocation_qualified_windows': 85}", "{'scheduler handle release': 33, 'timer entry release': 30, 'Sleep release': 17, 'timer wait release': 4, 'zero bypass and timer poll': 1}", "Rechecked {'offset-aligned': 15, 'extent-mismatch': 5}", 'Unbound handle candidates 14', 'Unmatched inner polls [(772, 784), (772, 784)]']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+EXPECTED_BUILD_SH_EXACT = ['#!/usr/bin/env bash', 'set -eu', 'out=$1', 'd=$2', 't=$3', 'mkdir -p "$out"', 'cp research/work-items/RE-001-node115-foundation-timer/driver.rs "$out/"', '# Include the module in the probe to take the private inner poll address.', 'sed \'s|^//!|//|\' src/node115-base/src/scheduled.rs > "$out/scheduled.rs"', 'rustc +1.95.0 --crate-name sched --edition=2024 -C opt-level=3 -C overflow-checks=yes \\', '    -C relocation-model=pie -C codegen-units=8 -C lto=thin -C llvm-args=-import-instr-limit=0 \\', '    -C save-temps --out-dir "$out" --remap-path-prefix "$out=timer" \\', '    -L "dependency=$d" -L "dependency=$t" \\', '    --extern "tokio=$(echo "$t"/libtokio-*.rlib)" \\', '    --extern "tikv_jemallocator=$(echo "$d"/libtikv_jemallocator-*.rlib)" "$out/driver.rs"']
+
+def build_sh_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BUILD_SH_EXACT else 'build.sh'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
+    if build_sh_exact_mismatch(open(_exact_dir / 'build.sh').read().splitlines()):
+        raise AssertionError('build.sh exact mismatch')
     index, names = inputs(directory)
     found = match(im,index,names)
     handles = {cal['disp'](im,a+102) for a in found['timer']}
