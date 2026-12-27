@@ -113,6 +113,11 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    # va/size are addresses/lengths: a float or bool spelling
+    # hash/compares equal to an integer address yet names no
+    # byte offset a section read can take.
+    if type(va) is not int or type(size) is not int or size < 0:
+        raise ValueError('va and size must be exact integers')
     for sec in secs.values():
         if not (sec.get('flags', 2) & 2):
             continue
