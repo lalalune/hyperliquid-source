@@ -62,6 +62,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -873,21 +898,21 @@ def run_case(inputs):
         except BadAlloc as err:
             return {"error": "BadAlloc",
                     "cause_message": str(err),
-                    "site": None if err.site is None else hex(err.site),
-                    "pad": None if err.pad is None else hex(err.pad),
+                    "site": None if err.site is None else _hex_strict(err.site),
+                    "pad": None if err.pad is None else _hex_strict(err.pad),
                     "cleanup": err.cleanup,
                     "partial": None if err.partial is None else
                     _status_dict(err.partial),
                     "canary_checked": True}
         except CalleeThrow as err:
             return {"error": "CalleeThrow",
-                    "site": hex(err.site), "pad": hex(err.pad),
+                    "site": _hex_strict(err.site), "pad": _hex_strict(err.pad),
                     "cleanup": err.cleanup,
                     "canary_checked": True}
         except StackCheckFailed as err:
             return {"error": "StackCheckFailed", "message": str(err),
-                    "site": None if err.site is None else hex(err.site),
-                    "pad": None if err.pad is None else hex(err.pad),
+                    "site": None if err.site is None else _hex_strict(err.site),
+                    "pad": None if err.pad is None else _hex_strict(err.pad),
                     "cleanup": err.cleanup,
                     "canary_checked": True}
         return {"error": None, "result": _status_dict(result),
@@ -1243,7 +1268,7 @@ def _va2off(secs, va):
     for v, (o, f) in secs.items():
         if v <= va < v + f:
             return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def _read_va(data, secs, va, size):
@@ -1518,14 +1543,14 @@ def _lsda(data, secs):
         sec_off, rec_len, rec_rng, aug_len, lsda = \
             _eh_frame_record(data, target)
         legs.append(("%s FDE record length 0x%x" % (label, length),
-                     rec_len == length, hex(rec_len)))
+                     rec_len == length, _hex_strict(rec_len)))
         legs.append(("%s FDE range 0x%x" % (label, rng),
-                     rec_rng == rng, hex(rec_rng)))
+                     rec_rng == rng, _hex_strict(rec_rng)))
         legs.append(("%s FDE aug_len 4 (LSDA pointer present)"
                      % label,
                      aug_len == 4, aug_len))
         legs.append(("%s FDE LSDA pointer -> 0x%x" % (label, addr),
-                     lsda == addr, None if lsda is None else hex(lsda)))
+                     lsda == addr, None if lsda is None else _hex_strict(lsda)))
     return legs
 
 
