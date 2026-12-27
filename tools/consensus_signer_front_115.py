@@ -406,6 +406,20 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x38 and 0xC8 <= window[pos + 1] <= 0xCD):
+        name = {0xC8: "sha1nexte", 0xC9: "sha1msg1", 0xCA: "sha1msg2",
+                0xCB: "sha256rnds2", 0xCC: "sha256msg1",
+                0xCD: "sha256msg2"}[window[pos + 1]]
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x3A and window[pos + 1] == 0xCC):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("sha1rnds4", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1218,6 +1232,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("sha1msg1", "sha1nexte", "sha1msg2", "sha256rnds2",
+                    "sha256msg1", "sha256msg2", "sha1rnds4"):
+            ops = getattr(self, "sha_ops", None)
+            if ops is None:
+                ops = self.sha_ops = []
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            ops.append((op, row.a[1], src, row.target))
         else:
             self.step_vector(row, op)
         return row.next
