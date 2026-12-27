@@ -130,6 +130,26 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     # an entry, a type record or a verification-4 skip the map does
     # not hold, and a float 4.0 spelled the skip by equality.
     _exact_dict(parsed, "parsed map")
+    # Pre-validate every entry before the first side effect:
+    # validating in loop order diverted unknown keys into the
+    # caller's overflow map and only then refused a later
+    # malformed record, leaving a half-applied map behind an
+    # exception. Arms that never read a value (verification
+    # skip) keep it unread here too.
+    _exact_dict(type_info, "type info")
+    if overflow is not None:
+        _exact_dict(overflow, "overflow map")
+    for _key, _value in parsed.items():
+        _exact_str(_key, "option key")
+        _record = type_info.get(_key)
+        if _record is not None:
+            _exact_dict(_record, "type record")
+            _verification = _record.get("verification", 0)
+            if type(_verification) is not int:
+                raise ValueError("verification must be an exact integer")
+            if (_verification & 0xFFFFFFFF) == VERIFICATION_SKIP:
+                continue
+        _exact_str(_value, "option value")
     applied = {}
     for key, value in parsed.items():
         _exact_str(key, "option key")
