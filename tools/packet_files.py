@@ -13,6 +13,24 @@ from pathlib import Path
 from byte_progress import compare, digest, load_registry, loads_evidence
 from elf_index import sections
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = 'research/byte-windows.json'
 SHARDS = 'research/byte-windows/'
@@ -71,26 +89,6 @@ def measure(row):
     return compare(body, _target(row), fields)
 
 
-def replaced(row):
-    """The row that `row` replaced, complete; None if there is none.
-
-    A row can keep the older one as a reference into an evidence file, or keep
-    only the fields that changed."""
-    prior = row.get('prior_candidate')
-    if not isinstance(prior, dict):
-        return None
-    if set(prior) == {'path', 'pointer'}:
-        reference, prior = prior, _records(prior['path'])
-        for key in reference['pointer']:
-            prior = prior[key]
-    if all(key in prior for key in INTERVAL):
-        return prior
-    shared = {k: v for k, v in row.items() if k != 'prior_candidate'}
-    if prior.get('component', row.get('component')) != row.get('component'):
-        shared.pop('dependency', None)  # the tag belongs to the new owner
-    return {**shared, **prior}
-
-
 def previous(row, live=None):
     """The row that `row` replaced. Refused unless `live` compares no worse.
 
@@ -98,8 +96,8 @@ def previous(row, live=None):
     A row between the two can have been worse than an older one for a while.
     """
     live = live or row
-    prior = replaced(row)
-    if prior is None:
+    prior = row.get('prior_candidate')
+    if not isinstance(prior, dict):
         raise ValueError(f"{row['id']}: the older comparison is gone")
     for key in INTERVAL:
         if row[key] != prior[key]:
@@ -124,20 +122,6 @@ def packet_row(row, packet):
     return row
 
 
-def own_records(prefix, registry=None):
-    """(evidence file, start, end) of every row in the history of the windows whose id starts with `prefix`.
-
-    A record of the same function in one of these files is that window compared
-    again, not another packet's claim to the function."""
-    found = set()
-    for row in (registry or load_registry(ROOT))['windows']:
-        if row['id'].startswith(prefix):
-            while row is not None:
-                found.add((row['evidence'], row['start'], row['end']))
-                row = replaced(row)
-    return found
-
-
 def compiler_shard(path, packet):
     """Recover each original row in order, checking later placements against the target."""
     live = loads_evidence(path.read_bytes())
@@ -151,11 +135,9 @@ def as_registered(rows, packet):
     for row in rows:
         older = row
         # A row with another id is another packet's own window, not a new version of this one.
-        while not older['evidence'].startswith(prefix):
-            prior = replaced(older)
-            if prior is None or prior['id'] != row['id']:
-                break
-            older = prior
+        while (not older['evidence'].startswith(prefix) and 'evidence' in older.get('prior_candidate', {})
+               and older['prior_candidate'].get('id') == row['id']):
+            older = older['prior_candidate']
         result.append(packet_row(row, packet) if older['evidence'].startswith(prefix) else row)
     return result
 
@@ -181,7 +163,7 @@ def unchanged(file, data):
         return True
     if name != INDEX and not name.startswith(SHARDS):
         return False
-    live, expected = loads_evidence(live), json.loads(data)
+    live, expected = loads_evidence(live), _strict_json_loads(data)
     if name == INDEX:
         return live == expected
     rows = {row['id']: row for row in live['windows']}
