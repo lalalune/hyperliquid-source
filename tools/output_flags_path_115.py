@@ -28,6 +28,14 @@ So setter byte s = argument byte s - 1 for s in +0x19..+0x24, and setter
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -151,7 +159,7 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
