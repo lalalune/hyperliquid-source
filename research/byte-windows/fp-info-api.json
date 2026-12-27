@@ -11788,44 +11788,63 @@
       "target": "node115",
       "start": 49122352,
       "end": 49122933,
-      "label": "PortfolioLinkStatus::serialize (adjacently-tagged 3-variant enum: type/data)",
+      "label": "PortfolioLinkStatus::serialize (adjacently-tagged 3-variant enum: type/data) [compiled again by RE-001-node115-five-record-names with the name of #115: VaultRelationship]",
       "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "1bd1b877ecd0da72f582b97161d8c8bf9c09b8a713d42ad4c44ddc4f7323b056",
-      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-011-i3921-info-api-json-serializers-wave2-115)",
-      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE; the harness rebuilt with the record or field name of #115, its operands placed as in #115",
+      "evidence": "research/work-items/RE-001-node115-five-record-names/comparison.json",
       "source": {
-        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 268345,
+        "offset": 135012,
         "length": 581,
         "body_sha256": "1bd1b877ecd0da72f582b97161d8c8bf9c09b8a713d42ad4c44ddc4f7323b056"
       },
-      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3921-json-portfolio-link-status-2ed8c30",
-        "component": "info-api",
+        "component": "vaults",
         "target": "node115",
         "start": 49122352,
         "end": 49122933,
         "label": "PortfolioLinkStatus::serialize (adjacently-tagged 3-variant enum: type/data)",
-        "source_kind": "first-party clean-room rebuild",
+        "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
         "target_body_sha256": "1bd1b877ecd0da72f582b97161d8c8bf9c09b8a713d42ad4c44ddc4f7323b056",
         "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-011-i3921-info-api-json-serializers-wave2-115)",
-        "evidence": "research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/comparison.json",
+        "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
         "source": {
-          "path": "research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/bodies.bin",
+          "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 4459,
+          "offset": 268345,
           "length": 581,
-          "body_sha256": "66e05848ec275f2fef139bd2603760c286478121dea761023df68d379d70caed"
+          "body_sha256": "1bd1b877ecd0da72f582b97161d8c8bf9c09b8a713d42ad4c44ddc4f7323b056"
         },
-        "relocations": {
-          "path": "research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/comparison.json",
-          "pointer": [
-            "records",
-            9,
-            "relocations"
-          ]
+        "relocations": null,
+        "prior_candidate": {
+          "id": "node115-i3921-json-portfolio-link-status-2ed8c30",
+          "component": "info-api",
+          "target": "node115",
+          "start": 49122352,
+          "end": 49122933,
+          "label": "PortfolioLinkStatus::serialize (adjacently-tagged 3-variant enum: type/data)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "1bd1b877ecd0da72f582b97161d8c8bf9c09b8a713d42ad4c44ddc4f7323b056",
+          "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-011-i3921-info-api-json-serializers-wave2-115)",
+          "evidence": "research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/comparison.json",
+          "source": {
+            "path": "research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 4459,
+            "length": 581,
+            "body_sha256": "66e05848ec275f2fef139bd2603760c286478121dea761023df68d379d70caed"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/comparison.json",
+            "pointer": [
+              "records",
+              9,
+              "relocations"
+            ]
+          }
         }
       }
     },

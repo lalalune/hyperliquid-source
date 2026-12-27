@@ -3,11 +3,13 @@ import csv
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(ROOT / 'tests'))
 TOOL = ROOT / 'research/work-items/RE-008-alt-state-decoders'
 
 
@@ -73,7 +75,18 @@ class Packet:
         # Compare under the owners the packet was built with (RE-001-node115-function-owners/moved-windows.tsv).
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
         from moved import restore
-        rows = {w['start']: w for w in restore(byte_progress.load_registry(ROOT)['windows']) if w['id'].startswith(prefix)}
+        from replaced_rows import ReplacedRows
+        registry = byte_progress.load_registry(ROOT)
+        rows = {w['start']: w for w in restore(registry['windows']) if w['id'].startswith(prefix)}
+        # Later packets filled the operands of some of these windows, or compiled them again with the names of #115. Each such body
+        # must pass the registry comparison; the row of this packet, which they keep, is then checked as before.
+        chain = ReplacedRows(ROOT, registry)
+        later = re.compile(r'research/work-items/(RE-001-node115-five-record-names|RE-\d+-[^/]*-relocation-fields)/placed\.bin')
+        for start, row in rows.items():
+            while later.fullmatch(row['source']['path']):
+                chain.compare(row)
+                row, = restore([row['prior_candidate']])
+            rows[start] = row
         # Nine Epoch visitors were reassigned after the build when their
         # native record names identified StakingLink or PublisherVisorVersionReport.
         with (ROOT / 'research/work-items/RE-002-node115-data-objects/relabels.tsv').open() as table:

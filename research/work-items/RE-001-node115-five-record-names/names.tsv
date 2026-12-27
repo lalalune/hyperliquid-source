@@ -1,0 +1,26 @@
+build	name in the harness	name in #115	how the name is known
+global-votes,trading-state,p05-second	VoteTrackerInner	RawSignatureTracker	READ: text that #115 holds at the operand of the window
+global-votes,trading-state,p05-second	Linked { staking_user: User }	TradingUser { staking_user: User }	READ: text that #115 holds at the operand of the window; the field per variant from RE-001-node115-foundation-staking-link-enum
+global-votes,trading-state,p05-second	Staker { trading_user: User }	StakingUser { trading_user: User }	READ: text that #115 holds at the operand of the window; the field per variant from RE-001-node115-foundation-staking-link-enum
+global-votes,trading-state,p05-second	LockedWei	Delegation	READ: text that #115 holds at the operand of the window
+global-votes,trading-state,p05-second	EpochVote	ActionTracker	READ: text that #115 holds at the operand of the window
+global-votes,trading-state,p05-second	Standing	L1VoteStakes	RE-008-alt-vote-trackers, which READ it from #115
+global-votes,trading-state,p05-second	Withdrawal	CWithdrawal	READ: text that #115 holds at the operand of the window
+global-votes,trading-state,p05-second	HardQuorum	ValidatorHardPolicy	READ: text that #115 holds at the operand of the window
+global-votes,trading-state,p05-second	UserUsd	UserAndUsd	READ: the only record of #115 with this text; no window here depends on it
+global-votes,trading-state,p05-second	UserNonce	UserAndNonce	READ: the only record of #115 with this text; no window here depends on it
+wave20	S2	Range	READ: text that #115 holds at the operand of the window; a new record beside S2
+wave20	S2	Ownership	READ: text that #115 holds at the operand of the window; a new record beside S2
+wave20	S2	ParentVaultState	READ: text that #115 holds at the operand of the window; a new record beside S2
+wave20	S2	UsdcNtlScaleSerde	READ: text that #115 holds at the operand of the window; a new record beside S2
+info-api	PortfolioLinkStatus	VaultRelationship	READ: text that #115 holds at the operand of the window
+info-api	Unlinked	Normal	READ: text that #115 holds at the operand of the window ("normal", number 0)
+info-api	Requested	Child	READ: text that #115 holds at the operand of the window ("child", number 1)
+info-api	Linked	Parent	READ: text that #115 holds at the operand of the window ("parent", number 2)
+info-api	\"unlinked\"	\"normal\"	follows from the variant name (a test of the harness)
+rmp-fields	opt_len_20_aaaaaaaaa	native_token_reserve	READ: text that #115 holds at the operand of the window
+json-b	synthetic key of 11 bytes	delegations	READ: text that #115 holds at the operand of the window
+json-b	synthetic key of 12 bytes	relationship	READ: text that #115 holds at the operand of the window
+json-b	synthetic key of 14 bytes	jailed_signers	READ: text that #115 holds at the operand of the window
+json-b	synthetic key of 19 bytes	pending_withdrawals	READ: text that #115 holds at the operand of the window
+json-b	synthetic key of 30 bytes	distribute_reward_bucket_guard	READ: text that #115 holds at the operand of the window

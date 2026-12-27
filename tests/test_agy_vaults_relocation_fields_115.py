@@ -9,11 +9,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-001-node115-agy-vaults-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 import byte_progress  # noqa: E402
 sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
 from moved import TABLE, restore  # noqa: E402
 
 LATER = TABLE.with_name("agreed-vaults-moves.tsv")  # three of these windows left vaults after this packet
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class VaultsRelocationFieldsTest(unittest.TestCase):
@@ -44,13 +46,15 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
         for r in recs:
             by_shard.setdefault(r["shard"], {})[r["id"]] = r
 
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
         for shard_rel, wanted in by_shard.items():
             data = json.loads((ROOT / shard_rel).read_text())
             ws = data["windows"] if isinstance(data, dict) else data
             found = {w["id"]: w for w in restore(ws, LATER) if w.get("id") in wanted}
             self.assertEqual(set(found), set(wanted), shard_rel)
             for wid, r in wanted.items():
-                w = found[wid]
+                # A row that a later packet compiled again keeps this packet's row; the later body must pass the comparison itself.
+                w = chain.pinned(found[wid], lambda row: row["source"]["path"] == "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin")
                 self.assertEqual(w["component"], "vaults")
                 self.assertNotIn("dependency", w)
                 self.assertEqual(w["source"]["path"], "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin")
@@ -82,10 +86,12 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
                 if w.get("id") in wanted:
                     subset_wins.append(w)
         self.assertEqual(len(subset_wins), 83)
+        # Files of the packets that compiled some of these windows again; load_coverage compares their bodies too.
+        later = {p for w in subset_wins for p in (w["source"]["path"], w["evidence"])} - {placed_rel, recs_rel}
         staged = {
             "schema_version": idx.get("schema_version", 1),
             "targets": idx.get("targets", {}),
-            "evidence_sha256": {placed_rel: ev[placed_rel], recs_rel: ev[recs_rel]},
+            "evidence_sha256": {placed_rel: ev[placed_rel], recs_rel: ev[recs_rel], **{p: ev[p] for p in later}},
             "windows": subset_wins,
         }
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
