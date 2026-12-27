@@ -17,6 +17,11 @@ SPACE = " \t\n\v\f\r"  # isspace() in the C locale
 
 
 def _text(value):
+    # SPACE is the C-locale isspace set the parser trims and
+    # tokenizes with: a rebound constant trimmed foreign
+    # characters and kept real whitespace in keys/values.
+    if globals().get("SPACE") != " \t\n\v\f\r":
+        raise ValueError("options whitespace constant is not the pinned set")
     # The parser walks a std::string byte sequence: only an exact
     # str spells it, and a lone surrogate has no UTF-8 encoding, so
     # it would be stored in the caller's map with no byte spelling.
