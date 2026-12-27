@@ -643,6 +643,19 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # SSE4.1 roundps/roundpd/roundss/roundsd with imm8 mode;
+            # other 66 0F3A forms stay undecodable here.
+            three = window[pos]
+            if three in (0x08, 0x09, 0x0A, 0x0B):
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                if value & 0xF8:
+                    raise EvidenceError("round reserved imm bits at %#x" % va)
+                return finish({8: "roundps", 9: "roundpd",
+                               10: "roundss", 11: "roundsd"}[three],
+                              ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1235,6 +1248,57 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            # imm8 bits 1:0 pick nearest-even/floor/ceil/truncate;
+            # bit 2 selects the MXCSR mode, which these copies do not
+            # model, so it rounds nearest-even (the reset default),
+            # as the other float ops here assume. Scalar forms change
+            # only the low lane and preserve the rest of dest.
+            mode = 0 if row.target & 4 else row.target & 3
+
+            def rounded(value):
+                if value != value or value in (math.inf, -math.inf):
+                    return value
+                if mode == 0:
+                    result = float(round(value))
+                elif mode == 1:
+                    result = float(math.floor(value))
+                elif mode == 2:
+                    result = float(math.ceil(value))
+                else:
+                    result = float(math.trunc(value))
+                return math.copysign(result, value) if result == 0 else result
+
+            if op in ("roundpd", "roundsd"):
+                lanes_in = [to_float(self.low(row.b))] if op == "roundsd" \
+                    else [to_float(self.vector(row.b) & MASK[8]),
+                          to_float(self.vector(row.b) >> 64)]
+                packed = sum(to_bits(rounded(value)) << (64 * index)
+                             for index, value in enumerate(lanes_in))
+                if op == "roundsd":
+                    self.set_low(row.a[1], packed)
+                else:
+                    self.xmm[row.a[1]] = packed
+            else:
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+
+                def bits32(value):
+                    return struct.unpack("<I", struct.pack(
+                        "<f", value))[0]
+
+                if op == "roundss":
+                    src = self.xmm[row.b[1]] & MASK[4] \
+                        if row.b[0] == "x" else \
+                        self.memory.read(self.address(row.b), 4)
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | \
+                        bits32(rounded(f32(src)))
+                else:
+                    source = self.vector(row.b)
+                    self.xmm[row.a[1]] = sum(
+                        bits32(rounded(f32(source >> (32 * index))))
+                        << (32 * index) for index in range(4))
         else:
             self.step_vector(row, op)
         return row.next
