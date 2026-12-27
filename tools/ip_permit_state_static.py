@@ -104,9 +104,15 @@ def analyze(data):
     code=read(data,0x4770f8c,2)[1]
     if code[0]!=0x75 or 0x4770f8e+struct.unpack('<b',code[1:])[0]!=0x4770f70:
         raise ValueError('CAS retry transfer changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    secs=[s for s in sections(data) if s['name']=='.rela.dyn']
+    if len(secs)!=1:
+        raise ValueError('permit expected exactly one .rela.dyn section')
+    sec=secs[0]
+    body=data[sec['offset']:sec['offset']+sec['size']]
+    if sec['offset']<0 or sec['size']<0 or len(body)!=sec['size'] or len(body)%24:
+        raise ValueError('permit .rela.dyn section is truncated')
     rels={}
-    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+    for a,i,v in struct.iter_unpack('<QQq',body):
         # A second record for one slot silently shadowed the
         # first in the dict comprehension: a conflicting earlier
         # record beside the genuine later one still certified
