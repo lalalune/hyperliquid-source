@@ -266,8 +266,8 @@ def authenticate(data, expected=SHA115):
 
 
 def unique_section(secs, name):
-    matches = [s for s in secs if s['name'] == name]
-    if len(matches) != 1 or matches[0]['type'] == 8:
+    matches = [s for s in secs if s['name'] == name and s['type'] not in (0, 8)]
+    if len(matches) != 1:
         raise ValueError('missing, ambiguous or fileless section')
     return matches[0]
 
@@ -290,7 +290,7 @@ def _exact_field(record, name):
 def file_range(secs, va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address range')
-    matches = [s for s in secs if _exact_field(s, 'type') != 8
+    matches = [s for s in secs if _exact_field(s, 'type') not in (0, 8)
                and (_exact_field(s, 'flags') & 2 if 'flags' in s else 2) and _exact_field(s, 'address') <= va
                and va + size <= _exact_field(s, 'address')
                + _exact_field(s, 'size')]
@@ -540,6 +540,9 @@ def owner_counter_step(numerator, denominator, bucket, count):
 
 
 def write_tsv(path, headers, rows):
+    for _v in list(headers) + [v for r in rows for v in r]:
+        if type(_v) is str and (any(_c in _v for _c in '\t\r\n"') or any(0xD800 <= ord(_c) <= 0xDFFF for _c in _v)):
+            raise ValueError('TSV cell would be quoted or is not UTF-8 text')
     with path.open('w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(headers)
