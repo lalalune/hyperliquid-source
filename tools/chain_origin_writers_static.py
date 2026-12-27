@@ -362,12 +362,20 @@ def relocations(data):
     """All dynamic relocations as dicts. Covers .rela.dyn and .rela.plt:
     (slot, type, sym index, addend, addend file offset)."""
     out = []
+    seen = set()
     for name in ('.rela.dyn', '.rela.plt'):
         sec = next((s for s in sections(data) if s['name'] == name), None)
         if sec is None:
             continue
+        if sec['type'] != 4:
+            raise ValueError('%s section is not SHT_RELA' % name)
+        if sec['size'] % 24:
+            raise ValueError('truncated %s section' % name)
         for i, (off, info, add) in enumerate(
                 struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])):
+            if off in seen:
+                raise ValueError('duplicate relocation offset %#x' % off)
+            seen.add(off)
             out.append({'slot': off, 'type': info & 0xffffffff, 'sym': info >> 32,
                         'addend': add, 'addend_file_offset': sec['offset'] + 24 * i + 16,
                         'offset_file_offset': sec['offset'] + 24 * i})
