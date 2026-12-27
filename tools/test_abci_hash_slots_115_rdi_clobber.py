@@ -18,8 +18,19 @@ LOAD_RAX, STORE_P1 = "488b8780000000", "4889442420"   # mov rax, [rdi+0x80] ; mo
 class RdiClobber(unittest.TestCase):
     def table(self, code):
         raw = bytes.fromhex(code)
+        def read_va(data, va, size):
+            # The previous double ignored va/size and always returned
+            # the whole blob, so a walk reading at the wrong address
+            # or with the wrong size still saw the intended bytes.
+            offset = va - LO
+            if offset < 0 or size < 0 or offset + size > len(raw):
+                raise AssertionError(
+                    f"read outside image: va={va:#x} size={size} "
+                    f"image=[{LO:#x}, {LO + len(raw):#x})")
+            return raw[offset:offset + size]
+
         with mock.patch.object(mod, "ENTRY_TABLE", (LO, LO + len(raw))), mock.patch.object(mod, "SLOTS", 2), \
-                mock.patch.object(mod, "read_va", lambda data, va, size: raw):
+                mock.patch.object(mod, "read_va", read_va):
             return mod.entry_table(b"")
 
     def refused(self, code):
