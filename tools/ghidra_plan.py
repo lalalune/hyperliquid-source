@@ -17,12 +17,12 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     # spelling) or control characters would name a different project than
     # the one the plan claims to create.
     if type(name) is not str or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name) is None:
-        raise ValueError(f'Invalid Ghidra project name: {name!r}')
+        raise ValueError('Invalid Ghidra project name')
     # windows selects the host shell and launcher spelling: a truthy
     # non-bool such as "false" or 1 must not silently render the
     # PowerShell/.bat plan for a POSIX host (or vice versa).
     if type(windows) is not bool:
-        raise ValueError(f'windows must be an exact bool: {windows!r}')
+        raise ValueError('windows must be an exact bool')
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
