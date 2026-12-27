@@ -907,12 +907,8 @@ class Machine:
     def bit_index(self, row, width):
         """Register bit index of BT/BTS/BTR/BTC, masked for a register operand.
 
-        With a memory operand it is a signed offset from the address; one
-        outside the addressed word is not modelled."""
-        index = self.get(row.b, width)
-        if row.a[0] == "m" and index >= 8 * width:
-            raise Halt("bit offset outside the memory operand at %#x" % row.va)
-        return index & (8 * width - 1)
+        Memory destinations take the signed-offset path in step()."""
+        return self.get(row.b, width) & (8 * width - 1)
 
     def step(self, row):
         op = row.op
@@ -991,19 +987,36 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            bit = self.bit_index(row, width)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            bit = self.bit_index(row, width)
-            self.cf = bool(self.get(row.a, width) >> bit & 1)
-        elif op in ("btrc", "btc"):
-            bit = self.bit_index(row, width)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value & ~(1 << bit) if op == "btrc" else value ^ 1 << bit)
+        elif op in ("btsr", "btr", "btrc", "btc"):
+            # 0F A3/B3/AB/BB = BT/BTR/BTS/BTC (the decoder's names).
+            # A register index into a memory destination is a signed
+            # bit offset from the base address, not masked to the
+            # operand width; register destinations mask as before.
+            if row.a[0] == "m":
+                raw = self.get(row.b, width)
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+                if op == "btsr":
+                    byte |= 1 << bit
+                elif op == "btrc":
+                    byte &= ~(1 << bit)
+                elif op == "btc":
+                    byte ^= 1 << bit
+                if op != "btr":
+                    self.memory.write(addr, 1, byte)
+            else:
+                bit = self.bit_index(row, width)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                if op == "btsr":
+                    self.put(row.a, width, value | 1 << bit)
+                elif op in ("btrc", "btc"):
+                    self.put(row.a, width,
+                             value & ~(1 << bit) if op == "btrc" else value ^ 1 << bit)
         elif op in ("btsi", "btrci", "btci"):
             bit = row.b[1] & (8 * width - 1)
             value = self.get(row.a, width)

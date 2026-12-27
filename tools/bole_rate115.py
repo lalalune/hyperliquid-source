@@ -903,8 +903,18 @@ class Machine:
                     value ^= 1 << bit
                 self.put(row.a, width, value)
         elif op == "bt":
-            index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-            self.cf = bool(self.get(row.a, width) >> (index & (8 * width - 1)) & 1)
+            if row.a[0] == "m" and row.b[0] == "r":
+                # Like BTS/BTR/BTC above, a register index into a memory
+                # destination is a signed bit offset from the base
+                # address, not masked to the operand width.
+                raw = self.get(row.b, width)
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                self.cf = bool(self.memory.read(addr, 1) >> (offset & 7) & 1)
+            else:
+                index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                self.cf = bool(self.get(row.a, width) >> (index & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
