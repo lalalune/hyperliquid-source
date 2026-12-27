@@ -2,6 +2,17 @@
 """Record the node115 tag-4/tag-5 bridge caller source spans; never execute the target."""
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -142,7 +153,7 @@ def collect(binary: Path) -> dict:
     rows = sections(data)
     text = section_by_name(rows, ".text")
     _, fdes = eh_frame_records(data, rows)
-    by_start = {row["start"]: row for row in fdes}
+    by_start = strict_dict_comp(((row["start"]), (row)) for row in (fdes))
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
     functions, instructions = [], []
