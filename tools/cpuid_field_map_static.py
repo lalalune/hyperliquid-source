@@ -38,6 +38,19 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT  # noqa: E402
 from elf_index import sections  # noqa: E402
@@ -691,7 +704,7 @@ def dest_reg(mnemonic, operands):
 def parse_text(asm):
     """Parse an objdump export into {address: (mnemonic, operands)}."""
     out = {}
-    for line in asm.splitlines():
+    for line in _evidence_lines(asm):
         m = re.match(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$", line)
         if not m:
             continue
@@ -1475,7 +1488,7 @@ def generate(binary, output):
         snapshot.write_bytes(data)
         native = subprocess.check_output(["readelf", "-wf", str(snapshot)], text=True)
         for role, (a, b, _) in OWNERS.items():
-            rows = [l for l in native.splitlines() if f"pc={a:016x}..{b:016x}" in l]
+            rows = [l for l in _evidence_lines(native) if f"pc={a:016x}..{b:016x}" in l]
             if len(rows) != 1:
                 raise ValueError("native cpuid field map FDE disagreement")
             lines.extend(rows)
