@@ -60,6 +60,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TOOL = Path(__file__).resolve()
 ROOT = TOOL.parents[1]
@@ -1080,7 +1105,7 @@ def strict_count(objdump_path):
     without following symlinks."""
     text = _decode_text(
         _read_file(objdump_path, "objdump exhibit"), "objdump exhibit")
-    return len(_instruction_addrs(text.splitlines()))
+    return len(_instruction_addrs(_split_ascii_lines(text)))
 
 
 def check_manifest(packet_dir=None):
@@ -1112,9 +1137,9 @@ def parse_objdump(path):
     a strict instruction line, read without following symlinks;
     the old regex silently dropped any line it did not match.
     """
-    lines = _decode_text(
+    lines = _split_ascii_lines(_decode_text(
         _read_file(path, "objdump exhibit"),
-        "objdump exhibit").splitlines()
+        "objdump exhibit"))
     _strict_tuples(lines)
     ins = []
     for line in lines:
@@ -1572,10 +1597,10 @@ def _check_packet(packet, hex_path=None, records_path=None):
     exhibits = {}
     for name in EXHIBIT_NAMES:
         start, end, strict, sha = EXHIBITS[name]
-        lines = _decode_text(
+        lines = _split_ascii_lines(_decode_text(
             _read_file(packet / "fde1a60.objdump.txt",
                        "objdump exhibit"),
-            "objdump exhibit").splitlines()
+            "objdump exhibit"))
         shown = _objdump_bytes(lines, start, end)
         claimed = _hex_bytes(_read_file(
             packet / "fde1a60.hex" if hex_path is None else hex_path,
