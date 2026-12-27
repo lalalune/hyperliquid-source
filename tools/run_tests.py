@@ -322,7 +322,12 @@ def select_files(files, shard=None, only=None):
                 for name in only):
             raise ValueError('only selection is not a list of file names')
         names = {path.name: path for path in files}
-        missing = sorted(name for name in only if Path(name).name not in names)
+        # PathLike names are accepted above, so report the missing
+        # basenames as text: joining/sorting the raw entries crashed with
+        # TypeError instead of the documented ValueError for an unknown
+        # name (and mixed str/Path entries could not even be sorted).
+        missing = sorted({Path(name).name for name in only
+                          if Path(name).name not in names})
         if missing:
             raise ValueError('not in the test inventory: ' + ', '.join(missing))
         files = [names[name] for name in sorted({Path(name).name for name in only})]

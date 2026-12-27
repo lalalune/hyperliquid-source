@@ -143,6 +143,14 @@ class IdentityTests(unittest.TestCase):
             with self.subTest(only=only):
                 with self.assertRaises(ValueError):
                     runner.select_files(files, only=only)
+        # PathLike --only entries are accepted, so an unknown one must
+        # raise the same ValueError as an unknown string, not TypeError
+        # from joining/sorting raw Path objects.
+        self.assertEqual(
+            [p.name for p in runner.select_files(files, only=[Path('test_2.py')])],
+            ['test_2.py'])
+        with self.assertRaisesRegex(ValueError, 'not in the test inventory'):
+            runner.select_files(files, only=[Path('test_missing.py'), 'test_also_missing.py'])
         for text in ['01/02', '١/٢', '+1/2', '1/2 ', '1/' + '9' * 30, '0/3']:
             with self.subTest(text=text):
                 with self.assertRaises(argparse.ArgumentTypeError):
