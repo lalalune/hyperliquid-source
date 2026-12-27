@@ -78,6 +78,17 @@ Usage: python3 tools/node115_lu_loopcaller.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -120,8 +131,7 @@ RELA_OFF = 0x6BE8
 RELA_SIZE = 0x163CC8
 EXPECT_RELA = 60723
 EXCERPTS = [('lc_entry', 0x63B81B0, 0x63B8212, 24), ('lc_loop', 0x63B8250, 0x63B8290, 15), ('lc_take', 0x63B8290, 0x63B82C3, 12), ('lc_build', 0x63B82C3, 0x63B8335, 24), ('lc_splice', 0x63B83B1, 0x63B840A, 22), ('lc_ret', 0x63B849A, 0x63B84D5, 17)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63B81B0, '41574156'), (0x63B82B4, '49897608'), (0x63B8320, '4d897718'), (0x63B83CD, '4883c501'), (0x63B83D5, '4c897830'), (0x63B83F8, '48396c24'), (0x63B8471, '41c6450001'), (0x63B849F, '418801'), (0x63B84C7, '4889e8')]
 PADDING = [(0x63B8517, 9)]
 JUMP_SITES = [(0x63B820C, 6, 0x63B84F0), (0x63B8273, 6, 0x63B846C), (0x63B828A, 6, 0x63B84D8), (0x63B82A0, 2, 0x63B82B8), (0x63B83C7, 2, 0x63B8410), (0x63B83FD, 6, 0x63B8250), (0x63B8408, 2, 0x63B8476), (0x63B84C1, 2, 0x63B8512)]
@@ -786,8 +796,7 @@ def _validate_tables():
     for (a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         if a1 > b0:
             raise ValueError("exhibits overlap")
-    if EXHIBITS != {name: (start, stop, stop - start, strict)
-                    for name, start, stop, strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 9 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
