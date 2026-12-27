@@ -18,6 +18,8 @@ class SerializationSizeFrontierWave1Test(unittest.TestCase):
         ).stdout
 
     def test_manifest_and_records_shape(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-size-frontier-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/encoders.rs', 'harness/lib.rs', 'harness/set_record.rs', 'harness/state_record.rs', 'offline.log', 'rebuild.py', 'records.json'])
         mf = PACKET / 'MANIFEST.sha256'
         self.assertTrue(mf.is_file())
         for line in mf.read_text().splitlines():
