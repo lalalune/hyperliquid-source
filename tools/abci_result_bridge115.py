@@ -570,11 +570,18 @@ def select_functions(fdes, index):
 
 
 def split_pivot(index, facts):
+    # Fact widths are the OPERANDS widths: limit/cuts are imm8,
+    # pivots imm32 (mov r15d), the right adjust a signed imm8.
     if (type(facts) is not dict or any(
-            type(facts.get(k)) is not int or facts[k] < 0 for k in (
-                'leaf_entry_limit', 'split_lower_cut', 'split_upper_cut',
-                'split_left_pivot', 'split_mid_pivot', 'split_right_pivot'))
+            type(facts.get(k)) is not int or not 0 <= facts[k] <= 0xff
+            for k in ('leaf_entry_limit', 'split_lower_cut',
+                      'split_upper_cut'))
+            or any(type(facts.get(k)) is not int
+                   or not 0 <= facts[k] <= 0xffffffff for k in (
+                       'split_left_pivot', 'split_mid_pivot',
+                       'split_right_pivot'))
             or type(facts.get('split_right_adjust')) is not int
+            or not -128 <= facts['split_right_adjust'] <= 127
             or not facts['split_lower_cut'] <= facts['split_upper_cut']
             <= facts['leaf_entry_limit']):
         raise ValueError('split facts must be exact ordered int')
@@ -598,10 +605,11 @@ def transition(tree, count, lookup_nonzero, facts):
         raise ValueError('representation flags are not exact booleans')
     if type(count) is not int or not 0 <= count < 1 << 64:
         raise ValueError('count outside u64')
+    # Both thresholds are imm8 operands (cmp rax, imm8 in OPERANDS).
     if type(facts) is not dict or any(
-            type(facts.get(k)) is not int or not 0 <= facts[k] < 1 << 64
+            type(facts.get(k)) is not int or not 0 <= facts[k] <= 0xff
             for k in ('tree_to_ring_threshold', 'ring_to_tree_threshold')):
-        raise ValueError('transition thresholds must be exact u64')
+        raise ValueError('transition thresholds must be exact imm8')
     if tree and count < facts['tree_to_ring_threshold']:
         return 'tree_to_ring'
     if not tree and lookup_nonzero and count >= facts['ring_to_tree_threshold']:
