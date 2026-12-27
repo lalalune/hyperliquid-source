@@ -108,7 +108,18 @@ def report(image, objects):
                 names={hex(k): v for k, v in addresses.items()}, comparisons=comparisons)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'pyelftools 0.33 capstone 5.0.7', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '0x28b1ab0..0x28b2f10 partial, 5216 target bytes vs 5251 probe bytes', '39 calls, 25 destinations including 6 GOT slots', '11 of 18 helper bodies equal outside relocation fields', 'baseline and two clean object builds verified']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
     args = ap.parse_args()
