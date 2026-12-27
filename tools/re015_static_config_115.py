@@ -413,7 +413,7 @@ def pair(data, secs, relocs, address):
         text = contents.decode('ascii')
     except UnicodeDecodeError as exc:
         raise ValueError('selected name is not ASCII') from exc
-    if not text.isalnum():
+    if not (text.isascii() and text.isalnum()):
         raise ValueError('selected name is not alphanumeric')
     return {'slot': address, 'file_offset': offset, 'relocation_offset': rel_off,
             'text_va': pointer, 'text_offset': text_off, 'text_section': section,
