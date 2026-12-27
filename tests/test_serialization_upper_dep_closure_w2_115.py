@@ -19,6 +19,8 @@ def load_verifier():
 
 class SerializationUpperDepClosureW2Tests(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'placed_code.bin', 'placed_data.bin', 'records.json', 'unplaced_code.bin', 'verify.py'])
         lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertEqual(len(lines), 7)
         for line in lines:
