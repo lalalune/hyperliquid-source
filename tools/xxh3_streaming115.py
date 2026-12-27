@@ -270,7 +270,9 @@ def _merge_accs(acc, secret, total_len):
     return _xxh3_avalanche(result)
 
 
-def _consume_stripes(acc, data, nb_stripes, secret, nb_so_far):
+def _consume_stripes(acc, data, nb_stripes, secret, nb_so_far,
+                     nb_per_block=NB_STRIPES_PER_BLOCK,
+                     secret_limit=SECRET_LIMIT):
     """Accumulate nb_stripes 64-byte stripes from data, secret window
     advancing 8 bytes per stripe and restarting at each 16-stripe block
     boundary (scrambleAcc with the secret + secretLimit window).
@@ -282,8 +284,8 @@ def _consume_stripes(acc, data, nb_stripes, secret, nb_so_far):
         acc = _accumulate_512(acc, data[64 * i:64 * i + 64],
                               secret[off:off + 64])
         so_far += 1
-        if so_far == NB_STRIPES_PER_BLOCK:
-            acc = _scramble_acc(acc, secret[SECRET_LIMIT:SECRET_LIMIT + 64])
+        if so_far == nb_per_block:
+            acc = _scramble_acc(acc, secret[secret_limit:secret_limit + 64])
             so_far = 0
     return acc, so_far
 
@@ -419,7 +421,14 @@ class XXH3State:
                     'streaming state is missing field %r' % name)
 
     def secret(self):
-        self._require_fields('custom_secret', 'inline_secret')
+        self._require_fields('custom_secret', 'inline_secret',
+                             'use_seed', 'seed')
+        if self.use_seed:
+            # Seeded state: every length hashes with the
+            # seed-derived secret, as the short digest's
+            # withSeed arm already does; the default secret
+            # alone silently drops the seed past 240 bytes.
+            return _init_custom_secret(KSECRET, self.seed)
         if self.custom_secret is not None:
             return self.custom_secret
         return bytes(self.inline_secret)
@@ -469,13 +478,15 @@ class XXH3State:
             pos += load
             self.acc, self.nb_stripes_so_far = _consume_stripes(
                 self.acc, bytes(self.buffer), 4, secret,
-                self.nb_stripes_so_far)
+                self.nb_stripes_so_far, self.nb_stripes_per_block,
+                self.secret_limit)
             self.buffered_size = 0
         rest = data[pos:]
         if len(rest) > BUFFER_LEN:
             nb = (len(rest) - 1) // STRIPE_LEN
             self.acc, self.nb_stripes_so_far = _consume_stripes(
-                self.acc, rest, nb, secret, self.nb_stripes_so_far)
+                self.acc, rest, nb, secret, self.nb_stripes_so_far,
+                self.nb_stripes_per_block, self.secret_limit)
             consumed = rest[:nb * STRIPE_LEN]
             # Preserve the last 64 bytes of the consumed region at
             # buffer[192..256), exactly as the binary's epilogue does.
@@ -503,18 +514,19 @@ class XXH3State:
             tail += bytes(self.buffer[:self.buffered_size])
             acc = _accumulate_512(
                 acc, tail,
-                secret[SECRET_LIMIT - LASTACC_START:
-                       SECRET_LIMIT - LASTACC_START + 64])
+                secret[self.secret_limit - LASTACC_START:
+                       self.secret_limit - LASTACC_START + 64])
         else:
             nb = (self.buffered_size - 1) // STRIPE_LEN
             acc, so_far = _consume_stripes(
                 acc, bytes(self.buffer), nb, secret,
-                self.nb_stripes_so_far)
+                self.nb_stripes_so_far, self.nb_stripes_per_block,
+                self.secret_limit)
             acc = _accumulate_512(
                 acc, bytes(self.buffer[self.buffered_size - STRIPE_LEN:
                                        self.buffered_size]),
-                secret[SECRET_LIMIT - LASTACC_START:
-                       SECRET_LIMIT - LASTACC_START + 64])
+                secret[self.secret_limit - LASTACC_START:
+                       self.secret_limit - LASTACC_START + 64])
         return _merge_accs(acc, secret, self.total_len)
 
 
