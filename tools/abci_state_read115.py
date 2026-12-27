@@ -8,6 +8,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 # Tests import this as a module; direct execution already adds this directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -536,7 +555,7 @@ def transfer(data, rows, va, prefix):
     raw = read_va(data, rows, va, size, True)
     if not raw.startswith(op):
         raise ValueError('changed transfer opcode')
-    delta = struct.unpack_from(fmt, raw, len(op))[0]
+    delta = _unpack_from_strict(fmt, raw, len(op))[0]
     return va + size + delta, raw
 
 
@@ -579,7 +598,7 @@ def selected_tables(data, rows):
         lo, hi = ((0x422eac0, 0x422eb63) if name == 'rmp_error_cleanup'
                   else (0x3266520, 0x3267997))
         for index in range(count):
-            delta = struct.unpack_from('<i', raw, 4 * index)[0]
+            delta = _unpack_from_strict('<i', raw, 4 * index)[0]
             target = base + delta
             if not lo <= target < hi:
                 raise ValueError('relative table target outside selected extent')
@@ -667,7 +686,7 @@ def one_relocation(data, rows, slot):
         raise ValueError('truncated RELA section')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        loc, info, addend = struct.unpack_from('<QQq', data, off)
+        loc, info, addend = _unpack_from_strict('<QQq', data, off)
         if loc == slot:
             found.append((info & 0xffffffff, info >> 32, addend))
     if len(found) != 1 or found[0][:2] != (8, 0):
@@ -692,7 +711,7 @@ def external_copy_symbol(data, rows, slot=0x64df508):
         raise ValueError('malformed dynamic tables')
     matches = []
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        where, info, addend = struct.unpack_from('<QQq', data, off)
+        where, info, addend = _unpack_from_strict('<QQq', data, off)
         if where == slot:
             matches.append((off, info, addend))
     if len(matches) != 1 or matches[0][1] & 0xffffffff != 6 or matches[0][2] != 0:
@@ -702,7 +721,7 @@ def external_copy_symbol(data, rows, slot=0x64df508):
     symbol_off = symbols['offset'] + index * 24
     if index == 0 or symbol_off + 24 > symbols['offset'] + symbols['size']:
         raise ValueError('dynamic symbol index outside table')
-    name_off, st_info, st_other, shndx, value, size = struct.unpack_from('<IBBHQQ', data, symbol_off)
+    name_off, st_info, st_other, shndx, value, size = _unpack_from_strict('<IBBHQQ', data, symbol_off)
     if name_off >= strings['size'] or shndx != 0:
         raise ValueError('invalid undefined dynamic symbol')
     name_start = strings['offset'] + name_off
@@ -817,7 +836,7 @@ def normalize_pair(data, rows):
         for base, raw in ((first, a), (second, b)):
             if raw[instr_off:instr_off + len(opcode)] != opcode:
                 raise ValueError('normalization opcode mismatch')
-            disp = struct.unpack_from('<i', raw, instr_off + len(opcode))[0]
+            disp = _unpack_from_strict('<i', raw, instr_off + len(opcode))[0]
             dest = base + instr_off + size + disp
             if dest != target:
                 raise ValueError('normalization target mismatch')
