@@ -354,6 +354,9 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
+        if b2 == 0x5d and mand is None:
+            reg, rm = modrm(128, True)
+            return done('minps', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x5c and p66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -721,6 +724,21 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
+        elif op == 'minps':
+            # Packed single minimum (0F 5D, no prefix): four 32-bit
+            # lanes, each lane keeps the destination only when it is
+            # strictly less than the source, so a NaN destination or
+            # equal signed zeros yield the source lane verbatim.
+            d = self.xmm[ops[0][1]]
+            s = self.xrd128(ops[1])
+            out = []
+            for lane in range(4):
+                one = (d[lane // 2] >> (32 * (lane % 2))) & 0xffffffff
+                two = (s[lane // 2] >> (32 * (lane % 2))) & 0xffffffff
+                a = struct.unpack('<f', struct.pack('<I', one))[0]
+                b = struct.unpack('<f', struct.pack('<I', two))[0]
+                out.append(one if a < b else two)
+            self.xmm[ops[0][1]] = [out[0] | out[1] << 32, out[2] | out[3] << 32]
         elif op == 'subpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])

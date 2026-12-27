@@ -545,6 +545,9 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if two == 0x5D and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("minps", ("x", reg), rm, 16)
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
@@ -1534,6 +1537,21 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+        elif op == "minps":
+            # Packed single minimum (0F 5D, no prefix), the counterpart
+            # of minss/minsd: four 32-bit lanes, each lane keeps the
+            # destination only when it is strictly less than the
+            # source, so a NaN destination or equal signed zeros
+            # yield the source lane verbatim.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for lane in range(4):
+                one = (left >> (32 * lane)) & MASK[4]
+                two = (right >> (32 * lane)) & MASK[4]
+                a = struct.unpack("<f", struct.pack("<I", one))[0]
+                b = struct.unpack("<f", struct.pack("<I", two))[0]
+                value |= (one if a < b else two) << (32 * lane)
+            self.xmm[row.a[1]] = value
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
