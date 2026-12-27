@@ -70,6 +70,15 @@ def snapshot_refresh(obj):
     # Exact bytearray only: a subclass can lie about __len__, pass
     # the size gate with a shorter real buffer, and take the first
     # copies before struct.error leaves a half-refreshed snapshot.
+    # The copy list is the window's three pinned copies: a
+    # rebound COPIES ran foreign source/destination pairs,
+    # overwriting member fields the window never writes (or
+    # leaving the snapshot stale) while reporting a refresh.
+    if globals().get("COPIES") != (
+            (MEMBER_REMAINING, SNAP_REMAINING),
+            (MEMBER_FIELD_940, SNAP_FIELD_960),
+            (MEMBER_COUNTER, SNAP_COUNTER)):
+        raise ValueError("snapshot copies are not the window's copies")
     if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
         raise ValueError(
             "object must be a bytearray of at least %#x bytes"
