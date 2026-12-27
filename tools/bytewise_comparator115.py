@@ -707,6 +707,8 @@ def find_callers(binary_path, target):
     data = read_binary(binary_path)
     text_va, text_off, text_size = 0x1419300, 0x1418300, 0x4FD88A0
     text = data[text_off:text_off + text_size]
+    if len(text) != text_size:
+        raise ValueError('.text section is truncated')
     sites = []
     i = text.find(b"\xe8")
     while i >= 0:
