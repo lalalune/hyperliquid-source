@@ -545,6 +545,9 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if two == 0x5E and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("divps", ("x", reg), rm, 16)
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
@@ -1534,6 +1537,36 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+        elif op == "divps":
+            # Packed single divide (0F 5E, no prefix), the counterpart
+            # of divpd/divss: four 32-bit lanes, the first NaN operand
+            # wins and is quieted, a fresh NaN is the indefinite value,
+            # and a nonzero lane over zero is signed infinity.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for lane in range(4):
+                one = (left >> (32 * lane)) & MASK[4]
+                two = (right >> (32 * lane)) & MASK[4]
+                nan = next((b for b in (one, two)
+                            if (b >> 23) & 0xFF == 0xFF and b & ((1 << 23) - 1)), None)
+                if nan is not None:
+                    result_bits = nan | (1 << 22)
+                else:
+                    a = struct.unpack("<f", struct.pack("<I", one))[0]
+                    b = struct.unpack("<f", struct.pack("<I", two))[0]
+                    if b == 0.0:
+                        result = float("nan") if a == 0.0 or abs(a) == float("inf") else math.copysign(float("inf"), a) * math.copysign(1.0, b)
+                    else:
+                        result = a / b
+                    if result != result:
+                        result_bits = 0xFFC00000
+                    else:
+                        try:
+                            result_bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                        except OverflowError:
+                            result_bits = 0xFF800000 if result < 0 else 0x7F800000
+                value |= result_bits << (32 * lane)
+            self.xmm[row.a[1]] = value
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
