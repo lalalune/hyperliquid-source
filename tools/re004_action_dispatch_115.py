@@ -431,6 +431,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two in (0xD5, 0xE5, 0xE4, 0xF4, 0xF5) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xD5: "pmullw", 0xE5: "pmulhw", 0xE4: "pmulhuw", 0xF4: "pmuludq", 0xF5: "pmaddwd"}[two], ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1247,6 +1250,32 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pmullw", "pmulhw", "pmulhuw", "pmuludq", "pmaddwd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def lane(value, size, index):
+                return (value >> (8 * size * index)) & MASK[size]
+            def signed(value, size):
+                return value - (1 << (8 * size)) if value & SIGN[size] else value
+            out = 0
+            if op == "pmuludq":
+                for index in (0, 1):
+                    product = lane(left, 4, 2 * index) * lane(right, 4, 2 * index)
+                    out |= product << (64 * index)
+            elif op == "pmaddwd":
+                for index in range(4):
+                    total = (signed(lane(left, 2, 2 * index), 2) * signed(lane(right, 2, 2 * index), 2)
+                             + signed(lane(left, 2, 2 * index + 1), 2) * signed(lane(right, 2, 2 * index + 1), 2))
+                    out |= (total & MASK[4]) << (32 * index)
+            else:
+                for index in range(8):
+                    a, b = lane(left, 2, index), lane(right, 2, index)
+                    if op == "pmulhuw":
+                        product = a * b
+                    else:
+                        product = signed(a, 2) * signed(b, 2)
+                    word = product & MASK[2] if op == "pmullw" else (product >> 16) & MASK[2]
+                    out |= word << (16 * index)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
