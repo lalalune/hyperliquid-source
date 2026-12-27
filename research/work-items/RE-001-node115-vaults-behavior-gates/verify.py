@@ -1835,7 +1835,18 @@ def section(image, name, start, end, header, rows_fn, controls, table_path, unwi
     return table, info
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['withdraw_gate: 217 rows, 558/622 insns, 17 controls (0x44ab4a0..0x44abfaf)', 'deposit_move_core: 200 rows, 554/606 insns, 16 controls (0x44ae810..0x44af2e1)', 'vault_modify: 148 rows, 473/509 insns, 20 controls (0x44ad030..0x44ad9d4)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     write = parser.parse_args().write
