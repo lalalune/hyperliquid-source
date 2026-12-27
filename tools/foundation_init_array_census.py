@@ -18,6 +18,25 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET_SHA256 = (
     'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -88,7 +107,7 @@ def load_sections(data):
         offset = shoff + index * ELF64_SECTION
         assert offset + ELF64_SECTION <= len(data), \
             'section table past end of file'
-        return struct.unpack_from('<IIQQQQIIQQ', data, offset)
+        return _unpack_from_strict('<IIQQQQIIQQ', data, offset)
 
     first = raw_entry(0)
     if shnum == 0:
@@ -209,7 +228,7 @@ def relative_relocations(data, section):
     count = section['size'] // ELF64_RELA
     for index in range(count):
         offset = section['offset'] + index * ELF64_RELA
-        r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
+        r_offset, r_info, r_addend = _unpack_from_strict('<QQq', data, offset)
         if (r_info & 0xffffffff) != R_X86_64_RELATIVE:
             continue
         assert r_info >> 32 == 0, 'RELATIVE relocation names a symbol'
@@ -231,7 +250,7 @@ def slot_records(data, section, expected_type, relocations):
     assert type(relocations) is dict, 'relocations are not a record'
     assert section['size'] % 8 == 0, name + ' size is not whole 8-byte slots'
     count = section['size'] // 8
-    words = struct.unpack_from('<%dQ' % count, data, section['offset'])
+    words = _unpack_from_strict('<%dQ' % count, data, section['offset'])
     records = []
     for index in range(count):
         va = section['addr'] + index * 8
@@ -326,7 +345,7 @@ def _read_encoded(data, offset, encoding, field_va, end):
             code = ('h', 'i', 'q')[size // 4]
         else:
             code = ('H', 'I', 'Q')[size // 4]
-        value = struct.unpack_from('<' + code, data, offset)[0]
+        value = _unpack_from_strict('<' + code, data, offset)[0]
         offset += size
     application = encoding & 0x70
     if application == 0x10:
@@ -415,7 +434,7 @@ def parse_eh_frame(data, section):
     while offset < stop:
         assert stop - offset >= 4, 'trailing partial .eh_frame record'
         va = section['addr'] + (offset - base)
-        length = struct.unpack_from('<I', data, offset)[0]
+        length = _unpack_from_strict('<I', data, offset)[0]
         offset += 4
         if length == 0:
             terminated = True
@@ -424,7 +443,7 @@ def parse_eh_frame(data, section):
             break
         if length == 0xffffffff:
             assert offset + 8 <= stop, 'truncated extended .eh_frame length'
-            length = struct.unpack_from('<Q', data, offset)[0]
+            length = _unpack_from_strict('<Q', data, offset)[0]
             offset += 8
             assert length >= 0xfffffff0, \
                 'extended .eh_frame length spells a short record'
@@ -432,7 +451,7 @@ def parse_eh_frame(data, section):
         record_end = body + length
         assert length >= 4 and length % 4 == 0 and record_end <= stop, \
             '.eh_frame record does not tile the section'
-        (first,) = struct.unpack_from('<I', data, body)
+        (first,) = _unpack_from_strict('<I', data, body)
         if first == 0:
             assert va not in cies, 'duplicate CIE record'
             cies[va] = _parse_cie(data, body + 4, record_end, va)
