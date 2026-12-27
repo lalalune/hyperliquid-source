@@ -109,9 +109,14 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
 has 5,247 functions. After placement, 5,235 match #115, including the
 [borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
-registered under Orderbook. Twelve functions still lack comparisons
+registered under Orderbook. Twelve functions still lack an exact match
 (54,109 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
+
+[Two MessagePack readers](research/work-items/RE-001-i3906-foundation-rmp-key-flow/)
+preserve all 20 key bytes with spare capacity and after vector growth.
+Their unwind records match, but 21 and 19 code bytes still differ outside
+relocations. Both remain among the twelve open functions.
 
 [Three collectors called by the map constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect/)
 match 2,134 bytes after placement and all three unwind records. They

@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10 Capstone 5.0.7
+bash research/work-items/RE-001-i3906-foundation-rmp-key-flow/build.sh (comparison output)
+Fresh compiler records match the export.
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5970900 unwind equal, key bytes 0..19 preserved with and without growth, 21 non-relocation bytes differ
+0x5973d20 unwind equal, key bytes 0..19 preserved with and without growth, 19 non-relocation bytes differ
+Neither body is an exact code match.
+python3 -B research/work-items/RE-001-i3906-foundation-rmp-key-flow/replay.py
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5970900 unwind equal, key bytes 0..19 preserved with and without growth, 21 non-relocation bytes differ
+0x5973d20 unwind equal, key bytes 0..19 preserved with and without growth, 19 non-relocation bytes differ
+Neither body is an exact code match.
+python3 -B -m unittest -v tests/test_foundation_rmp_key_flow_115.py
+test_full_comparison (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_full_comparison) ... ok
+test_misdirected_field (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_misdirected_field) ... ok
+test_register_copy (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_register_copy) ... ok
+test_spill_alias (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_spill_alias) ... ok
+test_wrong_literal_or_exception_table (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_wrong_literal_or_exception_table) ... ok
+test_wrong_stride (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_wrong_stride) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.559s
+
+OK
