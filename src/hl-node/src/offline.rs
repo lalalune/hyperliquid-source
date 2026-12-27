@@ -101,7 +101,10 @@ impl OfflineNode {
         let engine = Arc::new(RwLock::new(engine));
         // #115 launches this before its listeners and its block thread
         // (0x2aecd56, 0x2cb8376), in both modes.
-        let home_ip = self.loopback_listen.unwrap_or_else(|| home_node::ip_of(self.bind_addr.ip()));
+        let home_ip = self
+            .loopback_listen
+            .filter(|ip| !ip.is_unspecified())
+            .or_else(|| home_node::ip_of(self.bind_addr.ip()));
         home_node::spawn_check(&engine, self.signer, home_ip);
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
