@@ -68,6 +68,8 @@ class Image:
         self.patch = {}
 
     def offset(self, va, size=1):
+        if type(size) is not int or size <= 0:
+            raise ValueError('read requires positive size')
         for s in self.secs:
             if s['address'] <= va and va + size <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
