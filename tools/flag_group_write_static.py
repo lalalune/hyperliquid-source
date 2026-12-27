@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-write-target'
@@ -113,7 +132,7 @@ def slot_call_census(data,fdes):
         out=[];index=body.find(op)
         while index!=-1:
             va=base+index
-            if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_WRITE:
+            if va+6+_unpack_from_strict('<i',body,index+2)[0]==SLOT_WRITE:
                 out.append(va)
             index=body.find(op,index+1)
         return out
@@ -123,7 +142,7 @@ def slot_call_census(data,fdes):
         index=body.find(op)
         while index!=-1:
             va=base+index
-            if va+5+struct.unpack_from('<i',body,index+1)[0]==WRITE:
+            if va+5+_unpack_from_strict('<i',body,index+1)[0]==WRITE:
                 direct.append(va)
             index=body.find(op,index+1)
     loads=[]
@@ -133,7 +152,7 @@ def slot_call_census(data,fdes):
             va=base+index;modrm=body[index+len(prefix)]
             if size==6 and index>0 and body[index-1] in (0x48,0x4c):
                 index=body.find(prefix,index+1);continue
-            if modrm&0xc7==0x05 and va+size+struct.unpack_from('<i',body,index+len(prefix)+1)[0]==SLOT_WRITE:
+            if modrm&0xc7==0x05 and va+size+_unpack_from_strict('<i',body,index+len(prefix)+1)[0]==SLOT_WRITE:
                 loads.append(va)
             index=body.find(prefix,index+1)
     loads.sort()
@@ -166,13 +185,13 @@ def parse_tag(tag,payload):
     tested by the target."""
     spec=DEFAULT_SPEC;field_a=0;field_b=0;explicit=None;pos=0
     if tag&1:
-        spec=struct.unpack_from('<I',payload,pos)[0];pos+=4
+        spec=_unpack_from_strict('<I',payload,pos)[0];pos+=4
     if tag&2:
-        field_a=struct.unpack_from('<H',payload,pos)[0];pos+=2
+        field_a=_unpack_from_strict('<H',payload,pos)[0];pos+=2
     if tag&4:
-        field_b=struct.unpack_from('<H',payload,pos)[0];pos+=2
+        field_b=_unpack_from_strict('<H',payload,pos)[0];pos+=2
     if tag&8:
-        explicit=struct.unpack_from('<H',payload,pos)[0];pos+=2
+        explicit=_unpack_from_strict('<H',payload,pos)[0];pos+=2
     return {'spec':spec,'field_a':field_a,'field_b':field_b,
             'explicit_index':explicit,'indirect_a':bool(tag&0x10),
             'indirect_b':bool(tag&0x20),'payload_len':pos}
@@ -185,17 +204,17 @@ def descriptor_block(spec,field_a,field_b):
 
 
 def record_value(block,index):
-    return struct.unpack_from('<Q',block,index*16)[0]
+    return _unpack_from_strict('<Q',block,index*16)[0]
 
 
 def record_formatter(block,index):
-    return struct.unpack_from('<Q',block,index*16+8)[0]
+    return _unpack_from_strict('<Q',block,index*16+8)[0]
 
 
 def record_field(block,index):
     """The u16 read by the indirection bits: the low half of the record's
     formatter word at +0x8."""
-    return struct.unpack_from('<H',block,index*16+8)[0]
+    return _unpack_from_strict('<H',block,index*16+8)[0]
 
 
 def simulate_inline(data,tagged,write_literal):
@@ -231,7 +250,7 @@ def simulate_scan(template,args_block,write_literal,dispatch):
                 return 1
             pos+=b
         elif b==0x80:
-            n=struct.unpack_from('<H',template,pos)[0]
+            n=_unpack_from_strict('<H',template,pos)[0]
             if write_literal(template[pos+2:pos+2+n]):
                 return 1
             pos+=2+n
@@ -270,7 +289,7 @@ def _rip(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
-    return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
@@ -279,7 +298,7 @@ def _rip8(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip8 requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
-    return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<b',body,disp_at-base)[0]
 
 
 def write_target_trace(data):
