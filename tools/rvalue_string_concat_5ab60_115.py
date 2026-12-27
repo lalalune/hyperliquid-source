@@ -74,7 +74,7 @@ def _field(string, name):
     for key in string:
         if type(key) is str and key == name:
             return string[key]
-    raise KeyError(name)
+    raise ValueError("string is missing field %r" % name)
 
 
 def _sso(string):
