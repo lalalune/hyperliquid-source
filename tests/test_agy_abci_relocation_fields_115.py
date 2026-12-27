@@ -11,7 +11,7 @@ PKT = ROOT / "research/work-items/RE-009-node115-agy-abci-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import byte_progress  # noqa: E402
-from replaced_rows import owner_moved  # noqa: E402
+from replaced_rows import ReplacedRows, owner_moved  # noqa: E402
 
 
 class TestAgyAbciRelocationFields115(unittest.TestCase):
@@ -33,9 +33,11 @@ class TestAgyAbciRelocationFields115(unittest.TestCase):
 
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
+        chain = ReplacedRows(ROOT, reg)
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
-            w = by_id[wid]
+            # A row that a later packet compiled again keeps this packet's row; the later body must pass the comparison itself.
+            w = chain.pinned(by_id[wid], lambda row: row["source"]["path"] == "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin")
             if w.get("component") != "abci":  # three writers of ParentVaultState, moved to vaults (moved-windows.tsv)
                 self.assertTrue(owner_moved({"component": "abci"}, w), wid)
             self.assertNotIn("dependency", w)

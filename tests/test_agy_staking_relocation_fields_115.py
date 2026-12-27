@@ -9,7 +9,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-008-node115-agy-staking-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows, owner_moved  # noqa: E402
 
 
 class TestAgyStakingRelocationFields115(unittest.TestCase):
@@ -31,10 +33,13 @@ class TestAgyStakingRelocationFields115(unittest.TestCase):
 
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
+        chain = ReplacedRows(ROOT, reg)
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
-            w = by_id[wid]
-            self.assertEqual(w.get("component"), "staking")
+            # A row that a later packet compiled again keeps this packet's row; the later body must pass the comparison itself.
+            w = chain.pinned(by_id[wid], lambda row: row["source"]["path"] == "research/work-items/RE-008-node115-agy-staking-relocation-fields/placed.bin")
+            if w.get("component") != "staking":  # moved by a recorded owner move (moved-windows.tsv)
+                self.assertTrue(owner_moved({"component": "staking"}, w), wid)
             self.assertNotIn("dependency", w)
             self.assertIsNone(w.get("relocations"))
             self.assertIn("prior_candidate", w)
