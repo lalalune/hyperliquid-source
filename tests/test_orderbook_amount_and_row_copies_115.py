@@ -16,6 +16,10 @@ PACKETS = {
 
 class OrderbookAmountAndRowCopies115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-spot-order-amount/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/exchange/Cargo.toml', 'harness/exchange/src/amount.rs', 'harness/exchange/src/lib.rs', 'harness/exchange/src/state.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/error.rs', 'harness/l1/src/l1_map.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/spot_meta.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-trigger-row-copy/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'harness/src/orders.rs', 'offline.log', 'records.json', 'verify.py'])
         for name in PACKETS:
             for line in (WORK / name / "MANIFEST.sha256").read_text().splitlines():
                 digest, rel = line.split(None, 1)
