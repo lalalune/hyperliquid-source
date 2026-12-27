@@ -42,7 +42,11 @@ def table():
     out = []
     for record in json.loads((HERE / 'comparison.json').read_text())['records']:
         rows = json.loads((HERE.parent / MATCH[record['start']] / 'census.json').read_text())['records'][0]['relocations']
-        census = {r['offset']: r for r in rows}
+        census = {}
+        for r in rows:
+            engine.need(r['offset'] not in census, 'duplicated census offset')
+            census[r['offset']] = r
+        engine.need(len({f[0] for f in record['fields']}) == len(record['fields']), 'duplicated field offset')
         engine.need({f[0] for f in record['fields']} == set(census), 'fields of the census')
         for f in record['fields']:
             engine.need(f[3] == census[f[0]]['target_destination'] + f[2] + 4, 'the census and the engine give one destination')
