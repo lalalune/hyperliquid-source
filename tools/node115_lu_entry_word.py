@@ -52,6 +52,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = 'RE-001-node115-lu-entry-word'
 TOOL = Path(__file__).resolve()
@@ -1435,15 +1460,15 @@ def _check_packet(packet):
         raise ValueError("records helper sha mismatch")
     records = _validate_records(records)
     strict, cont, ret = EXHIBITS["helper"]
-    _require(records["bodies"]["helper"]["lo"] == hex(HELPER_LO)
-             and records["bodies"]["helper"]["hi"] == hex(HELPER_HI)
+    _require(records["bodies"]["helper"]["lo"] == _hex_strict(HELPER_LO)
+             and records["bodies"]["helper"]["hi"] == _hex_strict(HELPER_HI)
              and records["bodies"]["helper"]["bytes"] == 329
              and records["bodies"]["helper"]["instructions"]
              == strict + cont
-             and records["bodies"]["helper"]["ret"] == hex(ret),
+             and records["bodies"]["helper"]["ret"] == _hex_strict(ret),
              "records helper identity is not exact")
     _require(records["fde"]["helper"]["range"]
-             == [hex(HELPER_LO), hex(HELPER_HI)],
+             == [_hex_strict(HELPER_LO), _hex_strict(HELPER_HI)],
              "records helper FDE identity is not exact")
     _require([int(site, 16) for site in records["census"]["e8_lookup"]]
              == list(CENSUS_E8)
@@ -1458,7 +1483,7 @@ def _check_packet(packet):
              "records census is not exact")
     _require({int(slot, 16): target
               for slot, target in records["got"].items()}
-             == {**{slot: hex(target)
+             == {**{slot: _hex_strict(target)
                     for slot, target in GOT_EXPECTED.items()
                     if slot != 0x64EC148},
                  0x64EC148: "table variable 0x64fff28",
@@ -1472,7 +1497,7 @@ def _check_packet(packet):
         for va, needle, needle_name in NEEDLES:
             _require(claimed[va - lo:va - lo + len(needle)] == needle,
                      "%s.hex missing %s at body offset %s"
-                     % (name, needle_name, hex(va - lo)))
+                     % (name, needle_name, _hex_strict(va - lo)))
         _require(hashlib.sha256(claimed).hexdigest() == sha,
                  "%s.hex sha mismatch" % name)
         _require(claimed[0x148] == 0xC3 and claimed[0x147] == 0x5D,
@@ -1494,7 +1519,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == ([] if ret is None else [ret]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         # Every rip-relative comment target must agree with the
         # disp32 in its own byte column; the exhibited GOT load
         # slots are collected for the relocation check in main().
@@ -1660,7 +1685,7 @@ def main():
             if pinned["helper"][site(va):site(va) + len(needle)] \
                     != needle:
                 fail(f"helper.hex missing {name} at body offset "
-                     f"{hex(site(va))}")
+                     f"{_hex_strict(site(va))}")
         if pinned["helper"] != helper:
             fail("helper.hex != binary body")
         if helper[0x148] != 0xC3 or helper[0x147] != 0x5D:
