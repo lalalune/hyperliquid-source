@@ -126,6 +126,38 @@ class ResetTests(unittest.TestCase):
         holder2.free()
 
 
+class FrameChecksumTests(unittest.TestCase):
+    def test_descriptor_without_checksum_flag(self):
+        # Magic + descriptor 0x00: no content checksum. The old
+        # code read frame[1] == 0xb5, whose 0x04 bit is always set.
+        self.assertFalse(m.frame_has_checksum(
+            b"\x28\xb5\x2f\xfd\x00" + bytes(8)))
+
+    def test_descriptor_with_checksum_flag(self):
+        self.assertTrue(m.frame_has_checksum(
+            b"\x28\xb5\x2f\xfd\x04" + bytes(8)))
+
+    def test_non_frame_rejected(self):
+        self.assertFalse(m.frame_has_checksum(b"\x00\x04"))
+        self.assertFalse(m.frame_has_checksum(b""))
+
+    def test_valid_frame_with_checksum_disabled(self):
+        # Exercise the input from case-0073, changing only the factory's checksum setting.
+        case = next(row for row in _read_cases() if row["id"] == "case-0073")
+        data = dict(m._sample_inputs(__import__("random").Random(115)))[case["param"]]
+        holder = m.make_holder("compress")
+        try:
+            rc = m._load_lib().ZSTD_CCtx_setParameter(holder.ctx, 201, 0)
+            self.assertFalse(m.is_error(rc))
+            token = holder.register_input(data)
+            rc, frame, length, _ = m.compress(holder, token, data)
+            self.assertEqual((rc, length), (0, len(frame)))
+            self.assertEqual(m.decompress_direct(frame), data)
+            self.assertFalse(m.frame_has_checksum(frame))
+        finally:
+            holder.free()
+
+
 class CompressTests(unittest.TestCase):
     def test_empty_input_returns_zero(self):
         holder = m.make_holder("compress")

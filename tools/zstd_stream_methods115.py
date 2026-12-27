@@ -502,10 +502,11 @@ def _drain_compress(holder, token, data, max_calls=10000):
 
 def frame_has_checksum(frame):
     """True iff the zstd frame descriptor carries the checksum flag
-    (bit 0x04 of the descriptor byte, second byte of the frame)."""
-    if len(frame) < 2:
+    (bit 0x04 of the descriptor byte, which follows the 4-byte
+    little-endian magic 0xFD2FB528)."""
+    if len(frame) < 5 or frame[:4] != b"\x28\xb5\x2f\xfd":
         return False
-    return bool(frame[1] & 0x04)
+    return bool(frame[4] & 0x04)
 
 
 def decompress_direct(frame, out_capacity=1 << 20):
