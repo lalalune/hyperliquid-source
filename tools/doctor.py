@@ -7,6 +7,17 @@ import re
 import shutil
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 
 # One identity table for every discovered tool. A probe used to accept any
@@ -137,7 +148,7 @@ def locate_ghidra():
     if legacy:
         candidates.append(Path(legacy))
     discovered = []
-    for directory in (Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'):
+    for directory in _sorted_paths((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC')):
         key = _ghidra_version_key(directory)
         if key is not None:
             discovered.append((key, directory))
