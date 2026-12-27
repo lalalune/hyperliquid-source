@@ -84,7 +84,12 @@ class ReplacedRows:
         """The row, then each row it replaced, newest first. Reads no target bytes.
 
         `same` names the fields every replacement must keep."""
+        seen = set()
         while True:
+            key = (row.get('id'), row.get('evidence'), row.get('start'), row.get('end'), row.get('component'), row.get('dependency'), row.get('target_body_sha256'), repr(row.get('source')))
+            if key in seen:
+                raise AssertionError(row["id"] + ": prior_candidate cycle")
+            seen.add(key)
             yield row
             prior = row.get("prior_candidate")
             if prior is None:
@@ -155,7 +160,12 @@ def unfilled(row, pattern=None):
     the row it replaced, over the same window, target body and owner. The packet's own test recomputes the filled body.
     """
     pattern = pattern or r"(-relocations-(final|wave\d+)/comparison\.json|-relocation-fields/records\.json)$"
+    seen = set()
     while re.search(pattern, row.get("evidence", "")) and "prior_candidate" in row:
+        key = (row.get('id'), row.get('evidence'), row.get('start'), row.get('end'), row.get('component'), row.get('dependency'), row.get('target_body_sha256'), repr(row.get('source')))
+        if key in seen:
+            raise AssertionError(row["id"] + ": prior_candidate cycle")
+        seen.add(key)
         prior = row["prior_candidate"]
         if set(prior) == {"path", "pointer"}:
             raise AssertionError(row["id"] + ": prior candidate is a pointer unfilled cannot resolve")
