@@ -5,6 +5,17 @@ The closed x86 length/transfer reader below adapts the MIT-licensed repository
 history tools/config_chain_bucket94.py (blob b23d5808399c7b055601ca7525ddda9ae8bbf7f0).
 It recognizes only the encodings exercised here and is not an x86 emulator.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import collections
 import csv
@@ -295,7 +306,7 @@ def selected_frames(im):
     by_start = collections.defaultdict(list)
     for row in fdes:
         by_start[row['start']].append(row)
-    idx = {row['start']: row for row in index}
+    idx = strict_dict_comp(((row['start']), (row)) for row in (index))
     require(len(idx) == len(index), 'duplicate unwind start')
     frames, decoded = [], {}
     for name, start, end, body_sha in FRAMES:
@@ -781,7 +792,7 @@ def successors(row):
 
 
 def witness(rows, begin, end):
-    index = {r['va']: r for r in rows}
+    index = strict_dict_comp(((r['va']), (r)) for r in (rows))
     require(begin in index and end in index, 'witness endpoints are not instructions')
     parents = {begin: None}
     queue = collections.deque([begin])
@@ -827,7 +838,7 @@ def possible_rbp_writes(row):
 
 def sentinel_flow(rows):
     """Track rbp=sentinel over normal CFG paths with ABI-preserving calls."""
-    index = {r['va']: r for r in rows}
+    index = strict_dict_comp(((r['va']), (r)) for r in (rows))
     require(not any(r['kind'] == 'jump_indirect' for r in rows),
             'unmodeled indirect jump in constructor')
     writers = {r['va'] for r in rows if possible_rbp_writes(r)}
@@ -841,7 +852,7 @@ def sentinel_flow(rows):
     entry, targets = 0x51cf360, {0x51d0992, 0x51d0a80}
     queue = collections.deque([(entry, False)])
     seen = {(entry, False)}
-    outcomes = {target: set() for target in targets}
+    outcomes = strict_dict_comp(((target), (set())) for target in (targets))
     while queue:
         at, valid = queue.popleft()
         row = index[at]
@@ -1291,7 +1302,7 @@ def generate(im, out):
             'consumer_cases': len(consumers), 'handoff_cases': len(handoffs),
             'normal_flow_witnesses': len(graph_rows), 'constructor_cfg_states': state_count,
             'constructor_rbp_writers': [hex(v) for v in writers],
-            'constructor_rbp_at_targets': {hex(k): v for k, v in outcomes.items()},
+            'constructor_rbp_at_targets': strict_dict_comp(((hex(k)), (v)) for k, v in (outcomes.items())),
             'limitations': 'Static selected paths, not target execution, a complete CFG, helper closure, or equivalence.'}
     (out / 'summary.json').write_text(json.dumps(data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     return data
