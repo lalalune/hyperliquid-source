@@ -379,6 +379,34 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x93 == 0x92 and window[pos + 1] & 0x7F == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x29, 0x39):
+        # AVX512BW/DQ/VL move vector sign bits to
+        # mask, 128-bit (EVEX.128.66.0F38 29 /r:
+        # W=0 vpmovb2m, W=1 vpmovw2m; opcode 39:
+        # W=0 vpmovd2m, W=1 vpmovq2m): dest mask
+        # register k0-7 in ModRM reg (EVEX.R/R'
+        # must be set, checked in the P0 mask),
+        # source xmm in r/m, EVEX.vvvv unused
+        # (must be 1111b, in the P1 mask).  Only
+        # aaa=0, z=0, b=0, L'L=00 accepted (P2
+        # exactly 0x08).  These forms have no
+        # memory source: mod != 3 raises
+        # EvidenceError, as does a source above
+        # xmm15.
+        _w = window[pos + 1] & 0x80
+        op = ("vpmovw2m" if _w else "vpmovb2m") if window[pos + 3] == 0x29 else ("vpmovq2m" if _w else "vpmovd2m")
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmov2m memory source at %#x" % va)
+        src = rm | evex_b | (evex_x << 1)
+        if src > 15:
+            raise EvidenceError("vpmov2m register at %#x" % va)
+        return finish(op, ("k", reg), ("x", src), 16, cc=0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1491,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovb2m", "vpmovw2m", "vpmovd2m", "vpmovq2m"):
+            # AVX512BW/DQ/VL move vector sign bits
+            # to mask, 128-bit (EVEX.128.66.0F38
+            # 29/39 /r): dest mask bit i is the
+            # sign bit of byte/word/dword/qword
+            # element i of the source xmm; bits
+            # above the element count are zeroed.
+            # The machine has no mask-register
+            # state yet, so self.k (k0-7) is
+            # created zeroed on first use.
+            # Native-verified against AVX512BW/
+            # DQ/VL execution.  Source is read
+            # before the dest mask is written.
+            _k = getattr(self, "k", None)
+            if _k is None:
+                _k = self.k = [0] * 8
+            _src = self.vector(row.b) & ((1 << 128) - 1)
+            _bits, _count = {"vpmovb2m": (8, 16), "vpmovw2m": (16, 8), "vpmovd2m": (32, 4), "vpmovq2m": (64, 2)}[op]
+            _mask = 0
+            for _i in range(_count):
+                if (_src >> (_bits * _i + _bits - 1)) & 1:
+                    _mask |= 1 << _i
+            _k[row.a[1]] = _mask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
