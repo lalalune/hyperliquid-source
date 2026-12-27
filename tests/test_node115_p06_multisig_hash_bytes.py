@@ -22,6 +22,8 @@ class TestP06MultiSigHashBytes(unittest.TestCase):
         self.assertIn("operands: equal=30, registered=7, stand-in=1", proc.stdout)
 
     def test_manifest_lockfile_and_shard(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-p06-multisig-hash-bytes/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'build.sh', 'offline.log', 'records.json', 'src/lib.rs', 'src/tags.rs', 'tools/candidate.py', 'tools/relnode.py', 'tools/relobj.py', 'tools/xrefs.py'])
         for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
