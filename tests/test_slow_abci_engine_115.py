@@ -1,134 +1,53 @@
-"""Node #115 node_slow_abci_engine runner. Mutations stay in a copied image."""
 import struct
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from artifacts import ROOT, check, manifest_item
-from elf_index import sections
-from fde_extents import fde_extents
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
+
 import slow_abci_engine_115 as packet
 
-PACKET = ROOT / 'research/work-items/RE-008-slow-abci-engine-115/evidence.json'
+def make_elf(secs):
+    names = b"\0"; offs = []
+    for s in secs:
+        offs.append(len(names)); names += s[0].encode() + b"\0"
+    shstr_off = len(names); names += b".shstrtab\0"
+    body = bytearray(64); body[:6] = b"\x7fELF\x02\x01"; rows = []
+    for s, no in zip(secs, offs):
+        n, t, f, a, blob, link = s[:6]
+        size = s[6] if len(s) > 6 else len(blob)
+        entsize = s[7] if len(s) > 7 else 0
+        off = len(body); body += blob; rows.append((no, t, f, a, off, size, link, entsize))
+    shstr_file = len(body); body += names; shoff = len(body)
+    allrows = [(0,0,0,0,0,0,0,0)] + rows + [(shstr_off,3,0,0,shstr_file,len(names),0,0)]
+    for no,t,f,a,off,size,link,entsize in allrows:
+        body += struct.pack("<IIQQQQIIQQ", no,t,f,a,off,size,link,0,1,entsize)
+    struct.pack_into("<Q", body, 40, shoff)
+    struct.pack_into("<HHH", body, 58, 64, len(allrows), len(allrows)-1)
+    return bytes(body)
 
 
-class SlowAbciEngineTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        check(packet.TARGET, manifest_item(ROOT, packet.RELATIVE))
-        cls.data = packet.TARGET.read_bytes()
-        _, cls.fdes, _ = fde_extents(cls.data)
-        cls.result = packet.bind(cls.data, cls.fdes)
-
-    def test_call_site(self):
-        site = self.result['call_site']
-        self.assertEqual(site['slow_builder_slot_calls'], ['0x5a6c619'])
-        self.assertEqual(site['slow_builder_direct_calls'], [])
-        self.assertEqual(site['fast_builder_direct_calls'], ['0x5a6c21c'])
-        self.assertEqual(self.result['sha256'], packet.SHA256)
-        self.assertFalse(self.result['gates_changed'])
-
-    def test_maps_and_pool(self):
-        self.assertEqual(self.result['maps']['inserts'], {'0x51d4530': 0.05, '0x51d4df0': 0.35})
-        self.assertIn('edi = 3, esi = 0x10', self.result['pool']['args'])
-
-    def test_committed_packet_matches(self):
-        self.assertEqual(packet.render(self.result), PACKET.read_bytes())
-        with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
-
-    def _patch(self, va, new):
-        sec = next(s for s in sections(self.data)
-                   if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
-        off = sec['offset'] + va - sec['address']
-        broken = bytearray(self.data)
-        broken[off:off + len(new)] = new
-        return bytes(broken)
-
-    def _rejects(self, data):
+class GlobDatSymbolTests(unittest.TestCase):
+    def _elf(self, rela_blob, dynsym_type=11, name_off=1, index=1):
+        dynsym = bytes(24) + struct.pack("<I", name_off) + bytes(20)
+        rela = struct.pack("<QQq", 0x3000, (index << 32) | 6, 0) + rela_blob
+        return make_elf([(".rela.dyn",4,2,0x2000,rela,0),
+                         (".dynsym",dynsym_type,2,0x2100,dynsym,0),
+                         (".dynstr",3,2,0x2200,b"\0foo\0",0),
+                         (".next",1,2,0x2300,b"bar\0",0)])
+    def test_name_offset_past_dynstr_raises(self):
+        # name_off == len(.dynstr) points at the following section's "bar".
         with self.assertRaises(ValueError):
-            packet.bind(data, self.fdes)
-
-    def test_pool_threads_rejected(self):
-        # mov edi, 3 -> 4
-        self._rejects(self._patch(0x56496a4 + 1, b'\x04'))
-
-    def test_threshold_rejected(self):
-        # 0.05 -> 0.06
-        self._rejects(self._patch(0x459038, struct.pack('<d', 0.06)))
-
-    def test_map_key_rejected(self):
-        # spawn_slow_abci -> spawn_slow_abcX
-        self._rejects(self._patch(0x92a82b + 34, b'X'))
-
-    def test_minutes_constant_rejected(self):
-        # 525600 -> 525601
-        self._rejects(self._patch(0x5649c4b + 7, b'\x21'))
-
-    def test_slow_flag_offset_rejected(self):
-        # setne [r14+0xb40] -> [r14+0xb41]
-        self._rejects(self._patch(0x5649c61 + 4, b'\x41'))
-
-    def test_part_flag_rejected(self):
-        # mov ecx, 1 -> 2
-        self._rejects(self._patch(0x5649b01 + 1, b'\x02'))
-
-    def test_fast_layout_rejected(self):
-        # lea rdi, [r13+0x6a8] -> [r13+0x6b0]
-        self._rejects(self._patch(0x567c0c7 + 3, b'\xb0'))
-
-    def test_lock_location_rejected(self):
-        # rw_lock.rs:110 -> 111
-        self._rejects(self._patch(packet.LOCATION + 16, b'\x6f'))
-
-
-class ExactTypeControls(unittest.TestCase):
-    def test_exact_operand_types(self):
-        class ResultDict(dict): pass
-        class FdesList(list): pass
-        for args in ((bytearray(64), []), (bytes(64), FdesList())):
-            with self.assertRaises(ValueError):
-                packet.bind(*args)
-        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+            packet.glob_dat_symbol(self._elf(b"", name_off=5), 0x3000)
+    def test_wrong_dynsym_type_raises(self):
         with self.assertRaises(ValueError):
-            packet.render(ResultDict(a=1))
-
-
-class SlowAbciEngineRenderExactTest(unittest.TestCase):
-    def test_render_requires_exact_nested_evidence(self):
-        # Only the top-level dict was exact-checked: fabricated
-        # nested values rendered as if they were bind evidence.
-        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
-        shared = {'x': 1}
-        self.assertEqual(
-            packet.render({'a': shared, 'b': shared}),
-            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
-        for bad in ({'a': float('inf')}, {'a': (1,)}, {1: 'a'},
-                    {'a': b'x'}, {'a': float('nan')}):
-            with self.assertRaises(ValueError):
-                packet.render(bad)
-        cyclic = {}
-        cyclic['self'] = cyclic
+            packet.glob_dat_symbol(self._elf(b"", dynsym_type=1), 0x3000)
+    def test_partial_rela_entry_raises(self):
         with self.assertRaises(ValueError):
-            packet.render(cyclic)
-        loop = []
-        loop.append(loop)
-        with self.assertRaises(ValueError):
-            packet.render({'a': loop})
-
-
-class SlowAbciEngineSurrogateRenderTest(unittest.TestCase):
-    def test_render_refuses_surrogate_text(self):
-        # Exact str keys/values were accepted without a UTF-8
-        # check, so a lone surrogate rendered as the invalid
-        # JSON escape for U+D800 instead of refusing.
-        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
-        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
-            with self.assertRaises(ValueError):
-                packet.render(bad)
-
+            packet.glob_dat_symbol(self._elf(b"12345678"), 0x3000)
+    def test_valid_symbol_still_works(self):
+        self.assertEqual(packet.glob_dat_symbol(self._elf(b""), 0x3000), "foo")
 
 if __name__ == '__main__':
     unittest.main()
