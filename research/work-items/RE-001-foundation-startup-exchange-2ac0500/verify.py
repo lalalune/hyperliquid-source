@@ -162,7 +162,19 @@ def callers(t):
             print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '5bf80f40872df8a86485325987e5e790ecb5036774bead06d9e55c77398a621d'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('dirs', type=Path, nargs=2)
     ap.add_argument('--write', action='store_true')
