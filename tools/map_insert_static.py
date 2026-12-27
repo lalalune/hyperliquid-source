@@ -541,7 +541,7 @@ def generate(binary, output):
     (output / 'frames.txt').write_bytes(
         ('\n'.join(lines) + '\n').encode('utf-8'))
     (output / 'records.json').write_bytes(
-        (json.dumps(report, indent=2) + '\n').encode('utf-8'))
+        (json.dumps(report, indent=2, sort_keys=True) + '\n').encode('utf-8'))
     return report
 
 
@@ -554,4 +554,4 @@ if __name__ == '__main__':
     report = generate(args.binary, args.output)
     print(json.dumps({'functions': len(report['owners']),
                       'bytes': sum(x['bytes'] for x in report['owners']),
-                      'executed': False}))
+                      'executed': False}, sort_keys=True))
