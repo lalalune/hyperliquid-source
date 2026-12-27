@@ -272,17 +272,29 @@ def _load_segments():
     by 0x1000 (offset 0x1418300, vaddr 0x1419300)."""
     path = ROOT / "artifacts" / "node" / "115" / "hl-node"
     with open(path, "rb") as f:
+        f.seek(0, 2)
+        file_size = f.tell()
+        f.seek(0)
         header = f.read(64)
+        if len(header) < 64:
+            raise ValueError("truncated ELF header")
         (e_phoff,) = struct.unpack_from("<Q", header, 0x20)
         (e_phentsize, e_phnum) = struct.unpack_from("<HH", header, 0x36)
+        if e_phnum and (e_phentsize < 56
+                        or e_phoff + e_phnum * e_phentsize > file_size):
+            raise ValueError("truncated ELF program header table")
         f.seek(e_phoff)
         segments = []
         for _ in range(e_phnum):
             entry = f.read(e_phentsize)
+            if len(entry) < 56:
+                raise ValueError("truncated ELF program header")
             (p_type, p_flags, p_offset, p_vaddr, _p_paddr,
              p_filesz, _p_memsz, _p_align) = struct.unpack_from(
                 "<IIQQQQQQ", entry, 0)
             if p_type == 1:  # PT_LOAD
+                if p_offset + p_filesz > file_size:
+                    raise ValueError("truncated PT_LOAD segment")
                 segments.append((p_vaddr, p_offset, p_filesz))
     return segments
 
