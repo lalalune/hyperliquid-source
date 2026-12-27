@@ -29,8 +29,15 @@ class PromotionTreeRows(unittest.TestCase):
     def test_changed_code_table_and_destination_are_rejected(self):
         for record in self.report['records']:
             row = self.report['functions'][record['function']]
+            self.assertTrue(0 <= row['source_offset']
+                            and row['source_offset']+row['length'] <= len(self.code),
+                            'source slice outside bodies.bin')
             code = self.code[row['source_offset']:row['source_offset']+row['length']]
+            self.assertEqual(len(code), row['length'])
             links, table = row['relocations'], bytes.fromhex(row['exception_table'])
+            for r in links:
+                self.assertTrue(0 <= r['offset'] and r['offset']+4 <= len(code),
+                                'relocation field outside body')
             fields = set(i for r in links for i in range(r['offset'], r['offset']+4))
             at = max(i for i in range(len(code)) if i not in fields)
             with self.assertRaisesRegex(ValueError, 'outside its relocation fields'):
@@ -44,8 +51,13 @@ class PromotionTreeRows(unittest.TestCase):
 
     def test_registry_rows_use_the_packet(self):
         starts = {record['start'] for record in self.report['records']}
+        self.assertEqual(len(starts), len(self.report['records']),
+                         'duplicate record start')
         rows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115' and w['start'] in starts]
-        rows = {w['start']: w for w in as_registered(rows, PACKET.name)}
+        registered = as_registered(rows, PACKET.name)
+        self.assertEqual(len({w['start'] for w in registered}), len(registered),
+                         'duplicate registry start')
+        rows = {w['start']: w for w in registered}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual((row['end'], row['dependency']), (record['end'], 'rust-alloc'))
