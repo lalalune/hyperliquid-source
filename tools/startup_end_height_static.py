@@ -15,6 +15,37 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -186,7 +217,7 @@ def generate(target, output):
                                   f'--stop-address={end}', 'node115'], cwd=directory,
                                  check=True, capture_output=True, text=True).stdout
             decode_export(raw, start, end, read(start, end - start)[1])
-            exports[f'{start:x}.objdump.txt'] = '\n'.join(line.rstrip() for line in raw.splitlines()) + '\n'
+            exports[f'{start:x}.objdump.txt'] = '\n'.join(line.rstrip() for line in _split_ascii_lines(raw)) + '\n'
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
