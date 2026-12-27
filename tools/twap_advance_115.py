@@ -2340,8 +2340,15 @@ def cases_for(index, count):
 # ---- comparison ----
 
 def case_spec(harness, case, variant=""):
-    CONSTANT_CACHE.setdefault("floats", floats(harness.image))
-    return spec_advance(case, CONSTANT_CACHE["floats"], harness.default, variant)
+    # The cache key was the fixed string "floats", so the first
+    # harness's image supplied the constants for every later
+    # harness, even one built on a different image. Record the
+    # source image and recompute when it differs.
+    cached = CONSTANT_CACHE.get("floats")
+    if cached is None or cached[0] is not harness.image:
+        cached = (harness.image, floats(harness.image))
+        CONSTANT_CACHE["floats"] = cached
+    return spec_advance(case, cached[1], harness.default, variant)
 
 
 def expected_users(case, expected):
