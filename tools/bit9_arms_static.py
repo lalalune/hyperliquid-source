@@ -51,6 +51,21 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import os
@@ -145,7 +160,7 @@ def sections(data):
 
 
 def relocations(data, secs):
-    rela = next(s for s in secs if s["name"] == ".rela.dyn")
+    rela = _next_required((s for s in secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
     rows = []
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from(
@@ -1418,7 +1433,7 @@ def normalised_stream(insns, fde):
 
 
 def body_sha256(data, secs, lo, hi):
-    text = next(s for s in secs if s["name"] == ".text")
+    text = _next_required((s for s in secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
     off = text["offset"] + (lo - text["address"])
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
