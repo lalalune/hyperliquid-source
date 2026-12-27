@@ -20,6 +20,17 @@ is decoded by 0x47922c0. This tool binds:
 The tuple has no field names, so the bool has no name in the binary.
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -105,7 +116,7 @@ def bind(data, fdes):
         raise ValueError('bool decoder table changed')
     if read_va(data, TUPLE_TEXT[0], len(TUPLE_TEXT[1])) != TUPLE_TEXT[1]:
         raise ValueError('expecting text changed')
-    samples = {str(b): {name: arms(rule, b) for name, _, _, rule in SITES} for b in (0, 1, 2)}
+    samples = strict_dict_comp(((str(b)), (strict_dict_comp(((name), (arms(rule, b))) for name, _, _, rule in (SITES)))) for b in ((0, 1, 2)))
     if any(samples['2'].values()):
         raise ValueError('None must arm no site')
     return {
@@ -119,7 +130,7 @@ def bind(data, fdes):
             'outer': '0x47922c0',
             'element0': 'slot 0x64e2580 -> 0x348e980 (call 0x479298d)',
             'element1': 'call 0x47929b2 -> 0x586a170 -> slot 0x64e2590 -> 0x3482410',
-            'bool_table': {hex(m): hex(v) for m, v in arm.items()},
+            'bool_table': strict_dict_comp(((hex(m)), (hex(v))) for m, v in (arm.items())),
             'missing_element': '0x47929ce cmp al,2',
             'other_markers': 'slot 0x64e2598 -> 0x3493900; expecting 0x38db600 -> "a tuple of size 2"',
         },
