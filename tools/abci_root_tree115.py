@@ -1679,7 +1679,7 @@ def _read_tsv_packet(raw, name):
 
 def _decimal(cell, what):
     _require_fields('_U64', '_int')
-    if type(cell) is not str or not cell.isascii() or not cell.isdigit() \
+    if type(cell) is not str or not cell.isascii() or not (cell.isascii() and cell.isdigit()) \
             or len(cell) > 1 and cell[0] == '0':
         raise ValueError(what + ' must be a canonical decimal int')
     return _int(int(cell), 0, _U64, what)
