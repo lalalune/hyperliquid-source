@@ -13,6 +13,17 @@ a chosen outcome).  Each case is compared with the pure-Python reconstruction `m
 symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.  Role
 names are inferences, not proven by any string.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1791,7 +1802,7 @@ def run_case(m, c, which):
         got["out"] = bytes(regs["out"][:0x30]) if which in "ab" else None
         got["regs_ok"] = [m.regs[k] for k in SAVED_REGS] == SAVED and m.regs[4] == ENTRY_SP
         if which == "c":
-            by = {p: bytes(b) for p, s, b in env.allocs}
+            by = strict_dict_comp(((p), (bytes(b))) for p, s, b in (env.allocs))
             got["box"] = by.get(m.regs[0])
             got["leaf"] = next((bytes(b) for p, s, b in env.allocs if s == 0x70), None)
             got["clone"] = by.get(u(got["box"], 0x18, 8)) if got["box"] else None
@@ -2174,7 +2185,7 @@ def generate(out):
         pieces_rows.append((va, text, n))
     (out / "format-pieces.tsv").write_text(
         "address\ttext\tplaceholders\n" + "".join(f"{va:#x}\t{t}\t{n}\n" for va, t, n in pieces_rows))
-    cache = {w: all_cases(w) for w in "abcd"}
+    cache = strict_dict_comp(((w), (all_cases(w))) for w in ("abcd"))
     summary_f, lines, seen_all = {}, ["function\tcase\tmode\tgate\tabort\tcalls\tout_sha256_16\tmatch"], {}
     classes, plans, plan_bad, rows_by_func = {}, {}, 0, {}
     total_bad = total_cases = 0
