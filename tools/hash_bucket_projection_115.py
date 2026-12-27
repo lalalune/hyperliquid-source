@@ -117,7 +117,15 @@ def bucket_index(hash_value, span_bytes):
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
     base = _exact(base, "base") & MASK64
-    return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
+    span = _checked_span(span_bytes)
+    # The table is the half-open extent [base, base+span): an extent
+    # ending past 2**64 wraps its last entries onto low addresses,
+    # so the projection landed outside the table (address 0 for a
+    # two-entry table one entry below the top). An extent ending
+    # exactly at 2**64 is the last spellable table and stays valid.
+    if base + span > (1 << 64):
+        raise ValueError("table extent wraps past the address space")
+    return base + ENTRY_BYTES * bucket_index(hash_value, span)
 
 
 def project(host_base, host_end, key, hash_fn):
