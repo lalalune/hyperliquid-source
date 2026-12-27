@@ -40,6 +40,17 @@ _SUFFIX_SHIFTS = MappingProxyType({
 _WHITESPACE = " \t\n\v\f\r"
 
 
+def _pinned_constants():
+    # MASK64/SENTINEL are the u64 width and reject sentinel: a
+    # rebound constant returned a foreign sentinel for a
+    # rejected key and masked the bound at a foreign width.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != 0xFFFFFFFFFFFFFFFF or \
+            type(globals().get("SENTINEL")) is not int or \
+            globals().get("SENTINEL") != 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("delimited-key constants are not the pinned u64 values")
+
+
 def _require_utf8(name, text):
     # The native input is a std::string byte sequence: a lone
     # surrogate has no UTF-8 byte spelling, so it can never be
@@ -62,6 +73,7 @@ def _parse_prefix_number(prefix):
     """
     # Exact str only: a subclass can override find/slicing/len and
     # make the scan read different bytes than the value holds.
+    _pinned_constants()
     if type(prefix) is not str:
         raise TypeError("prefix must be a string")
     _require_utf8("prefix", prefix)
@@ -126,6 +138,7 @@ def parse_delimited_key(input_string, bound):
     sequence is a u64; 0xffffffffffffffff is the reject sentinel used
     for both the no-separator path and the below-bound path.
     """
+    _pinned_constants()
     if input_string is None:
         raise TypeError("input_string must be a string, got None")
     # Exact types only: a str subclass can lie in find() about the
