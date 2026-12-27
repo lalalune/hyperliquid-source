@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Verify pinned call and result-tag evidence for the 92 node #115 action handlers."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -154,12 +162,12 @@ def verify_records(data, rows):
         code_sites = parse_site_values(row['code120_sites'], 2)
         tag_sites = parse_site_values(row['tag0f_sites'], 2)
         for site_s, expected_hex in code_sites:
-            site, expected = int(site_s, 16), bytes.fromhex(expected_hex)
+            site, expected = int(site_s, 16), strict_fromhex(expected_hex)
             if not va <= site < fde['end']:
                 raise EvidenceError(f'0x120 marker outside FDE at {site:#x}')
             verify_marker(data, text, site, expected, '0x120 store')
         for site_s, expected_hex in tag_sites:
-            site, expected = int(site_s, 16), bytes.fromhex(expected_hex)
+            site, expected = int(site_s, 16), strict_fromhex(expected_hex)
             if not va <= site < fde['end']:
                 raise EvidenceError(f'0x0f tag marker outside FDE at {site:#x}')
             verify_marker(data, text, site, expected, '0x0f tag')
