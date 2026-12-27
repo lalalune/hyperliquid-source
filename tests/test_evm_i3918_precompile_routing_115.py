@@ -20,6 +20,8 @@ import verify_packets as vp  # noqa: E402
 class TestEvmPrecompileRouting115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-precompile-routing/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'provider.rs', 'rebuild.py', 'records.json', 'routing.rs'])
         rows = vp.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 6)
         for want, rel in rows:
