@@ -11,6 +11,7 @@ PKT = ROOT / "research/work-items/RE-008-node115-begin-block-settlement"
 
 class SettlementTest(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['../../../src/exchange/tests/begin_block_settlement_115.rs', '../../../src/exchange/tests/data/begin_block_settlement_115.tsv', '../../../src/exchange/tests/data/begin_block_settlement_dexes_115.tsv', '../../../tests/test_begin_block_settlement_115.py', 'README.md', 'dexes.log', 'probe.log', 'rust.log', 'settle.log', 'settle.py'])
         out = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PKT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
