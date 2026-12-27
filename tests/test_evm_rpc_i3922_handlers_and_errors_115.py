@@ -23,6 +23,7 @@ class TestEvmRpcI3922HandlersAndErrors115(unittest.TestCase):
     def test_manifest_sha256_entries(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest.read_text().splitlines() if line.strip()}, {'README.md', 'records.json', 'verify.py'})
         proc = subprocess.run(
             ["sha256sum", "-c", str(manifest)],
             cwd=PACKET_DIR,
