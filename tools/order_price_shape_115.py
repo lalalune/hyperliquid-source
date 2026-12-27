@@ -415,6 +415,10 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC8 and not opsize and not rep and not repne:
+        frame_size = immediate(2) & 0xFFFF
+        level = immediate(1) & 31
+        return finish("enter", target=frame_size, cc=level)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1245,6 +1249,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "enter":
+            self.push(self.regs[RBP])
+            frame = self.regs[RSP]
+            if row.cc:
+                for index in range(1, row.cc):
+                    self.push(self.memory.read((self.regs[RBP] - 8 * index) & MASK[8], 8))
+                self.push(frame)
+            self.regs[RBP] = frame
+            self.regs[RSP] = (self.regs[RSP] - row.target) & MASK[8]
         else:
             self.step_vector(row, op)
         return row.next
