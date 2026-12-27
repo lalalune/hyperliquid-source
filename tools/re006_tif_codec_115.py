@@ -1200,7 +1200,7 @@ def build(data):
 def tsv(header, rows):
     if type(header) not in (tuple, list) or type(rows) is not list:
         raise ValueError('tsv requires exact tuple/list header and list rows')
-    if not header or any(type(h) is not str for h in header) or any(type(r) not in (tuple, list) or len(r) != len(header) or any(type(c) not in (str, int) or type(c) is bool for c in r) for r in rows):
+    if not header or any(type(h) is not str for h in header) or any(type(r) not in (tuple, list) or len(r) != len(header) or any(type(c) not in (str, int) or type(c) is bool for c in r) for r in rows) or any(any(ch in h for ch in '\t\n\r') for h in header) or any(any(ch in c for ch in '\t\n\r') for r in rows for c in r if type(c) is str):
         raise ValueError('tsv header/rows outside the modelled shape')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
