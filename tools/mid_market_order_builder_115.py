@@ -14,6 +14,17 @@ migration) on #115 bytes and records where #115 differs. No objdump or readelf o
 the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import collections
@@ -111,7 +122,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -828,7 +839,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1870,7 +1881,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image, patches)
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         self.round_target = relative[SLOT_ROUND]
         machine.memory.statics[SLOT_ROUND] = self.round_target
         hooks = ((SLOT_UNWRAP, self.on_unwrap), (SLOT_BOUNDS_PANIC, self.on_panic),
@@ -2028,7 +2039,7 @@ def compare_round(harness, value):
 def direct_sites(image, targets):
     """Every E8/E9 rel32 byte pattern in .text that lands on a target."""
     base, text = image.text_bytes()
-    found = {target: [] for target in targets}
+    found = strict_dict_comp(((target), ([])) for target in (targets))
     for opcode in (b"\xe8", b"\xe9"):
         at = text.find(opcode)
         while 0 <= at <= len(text) - 5:
@@ -2284,7 +2295,7 @@ def outcome_name(result):
 
 
 def analyse(image, full=True):
-    relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+    relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
     pins = builder_pins(image)
     harness = Harness(image)
     outcomes = collections.Counter()
@@ -2362,7 +2373,7 @@ def analyse(image, full=True):
                                     "tick": len(ticks) * len(TICKS), "round": len(rounds)},
             "outcomes": outcomes, "steps": harness.machine.steps, "case_rows": case_rows, "tick_rows": tick_rows,
             "negatives": negatives, "factor_loads": loads, "round_target": harness.round_target,
-            "slot_targets": {"%#x" % slot: relative[slot] for slot in (SLOT_ROUND, SLOT_UNWRAP, SLOT_BOUNDS_PANIC, SLOT_INDEX_PANIC, SLOT_ABORT)}}
+            "slot_targets": strict_dict_comp((("%#x" % slot), (relative[slot])) for slot in ((SLOT_ROUND, SLOT_UNWRAP, SLOT_BOUNDS_PANIC, SLOT_INDEX_PANIC, SLOT_ABORT)))}
 
 
 def date_text(date):
@@ -2428,7 +2439,7 @@ def render(evidence):
         "instructions_stepped": evidence["steps"],
         "mismatches": 0,
         "mutations": summary,
-        "negative_controls": {item["name"]: item["caught"] for item in evidence["negatives"]},
+        "negative_controls": strict_dict_comp(((item["name"]), (item["caught"])) for item in (evidence["negatives"])),
         "locations": evidence["locations"],
         "builders": [{key: ("%#x" % value if key in ("start", "size", "best", "tick", "insert", "factor_zero_at", "factor_nonzero_at") else value)
                       for key, value in item.items()} for item in evidence["pins"]],
