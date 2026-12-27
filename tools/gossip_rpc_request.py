@@ -7,6 +7,31 @@ from pathlib import Path
 import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/'research/work-items/RE-005-node115-gossip-rpc-request'
@@ -66,15 +91,15 @@ def analyze(data, authenticate=True):
             va = frame[name]
             length = int.from_bytes(read(data, secs, va, 4)[1], 'little')
             need(0 < length < 4096, 'unexpected frame record length')
-            metadata[name] = {'imageVA': hex(va), 'bytesHex': read(data, secs, va, length+4)[1].hex()}
-        bodies.append({'start': hex(start), 'end': hex(end), 'bytes': len(raw),
-                       'fileOffset': hex(offset), 'bodySHA256': sha(raw),
+            metadata[name] = {'imageVA': _hex_strict(va), 'bytesHex': read(data, secs, va, length+4)[1].hex()}
+        bodies.append({'start': _hex_strict(start), 'end': _hex_strict(end), 'bytes': len(raw),
+                       'fileOffset': _hex_strict(offset), 'bodySHA256': sha(raw),
                        'frame': frame, 'unwindRecords': metadata})
     anchors = []
     for va, expected in ANCHORS.items():
         off, raw = read(data, secs, va, len(bytes.fromhex(expected)))
-        need(raw.hex() == expected, 'native operand mismatch at '+hex(va))
-        anchors.append({'imageVA': hex(va), 'fileOffset': hex(off), 'bytesHex': expected})
+        need(raw.hex() == expected, 'native operand mismatch at '+_hex_strict(va))
+        anchors.append({'imageVA': _hex_strict(va), 'fileOffset': _hex_strict(off), 'bytesHex': expected})
     bindings = []
     for s in secs:
         if s['type'] == 4:
@@ -83,16 +108,16 @@ def analyze(data, authenticate=True):
                 where, info, addend = struct.unpack_from('<QQq', data, off)
                 if where in SLOTS:
                     need(info == 8 and addend == SLOTS[where], 'read helper RELA differs')
-                    need(not any(b['slotVA'] == hex(where) for b in bindings), 'duplicate selected RELA')
-                    bindings.append({'slotVA': hex(where), 'targetVA': hex(addend),
-                                     'type': 8, 'recordFileOffset': hex(off)})
+                    need(not any(b['slotVA'] == _hex_strict(where) for b in bindings), 'duplicate selected RELA')
+                    bindings.append({'slotVA': _hex_strict(where), 'targetVA': _hex_strict(addend),
+                                     'type': 8, 'recordFileOffset': _hex_strict(off)})
     need(len(bindings) == 3, 'all three actual helper bindings required')
     tables = []
     for va, expected in TABLES.items():
         off, raw = read(data, secs, va, 16)
         targets = [va+v for v in struct.unpack('<iiii', raw)]
         need(targets == expected, 'native dispatch table differs')
-        tables.append({'imageVA': hex(va), 'fileOffset': hex(off), 'bytesHex': raw.hex(),
+        tables.append({'imageVA': _hex_strict(va), 'fileOffset': _hex_strict(off), 'bytesHex': raw.hex(),
                        'targets': list(map(hex, targets))})
     need(read(data, secs, 0x4519b0, 16)[1] == b'GossipRpcRequest', 'actual type literal differs')
     return {'targetSHA256': SHA, 'coordinateSystem': 'ELF image virtual address',
