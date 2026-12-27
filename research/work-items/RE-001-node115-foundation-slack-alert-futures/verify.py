@@ -15,6 +15,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-012-node115-state-encoders'))
 import engine  # noqa: E402
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rebuild.py --build DIR --write', 'registered 6 windows, 1864 bytes', '{"bytes": 1864, "callees_equal_size": 10, "callees_other_size": 10, "callees_unsized": 12, "functions": 6, "literal_operands_equal": 2, "raw_equal_bytes": 1612}', 'negative controls rejected: 5', '$ rebuild.py --build DIR   (second clean build)', 'build reproduces the stored result', '{"bytes": 1864, "callees_equal_size": 10, "callees_other_size": 10, "callees_unsized": 12, "functions": 6, "literal_operands_equal": 2, "raw_equal_bytes": 1612}', 'negative controls rejected: 5']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 data = engine.S.NODE.read_bytes()
 assert hashlib.sha256(data).hexdigest() == SHA
