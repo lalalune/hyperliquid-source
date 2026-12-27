@@ -271,3 +271,145 @@ fn a_cancel_inside_a_multi_sig_is_refused() {
         assert_eq!(plan.check_started(&ledgers).is_ok(), runs);
     }
 }
+
+
+fn priority_file(case: &str) -> NamedCheckpoint {
+    use node115_abci::state::named_checkpoint_typed::spot::{Entry, PriorityEntry, PriorityKey, PriorityRate};
+    use node115_abci::state::state_times::parse_time;
+
+    let mut state = decode_named_checkpoint(START).unwrap();
+    let seconds: f64 = match case {
+        "live" | "cursor" => 2.0,
+        "boundary" | "queue" | "cutoff" => 1.0,
+        "expired" => 0.0,
+        _ => panic!("unknown priority fixture"),
+    };
+    state.locus.msc.apw.0 = seconds.to_bits();
+    let book = &mut state.perp_dexs.0[0].books.0[0];
+    let level = book.halfs[1].levels.iter_mut().find(|(k, _)| k.0.get() == 52_000).unwrap().1;
+    level.z = (!matches!(case, "queue" | "cutoff" | "expired")).then_some(4);
+    let count = if matches!(case, "queue" | "cutoff") { 4 } else { 2 };
+    for (slot, rate) in [(2, 5), (3, 4), (4, 3), (8, 2)].into_iter().take(count) {
+        let Entry::Occupied(order) = &mut book.bod.entries[slot] else { panic!("vacant") };
+        let rate = PriorityRate(rate);
+        order.priority_rate = Some(rate);
+        if case != "expired" {
+            let key = PriorityKey { rate, oid: order.oid };
+            level.priorities.insert(key.clone(), slot as u64);
+            let time = parse_time("2024-01-02T03:04:05.678").unwrap();
+            level.queue.push(PriorityEntry { time, key });
+        }
+    }
+    if case == "cutoff" {
+        level.queue.swap(0, 1);
+        for entry in &mut level.queue[1..] {
+            entry.time = parse_time("2024-01-02T03:04:05.878").unwrap();
+        }
+    }
+    state
+}
+
+#[test]
+fn priority_cancels_match_the_complete_state_after_each_restart() {
+    let steps = include_str!("../../../../../research/work-items/RE-012-i11358-state-priority-cancel/steps.tsv");
+    let mut lines = steps.lines();
+    for case in ["live", "boundary", "cursor", "expired", "queue", "cutoff"] {
+        let mut node = Node::new(priority_file(case));
+        for _ in 0..if case == "live" { 3 } else { 2 } {
+            let [scenario, ms, oid, result, digest] = lines.next().unwrap().split('\t').collect::<Vec<_>>().try_into().unwrap();
+            assert_eq!(case, scenario);
+            let row = Row {
+                time_ms: ms.parse().unwrap(), key: address("B"), broadcaster: None, kind: "cancel",
+                args: vec![match oid { "102" => "0:102", "103" => "0:103", "104" => "0:104", _ => panic!("oid") }],
+                result, sha256: digest,
+            };
+            let results = node.block((row.time_ms, 0), Some(&row)).unwrap();
+            assert_eq!(text(&results[0]), result, "{case} {oid}");
+            assert_eq!(sha256(&node.after()), digest, "{case} {oid}");
+        }
+    }
+    assert!(lines.next().is_none());
+}
+
+
+#[test]
+fn priority_window_restart_distinguishes_zero_from_unknown() {
+    let state = priority_file("live");
+    let mut node = Node::new(state);
+    let started = node.ledgers.started.as_ref().unwrap();
+    let bytes = state_start::Started::encode(Some(started));
+    assert_eq!(bytes[0], 1);
+    let mut input = &bytes[..];
+    let mut restored = state_start::Started::decode(&mut input).unwrap().unwrap();
+    assert!(input.is_empty());
+    let classes = state_start::Started::encode_classes(Some(started));
+    let mut remaining = &classes[..];
+    state_start::Started::decode_classes(Some(&mut restored), &mut remaining).unwrap();
+    assert!(remaining.is_empty());
+    assert_eq!(&restored, started);
+    for end in [1, 33, bytes.len() / 2, bytes.len() - 1] {
+        assert!(state_start::Started::decode(&mut &bytes[..end]).is_err());
+    }
+    // A pre-window local ledger can be read but cannot guess an active window.
+    node.ledgers.started.as_mut().unwrap().orders.priority_ms = None;
+    let stored = node.ledgers.encode();
+    node.ledgers = Ledgers::decode(ChainName::Testnet, &stored).unwrap();
+    let mut row = rows().remove(0);
+    row.args = vec!["0:102"];
+    let error = node.block((row.time_ms, 0), Some(&row)).unwrap_err();
+    assert!(error.contains("missing priority window"), "{error}");
+}
+
+
+fn priority_spot_file() -> NamedCheckpoint {
+    use node115_abci::state::named_checkpoint_typed::spot::{Entry, PriorityEntry, PriorityKey, PriorityRate};
+    use node115_abci::state::state_times::parse_time;
+
+    let mut state = priority_file("live");
+    let book = &mut state.spot_books.0[0];
+    // Equal rates on each side make the order ID decisive.
+    for (side, price, slots) in [(0, -49_000, [1, 3]), (1, 60_000, [0, 2])] {
+        let level = book.halfs[side].levels.iter_mut().find(|(k, _)| k.0.get() == price).unwrap().1;
+        level.z = None;
+        for slot in slots {
+            let Entry::Occupied(order) = &mut book.bod.entries[slot] else { panic!("vacant") };
+            let rate = PriorityRate(5);
+            order.priority_rate = Some(rate);
+            let key = PriorityKey { rate, oid: order.oid };
+            assert_eq!(level.priorities.insert(key.clone(), slot as u64), None);
+            let time = parse_time("2024-01-02T03:04:05.678").unwrap();
+            level.queue.push(PriorityEntry { time, key });
+        }
+    }
+    state
+}
+
+#[test]
+fn priority_spot_ids_cloids_and_scheduled_removal_match_the_state_file() {
+    let steps = include_str!("../../../../../research/work-items/RE-012-i11358-state-priority-cancel/spot.tsv");
+    let mut lines = steps.lines();
+    for (group, count) in [("spot", 5), ("due", 2)] {
+        let mut node = Node::new(priority_spot_file());
+        for _ in 0..count {
+            let [case, ms, who, kind, arg, result, digest] =
+                lines.next().unwrap().split('\t').collect::<Vec<_>>().try_into().unwrap();
+            assert_eq!(group, case);
+            let time_ms = ms.parse().unwrap();
+            let key = address(who);
+            if group == "due" {
+                // The oracle calls 0x2bf9910 itself. Keep the schedule and period
+                // guard intact so the entire file can be compared unchanged.
+                assert_eq!((kind, arg, result), ("scheduled", "-", "done"));
+                node.block((time_ms, 0), None).unwrap();
+                node.ledgers.started.as_mut().unwrap().orders.cancel_all(&key, time_ms).unwrap();
+                node.ledgers = Ledgers::decode(ChainName::Testnet, &node.ledgers.encode()).unwrap();
+            } else {
+                let row = Row { time_ms, key, broadcaster: None, kind, args: vec![arg], result, sha256: digest };
+                let results = node.block((time_ms, 0), Some(&row)).unwrap();
+                assert_eq!(text(&results[0]), result);
+            }
+            assert_eq!(sha256(&node.after()), digest, "{group} {who} {ms}");
+        }
+    }
+    assert!(lines.next().is_none());
+}
