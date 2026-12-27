@@ -1,0 +1,27 @@
+import importlib, importlib.util, os, sys
+from pathlib import Path
+def load(name):
+    root = Path(__file__).resolve().parents[1]
+    override = os.environ.get('MODULE_PATH')
+    if override:
+        sys.path.insert(0, str(Path(override).parent))
+        spec = importlib.util.spec_from_file_location(name, override)
+        mod = importlib.util.module_from_spec(spec); sys.modules[name] = mod
+        spec.loader.exec_module(mod); return mod
+    sys.path.insert(0, str(root/'tools'))
+    return importlib.import_module(name)
+import unittest
+
+m=load('hash_delegate_c3230_115')
+class T(unittest.TestCase):
+    def test_rebound_constants_refused(self):
+        for name,bad in [("MASK",0xFFFF),("PRIME64_1",1),("PRIME_MIX",3)]:
+            orig=getattr(m,name); setattr(m,name,bad)
+            try:
+                with self.assertRaises(ValueError): m.hash_delegate(bytes(130),0)
+            finally: setattr(m,name,orig)
+    def test_well_formed_still_works(self):
+        h=m.hash_delegate(bytes(130),0)
+        self.assertTrue(0 <= h < (1<<64)); self.assertEqual(h,m.hash_delegate(bytes(130),0))
+
+if __name__=='__main__': unittest.main()
