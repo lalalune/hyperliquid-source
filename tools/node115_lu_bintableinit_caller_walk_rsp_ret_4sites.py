@@ -432,9 +432,19 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            nbytes = len(line.split("\t")[1].strip().split(" "))
-            if expect is None or addr != expect:
+            cont_bytes = line.split("\t")[1].strip()
+            nbytes = len(cont_bytes.split(" "))
+            if expect is None or addr != expect or not out:
                 raise ValueError("continuation does not tile: %r" % line)
+            # Continuation bytes are the tail of the previous
+            # instruction: merge them into its tuple instead of
+            # dropping them, and enforce the x86 15-byte limit on
+            # the whole instruction, not just its first line.
+            prev = out[-1]
+            merged = prev[1] + " " + cont_bytes
+            if len(merged.split(" ")) > 15:
+                raise ValueError("instruction overlong: %r" % line)
+            out[-1] = (prev[0], merged, prev[2], prev[3])
             expect = addr + nbytes
             continue
         parsed = parse_line(line)
@@ -526,6 +536,43 @@ def _elf_sections(data):
             raise ValueError("duplicate section name: %r" % name)
         if addr + size > _U64 + 1:
             raise ValueError("section %r span wraps past u64" % name)
+        # Section identity is not its name alone: sh_type must match
+        # the name this reader (and main, which slices .eh_frame,
+        # .rela.* and .text straight out of the file image) relies
+        # on.  A SHT_NOBITS/SHT_NULL section named .rela.dyn or
+        # .text occupies no file bytes, so slicing the image at its
+        # sh_offset would census unrelated bytes as that section.
+        # sh_addralign must be 0 or a positive power of two, and
+        # fixed-entry section types must carry their ELF64 entry
+        # size with a whole number of entries.
+        if _align and (_align & (_align - 1)):
+            raise ValueError("section %r sh_addralign is not a power "
+                             "of two" % name)
+        expected_type = {
+            ".text": 1, ".eh_frame": 1, ".eh_frame_hdr": 1,
+            ".dynsym": 11, ".symtab": 2, ".dynstr": 3,
+            ".strtab": 3, ".shstrtab": 3, ".bss": 8, ".tbss": 8,
+            ".dynamic": 6, ".hash": 5, ".gnu.hash": 0x6FFFFEF5,
+            ".init_array": 14, ".fini_array": 15,
+            ".preinit_array": 16,
+        }.get(name)
+        if name.startswith(".rela."):
+            expected_type = 4
+        elif name.startswith(".rel."):
+            expected_type = 9
+        elif name == ".note" or name.startswith(".note."):
+            expected_type = 7
+        if expected_type is not None and typ != expected_type:
+            raise ValueError("section %r sh_type %d is not %d"
+                             % (name, typ, expected_type))
+        if typ == 0 and name:
+            raise ValueError("named section %r is SHT_NULL" % name)
+        fixed_entsize = {4: 24, 9: 16, 11: 24, 2: 24, 6: 16,
+                         5: 4, 14: 8, 15: 8, 16: 8}.get(typ)
+        if fixed_entsize is not None and (
+                entsize != fixed_entsize or size % fixed_entsize):
+            raise ValueError("section %r entry size is not exact"
+                             % name)
         if typ != 8:  # not SHT_NOBITS: file-backed span must be inside
             _elf_span(data, (nm, typ, flags, addr, offset, size),
                       "section %r" % name)
@@ -878,6 +925,11 @@ def _collect(obj, out, skipped):
                             out.append(_range_pair(num(e["start"]),
                                                    num(e["end"]),
                                                    "claimed range"))
+                        elif "start" in e or "end" in e:
+                            # A half-claimed range is malformed:
+                            # count it instead of silently dropping
+                            # it from the disjointness census.
+                            skipped[0] += 1
                     except ValueError:
                         skipped[0] += 1
             else:
