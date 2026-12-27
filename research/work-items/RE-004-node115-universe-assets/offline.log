@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-004-node115-universe-assets/verify.py
+tests universe_assets test result: ok. 3 passed
+1 builds, each made twice: 1 identical objects
+0x23446c0 universe_assets: 1712 bytes, raw-equal 1656, outside fields 1656/1656, 14 operands, exception table 28 bytes equal, 1656 bit flips rejected
+  +0x2ae -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x2bf -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x5e1 -> 0x231e050 external callee, not compared
+  +0x645 -> 0x642d970 record with pointers, not compared
+  +0x64b -> 0x64df870 GOT slot, RELATIVE 0x1681dc0
+  +0x654 -> 0x642d970 record with pointers, not compared
+  +0x65a -> 0x64df520 GOT slot, RELATIVE 0x1681da0
+  +0x663 -> 0x642d970 record with pointers, not compared
+  +0x669 -> 0x64df870 GOT slot, RELATIVE 0x1681dc0
+  +0x670 -> 0x642d970 record with pointers, not compared
+  +0x676 -> 0x64df520 GOT slot, RELATIVE 0x1681da0
+  +0x684 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x6a4 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x6ac -> 0x63f0a50 external callee, not compared
+packet reproduced
