@@ -37,6 +37,46 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT  # noqa: E402
@@ -681,7 +721,7 @@ def reg_tokens(operands):
 def dest_reg(mnemonic, operands):
     if mnemonic not in WRITE_MNEMONICS or not operands:
         return None
-    first = operands.split(",")[0].strip()
+    first = _ascii_ws_strip(operands.split(",")[0])
     toks = REG_TOKEN.findall(first)
     if len(toks) == 1 and first == toks[0]:
         return REG64[toks[0]]
@@ -696,10 +736,10 @@ def parse_text(asm):
         if not m:
             continue
         addr = int(m.group(1), 16)
-        rest = m.group(3).strip()
+        rest = _ascii_ws_strip(m.group(3))
         if not rest:
             continue
-        parts = rest.split(None, 1)
+        parts = _ascii_ws_split(rest, 1)
         out[addr] = (parts[0], parts[1] if len(parts) > 1 else "")
     return out
 
@@ -832,12 +872,12 @@ def split_ops(ops):
         if ch == "]":
             depth -= 1
         if ch == "," and depth == 0:
-            parts.append(cur.strip())
+            parts.append(_ascii_ws_strip(cur))
             cur = ""
         else:
             cur += ch
-    if cur.strip():
-        parts.append(cur.strip())
+    if _ascii_ws_strip(cur):
+        parts.append(_ascii_ws_strip(cur))
     return parts
 
 
@@ -940,7 +980,7 @@ def write_reg(st, name, V, C, val):
 
 
 def read_op(st, op):
-    op = op.strip()
+    op = _ascii_ws_strip(op)
     if op in REGINFO:
         return read_reg(st, op)
     if op.startswith("0x") or op.startswith("-0x") or re.fullmatch(r"-?\d+", op):
@@ -959,7 +999,7 @@ def read_op(st, op):
 
 
 def write_op(st, op, V, C, val):
-    op = op.strip()
+    op = _ascii_ws_strip(op)
     if op in REGINFO:
         write_reg(st, op, V, C, val)
         return
@@ -1026,13 +1066,13 @@ def lea_prov(st, op):
     V = [EMPTY] * 64
     C = [EMPTY] * 64
     for p in inner.replace("-", "+-").split("+"):
-        p = p.strip()
+        p = _ascii_ws_strip(p)
         if not p:
             continue
         if "*" in p:
             reg, scale = p.split("*")
-            rp, cp, _ = read_reg(st, reg.strip())
-            sh = {1: 0, 2: 1, 4: 2, 8: 3}[int(scale.strip(), 0)]
+            rp, cp, _ = read_reg(st, _ascii_ws_strip(reg))
+            sh = {1: 0, 2: 1, 4: 2, 8: 3}[int(_ascii_ws_strip(scale), 0)]
             for i in range(64):
                 if i - sh >= 0:
                     V[i] = V[i] | rp[i - sh]
