@@ -90,8 +90,7 @@ def check_objects(folder, r, body):
     found = 0
     for obj in sorted(folder.glob("trading_state_encoders_bin-*.rcgu.o")):
         with obj.open("rb") as stream:
-            if stream.read(4) != b"\x7fELF":
-                continue
+            require(stream.read(4) == b"\x7fELF", f"not an ELF object: {obj.name}")
             stream.seek(0)
             elf = ELFFile(stream)
             for symbol in elf.get_section_by_name(".symtab").iter_symbols():
@@ -108,7 +107,10 @@ def check_objects(folder, r, body):
 
 
 def replay(pins, objects):
-    sweep = {r["start"]: r for r in json.loads(pinned(SWEEP / "records.json", pins))["records"]}
+    sweep = {}
+    for r in json.loads(pinned(SWEEP / "records.json", pins))["records"]:
+        require(r["start"] not in sweep, f"duplicate sweep record {r['start']:#x}")
+        sweep[r["start"]] = r
     pretty, = json.loads(pinned(ROW / "records.json", pins))["records"]
     retired, = json.loads(pinned(RETIRED / "census.json", pins))["records"]
     placed = bytearray()
