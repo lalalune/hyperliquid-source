@@ -285,7 +285,12 @@ def _own_measurements(root, registry, prefix):
         for row in rows if isinstance(rows, list) else []:
             w = own.get(row.get('id')) if isinstance(row, dict) else None
             if w and all(row.get(key) == w[key] for key in ('start', 'end', 'target_body_sha256')):
-                digest = row.get('source_body_sha256', row.get('sha256', row['target_body_sha256']))
+                # An explicit null source digest is not a digest: .get's
+                # default only fires when the key is absent, so a null
+                # was recorded as the measurement's body digest.
+                digest = next((value for value in
+                               (row.get('source_body_sha256'), row.get('sha256'))
+                               if _is_digest(value)), row['target_body_sha256'])
                 result.add((file, w['id'], w['start'], w['end'], digest))
     return result
 
