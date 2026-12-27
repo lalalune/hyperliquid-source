@@ -360,6 +360,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x04:
+        # AVX512F/VL VPERMILPS imm8,
+        # the unmasked
+        # EVEX.128.66.0F3A.W0 04 /r ib
+        # form (pp=66, m-mmmm=0F3A,
+        # EVEX.W must be 0 and
+        # EVEX.vvvv/V' reserved
+        # 1111/1, native #UD
+        # otherwise).  This is the
+        # imm8 form only, distinct
+        # from the register-control
+        # form EVEX.128.66.0F38.W0 0C
+        # /r, which is not decoded
+        # here.  Dest xmm is ModRM
+        # reg (EVEX.R inverted;
+        # EVEX.R' must be 1 so dest
+        # stays in xmm0-15, the
+        # registers modelled here),
+        # src is ModRM r/m (xmm,
+        # EVEX.B inverted, or mem128
+        # with EVEX.X/B GPR
+        # extension, disp8 scaled by
+        # 16), imm8 follows in target.
+        # Only the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, with or without
+        # z), L'L != 00 (ymm/zmm),
+        # EVEX.R' = 0 (dest xmm16-31),
+        # EVEX.X = 0 with register src
+        # (src xmm16-31), z with
+        # aaa=0, EVEX.b (native #UD
+        # register and memory; no
+        # broadcast), EVEX.W=1,
+        # EVEX.vvvv != 1111 or V'=0,
+        # pp other than 66, m-mmmm
+        # other than 0F3A, another
+        # opcode (incl. 05 and the
+        # register form 0F38 0C), a
+        # legacy prefix or REX before
+        # EVEX, and the VEX form are
+        # all rejected (native #UD
+        # for W=1, vvvv/V', z/aaa=0,
+        # EVEX.b, L'L=11, pp other
+        # than 66, wrong m-mmmm,
+        # opcode 05, legacy prefix
+        # or REX).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpermilps_imm8 src xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpermilps_imm8", ("x", reg | vex_r), operand, 16, target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1478,6 +1569,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermilps_imm8":
+            # AVX512F/VL VPERMILPS imm8,
+            # EVEX.128.66.0F3A.W0 04
+            # /r ib, unmasked: dest
+            # row.a xmm dword i gets
+            # src row.b (xmm or mem128)
+            # dword selected by imm8
+            # row.target bits 2i+1:2i.
+            # Src is read before dest
+            # is written, so dest may
+            # alias src.  Imm8 form
+            # only; the register-control
+            # form (0F38 0C) is separate
+            # and not decoded here.
+            # Native-verified incl.
+            # imm8 0x1b dword reversal,
+            # imm8 0xe4 identity, mem128
+            # source, disp8 scaling by
+            # 16, SIB index, high
+            # registers, aliasing, and
+            # #UD for EVEX.W=1,
+            # EVEX.vvvv != 1111, V'=0,
+            # EVEX.b (register and
+            # memory), z with aaa=0,
+            # L'L=11, pp other than 66,
+            # wrong m-mmmm, opcode 05,
+            # and a legacy prefix or
+            # REX before EVEX; aaa != 0,
+            # L'L=01/10, xmm16-31 forms,
+            # the VEX form and the
+            # register-control form
+            # execute natively and are
+            # rejected at decode as
+            # separate variants.
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(((source >> (32 * ((row.target >> (2 * i)) & 3))) & 0xFFFFFFFF) << (32 * i) for i in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
