@@ -51,7 +51,19 @@ def context(im):
     return dict(sites={hex(a):h for a,h in SITES.items()},tick=TICK,tick_sha256=digest(tick))
 
 
+EXPECTED_VALIDATION_TXT_SHA256 = 'd0cc172164bd848588b6115eb84b21d4da6fd0161dbbcfe043d3cdf3fe60b713'
+
+def validation_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_VALIDATION_TXT_SHA256 else 'validation.txt'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt', 'rb').read()):
+        raise AssertionError('validation.txt exact mismatch')
     evidence = context(im)
     idx,_ = counts['tracking']['worker']['release']['inputs'](directory)
     lookup, = [n for n,(b,s) in idx.items() if '11rustc_entry17' in n and len(b.data[s])==844]
