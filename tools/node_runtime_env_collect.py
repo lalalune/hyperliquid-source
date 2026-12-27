@@ -504,9 +504,20 @@ def shift_fn(sub, opnd, imm, bits):
 
     def f(cpu):
         v = get(cpu, bits)
-        r = (v << imm) & ((1 << bits) - 1) if sub == 4 else v >> imm
-        cpu.zf, cpu.sf = r == 0, bool(r >> (bits - 1) & 1)
-        cpu.pf = bin(r & 0xFF).count("1") % 2 == 0
+        # Intel SDM SHL/SHR: the count is masked to 5 bits (6 for
+        # 64-bit operands); a masked count of 0 changes no flag.
+        # CF is the last bit shifted out and OF is defined for a
+        # count of 1 (SHL: MSB(result) xor CF; SHR: MSB(original)).
+        count = imm & (63 if bits == 64 else 31)
+        r = (v << count) & ((1 << bits) - 1) if sub == 4 else v >> count
+        if count:
+            cpu.cf = bool(v >> (bits - count) & 1) if sub == 4 and count <= bits else \
+                bool(v >> (count - 1) & 1) if sub != 4 and count <= bits else False
+            if count == 1:
+                cpu.of = bool(r >> (bits - 1) & 1) != cpu.cf if sub == 4 else \
+                    bool(v >> (bits - 1) & 1)
+            cpu.zf, cpu.sf = r == 0, bool(r >> (bits - 1) & 1)
+            cpu.pf = bin(r & 0xFF).count("1") % 2 == 0
         put(cpu, r, bits)
     return f
 
