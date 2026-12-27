@@ -79,8 +79,12 @@ def local_scan(p, keys, query):
             # A missing pinned operand is a malformed parameter
             # record, not a raw KeyError escaping the scan.
             raise ValueError('parameters missing continue_comparison')
-        if (comparison & 255) == _u8('continue_comparison',
-                                     p['continue_comparison']):
+        # comparison is -1, 0 or 1, so its byte spelling can only be
+        # 255, 0 or 1: any other continue operand can never continue,
+        # and the scan degenerates to judging only the first key.
+        if _u8('continue_comparison', p['continue_comparison']) not in (0, 1, 255):
+            raise ValueError('continue_comparison is not a comparison byte')
+        if (comparison & 255) == p['continue_comparison']:
             continue
         return {'index': index, 'equal': comparison == 0}
     return {'index': len(keys), 'equal': False}
