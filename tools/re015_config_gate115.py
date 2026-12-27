@@ -5,6 +5,21 @@ The closed x86 length/transfer reader below adapts the MIT-licensed repository
 history tools/config_chain_bucket94.py (blob b23d5808399c7b055601ca7525ddda9ae8bbf7f0).
 It recognizes only the encodings exercised here and is not an x86 emulator.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import collections
 import csv
@@ -1119,9 +1134,9 @@ def generate(im, out):
         for idx, slot, raw, target in table(im, base, count, starts):
             dispatches.append([label, idx, domain_base + idx, hex(base), hex(slot),
                                hex(im.offset(slot, 4)), raw, hex(target)])
-    require(next(row for row in dispatches if row[0] == 'field-length' and row[1] == 20)[7] == hex(0x155e58b),
+    require(_next_required((row for row in dispatches if row[0] == 'field-length' and row[1] == 20), "row matching row[0] == 'field-length' and row[1] == 20")[7] == hex(0x155e58b),
             '26-byte field bucket changed')
-    require(next(row for row in dispatches if row[0] == 'field-tag' and row[1] == 12)[7] == hex(0x157f3c4),
+    require(_next_required((row for row in dispatches if row[0] == 'field-tag' and row[1] == 12), "row matching row[0] == 'field-tag' and row[1] == 12")[7] == hex(0x157f3c4),
             'selected field arm changed')
     require([int(row[7], 16) for row in dispatches if row[0] == 'chain-key'] ==
             [0x14bcc70, 0x14bcd16, 0x14bcd04, 0x14bcd0d, 0x14bccf2],
