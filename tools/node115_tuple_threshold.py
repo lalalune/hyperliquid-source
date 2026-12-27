@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Bind node #115's tuple-gated saturating threshold using static bytes only (MIT)."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -353,7 +368,7 @@ def check_window(data, secs, cies, fdes):
     body = read_va(data, secs, START, END - START)
     rows, graph, rule = certify_body(body)
     ordered = sorted(fdes, key=lambda f: f['start'])
-    k = next(i for i, f in enumerate(ordered) if f['start'] == START)
+    k = _next_required((i for i, f in enumerate(ordered) if f['start'] == START), "i matching f['start'] == START")
     before, after = ordered[k - 1]['end'], ordered[k + 1]['start']
     demand((before, after) == (0x2c6f283, 0x2c6f300), 'Neighbor FDE extent mismatch')
     pads = []
