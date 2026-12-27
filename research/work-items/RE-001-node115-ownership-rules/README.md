@@ -4,7 +4,7 @@ Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39
 Issues: #11362 (owners), #3906, #3908, #3925, #3914, #3928.
 
 **This moves no window, matches no bytes and changes no gate.** The five components counted the same kind of function in different ways. The [rules](rules.md) give one answer per kind, and
-[effects.tsv](effects.tsv) applies them to 13,563 functions. The rules were first applied at registry commit `619f74b4b6`; the owners on main are those of `0d0047e594`. On 2026-12-26 eight single decisions followed: the createVault and distribution handlers and two account wrappers go to exchange (see [rules.md](rules.md)). An owner here is a filing decision. It is not proof that a body matches or that an operand is right.
+[effects.tsv](effects.tsv) applies them to 13,563 functions. The rules were first applied at registry commit `619f74b4b6`; the owners on main are those of `0d0047e594`. On 2026-12-26 eight single decisions followed: the createVault and distribution handlers and two account wrappers go to exchange (see [rules.md](rules.md)). On the same day 332 rows were corrected after a check of 1,076 proposed changes, see "Corrections of 26 December 2026" in [rules.md](rules.md). An owner here is a filing decision. It is not proof that a body matches or that an operand is right.
 
 | File | Content |
 | --- | --- |
@@ -13,8 +13,8 @@ Issues: #11362 (owners), #3906, #3908, #3925, #3914, #3928.
 | `answers.tsv` | the answers to 1,024 owner changes that another session proposed: proposal, answer, owner under the rules, rule, strength, date, registry commit, body digest, reason |
 | `answers-round-3.tsv` | round three: 1,108 more functions, asked by both sides or found as copies of them. `answer`: `yes` = the owner changes, `no` = main stays, `open` = the evidence contradicts itself and main stays; `shows` = what the body shows and `check.py` tests; `lead` only for open rows |
 | `travelling-lines.tsv` | the 179 source lines that travel into other code, with the counts behind it |
-| `types.tsv` | the 79 types whose owner was decided again; owner `undecided` = no step gives an owner; `published`: `yes` = corrected in `type-owners.tsv` by this packet, `peer` = the other session put the same owner there, `same` = no change needed, `no` = the table has another owner, `none` = the type has no row there, `owner` = the owner is corrected there, the basis is still too strong |
-| `equal-body-conflicts.tsv` | 16 groups of equal bodies whose best answers contradict each other |
+| `types.tsv` | the 80 types whose owner was decided again; owner `undecided` = no step gives an owner; `published`: `yes` = corrected in `type-owners.tsv` by this packet, `peer` = the other session put the same owner there, `same` = no change needed, `no` = the table has another owner, `none` = the type has no row there, `owner` = the owner is corrected there, the basis is still too strong |
+| `equal-body-conflicts.tsv` | 15 groups of equal bodies whose best answers contradict each other; the number 7 is not used any more, because its bodies print different texts |
 | `check.py`, `offline.log` | checks of the tables and of the target, and the raw run |
 
 ## Effect
@@ -23,16 +23,16 @@ Functions / bytes of rows that change owner. **These are reassignments, almost a
 
 | component | in, with a window | in, without | out | in, needs the peer session | out, needs the peer session | stays only by R7 or another weak rule | lead here, other owner now |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 230 / 188,754 | 14 / 77,715 | 1,144 / 383,279 | 76 / 52,263 | 15 / 27,854 | 2,039 / 1,837,127 | 213 / 163,010 |
+| foundation | 167 / 171,745 | 14 / 77,715 | 1,138 / 381,821 | 69 / 49,956 | 15 / 27,854 | 2,050 / 1,842,461 | 285 / 182,540 |
 | assets | 187 / 100,065 | 4 / 11,234 | 100 / 138,926 | 17 / 7,586 | 50 / 63,853 | 422 / 297,538 | 75 / 79,998 |
 | vaults | 2 / 612 | 0 / 0 | 3 / 5,382 | 22 / 5,043 | 3 / 2,350 | 40 / 26,343 | 0 / 0 |
-| l1-shared | 300 / 557,054 | 13 / 75,231 | 14 / 14,866 | 28 / 29,272 | 1 / 25 | 123 / 122,323 | 22 / 43,295 |
-| staking | 165 / 310,554 | 3 / 4,662 | 69 / 38,448 | 40 / 22,057 | 30 / 11,734 | 143 / 83,632 | 0 / 0 |
+| l1-shared | 301 / 557,568 | 13 / 75,231 | 14 / 14,866 | 28 / 29,272 | 1 / 25 | 123 / 122,323 | 22 / 43,295 |
+| staking | 159 / 309,096 | 3 / 4,662 | 51 / 31,749 | 40 / 22,057 | 31 / 12,422 | 160 / 89,643 | 6 / 1,458 |
 
 "In" and "out" count untagged rows of the component; most of what leaves foundation goes to `foundation/rust-core` as drop glue. "Peer" is transport, bridge, fees or action-wire: another session
-owns them, and 576 rows (645,038 B) wait for its yes or are already agreed with it. The table counts what is still to move: 230 rows were settled on main since the first version, as the rules say.
+owns them, and 570 rows (643,419 B) wait for its yes or are already agreed with it. The table counts what is still to move: 230 rows were settled on main since the first version, as the rules say.
 
-1,091 rows (4,056,556 B) have no window today; at `619f74b4b6` it was 1,292 functions. 195 (1,379,962 B) get an owner, 195 (671,153 B) a lead, 701 (2,005,441 B) nothing.
+1,091 rows (4,056,556 B) have no window today; at `619f74b4b6` it was 1,292 functions. 194 (1,379,385 B) get an owner, 195 (671,153 B) a lead, 702 (2,006,018 B) nothing.
 The rows of round three are in this table only if the function was in `effects.tsv` already (328 of 1,108). The other 780 are in `answers-round-3.tsv` alone.
 
 ## What the review found, and the answer
@@ -43,7 +43,7 @@ An independent reviewer tried to refute the first version of the rules. Each poi
 | --- | --- | --- |
 | 1 | Derived code: `0x2d1ee60` missing, `0x4773b90` and `0x529bdc0` wrong | **Right, corrected.** `0x2d1ee60` is an equal body of `0x38bcf50` and goes with it. `0x4773b90` is transport. `0x529bdc0` writes the variants `usdtUsdcPx` and `nativePx`; the price kind they name has readers under risk, the element type is not known, so main stays |
 | 2 | Type steps: `VoteGlobalVaultModification` bracketed on one side only; `Exchange`, `ExchangeMisc`, `Locus` excluded as holders in one rule and used in another | **Right, corrected.** One of three units has vaults on both sides. Since decided by T3: action-wire, probable, see *Types*. The other rule (R6) decides nothing any more, so the message carriers are excluded everywhere; for the state carriers see the decision of 2026-12-25 below. `Range`, `Point`, `EvmContract` and `RegisterAssetRequest` were checked, see below |
-| 3 | One-key writers left in assets, vaults and fees, about 210 more elsewhere | **Right, corrected.** 766 one-key writers (126,163 B), one answer in every component. 237 of them were missed before. Three 500-byte vaults writers are not in the group: they write the value too |
+| 3 | One-key writers left in assets, vaults and fees, about 210 more elsewhere | **Right, corrected.** 766 one-key writers (126,163 B), one answer in every component; five of them were taken out on 26 December. 237 of them were missed before. Three 500-byte vaults writers are not in the group: they write the value too |
 | 4 | Five bodies are not drop glue; others missing | **Right, corrected.** The label is no longer used. A body test passes 1,991 functions, and 62 are equal bodies of those (together 548,165 B). It rejects the five, and 16 more of the first version: hand-written destructors that flush a record |
 | 5 | `collect_seq` | **Right** for `0x529bdc0`, the other ten stand |
 | 6 | 22 assets rows of R2b rest on travelling lines | **Right, corrected.** They keep the owner on main or stay undecided |
@@ -53,7 +53,7 @@ An independent reviewer tried to refute the first version of the rules. Each poi
 | 10 | The eight BOLE bodies | **Decided:** the path rule for all eight. It is the rule RE-001-node115-open-lead-rulings and RE-001-node115-function-owners already use. The four neighbours without the line stay on main |
 | 11 | "Only one component uses it" | **Right.** Callers never change an owner now |
 | 12 | 116 undecided rows hold own lines; 880 functions missing | **Right, corrected.** 52 of the undecided rows get an owner by their own line. The missing functions are added |
-| 13 | 37 groups of equal bodies with several owners | **Right.** Equal bodies are compared over the whole registry now; 138 rows rest on an equal body. 11 of the groups stay open (124 functions of 17 to 71 bytes) because their strong answers contradict each other: small generic bodies that stand for different types |
+| 13 | 37 groups of equal bodies with several owners | **Right.** Equal bodies are compared over the whole registry now; 138 rows rested on an equal body; for 36 of them that was wrong (corrected on 26 December). 10 of the groups stay open (114 functions of 25 to 56 bytes) because their strong answers contradict each other: small generic bodies that stand for different types |
 
 **Where I disagree.** (a) *The BOLE place.* The reviewer allowed "undecided for all" as well. Three of the eight stand among exchange functions, but no
 function with `user_state.rs:239` holds an own line of another component, so by the measured rule the line does not travel. The rows are probable, not strong. (b) *Serde bodies with a library tag* are filed under the owner of the type although most
@@ -180,23 +180,24 @@ Seven rows were corrected in `type-owners.tsv`: `EvmContract`, `MarginMode`, `No
 Five more are right by these rules but **not corrected**, because landed packets of other lanes rebuild their tables from the old row and their tests would fail: `ValueState`, `QuorumStatus`, `Range`, `Point` (l1-shared),
 `DeployerState` (exchange). They should be corrected together with those packets, and the 66 functions of `QuorumStatus` should move together with its row. Five types with a peer component have the same owner there by now (`peer`).
 21 touch a peer component and keep the old row until the session that owns it corrects them: `AssetWire` (action-wire), `BoleOperation` (action-wire), `Boms` (fees), `BridgeValidatorSet` (action-wire), `CancelByCloid` (action-wire), `EvmEscrowLimits` (action-wire), `GossipPriorityGasAuction` (exchange), `Hip3SchemaInput` (action-wire), `MultiSigVecData` (action-wire), `OrderBuilderInfo` (action-wire), `OrderTypeWire` (orderbook), `OrderWireSerde` (action-wire), `RawMarginTable` (action-wire), `RawMarginTier` (action-wire), `RawRateCurve` (action-wire), `RegisterAssetRequest` (action-wire), `RegisterAssetRequest2` (action-wire), `ScalarUpdates` (action-wire), `SignatureTrackerName` (action-wire), `UnvalidatedNamedOutcomeTemplateInstance` (action-wire), `UserTokenState` (fees).
-`ActionDelayer` and `ErrDurGuard` are undecided; their rows (exchange by its holder, no owner) are no decision. All 79 types are in `types.tsv`. Four enums without a name and three parameter structs are only in the column `type` of `answers-round-3.tsv`.
+`ActionDelayer` and `ErrDurGuard` are undecided; their rows (exchange by its holder, no owner) are no decision. All 80 types are in `types.tsv`. Four enums without a name and three parameter structs are only in the column `type` of `answers-round-3.tsv`.
 
 ## Not checked
 
 - No body was compared with a source, and no operand was checked.
-- Rows with scope `other` (2,742 functions) show the rules outside the five lists. Their lists of drop glue and one-key writers come from the body tests, which start from labels: a function without a telling label is missed.
-  The 2,232 of them that would change owner or have none are a proposal, not a request.
+- Rows with scope `other` (2,798 functions) show the rules outside the five lists. Their lists of drop glue and one-key writers come from the body tests, which start from labels: a function without a telling label is missed.
+  The 2,234 of them that would change owner or have none are a proposal, not a request.
 - The drop glue test trusts the label of a library callee that says it releases memory. It was not opened further.
 - Rows with a library tag on main are listed only where one of the five inventories claims them or they show a type.
-- 2,039 foundation rows and 731 rows of the other four stay only because main has them there. They prove nothing about ownership.
+- 2,050 foundation rows and 745 rows of the other four stay only because main has them there. They prove nothing about ownership.
 - 154 functions of other components have a label on main that names an ordered map. They stay, with the lead foundation; the bodies were not read.
 - Order for the release types (`HotfixArgs`, `HotfixMetadata`, `VisorMetadata`, `NodeArtifact`, `PublisherBinaryMetadata`): their bodies stand in the base part; no second sign was looked for.
-- **T3 against the table, not applied.** Every type of these tables was walked through its holders on 2026-12-25. For ten that rest on their table row and have rows here T3 names another owner: `TokenGenesis`, `UsdcNtlScaleSerde`, `UsdcBigSpotNtl`, `Side`, `FpDecimal`, `NRounds`, `Hardfork`, `RawHash`, `OutcomeTracker`, `Outcome`, see [rules.md](rules.md). Their rows keep the owner of the table.
+- **T3 against the table, not applied.** Every type of these tables was walked through its holders on 2026-12-25. For ten that rest on their table row and have rows here T3 names another owner: `TokenGenesis`, `UsdcNtlScaleSerde`, `UsdcBigSpotNtl`, `Side`, `FpDecimal`, `NRounds`, `Hardfork`, `RawHash`, `OutcomeTracker`, `Outcome`, see [rules.md](rules.md). Their rows keep the owner of the table; since 26 December none of them is strong.
   By the letter of the rules they would change; nobody has decided that. For `PerpMeta` and `MarginTableSerde` T3 contradicts an own source file, so T3 itself is wrong there.
 - The holder walk does not see through every generic wrapper. For `ValueState`, `QuorumStatus`, `UniqueKeyState`, `MultiSigVecData` and `Share` the holders are those that were read by hand before.
 - The holder walk stops at the first body that shows a type. It is a sign, not a proof.
 - Not every answered body was read by hand: one of each of the 159 drop glue shapes of round 2, one of each writer shape, the skeleton of its 42 groups by type, and a seeded sample of 40. Very long bodies were read in part.
+- The corrections of 26 December: whether other published drop glue reaches a timer, permit, channel or RocksDB handle was only checked for the 1,076 rows and their copies; the first-party `Drop` code was looked for in all 2,055 rows. 80 functions of the 1,076 have a row in none of these tables.
 - The callee test of drop glue follows direct calls, code pointers and tables. A call through a runtime vtable (waker, `bytes::Bytes`) cannot be followed.
 - Round three: not all of the first 1,096 bodies were read twice. Scripts went over all of them for extent, owner and equal bodies, and over most typed rows for the keys of the type. The facts of a seeded sample of 40 and of the first changed body of each type were looked at,
   about 15 bodies were disassembled in full. One body per type was looked at, not one per type and length.
@@ -204,7 +205,6 @@ Five more are right by these rules but **not corrected**, because landed packets
   they rest on the sample, on the first reader and, where `shows` is filled, on `check.py`.
 - Round three: of the 21 `QuorumStatus` bodies whose variants show only in a deeper callee, two were read again. The 82 rows of drop glue were tested in the body only; their callee trees were not opened again. The T2 gaps in `types.tsv` are the readers' figures.
 - 15 one-key writers and 12 evm bodies that the readers set aside without an answer were not looked at.
-- 15 visitor rows of `effects.tsv` name six possible types, among them `SpotMeta`, and are called strong. Their callers are the readers of `PerpMeta`, `PerpAssetInfo`, `TokenGenesis`, `TokenInfo` and `Aqav2TokenInfo`, never of `SpotMeta`; the three of `TokenGenesis` depend on the point above.
 - 572 of the first 1,096 functions of round three are counted by none of the nine component inventories, 11 by two.
 - The bracket gaps quoted for writers in the reasons were not measured again, except those of `Relationships` (9,302 and 10,216 bytes from the end of the last `Level` writer).
 - Functions registered since the first version keep the owner that main gave them (rule R7) if the first version had no answer: 161 rows, weak. Whether they match was read from the label and comparison mode of the window, not measured.

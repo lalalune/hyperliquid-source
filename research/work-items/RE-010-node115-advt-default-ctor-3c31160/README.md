@@ -30,7 +30,7 @@ The zero-external-crate `rustc 1.95.0 (59807616e 2026-04-14)` workspace harness 
 
 ## Honest Scope & Gates
 
-All type, field, and function names in `harness/` are clean-room descriptive stand-ins grounded in observed binary ABI, layout (`0xb8 B`), constants (`"at"`, `0.5`, `0.99`, `0.0`), and GOT call edges from `Exchange` map readers, not recovered private identifiers. The drop callee `0x36d9560` and caller FDEs remain outside this packet. No window is registered in `research/byte-windows.json` (or `research/byte-windows/*.json`), no existing or pinned repository file is modified, and no captured binary is executed.
+All type, field, and function names in `harness/` are clean-room descriptive stand-ins grounded in observed binary ABI, layout (`0xb8 B`), constants (`"at"`, `0.5`, `0.99`, `0.0`), and GOT call edges from `Exchange` map readers, not recovered private identifiers. The drop callee `0x36d9560` and caller FDEs remain outside this packet. This packet registered no window itself. The registry has the function as `node115-abci-advt-default-3c31160` (component abci as a lead, R7, weak: the layout and the callers point to `HashSignatureTracker`, the body does not name the type. This packet says exchange, for the place of the callers; the holder of exchange names abci by the type). The packet is additive: no existing or pinned repository file is modified, and no captured binary is executed.
 
 ## Offline Verification
 

@@ -536,7 +536,7 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": res["relocation_qualified"],
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Generic library code (vendored ruint serde support plus a compact JSON sequence "
             "writer) instantiated by the node, not first-party node logic. Uses "
