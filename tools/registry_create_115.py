@@ -68,6 +68,21 @@ Behaviour, pinned from the node #115 binary
 Evidence packet: research/work-items/RE-001-registry-create-115/
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 TRANSLATOR = 0x6076B20
@@ -637,7 +652,7 @@ class RegistryMap:
                   225307, 270371, 324449, 389357, 467237, 560689]
         target = self.element_count + 1
         # libstdc++ _M_next_bkt: the smallest prime >= target.
-        new_count = next(p for p in primes if p >= target)
+        new_count = _next_required((p for p in primes if p >= target), 'p matching p >= target')
         nodes = []
         node = self.before_begin
         while node is not None:
