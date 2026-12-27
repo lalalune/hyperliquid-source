@@ -14,6 +14,31 @@ import re
 import struct
 import sys
 from collections import Counter
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -786,7 +811,7 @@ def main(argv=()):
             if is_self and (lo, hi) == (START, END):
                 continue
             if lo < END and START < hi:
-                bad.append((slug, hex(lo), hex(hi)))
+                bad.append((slug, _hex_strict(lo), _hex_strict(hi)))
     check("priors scanned", prior_corpus.is_verified(ROOT), f"{total} ranges")
     check("disjointness NONE", not bad, f"{bad[:3]}")
 
@@ -840,7 +865,7 @@ def main(argv=()):
         (0x636BD90, 0x636C49C), (0x6350210, 0x6352F5E),
         (0x6365660, 0x63673D9), (0x63D3080, 0x63D379C),
         (0x63D5940, 0x63D605C), (0x63EC900, 0x63ED06D)},
-          f"{sorted(hex(a) for a, _b in four)}")
+          f"{sorted(_hex_strict(a) for a, _b in four)}")
     check("raw total", sum(cnt.values()) == 108, f"{sum(cnt.values())}")
 
     # MANIFEST digests: exact entries, packet files plus this tool and
