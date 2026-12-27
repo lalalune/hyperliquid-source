@@ -4,6 +4,17 @@
 Each fact is labelled exact (bytes read at a stated section/offset), inferred
 (reasoning stated) or unknown (what evidence would resolve it).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import collections
 import hashlib
@@ -228,7 +239,7 @@ def derive(data):
     for name in ('.comment', '.interp', '.dynamic', '.dynstr', '.gcc_except_table'):
         if sum(s['name'] == name for s in secs) > 1:
             raise ValueError(f'Duplicate section: {name}')
-    by_name = {s['name']: s for s in secs}
+    by_name = strict_dict_comp(((s['name']), (s)) for s in (secs))
     f = Facts(data, secs)
 
     # An unrecognised type/machine is not an exact fact with value None;
