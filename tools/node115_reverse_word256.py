@@ -112,6 +112,8 @@ def relocations(data, secs):
     rela = next(s for s in secs if s['name'] == '.rela.dyn')
     if rela['size'] % 24:
         raise ValueError('invalid Rela size')
+    if rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     rows = []
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
