@@ -117,6 +117,14 @@ class EvmBinaryInventory115Test(unittest.TestCase):
         self.assertEqual(len(found), 21)
         self.assertLessEqual({"0x38e06a0", "0x38e2e10"}, {r["start"] for r in found})
 
+    def test_library_tag_does_not_hide_a_body_with_the_names_of_an_evm_type(self) -> None:
+        """Writers, field visitors and Vec visitors that the second version left out, and five bodies that show library code."""
+        inside = {r["start"] for r in self.owned if r["strength"] in ("strong", "probable")}
+        self.assertLessEqual({"0x2334200", "0x44ef480", "0x2336d60", "0x2336270", "0x5b69bb0", "0x5b6c070", "0x22dc560", "0x268d460"}, inside)
+        out = {"0x4325990", "0x5adf1e0", "0x29eed20", "0x38ec5b0", "0x38ec870"}
+        self.assertFalse(out & {r["start"] for r in self.owned})
+        self.assertLessEqual(out, {r["start"] for r in rows("moves.tsv")})
+
     def test_functions_counted_twice_stand_on_a_sign(self) -> None:
         by = {r["start"]: r for r in self.owned}
         for r in rows("contested.tsv"):

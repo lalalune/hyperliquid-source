@@ -48,6 +48,20 @@ def lines_above(d, a):
     return out
 
 
+def left_out(b, d, rows, count):
+    """Functions that only evm reaches and that hold the whole field or variant set, or pass the name, of an evm type, but are not counted (R1; a library tag on main does not matter)."""
+    sets = {(how, tuple(keys)) for _, how, keys in d.keyed.values() if len(keys) > 1}
+    parts = {k[:4] for _, keys in sets for k in keys if len(k) > 3}
+    out = set()
+    for a, r in rows.items():
+        if a in count or r['paths'] != I.ME:
+            continue
+        names = set(b.names[a])
+        if names & I.TYPES or any(n[:4] in parts for n in names) and any(I.bodykeys.holds(b, a, how, keys) for how, keys in sets):
+            out.add(a)
+    return out
+
+
 def differ(saved):
     """The answers of effects.tsv (RE-001-node115-ownership-rules) that this table does not follow, each with a reason in differences.tsv."""
     listed = {a: r['here'] for r in I.read('differences.tsv') for a in r['starts'].split()}
@@ -96,6 +110,8 @@ def main():
     need(all(d.paths(a)[0] == I.ME or rows[a]['strength'] == 'probable' for a in writers), '%d writers with a key set of an evm type are reached from evm alone, or are only probable' % len(writers))
     need(handlers(b, d), 'the 21 read precompile handlers are exactly the functions of the table at 0x646e4f8, which only the provider loads')
     differ(saved)
+    need(not left_out(b, d, rows, count), 'no function that only evm reaches and that holds the whole key set or the name of an evm type is left out')
+    need(left_out(b, d, rows, count - {0x2336270, 0x268d460, 0x44ef480}) == {0x2336270, 0x268d460, 0x44ef480}, 'control: three such functions are found when they are taken from the list')
     for a, home in LTHASH.items():
         need(lines_above(d, a) == {home}, '%#x is reached from %s alone' % (a, home))
     need(lines_above(d, 0x5b5de10) != {'l1/src/evm/evm_db.rs'}, 'control: a reader of another evm type is not reached from evm_db.rs alone')

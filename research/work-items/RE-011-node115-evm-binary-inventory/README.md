@@ -12,21 +12,23 @@
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| **Owned** | **616** | **1,115,859** |
-| of these, proved by a type, key set or Location (strong) | 289 | 755,558 |
-| probable | 219 | 279,457 |
-| weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 108 | 80,844 |
+| **Owned** | **633** | **1,137,544** |
+| of these, proved by a type, key set or Location (strong) | 295 | 758,618 |
+| probable | 235 | 299,504 |
+| weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 103 | 79,422 |
 | Registered under evm on main, without a dependency tag | 614 | 1,072,460 |
 
-586 of them are raw-equal, 13 are equal outside relocation fields, 14 have no window and 3 have one with a compiled body of another length (`other-extent`).
-All states are those of main at `1e40ca3099`, without unlanded work.
-[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 6,522 functions examined.
+581 of them are raw-equal, 32 are equal outside relocation fields, 17 have no window and 3 have one with a compiled body of another length (`other-extent`).
+All states are those of main at `3623adcf1b`, without unlanded work.
+[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 6,525 functions examined.
 
 **Owned, not matched** ([open.tsv](open.tsv)):
 
 | Function | Bytes | What it is |
 | --- | ---: | --- |
 | `0x29a6b90` | 12,999 | its only Locations are in l1/src/evm/hyper_evm.rs |
+| `0x44ef480` | 6,994 | pretty JSON writer of TransactionWire, second copy |
+| `0x2334200` | 6,536 | pretty JSON writer of TransactionWire |
 | `0x547e630` | 5,034 | one read-only EVM call |
 | `0x38bf120` | 4,908 | CoreWriter action parser |
 | `0x434bda0` | 4,678 | system contract step of an EVM block |
@@ -43,19 +45,31 @@ All states are those of main at `1e40ca3099`, without unlanded work.
 | `0x38e5d00` | 1,964 | read precompile handler; registered as extent-mismatch, compiled 1,974 B |
 | `0x38e1060` | 1,782 | read precompile handler; registered as extent-mismatch, compiled 1,806 B |
 | `0x38e41f0` | 1,676 | read precompile handler; registered as extent-mismatch, compiled 1,708 B |
+| `0x2336d60` | 755 | pretty JSON writer of SignedAuthorizationWire |
 
-**Owner moves proposed** ([moves.tsv](moves.tsv)): 74. None is made here. 31 in and 36 out may be made; 0 in and 7 out touch action-wire and
+**Owner moves proposed** ([moves.tsv](moves.tsv)): 98. None is made here. 50 in and 41 out may be made; 0 in and 7 out touch action-wire and
 need a yes. A weak row never changes an owner.
 
-**Not counted, but close to evm:** 60 undecided functions (`summary.json`). The ones that matter for the count:
+**Not counted, but close to evm:** 59 undecided functions (`summary.json`). The ones that matter for the count:
 the block runners `0x2c71eb0`, `0x5486720`, `0x54897e0` (Locations of hyper_evm.rs and of exchange.rs);
 the transaction loops `0x29a1290`, `0x4345480`, `0x433e7a0` (revm code with node code inlined); and `0x42100c0`, `0x4344040`, `0x38c0510`, which only evm steps
-call. `0x22d9070`, `0x2962aa0`, `0x296e2b0`, `0x29837a0`, `0x4e33680` are generics of revm (R2): they need windows, but under foundation/vendored-crates.
+call; `0x4210fa0` among the pool functions and `0x5acd160`, which copies signed transactions. `0x22d9070`, `0x2962aa0`, `0x296e2b0`, `0x29837a0`, `0x4326360`, `0x4e33680` are generics of revm (R2): they need windows, but under foundation/vendored-crates.
 The block builders `0x5601e50` and `0x5605ee0` are exchange by [RE-001-i11362-double-listed-owners](../RE-001-i11362-double-listed-owners/README.md).
 
 **Counted twice** ([contested.tsv](contested.tsv)): the abci list counts 13 of the functions too. Six it holds only because they are registered there; here the names of `HyperEvm`, `Mempool` or
 `BuildBlockContext` stand in the body. Seven read or write `LtHash` or `LtHashes`, whose type row is a split between abci and evm. Every path up the call graph of these seven ends in a function whose
 Location is `l1/src/evm/evm_db.rs` or `l1/src/evm/hash.rs` (`inventory.py --check` proves it), so they are kept here as probable. abci has to drop them, or show another use of the type.
+
+## Corrections of the independent review
+
+The review repeated the counts, the call targets and the data addresses with GNU objdump, a second ELF reader and a second registry reader; all agreed. It found wrong decisions:
+
+- 22 functions were missing. Three have no window: `0x2334200`, `0x44ef480` (writers of `TransactionWire`) and `0x2336d60` (writer of `SignedAuthorizationWire`). The other 19 are registered under a library tag, which rule R1
+  does not accept as an owner: the writers `0x2336270`, `0x5b69bb0`, `0x5b6c070`; ten field visitors whose only caller is a reader that names the wire type (`0x22dc560` and nine more); and six Vec visitors that pass the name and the
+  fields of an evm type (`0x268d460` and five more). Their siblings were in the list already. `inventory.py --check` now looks for such functions.
+- Five functions are out. `0x4325990` and `0x5adf1e0` write `AccessListItem` of alloy-eip2930. `0x29eed20`, `0x38ec5b0` and `0x38ec870` are drop glue; the node-runtime list decides equal bodies this way.
+- `0x4210fa0` and `0x5acd160` are new undecided rows close to evm. `0x4326360` is a generic of revm, like its sibling `0x29837a0`.
+- The second version (04c178cfb2) counted 616 functions.
 
 ## Corrections to the first version (dea13fe7ad)
 
@@ -72,20 +86,20 @@ Location is `l1/src/evm/evm_db.rs` or `l1/src/evm/hash.rs` (`inventory.py --chec
 
 | Part | Count | Result |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 616 | 569 equal, 46 no verdict, 1 padding |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 1,017 | 898 in a registered data window, 119 not |
-| `.data.rel.ro` addresses ([data.tsv](data.tsv)) | 354 | 279 in a registered data window, 75 not |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 633 | 583 equal, 49 no verdict, 1 padding |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 1,036 | 912 in a registered data window, 124 not |
+| `.data.rel.ro` addresses ([data.tsv](data.tsv)) | 360 | 283 in a registered data window, 77 not |
 | `.data` addresses ([data.tsv](data.tsv)) | 19 | 8 in a registered data window, 11 not |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 2,152 | 19 without a window, 1,318 raw-equal, 813 relocation-qualified, 2 unmatched |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 2,195 | 20 without a window, 1,345 raw-equal, 828 relocation-qualified, 2 unmatched |
 | Functions only taken by address | 17 | 14 raw-equal, 3 relocation-qualified |
 | Imported functions | 6 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy`, `memmove`, `memset` |
-| Relocation fields that do not hold the bytes of #115 ([fields.tsv](fields.tsv)) | 289 | in 13 windows, the ones equal outside relocation fields; every destination is read from #115, and 2 of them (`0x3f82fb0`) lie in no window |
-| Recorded relocation fields ([placed.tsv](placed.tsv)) | 16,460 | 16,458 sit on an operand of their type and reach a destination of the right kind; 29 of 599 windows have no relocation record |
-| Calls and jumps through a register or a table | 1,061 | no static target; not resolved |
-| Data operands of the matched windows ([findings.tsv.xz](findings.tsv.xz)) | 6,387 | 3 differs, 1,957 equal, 4,404 not recorded in the evidence, 23 only a path or line difference |
-| Windows that carry the body of another window ([reuse.tsv](reuse.tsv)) | 34 | 2 a specific callee agrees; 4 a specific callee agrees, another differs; 18 a text or constant agrees; 10 no witness: only shape |
+| Relocation fields that do not hold the bytes of #115 ([fields.tsv](fields.tsv)) | 431 | in 32 windows, the ones equal outside relocation fields; every destination is read from #115, and 11 of them (`0x2334200`, `0x3f82fb0`, `0x5ead7f`, `0x5ead94`, `0x5ead9d`, `0x642d2f0`, `0x648d9b8`, `0x7d3586`, `0x93e278`, `0x93e28c`) lie in no window |
+| Recorded relocation fields ([placed.tsv](placed.tsv)) | 16,553 | 16,551 sit on an operand of their type and reach a destination of the right kind; 29 of 613 windows have no relocation record |
+| Calls and jumps through a register or a table | 1,088 | no static target; not resolved |
+| Data operands of the matched windows ([findings.tsv.xz](findings.tsv.xz)) | 6,434 | 3 differs, 1,969 equal, 4,439 not recorded in the evidence, 23 only a path or line difference |
+| Windows that carry the body of another window ([reuse.tsv](reuse.tsv)) | 32 | 2 a specific callee agrees; 2 a specific callee agrees, another differs; 18 a text or constant agrees; 10 no witness: only shape |
 
-17 of the unwind rows that are not equal belong to functions without a matching body, 30 to functions with one: there a record of the compiled object is missing.
+20 of the unwind rows that are not equal belong to functions without a matching body, 30 to functions with one: there a record of the compiled object is missing.
 The two recorded fields that the rule refuses are `0x2336410`+273 and `0x44f1bd0`+273. The rule takes the capacity check before them for the bound of the jump table. The table has five entries, all five
 reach instructions of the function, and the second reference to the same table at +296 passes.
 

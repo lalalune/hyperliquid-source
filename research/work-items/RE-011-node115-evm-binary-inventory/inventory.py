@@ -131,7 +131,7 @@ class Decider:
             return 'newtype code that passes the type name ' + ' '.join(self.b.names[a])
         if a in self.keyed:
             t, how, keys = self.keyed[a]
-            return '%s the names of %s: %s' % ('compares its input with' if how in ('read', 'parts') else 'writes', t, ' '.join(keys))
+            return '%s the names of %s: %s' % ({'read': 'compares its input with', 'parts': 'holds'}.get(how, 'writes'), t, ' '.join(keys))
         expected = set().union(*(self.type_of[e] for e in self.expects[a])) if a in self.expects else set()
         if self.b.size[a] > 200 and expected and expected <= TYPES:
             return 'visitor code with the expecting text of ' + ' '.join(sorted(expected))

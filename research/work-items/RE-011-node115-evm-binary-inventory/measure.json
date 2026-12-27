@@ -1,8 +1,8 @@
 {
-  "owned_functions": 616,
+  "owned_functions": 633,
   "unwind": {
-    "equal": 569,
-    "no verdict": 46,
+    "equal": 583,
+    "no verdict": 49,
     "padding": 1
   },
   "unwind_not_equal": {
@@ -10,6 +10,8 @@
       "0x1769260",
       "0x176a1f0",
       "0x22def80",
+      "0x2334200",
+      "0x2336d60",
       "0x267e7a0",
       "0x26831d0",
       "0x275dbc0",
@@ -51,6 +53,7 @@
       "0x434bda0",
       "0x434d2c0",
       "0x434daa0",
+      "0x44ef480",
       "0x547e630",
       "0x5ae6250"
     ],
@@ -59,27 +62,27 @@
     ]
   },
   "open_fields": {
-    "fields": 289,
-    "windows": 13,
+    "fields": 431,
+    "windows": 32,
     "destination_in": {
-      ".data.rel.ro": 45,
-      ".rodata": 35,
-      "function": 193,
-      "import": 16
+      ".data.rel.ro": 53,
+      ".rodata": 74,
+      "function": 283,
+      "import": 21
     },
-    "destination_not_in_a_window": 2
+    "destination_not_in_a_window": 11
   },
   ".rodata": {
-    "referenced_addresses": 1017,
-    "in_a_data_window": 898,
-    "without": 119,
-    "owned_functions_with_one_without": 96
+    "referenced_addresses": 1036,
+    "in_a_data_window": 912,
+    "without": 124,
+    "owned_functions_with_one_without": 102
   },
   ".data.rel.ro": {
-    "referenced_addresses": 354,
-    "in_a_data_window": 279,
-    "without": 75,
-    "owned_functions_with_one_without": 34
+    "referenced_addresses": 360,
+    "in_a_data_window": 283,
+    "without": 77,
+    "owned_functions_with_one_without": 36
   },
   ".data": {
     "referenced_addresses": 19,
@@ -88,14 +91,15 @@
     "owned_functions_with_one_without": 2
   },
   "call_targets": {
-    "functions_called_or_jumped_to": 2152,
+    "functions_called_or_jumped_to": 2195,
     "states": {
-      "none": 19,
-      "raw-equal": 1318,
-      "relocation-qualified": 813,
+      "none": 20,
+      "raw-equal": 1345,
+      "relocation-qualified": 828,
       "unmatched": 2
     },
     "without_a_window": [
+      "0x2334200",
       "0x29a1290",
       "0x2cf8f20",
       "0x38bf120",
@@ -133,7 +137,7 @@
     "memmove",
     "memset"
   ],
-  "calls_through_a_pointer": 1061,
+  "calls_through_a_pointer": 1088,
   "other_places": {
     ".bss": 24
   }

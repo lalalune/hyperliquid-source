@@ -1,9 +1,9 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 6522,
+  "functions_examined": 6525,
   "decisions": {
-    "evm": 508,
-    "library": 5488,
+    "evm": 530,
+    "library": 5470,
     "other:abci": 48,
     "other:action-dispatch": 3,
     "other:action-wire": 30,
@@ -15,37 +15,37 @@
     "other:fees": 3,
     "other:foundation": 123,
     "other:foundation/rust-alloc": 1,
-    "other:foundation/rust-core": 12,
-    "other:foundation/vendored-crates": 17,
+    "other:foundation/rust-core": 15,
+    "other:foundation/vendored-crates": 19,
     "other:l1-shared": 15,
     "other:node-runtime": 5,
     "other:orderbook": 1,
     "other:risk": 12,
     "other:staking": 1,
     "other:storage": 15,
-    "undecided": 168
+    "undecided": 162
   },
   "owned": {
-    "functions": 616,
-    "bytes": 1115859,
+    "functions": 633,
+    "bytes": 1137544,
     "states": {
-      "none": 14,
+      "none": 17,
       "other-extent": 3,
-      "raw-equal": 586,
-      "relocation-qualified": 13
+      "raw-equal": 581,
+      "relocation-qualified": 32
     },
     "strength": {
       "strong": {
-        "functions": 289,
-        "bytes": 755558
+        "functions": 295,
+        "bytes": 758618
       },
       "probable": {
-        "functions": 219,
-        "bytes": 279457
+        "functions": 235,
+        "bytes": 299504
       },
       "weak": {
-        "functions": 108,
-        "bytes": 80844
+        "functions": 103,
+        "bytes": 79422
       }
     },
     "undecided_among_them": [
@@ -66,7 +66,6 @@
       "0x29a0a50",
       "0x29a9e60",
       "0x29aa110",
-      "0x29eed20",
       "0x2a6b7a0",
       "0x2c6d960",
       "0x366c510",
@@ -81,8 +80,6 @@
       "0x38c2a40",
       "0x38c3240",
       "0x38c3e70",
-      "0x38ec5b0",
-      "0x38ec870",
       "0x3bca9b0",
       "0x3c27a20",
       "0x3c27ba0",
@@ -119,7 +116,6 @@
       "0x4213160",
       "0x42131e0",
       "0x4221260",
-      "0x4325990",
       "0x433c5d0",
       "0x433c700",
       "0x4345010",
@@ -152,7 +148,6 @@
       "0x5480650",
       "0x55fdc10",
       "0x5ace330",
-      "0x5adf1e0",
       "0x5ae6250",
       "0x5af83d0",
       "0x5af8470",
@@ -424,7 +419,6 @@
     "0x2320550",
     "0x2326850",
     "0x2329250",
-    "0x2336270",
     "0x23759e0",
     "0x2384b20",
     "0x247ed90",
@@ -1143,8 +1137,6 @@
     "0x5b4cf60",
     "0x5b50570",
     "0x5b55060",
-    "0x5b69bb0",
-    "0x5b6c070",
     "0x5ba7d60",
     "0x5baa6f0",
     "0x5baabd0",
@@ -1227,14 +1219,14 @@
     "0x5cffff0"
   ],
   "registered_under_evm_not_owned": {
-    "functions": 43,
-    "bytes": 38702,
+    "functions": 48,
+    "bytes": 40124,
     "decisions": {
       "other:action-dispatch": 3,
       "other:action-wire": 7,
       "other:foundation": 3,
-      "other:foundation/rust-core": 11,
-      "other:foundation/vendored-crates": 17,
+      "other:foundation/rust-core": 14,
+      "other:foundation/vendored-crates": 19,
       "other:storage": 2
     },
     "needs_the_other_session": {
@@ -1243,15 +1235,15 @@
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 45,
-    "bytes": 82101,
+    "functions": 67,
+    "bytes": 105208,
     "owners": {
       "abci": 7,
       "consensus": 6,
-      "evm/vendored-crates": 1,
+      "evm/vendored-crates": 4,
       "foundation": 5,
-      "foundation/vendored-crates": 12,
-      "none": 14
+      "foundation/vendored-crates": 28,
+      "none": 17
     },
     "needs_the_other_session": {
       "functions": 0,
@@ -1259,6 +1251,8 @@
     }
   },
   "owned_without_a_window": [
+    "0x2334200",
+    "0x2336d60",
     "0x29a6b90",
     "0x38bf120",
     "0x38e06a0",
@@ -1272,6 +1266,7 @@
     "0x433bcf0",
     "0x433dc40",
     "0x434bda0",
+    "0x44ef480",
     "0x547e630"
   ],
   "undecided_and_not_counted": [
@@ -1279,8 +1274,6 @@
     "0x2293900",
     "0x22b38a0",
     "0x22ed900",
-    "0x2334200",
-    "0x2336d60",
     "0x2679fa0",
     "0x2692ad0",
     "0x2989610",
@@ -1311,12 +1304,12 @@
     "0x3fd2880",
     "0x41c7ed0",
     "0x42100c0",
+    "0x4210fa0",
     "0x421b2e0",
     "0x433e7a0",
     "0x4344040",
     "0x4345480",
     "0x4353990",
-    "0x44ef480",
     "0x4e2abe0",
     "0x4e314e0",
     "0x50b4430",
@@ -1334,7 +1327,8 @@
     "0x55ea030",
     "0x55ffc90",
     "0x5600b00",
-    "0x5673040"
+    "0x5673040",
+    "0x5acd160"
   ],
   "users_of_owned_functions_without_a_window": [
     "0x2293900",
