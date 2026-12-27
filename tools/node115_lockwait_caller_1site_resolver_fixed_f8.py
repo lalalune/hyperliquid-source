@@ -74,8 +74,7 @@ import node115_prior_corpus as prior_corpus
 _U64 = (1 << 64) - 1
 _HEX_RE = re.compile(r"0x[0-9a-fA-F]+\Z")
 _RANGE_RE = re.compile(
-    r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
-    r"(?:\s*\((\d+) bytes\))?\s*\Z")
+    '\\s*(0x[0-9a-fA-F]+)\\s*\\.\\.\\s*(0x[0-9a-fA-F]+)(?:\\s*\\((\\d+) bytes\\))?\\s*\\Z', flags=re.ASCII)
 _MNEMONIC_RE = re.compile(r"[a-z][a-z0-9]*\Z")
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
@@ -768,7 +767,7 @@ def canon(reg):
         raise ValueError("register operand is not exact: %r" % (reg,))
     if r in _REG_CANON:
         return _REG_CANON[r]
-    m = re.match(r"^(r\d+)[dwb]?\Z", r)
+    m = re.match('^(r\\d+)[dwb]?\\Z', r, flags=re.ASCII)
     if m:
         if 8 <= int(m.group(1)[1:]) <= 15:
             return m.group(1)
