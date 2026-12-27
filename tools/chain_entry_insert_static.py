@@ -77,6 +77,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -530,8 +555,8 @@ def slot_census(data, slot, owner):
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
                 fde = owner(site)
-                found.append({'site': hex(site),
-                              'fde_start': hex(fde) if fde else None,
+                found.append({'site': _hex_strict(site),
+                              'fde_start': _hex_strict(fde) if fde else None,
                               'owner': _role_of(fde) if fde else None})
             idx = blob.find(opcode, idx + 1)
     return sorted(found, key=lambda e: e['site'])
@@ -554,12 +579,12 @@ def analyze(data):
         if isinstance(target, str):
             require(entry['type'] == 6 and dynsym_name(data, entry['sym']) == target,
                     f'{name} slot binding changed')
-            bindings[hex(slot)] = {'target': target, 'name': name,
+            bindings[_hex_strict(slot)] = {'target': target, 'name': name,
                                    'rela_type': entry['type']}
         else:
             require(entry['type'] == 8 and entry['addend'] == target,
                     f'{name} slot binding changed')
-            bindings[hex(slot)] = {'target': hex(target), 'name': name,
+            bindings[_hex_strict(slot)] = {'target': _hex_strict(target), 'name': name,
                                    'rela_type': entry['type']}
 
     # Which slots anywhere in the binary bind the three map helpers?
@@ -580,10 +605,10 @@ def analyze(data):
         for role, (start, end) in table.items():
             body = read(data, start, end - start)
             bodies[role] = (body, start)
-            owners[role] = {'role': role, 'start': hex(start), 'end': hex(end),
+            owners[role] = {'role': role, 'start': _hex_strict(start), 'end': _hex_strict(end),
                             'bytes': end - start,
                             'sha256': hashlib.sha256(body).hexdigest(),
-                            'file_offset': hex(start - 0x1000)}
+                            'file_offset': _hex_strict(start - 0x1000)}
     for role, pins in OWNER_PINS.items():
         body, base = bodies[role]
         for va, hexbytes, what in pins:
@@ -659,7 +684,7 @@ def analyze(data):
                           if e['type'] == 8 and base_va <= e['slot'] < base_va + length})
         require(not ({INSERT_VA, GETORINSERT_VA, REMOVEOP_VA} & set(targets)),
                 f'descriptor range at {base_va:#x} gained a map-helper pointer')
-        descriptor[hex(base_va)] = {'distinct_targets': len(targets)}
+        descriptor[_hex_strict(base_va)] = {'distinct_targets': len(targets)}
 
     # Insert capability of every worker callee (direct call, bound
     # slot, or an inline psubq growth accounting of its own).
@@ -674,14 +699,14 @@ def analyze(data):
         slotc = body_slot_census(body, start, set(binding_of_slot))
         slot_targets = {binding_of_slot[s] for s, sites in slotc.items() if sites}
         if direct[INSERT_VA] or INSERT_VA in slot_targets:
-            capability['calls_insert'].append(hex(start))
+            capability['calls_insert'].append(_hex_strict(start))
         if direct[GETORINSERT_VA] or GETORINSERT_VA in slot_targets:
-            capability['calls_get_or_insert'].append(hex(start))
+            capability['calls_get_or_insert'].append(_hex_strict(start))
         if direct[REMOVEOP_VA] or REMOVEOP_VA in slot_targets:
-            capability['calls_remove_op'].append(hex(start))
+            capability['calls_remove_op'].append(_hex_strict(start))
         if body.count(PSUBQ):
-            capability['psubq_bodies'].append(hex(start))
-    require(capability['calls_insert'] == [hex(GETORINSERT_VA)],
+            capability['psubq_bodies'].append(_hex_strict(start))
+    require(capability['calls_insert'] == [_hex_strict(GETORINSERT_VA)],
             'worker callee insert-capability census changed')
     require(capability['calls_get_or_insert'] == [],
             'a worker callee gained a call to get-or-insert')
@@ -779,9 +804,9 @@ def analyze(data):
                     'get_or_insert', 'ctx_remove_op', 'value_copy',
                     'entry_counter_a', 'entry_counter_b')],
         'reference_bodies': [owners[r] for r in ('field_getter',)],
-        'boundaries': {name: {'start': hex(start), 'bytes': size, 'sha256': sha}
+        'boundaries': {name: {'start': _hex_strict(start), 'bytes': size, 'sha256': sha}
                        for name, (start, size, sha) in BOUNDARIES.items()},
-        'worker_callees': {hex(start): {'bytes': size, 'sha256': sha}
+        'worker_callees': {_hex_strict(start): {'bytes': size, 'sha256': sha}
                            for start, (size, sha) in sorted(WORKER_CALLEES.items())},
         'slot_bindings': bindings,
         'helper_slot_bindings': {
@@ -791,12 +816,12 @@ def analyze(data):
             'direct_insert_calls': [],
             'direct_get_or_insert_calls': [],
             'direct_remove_op_calls': [],
-            'get_or_insert_slot_sites': [hex(s) for s in wslot[0x64e1ba8]],
-            'remove_op_slot_sites': [hex(s) for s in wslot[0x64e1c70]],
-            'final_assembly_slot_site': hex(wslot[0x64e1cb8][0]),
-            'counter_a_slot_site': hex(wslot[0x64e1ba0][0]),
-            'counter_b_slot_site': hex(wslot[0x64e1c58][0]),
-            'predecessor_slot_site': hex(wslot[0x64e1c40][0]),
+            'get_or_insert_slot_sites': [_hex_strict(s) for s in wslot[0x64e1ba8]],
+            'remove_op_slot_sites': [_hex_strict(s) for s in wslot[0x64e1c70]],
+            'final_assembly_slot_site': _hex_strict(wslot[0x64e1cb8][0]),
+            'counter_a_slot_site': _hex_strict(wslot[0x64e1ba0][0]),
+            'counter_b_slot_site': _hex_strict(wslot[0x64e1c58][0]),
+            'predecessor_slot_site': _hex_strict(wslot[0x64e1c40][0]),
             'whole_binary_get_or_insert_sites': get_or_insert_sites,
             'whole_binary_remove_op_sites': remove_op_sites,
             'chain_name_references': 'none (lea census and raw dword census both empty)',
@@ -804,23 +829,23 @@ def analyze(data):
             'callee_capability': capability,
         },
         'builder_census': {
-            'insert_call_sites': [hex(s) for s in bdirect[INSERT_VA]],
-            'value_copy_call_sites': [hex(s) for s in bdirect[VALUECOPY[0]]],
-            'ctx_hash_call_sites': [hex(s) for s in bdirect[0x1665f10]],
-            'temp_hash_call_sites': [hex(s) for s in bdirect[0x1665da0]],
-            'recursion_site': hex(bdirect[BUILDER[0]][0]),
+            'insert_call_sites': [_hex_strict(s) for s in bdirect[INSERT_VA]],
+            'value_copy_call_sites': [_hex_strict(s) for s in bdirect[VALUECOPY[0]]],
+            'ctx_hash_call_sites': [_hex_strict(s) for s in bdirect[0x1665f10]],
+            'temp_hash_call_sites': [_hex_strict(s) for s in bdirect[0x1665da0]],
+            'recursion_site': _hex_strict(bdirect[BUILDER[0]][0]),
             'chain_name_references': 'none (lea census and raw dword census both empty)',
         },
         'helper_census': {
-            'map_insert': {'hash_call_site': hex(idirect[0x1665da0][0]),
-                           'reserve_slot_site': hex(islot[0x64e1de0][0]),
+            'map_insert': {'hash_call_site': _hex_strict(idirect[0x1665da0][0]),
+                           'reserve_slot_site': _hex_strict(islot[0x64e1de0][0]),
                            'psubq_count': 1},
-            'get_or_insert': {'hash_call_site': hex(gdirect[0x1665f10][0]),
-                              'insert_call_site': hex(gdirect[INSERT_VA][0])},
-            'ctx_remove_op': {'hash_call_site': hex(rdirect[0x1665f10][0]),
+            'get_or_insert': {'hash_call_site': _hex_strict(gdirect[0x1665f10][0]),
+                              'insert_call_site': _hex_strict(gdirect[INSERT_VA][0])},
+            'ctx_remove_op': {'hash_call_site': _hex_strict(rdirect[0x1665f10][0]),
                               'insert_call_sites': [],
-                              'vec_grow_slot_sites': [hex(s) for s in rslot[0x64e1dd0]],
-                              'continuation_slot_sites': [hex(s) for s in rslot[0x64e1df8]]},
+                              'vec_grow_slot_sites': [_hex_strict(s) for s in rslot[0x64e1dd0]],
+                              'continuation_slot_sites': [_hex_strict(s) for s in rslot[0x64e1df8]]},
         },
         'map_layout': {
             'value': '0x50 bytes: prefix +0x0..+0x18; table header at +0x18 '
@@ -1055,11 +1080,11 @@ def generate(binary, output):
 
     def record(line):
         parts = line.split()
-        return {'va': hex(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
+        return {'va': _hex_strict(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
 
     def cie_record(line):
         parts = line.split()
-        return {'va': hex(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
+        return {'va': _hex_strict(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
 
     all_records = records['owners'] + records['reference_bodies']
     for entry in all_records:
