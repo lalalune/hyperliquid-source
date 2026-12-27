@@ -57,6 +57,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1128,8 +1153,8 @@ def objdump_lines(start, stop):
         try:
             out = subprocess.run(
                 ["objdump", "-d",
-                 "--start-address=%s" % hex(start),
-                 "--stop-address=%s" % hex(stop), str(BIN)],
+                 "--start-address=%s" % _hex_strict(start),
+                 "--stop-address=%s" % _hex_strict(stop), str(BIN)],
                 capture_output=True, text=True, check=True).stdout
         except (OSError, subprocess.SubprocessError) as exc:
             raise ValueError("objdump FDE disassembly failed: %s"
@@ -1458,16 +1483,16 @@ def check_census(data):
               scan_targets(text, text_addr, 0xE8, target)
               if site < census_stop]
         _require(e8 == want_e8,
-                 "census E8 %#x: %s" % (target, [hex(x) for x in e8]))
+                 "census E8 %#x: %s" % (target, [_hex_strict(x) for x in e8]))
         e9 = [site for site in
               scan_targets(text, text_addr, 0xE9, target)
               if site < census_stop]
         _require(e9 == want_e9,
-                 "census E9 %#x: %s" % (target, [hex(x) for x in e9]))
+                 "census E9 %#x: %s" % (target, [_hex_strict(x) for x in e9]))
         lea = [site for site in _scan_lea(text, text_addr, target)
                if site < lea_stop]
         _require(lea == CENSUS_LEA,
-                 "census LEA %#x: %s" % (target, [hex(x) for x in lea]))
+                 "census LEA %#x: %s" % (target, [_hex_strict(x) for x in lea]))
     _require(rec["fde"] == ["0x63b9d10", "0x63ba5fd"],
              "records fde is not exact")
     entries = _rela_entries(data)
@@ -1483,7 +1508,7 @@ def check_census(data):
             if addend == FDE_START]
     _require(not hits,
              "census GOT addends naming %#x: %s"
-             % (FDE_START, [hex(x) for x in hits]))
+             % (FDE_START, [_hex_strict(x) for x in hits]))
     parse_rela_relative(data)
     print("census ok: E8 [0x63d870f], E9 empty, LEA empty, "
           "GOT empty, %d rela entries" % len(entries))
@@ -1524,9 +1549,9 @@ def check_fde(data):
     lines, _strict = objdump_lines(FDE_START, FDE_END)
     rets, calls, jumps = _fde_rows(lines, claimed)
     _require(rets == list(RET_SITES),
-             "FDE ret sites: %s" % [hex(x) for x in rets])
+             "FDE ret sites: %s" % [_hex_strict(x) for x in rets])
     _require(not calls,
-             "FDE call sites: %s" % [hex(x) for x in calls])
+             "FDE call sites: %s" % [_hex_strict(x) for x in calls])
     for site, target in jumps:
         _require(FDE_START <= target < FDE_END,
                  "jump at %#x targets %#x outside the FDE"
