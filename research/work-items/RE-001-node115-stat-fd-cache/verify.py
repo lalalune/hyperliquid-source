@@ -58,6 +58,10 @@ def main():
         # Display path only; no instruction or operand bytes are normalized.
         (out/(row['label']+'.objdump.txt')).write_text(text.replace(str(args.target),'artifacts/node/115/hl-node'),encoding='utf-8',newline='\n')
         results.append({'label':row['label'],'start':hex(start),'end':hex(end),'bytes':len(body),'instructions':len(pairs),'bodySHA256':hashlib.sha256(body).hexdigest(),'dualDecoderBytePairsEqual':True})
+    name='admit-or-close.objdump.txt';committed=(P/name).read_text(encoding='utf-8');produced=(out/name).read_text(encoding='utf-8')
+    require(produced==committed,'committed '+name+' differs from the reproduced export')
+    listed=dict(row.split('  ',1)[::-1] for row in (P/'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
+    require(listed.get(name)==hashlib.sha256(committed.encode('utf-8')).hexdigest(),'committed '+name+' manifest digest')
     controls=[]
     def reject(name,change):
         bad=copy.deepcopy(spec);change(bad)
