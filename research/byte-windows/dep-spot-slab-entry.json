@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-spot-slab-entry-4219a10",
+      "label": "serde derived Entry<BookOrder> reader over serde_json StrRead, Spot slab (0x4219a10)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 69310992,
+      "end": 69311885,
+      "target_body_sha256": "7e5d977d8ac00ab3426dbbd1bebcebdb9f6291824e5e1ac9a9915db8db856e03",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-spot-slab-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 893,
+        "body_sha256": "d18867d44a67ed610cc6f75d1455945825444aab65e1c17b1606049426409adf"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO serde 1.0.229 over serde_json 1.0.154 with an E1-based layout model",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-i11389-spot-slab-entry/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-spot-slab-entry/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
