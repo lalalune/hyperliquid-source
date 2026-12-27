@@ -11,6 +11,7 @@ PACKET = ROOT / "research" / "work-items" / "RE-006-node115-btree-helper-byte-ma
 
 class TestBtreeHelperByteMatches115(unittest.TestCase):
     def test_manifest_covers_packet(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'main.rs', 'records.json', 'verify.py'])
         entries = dict(
             reversed(line.split(None, 1))
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
