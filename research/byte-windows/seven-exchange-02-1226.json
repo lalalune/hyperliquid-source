@@ -109,6 +109,62 @@
     ]
    },
    "dependency": "rust-core"
+  },
+  {
+   "id": "node115-s1226-exchange-02-5b8fed0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96009936,
+   "end": 96010615,
+   "label": "Exchange outcome questions: collect the checked name and description pairs, stop at the first pair that is too long (0x5b8fed0)",
+   "target_body_sha256": "d976d4f2b26dc346f6a6c9893b0b95ac638eafcf0020a670cfc67308ac9635e7",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 679,
+    "body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-5ba37b0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96090032,
+   "end": 96090711,
+   "label": "Exchange outcome questions: collect the checked name and description pairs, stop at the first pair that is too long (0x5ba37b0)",
+   "target_body_sha256": "d10dbc5846c12bc1a955726214580cbb8a16525a74de51dbf7f0a91faf157f7a",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/bodies.bin",
+    "encoding": "binary",
+    "offset": 679,
+    "length": 679,
+    "body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
   }
  ]
 }
