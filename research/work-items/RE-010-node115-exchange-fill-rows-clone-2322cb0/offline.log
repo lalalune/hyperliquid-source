@@ -1,0 +1,12 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x2322cb0 clone a vector of fill rows with the orders of both participants: 716 bytes, raw equal 686, outside fields 684/684, 684 byte changes rejected
+  +0x033 0x6355830 defined outside the build
+  +0x0be 0x296cfa0 other body: node 1054 bytes, build 1020 (copy of one participant row: same library function, but this build inlines another part of it)
+  +0x0c5 memcpy same import
+  +0x12e 0x296cfa0 other body: node 1054 bytes, build 1020 (copy of one participant row: same library function, but this build inlines another part of it)
+  +0x29e 0x141e264 body equal outside its fields (21 bytes)
+  +0x2b1 0x2301ab0 other body: node 110 bytes, build 105 (drop glue of the array guard of participant rows: same function, one test compiled differently)
+  +0x2c0 0x23000a0 other body: node 101 bytes, build 247 (drop glue of the vector of fill rows; this build inlines the drop of a row)
+  +0x2c8 0x63f0a50 defined outside the build

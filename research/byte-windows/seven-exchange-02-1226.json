@@ -165,6 +165,34 @@
     ]
    },
    "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-2322cb0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36842672,
+   "end": 36843388,
+   "label": "Exchange fills: clone a vector of 648-byte fill rows, each with the orders of both participants (0x2322cb0)",
+   "target_body_sha256": "3b7d36dd523139e99f3a8af08a1ad89276a0a08fd18a72ddb196c85ec39ff4e0",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 716,
+    "body_sha256": "6e75e7fccb886489a991f4c61b8433a75498a7eaf161891b80800018888f48e2"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, ThinLTO; the crate of the rows has 2 codegen units with a weight in one of them, the crate of the callers has 1; callees 0x296cfa0, 0x2301ab0 and 0x23000a0 have other bodies in this build",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
   }
  ]
 }
