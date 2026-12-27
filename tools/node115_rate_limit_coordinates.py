@@ -10,6 +10,31 @@ import json
 import re
 import struct
 import subprocess
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -98,10 +123,10 @@ def check_location(elf, relocations):
     raw = elf.bytes(loc_offset, 24)
     pointer, length, line, column = struct.unpack('<QQII', raw)
     require((length, line, column) == (len(SOURCE), 131, 20), 'Location fields')
-    return {'va': hex(dest), 'file_offset': hex(loc_offset), 'raw': raw.hex(),
-            'stored_pointer': hex(pointer), 'relocation_file_offset': hex(at),
+    return {'va': _hex_strict(dest), 'file_offset': _hex_strict(loc_offset), 'raw': raw.hex(),
+            'stored_pointer': _hex_strict(pointer), 'relocation_file_offset': _hex_strict(at),
             'relocation_raw': elf.bytes(at, 24).hex(), 'info': info,
-            'path_va': hex(addend), 'path_file_offset': hex(path_offset),
+            'path_va': _hex_strict(addend), 'path_file_offset': _hex_strict(path_offset),
             'path': SOURCE.decode(), 'length': length, 'line': line, 'column': column}
 
 
@@ -135,10 +160,10 @@ def check_native(elf, index, disassembly):
         rendered, text = lines[0]
         require(bytes.fromhex(rendered) == instruction and text.startswith(mnemonic),
                 'native decode bytes and mnemonic')
-    return {'start_va': hex(lo), 'end_va': hex(lo + LENGTH), 'extent_bytes': LENGTH,
+    return {'start_va': _hex_strict(lo), 'end_va': _hex_strict(lo + LENGTH), 'extent_bytes': LENGTH,
             'body_sha256': hashlib.sha256(elf.bytes(elf.offset(lo, LENGTH), LENGTH)).hexdigest(),
-            'reference_va': hex(ref), 'reference_file_offset': hex(offset),
-            'lea_and_call_bytes': raw.hex(), 'direct_call_target': hex(CALLEE)}
+            'reference_va': _hex_strict(ref), 'reference_file_offset': _hex_strict(offset),
+            'lea_and_call_bytes': raw.hex(), 'direct_call_target': _hex_strict(CALLEE)}
 
 
 def run(target=TARGET):
