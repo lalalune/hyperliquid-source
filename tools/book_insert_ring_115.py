@@ -406,6 +406,19 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two in (0x05, 0x07) and not opsize and not rep and not repne:
+            return finish("syscall" if two == 0x05 else "sysret")
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xF8:
+            pos += 1
+            return finish("swapgs")
+        if two == 0x01 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 in (0, 1, 2, 3, 4, 6, 7) and not (window[pos] >> 6 == 3 and (window[pos] >> 3) & 7 in (0, 1, 2, 3, 7)):
+            reg, rm = modrm()
+            name = {0: "sgdt", 1: "sidt", 2: "lgdt", 3: "lidt", 4: "smsw", 6: "lmsw", 7: "invlpg"}[reg & 7]
+            return finish(name, rm, w=width)
+        if two == 0x00 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 in (0, 1, 2, 3, 4, 5):
+            reg, rm = modrm()
+            name = {0: "sldt", 1: "str", 2: "lldt", 3: "ltr", 4: "verr", 5: "verw"}[reg & 7]
+            return finish(name, rm, w=2)
         if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1172,6 +1185,47 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("syscall", "sysret", "swapgs", "invlpg", "sgdt", "sidt", "lgdt",
+                    "lidt", "smsw", "lmsw", "sldt", "str", "lldt", "ltr", "verr", "verw"):
+            if op == "syscall":
+                self.regs[RCX] = row.next
+                self.regs[R11] = (int(self.cf) | int(self.pf) << 2 | int(self.zf) << 6 |
+                                  int(self.sf) << 7 | int(getattr(self, "df", False)) << 10 |
+                                  int(self.of) << 11 | 2)
+            elif op == "sysret":
+                flags = self.regs[R11]
+                self.cf = bool(flags & 1)
+                self.pf = bool(flags & 4)
+                self.zf = bool(flags & 64)
+                self.sf = bool(flags & 128)
+                self.df = bool(flags & 1024)
+                self.of = bool(flags & 2048)
+                return self.regs[RCX]
+            elif op == "swapgs":
+                self.gs_base, self.kernel_gs_base = (getattr(self, "kernel_gs_base", 0),
+                                                     getattr(self, "gs_base", 0))
+            elif op == "invlpg":
+                pass
+            elif op in ("sgdt", "sidt"):
+                base = getattr(self, op[1] + "dt_base", 0)
+                limit = getattr(self, op[1] + "dt_limit", 0xFFFF)
+                addr = self.address(row.a)
+                self.memory.write(addr, 2, limit)
+                self.memory.write(addr + 2, 8, base)
+            elif op in ("lgdt", "lidt"):
+                addr = self.address(row.a)
+                setattr(self, op[1] + "dt_limit", self.memory.read(addr, 2))
+                setattr(self, op[1] + "dt_base", self.memory.read(addr + 2, 8))
+            elif op == "smsw":
+                self.put(row.a, width, getattr(self, "cr0", 0x80050033))
+            elif op == "lmsw":
+                self.cr0 = getattr(self, "cr0", 0x80050033) | (self.get(row.a, 2) & 0xF)
+            elif op in ("sldt", "str"):
+                self.put(row.a, 2, getattr(self, "ldt_selector" if op == "sldt" else "tr_selector", 0))
+            elif op in ("lldt", "ltr"):
+                setattr(self, "ldt_selector" if op == "lldt" else "tr_selector", self.get(row.a, 2))
+            else:
+                self.zf = True
         else:
             self.step_vector(row, op)
         return row.next
