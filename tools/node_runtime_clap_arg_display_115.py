@@ -645,6 +645,10 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x52, 0x53) and not opsize and not repne:
+            reg, rm = modrm(True)
+            name = {(0x52, False): "rsqrtps", (0x53, False): "rcpps", (0x52, True): "rsqrtss", (0x53, True): "rcpss"}[(two, rep)]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1255,6 +1259,21 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rsqrtps", "rcpps", "rsqrtss", "rcpss"):
+            right = self.vector(row.b)
+            count = 1 if op.endswith("ss") else 4
+            out = self.xmm[row.a[1]] & ~MASK[4] if count == 1 else 0
+            for lane in range(count):
+                raw = (right >> (32 * lane)) & MASK[4]
+                value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                if value != value:
+                    result = raw | (1 << 22)
+                elif op.startswith("rsqrt"):
+                    result = struct.unpack("<I", struct.pack("<f", 1.0 / math.sqrt(value) if value > 0 else math.copysign(math.inf, value) if value == 0 else math.nan))[0]
+                else:
+                    result = struct.unpack("<I", struct.pack("<f", 1.0 / value if value else math.copysign(math.inf, value)))[0]
+                out |= result << (32 * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
