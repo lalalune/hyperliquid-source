@@ -203,3 +203,47 @@ matching code outside compiler fields. This does not establish a
 single build, equivalence of the caller, or identity of the nested
 callees. No additional window or gate credit. Rebuild and mutation
 test commands are in [typed.log](typed.log).
+
+## Ownership evidence for the two deque comparisons
+
+The [inventory](../RE-001-node115-l1-shared-binary-inventory/on-hold.tsv)
+held 0x24a8b30 and 0x57d5580 under R7. Their only direct callers were
+library searches, and neither comparison names a type. The following
+evidence supports **action-wire, R1, probable** for both under the
+[ownership rules](../RE-001-node115-ownership-rules/rules.md). This is a
+proposed revision to the inventory. The old observations, registrations
+and gate decisions are unchanged.
+
+[order.py](order.py) reads the 0x36b0549 call and its four string arguments,
+including VoteGlobalAction. The [pretty writer](../RE-005-i3912-vote-global-pretty-dispatch/)
+at 0x46bd4e0 selects a slot by subtracting 20 from the first word and
+using rank 77 on underflow. The [serializer](../../../src/node115-alt-trading-action-serialize/src/vote_global.rs)
+and [typed ordering](../RE-001-node115-alt-vote-ordering/src/action.rs)
+declare the same 114 variants in the same order. The writer's table agrees
+with the prior writer evidence for all 114 labels. Labels come from the
+source model, including cases that pass the payload to a separate writer.
+
+The complete FDEs of both comparators match the ordered search probe
+outside 40 fields each. The independent 3,504-byte Ord method at
+0x1d68ec0 matches the same build's method outside its own 40 fields.
+Each uses the writer's rank calculation. The deque comparisons load
+RSI first, reversing the method's RDI-first order. Their [switches](../RE-001-agent-vote-57d5580/)
+and the standalone method's table each have 113 entries. Rank 113
+(`ttt`) takes the branch above 112 and returns the cleared AL.
+The other three unit variants `t`, `P` and `FF` also return without
+accessing a payload. No out-of-domain input behavior is inferred.
+
+[order.tsv](order.tsv) gives the four dispatch destinations per rank.
+For each equal-rank arm, follow both successors of conditional branches,
+count each instruction once, and stop at returns, traps and external tail
+jumps. Group by the sorted lists of compiler transfer symbols and
+non-stack, non-RIP memory operand (displacement, width) pairs, excluding
+LEA and NOP. All 114 rows agree across the three comparisons. There
+are 49 groups, 34 used by only one variant. The whole variant set,
+operand shapes and comparator types support the proposal. The groups
+alone do not identify a variant. Neither the sequence of memory accesses
+nor the full semantics of nested methods have been proved.
+
+[order.log](order.log) records the replay and negative controls. Changing
+one word in each of the four tables separately or changing a comparison
+symbol breaks the check.

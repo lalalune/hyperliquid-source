@@ -132,6 +132,29 @@ class ExchangeVote(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "bounds"):
                         compare(bad)
 
+    def test_variant_paths(self):
+        order = runpy.run_path(str(PKT / "order.py"))
+        audit = order["audit"]
+        self.assertEqual(audit(self.target, self.ordered), (PKT / "order.tsv").read_text())
+        bad = copy.deepcopy(self.ordered)
+        calls = [f for f in bad["nested"]["comparator"][1] if f[1] == 4]
+        calls[0][3] = "wrong_compare"
+        with self.assertRaisesRegex(ValueError, "variant comparisons"):
+            audit(self.target, bad)
+
+    def test_changed_vote_tables(self):
+        order = runpy.run_path(str(PKT / "order.py"))
+        # Alter a single PC-relative table word in each of the four dispatchers.
+        image = copy.copy(self.target)
+        image.data = bytearray(image.data)
+        for addr, error in ((0x7d73ac, "writer slots"), (0x5cd47c, "compiled table"),
+                            (0x5ee50c, "compiled table"), (0x935244, "compiled table")):
+            at = image._offset(".rodata", addr)
+            image.data[at] ^= 1
+            with self.subTest(table=hex(addr)), self.assertRaisesRegex(ValueError, error):
+                order["audit"](image, self.ordered)
+            image.data[at] ^= 1
+
     def test_extent_only(self):
         row, = json.loads((PKT / "candidate.json").read_bytes())["windows"]
         self.assertEqual(row["comparison_mode"], "extent-mismatch")
