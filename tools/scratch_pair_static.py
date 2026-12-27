@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 scratch-name value pair of config accessor 0x1568d80."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -110,7 +118,7 @@ def _pin(body,base,va,hexbytes,what):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
         raise ValueError('_pin requires exact body/base/va/hexbytes/what')
-    off=va-base;want=bytes.fromhex(hexbytes)
+    off=va-base;want=strict_fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'consumer flag {what} changed')
 
