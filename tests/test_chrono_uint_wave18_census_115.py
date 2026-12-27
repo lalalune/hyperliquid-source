@@ -50,7 +50,7 @@ class TestChronoUintWave18Census115(unittest.TestCase):
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
         entries = verify_packets.parse_manifest(manifest)
-        self.assertGreaterEqual(len(entries), 11)
+        self.assertEqual({rel.strip().lstrip('*') for _, rel in entries}, {'bodies.bin', 'census.json', 'census.py', 'harness/bin_w18/Cargo.toml', 'harness/bin_w18/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/lib_w18/Cargo.toml', 'harness/lib_w18/src/lib.rs', 'licenses.json', 'README.md'})
         for digest, rel in entries:
             p = PACKET / rel
             self.assertTrue(p.is_file(), f'Missing manifest file: {rel}')
