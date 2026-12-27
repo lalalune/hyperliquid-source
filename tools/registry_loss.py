@@ -210,11 +210,13 @@ def blobs(rev):
 def superseded(lost, parents, merged):
     """Split lost ids into those whose exact extent the merge holds under another id (a
     duplicate-extent resolution, one candidate per interval) and the rest (real losses)."""
-    held = {(w.get("target"), w.get("start"), w.get("end")) for w in merged.values()}
+    held = {(w.get("target"), w.get("start"), w.get("end"),
+             w.get("target_body_sha256")) for w in merged.values()}
     sup, real = [], []
     for wid in lost:
         w = next(p[wid] for p in parents if wid in p)
-        (sup if (w.get("target"), w.get("start"), w.get("end")) in held else real).append(wid)
+        (sup if (w.get("target"), w.get("start"), w.get("end"),
+                 w.get("target_body_sha256")) in held else real).append(wid)
     return sup, real
 
 
