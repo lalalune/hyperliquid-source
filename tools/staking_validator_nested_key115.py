@@ -353,6 +353,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 2 and vex3 & 3 == 1 and (vex3 >> 7) in (0,) and window[pos + 2] in (12, 13):
+            two = window[pos + 2]
+            src1 = (~(vex3 >> 3)) & 15
+            vexw = vex3 >> 7
+            pos += 3
+            rex = (0 if vex2 & 0x80 else 4) | (0 if vex2 & 0x40 else 2) | (0 if vex2 & 0x20 else 1)
+            reg, rm = modrm(True)
+            return finish({0x0C: "vpermilps", 0x0D: "vpermilpd"}[two], ("x", reg), rm, 16, cc=src1)
+
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1063,6 +1074,18 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vpermilps", "vpermilpd"):
+            src, control = self.xmm[row.cc], self.vector(row.b)
+            out = 0
+            if op == "vpermilps":
+                for i in range(4):
+                    sel = (control >> (32 * i)) & 3
+                    out |= ((src >> (32 * sel)) & 0xFFFFFFFF) << (32 * i)
+            else:
+                for i in range(2):
+                    sel = (control >> (64 * i)) & 1
+                    out |= ((src >> (64 * sel)) & ((1 << 64) - 1)) << (64 * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
