@@ -9,6 +9,37 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -104,7 +135,7 @@ def capstone_rows(text):
     # with TypeError/AttributeError instead of refusing.
     need(type(text) is str, "Capstone rows must be exact text")
     rows = []
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         fields = line.split("\t")
         need(len(fields) == 4, "Capstone row fields")
         rows.append((int(fields[0], 16), bytes.fromhex(fields[1])))
@@ -114,7 +145,7 @@ def capstone_rows(text):
 def gnu_rows(text):
     need(type(text) is str, "GNU rows must be exact text")
     rows = []
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(\S.*)?$", line)
         if match:
             rows.append((int(match[1], 16), bytes.fromhex(match[2])))
