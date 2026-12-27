@@ -19,6 +19,8 @@ import verify_packets  # noqa: E402
 
 class OutcomeDeployerCheck420d5f0115Test(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-outcome-deployer-check-420d5f0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/ext_types.rs', 'harness/is_outcome_deployer.rs', 'offline.log', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertEqual(len(entries), 7)
         for digest, rel in entries:
