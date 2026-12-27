@@ -19,8 +19,9 @@ use exchange::action_dispatch::set_referrer::Moment;
 use exchange::begin_block::{Bucket, MainOracleGuard};
 use exchange::clock::ExchangeTime;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
+use exchange::post_only::post_only_until;
 use exchange::set_global::{GlobalPrices, SetGlobal};
-use exchange::trading::OrderError;
+use exchange::trading::{OrderContext, OrderError};
 use node115_assets::{PerpAsset, Px};
 use node115_base::bucket_guard::BucketGuard;
 
@@ -49,9 +50,33 @@ pub struct PriceLedger {
     /// is repeated.
     pub refresh_guard: BucketGuard,
     /// `+0x4e04` and `+0x4d98`, `post_only_until_time` and `post_only_until_height`.
-    /// #115 sets them in the first block after a pause (`0x54ae09d..0x54ae383`).
-    /// Blocks here do not, and only the repetition of an update reads them.
     pub post_only_until: Option<([u32; 3], u64)>,
+    /// `+0x4df8`, `last_hlp_cancel_time`. `None` until this node sees such a
+    /// cancel, as the value in the first state is not known. No period begins then.
+    pub last_hlp_cancel: Option<[u32; 3]>,
+}
+
+/// What `0x55ff970` and its copies compare. The default is open.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Opening {
+    /// `post_only_until_time`, unless the block has reached it.
+    pub not_before: Option<ExchangeTime>,
+    pub from_height: u64,
+    pub height: u64,
+    pub initial_height: u64,
+}
+
+impl Opening {
+    /// `context.now` has whole milliseconds only, so a time that the block has reached is left out.
+    pub(crate) fn apply(self, context: OrderContext) -> OrderContext {
+        OrderContext {
+            activation_time: self.not_before.unwrap_or(context.now),
+            activation_counter: self.from_height,
+            counter: self.height,
+            base_counter: self.initial_height,
+            ..context
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -75,6 +100,7 @@ impl Default for PriceLedger {
             stale_after: None,
             refresh_guard: BucketGuard::new(0),
             post_only_until: None,
+            last_hlp_cancel: None,
         }
     }
 }
@@ -131,7 +157,18 @@ impl PriceLedger {
         out
     }
 
-    /// A section of its own at the end, so that a state without it still decodes. One zero byte for `None`.
+    /// Sections of their own at the end, so that a state without them still decodes. One zero byte for `None`.
+    pub(crate) fn encode_hlp_cancel(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.last_hlp_cancel.map(time_row));
+        out
+    }
+
+    pub(crate) fn decode_hlp_cancel(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        self.last_hlp_cancel = take::<Option<Time>>(input)?.map(time).transpose()?;
+        Ok(())
+    }
+
     pub(crate) fn encode_post_only(&self) -> Vec<u8> {
         let mut out = Vec::new();
         put(&mut out, self.post_only_until.map(|(at, height)| (time_row(at), height)));
@@ -207,23 +244,37 @@ impl PriceLedger {
         (self.usdt_usdc_px, self.native_px) = (prices.usdt_usdc_px, prices.native_px);
     }
 
+    /// `0x54ae08f..0x54ae383` at the begin of a block, before the repetition of an update.
+    pub(crate) fn renew_post_only(&mut self, chain: u8, now: ExchangeTime, height: u64) {
+        let last = self.last_hlp_cancel.and_then(ExchangeTime::from_words);
+        if let Some((at, height)) = last.and_then(|last| post_only_until(chain, now, height, last)) {
+            self.post_only_until = Some((at.words(), height));
+        }
+    }
+
+    /// The words do not change after the begin of a block.
+    pub(crate) fn opening(&self, now: ExchangeTime, height: u64, initial_height: u64) -> Opening {
+        let (at, from_height) = self.post_only_until.unwrap_or_default();
+        let not_before = ExchangeTime::from_words(at).filter(|&at| now < at);
+        Opening { not_before, from_height, height, initial_height }
+    }
+
     /// Is the last update to be repeated in this block (`0x54b0cca..0x54b1036`)?
-    /// Not while orders can only be post-only, unless the hardfork that began at
-    /// `initial_height` is 5,000 blocks old. The guard moves only for an old update.
-    pub(crate) fn refresh_is_due(&mut self, now: ExchangeTime, height: u64, initial_height: u64) -> bool {
+    /// Not while orders can only be post-only, unless the hardfork is 5,000 blocks
+    /// old. The guard moves only for an old update. `block_time` is the argument of
+    /// the block (`0x54ac25e`), which can be before the clock `now`.
+    pub(crate) fn refresh_is_due(&mut self, now: ExchangeTime, block_time: ExchangeTime, opening: Opening) -> bool {
         let Some(interval_ms) = NonZeroU64::new(self.refresh_guard.bucket_millis) else { return false };
-        let opened = self.post_only_until.and_then(|(at, height)| Some((ExchangeTime::from_words(at)?, height)));
-        let (activation_time, activation_counter) = opened.unwrap_or((now, 0));
         let mut guard = MainOracleGuard {
             delay_seconds: self.stale_after,
-            activation_time,
-            activation_counter,
-            base_counter: initial_height,
+            activation_time: opening.not_before.unwrap_or(now),
+            activation_counter: opening.from_height,
+            base_counter: opening.initial_height,
             bucket: Bucket { interval_ms, last_bucket: self.refresh_guard.last_bucket },
         };
         // An update that never came is as old as can be.
         let updated = self.updated.and_then(ExchangeTime::from_words).or(ExchangeTime::from_words(UNIX_EPOCH));
-        let is_due = guard.advance(now, now, height, updated) == Ok(true);
+        let is_due = guard.advance(now, block_time, opening.height, updated) == Ok(true);
         self.refresh_guard.last_bucket = guard.bucket.last_bucket;
         is_due
     }
@@ -352,6 +403,7 @@ impl PriceLedger {
             stale_after: Some(10.0),
             refresh_guard: BucketGuard { bucket_millis: 185, last_bucket: 186 },
             post_only_until: Some((time(187), 188)),
+            last_hlp_cancel: Some(time(189)),
         }
     }
 
@@ -376,6 +428,10 @@ impl PriceLedger {
         out.push(format!("updated {}", self.updated.map_or("-".into(), words)));
         out.push(format!("scalars {} {}", self.usdt_usdc_px.to_bits(), self.native_px.to_bits()));
         out
+    }
+
+    pub(crate) fn set_updated(&mut self, at: [u32; 3]) {
+        self.updated = Some(at);
     }
 
     /// The third price of market 0, and when the first one came.

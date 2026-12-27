@@ -45,6 +45,7 @@ pub(crate) use referrals::ReferralLinks;
 
 use crate::fee_tiers::{self, FeeTiers};
 use crate::funding::Funding;
+use crate::global_prices::Opening;
 use crate::ledgers::{put, take};
 use crate::sub_accounts::SubAccounts;
 
@@ -385,6 +386,9 @@ pub(crate) struct Venue {
     pub live: Live,
     /// Of the main DEX, for `setGlobal`.
     pub prices: exchange::set_global::GlobalPrices,
+    pub opening: Opening,
+    /// The time of a cancel by an address of HLP in this block.
+    pub hlp_cancel: Option<[u32; 3]>,
 }
 
 impl Deref for Venue {

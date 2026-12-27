@@ -69,15 +69,9 @@ orders, in some runs also trigger orders. `0x54df490(out, exchange, &update, 1)`
 - `hl-node` drops the history, the price at the start of the day and the warnings of a repeated update. Nothing in it
   reads them.
 - `hl-node` refuses an action that names an external price twice. Which one the target keeps is not known.
-- Read: `begin_block` sets the two post-only words itself (`0x54ae09d..0x54ae383`) when the chain byte at +0x170a is at least
-  2 (Testnet is 2) and the block time is more than 30 seconds after the time at +0x4df8: 120 seconds and 200 blocks.
-  `hl-node` keeps the words and asks the gate, but does not set them, and its orders and withdrawals do not read them.
-  It compares the block time in whole milliseconds.
-  Only tests set the words, the age limit and the period so far, so the gate has no effect in a run without them.
-- #115 takes the age and the bucket from the block time that it is given and only the gate from the clock at +0x60, which
-  never goes back. `hl-node` uses the clock for all of them.
-- A stored `post_only_until_time` of three zero words with a height would skip the height check in `hl-node`; #115 has no
-  such exception.
+- When `begin_block` sets the two post-only words, and what else asks for them, is in
+  [`RE-010-i3919-post-only-period`](../RE-010-i3919-post-only-period/README.md). `hl-node` compares the age of an update
+  in whole milliseconds.
 - The period of the guard and the age limit come from the state file of the target. In `hl-node` they are zero and absent
   until a state gives them, and then no update is repeated.
 - No gate changes and no byte window.
