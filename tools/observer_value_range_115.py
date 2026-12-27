@@ -38,6 +38,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -255,9 +280,9 @@ def bind(data, fdes):
     census = {}
     for disp in (0x208, 0x218):
         sites = disp32_operands(data, disp)
-        census[hex(disp)] = {
+        census[_hex_strict(disp)] = {
             'text_wide_non_rsp': len(sites),
-            'in_owner_functions': [[hex(v), hex(frame(v))] for v in sites if frame(v) in owners],
+            'in_owner_functions': [[_hex_strict(v), _hex_strict(frame(v))] for v in sites if frame(v) in owners],
         }
 
     two64 = struct.unpack('<d', struct.pack('<Q', TWO_POW_64))[0]
@@ -279,7 +304,7 @@ def bind(data, fdes):
             'samples': {k: repr(keep_product(v)) for k, v in samples.items()},
         },
         'sum_clamp': {
-            'saturation_constant': '%s = %s (%r)' % (hex(SATURATED), hex(TWO_POW_64), two64),
+            'saturation_constant': '%s = %s (%r)' % (_hex_strict(SATURATED), _hex_strict(TWO_POW_64), two64),
             'rule': 'keep +-0 and positive finite; +inf becomes 2^64; negative, NaN and -inf become 0.0',
             'samples': {k: repr(clamp_sum(v)) for k, v in samples.items()},
         },
