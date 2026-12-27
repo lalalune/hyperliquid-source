@@ -18,6 +18,31 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-entry-start'
@@ -222,20 +247,20 @@ def analyze(data):
         got = hashlib.sha256(body).hexdigest()
         if got != expected_sha:
             raise ValueError('entry instruction bytes changed')
-        owners.append({'start': hex(a), 'end': hex(b), 'bytes': b - a,
-                       'file_offset': hex(off), 'sha256': got,
+        owners.append({'start': _hex_strict(a), 'end': _hex_strict(b), 'bytes': b - a,
+                       'file_offset': _hex_strict(off), 'sha256': got,
                        'has_fde': (a, b) in frames})
 
     return {
         'target_sha256': SHA,
-        'entry_va': hex(entry),
+        'entry_va': _hex_strict(entry),
         'owners': owners,
         'start_handoff': {
             'callee': '__libc_start_main@GLIBC_2.34',
-            'callee_got_slot': hex(LIBC_SLOT),
+            'callee_got_slot': _hex_strict(LIBC_SLOT),
             'relocation': 'R_X86_64_GLOB_DAT',
             'arguments': {
-                'rdi_main': hex(START_RIP[0x1419318][1]),
+                'rdi_main': _hex_strict(START_RIP[0x1419318][1]),
                 'rsi_argc': 'popped from stack at 0x1419309',
                 'rdx_argv': 'rsp after argc pop (0x141930a)',
                 'rcx_init': 0,
@@ -247,12 +272,12 @@ def analyze(data):
         'main_shim': {
             'role': 'Rust std::rt::lang_start lowering of fn main',
             'callee': 'std::rt::lang_start_internal',
-            'callee_got_slot': hex(LANG_SLOT),
+            'callee_got_slot': _hex_strict(LANG_SLOT),
             'relocation': 'R_X86_64_RELATIVE',
-            'callee_body': hex(LANG_START_INTERNAL),
+            'callee_body': _hex_strict(LANG_START_INTERNAL),
             'arguments': {
-                'main_dyn_fn_data': hex(MAIN_RIP[0x2cef8f7][1]),
-                'main_dyn_fn_vtable': hex(MAIN_RIP[0x2cef902][1]),
+                'main_dyn_fn_data': _hex_strict(MAIN_RIP[0x2cef8f7][1]),
+                'main_dyn_fn_vtable': _hex_strict(MAIN_RIP[0x2cef902][1]),
                 'argc_rdx': 'movsxd edi (0x2cef8f4)',
                 'argv_rcx': 'mov rsi (0x2cef8f1)',
                 'sigpipe_r8': 0,
