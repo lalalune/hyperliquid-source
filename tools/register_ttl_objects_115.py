@@ -490,7 +490,7 @@ class FactoryEntry:
     def __init__(self, name, pattern, creator):
         self.name = name
         self.pattern_entry = PatternEntry(pattern)
-        self.functor = 0
+        self.functor = bytes(16)
         self.manager = creator["manager"]
         self.invoker = creator["invoke"]
         self.vtable = creator["factory_vtable"]
@@ -866,13 +866,13 @@ def create(registry, name, pattern_name, out_slot=None):
     the TTL library, checks the pattern, and runs the creator
     lambda.  Returns the created object (and, for the two
     installing creators, the out slot's new contents)."""
-    if len(registry.libraries) == 0:
+    func = CREATOR_FUNCS.get(name)
+    if func is None:
         return None
-    entries = registry.libraries.items[0].find_factory(name)
-    for entry in entries:
-        if entry.matches(pattern_name):
-            func = CREATOR_FUNCS[name]
-            if name == "CompactionFilter":
-                return func(pattern_name)
-            return func(pattern_name, out_slot)
+    for library in reversed(registry.libraries.items):
+        for entry in library.find_factory(name):
+            if entry.matches(pattern_name):
+                if name == "CompactionFilter":
+                    return func(pattern_name)
+                return func(pattern_name, out_slot)
     return None
