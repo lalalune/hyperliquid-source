@@ -9,6 +9,37 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-node115-u128-binary64'
@@ -105,7 +136,7 @@ def build(output):
         (output / f'actual-o{opt}.tsv').write_bytes(result.stdout)
         if result.stdout != expected:
             raise ValueError('Compiled Rust differs from the frozen oracle')
-        runs.append({'opt_level': opt, 'cases': len(inputs.splitlines()), 'equal': True})
+        runs.append({'opt_level': opt, 'cases': len(_split_ascii_lines(inputs)), 'equal': True})
     controls = []
     original = (SOURCE / 'lib.rs').read_text()
     for name, old, new in [('exponent-bias', '+ 1023', '+ 1022'),
@@ -122,8 +153,8 @@ def build(output):
                         str(SOURCE / 'input_only_driver.rs'), '--extern', f'node115_u128_binary64={lib}',
                         '-o', str(client)], check=True)
         result = subprocess.run([str(client), str(output / 'inputs.tsv')], capture_output=True, check=True)
-        mismatches = sum(a != b for a, b in zip(result.stdout.splitlines(), expected.splitlines()))
-        if len(result.stdout.splitlines()) != len(expected.splitlines()) or not mismatches:
+        mismatches = sum(a != b for a, b in zip(_split_ascii_lines(result.stdout), _split_ascii_lines(expected)))
+        if len(_split_ascii_lines(result.stdout)) != len(_split_ascii_lines(expected)) or not mismatches:
             raise ValueError('Compiled source corruption escaped')
         controls.append({'name': name, 'mismatches': mismatches, 'rejected': True})
     report = {'target_sha256': SHA, 'target_body_sha256': record['body_sha256'],
