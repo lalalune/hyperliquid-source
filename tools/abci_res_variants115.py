@@ -4,6 +4,14 @@
 The only reconstructed logic here is a deliberately bounded synthetic wire model;
 this tool neither executes the captured binary nor invokes external programs.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -276,7 +284,7 @@ class Image:
 
 
 def bytes_at(image, va, wanted):
-    expected = bytes.fromhex(_exact_hex(wanted))
+    expected = strict_fromhex(_exact_hex(wanted))
     require(image.read(va, len(expected)) == expected, 'instruction bytes changed')
 
 
@@ -538,7 +546,7 @@ def width_facts(image):
 
 def delayed_projection(image, variants):
     case = variants[13]
-    args = bytes.fromhex(case['payload_argument_bytes'])
+    args = strict_fromhex(case['payload_argument_bytes'])
     marker = args.index(b'\x49\x83\xc7\x08')
     base = args[marker + 3]
     until_extra = image.read(0x4e0c1ad, 1)[0]
