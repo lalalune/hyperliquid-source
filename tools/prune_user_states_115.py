@@ -10,6 +10,17 @@ edges stubbed. A separately written specification predicts every result, and eve
 flipped to show the run can tell. No objdump or readelf output is parsed, and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import collections
@@ -106,7 +117,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -830,7 +841,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1671,7 +1682,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image)
         machine = self.machine
-        self.relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        self.relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         relative = self.relative
         table = {SLOT_REGISTRY: self.on_registry, SLOT_GROW: self.on_grow, SLOT_MEMCMP: self.on_memcmp, SLOT_MALLOC: self.on_malloc, SLOT_FREE: self.on_free,
                  SLOT_MEMCPY: self.on_copy, SLOT_MEMMOVE: self.on_copy}
@@ -1680,7 +1691,7 @@ class Harness:
         for slot in table:
             relative.setdefault(slot, slot)
         machine.memory.statics.update(relative)
-        machine.slots = {relative[slot]: hook for slot, hook in table.items()}
+        machine.slots = strict_dict_comp(((relative[slot]), (hook)) for slot, hook in (table.items()))
         self.real = RealExcept()
         machine.real = self.real
         self.real.stubs = frozenset(machine.slots) | frozenset((THREAD_WORD,))
