@@ -36,6 +36,17 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -848,7 +859,7 @@ def build_blocks(insns, fde):
     """
     fde = _range(fde, "FDE range")
     _insns(insns, fde)
-    index = {insn.va: i for i, insn in enumerate(insns)}
+    index = strict_dict_comp(((insn.va), (i)) for i, insn in (enumerate(insns)))
     leaders = {insns[0].va}
     for i, insn in enumerate(insns):
         if insn.mnemonic.startswith("j") or insn.mnemonic == "ret":
@@ -1620,7 +1631,7 @@ def analyse(data):
                 bits = []
             for bit in bits:
                 out.setdefault(bit, []).append(record["range"])
-        return {str(b): v for b, v in sorted(out.items())}
+        return strict_dict_comp(((str(b)), (v)) for b, v in (sorted(out.items())))
 
     summary = {
         "owner_fdes": len(records_by_fde),
