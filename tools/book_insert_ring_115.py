@@ -509,7 +509,7 @@ def decode(read, va):
             return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
-                  (0x55, True): "andnpd"}
+                  (0x55, True): "andnpd", (0x76, True): "pcmpeqd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1406,7 +1406,7 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
-        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
+        elif op in ("punpcklwd", "pcmpeqw", "pcmpeqd", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
             # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
             # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
             # handled punpcklbw/ldq and pcmpeqb/d: unpack low word
@@ -1420,14 +1420,14 @@ class Machine:
                       ((right_vec >> (16 * i)) & 0xFFFF) << 16) << (32 * i))
                     for i in range(4))
             else:
-                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtw": 2,
+                size = {"pcmpeqw": 2, "pcmpeqd": 4, "pcmpgtb": 1, "pcmpgtw": 2,
                          "pcmpgtd": 4}[op]
                 bits = 8 * size
                 lanes = 0
                 for at in range(0, 128, bits):
                     lv = (left_vec >> at) & MASK[size]
                     rv = (right_vec >> at) & MASK[size]
-                    if op == "pcmpeqw":
+                    if op in ("pcmpeqw", "pcmpeqd"):
                         hit = lv == rv
                     else:
                         if lv & SIGN[size]:
