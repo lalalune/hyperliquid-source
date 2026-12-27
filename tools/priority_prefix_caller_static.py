@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-caller'
@@ -107,7 +126,7 @@ def e8_census(data,targets):
     found={t:[] for t in targets}
     index=body.find(b'\xe8')
     while index!=-1:
-        target=base+index+5+struct.unpack_from('<i',body,index+1)[0]
+        target=base+index+5+_unpack_from_strict('<i',body,index+1)[0]
         if target in found:
             found[target].append(base+index)
         index=body.find(b'\xe8',index+1)
@@ -156,7 +175,7 @@ def caller_trace(data,key,spec):
     def at(off,n):
         return body[off:off+n]
     def rip(off,insn_len,disp_at):
-        return start+off+insn_len+struct.unpack_from('<i',body,disp_at)[0]
+        return start+off+insn_len+_unpack_from_strict('<i',body,disp_at)[0]
     # Jump-table dispatch: LEA loads the table, movsxd/add/jmp r9 consume it.
     if at(OFF['dispatch_lea'],3)!=b'\x48\x8d\x0d':
         raise ValueError(f'{key} caller trace dispatch lea changed')
@@ -195,7 +214,7 @@ def caller_trace(data,key,spec):
              '0xc6':body[WINDOWS['bin32_guard'][0]+11]}
     if headers!=MARKERS:
         raise ValueError(f'{key} caller trace header size changed')
-    qword=struct.unpack_from('<Q',body,WINDOWS['error_block'][0]+6)[0]
+    qword=_unpack_from_strict('<Q',body,WINDOWS['error_block'][0]+6)[0]
     if qword!=ERROR_QWORD:
         raise ValueError(f'{key} caller trace error record changed')
     return {'caller':key,'fde':f'{start:#x}..{end:#x}','entry':spec['entry'],
@@ -229,7 +248,7 @@ def parent_wiring(data,key,spec):
     found=[]
     index=body.find(b'\xe8')
     while index!=-1:
-        if start+index+5+struct.unpack_from('<i',body,index+1)[0]==caller_start:
+        if start+index+5+_unpack_from_strict('<i',body,index+1)[0]==caller_start:
             found.append(start+index)
         index=body.find(b'\xe8',index+1)
     if found!=spec['sites']:
