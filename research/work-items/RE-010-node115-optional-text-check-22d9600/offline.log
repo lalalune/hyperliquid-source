@@ -1,0 +1,19 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x22d9600 check an optional text and hand it on: 628 bytes, raw equal 600, outside fields 600/600, 600 byte changes rejected
+  +0x04c 0x635de30 defined outside the build
+  +0x05f 0x43099f0 other body: node 502 bytes, build 941 (stand-in `parse_decimal` with the same signature; the parser is matched elsewhere)
+  +0x091 0x5c44b40 other body: node 669 bytes, build 162 (stand-in `Decimal::to_f64`; the function of rust_decimal is matched elsewhere)
+  +0x0b2 0x42320d0 other body: node 842 bytes, build 327 (drop glue of the 112-byte error; the variants of the harness are stand-ins)
+  +0x157 0x42320d0 other body: node 842 bytes, build 327 (drop glue of the 112-byte error; the variants of the harness are stand-ins)
+  +0x268 0x635de30 defined outside the build
+  +0x270 0x63f0a50 defined outside the build
+0x4d603d0 check an optional text and hand it on (second copy): 628 bytes, raw equal 600, outside fields 600/600, 600 byte changes rejected
+  +0x04c 0x635de30 defined outside the build
+  +0x05f 0x43099f0 other body: node 502 bytes, build 941 (stand-in `parse_decimal` with the same signature; the parser is matched elsewhere)
+  +0x091 0x5c44b40 other body: node 669 bytes, build 162 (stand-in `Decimal::to_f64`; the function of rust_decimal is matched elsewhere)
+  +0x0b2 0x42320d0 other body: node 842 bytes, build 327 (drop glue of the 112-byte error; the variants of the harness are stand-ins)
+  +0x157 0x42320d0 other body: node 842 bytes, build 327 (drop glue of the 112-byte error; the variants of the harness are stand-ins)
+  +0x268 0x635de30 defined outside the build
+  +0x270 0x63f0a50 defined outside the build

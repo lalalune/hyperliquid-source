@@ -193,6 +193,62 @@
     ]
    },
    "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-22d9600",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36541952,
+   "end": 36542580,
+   "label": "Exchange optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x22d9600)",
+   "target_body_sha256": "6fb2c4df14644221a05ddfcc012a5ea95fbaef21325c24b67225bb8af4b9eabe",
+   "source": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 628,
+    "body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-s1226-exchange-02-4d603d0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 81134544,
+   "end": 81135172,
+   "label": "Dex registry optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x4d603d0)",
+   "target_body_sha256": "784cddbe1c6e933e83e8ae30e7fe9e21721c0967092165cfe1c7ddbc92507b21",
+   "source": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/bodies.bin",
+    "encoding": "binary",
+    "offset": 628,
+    "length": 628,
+    "body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
   }
  ]
 }
