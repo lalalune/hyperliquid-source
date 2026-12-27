@@ -20,6 +20,21 @@ so counterfactual byte flips surface as the specific failed check.
 generate() authenticates the artifact first, then regenerates records.json,
 frames.txt and the sibling's full-body disassembly export byte-for-byte.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -1961,7 +1976,7 @@ def analyze(data):
             form = 'dword'
             if info['class'] != 'node_position':
                 raise PacketError(f'site {site:#x}: dword flag test without node+position consumption')
-            imul = next(a for a in win['pins'] if rows[a][1].startswith('imul'))
+            imul = _next_required((a for a in win['pins'] if rows[a][1].startswith('imul')), "a matching rows[a][1].startswith('imul')")
             if f'{info["base"] + 0x18:#x}(%rsp)' not in rows[imul][1] or '$0xb0' not in rows[imul][1]:
                 raise PacketError(f'site {site:#x}: imul pin does not scale the position slot by 0xb0')
             if not _consumption_on_hit(rows, site, info['flag'], imul):
