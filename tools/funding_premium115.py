@@ -1018,7 +1018,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
-            self.put(row.a, width, result)
+            if count:
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1159,7 +1160,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
-            self.put(row.a, width, result)
+            if count:
+                self.put(row.a, width, result)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
