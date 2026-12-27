@@ -114,6 +114,11 @@ class LaterGroupPredicate:
             raise ValueError("group must be a non-negative index")
         group = raw_group & MASK32
         if group == 0:
+            # Group 0 exists only inside the counted array: a
+            # zero/negative count has no group-0 element, so
+            # entry 0 must not decide for one.
+            if count <= 0:
+                raise ValueError("group 0 outside the group count")
             begin, end = self._entry(0)
             diff = _s64(end - begin)
             # Entry 0 is the range of 8-byte element pointers the
