@@ -9,6 +9,7 @@ RIP-relative LEAs. Its address is taken exactly once, as a RELATIVE relocation
 into a .data.rel.ro dispatch table, so this is an observed method-slot leaf;
 no original Rust type, trait or error enum identity is claimed here.
 """
+import sys
 import argparse
 import hashlib
 import json
@@ -228,10 +229,23 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--binary', type=Path, default=TARGET)
-    ap.add_argument('--output', type=Path, default=ROOT / 'work/error-str-select115')
-    args = ap.parse_args()
-    r = generate(args.binary, args.output)
-    print(json.dumps({'owner': r['owner']['start'], 'bytes': r['owner']['bytes'],
-                      'examples': len(r['examples']), 'executed': False}))
+    try:
+        ap = argparse.ArgumentParser(description=__doc__)
+        ap.add_argument('--binary', type=Path, default=TARGET)
+        ap.add_argument('--output', type=Path, default=ROOT / 'work/error-str-select115')
+        args = ap.parse_args()
+        r = generate(args.binary, args.output)
+        print(json.dumps({'owner': r['owner']['start'], 'bytes': r['owner']['bytes'],
+                          'examples': len(r['examples']), 'executed': False}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
