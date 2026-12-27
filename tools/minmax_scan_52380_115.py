@@ -153,6 +153,11 @@ def quotient(min_value):
     result = (rdx:rax >> 64) >> 2. Ordinary values give
     floor((mn + 99) / 100); the wrap corner gives 0.
     """
+    # The divide-by-100 magic is pinned: a rebound MAGIC
+    # silently scaled every quotient (0 made them all 0).
+    if type(globals().get("MAGIC")) is not int or \
+            globals().get("MAGIC") != 0x28F5C28F5C28F5C3:
+        raise ValueError("MAGIC constant is not the pinned value")
     rbx = ((_exact(min_value, "min value") & MASK64) + 0x63) & MASK64
     rdx = rbx >> 2
     return ((MAGIC * rdx) >> 64) >> 2
