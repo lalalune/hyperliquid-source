@@ -142,5 +142,36 @@ class TestUnwindRegistry115(unittest.TestCase):
                         {})
 
 
+    def test_curated_ledger_row_without_an_fde_is_refused_by_name(self):
+        # The bulk/build-variants/callsite/compiled ledgers name exact
+        # #115 windows: a row whose start has no FDE must meet the
+        # named refusal validate_unwind_record already gives, not a
+        # bare KeyError from target.frame() while sizing the record.
+        import tempfile
+
+        frame = {"range": (0, 16), "cfa": b"\x00\x00", "cie": None,
+                 "personality": None, "lsda": None, "types": ()}
+
+        class FakeTarget:
+            fdes = {0x1000: object()}
+
+            def frame(self, va):
+                if va not in self.fdes:
+                    raise KeyError(va)
+                return frame
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bulk = root / ur.BULK_RESULTS
+            bulk.parent.mkdir(parents=True)
+            bulk.write_text("start\tresult\trecord\n1000\tpadding\t"
+                            + "0" * 16 + "\n")
+            self.assertIn(0x1000, ur.import_ledgers(FakeTarget(), root))
+            bulk.write_text("start\tresult\trecord\n2000\tpadding\t"
+                            + "0" * 16 + "\n")
+            with self.assertRaisesRegex(ValueError, "has no FDE in node #115"):
+                ur.import_ledgers(FakeTarget(), root)
+
+
 if __name__ == "__main__":
     unittest.main()

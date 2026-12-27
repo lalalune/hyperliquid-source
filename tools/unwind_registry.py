@@ -171,6 +171,19 @@ def import_ledgers(target, root=ROOT, exclude=()):
         excluded.add(candidate.resolve())
     merged = {}
 
+    def sizes(va, rel):
+        # The curated ledgers below name exact #115 windows, so a row
+        # whose start has no FDE is refused by name -- as
+        # validate_unwind_record already refuses it -- instead of
+        # dying on a bare KeyError from target.frame() before put()
+        # ever validates the record. (The supplement ledgers further
+        # down skip such rows instead; they may carry other windows.)
+        require(type(va) is int and va in target.fdes,
+                f"{rel}: window start {va:#x} has no FDE in node #115"
+                if type(va) is int else
+                f"{rel}: window start {va!r} has no FDE in node #115")
+        return frame_sizes(target.frame(va))
+
     def put(va, rec):
         validate_unwind_record(rec, va, target)
         prev = merged.get(va)
@@ -183,7 +196,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         for line in bulk_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
-            fde_b, lsda_b = frame_sizes(target.frame(va))
+            fde_b, lsda_b = sizes(va, BULK_RESULTS)
             put(va, {"result": parts[1], "record": parts[2], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": BULK_RESULTS})
 
@@ -193,7 +206,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         for line in bv_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
-            fde_b, lsda_b = frame_sizes(target.frame(va))
+            fde_b, lsda_b = sizes(va, BV_RESULTS)
             put(va, {"result": parts[3], "record": parts[4], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": BV_RESULTS, "harness": parts[7], "symbol": parts[8]})
 
@@ -214,8 +227,8 @@ def import_ledgers(target, root=ROOT, exclude=()):
             status = w.get("status", "")
             if status.startswith("settled"):
                 va = int(w["start"], 16)
+                fde_b, lsda_b = sizes(va, CALLSITE_RECORDS)
                 fr = target.frame(va)
-                fde_b, lsda_b = frame_sizes(fr)
                 put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                          "evidence": CALLSITE_RECORDS})
 
@@ -383,7 +396,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         if not p.is_file() or p.resolve() in excluded:
             continue
         for row in map(json.loads, p.read_text().splitlines()):
-            fde_b, lsda_b = frame_sizes(target.frame(row["start"]))
+            fde_b, lsda_b = sizes(row["start"], rel)
             put(row["start"], {"result": row.get("result", "equal"), "record": frame_digest(compiled_frame(row)),
                                "fde_bytes": fde_b, "lsda_bytes": lsda_b, "evidence": rel, "symbol": row["symbol"]})
 
