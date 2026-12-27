@@ -559,6 +559,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x04 and opsize and not rep and not repne:
+                # SSSE3 PMADDUBSW (66 0F 38 04): unsigned dest bytes times
+                # signed src bytes, adjacent pairs summed with int16 saturation
+                reg, rm = modrm(True)
+                return finish("pmaddubsw", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1796,20 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pmaddubsw":
+            left = self.xmm[row.a[1]].to_bytes(16, "little")
+            right = self.vector(row.b).to_bytes(16, "little")
+            value = 0
+            for lane in range(8):
+                total = 0
+                for half in (0, 1):
+                    one = left[2 * lane + half]
+                    two = right[2 * lane + half]
+                    two = two - 256 if two & 0x80 else two
+                    total += one * two
+                total = max(-(1 << 15), min((1 << 15) - 1, total))
+                value |= (total & MASK[2]) << (16 * lane)
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
