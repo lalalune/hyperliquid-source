@@ -87,8 +87,9 @@ def call_target(data, va):
 
 
 def name_at(data, lea_va, length):
-    if type(data) is not bytes or type(lea_va) is not int or type(length) is not int or not 0 <= length <= 0xffffffff:
+    if type(data) is not bytes or type(lea_va) is not int or type(length) is not int:
         raise ValueError('name_at requires exact bytes data, int lea_va and int length32')
+    length &= 0xffffffff
     raw = read_va(data, lea_va, 7)
     if raw[:3] != b'\x48\x8d\x35':
         raise ValueError(f'name load at {lea_va:#x} changed')
