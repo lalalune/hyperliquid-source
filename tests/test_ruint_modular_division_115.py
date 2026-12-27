@@ -22,6 +22,7 @@ class RuintModularDivisionTests(unittest.TestCase):
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_records_and_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'licenses.json', 'offline.log'])
         self.census.verify()
         for digest, rel in verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(self.census.sha((PACKET / rel).read_bytes()), digest, rel)
