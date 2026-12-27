@@ -4,6 +4,54 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import priority_prefix_static as native
 from fde_extents import eh_frame_records
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -131,7 +179,7 @@ def native_record(data):
         expected={start+x for x in native.BRANCHES}|{start+0x164}
         require({i.address for i in ins if i.address<start+native.PREFIX_SIZE and i.mnemonic.startswith(('j','loop','ret','call'))}==expected,'Qualified transfer set changed')
         for x in (0,1,255):require(native_projection(prefix,4096,7,(x,x,x))['selected_path'],'Normal-path witness failed')
-        owners.append(dict(start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),body_sha256=hashlib.sha256(body).hexdigest(),prefix_sha256=hashlib.sha256(prefix).hexdigest(),epilogue_sha256=hashlib.sha256(epilogue).hexdigest(),export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]))
+        owners.append(dict(start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),body_sha256=hashlib.sha256(body).hexdigest(),prefix_sha256=hashlib.sha256(prefix).hexdigest(),epilogue_sha256=hashlib.sha256(epilogue).hexdigest(),export=[_ascii_ws_strip(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in ins]))
     return dict(target_sha256=SHA256,existing_certificate=report,owners=owners,normal_combination_domain=256**3,normal_path_helpers=0,defined_projection_only=True,unqualified_native_bytes=['output+8..15 incoming XMM4','output+24..31 incoming XMM0','padding/other bytes'],limits='Exactly three readable byte values, nonnull/nonwrapping cursor/end=p+3, count<=MAX-3 and valid nonaliasing stack/state/output. Original type/ABI, other lengths, errors/helpers, callers, protocol and full component remain unclosed.')
 
 def verify(rustc,output):
@@ -173,7 +221,7 @@ def verify(rustc,output):
         native_controls.append(dict(name=name,va=hex(base+offset),values=[7,11,13],expected=e,changed=a,rejected=True))
     result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,unique_triples=len(values),state_pairs=9,evaluations=evaluations,mismatches=0,own_api_refusals=refusals,compiled_source_controls=controls,native_operand_controls=native_controls,own_code_bytes=len(body),own_code_instructions=len(instructions),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,captured_executed=False,target_code_identity_measured=False,scope='New logical defined-word/state projection of the helper-free exact-three-u8 normal cut. Original incoming XMM payloads/padding, result ABI, other lengths/errors, callers and protocol are excluded; own out-of-cut refusals are not native error claims. The16777216 domain is algebraic/separable, not executed count.')
     (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
-    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n',encoding='utf8',newline='\n')
+    (output/'own-rust.capstone.txt').write_text('\n'.join(_ascii_ws_strip(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in instructions)+'\n',encoding='utf8',newline='\n')
     for row in original['owners']:(output/(row['start']+'.capstone.txt')).write_text('\n'.join(row['export'])+'\n',encoding='utf8',newline='\n')
     return result
 
