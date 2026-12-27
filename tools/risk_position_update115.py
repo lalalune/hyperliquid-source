@@ -631,6 +631,10 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and window[pos] == 0xF6 and (opsize or rep) and not repne:
+            pos += 1
+            reg, rm = modrm()
+            return finish("adcx" if opsize else "adox", ("r", reg), rm, width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1229,6 +1233,14 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("adcx", "adox"):
+            carry = self.cf if op == "adcx" else self.of
+            total = self.get(row.a, row.width) + self.get(row.b, row.width) + int(carry)
+            self.put(row.a, row.width, total)
+            if op == "adcx":
+                self.cf = total > MASK[row.width]
+            else:
+                self.of = total > MASK[row.width]
         else:
             self.step_vector(row, op)
         return row.next
