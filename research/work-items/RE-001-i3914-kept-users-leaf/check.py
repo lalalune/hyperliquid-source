@@ -49,16 +49,20 @@ class Target:
             self.dyn[r['r_offset']] = names.get_symbol(sym).name if sym else r['r_addend']
 
     def at(self, va, n):
-        off = next(o + va - v for v, z, o in self.segs if v <= va and va + n <= v + z)
-        return self.data[off:off + n]
+        assert type(va) is int and type(n) is int and va >= 0 and n >= 0, 'extent'
+        hits = [o + va - v for v, z, o in self.segs if v <= va and va + n <= v + z]
+        assert len(hits) == 1, 'ambiguous segment'
+        return self.data[hits[0]:hits[0] + n]
 
     def reached(self, start, row):
         """Address the field leads to; an import name when it is a GOT slot of one."""
+        assert type(start) is int and type(row['offset']) is int and type(row['kind']) is int, 'field'
         va = start + row['offset']
         end = va + 4 + struct.unpack('<i', self.at(va, 4))[0]
         if row['kind'] == 22:  # relaxed to an immediate thread-pointer offset
             return f"tls{struct.unpack('<i', self.at(va, 4))[0]:+#x}"
         if row['kind'] in (9, 41, 42):
+            assert end in self.dyn, 'missing GOT slot'
             end = self.dyn[end]
         return end if isinstance(end, str) else hex(end)
 
@@ -188,6 +192,7 @@ def verify(target, doc, bodies):
 
 
 def main():
+    assert len(sys.argv) == 1 or (len(sys.argv) == 3 and sys.argv[1] in ('--build', '--rebuild')), 'usage'
     target = Target()
     path, blob = HERE / 'windows.json', HERE / 'bodies.bin'
     if len(sys.argv) == 3:
