@@ -149,7 +149,7 @@ def generate(target, output):
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node115 identity mismatch')
     report = analyze(data)
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         (Path(directory) / 'node115').write_bytes(data)
         raw = subprocess.run(['objdump', '-d', '-M', 'intel', f'--start-address={START}',
                               f'--stop-address={END}', 'node115'], cwd=directory, check=True,
