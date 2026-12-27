@@ -16,7 +16,9 @@ a tool loads (config/rea.json, the catalogue inputs, the artifacts
 manifest, the research/questions records), and for a change under
 src/<crate>/, whose source tests
 read by path (ROOT / "src" / "info-api" / ...), which matched no
-rule at all either.
+rule at all either, and for .github/workflows/pr-open-limit.yml, whose
+embedded script test_pr_open_limit_isolation_115 execs and pins: a
+pull request changing only that workflow selected no test at all.
 """
 import unittest
 from pathlib import Path
@@ -116,6 +118,18 @@ class VerifyWorkflowSelection(unittest.TestCase):
         self.assertIn(
             'helpers=$(grep -lE "src/$crate/|[\\"\']src[\\"\'] */ '
             '*[\\"\']$crate[\\"\']" tests/*.py',
+            workflow,
+        )
+
+    def test_pr_open_limit_workflow_change_selects_its_test(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        self.assertIn(
+            "git diff --name-only HEAD^1 HEAD -- "
+            ".github/workflows/pr-open-limit.yml",
+            workflow,
+        )
+        self.assertIn(
+            "echo tests/test_pr_open_limit_isolation_115.py >> changed.txt",
             workflow,
         )
 
