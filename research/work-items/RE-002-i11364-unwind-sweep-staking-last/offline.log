@@ -1,0 +1,18 @@
+$ build.py
+built 3 harnesses; reproduced compiled.jsonl records.json data.bin results.json
+$ build.py
+built 3 harnesses; reproduced compiled.jsonl records.json data.bin results.json
+$ verify.py
+start	result	record	source
+0x25d9810	equal	c4ed1b53e3cd4cec	RE-008-node115-agy-staking-batch1/harness
+0x3691520	padding	3753b99fb4d45369	RE-001-node115-staking-l1-vote/harness
+0x3c322c0	equal	2322ceb6d2444049	RE-008-node115-agy-staking-batch1/harness
+0x469fe90	equal	eca119b8fefb37d4	RE-001-node115-staking-link-confirm/harness
+changed unwind records refused 9
+0x4591c0 8 bytes equal, constant loaded by code, read by 0x3691520
+0x4592f0 8 bytes equal, constant loaded by code, read by 0x3691520
+0x5ed154 16 bytes equal, jump table, read by 0x245b570
+0x79dcf8 104 bytes equal, lookup table, read by 0x3691520
+0x79d37c 15 bytes: text of the harness, not registered
+0x7db46e 45 bytes: text of the harness, not registered
+changed data records refused 24
