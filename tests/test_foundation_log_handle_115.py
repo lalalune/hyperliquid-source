@@ -31,6 +31,7 @@ class LogHandle(unittest.TestCase):
                                                lsda=cls.doc["unwind"]["address"]))
 
     def test_provenance_and_single_new_window(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['../../../src/node115-base/src/log_settings.rs', 'Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'driver.rs', 'offline.log', 'records.json', 'rejected.json', 'table.bin', 'trace_log.py', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             sha, file = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / file).read_bytes()).hexdigest(), sha)
