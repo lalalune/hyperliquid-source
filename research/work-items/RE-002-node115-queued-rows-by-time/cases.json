@@ -1,0 +1,68 @@
+{
+ "builds": {
+  "flat": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "target": "flat",
+   "cargo": [
+    "--bin",
+    "flat"
+   ]
+  },
+  "keep": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "target": "keep",
+   "cargo": [
+    "--bin",
+    "keep"
+   ]
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_4flat6QueuedEEB1f_(\\.llvm\\.\\d+)?$": "0x3d94f90",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters7flatten7FlatMapINtCs[0-9A-Za-z]+_4flat8IntoIterNtB1p_4TimeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1p_6QueuedEEB22_NCINvB1p_2g1B1R_E0EEB1p_(\\.llvm\\.\\d+)?$": "0x3d8d210",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtBP_8VecDequeppE8truncate7DropperTNtCs[0-9A-Za-z]+_4keep4TimeINtNtBT_3vec3VecNtB2c_6QueuedEEEEB2c_(\\.llvm\\.\\d+)?$": "0x452fad0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_4flat6ActionEBI_(\\.llvm\\.\\d+)?$": "0x3d8e910",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_4keep6ActionEBI_(\\.llvm\\.\\d+)?$": "0x3d8e910",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtCs[0-9A-Za-z]+_4keep4TimeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtBJ_6QueuedEEEBJ_(\\.llvm\\.\\d+)?$": "0x452bd10",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_4flat(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_4flat4TimeINtNtBb_3vec3VecNtB19_6QueuedEE10dying_nextB19_(\\.llvm\\.\\d+)?$": "0x390ae50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMapINtCs[0-9A-Za-z]+_4flat8IntoIterNtB17_4TimeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB17_6QueuedEEB1K_NCINvB17_2g1B1z_E0ENtNtNtB9_6traits8iterator8Iterator4nextB17_(\\.llvm\\.\\d+)?$": "0x3d73f20",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterNtCs[0-9A-Za-z]+_4flat6QueuedENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropBY_(\\.llvm\\.\\d+)?$": "0x3d65210",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy"
+ },
+ "cases": [
+  {
+   "address": "0x3d73f20",
+   "build": "flat",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMap.*8Iterator4next.*$",
+   "label": "FlatMap::next over the owned (time, vector of 0x148-byte rows) entries of a ring-or-tree map [stand-in types]",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3d6c090",
+   "build": "flat",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecNtCs[0-9A-Za-z]+_4flat6QueuedE.*9from_iter.*$",
+   "label": "Vec::from_iter of the 0x148-byte rows of all times of a ring-or-tree map (FlatMap) [stand-in types]",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x4550060",
+   "build": "keep",
+   "symbol": "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeT.*6retain.*$",
+   "label": "VecDeque::retain that drops the (time, vector of 0x148-byte rows) entries whose vector is empty [stand-in types]",
+   "kind": "further users of the row drop in the program, so that it stays out of line",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

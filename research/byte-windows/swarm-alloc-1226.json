@@ -56,6 +56,90 @@
         ]
       },
       "dependency": "rust-alloc"
+    },
+    {
+      "id": "sw1226-alloc-3d73f20",
+      "component": "foundation",
+      "target": "node115",
+      "start": 64438048,
+      "end": 64438933,
+      "label": "FlatMap::next over the owned (time, vector of 0x148-byte rows) entries of a ring-or-tree map [stand-in types] (0x3d73f20)",
+      "target_body_sha256": "3e499709f7c80760f76fac1524e7811d1479317674c7f8a3cec9ce73ec289fe2",
+      "source": {
+        "path": "research/work-items/RE-002-node115-queued-rows-by-time/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 885,
+        "body_sha256": "441ad0321b232ff25920425ad5fa75ddf20059a742415b85e4a36999ddc4a24b"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness, 16 codegen units",
+      "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound; by place only: 0x390ae50 (same length, 769 fixed bytes differ)",
+      "evidence": "research/work-items/RE-002-node115-queued-rows-by-time/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-queued-rows-by-time/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "sw1226-alloc-3d6c090",
+      "component": "foundation",
+      "target": "node115",
+      "start": 64405648,
+      "end": 64406541,
+      "label": "Vec::from_iter of the 0x148-byte rows of all times of a ring-or-tree map (FlatMap) [stand-in types] (0x3d6c090)",
+      "target_body_sha256": "58aa54b64514cea9be1c5db85b4a5ba3d140f578f7c8c901560182e089df9c76",
+      "source": {
+        "path": "research/work-items/RE-002-node115-queued-rows-by-time/bodies.bin",
+        "encoding": "binary",
+        "offset": 885,
+        "length": 893,
+        "body_sha256": "d27e6c94f2b0449c1a2bf0bb436ac0fd3f224a0d9bdba3bd7678564ff89dac94"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness, 16 codegen units",
+      "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound; by place only: 0x3d8e910 (different body: 920 bytes built, 4365 in the node)",
+      "evidence": "research/work-items/RE-002-node115-queued-rows-by-time/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-queued-rows-by-time/records.json",
+        "pointer": [
+          "models",
+          1,
+          "fields"
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "sw1226-alloc-4550060",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72679520,
+      "end": 72680991,
+      "label": "VecDeque::retain that drops the (time, vector of 0x148-byte rows) entries whose vector is empty [stand-in types] (0x4550060)",
+      "target_body_sha256": "0877c0e1711c58557b9fd5c7c0b59d73df72311d9339a19ce7ce10e992fa8314",
+      "source": {
+        "path": "research/work-items/RE-002-node115-queued-rows-by-time/bodies.bin",
+        "encoding": "binary",
+        "offset": 1778,
+        "length": 1471,
+        "body_sha256": "139aa47b25413b4ed0704f3821bb58cb2eca5fffd6d174549c7470f704727d12"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness, 16 codegen units, further users of the row drop in the program, so that it stays out of line",
+      "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound; by place only: 0x3d8e910 (different body: 920 bytes built, 4365 in the node)",
+      "evidence": "research/work-items/RE-002-node115-queued-rows-by-time/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-queued-rows-by-time/records.json",
+        "pointer": [
+          "models",
+          2,
+          "fields"
+        ]
+      },
+      "dependency": "rust-alloc"
     }
   ]
 }
