@@ -12,6 +12,7 @@ objdump or readelf output is parsed and the binary is never executed. Standard l
 
     python3 tools/qty_map_entry_115.py --out research/work-items/RE-009-quantities-map-entry-115
 """
+import os
 
 import collections
 import json
@@ -2429,4 +2430,20 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
