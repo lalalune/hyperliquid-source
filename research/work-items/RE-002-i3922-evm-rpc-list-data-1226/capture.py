@@ -19,8 +19,16 @@ def main(folder):
     rerun = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rerun)
     target = rerun.compare.Target(rerun.scan.Node())
+    seen = set()
     for line in (HERE / 'builds.txt').read_text().splitlines():
+        if not line.split():
+            continue
+        if len(line.split()) < 2:
+            raise SystemExit('builds.txt line without a tag: %r' % line)
         tag = line.split()[1]
+        if tag in seen:
+            raise SystemExit('duplicate builds.txt tag: %s' % tag)
+        seen.add(tag)
         print(tag, rerun.capture(tag, [Path(folder).resolve() / tag.removeprefix('erl-')], target), flush=True)
         target.index.clear()
 
