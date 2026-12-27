@@ -172,7 +172,17 @@ def _gh_requested_reviewers(raw, number):
     data = _loads(raw, what)
     if not isinstance(data, dict) or not isinstance(data.get("users"), list):
         raise ValueError(f"{what} has no users list")
-    return [_login(user, f"{what} user") for user in data["users"]]
+    teams = data.get("teams", [])
+    if not isinstance(teams, list) or not all(
+            isinstance(team, dict) and isinstance(team.get("slug"), str)
+            and team["slug"] for team in teams):
+        raise ValueError(f"{what} teams is not a list of team slugs")
+    # A team-only review request is still a pending request: reading
+    # only "users" downgraded it to no-approval-on-current-head.
+    return ([_login(user, f"{what} user") for user in data["users"]]
+            + ["team:" + team["slug"] for team in teams])
+
+
 
 
 def validate_ownership_snapshot(data):
