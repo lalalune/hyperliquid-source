@@ -329,7 +329,8 @@ class SingletonFactory:
 
     def call(self):
         """Model of the factory body. Returns the singleton object."""
-        if self.guard != 0:
+        guard = self.guard & 0xFF if type(self.guard) is int else self.guard
+        if guard != 0:
             # Fast path: guard set -> return the instance slot.
             return self.instance
         # Slow path: __cxa_guard_acquire.
