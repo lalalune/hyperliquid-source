@@ -1,0 +1,26 @@
+python3 -B "$PACKET/verify.py" --root "$ROOT"
+RE-008-node115-consensus-timers-dec27 | RE-008 #3926 | Python 3.12.14 | static Linux x86-64
+node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Both early reads blocked, old field destinations excluded. Frozen SHA-256 c887b7b07fd08beb740e9fa9b50b0915411cd07d5bb4ca6921f64c44bc322014
+Witness field 0x2313c77 redirected to 0x51dda90: disjoint witnesses disagree
+Witness field 0x5a70ca0 redirected to 0x64e0a68: disjoint witnesses disagree
+{"timeout":{"collector":"0x2351d60","iterator_drop":"0x2480500","timeout_drop":"0x2313be0","slice_drop":"0x24acd80","steps_examined":209,"leaf_candidates":{"224":["0x244f590"],"72":["0x2448aa0","0x51dda90"]}},"fold":{"owner":"0x2e098e0","clock_second_cleanup":[["0x2e09bb5","0x2e09c09","0x2e10d82"],["0x2e0a03b","0x2e0a08f","0x2e10d6a"]],"inline_peer":["0x5a70c38","0x5a70c9e"],"opaque_extent":636}}
+0x294af20 raw 496/519 placed 519/519 original differences 23 remaining []
+  +0x11b 00000000 -> 295ab903 S=0x64e0a68 wrong 0x64e6c60 rejected at [283, 284]
+  +0x184 00000000 -> b8bbb903 S=0x64e6c60 wrong 0x64e0a68 rejected at [388, 389]
+  +0x195 00000000 -> 4f44b903 S=0x64df508 wrong 0x64dfb50 rejected at [405, 406]
+  +0x1e0 00000000 -> ecc3fa00 S=0x38f74f0 wrong 0x244f590 rejected at [480, 481, 482, 483]
+  +0x1e8 00000000 -> b443b903 S=0x64df4c0 wrong 0x64e0a68 rejected at [488, 489]
+  +0x203 00000000 -> 2959aa03 S=0x63f0a50 wrong 0x38f74f0 rejected at [515, 516, 517, 518]
+0x294bd80 raw 750/782 placed 782/782 original differences 32 remaining []
+  +0x034 00000000 -> 5037b903 S=0x64df508 wrong 0x64dfb50 rejected at [52, 53]
+  +0x0bc 00000000 -> 5037b0ff S=0x244f590 wrong 0x2448aa0 rejected at [188, 189, 190]
+  +0x178 00000000 -> 543cb903 S=0x64dfb50 wrong 0x64df508 rejected at [376, 377]
+  +0x1ea 00000000 -> 9a35b903 S=0x64df508 wrong 0x64dfb50 rejected at [490, 491]
+  +0x24b 00000000 -> 3935b903 S=0x64df508 wrong 0x64dfb50 rejected at [587, 588]
+  +0x265 00000000 -> b734b903 S=0x64df4a0 wrong 0x64df508 rejected at [613, 614]
+  +0x2b7 00000000 -> 65caafff S=0x2448aa0 wrong 0x51dda90 rejected at [695, 696, 697, 698]
+  +0x2e8 00000000 -> 9c34b903 S=0x64df508 wrong 0x64dfb50 rejected at [744, 745]
+c887b7b07fd08beb740e9fa9b50b0915411cd07d5bb4ca6921f64c44bc322014 placed.bin
+c34ae39787bdd673e395db2f1d562618c2a2b534fa1fd6897c9e3e606f201f7d records.json
+PASS: two complete FDEs, two witness controls, 14 field controls, no masks
