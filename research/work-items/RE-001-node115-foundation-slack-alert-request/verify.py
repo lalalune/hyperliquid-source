@@ -15,6 +15,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-012-node115-state-encoders'))
 import engine  # noqa: E402
 
+EXPECTED_OFFLINE_LOG_EXACT = ['build reproduces the stored result', '{"bytes": 5055, "callees_equal_size": 52, "callees_other_size": 4, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 24, "raw_equal_bytes": 4432, "relaxed_tls_sites": 4}', 'negative controls rejected: 16']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 data = engine.S.NODE.read_bytes()
 assert hashlib.sha256(data).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 image, md, failures = engine.Image(data), Cs(CS_ARCH_X86, CS_MODE_64), []
