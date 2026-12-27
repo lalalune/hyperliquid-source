@@ -48,6 +48,17 @@ checked exactly.  Importing this module mutates nothing and
 reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob as _glob
 import hashlib
 import json
@@ -94,8 +105,7 @@ EXHIBITS = {
     "prof_stats": (0x63744B0, 0x6374536, 36,
                    "9ab49108d573c91db7d661b97c817ff88946662f1a4e32c2273e4f14615e22a3"),
 }
-FDE_OF = {name: (EXHIBITS[name][0], EXHIBITS[name][1])
-          for name in EXHIBIT_NAMES}
+FDE_OF = strict_dict_comp(((name), ((EXHIBITS[name][0], EXHIBITS[name][1]))) for name in (EXHIBIT_NAMES))
 CALLS = {
     "prof_leak": (0x63741F1,),
     "prof_leak_error": (0x6374281,),
@@ -1635,7 +1645,7 @@ def main():
             root, 'artifacts', 'node', '115', 'hl-node')
         packet = Path(os.path.join(root, 'research', 'work-items', SLUG))
         records, exhibits = _check_packet(packet)
-        by_name = {item['name']: item for item in records['exhibits']}
+        by_name = strict_dict_comp(((item['name']), (item)) for item in (records['exhibits']))
 
         # 1. binary identity, read exactly (fails closed absent)
         data = _read_file(bin_path, "binary")
