@@ -630,6 +630,12 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x73 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if (reg & 7) not in (3, 7) or rm[0] != "x":
+                raise EvidenceError("unsupported 66 0f73 group at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("psrldq" if (reg & 7) == 3 else "pslldq", rm, ("i", value), 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1228,6 +1234,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pslldq", "psrldq"):
+            count = row.b[1]
+            value = self.xmm[row.a[1]]
+            if count >= 16:
+                value = 0
+            elif op == "pslldq":
+                value = (value << (8 * count)) & ((1 << 128) - 1)
+            else:
+                value >>= 8 * count
+            self.xmm[row.a[1]] = value
         else:
             self.step_vector(row, op)
         return row.next
