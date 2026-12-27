@@ -121,6 +121,10 @@ def relation(source,limited,charged,limit,p):
    if error:return error
    tail=str(value)
   else:return 'e5:'+str(marker)
+  if position!=len(source):
+   # Trailing bytes after the tail marker spelled the same
+   # ok outcome as the exact record.
+   return 'e6:'+str(len(source)-position)
   return 'ok:'+':'.join(map(str,values))+':'+tail
  result=run();return result+f'|{position}|{charged}'
 def forms(value):
