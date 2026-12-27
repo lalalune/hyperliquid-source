@@ -37,7 +37,10 @@ def _version_pattern(name):
         return _GNU_VERSION.format(name=name)
     if name.startswith('rust-'):
         # rustup run <version> rustc must answer as exactly that rustc.
-        return r'rustc ' + re.escape(name[len('rust-'):]) + r'\b'
+        # A word boundary also ends before a prerelease suffix, so
+        # 1.94.1-nightly satisfied the 1.94.1 pin; the version must be
+        # followed by the space before the commit stamp, or end the line.
+        return r'rustc ' + re.escape(name[len('rust-'):]) + r'(?:\s|$)'
     return _VERSION_PATTERNS.get(name)
 
 
