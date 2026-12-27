@@ -43,6 +43,21 @@ writes, does not prove the segment gating, and does not compose the
 values with the formatter's selection table.  Those four facts are
 this packet's claim.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -164,7 +179,7 @@ def _rip8(body,base,va,insn_len,disp_at):
 
 
 def direct_call_sites(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_next_required((s for s in sections(data) if s['name']=='.text'), "s matching s['name']=='.text'")
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
