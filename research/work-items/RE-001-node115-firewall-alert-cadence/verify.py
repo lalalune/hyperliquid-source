@@ -282,7 +282,19 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_CALLER_GNU_TXT_SHA256 = 'f88c8d9e3671570ba06aacc54f3a2b7ecb8c4114909b69be5747f3860c50b212'
+
+def caller_gnu_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_CALLER_GNU_TXT_SHA256 else 'caller.gnu.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if caller_gnu_txt_exact_mismatch(open(_exact_dir / 'caller.gnu.txt', 'rb').read()):
+        raise AssertionError('caller.gnu.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
