@@ -667,6 +667,13 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not opsize and not rep and not repne:
+            # Packed single arithmetic (the 66 forms are the
+            # double versions, F2/F3 the scalar ones).
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps",
+                           0x5D: "minps", 0x5E: "divps",
+                           0x5F: "maxps"}[two], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1244,6 +1251,39 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("addps", "mulps", "subps", "minps", "divps", "maxps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def single(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            lanes_out = []
+            for lane in range(4):
+                one = single(left >> (32 * lane))
+                two_ = single(right >> (32 * lane))
+                if op == "minps":
+                    value = one if one < two_ else two_
+                elif op == "maxps":
+                    value = one if one > two_ else two_
+                elif op == "addps":
+                    value = one + two_
+                elif op == "subps":
+                    value = one - two_
+                elif op == "mulps":
+                    value = one * two_
+                elif two_ == 0 and one == one and one:
+                    value = math.copysign(math.inf, one) * math.copysign(1.0, two_)
+                else:
+                    value = one / two_ if two_ else math.nan
+                if value != value:
+                    lanes_out.append(0xFFC00000)
+                else:
+                    try:
+                        lanes_out.append(struct.unpack(
+                            "<I", struct.pack("<f", value))[0])
+                    except OverflowError:
+                        lanes_out.append(
+                            0xFF800000 if value < 0 else 0x7F800000)
+            self.xmm[row.a[1]] = sum(
+                lane << (32 * index) for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
