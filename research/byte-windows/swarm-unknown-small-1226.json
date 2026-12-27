@@ -109,6 +109,33 @@
      "fields"
     ]
    }
+  },
+  {
+   "id": "sw1226-unknown-small-4d99670",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 81368688,
+   "end": 81369653,
+   "label": "<&(ConsensusTxHash, Tx) as Debug>::fmt: one entry of the transaction list of a client block; the transaction prints the Keccak-256 hash of its bytes (0x4d99670)",
+   "target_body_sha256": "670a9a069134459ab63734a6c4783a00955a8b777af2953ce057b19ef57852bc",
+   "source": {
+    "path": "research/work-items/RE-001-node115-tx-hash-pair-debug/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 965,
+    "body_sha256": "8fed1ec2bab076631bcb216e02c5f1250432e3ea45960ff91c05b2a13678c8d2"
+   },
+   "source_kind": "rustc 1.95.0, 16 codegen units, thin LTO, legacy symbol mangling; harness written for the packet, calls the published crate tiny-keccak 2.0.2; HASHES and TX are build devices that give the hash formatters other callers",
+   "boundary_basis": "Whole FDE; unwind program equal, no exception table. Component l1-shared not proved: taken from the two hash formatters it calls; the list that owns the entry belongs to a client block registered under consensus. Callees bound by place only, their harness bodies differ: 0x4d99280 (289 bytes against 296), 0x4e05de0 (289 bytes against 293)",
+   "evidence": "research/work-items/RE-001-node115-tx-hash-pair-debug/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-tx-hash-pair-debug/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
   }
  ]
 }
