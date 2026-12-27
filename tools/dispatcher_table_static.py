@@ -80,6 +80,21 @@ then it reads the same packet's result fat pointer at +0x20 /
 std/src/thread/lifecycle.rs (247:14 and 251:14, cells 0x6400550
 and 0x6400568, immediately after the vtable table).
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -333,7 +348,7 @@ def relocations(data):
     """
     headers = raw_section_headers(data)
     secs = sections(data)
-    init = next(s for s in secs if s['name'] == '.init_array')
+    init = _next_required((s for s in secs if s['name'] == '.init_array'), "s matching s['name'] == '.init_array'")
     init_range = (init['address'], init['address'] + init['size'])
     slots, window, init_cells, dispatcher_hits = {}, {}, {}, []
     counts = {'relative': 0, 'glob_dat': 0, 'jump_slot': 0, 'total': 0}
@@ -535,7 +550,7 @@ RIP_KINDS = {0x8d: 'lea', 0x8b: 'load', 0x89: 'store', 0x63: 'load',
 
 def text_census(data, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
