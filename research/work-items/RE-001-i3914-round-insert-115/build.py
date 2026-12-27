@@ -1,5 +1,6 @@
 """Compile the consensus specialization of the generic vote-insertion probe."""
 import os
+import json
 import struct
 from pathlib import Path
 import re
@@ -87,7 +88,7 @@ pub struct Claim((Digest, u64, u64));""")
     if control == "local":
         text = replace(text, "        let known = match signer.clone()",
                        "        let d = d.clone();\n        let known = match signer.clone()")
-    if control in ("borrow", "replace", "paired"):
+    if control in ("borrow", "replace", "paired", "entries"):
         text = replace(text, "signer, key.clone(), digest.clone(), value, qa, qb",
                        "signer, key.clone(), digest.clone(), &digest, value, qa, qb")
         text = replace(text, "        k: K,\n        d: D,",
@@ -95,12 +96,12 @@ pub struct Claim((Digest, u64, u64));""")
         text = replace(text, "        let known = match signer.clone()",
                        "        let k = height.clone();\n        let known = match signer.clone()")
         text = replace(text, "record.votes.entry(d.clone())", "record.votes.entry(claim.clone())")
-    if control in ("replace", "paired"):
+    if control in ("replace", "paired", "entries"):
         text = replace(text, """            if r.is_some() {
                 if let Some(_old) = std::mem::replace(&mut result, r) {""",
                        """            if let Some(win) = r {
                 if let Some(_old) = result.replace(win) {""")
-    if control == "paired":
+    if control in ("paired", "entries"):
         text = replace(text, """        match s {
             Signer::First(a) => self.first.contains_key(a),
             Signer::Second(b) => self.second.contains_key(b),
@@ -135,10 +136,12 @@ def compile_case(root, trees=(), control="tuple"):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         cwd = Path(tmp) / "harness"
         shutil.copytree(sibling["SOURCE"], cwd)
-        adapt(cwd, sibling, control, root)
+        adapt(cwd, sibling, "paired" if control == "iterators" else control, root)
         flags = "-C save-temps -C symbol-mangling-version=v0"
         for name in trees:
             flags += f" -Cllvm-args=-force-attribute={name}:noinline"
+        if control == "iterators":
+            flags += " -Ccodegen-units=4"
         out = Path(tmp) / "out"
         env = dict(os.environ, CARGO_TARGET_DIR=str(out), RUSTFLAGS=flags,
                    CARGO_INCREMENTAL="0", CARGO_BUILD_JOBS="2")
@@ -161,8 +164,36 @@ def compile_case(root, trees=(), control="tuple"):
         body, fields = extract(*driver)
         if not trees:
             return body, iters
+        if control == "iterators":
+            found = []
+            for name in trees:
+                definition, = definitions[name]
+                obj, section, pos, length = definition
+                raw, refs = extract(*definition)
+                frame = obj.frame(section, pos)
+                unwind = pack(frame)
+                locations = []
+                for off, (kind, symbol, add) in sorted(obj.relocations(section).items()):
+                    if not pos <= off < pos + length or kind != 2:
+                        continue
+                    here = obj
+                    label, _, sec, start, _ = here.syms[symbol]
+                    if not sec:
+                        label = obj.text(label)
+                        choices = [(unit, sh, at) for unit in units
+                                   for text, _, sh, at, _ in unit.syms if sh and unit.text(text) == label]
+                        (here, sec, start), = choices
+                    length2, line, column = struct.unpack_from("<QII", here.section(sec), start+8)
+                    typ, index, offset = here.relocations(sec)[start]
+                    if typ != 1 or add != -4:
+                        raise ValueError("location relocation")
+                    _, _, file_sec, begin, _ = here.syms[index]
+                    begin += offset
+                    path = here.section(file_sec)[begin:begin+length2].decode()
+                    locations.append([off-pos, Path(path).name, line, column])
+                found.append(dict(name=name, body=raw.hex(), fields=refs, locations=locations, unwind=unwind))
+            return body, fields, found
         if control in ("paired", "replace"):
-            import json
             obj, section, pos, _ = driver
             frame = obj.frame(section, pos)
             unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()
@@ -221,7 +252,6 @@ def compile_case(root, trees=(), control="tuple"):
                 definition, = [d for d in definitions[name] if d[0] is driver[0]]
                 raw, refs = extract(*definition)
                 drops[name] = dict(body=raw.hex(), fields=refs)
-        import json
         frame = driver[0].frame(driver[1], driver[2])
         drops["sites"] = json.loads(json.dumps(frame["sites"]))
         return body, fields, helpers, drops
@@ -251,3 +281,55 @@ def rebuild_match(root):
     if refs != main[1] or frame != main[2]:
         raise ValueError("field or unwind drift in control")
     return (*main, other, baseline, trees)
+
+
+def pack(frame):
+    return {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()
+            if k in uc.FIELDS or k == "sites"}
+
+
+def entries(root):
+    sibling = runpy.run_path(str(root / "research/work-items/RE-001-i3914-digest-vote-pair-115/build.py"))
+    with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
+        cwd = Path(tmp) / "harness"
+        shutil.copytree(sibling["SOURCE"], cwd)
+        adapt(cwd, sibling, "entries", root)
+        main = cwd / "src/main.rs"
+        main.write_text(main.read_text().split("fn main() {")[0] +
+                        Path(__file__).with_name("entry.rs").read_text())
+        rust = ["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu", "-Copt-level=3",
+                "-Coverflow-checks=on", "-Csymbol-mangling-version=v0"]
+        subprocess.run(rust + ["--crate-name=base", "--edition=2024", "--crate-type=lib",
+                               "base/src/lib.rs", "--out-dir", tmp], cwd=cwd, check=True)
+        subprocess.run(rust + ["--crate-name=signature_pair_probe", "--edition=2021",
+                               "--crate-type=lib", "-Ccodegen-units=1", "-Clto=off",
+                               "-Crelocation-model=pie", "--emit=obj", "--out-dir", tmp,
+                               "--extern", "base=" + str(Path(tmp) / "libbase.rlib"), "src/main.rs"],
+                       cwd=cwd, check=True)
+        obj = uc.Object((Path(tmp) / "signature_pair_probe.o").read_bytes())
+        result = []
+        for names, sec, pos, size in obj.functions():
+            for name in names:
+                if all(token in name for token in ("10or_default", "5Claim", "7Address", "9Signature")):
+                    raw, fields = extract(obj, sec, pos, size)
+                    frame = obj.frame(sec, pos)
+                    data = []
+                    for at, kind, add, _ in fields:
+                        if kind != 2:
+                            continue
+                        _, index, _ = obj.relocations(sec)[pos+at]
+                        _, _, sh, begin, _ = obj.syms[index]
+                        if len(data) == 0:
+                            data.append(obj.section(sh)[begin:begin+20].decode())
+                        else:
+                            n, line, col = struct.unpack_from("<QII", obj.section(sh), begin+8)
+                            typ, sym, offset = obj.relocations(sh)[begin]
+                            if typ != 1:
+                                raise ValueError("file pointer")
+                            _, _, file_sec, start, _ = obj.syms[sym]
+                            start += offset
+                            filename = obj.section(file_sec)[start:start+n].decode()
+                            data.append([Path(filename).name, line, col])
+                    result.append(dict(name=name, body=raw.hex(), fields=fields,
+                                       data=data, unwind=pack(frame)))
+        return sorted(result, key=lambda r: r["name"])

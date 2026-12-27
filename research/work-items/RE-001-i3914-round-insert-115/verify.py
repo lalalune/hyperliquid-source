@@ -445,10 +445,101 @@ def verify_match(target, rebuild):
     print("5216/5216 after measured placement, 5044/5044 outside 43 fields, 39 calls")
 
 
+def supplemental(target, primary, cases):
+    """Compare the four other typed helpers without changing the primary build verdict."""
+    import re
+
+    def signature(name):
+        # The standalone crate disambiguators differ. Keep all type and method tokens.
+        return re.sub(r"Cs[a-zA-Z0-9]+_(?=4base|20signature_pair_probe)", "Cs_", name)
+
+    caller = target.body(START, 5216)
+    other = bytes.fromhex(cases["caller"])
+    require(len(other) == 6949, "iterator build caller")
+    observations = []
+    for addr, pc, size, helper in zip(
+            (0x238db80, 0x2385d50, 0x24214d0, 0x24231d0),
+            (0x988, 0x765, 0xde0, 0xd49), (555, 534, 427, 388),
+            cases["iterators"] + cases["entries"], strict=True):
+        require(caller[pc] == 0xe8 and destination(caller, START, pc+1) == addr, "caller link")
+        name = primary["audit"]["names"][hex(addr)]
+        require(not primary["audit"]["comparisons"][hex(addr)]["equal_outside_fields"],
+                "revisit primary build")
+        require(signature(name) == signature(helper["name"]), "typed helper")
+        body, fields = bytes.fromhex(helper["body"]), helper["fields"]
+        require(len(body) == size and target.fdes[addr]["end"] == addr+size, "helper extent")
+        linked = target.frame(addr)
+        for key in (*uc.FIELDS, "sites"):
+            v = linked[key]
+            expected = v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v))
+            require(expected == helper["unwind"][key], "helper unwind " + key)
+        native = target.body(addr, size)
+        offsets, dst = set(), []
+        decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+        decoder.detail = True
+        ends = {i.address+i.size: i for i in decoder.disasm(body, 0)}
+        require(size in ends, "helper decode")
+        for off, kind, add, symbol in fields:
+            ins = ends.get(off+4)
+            require(ins and body[off:off+4] == bytes(4) and add == -4 and symbol, "helper field")
+            if kind == 4:
+                require(ins.size == 5 and ins.bytes[0] == 0xe8, "helper branch")
+            else:
+                require(kind in (2, 9) and ins.disp_size == 4 and ins.address+ins.disp_offset == off and
+                        any(o.type == capstone.x86.X86_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP
+                            for o in ins.operands), "helper RIP")
+            offsets.update(range(off, off+4))
+            dst.append(destination(native, addr, off))
+        require(len(offsets) == 4*len(fields) and all(x == y or i in offsets
+                for i, (x, y) in enumerate(zip(body, native, strict=True))), "helper fixed bytes")
+        if addr in (0x238db80, 0x2385d50):
+            require(helper["name"] == name and name in primary["trees"], "iterator name")
+            calls = [o for o, k, a, n in cases["fields"] if n == name and k == 4 and a == -4]
+            require(len(calls) == (2 if addr == 0x238db80 else 3)
+                    and all(other[o-1:o+4] == b"\xe8" + bytes(4) for o in calls), "iterator links")
+            require([r[1] for r in fields] == [2, 9, 2, 9] and helper["locations"] ==
+                    [[fields[i][0], *location(target, dst[i])] for i in (0, 2)], "iterator locations")
+            require(all("unwrap_failed" in fields[i][3] and target.slots[dst[i]] == "0x1680c10"
+                        for i in (1, 3)), "unwrap slots")
+        else:
+            require([r[1] for r in fields] == [4, 4, 2, 2, 9] and "12insert_entry" in fields[0][3]
+                    and "10insert_mut" in fields[1][3] and dst[0] in target.fdes and dst[1] in target.fdes,
+                    "default insertions")
+            section = target.secs[".rodata"]
+            ix = dst[2] - section["address"]
+            require(0 <= ix <= section["size"]-20, "message address")
+            ix += section["offset"]
+            require(helper["data"] == ["Out of bounds access", ["lib.rs", 172, 63]] and
+                    target.data[ix:ix+20] == helper["data"][0].encode(), "bounds message")
+            require(location(target, dst[3]) == ["entry.rs", 64, 17], "target bounds location")
+            require("expect_failed" in fields[4][3] and target.slots[dst[4]] == "0x1680bd0", "expect slot")
+        observations.append(dict(start=addr, length=size, fixed=size-len(offsets), destinations=dst,
+                                 source_sha256=sha(body), target_sha256=sha(native)))
+    return observations
+
+
+def verify_supplement(target, rebuild):
+    saved = json.loads((HERE / "supplement.json").read_bytes())
+    primary = json.loads((HERE / "matched.json").read_bytes())
+    cases = saved["cases"]
+    if rebuild:
+        import build
+
+        def compile_helpers():
+            body, fields, steps = build.compile_case(ROOT, primary["trees"], "iterators")
+            return dict(caller=body.hex(), fields=fields, iterators=steps, entries=build.entries(ROOT))
+
+        for _ in range(2):
+            require(json.loads(json.dumps(compile_helpers())) == cases, "supplemental build")
+    require(supplemental(target, primary, cases) == saved["observations"], "supplemental replay")
+    print("separate builds: 4 typed helpers, 1832/1832 fixed bytes, 18 fields, 4 unwind matches")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--rebuild-match", action="store_true")
+    ap.add_argument("--rebuild-helpers", action="store_true")
     args = ap.parse_args()
     saved = json.loads((HERE / "records.json").read_bytes())
     helpers = json.loads((HERE / "helpers.json").read_bytes())
@@ -475,6 +566,7 @@ def main():
         require(compiled == variant and refs == borrow["fields"] and
                 json.loads(json.dumps(sites)) == borrow["sites"], "borrow rebuild")
     target = uc.load_target()
+    verify_supplement(target, args.rebuild or args.rebuild_helpers)
     verify_match(target, args.rebuild or args.rebuild_match)
     replay = compare_borrow(target.body(START, 5216), target.frame(START)["sites"],
                             variant, borrow["fields"], borrow["sites"])
