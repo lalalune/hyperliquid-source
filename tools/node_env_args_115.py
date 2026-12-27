@@ -11,6 +11,17 @@ the comparison notices. No objdump or readelf output is parsed and the binary is
     python3 tools/node_env_args_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -605,9 +616,9 @@ def variant_utf8(data, variant):
 def survey(image, total=CASE_TOTAL):
     harness = Harness(image)
     machine = harness.machine
-    counts = {name: 0 for name, _ in FUNCTIONS}
+    counts = strict_dict_comp(((name), (0)) for name, _ in (FUNCTIONS))
     outcomes = {}
-    seen_by = {name: set() for name, _ in FUNCTIONS}
+    seen_by = strict_dict_comp(((name), (set())) for name, _ in (FUNCTIONS))
     stream = hashlib.sha256()
     samples, detect = [], []
     names = {COLLECT: "collect", NEXT: "next", VALIDATE: "validate", DROP: "drop"}
@@ -778,7 +789,7 @@ def render(result):
     controls = killed + variant_killed + structural_killed
     summary = {
         "binary_sha256": core.SHA256, "cases": cases, "cases_by_function": result["counts"],
-        "outcomes": {"%s/%s" % key: value for key, value in sorted(result["outcomes"].items())},
+        "outcomes": strict_dict_comp((("%s/%s" % key), (value)) for key, value in (sorted(result["outcomes"].items()))),
         "mismatches": 0, "outcome_stream_sha256": result["stream"], "detection_cases": result["detect"],
         "byte_edits_tried": len(result["bytes"]), "byte_edits_killed": killed, "byte_edits_survived": [[r[0], hex(r[1]), r[2]] for r in survived],
         "rule_variants_killed": variant_killed, "rule_variants": len(result["variants"]),
