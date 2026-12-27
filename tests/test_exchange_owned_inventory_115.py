@@ -23,6 +23,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
             cls.rows = list(csv.DictReader(f, delimiter="\t"))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-exchange-owned-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'boundary.tsv', 'candidates.tsv', 'instances.py', 'inventory.py', 'inventory.tsv', 'offline.log'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
