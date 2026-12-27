@@ -11,6 +11,27 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -527,7 +548,7 @@ def checked_operand(data, secs, label, va, expected, at, width):
     raw = read_at(data, secs, va, len(expected))
     if raw != expected:
         raise ValueError('operand instruction changed: ' + label)
-    value = int.from_bytes(raw[at:at + width], 'little')
+    value = _int_from_bytes_strict(raw[at:at + width], 'little', _expected_width=(width))
     _, off = mapping(secs, va, len(raw))
     return (label, hex(va), hex(off), raw.hex(), at, width, hex(value))
 
