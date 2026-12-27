@@ -11,6 +11,17 @@ from pathlib import Path
 import re
 import subprocess
 from byte_progress import fraction, load_coverage, summarize
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTANCE_GATES = frozenset({'mapped', 'built', 'behavior', 'identity'})
@@ -314,7 +325,7 @@ def implementation_inventory(root):
         raw = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z', '--', 'src', 'research/work-items'], env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
         paths = [os.fsdecode(n).split('/') for n in raw.split(b'\0') if n and (root / os.fsdecode(n)).is_file()]
     else:
-        paths = [p.relative_to(root).parts for area in ('src', 'research/work-items') for p in (root / area).rglob('*') if p.is_file()]
+        paths = [p.relative_to(root).parts for area in ('src', 'research/work-items') for p in _sorted_paths((root / area).rglob('*')) if p.is_file()]
     rust_paths = {f'src/{p[1]}' for p in paths if p[0] == 'src' and len(p) >= 3 and p[-1].endswith('.rs')}
     return {'rust_areas': len(rust_paths), 'rust_paths': rust_paths,
             'cargo_manifests': sum(p[0] == 'src' and len(p) == 3 and p[-1] == 'Cargo.toml' for p in paths),
