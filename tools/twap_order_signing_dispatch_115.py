@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Verify the node #115 0xaa signing-dispatch handoff without executing it."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -95,7 +103,7 @@ def verify(data, check_identity=True):
         0x36B1F14: "e807f05600",     # direct call to 0x3c20f20
     }
     for va, raw in anchors.items():
-        require(read(va, len(bytes.fromhex(raw))) == bytes.fromhex(raw), f"instruction anchor {va:#x}")
+        require(read(va, len(strict_fromhex(raw))) == strict_fromhex(raw), f"instruction anchor {va:#x}")
     require(0x36B1F19 + struct.unpack("<i", read(0x36B1F15, 4))[0] == 0x3C20F20,
             "selected writer call target")
 
