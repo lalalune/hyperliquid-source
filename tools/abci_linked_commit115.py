@@ -2,6 +2,14 @@
 # SPDX-License-Identifier: MIT
 """Reproduce the selected node 115 linked-state serialization and digest handoff."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -484,7 +492,7 @@ def checked_windows(data, sec_rows):
         if label in names or scope not in ('owned', 'context'):
             raise ValueError('invalid or duplicate window')
         names.add(label)
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         actual = read_va(data, sec_rows, va, len(expected), True)
         if actual != expected:
             raise ValueError('changed selected instruction window: ' + label)
@@ -542,7 +550,7 @@ def checked_operands(data, sec_rows):
                 or type(offset) is not int or type(size) is not int \
                 or offset < 0 or size <= 0 or type(expected) is not int:
             raise ValueError('changed selected operand: ' + label)
-        raw = read_va(data, sec_rows, va, len(bytes.fromhex(pin)), True)
+        raw = read_va(data, sec_rows, va, len(strict_fromhex(pin)), True)
         if raw.hex() != pin or offset + size > len(raw):
             raise ValueError('changed selected operand: ' + label)
         value = int.from_bytes(raw[offset:offset + size], 'little')
@@ -641,7 +649,7 @@ def checked_fdes(data, sec_rows):
                      '' if fde['lsda'] is None else hex(fde['lsda']),
                      indexed['index'], hashlib.sha256(raw).hexdigest(), raw.hex()))
     for label, scope, va, expected_hex in WINDOWS:
-        end = va + len(bytes.fromhex(expected_hex))
+        end = va + len(strict_fromhex(expected_hex))
         choices = [(s, e) for _, s, e in FUNCTIONS] if scope == 'owned' else CONTEXT_FUNCTIONS
         if sum(s <= va and end <= e for s, e in choices) != 1:
             raise ValueError('window is not within its selected FDE: ' + label)
@@ -1073,7 +1081,7 @@ def check_history(data, current=None):
                   (0x2209243, '4c8d0536494903'), (0x220925c, 'ff1596a75603'),
                   (0x3273856, '488d0d9bc34602'), (0x3273871, '4983fd02')]
     for va, pin in old_ranges:
-        if read_va(data, sec_rows, va, len(bytes.fromhex(pin)), True).hex() != pin:
+        if read_va(data, sec_rows, va, len(strict_fromhex(pin)), True).hex() != pin:
             raise ValueError('changed historical witness')
     if decode_lea(data, sec_rows, 0x2209015) != 0x569db50:
         raise ValueError('changed historical first Location reference')
