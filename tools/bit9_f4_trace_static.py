@@ -454,7 +454,7 @@ def parse_range(text):
 
 def load_tip_records():
     path = TIP_PACKET / "records.json"
-    if not path.exists():
+    if not path.is_file():
         raise ValueError(f"merged #2616 packet records missing: {path}")
     return json.loads(path.read_text(encoding="utf-8"))
 
