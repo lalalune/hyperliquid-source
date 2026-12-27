@@ -139,7 +139,7 @@ def parse_range(value):
     if type(value) is list and len(value) == 2:
         lo, hi = (_range_bound(x) for x in value)
     elif type(value) is str:
-        match = re.fullmatch(r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)(?:\s*\((\d+) bytes\))?\s*", value)
+        match = re.fullmatch('\\s*(0x[0-9a-fA-F]+)\\s*\\.\\.\\s*(0x[0-9a-fA-F]+)(?:\\s*\\((\\d+) bytes\\))?\\s*', value, flags=re.ASCII)
         if not match:
             raise ValueError("unsupported prior range")
         lo, hi = int(match[1], 16), int(match[2], 16)
