@@ -27,6 +27,7 @@ class StringOptionEnumClone115(unittest.TestCase):
         self.body = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/build.rs', 'harness/app/fakejem.c', 'harness/app/src/main.rs', 'offline.log', 'records.json', 'variants.py', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
