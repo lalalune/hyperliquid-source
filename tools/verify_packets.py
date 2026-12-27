@@ -40,9 +40,26 @@ def manifests_under(root):
     packets = root / PACKETS
     if not packets.is_dir():
         raise ValueError(f'Missing packet tree: {PACKETS}')
+    # rglob does not descend into a symlinked packet directory, so a
+    # packet committed as a symlink verified without its manifest
+    # ever being read. Walk following links, pruning directories
+    # already visited so a link cycle cannot loop the walk.
+    found = []
+    visited = set()
+    for dirpath, dirnames, filenames in os.walk(packets, followlinks=True):
+        info = Path(dirpath).stat()
+        identity = (info.st_dev, info.st_ino)
+        if identity in visited:
+            dirnames[:] = []
+            continue
+        visited.add(identity)
+        dirnames.sort()
+        for name in MANIFEST_NAMES:
+            if name in filenames:
+                found.append(Path(dirpath) / name)
     seen = set()
     for name in MANIFEST_NAMES:
-        for path in sorted(packets.rglob(name)):
+        for path in sorted(p for p in found if p.name == name):
             # Both spellings denote one file on a case-insensitive host;
             # dedupe that alias only, never distinct case-differing paths.
             info = path.stat()
