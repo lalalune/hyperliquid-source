@@ -93,6 +93,73 @@ def scan(raw, refs=None):
     return calls
 
 
+def check_search(image, obj, dests):
+    # The caller's two membership checks and entry's search share one node FDE.
+    entry, search, cmp_addr = 0x2dbb700, 0x24c7fa0, 0x24a8b30
+    nested = obj["nested"]
+    member = obj["helpers"][dests[search]]
+    check(member == nested["entry_search"], "distinct search implementations")
+    refs = obj["helpers"][dests[entry]][1]
+    check(any((o, k, a) == (46, 4, -4) and "16binary_search_by" in s
+              for o, k, a, s in refs), "entry search field")
+    for base, dest, positions in [(entry, search, [46]), (search, cmp_addr, [67, 202, 238, 347, 384])]:
+        for pos in positions:
+            at = base + pos
+            call = image.body(at-1, 5)
+            check(call[0] == 0xe8 and at+4+int.from_bytes(call[1:], "little", signed=True) == dest,
+                  "search destination")
+    check([f[:3] for f in member[1]] == [[p, 4, -4] for p in (67, 202, 238, 347, 384)]
+          and all("10search_cmp" in f[3] for f in member[1]), "query comparator")
+    body, refs = nested["comparator"]
+    raw = bytes.fromhex(body)
+    target = image.body(cmp_addr, image.fdes[cmp_addr]["end"] - cmp_addr)
+    mask = fields(raw, refs)
+    diff = sum(x != y and i not in mask for i, (x, y) in enumerate(zip(raw, target)))
+    return dict(source=len(raw), target=len(target), fields=len(refs), differing_overlap=diff)
+
+
+def check_drop(image, obj, dests):
+    addr, child = 0x29329b0, 0x2933720
+    name = dests[addr]
+    raw, refs = obj["helpers"][name]
+    check(len(bytes.fromhex(raw)) == 779 and len(refs) == 32, "outer drop")
+    callee = name.removeprefix(".text.").replace("16VoteGlobalAction", "21ValidatorL1VoteAction")
+    check(any(p == 562 and k == 4 and n.removeprefix(".text.") == callee for p, k, _, n in refs),
+          "validator drop relocation")
+    branch = image.body(addr+561, 5)
+    check(branch[0] == 0xe9 and addr+566+int.from_bytes(branch[1:], "little", signed=True) == child,
+          "validator tail jump")
+    inner, refs = obj["nested"]["validator_drop"]
+    body = bytes.fromhex(inner)
+    target = image.body(child, image.fdes[child]["end"] - child)
+    mask = fields(body, refs)
+    check(len(body) == len(target) == 82 and len(refs) == 3 and
+          all(i in mask or x == y for i, (x, y) in enumerate(zip(body, target))), "inner drop")
+    return dict(address=hex(child), bytes=len(body), fields=len(refs))
+
+
+def check_support(image, obj, dests):
+    # Independently audit the two copy calls, the two insertion paths and
+    # the occupied-entry panic edge. Neither PC32 data reference is placed.
+    base = 0x2421da0
+    raw, refs = obj["helpers"][dests[base]]
+    check(len(bytes.fromhex(raw)) == 415 and len(refs) == 7, "support extent")
+    by_offset = {off: (kind, name) for off, kind, _, name in refs}
+    for pos, kind, role, dest in (
+        (143, 9, "memcpy", 0x64df508), (208, 4, "10insert_mut", 0x24ba4d0),
+        (241, 9, "memcpy", 0x64df508), (257, 4, "12insert_entry", 0x26d93a0),
+        (411, 9, "expect_failed", 0x64df770),
+    ):
+        opcode = b"\xe8" if kind == 4 else b"\xff\x15"
+        check(pos in by_offset and by_offset[pos][0] == kind and role in by_offset[pos][1],
+              "support role")
+        call = image.body(base + pos - len(opcode), len(opcode)+4)
+        check(call[:-4] == opcode and base+pos+4+int.from_bytes(call[-4:], "little", signed=True)
+              == dest, "support destination")
+    check(image.slots[0x64df770] == "0x1680bd0" and
+          [p for p, k, _, _ in refs if k == 2] == [393, 400], "support panic")
+
+
 def compare(image, node_calls, obj):
     calls = scan(bytes.fromhex(obj["body"]), obj["fields"])
     rows, names, dests = [], {}, {}
@@ -118,7 +185,21 @@ def compare(image, node_calls, obj):
         diff = sum(x != y and i not in mask for i, (x, y) in enumerate(zip(raw, target)))
         helpers[hex(dst)] = dict(source=len(raw), target=len(target), fields=len(refs),
                                  differing_overlap=diff, matches=len(raw) == len(target) and not diff)
-    return dict(calls=rows, helpers=helpers)
+    check_support(image, obj, dests)
+    quorum = 0x28a9b70
+    body, refs = obj["helpers"][dests[quorum]]
+    check(helpers[hex(quorum)]["matches"], "quorum body")
+    roles = {pos: (kind, name) for pos, kind, _, name in refs}
+    check(roles[236] == (4, "sets_has_quorum") and roles[486][0] == 9
+          and roles[486][1].endswith("9ext_share"), "quorum rules")
+    for offset, opcode, destination in [(235, b"\xe8", 0x36c7f70), (484, b"\xff\x15", 0x64e0160)]:
+        at = quorum + offset
+        call = image.body(at, len(opcode)+4)
+        check(call[:-4] == opcode and at+len(call)+int.from_bytes(call[-4:], "little", signed=True)
+              == destination, "rule destination")
+    check(image.slots[0x64e0160] == "0x14cf1d0", "second rule slot")
+    return dict(calls=rows, helpers=helpers, validator_drop=check_drop(image, obj, dests),
+                search_comparator=check_search(image, obj, dests))
 
 
 def report(image, candidate, control):
@@ -129,7 +210,10 @@ def report(image, candidate, control):
     check(len(bytes.fromhex(candidate["body"])) == 6201 and candidate["body"] == control["body"], "caller")
     positive = compare(image, calls, candidate)
     negative = compare(image, calls, control)
-    check(sum(v["matches"] for v in positive["helpers"].values()) == 15, "helper count")
+    check(sum(v["matches"] for v in positive["helpers"].values()) == 19 and
+          positive["helpers"]["0x2421da0"]["matches"], "helper count")
+    check(positive["search_comparator"] == dict(source=3696, target=3696, fields=40, differing_overlap=0)
+          and negative["search_comparator"]["source"] == 3722, "ordering control")
     for dst in ACTION:
         check(positive["helpers"][hex(dst)]["matches"] and
               not negative["helpers"][hex(dst)]["matches"], "action control")
@@ -146,12 +230,19 @@ def main():
     if args.rebuild:
         sys.path.insert(0, str(HERE))
         from build import compile_case
+        baseline = compile_case(ROOT)
+        outer, = [s for s in baseline["helpers"] if "13drop_in_place" in s and s.endswith("16VoteGlobalActionEBK_")]
+        inner = outer.removeprefix(".text.").replace("16VoteGlobalAction", "21ValidatorL1VoteAction")
+        check(len(bytes.fromhex(baseline["helpers"][outer][0])) == 759, "inline control")
+        baseline["helpers"][outer] = cases[0]["helpers"][outer]
+        baseline["nested"]["validator_drop"] = cases[0]["nested"]["validator_drop"]
+        check(baseline == cases[0], "unexpected effect of outlining")
         for order in (True, True, False):
-            check(compile_case(ROOT, order) == cases[0 if order else 1], "rebuild")
+            check(compile_case(ROOT, order, inner) == cases[0 if order else 1], "rebuild")
     check(bytes.fromhex(cases[0]["body"]) == (HERE/"add.bin").read_bytes(), "body")
     result = report(uc.load_target(), *cases)
     check(result == json.loads((HERE/"records.json").read_bytes()), "report")
-    print("exchange vote: 6201 vs 6137, 65 calls, 15/23 helpers outside relocation fields")
+    print("exchange vote: 6201 vs 6137, 65 calls, 19/23 helpers outside relocation fields")
 
 
 if __name__ == "__main__":
