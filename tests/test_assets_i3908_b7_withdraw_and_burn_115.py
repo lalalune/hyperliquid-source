@@ -73,7 +73,7 @@ class AssetsI3908B7WithdrawAndBurnTest(unittest.TestCase):
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
-        self.assertGreaterEqual(len(manifest), 10)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in manifest if ln.strip()}, {'README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/burn.rs', 'harness/l1/src/err.rs', 'harness/l1/src/ledger.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/names.rs', 'harness/l1/src/qtys/impl_ntl.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/totals.rs', 'harness/l1/src/volume.rs', 'harness/l1/src/withdraw.rs', 'offline.log', 'windows.json', 'harness/l1/src/spot_meta.rs'})
         for line in manifest:
             want, rel = line.split('  ', 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
