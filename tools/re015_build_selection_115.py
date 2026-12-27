@@ -1,4 +1,19 @@
 """Extract the selected node 115 configuration-to-command path from ELF bytes."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import csv
 import hashlib
@@ -380,7 +395,7 @@ def relocations(data, secs, required):
         if typ == 8 and symbol_index == 0:
             symbol, symbol_meta = None, None
         elif typ == 6 and symbol_index > 0 and addend == 0:
-            dyn = next(s for s in secs if s['name'] == '.dynsym' and s['type'] == 11)
+            dyn = _next_required((s for s in secs if s['name'] == '.dynsym' and s['type'] == 11), "s matching s['name'] == '.dynsym' and s['type'] == 11")
             if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
                 _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is dyn or (_s['name'] == '.dynsym' and _s['offset'] == dyn['offset'])), None)
                 if _ds_idx is None:
@@ -394,7 +409,7 @@ def relocations(data, secs, required):
                     raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
                 strings = secs[_sh_link]
             else:
-                strings = next(s for s in secs if s['name'] == '.dynstr' and s['type'] == 3)
+                strings = _next_required((s for s in secs if s['name'] == '.dynstr' and s['type'] == 3), "s matching s['name'] == '.dynstr' and s['type'] == 3")
             if symbol_index * 24 + 24 > dyn['size']:
                 raise ValueError('dynamic symbol outside table')
             sym_off = dyn['offset'] + symbol_index * 24
