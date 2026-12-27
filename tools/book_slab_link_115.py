@@ -25,6 +25,17 @@ import math
 import pathlib
 import struct
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2624,7 +2635,7 @@ def run_all(image, per_copy=PER_COPY, byte_controls=True):
 def write_outputs(image, results, out):
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.iterdir():
+    for old in _sorted_paths(out.iterdir()):
         if old.is_file() and old.name not in ("README.md", "MANIFEST.sha256"):
             old.unlink()
 
