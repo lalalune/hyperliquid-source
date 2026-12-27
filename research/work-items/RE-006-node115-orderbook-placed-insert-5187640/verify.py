@@ -266,8 +266,8 @@ def verify(target, doc, blob, check_all_flips=False):
     if sha(blob) != doc["bodies_sha256"]:
         raise RuntimeError("bodies.bin digest")
     starts = [r["start"] for r in doc["records"]]
-    if len(set(starts)) != len(starts):
-        raise RuntimeError("duplicate window")
+    if starts != [0x5187640, 0x5187AC0]:
+        raise RuntimeError("window set")
     total_flips = 0
     for rec in doc["records"]:
         va, size = rec["start"], rec["end"] - rec["start"]
@@ -279,6 +279,9 @@ def verify(target, doc, blob, check_all_flips=False):
         target_body = target.body(va)
         if sha(target_body) != rec["target_body_sha256"]:
             raise RuntimeError(f"target body digest at {va:#x}")
+        offsets = [r["offset"] for r in rec["relocations"]]
+        if len(set(offsets)) != len(offsets):
+            raise RuntimeError(f"duplicate relocation at {va:#x}")
         cmp = compare(body, target_body, rec["relocations"])
         if not cmp["relocation_qualified"] or cmp["non_relocation_difference_offsets"]:
             raise RuntimeError(
