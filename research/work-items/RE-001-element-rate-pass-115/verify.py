@@ -177,7 +177,18 @@ def check_tests():
     print("ok: model tests")
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['FDE record for the element-rate pass window (from .eh_frame, file offset', '0xca6ed8; FDE initial_location uses pcrel sdata4, range uses sdata4):', '', 'pass 0x5f6b660..0x5f6b715 (181 bytes):  FDE file offset 0x1004c78, total 20 bytes, length field 0x10, CIE file offset 0xca6ed8 (augmentation "zR"), no LSDA field']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
