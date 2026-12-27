@@ -332,7 +332,9 @@ def source_location(data, secs, owner_rows):
     pointer, length, line, column = struct.unpack_from('<QQII', data, p)
     demand((pointer, length, line, column) == (0, 19, 119, 33), 'source Location fields changed')
     rel = [s for s in secs if s['name'] == '.rela.dyn']
-    demand(len(rel) == 1 and rel[0]['size'] % 24 == 0, 'relocation section')
+    demand(len(rel) == 1 and rel[0]['size'] % 24 == 0 and rel[0]['offset'] >= 0
+           and rel[0]['offset'] + rel[0]['size'] <= len(data),
+           'relocation section truncated')
     rel = rel[0]
     found = []
     for q in range(rel['offset'], rel['offset'] + rel['size'], 24):
