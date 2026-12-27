@@ -4,7 +4,12 @@ use base::{keep, L1Map};
 #[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
-type Key = [u64; 2];
+/// A 16-byte key of two ordered variants: the tag, then the number, then the byte.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Key {
+    Short(u8),
+    Long(u64, u8),
+}
 
 /// Three values and a spare one, which stands for "no change".
 #[derive(Clone, Copy)]
@@ -61,7 +66,7 @@ pub fn apply_changes(configs: &mut ReferenceOracleConfigs, default: &ReferenceOr
         if change.is_empty() {
             configs.overrides.remove(&key);
         } else {
-            configs.overrides.insert(key, change);
+            configs.overrides.insert_direct(key, change);
         }
     }
 }
@@ -74,5 +79,7 @@ pub fn walk(rows: L1Map<Key, ReferenceOracleConfigChange>) {
 }
 fn main() {
     keep(apply_changes as fn(&mut ReferenceOracleConfigs, &ReferenceOracleConfigChange, L1Map<Key, ReferenceOracleConfigChange>));
+    keep(L1Map::<Key, ReferenceOracleConfigChange>::insert_direct as fn(&mut L1Map<Key, ReferenceOracleConfigChange>, Key, ReferenceOracleConfigChange) -> _);
+    keep(L1Map::<Key, ReferenceOracleConfigChange>::remove as fn(&mut L1Map<Key, ReferenceOracleConfigChange>, &Key) -> _);
     keep(walk as fn(L1Map<Key, ReferenceOracleConfigChange>));
 }
