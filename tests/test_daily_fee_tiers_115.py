@@ -11,6 +11,8 @@ PACKET = ROOT / "research/work-items/RE-012-i11358-daily-fee-tiers"
 
 class DailyFeeTiersTest(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i11358-daily-fee-tiers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-012-i11358-daily-fee-tiers/README.md', 'research/work-items/RE-012-i11358-daily-fee-tiers/check.py', 'research/work-items/RE-012-i11358-daily-fee-tiers/offline.log', 'research/work-items/RE-012-i11358-daily-fee-tiers/vectors.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
