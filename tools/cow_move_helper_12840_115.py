@@ -140,7 +140,11 @@ def _addr(mem, addr, width, label="address"):
     # A strided writable view likewise maps address i to every
     # other underlying byte, so reads/writes land at half the
     # modelled addresses.
-    if type(mem) not in (bytearray, memoryview) or \
+    # Identity, not tuple membership: membership compares with
+    # ==, so a lying metaclass __eq__ can make an unrelated
+    # class spell itself bytearray and pass the gate.
+    if (type(mem) is not bytearray
+            and type(mem) is not memoryview) or \
             (type(mem) is memoryview and
              (mem.readonly or mem.ndim != 1 or not mem.c_contiguous or
               mem.format not in (None, "B", "b"))):
