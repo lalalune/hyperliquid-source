@@ -87,7 +87,7 @@ def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
         raise ValueError('direct-call verify requires qword site/target')
     if len(raw) != 5 or raw[0] != 0xE8:
         raise EvidenceError(f"expected E8 rel32 at {site:#x}")
-    actual = site + 5 + struct.unpack_from("<i", raw, 1)[0]
+    actual = (site + 5 + struct.unpack_from("<i", raw, 1)[0]) & ((1 << 64) - 1)
     if actual != expected_target:
         raise EvidenceError(f"call target mismatch at {site:#x}: {actual:#x} != {expected_target:#x}")
 
