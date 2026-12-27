@@ -519,9 +519,12 @@ def decode(read, va):
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
+            # MOVAPS/MOVAPD (0F 28/29) and MOVDQA (66 0F 6F/7F) fault
+            # on an unaligned m128; MOVUPS/MOVUPD/MOVDQU do not.
+            aligned = (two in (0x28, 0x29) and not rep and not repne) or (two in (0x6F, 0x7F) and opsize)
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish("movx", ("x", reg), rm, 16, cc=int(aligned))
+            return finish("movx", rm, ("x", reg), 16, cc=int(aligned))
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x64, True): "pcmpgtb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -1136,6 +1139,10 @@ class Machine:
                         self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
+            if row.cc:
+                mem = row.b if row.a[0] == "x" else row.a
+                if mem[0] == "m" and self.address(mem) % 16:
+                    raise Halt("unaligned aligned vector move at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
