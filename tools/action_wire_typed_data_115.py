@@ -35,6 +35,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -147,7 +166,7 @@ def keccak256(data):
     a = [[0] * 5 for _ in range(5)]
     for off in range(0, len(msg), rate):
         for i in range(rate // 8):
-            a[i % 5][i // 5] ^= struct.unpack_from('<Q', msg, off + 8 * i)[0]
+            a[i % 5][i // 5] ^= _unpack_from_strict('<Q', msg, off + 8 * i)[0]
         _keccak_f(a)
     out = b''
     for i in range(4):
@@ -669,7 +688,7 @@ def find_functions(data):
     found = {}
     for i in range(len(t) - 7):
         if t[i] in (0x48, 0x4c) and t[i + 1] == 0x8d and (t[i + 2] & 0xc7) == 5:
-            tgt = text['address'] + i + 7 + struct.unpack_from('<i', t, i + 3)[0]
+            tgt = text['address'] + i + 7 + _unpack_from_strict('<i', t, i + 3)[0]
             if tgt in PIECES_SLOTS:
                 va = text['address'] + i
                 r = rows[bisect.bisect_right(starts, va) - 1]
@@ -760,17 +779,17 @@ def static_literals(data, start, end, text_sec):
     i = 0
     while i < len(code) - 5:
         if code[i] == 0xe8:
-            tgt = start + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
+            tgt = start + i + 5 + _unpack_from_strict('<i', code, i + 1)[0]
             if tgt == CALLEE_STR_TO_STRING:
                 window = code[max(0, i - 40):i]
                 lea = window.rfind(b'\x48\x8d\x35')
                 mov = window.rfind(b'\xba')
                 if lea < 0 or mov < 0 or lea + 7 > len(window) or mov + 5 > len(window):
                     raise Reject('call site without literal setup at %#x' % (start + i))
-                disp = struct.unpack_from('<i', window, lea + 3)[0]
+                disp = _unpack_from_strict('<i', window, lea + 3)[0]
                 pos = i - len(window) + lea
                 ptr = start + pos + 7 + disp
-                ln = struct.unpack_from('<I', window, mov + 1)[0]
+                ln = _unpack_from_strict('<I', window, mov + 1)[0]
                 out.append((ptr, ln))
                 i += 5
                 continue
