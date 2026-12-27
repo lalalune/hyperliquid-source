@@ -12,6 +12,7 @@ SHARD = "orderbook-user-order-count-dec.json"
 
 class TestUserOrderCountDec115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'build.sh', 'compare.py', 'comparison.json', 'offline.log', 'rebuilt.bin', 'src/main.rs'])
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
