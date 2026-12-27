@@ -50,6 +50,17 @@ exactly.  Importing this module mutates nothing and reads
 nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1423,12 +1434,10 @@ def _check_packet(packet):
     records = _validate_records(_read_records(
         _read_file(packet / "records.json", "records.json")))
     _require(records["table"]["address"] == hex(TABLE)
-             and {int(off[1:], 16): int(target, 16)
-                  for off, target in records["table"]["slots"].items()}
+             and strict_dict_comp(((int(off[1:], 16)), (int(target, 16))) for off, target in (records["table"]["slots"].items()))
              == TABLE_SLOTS,
              "records Q table is not exact")
-    _require({int(slot, 16): int(target, 16)
-              for slot, target in records["got"].items()}
+    _require(strict_dict_comp(((int(slot, 16)), (int(target, 16))) for slot, target in (records["got"].items()))
              == GOT_EXPECTED,
              "records GOT resolutions are not exact")
     loc = records["panic_location"]
@@ -1441,8 +1450,7 @@ def _check_packet(packet):
              "records panic Location is not exact")
     _require([int(site, 16) for site in records["census"]["lea_table"]]
              == list(CENSUS_LEA)
-             and {key: [int(site, 16) for site in records["census"][key]]
-                  for key, _t in E8_TARGETS}
+             and strict_dict_comp(((key), ([int(site, 16) for site in records["census"][key]])) for key, _t in (E8_TARGETS))
              == {key: list(sites) for key, sites in CENSUS_E8.items()},
              "records census is not exact")
     bodies, all_lines = {}, {}
@@ -1526,8 +1534,8 @@ def _census(text, base_va):
     text = _data(text, ".text slice")
     _va(base_va, ".text base address")
     lea_hits = []
-    e8 = {key: [] for key, _target in E8_TARGETS}
-    targets = {target: key for key, target in E8_TARGETS}
+    e8 = strict_dict_comp(((key), ([])) for key, _target in (E8_TARGETS))
+    targets = strict_dict_comp(((target), (key)) for key, target in (E8_TARGETS))
     for i in range(len(text) - 7):
         if text[i] in (0x48, 0x4C, 0x49, 0x4D) \
                 and text[i + 1] == 0x8D \
