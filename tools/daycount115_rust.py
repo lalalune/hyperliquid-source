@@ -1,4 +1,5 @@
 """Interpret only our compiled Rust scalar body, never the captured target."""
+import os
 from pathlib import Path
 import sys
 
@@ -231,11 +232,27 @@ def verify(rustc,output):
     return record
 
 if __name__=='__main__':
-    import argparse,json
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rustc',type=Path,required=True)
-    parser.add_argument('--out-dir',type=Path,required=True,help='New WORK output directory; no previous evidence is removed')
-    args=parser.parse_args();record=verify(args.rustc,args.out_dir)
-    print(json.dumps(dict(cases=record['cases'],mismatches=record['mismatches'],
-                         own_object_reproducible=record['own_object_reproducible'],
-                         controls_rejected=all(c['rejected'] for c in record['source_controls']))))
+    try:
+        import argparse,json
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--rustc',type=Path,required=True)
+        parser.add_argument('--out-dir',type=Path,required=True,help='New WORK output directory; no previous evidence is removed')
+        args=parser.parse_args();record=verify(args.rustc,args.out_dir)
+        print(json.dumps(dict(cases=record['cases'],mismatches=record['mismatches'],
+                             own_object_reproducible=record['own_object_reproducible'],
+                             controls_rejected=all(c['rejected'] for c in record['source_controls']))))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
