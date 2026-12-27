@@ -17,6 +17,7 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class FreezeHeight10e8Tests(unittest.TestCase):
     def test_manifest(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'probe.rs', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, path = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), digest, path)
