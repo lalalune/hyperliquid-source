@@ -28,6 +28,17 @@ returned value. This tool binds the slot target 0x595b1a0:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -132,8 +143,8 @@ def call_census(data, targets, slots):
     if type(data) is not bytes or type(targets) not in (list, tuple) or type(slots) not in (list, tuple) or any(type(t) is not int for t in targets) or any(type(s) is not int for s in slots):
         raise ValueError('call census requires exact bytes data and list/tuple of exact int targets and slots')
     base, code = text(data)
-    direct = {t: [] for t in targets}
-    via = {s: [] for s in slots}
+    direct = strict_dict_comp(((t), ([])) for t in (targets))
+    via = strict_dict_comp(((s), ([])) for s in (slots))
     for m in re.finditer(rb'\xe8|\xff\x15', code):
         i = m.start()
         if code[i] == 0xe8 and i + 5 <= len(code):
@@ -181,7 +192,7 @@ def bind(data, fdes):
         if (name, got_line, got_col) != ('node/src/startup.rs', line, col):
             raise ValueError(f'Location at {va:#x} changed')
         locs[hex(va)] = f'{name}:{line}:{col}'
-    starts = {f['start']: f['end'] for f in fdes}
+    starts = strict_dict_comp(((f['start']), (f['end'])) for f in (fdes))
     for start, end in EXTENTS.items():
         if starts.get(start) != end:
             raise ValueError(f'FDE extent at {start:#x} changed')
