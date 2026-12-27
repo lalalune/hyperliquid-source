@@ -12,6 +12,7 @@ SHARD = ROOT / "research/byte-windows/agy-transport-evmrpc-b1.json"
 
 class TestAgyTransportEvmRpcB1(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'libc_stub.rs', 'records.json', 'tikv_jemalloc_sys.rs', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         for line in manifest.read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
