@@ -28,6 +28,7 @@ class Wave20VendoredDepsCensus(unittest.TestCase):
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_w20/Cargo.toml', 'harness/bin_w20/src/main.rs', 'harness/bin_w20b/Cargo.toml', 'harness/bin_w20b/src/main.rs', 'harness/bin_w20c/Cargo.toml', 'harness/bin_w20c/src/main.rs', 'harness/bin_w20f/Cargo.toml', 'harness/bin_w20f/src/main.rs', 'harness/bin_w20g/Cargo.toml', 'harness/bin_w20g/src/main.rs', 'harness/bin_w20h/Cargo.toml', 'harness/bin_w20h/src/main.rs', 'harness/bin_w20j/Cargo.toml', 'harness/bin_w20j/src/main.rs', 'harness/lib_w20/Cargo.toml', 'harness/lib_w20/src/lib.rs', 'harness/lib_w20b/Cargo.toml', 'harness/lib_w20b/src/lib.rs', 'harness/lib_w20c/Cargo.toml', 'harness/lib_w20c/src/lib.rs', 'harness/lib_w20f/Cargo.toml', 'harness/lib_w20f/src/lib.rs', 'harness/lib_w20g/Cargo.toml', 'harness/lib_w20g/src/lib.rs', 'harness/lib_w20h/Cargo.toml', 'harness/lib_w20h/src/lib.rs', 'harness/lib_w20j/Cargo.toml', 'harness/lib_w20j/src/lib.rs', 'licenses.json', 'windows.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             data = (PACKET / name.strip()).read_bytes()
