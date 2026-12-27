@@ -26,6 +26,46 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -210,9 +250,9 @@ def main():
                 tgt = int(m.group(3), 16)
                 if m.group(2) == "call":
                     if tgt != 0x63f0d70:
-                        bad.append(l.strip())
+                        bad.append(_ascii_ws_strip(l))
                 elif not (hs <= tgt < he):
-                    bad.append(l.strip())
+                    bad.append(_ascii_ws_strip(l))
         check(not bad, "%s all jumps inside FDE" % name)
 
     # 8. Disjointness vs prior claims
@@ -265,9 +305,9 @@ def main():
 
     # 10. Slug collision: the slug must not already exist in HEAD's tree
     # (the worktree HEAD is origin/main; the packet dir itself is untracked).
-    ls = subprocess.run(["git", "-C", root, "ls-tree", "HEAD",
+    ls = _ascii_ws_strip(subprocess.run(["git", "-C", root, "ls-tree", "HEAD",
                          "research/work-items/" + SLUG],
-                        capture_output=True, text=True).stdout.strip()
+                        capture_output=True, text=True).stdout)
     check(ls == "", "no slug collision in HEAD tree")
 
     print("VERIFIER OK: %d PASS, %d FAIL" % (passes, len(failures)))
