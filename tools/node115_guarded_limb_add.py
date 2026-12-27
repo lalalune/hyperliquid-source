@@ -9,6 +9,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-guarded-limb-add'
@@ -55,7 +74,7 @@ def decode(body):
         if operation == 'jb':
             if pos + 2 > len(body):
                 raise ValueError('Truncated branch')
-            displacement = struct.unpack_from('<b', body, pos + 1)[0]
+            displacement = _unpack_from_strict('<b', body, pos + 1)[0]
             length = 2
             row['bytes'] = body[pos:pos + length].hex()
             row['target'] = START + pos + length + displacement
@@ -79,7 +98,7 @@ def scan_transfers(data, text_section, target=START):
             if at < 0:
                 break
             site = base + at - off
-            if site + 5 + struct.unpack_from('<i', data, at + 1)[0] == target:
+            if site + 5 + _unpack_from_strict('<i', data, at + 1)[0] == target:
                 result.append({'site': site, 'opcode': '%02x' % op, 'target': target})
             cursor = at + 1
     return sorted(result, key=lambda row: row['site'])
@@ -104,7 +123,7 @@ def collect(data, authenticate=True):
     frame = next(s for s in secs if s['name'] == '.eh_frame')
     def frame_bytes(va):
         at = frame['offset'] + va - frame['address']
-        length = struct.unpack_from('<I', data, at)[0] + 4
+        length = _unpack_from_strict('<I', data, at)[0] + 4
         if length < 8 or at + length > frame['offset'] + frame['size']:
             raise ValueError('Invalid frame length')
         return bytes(data[at:at + length]).hex()
@@ -128,7 +147,7 @@ def collect(data, authenticate=True):
         raise ValueError('Unexpected relocation section')
     relocs = []
     for p in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, p)
+        slot, info, addend = _unpack_from_strict('<QQq', data, p)
         if addend == START:
             relocs.append({'file_offset': p, 'slot': slot, 'info': info, 'addend': addend})
     if relocs != [{'file_offset': 0x61068, 'slot': 0x6441218, 'info': 8, 'addend': START},
