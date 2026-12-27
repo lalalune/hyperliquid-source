@@ -5,6 +5,17 @@ Independently authored under the repository MIT license. No native target code
 is executed. The decoder intentionally accepts only the encodings used by this
 packet; it is not a general disassembler. Public input always authenticates first.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -313,7 +324,7 @@ def _analyze(data):
     require(frame['lsda'] is None and frame['cie_decoded']['augmentation'] == 'zR', 'Unexpected unwind augmentation')
     body = read_va(data, secs, START, END - START)
     instructions = leaf_instructions(body)
-    by_pc = {r['address']: r for r in instructions}
+    by_pc = strict_dict_comp(((r['address']), (r)) for r in (instructions))
     for ins in instructions:
         require(ins['mnemonic'] != 'call', 'Leaf has a callee')
         if 'target' in ins:
@@ -664,7 +675,7 @@ def outputs(record):
 
 def manifest_text(payloads):
     blobs = dict(payloads)
-    blobs.update({name: (ROOT / name).read_bytes() for name in EXTERNAL_FILES})
+    blobs.update(strict_dict_comp(((name), ((ROOT / name).read_bytes())) for name in (EXTERNAL_FILES)))
     return ''.join(f'{digest(blobs[name])}  {name}\n' for name in sorted(blobs))
 
 
