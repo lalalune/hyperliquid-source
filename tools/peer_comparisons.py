@@ -21,6 +21,24 @@ if _TOOLS not in sys.path:
     sys.path.insert(0, _TOOLS)
 import byte_progress
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 NODE115 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OVERLAP = "research/work-items/RE-006-node115-btree-registry-overlap/overlap.json"
 
@@ -59,7 +77,7 @@ def _loads(raw):
         raise ValueError("peer-comparison input must be exact bytes/bytearray")
     if type(raw) in (bytes, bytearray):
         raw = bytes(raw).decode("utf-8")
-    return json.loads(
+    return _strict_json_loads(
         raw,
         object_pairs_hook=_unique_object,
         parse_constant=lambda name: (_ for _ in ()).throw(
