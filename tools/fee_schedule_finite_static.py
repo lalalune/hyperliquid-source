@@ -30,6 +30,31 @@ import tempfile
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
 from fee_schedule_sources_static import match, disp
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-finite'
 CALLEE = (0x3d3b6c0, 0x3d3bb55)
@@ -229,7 +254,7 @@ def store_bases(asm):
     """Base registers of every memory-destination store in a native decode."""
     require(type(asm) is str, 'expected exact str disassembly')
     bases = set()
-    for line in asm.splitlines():
+    for line in _split_ascii_lines(asm):
         m = re.match(r'^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*\t(mov|movups|movaps|movsd|movq|add|sub|and|or|xor|inc|dec)\s+\w*\s*(?:PTR )?\[([a-z0-9]+)', line)
         if m:
             bases.add(m[2])
@@ -318,7 +343,7 @@ def generate(binary, output):
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
-        rows = [l for l in frames.splitlines() if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
+        rows = [l for l in _split_ascii_lines(frames) if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'callee': CALLEE, 'caller_state': (0x36a2429, 0x36a265e)}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
