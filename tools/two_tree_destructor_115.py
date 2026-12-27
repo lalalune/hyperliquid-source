@@ -175,8 +175,14 @@ def destroy_object(obj):
     seen = set()
     for offset in TREE_OFFSETS:
         _check_list(obj["trees"][offset], seen)
+    seen_string_fields = set()
     for offset in STRING_OFFSETS:
-        _check_string(obj["strings"][offset])
+        field = obj["strings"][offset]
+        _check_string(field)
+        if field.delete_size() is not None:
+            if id(field) in seen_string_fields:
+                raise ValueError("heap string field deleted twice")
+            seen_string_fields.add(id(field))
     deletes = []
     seen = set()
     for offset in TREE_OFFSETS:
