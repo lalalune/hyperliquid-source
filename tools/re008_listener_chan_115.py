@@ -376,6 +376,67 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x13:
+        # EVEX vcvtph2ps, 128-bit unmasked
+        # (EVEX.128.66.0F38 13 /r, W=0): dest
+        # in ModRM reg (EVEX.R/R'), source
+        # xmm/m64 in r/m (only the low 64 bits,
+        # four half-precision values, are read),
+        # EVEX.vvvv unused (must be 1111b,
+        # checked in the P1 mask, which also
+        # requires W=0).  Only aaa=0, z=0, b=0,
+        # L'L=00 accepted (P2 exactly 0x08);
+        # registers above xmm15 raise
+        # EvidenceError (no k registers).
+        # Disp8 scaled by 8 (m64 source).
+        op = "vcvtph2ps"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vcvtph2ps register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcvtph2ps register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 8, cc=0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,6 +1494,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtph2ps"):
+            # EVEX vcvtph2ps, 128-bit unmasked
+            # (EVEX.128.66.0F38 13 /r, W=0): with
+            # aaa=0 no writemask is applied, so
+            # the four half-precision values in
+            # the low 64 bits of the source are
+            # converted to single precision in
+            # order.  Conversion is exact:
+            # subnormal halves normalise, Inf
+            # stays Inf, NaN payloads shift left
+            # 13 with the quiet bit set (native
+            # AVX512F/VL/F16C verified).  The
+            # source is read before dest is
+            # written, so dest may alias it.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                half = (src >> (16 * lane)) & 0xFFFF
+                sign = (half & 0x8000) << 16
+                exp = (half >> 10) & 0x1F
+                frac = half & 0x3FF
+                if exp == 0x1F:
+                    single = sign | 0x7F800000
+                    if frac:
+                        single |= (frac << 13) | 0x400000
+                elif exp == 0:
+                    if frac:
+                        e = -14
+                        while not frac & 0x400:
+                            frac <<= 1
+                            e -= 1
+                        single = (sign | ((e + 127) << 23)
+                                  | ((frac & 0x3FF) << 13))
+                    else:
+                        single = sign
+                else:
+                    single = sign | ((exp + 112) << 23) | (frac << 13)
+                result |= single << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
