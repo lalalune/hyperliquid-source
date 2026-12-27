@@ -307,15 +307,34 @@ CONDITIONS = {0x2: 'b', 0x3: 'ae', 0x4: 'e', 0x5: 'ne',
 
 
 def branch_instruction(raw, site):
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode (or before a branch
+    # opcode) is ignored.  66h makes a near branch rel16.
+    legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
     require(len(raw) >= 2, 'truncated branch')
-    if 0x70 <= raw[0] <= 0x7f:
-        code, n = raw[0] & 15, 2
-        displacement = struct.unpack_from('<b', raw, 1)[0]
-    elif len(raw) >= 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        code, n = raw[1] & 15, 6
-        displacement = struct.unpack_from('<i', raw, 2)[0]
+    prefixes = []
+    i = 0
+    while i < len(raw):
+        if raw[i] in legacy:
+            prefixes.append(raw[i])
+            i += 1
+        elif 0x40 <= raw[i] <= 0x4f and i + 1 < len(raw) and raw[i + 1] in legacy:
+            i += 1  # ignored REX
+        else:
+            break
+    if i < len(raw) and 0x40 <= raw[i] <= 0x4f:
+        i += 1  # inert REX before a branch opcode
+    if i + 2 <= len(raw) and 0x70 <= raw[i] <= 0x7f:
+        code, n = raw[i] & 15, i + 2
+        displacement = struct.unpack_from('<b', raw, i + 1)[0]
+    elif i + 2 <= len(raw) and raw[i] == 0x0f and 0x80 <= raw[i + 1] <= 0x8f:
+        code = raw[i + 1] & 15
+        n = i + (4 if 0x66 in prefixes else 6)
+        require(n <= len(raw), 'unsupported or truncated branch')
+        displacement = struct.unpack_from('<h' if 0x66 in prefixes else '<i', raw, i + 2)[0]
     else:
         raise ValueError('unsupported or truncated branch')
+    require(n <= 15, 'branch over the 15-byte length limit')
     require(code in CONDITIONS, 'unsupported condition code')
     return n, CONDITIONS[code], site + n + displacement
 
