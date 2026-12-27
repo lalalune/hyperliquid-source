@@ -11,6 +11,31 @@ from pathlib import Path
 import struct
 import sys
 import tomllib
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -566,13 +591,13 @@ def selected_bcmp(image):
     for va in (0x476f368, 0x476f3a5):
         raw = image.read(va, 3, executable=True)
         check_witness(raw, bytes.fromhex('41ffd5'))
-        calls.append((hex(va), hex(image.offset(va, 3, executable=True)), raw.hex()))
-    return {'slot_va': hex(slot), 'slot_file_offset': hex(image.offset(slot, 8)),
-            'rela_file_offset': hex(offset), 'rela_record_hex': record, 'symbol_index': index,
-            'addend': addend, 'symbol_record_file_offset': hex(sym_offset),
+        calls.append((_hex_strict(va), _hex_strict(image.offset(va, 3, executable=True)), raw.hex()))
+    return {'slot_va': _hex_strict(slot), 'slot_file_offset': _hex_strict(image.offset(slot, 8)),
+            'rela_file_offset': _hex_strict(offset), 'rela_record_hex': record, 'symbol_index': index,
+            'addend': addend, 'symbol_record_file_offset': _hex_strict(sym_offset),
             'symbol_name_offset': name_offset, 'symbol_name': name,
             'symbol_record_hex': image.data[sym_offset:sym_offset + 24].hex(),
-            'symbol_name_file_offset': hex(image.section('.dynstr')['offset'] + name_offset),
+            'symbol_name_file_offset': _hex_strict(image.section('.dynstr')['offset'] + name_offset),
             'symbol_name_hex': (name.encode('ascii') + b'\x00').hex(),
             'load_va': hex(0x476f2bd), 'load_hex': load.hex(), 'register_calls': calls}
 
@@ -583,9 +608,9 @@ def selected_expected_size(image):
     require((first, second) == (20, 40), 'expected-size data changed')
     literal = image.read(0x4307bb, 17)
     check_witness(literal, bytes.fromhex('0865786163746c7920c006206279746573'))
-    return {'expected_data_va': hex(0x458dd8), 'expected_data_file_offset': hex(image.offset(0x458dd8, 16)),
+    return {'expected_data_va': hex(0x458dd8), 'expected_data_file_offset': _hex_strict(image.offset(0x458dd8, 16)),
             'data_hex': data.hex(), 'first_word': first, 'second_word': second,
-            'format_va': hex(0x4307bb), 'format_file_offset': hex(image.offset(0x4307bb, 17)),
+            'format_va': hex(0x4307bb), 'format_file_offset': _hex_strict(image.offset(0x4307bb, 17)),
             'format_bytes': literal.hex(), 'limit': 'Literal formatting representation; final wire text is not established.'}
 
 
@@ -609,8 +634,8 @@ def descriptor_rows(image, relocations):
         raw = image.read(va, 8)
         value = struct.unpack('<Q', raw)[0]
         target = relocations[va][2] if va in relocations else None
-        result.append((hex(offset), hex(va), hex(image.offset(va, 8)), raw.hex(),
-                       value, '' if target is None else hex(target)))
+        result.append((_hex_strict(offset), _hex_strict(va), _hex_strict(image.offset(va, 8)), raw.hex(),
+                       value, '' if target is None else _hex_strict(target)))
     return result
 
 
@@ -759,8 +784,8 @@ def selected_array_elements(image):
                       b'\x31\xff' if ordinal == 0 else b'\xbf')
         encoded = 0 if ordinal == 0 else struct.unpack('<I', image.read(fail + 1, 4, executable=True))[0]
         require(encoded == ordinal, 'array missing-index immediate changed')
-        rows.append((ordinal, hex(call_va), hex(image.offset(call_va, 5, executable=True)),
-                     call.hex(), hex(callee), hex(guard_va), guard.hex(), hex(fail), encoded))
+        rows.append((ordinal, _hex_strict(call_va), _hex_strict(image.offset(call_va, 5, executable=True)),
+                     call.hex(), _hex_strict(callee), _hex_strict(guard_va), guard.hex(), _hex_strict(fail), encoded))
     return rows
 
 
@@ -774,7 +799,7 @@ def array_output_stores(image):
         raw = image.read(va, 4, executable=True)
         check_witness(raw, bytes.fromhex(frozen))
         require(raw[-1] == ordinal + 1, 'register output offset changed')
-        result.append((ordinal, hex(va), hex(image.offset(va, 4, executable=True)),
+        result.append((ordinal, _hex_strict(va), _hex_strict(image.offset(va, 4, executable=True)),
                        raw.hex(), 'register', '', raw[-1]))
     for ordinal in range(5, 20):
         load_va = 0x269541c + 8 * (ordinal - 5)
@@ -784,8 +809,8 @@ def array_output_stores(image):
                 'stack-byte input changed')
         require(store[:2] == bytes.fromhex('8843') and store[2] == ordinal + 1,
                 'stack-byte output changed')
-        result.append((ordinal, hex(load_va + 5), hex(image.offset(load_va + 5, 3, executable=True)),
-                       store.hex(), 'stack', hex(load[4]), store[2]))
+        result.append((ordinal, _hex_strict(load_va + 5), _hex_strict(image.offset(load_va + 5, 3, executable=True)),
+                       store.hex(), 'stack', _hex_strict(load[4]), store[2]))
     return result
 
 
@@ -801,7 +826,7 @@ def address_dispatch(image):
         raw = image.read(va, 4)
         target = table_va + struct.unpack('<i', raw)[0]
         require(0x298d2f0 <= target < 0x298d9a7, 'dispatch target outside selected FDE')
-        rows.append((hex(i + 0x5b), hex(va), hex(image.offset(va, 4)), raw.hex(), hex(target)))
+        rows.append((_hex_strict(i + 0x5b), _hex_strict(va), _hex_strict(image.offset(va, 4)), raw.hex(), _hex_strict(target)))
     require(dict((int(x[0], 16), int(x[4], 16)) for x in rows)[ord('[')] == 0x298d3e7,
             'array dispatch target changed')
     return rows
@@ -1002,8 +1027,8 @@ def find_fork_tokens(image):
             i = data.find(token, start)
             if i < 0:
                 break
-            rows.append((token.decode('ascii'), hex(ro['address'] + i),
-                         hex(ro['offset'] + i), image.read(ro['address'] + i, len(token)).hex()))
+            rows.append((token.decode('ascii'), _hex_strict(ro['address'] + i),
+                         _hex_strict(ro['offset'] + i), image.read(ro['address'] + i, len(token)).hex()))
             start = i + 1
     return rows
 
@@ -1050,10 +1075,10 @@ def collect(data):
         cie_bytes = table_record_bytes(image, fde['cie'])
         hdr_off = header['offset'] + 12 + 8 * entry['index']
         require(hdr_off + 8 <= header['offset'] + header['size'], 'unwind index outside section')
-        rows.append((role, hex(start), hex(fde['end']), hex(image.offset(start, length, executable=True)),
-                     length, hex(fde['fde']), hex(image.offset(fde['fde'], len(fde_bytes))),
-                     hex(fde['cie']), hex(fde['lsda']) if fde['lsda'] is not None else '',
-                     entry['index'], hex(hdr_off), data[hdr_off:hdr_off+8].hex(),
+        rows.append((role, _hex_strict(start), _hex_strict(fde['end']), _hex_strict(image.offset(start, length, executable=True)),
+                     length, _hex_strict(fde['fde']), _hex_strict(image.offset(fde['fde'], len(fde_bytes))),
+                     _hex_strict(fde['cie']), _hex_strict(fde['lsda']) if fde['lsda'] is not None else '',
+                     entry['index'], _hex_strict(hdr_off), data[hdr_off:hdr_off+8].hex(),
                      fde_bytes.hex(), cie_bytes.hex(), digest(body)))
         selected.append((start, fde['end'], role))
         selected_frames.append((role, dict(fde)))
@@ -1069,13 +1094,13 @@ def collect(data):
         off = image.offset(va, 1)
         require(except_section['offset'] <= off < except_limit, 'LSDA outside exception section')
         header_row, entries = parse_lsda(data, off, except_limit, fde['start'], fde['end'])
-        lsda_headers.append((role, hex(va), hex(off), hex(header_row['type_encoding']),
-            '' if header_row['type_base_file_offset'] is None else hex(header_row['type_base_file_offset']),
-            hex(header_row['table_file_offset']), header_row['table_size'], header_row['header_hex'],
+        lsda_headers.append((role, _hex_strict(va), _hex_strict(off), _hex_strict(header_row['type_encoding']),
+            '' if header_row['type_base_file_offset'] is None else _hex_strict(header_row['type_base_file_offset']),
+            _hex_strict(header_row['table_file_offset']), header_row['table_size'], header_row['header_hex'],
             header_row['table_hex'], len(entries)))
         for index, (first, span, landing, action, raw) in enumerate(entries):
-            lsda_rows.append((role, index, hex(fde['start'] + first), hex(fde['start'] + first + span),
-                '' if not landing else hex(fde['start'] + landing), action, raw))
+            lsda_rows.append((role, index, _hex_strict(fde['start'] + first), _hex_strict(fde['start'] + first + span),
+                '' if not landing else _hex_strict(fde['start'] + landing), action, raw))
 
     window_rows = []
     for label, va, expected in WINDOWS:
@@ -1084,7 +1109,7 @@ def collect(data):
         check_witness(actual, frozen)
         owner = next((role for a, b, role in selected if a <= va and va + len(actual) <= b), None)
         require(owner is not None or label == 'route_name', 'window outside selected extent')
-        window_rows.append((label, hex(va), hex(image.offset(va, len(actual), executable=True)),
+        window_rows.append((label, _hex_strict(va), _hex_strict(image.offset(va, len(actual), executable=True)),
                             owner or 'shared_router_boundary', len(actual), actual.hex()))
 
     transfer_rows = []
@@ -1094,8 +1119,8 @@ def collect(data):
         image.offset(actual_target, 1, executable=actual_kind != 'indirect')
         owner = next((role for a, b, role in selected if a <= va and va + len(actual) <= b), None)
         require(owner is not None or label == 'register_name', 'transfer outside selected extent')
-        transfer_rows.append((label, hex(va), hex(image.offset(va, len(actual), executable=True)),
-                              owner or 'shared_router_boundary', actual.hex(), actual_kind, hex(actual_target)))
+        transfer_rows.append((label, _hex_strict(va), _hex_strict(image.offset(va, len(actual), executable=True)),
+                              owner or 'shared_router_boundary', actual.hex(), actual_kind, _hex_strict(actual_target)))
 
     rels = selected_relocations(data, image.section('.rela.dyn'), RELATIVE_SLOTS)
     descriptors = descriptor_rows(image, rels)
@@ -1103,8 +1128,8 @@ def collect(data):
     for slot in sorted(rels):
         off, info, addend, raw = rels[slot]
         image.offset(addend, 1, executable=True)
-        relocation_rows.append((hex(slot), hex(image.offset(slot, 8)), image.read(slot, 8).hex(),
-                                hex(off), hex(info), hex(addend), raw))
+        relocation_rows.append((_hex_strict(slot), _hex_strict(image.offset(slot, 8)), image.read(slot, 8).hex(),
+                                _hex_strict(off), _hex_strict(info), _hex_strict(addend), raw))
 
     references = []
     for label, va, target, literal in REFERENCES:
@@ -1114,8 +1139,8 @@ def collect(data):
         target_bytes = image.read(found, len(literal) if literal is not None else 8)
         if literal is not None:
             check_witness(target_bytes, literal)
-        references.append((label, hex(va), hex(image.offset(va, 7, executable=True)), raw.hex(),
-                           hex(found), hex(image.offset(found, len(target_bytes))),
+        references.append((label, _hex_strict(va), _hex_strict(image.offset(va, 7, executable=True)), raw.hex(),
+                           _hex_strict(found), _hex_strict(image.offset(found, len(target_bytes))),
                            target_bytes.hex(), literal.decode('ascii') if literal is not None else ''))
     route_length = image.read(0x2a060c8, 5, executable=True)
     check_witness(route_length, bytes.fromhex('b90e000000'))
@@ -1126,7 +1151,7 @@ def collect(data):
     inputs = (b'', b'{}', b'[]', b'[ ]', b'  {}', b'null', b'{', b'[] ', b'\x00')
     for word in (0, params_constants[0]):
         for value in inputs:
-            parameter_rows.append((hex(word), value.hex(), len(value),
+            parameter_rows.append((_hex_strict(word), value.hex(), len(value),
                                    parameter_shape(word, value, params_constants)))
     positional = positional_constants(image)
     positional_inputs = (b'', b']', b']more', b'[', b',', b'[ ', b'[\t\n\r ',
@@ -1158,8 +1183,8 @@ def collect(data):
         for cas_ok in (False, True):
             path, new = acquire_model(old, cas_ok, constants)
             released, wake = release_model(old, constants)
-            guard_rows.append((hex(old), int(cas_ok), path, '' if new is None else hex(new),
-                               hex(released), int(wake)))
+            guard_rows.append((_hex_strict(old), int(cas_ok), path, '' if new is None else _hex_strict(new),
+                               _hex_strict(released), int(wake)))
 
     payloads = (bytes(32), bytes(range(32)))
     outcome_rows = []
@@ -1196,7 +1221,7 @@ def collect(data):
                             '' if result_present is None else result_present))
     layout = selected_layout(image)
     count_cases = [0, 1, 2, 0x7fffffffffffffff, 0xfffffffffffffffe, 0xffffffffffffffff]
-    metric_rows = [(hex(old), hex(metric_count_model(old))) for old in count_cases]
+    metric_rows = [(_hex_strict(old), _hex_strict(metric_count_model(old))) for old in count_cases]
 
     fork_rows = find_fork_tokens(image)
     public = public_fork_context()
