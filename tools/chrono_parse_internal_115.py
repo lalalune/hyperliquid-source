@@ -965,8 +965,7 @@ def text_calls(image):
 
 
 def owner_of(image, va):
-    index = max(0, len([s for s in image.starts if s <= va]) - 1)
-    return image.starts[index]
+    return image.fde(va)[0]
 
 
 def caller_rows(image):
