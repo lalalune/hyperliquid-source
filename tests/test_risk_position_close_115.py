@@ -21,6 +21,8 @@ class Packet(unittest.TestCase):
         self.assertIn("PASS committed body set_table 0x4202c80 892 B, raw-equal 846 non-relocation diffs 0", run.stdout)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-position-close/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'close.rs', 'debit.rs', 'offline.log', 'records.json', 'table.rs', 'verify.py'])
         run = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
