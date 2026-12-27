@@ -66,6 +66,11 @@ NORMAL = Variant()
 def ref_escape(data, esc, hexes, var=NORMAL):
     if type(data) is not bytes or type(esc) is not bytes or type(hexes) is not bytes:
         raise ValueError('ref escape requires exact bytes data/esc/hexes')
+    if len(esc) != 256 or len(hexes) != 16:
+        # The escape table indexes every byte value and the hex
+        # table every nibble: a truncated table crashed raw on
+        # a control byte or silently passed unescaped data.
+        raise ValueError('ref escape requires a 256-entry escape table and 16 hex digits')
     out = bytearray()
     for b in data:
         e = esc[b]
