@@ -816,7 +816,7 @@ def recon_serialize(copy, flag, tags, cap, length, fail_at, variant=None):
             or (fail_at is not None and type(fail_at) is not int) \
             or (variant is not None and type(variant) is not dict) \
             or any(type(k) is not int or type(tag) is not int
-                   for k, tag in tags.items()):
+                   for k, tag in tags.items()) or any(not 0 <= t <= 0xff for t in tags.values()):
         raise ValueError('recon_serialize requires exact dict/int operands')
     v = variant or {}
     log = []
