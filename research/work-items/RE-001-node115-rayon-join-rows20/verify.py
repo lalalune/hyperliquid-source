@@ -1,3 +1,5 @@
+import re
+import hashlib
 """Static comparison of rustc-built functions with complete node #115 FDEs. No captured code runs.
 
 verify.py             replay: check records.json and bodies.bin against the node
@@ -521,6 +523,7 @@ def pick(built, c):
 
 
 def main():
+    check_manifest()
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
@@ -546,6 +549,33 @@ def main():
     print('verified', len(rec['models']), 'functions', sum(m['bytes'] for m in rec['models']), 'bytes')
     if '--controls' in sys.argv:
         controls(node)
+
+
+def check_manifest():
+    """Every file the manifest names must exist with its exact committed digest, and every
+    packet evidence file must be named by the manifest, so tampering or truncating evidence fails."""
+    manifest_path = Path(__file__).resolve().parent / 'MANIFEST.sha256'
+    here = manifest_path.parent
+    manifest = {}
+    for line in manifest_path.read_text().splitlines():
+        if not line.strip():
+            continue
+        digest, name = line.split(None, 1)
+        name = name.lstrip('*').strip()
+        if name in manifest:
+            raise SystemExit('manifest lists %s twice' % name)
+        if len(digest) != 64 or not re.fullmatch(r'[0-9a-f]{64}', digest):
+            raise SystemExit('malformed manifest digest for %s' % name)
+        path = here / name
+        if not path.is_file():
+            raise SystemExit('manifest names a missing file: %s' % name)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise SystemExit('manifest digest mismatch for %s' % name)
+        manifest[name] = digest
+    for entry in sorted(here.iterdir()):
+        if entry.is_file() and entry.name != 'MANIFEST.sha256' and entry.name not in manifest:
+            raise SystemExit('packet file not named by MANIFEST.sha256: %s' % entry.name)
+    return manifest
 
 
 if __name__ == '__main__':
