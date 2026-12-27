@@ -4,6 +4,14 @@
 Static ELF reads only.  All selected instruction claims are guarded by exact
 byte windows.  Unknown instructions are not decoded or counted here.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -248,7 +256,7 @@ def check_windows(image):
     rows = []
     for name, addr_text, expected_hex in WINDOWS:
         addr = int(addr_text, 16)
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         actual = image.read(addr, len(expected))
         need(actual == expected, 'selected instruction bytes changed: ' + name)
         rows.append((name, hex(addr), hex(image.offset(addr, len(actual))), actual.hex()))
