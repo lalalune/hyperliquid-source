@@ -112,7 +112,7 @@ impl<P: Copy + Ord, R> PeerProber<P, R> {
     fn probe_batch(
         &mut self,
         peers: &[P],
-        mut spawn_one: impl FnMut(P, Sender<PeerProbe<P, R>>),
+        mut spawn_one: impl FnMut(P, Sender<PeerProbe<P, R>>) -> bool,
         mut stop_early: impl FnMut() -> bool,
     ) -> Vec<PeerProbe<P, R>> {
         let mut ready = Vec::new();
@@ -131,8 +131,13 @@ impl<P: Copy + Ord, R> PeerProber<P, R> {
                 continue;
             }
             self.in_flight.insert(peer);
-            launched.insert(peer);
-            spawn_one(peer, self.tx.clone());
+            if spawn_one(peer, self.tx.clone()) {
+                launched.insert(peer);
+            } else {
+                // The probe never started, so nothing will ever report back
+                // for it: do not leave the peer marked in flight forever.
+                self.in_flight.remove(&peer);
+            }
         }
 
         let deadline = Instant::now() + FAST_PROBE_WINDOW;
@@ -839,15 +844,17 @@ impl Follower {
             &peers,
             |ip, tx| {
                 let own_greeting = own_greeting.clone();
-                let _ = thread::Builder::new().spawn(move || {
-                    let started = Instant::now();
-                    let result = query_claim(local, ip, own_greeting);
-                    let _ = tx.send(PeerProbe {
-                        peer: ip,
-                        elapsed: started.elapsed(),
-                        result,
-                    });
-                });
+                thread::Builder::new()
+                    .spawn(move || {
+                        let started = Instant::now();
+                        let result = query_claim(local, ip, own_greeting);
+                        let _ = tx.send(PeerProbe {
+                            peer: ip,
+                            elapsed: started.elapsed(),
+                            result,
+                        });
+                    })
+                    .is_ok()
             },
             || live_ref.is_some_and(|l| l.current().1.is_some()),
         );
@@ -1521,17 +1528,23 @@ impl QcFollower {
             &peers,
             |peer, tx| {
                 let own_greeting = own_greeting.clone();
-                let _ = thread::Builder::new().spawn(move || {
-                    let started = Instant::now();
-                    let result = query_status_addr(local, peer.gossip_rpc).and_then(|status| {
-                        Ok((status, query_claim_addr(local, peer.abci_stream, own_greeting)?))
-                    });
-                    let _ = tx.send(PeerProbe {
-                        peer,
-                        elapsed: started.elapsed(),
-                        result,
-                    });
-                });
+                thread::Builder::new()
+                    .spawn(move || {
+                        let started = Instant::now();
+                        let result =
+                            query_status_addr(local, peer.gossip_rpc).and_then(|status| {
+                                Ok((
+                                    status,
+                                    query_claim_addr(local, peer.abci_stream, own_greeting)?,
+                                ))
+                            });
+                        let _ = tx.send(PeerProbe {
+                            peer,
+                            elapsed: started.elapsed(),
+                            result,
+                        });
+                    })
+                    .is_ok()
             },
             stop_early,
         )
@@ -1880,5 +1893,30 @@ mod tests {
 
         rpc_handle.join().unwrap();
         abci_handle.join().unwrap();
+    }
+
+    #[test]
+    fn failed_probe_spawn_does_not_block_the_peer_forever() {
+        let mut prober = PeerProber::<u8, u8>::new();
+        let ready = prober.probe_batch(&[7], |_, _| false, || false);
+        assert!(ready.is_empty());
+        // The next batch retries the same peer instead of skipping it as
+        // still in flight from the probe that never started.
+        let ready = prober.probe_batch(
+            &[7],
+            |peer, tx| {
+                tx.send(PeerProbe {
+                    peer,
+                    elapsed: Duration::ZERO,
+                    result: Ok(9),
+                })
+                .unwrap();
+                true
+            },
+            || false,
+        );
+        assert_eq!(ready.len(), 1);
+        assert_eq!(ready[0].peer, 7);
+        assert_eq!(ready[0].result.as_ref().unwrap(), &9);
     }
 }
