@@ -192,7 +192,7 @@ def map_range(secs, va, size, executable=False):
                 or _exact_field(s, key) < 0
                 for key in ('type', 'flags', 'address', 'size')):
             raise ValueError('invalid virtual range')
-    found = [s for s in secs if s['type'] != 8 and (not executable or s['flags'] & 4)
+    found = [s for s in secs if s['type'] not in (0, 8) and (not executable or s['flags'] & 4)
              and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(found) != 1:
         raise ValueError('unmapped, fileless or ambiguous virtual range')
@@ -589,6 +589,9 @@ def literal_records(data, secs):
 
 
 def tsv(header, rows):
+    for _v in list(header) + [v for r in rows for v in r]:
+        if type(_v) is str and (any(_c in _v for _c in '\t\r\n"') or any(0xD800 <= ord(_c) <= 0xDFFF for _c in _v)):
+            raise ValueError('TSV cell would be quoted or is not UTF-8 text')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
