@@ -19,6 +19,17 @@ import stat
 import struct
 import sys
 from bisect import bisect_right
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller"
@@ -1301,7 +1312,7 @@ def main(argv=()):
             collision = True
             break
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in _sorted_paths(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug packet present exactly once",
           slug_dirs == [SLUG] and os.path.isdir(PACKET_DIR))
