@@ -9,6 +9,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -101,7 +120,7 @@ def direct_scan(data, text, target=START):
             if pos < 0:
                 break
             va = address + pos - begin
-            if va + 5 + struct.unpack_from('<i', data, pos + 1)[0] == target:
+            if va + 5 + _unpack_from_strict('<i', data, pos + 1)[0] == target:
                 found.append({'va': va, 'opcode': '%02x' % op})
             pos += 1
     return sorted(found, key=lambda x: x['va'])
@@ -114,7 +133,7 @@ def relocations(data, secs):
         raise ValueError('invalid Rela size')
     rows = []
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if addend == START:
             if info != 8:
                 raise ValueError('unexpected relocation type or symbol')
@@ -150,7 +169,7 @@ def evidence(data):
     frame = next(s for s in secs if s['name'] == '.eh_frame')
     def raw_record(va):
         off = frame['offset'] + va - frame['address']
-        length = struct.unpack_from('<I', data, off)[0] + 4
+        length = _unpack_from_strict('<I', data, off)[0] + 4
         return {'file_offset': off, 'bytes': data[off:off + length].hex()}
     before = data[offset - 15:offset]
     after = data[offset + len(body):offset + len(body) + 14]
