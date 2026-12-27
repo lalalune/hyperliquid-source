@@ -270,7 +270,7 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name, typ=None):
-    matches = [s for s in secs if s['name'] == name and s['type'] != 8]
+    matches = [s for s in secs if s['name'] == name and s['type'] not in (0, 8)]
     if len(matches) != 1 or (typ is not None and matches[0]['type'] != typ):
         raise ValueError('missing, duplicate or invalid section ' + name)
     return matches[0]
@@ -465,6 +465,22 @@ def select_callsite(rows, address, size):
 
 
 def tsv(headings, rows):
+    # csv.writer quotes cells containing a tab/newline/quote and
+    # stringifies None/bool/float cells, so the emitted TSV would
+    # read back as different values; refuse anything but exact
+    # str/int cells (and headings) with no quoting characters.
+    if type(headings) not in (list, tuple) or not headings or any(
+            type(h) is not str or any(c in h for c in '\t\r\n"')
+            for h in headings):
+        raise ValueError('invalid TSV heading')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headings) or any(
+                type(cell) not in (str, int)
+                or (type(cell) is str and any(c in cell for c in '\t\r\n"'))
+                for cell in row):
+            raise ValueError('invalid TSV rows')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(headings)
@@ -493,7 +509,33 @@ def _refuse_surrogate_text(value, active=()):
 
 
 def json_bytes(value):
-    _refuse_surrogate_text(value)
+    # json.dumps silently coerces int dict keys to strings (so
+    # {1: 'a', '1': 'b'} emits duplicate "1" keys and one value is
+    # dropped on read-back), tuples to arrays, and NaN/Infinity
+    # to invalid JSON tokens. Only exact JSON values are evidence.
+    def exact(v, active=()):
+        if v is None or type(v) in (bool, int):
+            return
+        if type(v) is str:
+            _refuse_surrogate_text(v)
+            return
+        if type(v) is list:
+            if id(v) in active:
+                raise ValueError('JSON requires acyclic values')
+            for item in v:
+                exact(item, active + (id(v),))
+            return
+        if type(v) is dict:
+            if id(v) in active:
+                raise ValueError('JSON requires acyclic values')
+            for key, item in v.items():
+                if type(key) is not str:
+                    raise ValueError('JSON requires exact text keys')
+                _refuse_surrogate_text(key)
+                exact(item, active + (id(v),))
+            return
+        raise ValueError('JSON requires exact values')
+    exact(value)
     return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode('ascii')
 
 
