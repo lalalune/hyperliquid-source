@@ -686,6 +686,9 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 rec_idx = w['relocations']['pointer'][1]
                 doc = json.loads(self.pinned_bytes(rec_path))
                 rec = doc['records'][rec_idx]
+                if 'differing_offsets' in rec:      # the liquidation group selectors of #3924 use shorter names
+                    rec = {**rec, 'non_relocation_difference_offsets': rec['differing_offsets'],
+                           'raw_equal_bytes': rec['raw_equal']}
                 comp = rec.get('comparison') if isinstance(rec.get('comparison'), dict) else (
                     doc.get('comparison') if len(doc['records']) == 1 and isinstance(doc.get('comparison'), dict) else None
                 )
