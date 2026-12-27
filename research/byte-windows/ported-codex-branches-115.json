@@ -665,28 +665,48 @@
       "boundary_basis": "Complete #115 FDE, three GOT callers, STT_FUNC, CIE, CFA and LSDA",
       "component": "action-dispatch",
       "end": 64865662,
-      "evidence": "research/work-items/RE-010-i3924-ad23-liquidate-plan/records.json",
+      "evidence": "research/work-items/RE-010-i3924-plan-placement-115/records.json",
       "id": "node115-i3924-ad23-liquidate-plan-3ddbe40",
       "label": "Liquidate arm 10 plan transposition (0x3ddbe40)",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-liquidate-plan/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "source": {
-        "body_sha256": "920104a00017752c89c6032f7f8b390e56554e95e46678669e9ca5b91db65d3e",
-        "encoding": "hex",
-        "length": 1854,
+        "path": "research/work-items/RE-010-i3924-plan-placement-115/linked.bin",
+        "encoding": "binary",
         "offset": 0,
-        "path": "research/work-items/RE-010-i3924-ad23-liquidate-plan/rebuilt.hex"
+        "length": 1854,
+        "body_sha256": "0c08a5433c8e17b91bc807f0119d0091cc09c5180b718a4bf75934be4b4fbf7e"
       },
-      "source_kind": "Rust 1.95.0 unplaced compiler object with ThinLTO",
+      "source_kind": "Rust object with target-assisted placement from peer callers and helper layout checks",
       "start": 64863808,
       "target": "node115",
-      "target_body_sha256": "0c08a5433c8e17b91bc807f0119d0091cc09c5180b718a4bf75934be4b4fbf7e"
+      "target_body_sha256": "0c08a5433c8e17b91bc807f0119d0091cc09c5180b718a4bf75934be4b4fbf7e",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 FDE, three GOT callers, STT_FUNC, CIE, CFA and LSDA",
+        "component": "action-dispatch",
+        "end": 64865662,
+        "evidence": "research/work-items/RE-010-i3924-ad23-liquidate-plan/records.json",
+        "id": "node115-i3924-ad23-liquidate-plan-3ddbe40",
+        "label": "Liquidate arm 10 plan transposition (0x3ddbe40)",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-liquidate-plan/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "920104a00017752c89c6032f7f8b390e56554e95e46678669e9ca5b91db65d3e",
+          "encoding": "hex",
+          "length": 1854,
+          "offset": 0,
+          "path": "research/work-items/RE-010-i3924-ad23-liquidate-plan/rebuilt.hex"
+        },
+        "source_kind": "Rust 1.95.0 unplaced compiler object with ThinLTO",
+        "start": 64863808,
+        "target": "node115",
+        "target_body_sha256": "0c08a5433c8e17b91bc807f0119d0091cc09c5180b718a4bf75934be4b4fbf7e"
+      }
     },
     {
       "id": "node115-i3924-ad23-liquidgroup-262bc00",
@@ -743,23 +763,43 @@
       "start": 46060144,
       "end": 46062754,
       "target_body_sha256": "e0914995faff6a8d34b9156279b9fa7a89c132df8f76877add031014d6fef428",
-      "evidence": "research/work-items/RE-010-i3924-ad23-reassess/records.json",
-      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-i3924-reassess-placement/records.json",
+      "source_kind": "Rust object with target-assisted placement from peer callers and helper layout checks",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 driver STT_FUNC with CIE, CFA and LSDA checks",
       "source": {
-        "path": "research/work-items/RE-010-i3924-ad23-reassess/rebuilt.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-010-i3924-reassess-placement/linked.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 2610,
-        "body_sha256": "2265dea072e2791749b2ad2bae607aa6fb91602d5488d6eeb5f9dd1ea2b00016"
+        "body_sha256": "e0914995faff6a8d34b9156279b9fa7a89c132df8f76877add031014d6fef428"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-ad23-reassess/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3924-action-dispatch-reassess-2bed270",
+        "label": "Action dispatch central reassess_fees (0x2bed270)",
+        "target": "node115",
+        "component": "action-dispatch",
+        "start": 46060144,
+        "end": 46062754,
+        "target_body_sha256": "e0914995faff6a8d34b9156279b9fa7a89c132df8f76877add031014d6fef428",
+        "evidence": "research/work-items/RE-010-i3924-ad23-reassess/records.json",
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 driver STT_FUNC with CIE, CFA and LSDA checks",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-ad23-reassess/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 2610,
+          "body_sha256": "2265dea072e2791749b2ad2bae607aa6fb91602d5488d6eeb5f9dd1ea2b00016"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-ad23-reassess/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
