@@ -28,6 +28,10 @@ class ProvisionalLayout(unittest.TestCase):
 
     def test_registry(self):
         inputs = v.read(HERE / "inputs.json")
+        self.assertEqual(len({r["start"] for r in inputs}), len(inputs),
+                         "duplicate input start")
+        self.assertEqual(len({r["id"] for r in inputs}), len(inputs),
+                         "duplicate input id")
         data = (HERE / "placed.bin").read_bytes()
         for name in {r["shard"] for r in inputs}:
             rows = v.read(v.SHARDS / name)["windows"]
@@ -39,6 +43,9 @@ class ProvisionalLayout(unittest.TestCase):
                 self.assertEqual(before["component"], row["component"])
                 self.assertEqual(before["dependency"], row["dependency"])
                 pos = row["source"]["offset"]
+                self.assertTrue(0 <= pos
+                                and pos+row["source"]["length"] <= len(data),
+                                "source slice outside placed.bin")
                 self.assertEqual(row["target_body_sha256"], v.digest(data[pos:pos+row["source"]["length"]]))
                 self.assertFalse(row.get("relocations"))
 
