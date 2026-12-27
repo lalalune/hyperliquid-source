@@ -192,13 +192,13 @@ def manager_op(manager, dest, src, op):
                                          MANAGER_CLONE,
                                          MANAGER_NOOP_2,
                                          MANAGER_NOOP_3):
-        raise ValueError("manager op is not a pinned op: %r" % (op,))
+        raise ValueError("manager op is not a pinned op")
     if op == MANAGER_GET_TYPEINFO:
         # Validate the manager and the destination cell before
         # the store: an unknown manager crashed with KeyError
         # and a tuple/short dest with a raw TypeError/IndexError.
         if type(manager) is not int or manager not in MANAGER_TYPEINFO:
-            raise ValueError("unknown manager: %r" % (manager,))
+            raise ValueError("unknown manager")
         if type(dest) is not list or len(dest) != 1:
             raise ValueError("dest must be an exact one-element list")
         dest[0] = MANAGER_TYPEINFO[manager]
