@@ -32,6 +32,8 @@ class HlNodeDockerDelivery115Tests(unittest.TestCase):
         cls.sbom = json.loads((PACKET / "sbom.json").read_text(encoding="utf-8"))
 
     def test_manifest_and_live_verification(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3929-hl-node-docker-delivery/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'acceptance.sh', 'container-acceptance.log', 'container-trades.log', 'offline.log', 'sbom.json', 'verify.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 5)
         for expected, rel in entries:
