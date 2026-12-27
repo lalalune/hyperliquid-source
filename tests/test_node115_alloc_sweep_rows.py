@@ -48,6 +48,8 @@ class AllocSweepRows(unittest.TestCase):
             mod.compare(target, record["start"], bytes(code), f["relocations"], bytes.fromhex(f["exception_table"]))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-alloc-sweep-rows/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'gen.py', 'jobs.json', 'names.json', 'offline.log', 'rebuild.py', 'records.json', 'register.py', 'rust-toolchain.toml', 'src/bin/a20_w0.rs'])
         for line in (ITEM / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM / name).read_bytes()).hexdigest(), digest, name)
