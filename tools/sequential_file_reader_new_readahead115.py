@@ -224,6 +224,17 @@ bases, not real pointers; the buffer bytes are
 uninitialised new char[] and are modelled as a size, not
 content.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import random
@@ -646,7 +657,7 @@ def verify_cases():
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
         for line in fh:
-            rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
+            rows.append(strict_dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
         inputs = json.loads(row["inputs_json"])
