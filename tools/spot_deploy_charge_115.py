@@ -194,8 +194,17 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<f", float(signed)) + (dest[4:] if dest is not None else bytes(12))
             return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
+            # divsd xmm, xmm/m64: the register form reads the
+            # source xmm low qword, not the like-numbered GPR.
             operand = self.operand(insn)
-            bits64 = self.read(operand, 64)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                bits64 = None if src is None else struct.unpack("<Q", src[:8])[0]
+            else:
+                bits64 = self.load(self.address(operand), 8)
+            if bits64 is None or self.xmm[reg] is None:
+                self.xmm[reg] = None
+                return
             left = struct.unpack("<d", self.xmm[reg][:8])[0]
             right = struct.unpack("<d", struct.pack("<Q", bits64))[0]
             result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
