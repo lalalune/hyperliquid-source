@@ -426,6 +426,55 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC5 and window[pos] & 0x7F == 0x79 and window[pos + 1] == 0xF7 and window[pos + 2] >> 6 == 3:
+        # AVX VMASKMOVDQU (VEX.128.66
+        # .0F F7 /r, pp=66, m-mmmm=0F,
+        # VEX.vvvv must be 1111): data
+        # source xmm is ModRM reg
+        # (VEX.R inverted), mask xmm
+        # is ModRM r/m; masked bytes
+        # are stored to memory at
+        # DS:RDI, so there is no ModRM
+        # memory operand (mod must be
+        # 3, otherwise #UD).  2-byte
+        # VEX form; the 3-byte form is
+        # handled below.  L=1, pp other
+        # than 66, VEX.vvvv other than
+        # 1111, a legacy prefix or REX
+        # before the VEX prefix, and
+        # the EVEX and legacy SSE2
+        # maskmovdqu forms are all
+        # rejected here (native #UD
+        # for L/pp/vvvv/mod!=3).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        mod_rm = window[pos + 2]
+        pos += 3
+        return finish("vmaskmovdqu", ("x", ((mod_rm >> 3) & 7) | vex_r),
+                      ("x", mod_rm & 7), 16)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x7F == 0x79 and window[pos + 2] == 0xF7 and window[pos + 3] >> 6 == 3:
+        # AVX VMASKMOVDQU, 3-byte VEX
+        # form (VEX.128.66.0F F7 /r):
+        # same semantics as the 2-byte
+        # form above, with inverted
+        # R/B extension bits for the
+        # data source (ModRM reg) and
+        # mask (ModRM r/m) xmm regs;
+        # VEX.W is ignored by the CPU
+        # (W=1 verified natively to
+        # execute identically) and
+        # VEX.X has no index operand
+        # to extend.  m-mmmm other
+        # than 0F (0F38 F7 is a
+        # different instruction), L=1,
+        # pp other than 66, VEX.vvvv
+        # other than 1111 and mod!=3
+        # are rejected.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        mod_rm = window[pos + 3]
+        pos += 4
+        return finish("vmaskmovdqu", ("x", ((mod_rm >> 3) & 7) | vex_r),
+                      ("x", (mod_rm & 7) | vex_b), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1498,6 +1547,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmaskmovdqu":
+            # AVX VMASKMOVDQU (VEX.128
+            # .66.0F F7 /r): row.a is the
+            # data source xmm, row.b is
+            # the mask xmm; for each of
+            # the 16 bytes, if the sign
+            # bit of the mask byte is
+            # set, the source byte is
+            # stored to DS:RDI + index,
+            # otherwise that memory byte
+            # is left unchanged.  Source
+            # and mask are read before
+            # any store, so they may be
+            # the same register.  Native-
+            # verified incl. partial byte
+            # masking, high registers,
+            # the full 64-bit RDI address
+            # (a destination above 4 GiB)
+            # and #UD for L=1, wrong pp,
+            # VEX.vvvv != 1111 and a
+            # ModRM memory operand.
+            src = self.xmm[row.a[1]]
+            mask = self.xmm[row.b[1]]
+            base = self.regs[RDI] & MASK[8]
+            for index in range(16):
+                if mask >> (8 * index + 7) & 1:
+                    self.memory.write((base + index) & MASK[8], 1,
+                                      src >> (8 * index) & 0xFF)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
