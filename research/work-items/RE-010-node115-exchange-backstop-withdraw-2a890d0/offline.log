@@ -1,0 +1,24 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x2a890d0 backstop withdrawal: 538 bytes, raw equal 516, outside fields 514/514, 514 byte changes rejected
+  +0x0a6 0x27622f0 other body: node 630 bytes, build 133 (stand-in for the simulation)
+  +0x0de memcpy same import
+  +0x0fe memcpy same import
+  +0x14b 0x2a89500 other body: node 2816 bytes, build 361 (stand-in for the store)
+  +0x1d5 0x635de30 defined outside the build
+  +0x207 0x2444fa0 other body: node 938 bytes, build 958 (next node of a consumed B-tree map of 40-byte rows)
+0x559ff80 backstop withdrawal, second copy: 538 bytes, raw equal 519, outside fields 514/514, 514 byte changes rejected
+  +0x0a6 0x5491190 other body: node 4772 bytes, build 133 (stand-in for the simulation)
+  +0x0de memcpy same import
+  +0x0fe memcpy same import
+  +0x14b 0x55a12e0 other body: node 2816 bytes, build 361 (stand-in for the store)
+  +0x1d5 0x635de30 defined outside the build
+  +0x207 0x51e06d0 other body: node 938 bytes, build 958 (next node of a consumed B-tree map of 40-byte rows)
+0x55a01a0 backstop withdrawal, third copy: 538 bytes, raw equal 519, outside fields 514/514, 514 byte changes rejected
+  +0x0a6 0x5491190 other body: node 4772 bytes, build 133 (stand-in for the simulation)
+  +0x0de memcpy same import
+  +0x0fe memcpy same import
+  +0x14b 0x55a07e0 other body: node 2816 bytes, build 361 (stand-in for the store)
+  +0x1d5 0x635de30 defined outside the build
+  +0x207 0x51e06d0 other body: node 938 bytes, build 958 (next node of a consumed B-tree map of 40-byte rows)

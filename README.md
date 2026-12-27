@@ -91,8 +91,8 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 949 of 989 | 1,134 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 618 of 663 | 946 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,676 of 1,741 | 2,669 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,182 of 1,347 | 3,418 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,677 of 1,742 | 2,670 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,185 of 1,349 | 3,419 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 747 of 781 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 850 of 929 | 1,231 KB |
 
@@ -164,7 +164,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [eight ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | Vault and subaccount actions, trading and partial position closes. [Trigger-linked cancellations and nested vaults remain limited](src/hl-node/src/user_vaults.rs). |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [eight ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | Vault and subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). Nested vaults and some trigger links remain unsupported. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |

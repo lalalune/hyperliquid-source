@@ -64,12 +64,14 @@ fn swap(engine: &mut NodeEngine, world: &mut World) {
     std::mem::swap(&mut ledgers.books, &mut world.books);
     std::mem::swap(&mut ledgers.vaults, &mut world.vaults);
     std::mem::swap(&mut ledgers.spot, &mut world.spot);
+    std::mem::swap(&mut ledgers.triggers, &mut world.triggers);
 }
 
 /// Run an operation in a block of its own, then restart.
 fn run(dir: &Path, world: &mut World, fields: &[&str]) -> Option<String> {
-    // Blocks accept no linked orders, so the links are made between blocks.
-    if ["clock", "mark", "spot", "group", "peers", "children"].contains(&fields[0]) {
+    // Seed stored triggers and links between blocks. The following withdrawals
+    // use signed actions and the real checkpoint format for both stores.
+    if ["clock", "mark", "spot", "group", "peers", "children", "trigger"].contains(&fields[0]) {
         return world.run(fields);
     }
     let body = body(world, fields);
@@ -92,7 +94,19 @@ fn run(dir: &Path, world: &mut World, fields: &[&str]) -> Option<String> {
     let approved = engine.ledgers.agents.approve(ChainName::Local, world.now, account, 0, (key, false), None);
     assert_eq!(approved, Ok(Ok(())));
     let tx_payload = encode_payload(world.now, &[record]).unwrap();
-    engine.apply_block(NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).unwrap();
+    let block = |tx_payload| NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] };
+    if fields == ["transfer", "a1", "v0", "0", "0"] && !engine.ledgers.triggers.is_empty() {
+        // Break the pair immediately before the full withdrawal. The block
+        // must fail without committing the partial withdrawal or cancellations.
+        let child = engine.ledgers.triggers.cancel(&world.who("v0"), 109).unwrap();
+        let prior = engine.ledgers.encode();
+        let error = engine.apply_block(block(tx_payload.clone())).unwrap_err();
+        assert!(matches!(error, super::EngineError::BlockActions(ref why) if why.contains("these links")));
+        assert_eq!(engine.latest_height() + 1, height);
+        assert_eq!(engine.ledgers.encode(), prior);
+        engine.ledgers.triggers.insert(child);
+    }
+    engine.apply_block(block(tx_payload)).unwrap();
     let reply = match engine.last_action_results() {
         [ActionResult::Applied] => "1a2".into(),
         [ActionResult::Rejected(tag)] => format!("{tag:x}"),
@@ -133,4 +147,14 @@ fn vaults_match_node_115_in_signed_blocks_with_a_restart_after_each() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert!(differs.is_empty(), "{}", differs.join("\n\n"));
     assert_eq!(operations, 304);
+}
+
+#[test]
+fn vault_withdrawal_cancels_stored_children_across_restart() {
+    let dir = std::env::temp_dir().join(format!("hl-vault-stored-{}", std::process::id()));
+    let named = |text: &str| text.starts_with("stored_child\t");
+    let (counts, differs) = replay_with(LINKED, THREE_MARKETS, named, |world, fields| run(&dir, world, fields));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+    assert_eq!(counts, [1, 24]);
 }

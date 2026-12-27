@@ -1,0 +1,93 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 36594048,
+   "end": 36594575,
+   "role": "take the next level of a user's view and record the own orders on it",
+   "symbol": "_ZN16hl_re006_ob_book8own_scan10take_level17h39dac6fa7ea711daE",
+   "source_offset": 0,
+   "source_body_sha256": "359d1b1aa41559973d5c2c5d02c828a3163c8cc9025acc6b182835dbf516843a",
+   "target_body_sha256": "94bc1d8e80a1e1f9f2e27a5393006bf70abfc279dffa065d7729f8b2f1977e06",
+   "relocations": [
+    {
+     "offset": 176,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 238,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 406,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 523,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xb0",
+     "node": "0x2389af0",
+     "build": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h33a41ec63ea6afd3E",
+     "check": "other body: node 548 bytes, build 516",
+     "note": "rustc 1.95.0 B-tree Iter::next, registered as node115-w20-sysroot-mono-2389af0; same steps, this build places three blocks differently"
+    },
+    {
+     "offset": "0xee",
+     "node": "0x23ff510",
+     "build": "_ZN16hl_re006_ob_book5level5Level4view17h366e8cb0a2352861E",
+     "check": "body equal outside its fields (505 bytes)"
+    },
+    {
+     "offset": "0x196",
+     "node": "0x5962620",
+     "build": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he69e10a0165398e2E",
+     "slot": "0x64e4ea0",
+     "check": "other body: node 100 bytes, build 43",
+     "note": "RawVec::grow_one of the Rust library, registered as node115-coll-w12-5962620; the node has the growth inlined, this build calls it"
+    },
+    {
+     "offset": "0x203",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build",
+     "note": "_rjem_sdallocx, an external symbol of the harness"
+    },
+    {
+     "offset": "0x20b",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build",
+     "note": "_Unwind_Resume"
+    }
+   ],
+   "comparison": {
+    "bytes": 527,
+    "raw_equal_bytes": 509,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 507,
+    "equal_non_relocation_bytes": 507,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

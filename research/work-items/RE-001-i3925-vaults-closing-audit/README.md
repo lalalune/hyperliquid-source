@@ -64,3 +64,19 @@ P=research/work-items/RE-001-i3925-vaults-closing-audit
 python3 -B $P/audit.py
 python3 tools/run_tests.py --only tests/test_vaults_closing_audit_115.py
 ```
+
+## RE-001 #3925 · Archived destinations after placement
+
+At 48dfe9cedc9 the #115 closing audit stopped with
+`control accepted: a field destination changed`. Its control replaces
+0x641cf50 at 0x17fdca0+26 with 0x1. The old check compared the live masks
+against a subset of fields.tsv. Placement removed this mask, so the
+comparison never examined the changed destination.
+
+For each archived field absent from the live mask list, audit.py now decodes
+the pinned #115 instruction, checks its operand kind and resolves its target
+through the same section and GOT rules as the live fields. The original
+1,594 rows, frozen function list and negative control are unchanged. At this
+revision 1,591 archived destinations and three live masks were checked.
+[Offline rerun](placed.log) rejects all ten changes. This check concerns
+the historical 235-function set only. It does not enlarge the identity audit.

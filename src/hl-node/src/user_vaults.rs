@@ -10,9 +10,9 @@
 //! withdrawal may then cancel its orders and close a part of its positions
 //! (`RE-010-i3925-vaults-trading-whole-calls` and, for isolated positions,
 //! `RE-010-i3925-vaults-isolated-whole-calls`). The children of a cancelled order
-//! go with it (`RE-010-i3925-vaults-linked-whole-calls`). A withdrawal that would
-//! cancel an order linked to a stored trigger order refuses the block. No vault is
-//! the parent of another one.
+//! go with it (`RE-010-i3925-vaults-linked-whole-calls`), including stored
+//! trigger children whose links can be resolved in the cancelled subtree.
+//! No vault is the parent of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,6 +35,7 @@ use l1_shared::chain_ext::ChainKind;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_assets::{PerpAsset, Px, Side};
 use node115_orderbook::Book;
+use node115_orderbook::trigger::TriggerBook;
 use node115_orderbook::slab::OrderRecord;
 use node115_quantity_source::Context;
 use vaults::address::{CreateVaultRequest, caller_address};
@@ -103,6 +104,7 @@ fn equities(house: &PerpDexClearinghouse, held: &BTreeMap<Address, u64>) -> BTre
 /// The books of the main DEX during a withdrawal from `vault`.
 struct VaultBook<'a> {
     venue: &'a mut Venue,
+    triggers: &'a mut TriggerBook,
     perps: &'a PerpLedger,
     /// What the accounts hold of token 0.
     held: BTreeMap<Address, u64>,
@@ -115,19 +117,43 @@ struct VaultBook<'a> {
     stop: Option<String>,
 }
 
-/// Whether the cancel of an order finds every link of it and of its children in
-/// the book. Trigger orders are kept without their links. Children in a circle
-/// are not followed.
-fn links_are_known(book: &Book, oid: u64) -> bool {
+/// #115 0x23cdb30 descends through the children, including stored triggers.
+/// The checkpoint keeps the child IDs on the resting parent and peer IDs on
+/// triggers. Only follow a trigger peer if it is also removed in this pass.
+/// The market for a client ID cannot be recovered from the trigger row.
+fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64) -> Option<BTreeSet<u64>> {
     let (mut pending, mut seen) = (vec![oid], BTreeSet::new());
-    while let Some(oid) = pending.pop() {
-        let Some(order) = book.get_order(oid) else { return false };
-        if !seen.insert(oid) || perp_ledger::links_leave_the_book(book, order) {
-            return false;
+    let mut stored = BTreeSet::new();
+    while let Some(id) = pending.pop() {
+        if !seen.insert(id) {
+            return None;
         }
-        pending.extend(&order.child_oids);
+        if let Some(order) = book.get_order(id) {
+            if &order.user != user || triggers.get(id).is_some() {
+                return None;
+            }
+            for link in order.parent_oid.iter().chain(&order.peer_oid) {
+                if &book.get_order(*link)?.user != user {
+                    return None;
+                }
+            }
+            pending.extend(&order.child_oids);
+        } else {
+            let trigger = triggers.get(id)?;
+            if &trigger.user != user || trigger.cloid.is_some() {
+                return None;
+            }
+            stored.insert(id);
+        }
     }
-    true
+    for &id in &stored {
+        if let Some(peer) = triggers.get(id)?.peer_oid {
+            if peer == id || !stored.contains(&peer) || triggers.get(peer)?.peer_oid != Some(id) {
+                return None;
+            }
+        }
+    }
+    Some(stored)
 }
 
 impl VaultBook<'_> {
@@ -138,17 +164,22 @@ impl VaultBook<'_> {
 
     fn try_cancel(&mut self, order: RestingOrder, ledger: &mut Context) -> Result<u8, String> {
         let asset = PerpAsset(order.asset);
-        match self.venue.ex.perp_books.get(&asset) {
-            Some(book) if book.get_order(order.id).is_some() => {
-                if !links_are_known(book, order.id) {
-                    return Err("cancelling an order of a vault with these links is not implemented".into());
-                }
-            }
-            // It went with its parent.
-            _ => return Ok(0),
-        }
+        let Some(book) = self.venue.ex.perp_books.get(&asset).filter(|b| b.get_order(order.id).is_some()) else {
+            return Ok(0); // It went with its parent.
+        };
+        let stored = stored_children(book, self.triggers, &self.vault, order.id)
+            .ok_or("cancelling an order of a vault with these links is not implemented")?;
         let cancelled = self.venue.ex.cancel_perp_order(asset, &self.vault, order.id, &mut NoopOverflowSink, |_| {});
         let cancelled = cancelled.map_err(|error| format!("an order of a vault: {error:?}"))?;
+        // The exchange releases resting orders. Stored children hold no
+        // margin and each contributes one to the same open-order count.
+        if cancelled.is_some() {
+            for id in stored {
+                self.triggers.cancel(&self.vault, id).ok_or("missing trigger child")?;
+                let count = self.venue.ex.open_orders.counts.entry(self.vault).or_default();
+                *count = count.saturating_sub(1);
+            }
+        }
         self.reload(ledger)?;
         Ok(if cancelled.is_some() { 2 } else { 0 })
     }
@@ -253,6 +284,7 @@ impl Vaults {
     pub(crate) fn run(
         &mut self,
         venue: &mut Venue,
+        triggers: &mut TriggerBook,
         perps: &PerpLedger,
         spot: &mut SpotClearinghouse,
         moves: &mut Moves,
@@ -358,6 +390,7 @@ impl Vaults {
         let selector = SelectorState::default();
         let mut book = VaultBook {
             venue,
+            triggers,
             perps,
             held,
             vault,
@@ -605,6 +638,7 @@ mod tests {
         let err = vaults
             .run(
                 &mut venue,
+                &mut TriggerBook::new(),
                 &PerpLedger::default(),
                 &mut spot,
                 &mut Vec::new(),

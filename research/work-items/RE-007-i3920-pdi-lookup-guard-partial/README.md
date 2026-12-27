@@ -4,6 +4,9 @@ RE-007-i3920: query lookup guard before the 0x2a89500 hand-off (node #115 0x2a89
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Issue 3920 (dex-registry
 part list, shape `4d6bf6730f`). Independent Rust under MIT.
 
+Superseded: `RE-010-node115-exchange-backstop-withdraw-2a890d0` matches this function and its two copies. The registered row
+now points there; this packet stays as the record of the earlier candidate.
+
 Result
 ------
 
