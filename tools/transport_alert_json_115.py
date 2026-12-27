@@ -763,7 +763,7 @@ def caller_rows(image, targets):
     rows = []
     base, text = image.text_bytes()
     for target in targets:
-        for at in range(len(text) - 5):
+        for at in range(len(text) - 4):
             if text[at] in (0xE8, 0xE9) and base + at + 5 + struct.unpack_from("<i", text, at + 1)[0] == target:
                 owner = max(start for start in image.starts if start <= base + at)
                 rows.append(("%#x" % (base + at), "call" if text[at] == 0xE8 else "jmp", "%#x" % target, "%#x" % owner))
