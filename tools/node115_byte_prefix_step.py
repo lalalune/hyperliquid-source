@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Bind one byte-prefix step from node #115 without executing the capture."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -92,7 +107,7 @@ def inspect(data, authenticate=True):
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     if (text['address'], text['size'], text['offset'], text['flags']) != (0x1419300, 0x4fd7700, 0x1418300, 6):
         raise ValueError('unexpected text geometry')
     cies, fdes = eh_frame_records(data, secs)
@@ -102,7 +117,7 @@ def inspect(data, authenticate=True):
     cie = cies[CIE]
     if cie['augmentation'] != 'zR' or cie['fde_encoding'] != 0x1b:
         raise ValueError('CIE changed')
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
+    frame = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     def frame_record(va):
         p = frame['offset'] + va - frame['address']
         length = struct.unpack_from('<I', data, p)[0]
