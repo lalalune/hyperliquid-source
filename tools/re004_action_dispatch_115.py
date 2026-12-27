@@ -652,6 +652,12 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x5B and not repne:
+            # Packed int32 <-> single conversions by prefix:
+            # bare cvtdq2ps, 66 cvtps2dq, F3 cvttps2dq.
+            reg, rm = modrm(True)
+            name = "cvtps2dq" if opsize else "cvttps2dq" if rep else "cvtdq2ps"
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1247,6 +1253,27 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            source = self.vector(row.b)
+            lanes_out = []
+            for lane in range(4):
+                bits = (source >> (32 * lane)) & MASK[4]
+                if op == "cvtdq2ps":
+                    signed = bits - (1 << 32) if bits & SIGN[4] else bits
+                    lanes_out.append(struct.unpack(
+                        "<I", struct.pack("<f", float(signed)))[0])
+                else:
+                    value = struct.unpack(
+                        "<f", struct.pack("<I", bits))[0]
+                    if math.isnan(value) or value >= 2147483648.0 \
+                            or value < -2147483648.0:
+                        lanes_out.append(0x80000000)
+                    elif op == "cvttps2dq":
+                        lanes_out.append(int(value) & MASK[4])
+                    else:
+                        lanes_out.append(round(value) & MASK[4])
+            self.xmm[row.a[1]] = sum(
+                lane << (32 * index) for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
