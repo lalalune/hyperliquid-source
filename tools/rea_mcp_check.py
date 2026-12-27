@@ -79,6 +79,15 @@ def validate_initialize(result):
         raise RuntimeError(
             'REA server negotiated an unexpected protocol version: '
             f"{result.get('protocolVersion')!r}")
+    # The initialize result also carries the server's capabilities and
+    # identity; a result without them is not the handshake this check
+    # requested, however exact its protocol version spelling is.
+    if type(result.get('capabilities')) is not dict:
+        raise RuntimeError('REA initialize result carries no capabilities')
+    info = result.get('serverInfo')
+    if (type(info) is not dict or not _non_empty_str(info.get('name'))
+            or not _non_empty_str(info.get('version'))):
+        raise RuntimeError('REA initialize result carries no server identity')
     return result['protocolVersion']
 
 
@@ -135,6 +144,12 @@ def validate_binary_session(state, expected_version):
         if type(provider) is not dict or type(provider.get('id')) is not str:
             raise RuntimeError('analysis provider candidate is malformed')
         if provider['id'] == 'ghidra':
+            # Two ghidra candidates are two different providers claiming
+            # one identity: keeping the last attested whichever the
+            # server listed second, available or not.
+            if ghidra is not None:
+                raise RuntimeError(
+                    'REA server reported duplicate ghidra analysis providers')
             ghidra = candidate
     if ghidra is None:
         raise RuntimeError('REA server reported no ghidra analysis provider')
