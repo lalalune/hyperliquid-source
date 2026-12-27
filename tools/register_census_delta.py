@@ -98,6 +98,12 @@ def _data_rows(registry, what, prefix):
     # data_windows are not replaced by a census registration; a prefix row
     # hiding there would survive as a duplicate of the new code window.
     rows = registry.get("data_windows", [])
+    if type(rows) is not list:
+        _fail("%s data_windows is not a list of records" % what)
+    # Data windows are window rows too: a malformed one (no target or
+    # span) would otherwise survive the rewrite untouched, although
+    # every other row in the registry is validated before writing.
+    _rows(rows, what + " data window")
     for row in rows:
         if isinstance(row, dict) and isinstance(row.get("id"), str) \
                 and row["id"].startswith(prefix):
