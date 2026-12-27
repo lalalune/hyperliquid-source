@@ -382,6 +382,12 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x17:
+            # PTEST xmm1, xmm2/m128 (66 0F 38 17 /r): ZF/CF from the
+            # 128-bit AND / ANDN of the operands; no destination write.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("ptest", ("x", reg), rm, 16)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and not opsize and not repne and not rep:
@@ -1193,7 +1199,14 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
-        if op == "movss":
+        if op == "ptest":
+            left = self.xmm[row.a[1]] & ((1 << 128) - 1)
+            right = self.vector(row.b) & ((1 << 128) - 1)
+            self.zf = not (left & right)
+            self.cf = not (~left & right)
+            self.of = self.sf = self.pf = False
+            return
+        elif op == "movss":
             if row.a[0] == "x":
                 if row.b[0] == "x":
                     self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
