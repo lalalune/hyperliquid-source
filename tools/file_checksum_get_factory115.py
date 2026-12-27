@@ -82,6 +82,19 @@ import struct
 import sys
 from pathlib import Path
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -710,7 +723,7 @@ def generate(data, dest):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=_evidence_lines(__doc__)[0])
     parser.add_argument('--out', type=Path, default=None,
                         help='generate the evidence packet into DIR')
     parser.add_argument('--cases', type=int, default=CASE_COUNT,
