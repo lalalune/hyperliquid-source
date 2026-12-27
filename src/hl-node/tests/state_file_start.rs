@@ -268,6 +268,8 @@ fn blocks_run_on_a_state_file_with_or_without_a_restart() {
     let guard = changed.contains(&"begin_block_logic_guard");
     if guard {
         expected.insert(2, "begin_block_logic_guard");
+        // The last HLP cancel of the file is a year old.
+        expected.splice(1..1, ["post_only_until_time", "post_only_until_height"]);
     }
     assert_eq!(changed, expected);
     let advanced: BTreeSet<_> = uses().filter(|row| row.2 == Use::Advanced).map(|row| row.1).collect();

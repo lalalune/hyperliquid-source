@@ -34,6 +34,31 @@ fn accept(listener: &TcpListener) -> TcpStream {
     }
 }
 
+// INFERRED #115 RE-012-peer-ingress. A full root may still answer Peers
+// and Status. The selected address must make an independent greeting.
+fn decline(listener: &TcpListener, state: bool, limited: bool) {
+    let mut socket = accept(listener);
+    let hello: TcpGreeting = read_bincode_frame(&mut socket, 1000, 1000, Some(1000)).unwrap();
+    assert_eq!(hello.send_abci, state);
+    let reply = if limited {
+        AbciStreamGreeting::Kind5
+    } else {
+        AbciStreamGreeting::Kind4
+    };
+    write_bincode_frame(&mut socket, reply, 4001).unwrap();
+}
+
+fn refer(listener: &TcpListener, ip: Ipv4Addr) {
+    let mut socket = accept(listener);
+    assert_eq!(read_frame(&mut socket, 100, 100).unwrap().0, [1]);
+    let reply = net_utils::GossipRpcResponse::Peers(vec![net_utils::PeerEntry {
+        ip,
+        is_validator: true,
+        value: 0,
+    }]);
+    write_bincode_frame(&mut socket, reply, 4002).unwrap();
+}
+
 #[test]
 fn state_retry_expires_inside_the_delay_and_keeps_local_limits_terminal() {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
@@ -92,9 +117,6 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
     let (ip, bind) = (Ipv4Addr::LOCALHOST, None);
     let stream = TcpListener::bind((ip, 4001)).unwrap();
     let rpc = TcpListener::bind((ip, 4002)).unwrap();
-    let mut config = GossipConfigInner::default_for_chain(Chain::Mainnet, vec![ip]).unwrap();
-    config.split_client_blocks = true;
-    config.try_new_peers = false;
     let release = release::Release::authenticate(
         Chain::Mainnet,
         115,
@@ -113,8 +135,22 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
     let (next, _) = cluster.build_qc_chain(qc, vec![vec![]], &[0, 1, 2, 3, 4]);
     let following = encode_replay_block(&next[0].block, Some(&next[0].attachments)).unwrap();
     let out = std::env::temp_dir().join(format!("hl-handoff-{}", std::process::id()));
-    for fault in ["stale", "bad-parent", "valid", "two"] {
-        let count = NonZeroU64::new(if fault == "two" { 2 } else { 1 }).unwrap();
+    let mut cases = vec!["stale", "bad-parent", "valid", "two"];
+    if bind.is_some() {
+        cases.extend(["cached", "fresh", "limited", "bad-referral"]);
+    }
+    for fault in cases {
+        let cached = matches!(fault, "cached" | "limited" | "bad-referral");
+        let discovery = cached || fault == "fresh";
+        let root = if discovery { Ipv4Addr::new(127, 0, 0, 84) } else { ip };
+        let mut config = GossipConfigInner::default_for_chain(Chain::Mainnet, vec![root]).unwrap();
+        config.split_client_blocks = true;
+        config.try_new_peers = discovery;
+        let extra = discovery.then(|| {
+            (TcpListener::bind((root, 4001)).unwrap(), TcpListener::bind((root, 4002)).unwrap())
+        });
+        let (root_stream, root_rpc) = extra.as_ref().map_or((&stream, &rpc), |(s, r)| (s, r));
+        let count = NonZeroU64::new(if matches!(fault, "two" | "cached") { 2 } else { 1 }).unwrap();
         let state = admitted_at(&bytes, 11);
         let linked = state.l1_hash;
         let expected = format_hex_32(&state.abci_digest);
@@ -135,7 +171,11 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                         assert!(matches!(reply, net_utils::GossipRpcResponse::Peers(rows) if rows.is_empty()));
                     }
                 }
-                let mut initial = accept(&stream);
+                if cached {
+                    decline(root_stream, true, false);
+                    refer(root_rpc, ip);
+                }
+                let mut initial = accept(if cached { &stream } else { root_stream });
                 let greeting: TcpGreeting =
                     read_bincode_frame(&mut initial, 1000, 1000, Some(1000)).unwrap();
                 assert_eq!(
@@ -159,14 +199,14 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 write_bincode_frame(&mut initial, row(), 4001).unwrap();
                 write_bincode_frame(&mut initial, EvmKvsMsg::Done, 4001).unwrap();
                 assert_eq!(initial.read(&mut [0]).unwrap(), 0);
-                let mut status = accept(&rpc);
+                let mut status = accept(root_rpc);
                 assert_eq!(read_frame(&mut status, 100, 100).unwrap().0, [2]);
                 if let Some(local) = bind {
                     // The state socket has closed. The old peer's return
                     // check must still reach the listener during admission.
                     let mut check = crate::observe::dial(
                         std::net::SocketAddrV4::new(local, 4002),
-                        Some(ip),
+                        Some(if cached { ip } else { root }),
                         Duration::from_secs(2),
                     ).unwrap();
                     check.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
@@ -179,7 +219,21 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 if fault == "stale" {
                     return;
                 }
+                if discovery {
+                    decline(root_stream, false, fault == "limited");
+                    if fault == "limited" {
+                        return;
+                    }
+                    if !cached {
+                        refer(root_rpc, ip);
+                    }
+                }
                 let mut socket = accept(&stream);
+                if let Some(local) = bind {
+                    assert_eq!(socket.peer_addr().unwrap().ip(), local);
+                    let reply = crate::observe::rpc(local, Some(ip), net_utils::GossipRpcRequest::Peers).unwrap();
+                    assert!(matches!(reply, net_utils::GossipRpcResponse::Peers(rows) if rows.is_empty()));
+                }
                 let hello: TcpGreeting =
                     read_bincode_frame(&mut socket, 1000, 1000, Some(1000)).unwrap();
                 assert_eq!(
@@ -195,7 +249,7 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 let mut request = accept(&rpc);
                 assert_eq!(read_frame(&mut request, 100, 100).unwrap().0, [0, 51, 51]);
                 let mut parent = clients[0].clone();
-                if fault == "bad-parent" {
+                if matches!(fault, "bad-parent" | "bad-referral") {
                     parent.block.signature.limbs[0] ^= 1;
                 }
                 write_frame(
@@ -204,24 +258,29 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                     4002,
                 )
                 .unwrap();
-                if fault == "two" {
+                if count.get() == 2 {
                     write_frame(&mut socket, &following, 4001).unwrap();
                 }
             });
             let listeners = callbacks::Listeners::open(bind).unwrap();
+            let mut search = crate::observe::discovery::Search::default();
             let published = restore_from_roots(
                 config.clone(),
                 &out,
                 Some(&release),
                 DEFAULT_EVM_BYTES,
-                |_| panic!("unexpected referral lookup"),
+                |peer| {
+                    assert!(cached);
+                    assert_eq!(peer, root);
+                    search.for_state(&config, peer, bind)
+                },
                 |req| exchange(req, &listeners),
                 |vote, evidence| {
                     vote.height == 11
                         && vote.l1_hash == linked
                         && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
                 },
-                |_| panic!("unexpected retry"),
+                |_| assert!(cached),
             )
             .unwrap();
             finish(
@@ -229,10 +288,18 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 &out,
                 &config,
                 &listeners,
+                search,
                 Some((ChainName::Mainnet, release.index(), count)),
                 &mut output,
             )
         });
+        if discovery {
+            // No recursive Peers request or second lookup at the same root.
+            for listener in [root_rpc, &rpc, &stream] {
+                listener.set_nonblocking(true).unwrap();
+                assert_eq!(listener.accept().unwrap_err().kind(), io::ErrorKind::WouldBlock);
+            }
+        }
         let verified = out.join("verified");
         assert_eq!(fs::read(verified.join("state.rmp")).unwrap(), bytes);
         let text = String::from_utf8(output).unwrap();
@@ -243,11 +310,12 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
             .collect();
         assert_eq!(rows[0]["kind"], "startup_checkpoint");
         assert_eq!(rows[0]["abci_digest"], expected);
-        if matches!(fault, "valid" | "two") {
+        if matches!(fault, "valid" | "two" | "fresh" | "cached") {
             result.unwrap();
             assert_eq!(rows.len(), count.get() as usize + 1);
             let batch = &rows[1];
             assert_eq!(batch["kind"], "verified_batch");
+            assert_eq!(batch["peer"], ip.to_string());
             assert_eq!(batch["matched_checkpoint_root"], expected);
             assert_eq!(batch["first_round"], 51);
             assert_eq!(batch["last_round"], 52);
@@ -256,7 +324,7 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
             assert_eq!(batch["batch_verified"], true);
             assert_eq!(batch["network_root_verified"], false);
             assert_eq!(batch["executed"], false);
-            if fault == "two" {
+            if count.get() == 2 {
                 let next = &rows[2];
                 assert_eq!(next["checkpoint_height"], 11);
                 assert_eq!(next["checkpoint_round"], 50);
@@ -271,6 +339,8 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
             assert!(
                 error.contains(if fault == "stale" {
                     "stale hardfork"
+                } else if fault == "limited" {
+                    "no eligible peer accepted"
                 } else {
                     "NV admission"
                 }),
