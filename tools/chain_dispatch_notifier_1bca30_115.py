@@ -83,6 +83,10 @@ class LengthError_(ValueError):
 
 
 def _qword(value, name):
+    # MASK64 is the qword width: rebound, sizes wrapped
+    # at a foreign width.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -95,6 +99,12 @@ def append_checked(size, add):
     # size/add are size_t qwords: read at native width so a negative
     # spelling wraps huge and trips the guard instead of returning a
     # negative size; bool/float/subclass spellings refuse outright.
+    # MAX_STRING is the append bound: rebound upward, an
+    # oversize append passed the length guard.
+    if globals().get("MAX_STRING") != 0x3FFFFFFFFFFFFFFF or \
+            globals().get("SSO_CAPACITY") != 15 or \
+            globals().get("EXPECTED_SLOT") != 0x5D4D490:
+        raise ValueError("notifier constants are not pinned")
     _require_fields('LengthError_', 'MAX_STRING', '_qword')
     size = _qword(size, "append size")
     add = _qword(add, "append length")
