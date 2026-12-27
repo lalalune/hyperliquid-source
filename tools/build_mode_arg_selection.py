@@ -636,7 +636,7 @@ def generate(binary, outdir):
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     files = {
-        'records.json': json.dumps(payload, indent=1) + '\n',
+        'records.json': json.dumps(payload, indent=1, sort_keys=True) + '\n',
         'init_fn.objdump.txt': objdump_body(*INIT_FN),
         'args_ctor.objdump.txt': objdump_body(
             CTOR_FN, CTOR_FN + payload['bodies']['args_ctor']['size']),
