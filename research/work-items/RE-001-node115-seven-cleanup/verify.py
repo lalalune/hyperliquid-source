@@ -12,6 +12,18 @@ from replay import base, frame, frames, referent, resolve, sha
 from hip3 import compare
 import closure
 
+EXPECTED_PLAN_JSON_EXACT = {'prefix': 'node115-seven-cleanup-'}
+
+def plan_json_exact_mismatch(value):
+    return None if value == EXPECTED_PLAN_JSON_EXACT else 'plan.json'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if plan_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'plan.json'))):
+    raise AssertionError('plan.json exact mismatch')
+
+
 OLD = ITEMS/'RE-001-node115-evm-broadcaster/inventory.tsv'
 SCOPES = {
     'staking': [0x1da55e0,0x302bb60,0x302d670,0x302f100,0x3f3e810,0x3f41c10],
