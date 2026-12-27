@@ -28,6 +28,14 @@ This tool binds:
 The body of 0x1563fc0 is not read. The captured binary is not executed.
 objdump and readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import re
@@ -163,7 +171,7 @@ def fixed(data, va, expect):
     if type(expect) is not str:
         raise ValueError('fixed check requires an exact str expectation')
     try:
-        raw = bytes.fromhex(expect)
+        raw = strict_fromhex(expect)
     except ValueError:
         raise ValueError('fixed check requires a hex expectation') from None
     if not raw:
