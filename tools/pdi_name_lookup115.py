@@ -12,6 +12,17 @@ three noreturn shims), and compares every result with an independently
 written rule list. It never executes the captured binary and uses only the
 standard library plus tools/elf_index.py and tools/fde_extents.py.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -482,7 +493,7 @@ def run_body(insns, fx, slot_roles):
     flags = {'ZF': 0, 'SF': 0, 'CF': 0, 'OF': 0}
     trace = []
     heap_next = [HEAP_VA]
-    by_va = {ins.va: ins for ins in insns}
+    by_va = strict_dict_comp(((ins.va), (ins)) for ins in (insns))
     rip = BODY_START
 
     def addr_of(opnd):
@@ -1069,7 +1080,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         'sweep_mismatches': sweep_mismatches,
         'slot_call_sites': len(sites),
         'slot_call_site_fdes': len({o for _s, o in sites if o}),
-        'mutations': {name: result for name, result, _note in controls},
+        'mutations': strict_dict_comp(((name), (result)) for name, result, _note in (controls)),
         'random_sample': sample,
         'location': 'l1/src/asset/pdi.rs:32:14',
         'conclusion': ('the slot body linearly scans the front record name '
@@ -1087,7 +1098,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                      'sha256': BODY_SHA256},
         'slot': {'va': LOOKUP_SLOT, 'relocation': 'R_X86_64_RELATIVE',
                  'target': BODY_START},
-        'stubs': {f'{slot:#x}': role for slot, role in slot_roles.items()},
+        'stubs': strict_dict_comp(((f'{slot:#x}'), (role)) for slot, role in (slot_roles.items())),
         'rules': [
             'the count at front+0x10 gates everything: with zero records '
             'the page product is never computed and an overflowing page is '
@@ -1148,7 +1159,7 @@ def main():
         raise SystemExit('target digest mismatch: refusing to run')
     secs = sections(data)
     _cies, fde_rows = eh_frame_records(data, secs)
-    extents = {row['start']: (row['end'], row['lsda']) for row in fde_rows}
+    extents = strict_dict_comp(((row['start']), ((row['end'], row['lsda']))) for row in (fde_rows))
     if BODY_START not in extents or extents[BODY_START][0] != BODY_END:
         raise SystemExit('FDE extent for the body does not match the pin')
     body_off = va_to_offset(secs, BODY_START)
