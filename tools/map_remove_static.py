@@ -148,6 +148,17 @@ import os
 from pathlib import Path
 import re
 import struct
+
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
 import subprocess
 import sys
 import tempfile
@@ -890,7 +901,7 @@ def generate(binary, output):
         lines = []
         for role, (a, b, _) in list(OWNERS.items()) + \
                 list(BOUNDARIES.items()):
-            rows = [l for l in native.splitlines()
+            rows = [l for l in _evidence_lines(native)
                     if f'pc={a:016x}..{b:016x}' in l]
             if len(rows) != 1:
                 raise ValueError('native FDE disagreement')
