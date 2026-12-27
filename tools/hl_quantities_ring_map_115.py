@@ -654,6 +654,11 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if (reg & 7) not in (2, 3) or rm[0] == "r":
+                raise EvidenceError("unsupported 0fae group at %#x" % va)
+            return finish("ldmxcsr" if (reg & 7) == 2 else "stmxcsr", rm, None, 4)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1242,6 +1247,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("ldmxcsr", "stmxcsr"):
+            if op == "ldmxcsr":
+                self.mxcsr = self.memory.read(self.address(row.a), 4) & 0xFFBF
+            else:
+                self.memory.write(self.address(row.a), 4, getattr(self, "mxcsr", 0x1F80))
         else:
             self.step_vector(row, op)
         return row.next
