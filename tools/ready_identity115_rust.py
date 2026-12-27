@@ -4,6 +4,54 @@ import hashlib,json,random,struct,subprocess
 import evm_amount_scale as engine
 import tls_lock_id_static as native
 from fde_extents import eh_frame_records
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -102,7 +150,7 @@ def native_record(data):
   fs=[f for f in frames if f['start']==start];require(len(fs)==1 and fs[0]['end']==end,'Unique full owner FDE required')
   require(not any(f['start']<end and f['end']>start and f!=fs[0] for f in frames),'Overlapping native FDE')
   body=image.read(start,end-start);ins=list(cs.disasm(body,start));require(sum(i.size for i in ins)==len(body),'Incomplete native export')
-  owners.append(dict(role=name,start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]))
+  owners.append(dict(role=name,start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),export=[_ascii_ws_strip(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in ins]))
  code=image.read(0x154cd10,299)
  for at,h in [(0xe,'807f2001'),(0x21,'83f801'),(0x67,'64498b0e'),(0x75,'4839c1'),(0x7e,'488d4101'),(0x82,'64498906'),(0x9e,'4c8b7f18'),(0xa2,'448b6710'),(0xae,'4c8b7708'),(0xe8,'4c89f2'),(0xf1,'85c0'),(0x10b,'6449890e')]:
   require(code[at:at+len(bytes.fromhex(h))]==bytes.fromhex(h),'Ready scan/state opcode changed')
@@ -173,7 +221,7 @@ def verify(rustc,output):
  result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,fixtures=len(fixtures),corpus_sha256=hashlib.sha256(corpus_bytes).hexdigest(),state_pairs=4,alignments=8,evaluations=evaluations,mismatches=0,own_api_refusals=refusals,compiled_source_controls=controls,native_operand_controls=native_controls,own_code_bytes=len(body),own_code_instructions=len(ins),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,captured_executed=False,target_code_identity_measured=False,limits=original['limits'])
  (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
  (output/'corpus.jsonl').write_bytes(corpus_bytes)
- (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n',encoding='utf8',newline='\n')
+ (output/'own-rust.capstone.txt').write_text('\n'.join(_ascii_ws_strip(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in ins)+'\n',encoding='utf8',newline='\n')
  for row in original['owners']:(output/(row['role']+'.capstone.txt')).write_text('\n'.join(row['export'])+'\n',encoding='utf8',newline='\n')
  return result
 
