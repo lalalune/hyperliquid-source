@@ -235,13 +235,15 @@ OTHER_FLAG_STORES = (0x47832e9, 0x47849a8)   # +0x25c = 0 after indirect calls; 
 
 
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+               if s['type'] not in (0, 8) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
+    if off < 0 or off + size > len(data):
+        raise ValueError(f'file-backed mapping at {va:#x} is truncated')
     return off, data[off:off + size]
 
 
@@ -269,7 +271,7 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         rows.extend(struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]))
     return rows
@@ -290,7 +292,12 @@ def frame(fdes, va):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    rows = [s for s in sections(data) if s['name'] == '.text' and s['type'] not in (0, 8)]
+    if len(rows) != 1:
+        raise ValueError('missing or duplicate file-backed .text section')
+    sec = rows[0]
+    if sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.text section is truncated')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
