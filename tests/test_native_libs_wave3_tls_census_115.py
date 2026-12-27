@@ -46,6 +46,8 @@ class NativeLibsWave3TlsCensus115Tests(unittest.TestCase):
         proof = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(proof)
         proof.verify(self.mod)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-native-libs-wave3-tls-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'jemalloc061-stats-prof/Cargo.lock', 'jemalloc061-stats-prof/Cargo.toml', 'jemalloc061-stats-prof/src/lib.rs', 'licenses.json', 'rocksdb0210/Cargo.lock', 'rocksdb0210/Cargo.toml', 'rocksdb0210/src/lib.rs'])
         parsed = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(parsed), 11)
         for digest, rel_path in parsed:
