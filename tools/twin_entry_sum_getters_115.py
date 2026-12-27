@@ -20,6 +20,8 @@ The model takes plain data: an entry is a dict {"f10": int, "e50": int}
 where f10 stands for [F + 0x10] and e50 for [E + 0x50]. Missing keys raise
 KeyError, mirroring the native code's unchecked dereferences.
 """
+import os
+import sys
 
 MASK = (1 << 64) - 1
 
@@ -106,6 +108,19 @@ def run_getter(getter, outer):
 
 
 if __name__ == "__main__":
-    assert run_getter(getter_a, {"member788": {"sub30": {"entries": []}}}) == (1, 0)
-    assert run_getter(getter_b, {"member788": {"sub30": {"entries": []}}}) == (1, 0)
-    print("twin_entry_sum_getters_115 smoke OK")
+    try:
+        assert run_getter(getter_a, {"member788": {"sub30": {"entries": []}}}) == (1, 0)
+        assert run_getter(getter_b, {"member788": {"sub30": {"entries": []}}}) == (1, 0)
+        print("twin_entry_sum_getters_115 smoke OK")
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
