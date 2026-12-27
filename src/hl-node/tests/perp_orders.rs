@@ -235,7 +235,7 @@ fn a_block_that_would_trade_changes_nothing() {
     for (body, reason) in [
         (orders(cross(10_000)), "an order that trades is not implemented"),
         (orders(cross(9_900)), "an order that trades is not implemented"),
-        (orders(vec![Order { asset: 10_000, ..bid }]), "spot orders are not implemented"),
+        (orders(vec![Order { asset: 10_000, ..bid }]), "the spot market is not known"),
         (orders(vec![Order { order_type: trigger, ..bid }]), "trigger orders are not implemented"),
         (encode(vec![bid], Grouping::NormalTpsl, None), "order grouping is not implemented"),
         (encode(vec![bid], Grouping::P(1), None), "order grouping is not implemented"),

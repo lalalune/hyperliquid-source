@@ -482,11 +482,14 @@ impl NodeEngine {
                 triggers,
                 claims,
                 coverage,
+                spot_trades,
                 ..
             } = &mut self.ledgers;
 
             let phase2_reports = perps
                 .with_exchange(books, |venue, perps, _books| {
+                    // An approval of an agent reads the volumes.
+                    spot_trades.lend(venue);
                     let mut out = Vec::with_capacity(actions.len());
                     for (tx_index, context, user, version, action_id, payload) in actions {
                         let (action_tag, _, _) = core_writer_action_variant(action_id)
@@ -731,6 +734,7 @@ impl NodeEngine {
                             outcome,
                         });
                     }
+                    spot_trades.take_back(venue);
                     Ok(out)
                 })
                 .map_err(EvmL1EffectsError::Apply)?;

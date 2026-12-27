@@ -111,6 +111,7 @@ pub(crate) struct Targets<'a> {
     pub validators: &'a L1Validators,
     pub vaults: &'a Vaults,
     pub native: Option<usize>,
+    pub open_pairs: &'a mut BTreeSet<u64>,
     pub chain: ChainName,
     pub venue: &'a mut Venue,
     /// Whether there are orders that do not name their market.
@@ -350,6 +351,7 @@ impl Targets<'_> {
             ids: self.ids,
             books: self.books,
             venue: self.venue,
+            open_pairs: self.open_pairs,
             ..*self
         }
     }
@@ -392,7 +394,7 @@ impl Targets<'_> {
                 0 => Err("a decided vote on the EVM rebalance is not implemented".into()),
             },
             VoteKey::O(vote) => {
-                let Targets { perps, spot, ids, books, quotes, validators, vaults, native, chain, now, .. } = self;
+                let Targets { perps, spot, ids, books, quotes, validators, vaults, native, open_pairs, chain, now, .. } = self;
                 let parts = deployment.map_err(String::from).and_then(|deployment| {
                     Ok(Spot {
                         spot,
@@ -405,6 +407,7 @@ impl Targets<'_> {
                         perps,
                         vaults,
                         native,
+                        open_pairs,
                         chain: network(chain) as u8,
                         now,
                     })

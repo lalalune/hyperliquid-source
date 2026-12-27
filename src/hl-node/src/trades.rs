@@ -460,6 +460,19 @@ impl Live {
         &mut self.accounts.sub_accounts
     }
 
+    pub fn mode(&self) -> u8 {
+        self.mode
+    }
+
+    /// Spot balances are here only while spot orders run.
+    pub fn spot(&mut self) -> &mut clearinghouse::spot_clearinghouse::SpotClearinghouse {
+        &mut self.accounts.rewards.spot
+    }
+
+    pub fn account_state(&mut self) -> &mut AccountState {
+        &mut self.accounts
+    }
+
     /// Both fee credits and registrations change this state during a block.
     pub fn referrals(&mut self) -> &mut referral_code::State {
         &mut self.accounts.referrals

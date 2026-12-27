@@ -40,7 +40,7 @@ use exchange::hard_policy::HardPolicy;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
-use action_dispatch::checks::FROZEN_TOKEN;
+use action_dispatch::checks::{FROZEN_TOKEN, Market};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::{referral_code, set_referrer};
 use action_dispatch::selection::DispatchError;
@@ -88,6 +88,7 @@ use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::trades::{Due, Venue, advance, main_dex};
 use crate::spot_orders::{self, FIRST_SPOT_ASSET};
+use crate::spot_trades::{self, SPOT_ASSETS, SpotTrades};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
@@ -979,8 +980,9 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, collected_builder_fees, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, collected_builder_fees, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, spot_trades, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
+            spot_trades.lend(venue);
             venue.opening = opening;
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -1048,6 +1050,7 @@ impl Plan {
                 outcomes,
                 started,
                 deployment,
+                spot_trades,
                 has_twaps,
                 chain: self.chain,
                 staking: Staking {
@@ -1064,6 +1067,7 @@ impl Plan {
             let results = bundles::run(self.bundles, actions, clock, &mut state);
             std::mem::swap(state.venue.live.referrals(), referrals);
             referral_links.store(collected_builder_fees, state.venue);
+            state.spot_trades.take_back(state.venue);
             let results = results?;
             // #115 cancels those of the market. Stored ones do not name it.
             if state.triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
@@ -1203,6 +1207,7 @@ struct State<'a> {
     /// The queues of the EVM, when hl-node knows what fills them.
     l1_to_evm: &'a mut Option<L1ToEvm>,
     deployment: &'a mut Option<perp_deploy::Deployment>,
+    spot_trades: &'a mut SpotTrades,
     has_twaps: bool,
     freeze: &'a mut Freeze,
     disabled_nodes: &'a mut DisabledNodes,
@@ -1237,6 +1242,7 @@ impl State<'_> {
             validators: self.l1_validators,
             vaults: self.vaults,
             native: *native_token,
+            open_pairs: &mut self.spot_trades.open_pairs,
             chain: self.chain,
             venue: self.venue,
             unnamed_orders: self.has_twaps || !self.triggers.is_empty(),
@@ -1314,6 +1320,9 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
     };
     if !fee_tiers::is_due(chain, previous_ms, now_ms) {
         return Ok(());
+    }
+    if trading.fee_tiers.is_some() && ledgers.spot_trades.count_for_fees(fee_tiers::day(now_ms)) {
+        return Err("fees from the volume of spot trades are not implemented".into());
     }
     let supply = native_token(&ledgers.spot).and_then(|token| ledgers.spot.token_to_max_supply.get(&token)).copied();
     let level = |user: &Address| {
@@ -1951,6 +1960,7 @@ impl Planned {
                     },
                 }
             }
+            Step::Order(batch) if matches!(batch.first_market, Market::Spot(_)) => state.place_spot(signer, &batch)?,
             Step::Order(batch) => {
                 let builders = state.builder_terms(&signer, &batch)?;
                 std::mem::swap(&mut state.venue.ex.builder_approvals, state.approvals);
@@ -1990,6 +2000,50 @@ impl State<'_> {
 
     fn is_restricted(&self, user: &Address) -> bool {
         self.restricted.contains(user) || self.restricted.contains(&self.effective_user(user))
+    }
+
+    /// An order action whose first row is a spot order. The central entry `0x2c168e0` checks the
+    /// markets, then the frozen tokens; the consumer of spot orders does the rest.
+    fn place_spot(&mut self, user: Address, batch: &Batch) -> Result<ActionResult, String> {
+        if self.started.is_some() {
+            return Err("spot orders after a state file are not implemented".into());
+        }
+        let is_vault = |user: &Address| self.vaults.get(user).is_some();
+        if is_vault(&user) {
+            return Err("a spot order of a vault is not implemented".into());
+        }
+        if self.deployment.as_ref().is_some_and(|d| d.hip3_dexes().next().is_some()) && spot_trades::assets(batch).any(|asset| asset >= SPOT_ASSETS.end) {
+            return Err("a spot order with one of a HIP-3 DEX is not implemented".into());
+        }
+        let market = self.deployment.as_ref().and_then(|deployment| deployment.spot_market.as_ref());
+        let market = market.ok_or("the spot market is not known")?;
+        if let Err(tag) = spot_trades::select(batch, market.pairs.pairs.len(), self.perps.markets.len())? {
+            return Ok(ActionResult::Rejected(tag));
+        }
+        if self.is_frozen(&user, spot_trades::assets(batch)) {
+            return Ok(ActionResult::Rejected(FROZEN_TOKEN));
+        }
+        if self.perps.trading.as_ref().is_none_or(|trading| trading.fee_tiers.is_none()) {
+            return Err("the fees of spot trades are not known".into());
+        }
+        let context = self.venue.opening.apply(self.perps.order_context(user, self.time_ms)?);
+        let mut spot = spot_trades::Spot {
+            trades: self.spot_trades,
+            market,
+            quotes: self.quote_tokens.as_ref().ok_or("quote_token_to_status is not known")?,
+            balances: self.staking.spot,
+            books: self.books,
+            prices: &self.claims.prices.entry,
+        };
+        let placed = spot.place(self.venue, &context, batch, is_vault)?;
+        if placed.is_ok() {
+            // `0x3bf61d0` prices a token by its book. hl-node does not know the new price.
+            for asset in spot_trades::assets(batch).filter(|asset| SPOT_ASSETS.contains(asset)) {
+                let base = market.pairs.pairs[(asset - SPOT_ASSETS.start) as usize].base;
+                self.claims.prices.valuation.remove(&base);
+            }
+        }
+        Ok(placed.map_or_else(ActionResult::Rejected, ActionResult::Placed))
     }
 
     /// `0x2c202b0`, for actions that name markets: a frozen account can do nothing
@@ -2243,6 +2297,7 @@ mod tests {
     mod register_referrer;
     mod set_global;
     mod set_referrer;
+    mod spot_orders;
     mod state_clocks;
     mod state_orders;
 

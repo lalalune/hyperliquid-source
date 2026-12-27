@@ -1,0 +1,16 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+scenarios 49, operations 766, instructions 10840683
+operations: cancel 84, freeze 3, fund 74, halt 2, height 2, off 3, open 2, order 545, rates 36, refer 5, restrict 2, seed 1, sub 3, terms 4
+rows of orders: error 0x103 1, error 0x108 1, error 0x120 3, error 0x16e 6, error 0x195 3, error 0x62 3, error 0x63 3, error 0x64 2, error 0x66 3, error 0x67 1, error 0x69 2, error 0x6a 3, error 0x6b 3, error 0x75 2, error 0x78 6, error 0x84 1, error 0x85 1, error 0xc8/0 1, error 0xc8/1 24, error 0xc8/18 93, error 0xc8/6 33, error 0xc8/8 80, filled 168, resting 357
+control 0x2c202e9 85->84 (a frozen token of the pair rejects the action): frozen, line > order A 10000:0,5000000,20000000000,2
+control 0x2895082 85->84 (a bad price is reported before a bad size): row-checks, line > order A 10000:0,5000001,20000000001,2
+control 0x2d40c5c 84->85 (an action without rows is 0x6e): post-only-period, line > order A 10000:0,5000000,20000000000,2
+control 0x2c6b59b 84->85 (a pair against token 0 needs a row at +0x3fc8): closed-pair, line > order A 10000:0,5000000,20000000000,2 10001:0,200000000,500000000,2
+control 0x2c6b574 74->75 (whether the pair has that row): closed-pair, line > order A 10000:0,5000000,20000000000,2 10001:0,200000000,500000000,2
+control 0x2bb33cb 85->84 (the switch at +0xa72 is off, so a short balance cancels no other order): short-quote, line > order A 10000:0,5000000,20000000000,2
+control 0x3c0c958 84->85 (a fill is settled): deployer-share, line > order B 10001:1,199900000,12300000000,2
+control 0x3c167f1 74->75 (the fee of a taker with a discount): staked, line > order B 10000:1,5000000,23456000000,1
+control 0x3d4ea80 74->75 (the part of the fee for the deployer of the token): deployer-share, line > order B 10001:1,199900000,12300000000,2
+control 0x3c1065e 85->84 (what a fill adds to a fee cell): referred, line > order B 10000:1,5000000,23456000000,1
+control 0x23f0f7d 75->74 (an IOC order that traded gets no reason 8): sweep, line > order C 10000:0,5030000,90000000000,1
+OK

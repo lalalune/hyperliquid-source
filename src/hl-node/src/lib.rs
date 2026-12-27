@@ -68,6 +68,7 @@ mod spot_token_actions;
 pub mod spot_token_deployment;
 pub mod spot_pairs;
 mod spot_orders;
+pub mod spot_trades;
 mod spot_send;
 pub mod spot_state;
 pub mod state_start;

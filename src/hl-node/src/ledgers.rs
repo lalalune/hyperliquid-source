@@ -39,6 +39,7 @@ use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
 };
 
+use crate::spot_trades::SpotTrades;
 use crate::block_actions::ReplayLedger;
 use crate::agents::Agents;
 use crate::bridge_ledger;
@@ -153,6 +154,7 @@ pub(crate) struct Ledgers {
     /// `None` until a state gives them: hl-node does not know them otherwise, and a
     /// `spotSend` whose fee they decide refuses the block.
     pub quote_tokens: Option<QuoteTokenState>,
+    pub spot_trades: SpotTrades,
     /// The last height of the chain, and the votes on it.
     pub freeze: Freeze,
     pub hardfork: HardforkStart,
@@ -506,6 +508,7 @@ impl Ledgers {
             hardfork: HardforkStart::default(),
             disabled_nodes: DisabledNodes::default(),
             deployment: None,
+            spot_trades: SpotTrades::default(),
             l1_votes: None,
             outcomes: None,
             rewards: RewardCycle::default(),
@@ -668,6 +671,7 @@ impl Ledgers {
         let post_only = self.perps.prices.encode_post_only();
         let hlp_cancel = self.perps.prices.encode_hlp_cancel();
         let classes = Started::encode_classes(self.started.as_ref());
+        let spot_trades = self.spot_trades.encode();
         let mut order_builders = Vec::new();
         put(&mut order_builders, builder_rows(&self.books));
         // No file at all is the state before the first block, which counts every move.
@@ -678,7 +682,7 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &classes, &order_builders]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &classes, &order_builders, &spot_trades]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -690,6 +694,7 @@ impl Ledgers {
             sections.push(hlp_cancel);
             sections.push(classes);
             sections.push(order_builders);
+            sections.push(spot_trades);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -968,6 +973,9 @@ impl Ledgers {
                 order.builder = Some(OrderBuilder { recipient, fee, shares });
             }
         }
+        if !input.is_empty() {
+            out.spot_trades = SpotTrades::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -994,6 +1002,12 @@ mod tests {
 
     fn full() -> Ledgers {
         let mut l = Ledgers::new(CHAIN);
+        l.spot_trades = SpotTrades {
+            open_pairs: [3, 170].into(),
+            volumes: [([171; 20], (172, 173))].into(),
+            days: [(([171; 20], 174), (175, 176))].into(),
+            totals: [(174, (177, 178))].into(),
+        };
         let time = JailingTime { major: -3, seconds: 4, nanos: 5 };
         l.withdrawals.user_balances.insert([1; 20], u64::MAX);
         l.withdrawals.long_term_lockups.insert([2; 20], time);
@@ -1286,9 +1300,14 @@ mod tests {
         ledgers
     }
 
+    /// The state before the volumes of spot trades were stored.
+    fn without_spot_trades() -> Ledgers {
+        Ledgers { spot_trades: SpotTrades::default(), ..full() }
+    }
+
     /// The state before the builders of resting orders were stored.
     fn without_order_builders() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_spot_trades();
         ledgers.books.get_mut(&40).unwrap().find_order_mut(&[0xd; 20], 32).unwrap().builder = None;
         ledgers
     }
@@ -1632,6 +1651,7 @@ mod tests {
             without_post_only,
             without_hlp_cancel,
             without_order_builders,
+            without_spot_trades,
         ]
         .map(|state| state().encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
