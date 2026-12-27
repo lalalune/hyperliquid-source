@@ -97,6 +97,8 @@ def uses_of_source():
         block = block[:block.index("_ => Use::Kept")]
         for row in re.findall(r"([\d |]+) => Use::(\w+)", block):
             for index in row[0].split("|"):
+                if (state, int(index)) in out:
+                    raise SystemExit("duplicate use of %s %s in state_start.rs" % (state, index))
                 out[state, int(index)] = row[1]
         assert all(index <= last for (s, index) in out if s == state)
     return out
@@ -104,7 +106,12 @@ def uses_of_source():
 
 def uses_of_readme():
     rows = re.findall(r"^\| (exchange|locus) (\d+) \| `\w+` \| (Advanced|Read) \|", (HERE / "README.md").read_text(), re.M)
-    return {(state, int(index)): use for state, index, use in rows}
+    out = {}
+    for state, index, use in rows:
+        if (state, int(index)) in out:
+            raise SystemExit("duplicate use of %s %s in README.md" % (state, index))
+        out[state, int(index)] = use
+    return out
 
 
 def main():
