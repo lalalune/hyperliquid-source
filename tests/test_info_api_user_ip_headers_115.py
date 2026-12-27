@@ -11,6 +11,8 @@ PKT = ROOT / "research/work-items/RE-015-node115-info-api-user-ip-headers"
 
 class InfoApiUserIpHeaders115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-info-api-user-ip-headers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'census.py', 'observations.json', 'offline.log'])
         rows = [l.split(None, 1) for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(rows), 4)
         for digest, rel in rows:
