@@ -527,6 +527,12 @@ def decode(read, va):
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
             return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
+        if two == 0x3A and window[pos] in (0x4A, 0x4B) and opsize and not rep and not repne:
+            # SSE4.1 BLENDVPS/BLENDVPD (66 0F 3A 4A/4B): implicit xmm0 mask
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("blendvps" if three == 0x4A else "blendvpd", ("x", reg), rm, 16)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1791,6 +1797,16 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("blendvps", "blendvpd"):
+            size = 4 if op == "blendvps" else 8
+            mask = self.xmm[0]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for index in range(16 // size):
+                at = 8 * size * index
+                top = (mask >> (at + 8 * size - 1)) & 1
+                lanes |= ((right if top else left) >> at & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
