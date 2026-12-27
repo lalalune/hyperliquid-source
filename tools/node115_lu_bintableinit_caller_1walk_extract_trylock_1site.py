@@ -21,6 +21,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -970,12 +995,12 @@ def main(argv=()):
             0x63BCA98, 0x63BCAA7, 0x63BCAB6, 0x63BCAC3]
     check("scan all 8 slot compares are cmp",
           all(mnemonic_of(by_addr[a]) == "cmp" for a in slot),
-          str([(hex(a), mnemonic_of(by_addr[a])) for a in slot
+          str([(_hex_strict(a), mnemonic_of(by_addr[a])) for a in slot
                if mnemonic_of(by_addr[a]) != "cmp"]))
     check("scan reversed-operand slots 3 and 6",
           [a for a in slot
            if operands_of(by_addr[a]).startswith("%r8,")] == [0x63BCA89, 0x63BCAB6],
-          str([(hex(a), operands_of(by_addr[a])) for a in slot
+          str([(_hex_strict(a), operands_of(by_addr[a])) for a in slot
                if operands_of(by_addr[a]).startswith("%r8,")]))
     check("scan slot 7 compares memory directly",
           "cmp" in by_addr[0x63BCAC3] and "0x170(%rdi),%r8" in by_addr[0x63BCAC3])
@@ -1032,7 +1057,7 @@ def main(argv=()):
                   ("xor", "and", "mov", "movl", "add", "sub", "or", "lea")]
     check("eax writes exact list",
           eax_writes == [0x63BC76C, 0x63BC798],
-          str([hex(a) for a in eax_writes]))
+          str([_hex_strict(a) for a in eax_writes]))
 
     # .bss section check (own ELF parse): both referenced addresses inside.
     secs = sections(node)
