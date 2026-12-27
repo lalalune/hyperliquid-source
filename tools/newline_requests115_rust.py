@@ -1,4 +1,15 @@
 """Node115 newline request/state protocol; only newly compiled own code is interpreted."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
@@ -67,7 +78,7 @@ def own_machine(path):
 
 def evaluate(m,data,initial,actions,offset=0):
  m.reset();m.setreg(engine.RSP,engine.STACK_TOP);m.store(engine.STACK_TOP,8,engine.RET_MAGIC)
- saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
+ saved=strict_dict_comp(((r), (0x1122334400000000+r)) for r in ((engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)))
  for r,v in saved.items():m.setreg(r,v)
  buf=engine.BUFFER+24576+offset;script=engine.BUFFER+28672
  for i,b in enumerate(data):m.store(buf+i,1,b)
@@ -125,7 +136,7 @@ def native_record(data):
  return dict(target_sha256=SHA256,owners=owners,bindings=retained['ranges']['adapter115']['bindings'],retained_reference_source_base=retained['sourceBase'],scope='630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement.')
 
 def reference(data,initial,actions,alignment):
- fail=next((i for i,a in enumerate(actions) if a[0]),None);mutations={str(i):a[2] for i,a in enumerate(actions) if a[1]}
+ fail=next((i for i,a in enumerate(actions) if a[0]),None);mutations=strict_dict_comp(((str(i)), (a[2])) for i,a in (enumerate(actions)) if (a[1]))
  calls,final,status,flags=oracle.abstract_trace(data,initial,fail,alignment,mutations);result=[status,final,len(calls)]
  for call,flag in zip(calls,flags):
   if call=='indent':result.append([1,0x20202020,4,flag])
