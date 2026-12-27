@@ -11,7 +11,7 @@
 //! (`RE-010-i3925-vaults-trading-whole-calls` and, for isolated positions,
 //! `RE-010-i3925-vaults-isolated-whole-calls`). The children of a cancelled order
 //! go with it (`RE-010-i3925-vaults-linked-whole-calls`), including stored
-//! trigger children whose links can be resolved in the cancelled subtree.
+//! trigger children. A surviving trigger peer loses its link.
 //! No vault is the parent of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -119,7 +119,8 @@ struct VaultBook<'a> {
 
 /// #115 0x23cdb30 descends through the children, including stored triggers.
 /// The checkpoint keeps the child IDs on the resting parent and peer IDs on
-/// triggers. Only follow a trigger peer if it is also removed in this pass.
+/// triggers. Check both ends before releasing any margin. A peer outside
+/// the subtree survives without the link (RE-010-i3925-vaults-trigger-peer).
 /// The market for a client ID cannot be recovered from the trigger row.
 fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64) -> Option<BTreeSet<u64>> {
     let (mut pending, mut seen) = (vec![oid], BTreeSet::new());
@@ -148,7 +149,8 @@ fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64
     }
     for &id in &stored {
         if let Some(peer) = triggers.get(id)?.peer_oid {
-            if peer == id || !stored.contains(&peer) || triggers.get(peer)?.peer_oid != Some(id) {
+            let other = triggers.get(peer)?;
+            if peer == id || book.get_order(peer).is_some() || &other.user != user || other.peer_oid != Some(id) {
                 return None;
             }
         }
@@ -174,8 +176,13 @@ impl VaultBook<'_> {
         // The exchange releases resting orders. Stored children hold no
         // margin and each contributes one to the same open-order count.
         if cancelled.is_some() {
-            for id in stored {
-                self.triggers.cancel(&self.vault, id).ok_or("missing trigger child")?;
+            for &id in &stored {
+                let child = self.triggers.cancel(&self.vault, id).ok_or("missing trigger child")?;
+                if let Some(peer) = child.peer_oid.filter(|oid| !stored.contains(oid)) {
+                    let mut survivor = self.triggers.get(peer).ok_or("missing trigger peer")?.clone();
+                    survivor.peer_oid = None;
+                    self.triggers.insert(survivor);
+                }
                 let count = self.venue.ex.open_orders.counts.entry(self.vault).or_default();
                 *count = count.saturating_sub(1);
             }

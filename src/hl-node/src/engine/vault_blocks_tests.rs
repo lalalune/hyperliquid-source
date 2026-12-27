@@ -158,3 +158,30 @@ fn vault_withdrawal_cancels_stored_children_across_restart() {
     assert!(differs.is_empty(), "{}", differs.join("\n\n"));
     assert_eq!(counts, [1, 24]);
 }
+
+#[test]
+fn vault_withdrawal_unlinks_the_surviving_trigger_peer_across_restart() {
+    let vectors = include_str!("../../tests/data/vault_trigger_peer_115.tsv");
+    let dir = std::env::temp_dir().join(format!("hl-vault-peer-{}", std::process::id()));
+    for (child, survivor) in [(108, 109), (109, 108)] {
+        let name = format!("child_{child}");
+        let named = |text: &str| text.starts_with(&format!("{name}\t"));
+        let mut checked = 0;
+        let (counts, differs) = replay_with(vectors, THREE_MARKETS, named, |world, fields| {
+            let full = fields == ["transfer", "a1", "v0", "0", "0"];
+            let before = full.then(|| world.triggers.get(survivor).unwrap().clone());
+            let result = run(&dir.join(&name), world, fields);
+            if let Some(mut expected) = before {
+                assert_eq!(expected.peer_oid.take(), Some(child));
+                assert_eq!(world.triggers.get(survivor), Some(&expected));
+                assert!(world.triggers.get(child).is_none());
+                checked += 1;
+            }
+            result
+        });
+        assert_eq!(counts, [1, 24]);
+        assert_eq!(checked, 1);
+        assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
