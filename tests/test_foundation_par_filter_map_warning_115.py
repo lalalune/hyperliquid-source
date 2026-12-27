@@ -27,6 +27,8 @@ class ParFilterMapWarningTests(unittest.TestCase):
         cls.computed = verify.analyze()
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-par-filter-map-warning/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'formatter.bin', 'formatters.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/global_constants/Cargo.toml', 'harness/global_constants/src/aws_name.rs', 'harness/global_constants/src/chain.rs', 'harness/global_constants/src/lib.rs', 'harness/global_constants/src/static_config.rs', 'harness/pfm/Cargo.toml', 'harness/pfm/src/lib.rs', 'harness/pfm/src/limited_display.rs', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'variants.py', 'verify.py'])
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
         self.assertGreaterEqual(len(lines), 16)
         for line in lines:
