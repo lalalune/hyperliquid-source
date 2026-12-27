@@ -53,6 +53,8 @@ def decode(code, va):
         c = bytearray(code)
         c[q + 1] = 0xef
         form = _base_decode(bytes(c), va)
+        if form["len"] > 15:
+            fail(f"instruction over the 15-byte length limit at {va:#x}")
         form["op"] = 0x0fd1
         form["bytes"] = bytes(code[:form["len"]])
         return form
