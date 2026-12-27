@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x0F and opsize and not rep and not repne:
+                # SSSE3 PALIGNR (66 0F 38 0F): concatenate dest:src and
+                # shift the 32-byte block right by imm8 bytes
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("palignr", ("x", reg), rm, 16, target=value)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "palignr":
+            dest = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            shift = row.target & 0xFF
+            window = (dest << 128) | src
+            self.xmm[row.a[1]] = (window >> (8 * shift)) & ((1 << 128) - 1) if shift < 32 else 0
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
