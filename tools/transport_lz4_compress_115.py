@@ -423,6 +423,23 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 3 and vex_pp == 1 and not vex_l and vex_w
+                and vex_op in (0xCE, 0xCF)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = "vgf2p8affineqb" if vex_op == 0xCE else "vgf2p8affineinvqb"
+            return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1254,6 +1271,47 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vgf2p8affineqb", "vgf2p8affineinvqb"):
+            data, matrix = self.xmm[row.cc], self.vector(row.b)
+            result = 0
+            for half in range(2):
+                rows = [(matrix >> (64 * half + 8 * index)) & 0xFF
+                        for index in range(8)]
+                for index in range(8):
+                    value = data >> (64 * half + 8 * index) & 0xFF
+                    if op == "vgf2p8affineinvqb" and value:
+                        inverse = 1
+                        base, exponent = value, 254
+                        while exponent:
+                            if exponent & 1:
+                                product, factor = 0, inverse
+                                for _ in range(8):
+                                    if factor & 1:
+                                        product ^= base
+                                    carry = base & 0x80
+                                    base = base << 1 & 0xFF
+                                    if carry:
+                                        base ^= 0x1B
+                                    factor >>= 1
+                                inverse = product
+                            product, factor = 0, base
+                            for _ in range(8):
+                                if factor & 1:
+                                    product ^= base
+                                carry = base & 0x80
+                                base = base << 1 & 0xFF
+                                if carry:
+                                    base ^= 0x1B
+                                factor >>= 1
+                            base = product
+                            exponent >>= 1
+                        value = inverse
+                    transformed = 0
+                    for row_index, row_bits in enumerate(rows):
+                        parity = bin(row_bits & value).count("1") & 1
+                        transformed |= parity << (7 - row_index)
+                    result |= (transformed ^ row.target) << (64 * half + 8 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
