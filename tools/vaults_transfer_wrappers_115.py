@@ -9,6 +9,21 @@ be refused.
     python3 tools/vaults_transfer_wrappers_115.py --out research/work-items/vaults-transfer-wrappers-115
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import bisect
 import hashlib
 import math
@@ -2475,13 +2490,13 @@ def structural_controls(image, k, cases):
         loose = Harness(image)
         del loose.machine.calls[key]
         wanted = {G_A: "lookup", G_B: "amount", G_C: "second", G_E: "enter", G_F: "widen", G_G: "forward", G_H: "key", G_I: "list", G_J: "pair"}[sub]
-        probe = next(c for c in pick[sub] if any(e[0] == wanted for e in SPECS[sub](c, k)[1]))
+        probe = _next_required((c for c in pick[sub] if any(e[0] == wanted for e in SPECS[sub](c, k)[1])), 'c matching any(e[0] == wanted for e in SPECS[sub](c, k)[1])')
         raises("callee %#x of %s removed" % (key, NAMES[sub]), lambda: loose.run(probe), Halt)
     for slot in (SLOT_C1, SLOT_D_CHECK, SLOT_D_RECORD, SLOT_ALLOC):
         loose = Harness(image)
         del loose.machine.slots[MARK_BASE + slot]
         sub = G_C if slot == SLOT_C1 else G_D
-        probe = next(c for c in pick[sub] if c.name in ("c-both-ok", "d-logged"))
+        probe = _next_required((c for c in pick[sub] if c.name in ("c-both-ok", "d-logged")), 'c matching c.name in ("c-both-ok", "d-logged")')
         raises("slot %#x (%s) removed" % (slot, SLOT_NAMES[slot]), lambda: loose.run(probe), Halt)
     trapped = Harness(image, {G_D: 0xCC})
     raises("entry byte of the logger replaced by int3", lambda: trapped.run(pick[G_D][0]), Halt)
