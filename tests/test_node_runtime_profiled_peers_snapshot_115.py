@@ -20,6 +20,7 @@ class ProfiledPeersSnapshot(unittest.TestCase):
         cls.record = json.loads((PACKET / "records.json").read_text())["records"][0]
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'build.sh', 'model-peers-snapshot.bin', 'model/Cargo.lock', 'model/Cargo.toml', 'model/base/Cargo.toml', 'model/base/src/lib.rs', 'model/logs/Cargo.toml', 'model/logs/src/lib.rs', 'model/node/Cargo.toml', 'model/node/src/connections.rs', 'model/node/src/main.rs', 'model/node/src/profiled_mutex.rs', 'model/sampler/Cargo.toml', 'model/sampler/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip("*")).read_bytes()
