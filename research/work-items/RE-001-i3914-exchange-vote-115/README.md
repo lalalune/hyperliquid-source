@@ -150,7 +150,7 @@ offsets separately, both memcpy loads, a repeated call destination, the
 source locations, the replacement tag checks, the register transfer and
 an exception-table landing pad.
 
-## Three typed helpers under alternate build settings
+## Four typed helpers under alternate build settings
 
 The paired iterator and library builds in [typed.py](typed.py) use the
 ordered harness and the build choices from [round insertion](../RE-001-i3914-round-insert-115/).
@@ -163,6 +163,7 @@ build, allowing different base and probe crate disambiguators for the library.
 | 0x238eed0 | Action to votes iterator | 554 | 538/538 |
 | 0x238f770 | Unit key to record iterator | 548 | 532/532 |
 | 0x2422a40 | Outer entry default | 294 | 270/270 |
+| 0x2dc4330 | Digest insertion | 996 | 952/952 |
 
 Four codegen units reproduce both iterators. Both panic edges in each
 iterator name navigate.rs at 534:47 and 161:36 and call unwrap_failed.
@@ -173,10 +174,32 @@ message, memcpy and expect_failed roles agree. The panic location
 **differs** at this site. Rust has base/src/lib.rs 211:63 and the node
 has entry.rs 64:17.
 
-[typed.json](typed.json) retains all three complete bodies, 14 four-byte
+For digest insertion the [identifier set model](../RE-001-node115-l1map-identifier-inserts/)
+keeps the occupied results of the deque and tree branches in separate
+options. The probe applies that construction to the ordered tracker's
+actual Digest and unit value. The occupied path uses insert, the vacant
+path gets a mutable reference from insert_entry, and the deque access
+uses indexing. Leaving in the inline(always) attribute produced 1,109
+bytes. Removing it gave the measured 996. The caller symbol agrees
+without removing any crate disambiguator.
+
+At +0x19d the call field leads to 0x23b5550, distinct from the identifier
+model's target 0x388cc70. The bounds message agrees, but Rust reports
+base/src/lib.rs 203:49 instead of entry.rs 64:17. Three of the six
+non-PLT direct callees of digest insertion agree outside their fields.
+The remaining three differ in length.
+
+| Callee | Probe bytes | Node bytes |
+| --- | ---: | ---: |
+| 0x244be40 | 958 | 938 |
+| 0x23b5550 | 402 | 403 |
+| 0x24c06d0 | 253 | 254 |
+
+[typed.json](typed.json) retains all four complete bodies, 25 four-byte
 fields, referenced data and normalized unwind records. Ranges, CIEs,
-personality, CFA, LSDA, types and call sites agree. These are separate
-builds. The main build remains at 19/23 direct helpers. Across the builds
-only digest insertion at 0x2dc4330 remains unmatched. No new window,
-caller equivalence or gate credit follows. Rebuild and mutation test
-commands are in [typed.log](typed.log).
+personality, CFA, LSDA, types and call sites agree. The main build
+remains at 19/23 direct helpers. Across separate builds all 23 have
+matching code outside compiler fields. This does not establish a
+single build, equivalence of the caller, or identity of the nested
+callees. No additional window or gate credit. Rebuild and mutation
+test commands are in [typed.log](typed.log).

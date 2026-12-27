@@ -111,7 +111,7 @@ class ExchangeVote(unittest.TestCase):
             compare(row)
             with self.subTest(address=hex(addr)):
                 with self.assertRaisesRegex(ValueError, "type"):
-                    compare(dict(row, name=row["name"].replace("VoteGlobalAction", "OtherGlobalThing")))
+                    compare(dict(row, name=row["name"].replace("6Digest", "6OtherX")))
                 with self.assertRaisesRegex(ValueError, "fixed bytes"):
                     compare(dict(row, body="%02x" % (int(row["body"][:2], 16) ^ 1) + row["body"][2:]))
                 with self.assertRaisesRegex(ValueError, "unwind"):
@@ -127,7 +127,8 @@ class ExchangeVote(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "navigation location"):
                         compare(bad)
                 else:
-                    bad["data"][bad["fields"][3][3]] = "wrong message"
+                    marker = next(name for _, kind, _, name in bad["fields"] if kind == 2)
+                    bad["data"][marker] = "wrong message"
                     with self.assertRaisesRegex(ValueError, "bounds"):
                         compare(bad)
 
