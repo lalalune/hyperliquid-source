@@ -145,6 +145,8 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
                 pos += end - start
 
     def test_manifest_binds_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-agent-json-serialize-partial/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/lib.rs', 'harness/util/Cargo.toml', 'harness/util/src/lib.rs', 'link-fields/README.md', 'link-fields/offline.log', 'offline.log', 'records.json', 'verify.py'])
         import hashlib
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
