@@ -58,6 +58,18 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _regular_packet_file(path):
+    """True only for a regular packet file, never a symlink.
+
+    Path.is_file() follows symlinks, so a symlinked packet entry
+    would be hashed/read as packet content while the bytes live
+    outside the packet. Reject links outright; missing paths and
+    directories still return False like is_file().
+    """
+    if path.is_symlink():
+        raise ValueError("symlinked packet file rejected: %s" % path)
+    return path.is_file()
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1457,7 +1469,7 @@ def read_packet(dest=PACKET):
     raw = {}
     for name in _PACKET_FILES + ('MANIFEST.sha256',):
         path = dest / name
-        if not path.is_file():
+        if not _regular_packet_file(path):
             raise ValueError(f'packet is missing {name}')
         raw[name] = path.read_bytes()
 
