@@ -292,6 +292,11 @@ COND = {0: lambda f: f[3], 1: lambda f: not f[3], 2: lambda f: f[0], 3: lambda f
         14: lambda f: f[1] or f[2] != f[3], 15: lambda f: not f[1] and f[2] == f[3]}
 
 
+# Flag indices each condition code reads: flags are [CF, ZF, SF, OF, PF].
+USES = {0: (3,), 1: (3,), 2: (0,), 3: (0,), 4: (1,), 5: (1,), 6: (0, 1), 7: (0, 1), 8: (2,), 9: (2,), 10: (4,), 11: (4,),
+        12: (2, 3), 13: (2, 3), 14: (1, 2, 3), 15: (1, 2, 3)}
+
+
 class Machine:
     """Evaluator over one input interval. Unknown values are None."""
 
@@ -636,8 +641,8 @@ class Machine:
             return None
         if code not in COND:
             fail(f"condition {code} at {self.pc:#x} is not modelled")
-        if code in (10, 11) and self.flags[4] is None:
-            return None  # PF undefined (mul / symbolic shift): jp/jnp unknown
+        if any(self.flags[i] is None for i in USES[code]):
+            return None  # a flag this condition reads is undefined (mul/shift): unknown, not a concrete taken/not-taken
         return COND[code](self.flags)
 
     def immediate(self, insn, size):
