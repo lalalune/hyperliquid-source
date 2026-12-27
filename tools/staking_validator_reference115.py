@@ -348,6 +348,66 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x9F == 0x91 and window[pos + 1] & 0x04 and (window[pos + 1] & 0x83) in (0x00, 0x81) and window[pos + 2] == 0x08 and window[pos + 3] == 0xC2:
+        # AVX512F/VL packed FP compare to mask,
+        # 128-bit unmasked (EVEX.128.0F C2 /r ib:
+        # W=0/pp=00 vcmpps, W=1/pp=66 vcmppd):
+        # dest is the k register in ModRM reg
+        # (EVEX.R/R' must be 11b, checked in the
+        # P0 mask), first source in EVEX.vvvv
+        # (cc low bits), second source in r/m,
+        # imm8 predicate after the operand (cc
+        # high bits).  Only aaa=0, z=0, b=0,
+        # L'L=00, V'=1 accepted (P2 exactly
+        # 0x08); second source above xmm15
+        # raises EvidenceError.  Disp8 scaled
+        # by 16 (m128 second source).
+        op = "vcmppd" if window[pos + 1] & 0x80 else "vcmpps"
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcmp register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("k", reg), operand, 16, cc=src | (imm8 << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1482,6 +1542,89 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcmpps", "vcmppd"):
+            # AVX512F/VL packed FP compare to
+            # mask, 128-bit unmasked
+            # (EVEX.128.0F C2 /r ib, W=0/pp=00
+            # vcmpps / W=1/pp=66 vcmppd): per
+            # lane the EVEX.vvvv source (row.cc
+            # low bits) is compared against the
+            # r/m source; imm8[4:0] is the FP
+            # predicate (0 eq, 1 lt, 2 le, 3
+            # unord, 4 neq, 5 nlt, 6 nle, 7 ord,
+            # 8 eq-or-unord, 9 nge, 10 ngt, 11
+            # false, 12 ordered-neq, 13 ge, 14
+            # gt, 15 true; 16-31 repeat the same
+            # results with signalling/quiet
+            # variants, which only affect the
+            # invalid exception these emulators
+            # do not model).  imm8[7:5] is
+            # ignored.  Unordered means either
+            # operand is a NaN; -0.0 equals +0.0.
+            # Result bit i goes to the dest k
+            # register (row.a), upper bits
+            # cleared; Machine carries
+            # self.k[0..7].  Native-verified
+            # for all 32 predicates, ps and pd,
+            # including NaN/inf/signed-zero.
+            first = self.xmm[row.cc & 15]
+            second = self.vector(row.b) & ((1 << 128) - 1)
+            imm8 = row.cc >> 8
+            if op == "vcmpps":
+                a_lanes = struct.unpack("<4f", first.to_bytes(16, "little"))
+                b_lanes = struct.unpack("<4f", second.to_bytes(16, "little"))
+            else:
+                a_lanes = struct.unpack("<2d", first.to_bytes(16, "little"))
+                b_lanes = struct.unpack("<2d", second.to_bytes(16, "little"))
+            pred = imm8 & 31
+            result = 0
+            for lane, (a, b) in enumerate(zip(a_lanes, b_lanes)):
+                if a != a or b != b:
+                    rel = "u"
+                elif a < b:
+                    rel = "l"
+                elif a == b:
+                    rel = "e"
+                else:
+                    rel = "g"
+                p = pred & 15
+                if p == 0:
+                    hit = rel == "e"
+                elif p == 1:
+                    hit = rel == "l"
+                elif p == 2:
+                    hit = rel in "le"
+                elif p == 3:
+                    hit = rel == "u"
+                elif p == 4:
+                    hit = rel != "e"
+                elif p == 5:
+                    hit = rel != "l"
+                elif p == 6:
+                    hit = rel not in "le"
+                elif p == 7:
+                    hit = rel != "u"
+                elif p == 8:
+                    hit = rel in "eu"
+                elif p == 9:
+                    hit = rel in "lu"
+                elif p == 10:
+                    hit = rel in "leu"
+                elif p == 11:
+                    hit = False
+                elif p == 12:
+                    hit = rel in "lg"
+                elif p == 13:
+                    hit = rel in "ge"
+                elif p == 14:
+                    hit = rel == "g"
+                else:
+                    hit = True
+                if hit:
+                    result |= 1 << lane
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
