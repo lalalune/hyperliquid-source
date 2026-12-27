@@ -13,6 +13,7 @@ PACKET = ROOT / 'research' / 'work-items' / 'RE-010-node115-action-dispatch-unwi
 
 class ActionDispatchUnwindLedgerTest(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['../../../tests/test_action_dispatch_unwind_ledger_115.py', 'README.md', 'action-drop.sh', 'collect.py', 'fixed-work.sh', 'ledger.py', 'ledger.tsv', 'objects.tsv', 'offline.log', 'packets.txt', 'padding.py', 'pdi-refresh.sh', 'summary.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
