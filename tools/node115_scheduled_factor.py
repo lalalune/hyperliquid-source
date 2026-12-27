@@ -260,15 +260,35 @@ CONDITIONS = {0x0: 'jo', 0x2: 'jb', 0x3: 'jae', 0x4: 'je', 0x5: 'jne', 0x6: 'jbe
 
 
 def branch(image, site, expected_condition, expected_target):
-    head = image.read(site, 2)
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode (or before a branch
+    # opcode) is ignored.  66h makes a near branch rel16.
+    legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
+    prefixes = []
+    i = 0
+    while True:
+        b = image.read(site + i, 1)[0]
+        if b in legacy:
+            prefixes.append(b)
+            i += 1
+        elif 0x40 <= b <= 0x4f and image.read(site + i + 1, 1)[0] in legacy:
+            i += 1  # ignored REX
+        elif 0x40 <= b <= 0x4f:
+            i += 1  # inert REX before a branch opcode
+            break
+        else:
+            break
+    head = image.read(site + i, 2)
     if 0x70 <= head[0] <= 0x7f:
-        raw = image.read(site, 2)
-        condition, disp = head[0] & 15, struct.unpack('<b', raw[1:])[0]
+        raw = image.read(site, i + 2)
+        condition, disp = head[0] & 15, struct.unpack('<b', raw[i + 1:])[0]
     else:
         need(head[0] == 0x0f and 0x80 <= head[1] <= 0x8f,
              'unsupported conditional branch')
-        raw = image.read(site, 6)
-        condition, disp = head[1] & 15, struct.unpack('<i', raw[2:])[0]
+        raw = image.read(site, i + (4 if 0x66 in prefixes else 6))
+        condition = head[1] & 15
+        disp = struct.unpack('<h' if 0x66 in prefixes else '<i', raw[i + 2:])[0]
+    need(len(raw) <= 15, 'conditional branch over the 15-byte length limit')
     name = CONDITIONS.get(condition)
     fallthrough = site + len(raw)
     target = fallthrough + disp
