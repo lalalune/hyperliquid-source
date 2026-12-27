@@ -1,0 +1,62 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x58eeb20 display row of a resting trailing spot order: 1889 bytes, raw equal 1687, outside fields 1657/1657, 1657 byte changes rejected
+  +0x031 0x58ecac0 other body: node 1569 bytes, build 6
+  +0x0bc 0x451210 data equal (16 bytes)
+  +0x0c4 0x450170 data equal (16 bytes)
+  +0x0d7 0x91b7c0 data equal (2048 bytes)
+  +0x13e 0x3c087b0 defined outside the build
+  +0x1af 0x45a1d0 data equal (4 bytes)
+  +0x1bb 0x168a370 body equal outside its fields (183 bytes)
+  +0x1d9 0x45a124 data equal (4 bytes)
+  +0x1e5 0x168a370 body equal outside its fields (183 bytes)
+  +0x1fb 0x1689420 body equal outside its fields (266 bytes)
+  +0x207 0x433517 data equal (3 bytes)
+  +0x217 0x141e3a0 body equal outside its fields (408 bytes)
+  +0x28e 0x451210 data equal (16 bytes)
+  +0x296 0x450170 data equal (16 bytes)
+  +0x2ac 0x91b7c0 data equal (2048 bytes)
+  +0x2cd 0x5a20e80 other body: node 1675 bytes, build 6
+  +0x34b 0x6355830 defined outside the build
+  +0x35b 0x7db4e9 data equal (1 bytes)
+  +0x365 0x7db4e1 data equal (9 bytes)
+  +0x389 0x451210 data equal (16 bytes)
+  +0x395 0x450170 data equal (16 bytes)
+  +0x3ad 0x458f20 data equal (8 bytes)
+  +0x3ce 0x4592b0 data equal (8 bytes)
+  +0x3d8 0x63efe40 defined outside the build
+  +0x417 0x451210 data equal (16 bytes)
+  +0x423 0x450170 data equal (16 bytes)
+  +0x43b 0x459510 data equal (8 bytes)
+  +0x45c 0x4592b0 data equal (8 bytes)
+  +0x466 0x63efe40 defined outside the build
+  +0x476 0x459010 data equal (8 bytes)
+  +0x484 0x459090 data equal (8 bytes)
+  +0x492 0x459090 data equal (8 bytes)
+  +0x4a6 0x459360 data equal (8 bytes)
+  +0x4c7 0x458d58 data equal (8 bytes)
+  +0x525 0x451210 data equal (16 bytes)
+  +0x52d 0x450170 data equal (16 bytes)
+  +0x543 0x91b7c0 data equal (2048 bytes)
+  +0x584 0x4497070 defined outside the build
+  +0x67e 0x64768d8 same location [l1/src/spot_meta.rs:119:33]
+  +0x684 0x1680c10 body equal outside its fields (25 bytes)
+  +0x68d 0x64768d8 same location [l1/src/spot_meta.rs:119:33]
+  +0x693 0x1680c10 body equal outside its fields (25 bytes)
+  +0x69c 0x64768d8 same location [l1/src/spot_meta.rs:119:33]
+  +0x6a2 0x1680c10 body equal outside its fields (25 bytes)
+  +0x6b5 0x6492f08 same location [l1/src/spot_meta.rs:590:25]
+  +0x6be 0x1680cbf body equal outside its fields (61 bytes)
+  +0x6c5 0x6476a30 same location [l1/src/spot_meta.rs:1055:9]
+  +0x6cb 0x1681e40 body equal outside its fields (25 bytes)
+  +0x6d4 0x6476a30 same location [l1/src/spot_meta.rs:1055:9]
+  +0x6da 0x1681e40 body equal outside its fields (25 bytes)
+  +0x6e3 0x6476678 same location [l1/src/spot_meta.rs:590:25]
+  +0x6ec 0x1680cbf body equal outside its fields (61 bytes)
+  +0x6fc 0x141e264 body equal outside its fields (21 bytes)
+  +0x709 0x5956600 other body: node 194 bytes, build 92
+  +0x711 0x1680cab body equal outside its fields (20 bytes)
+  +0x736 0x635de30 defined outside the build
+  +0x755 0x635de30 defined outside the build
+  +0x75d 0x63f0a50 defined outside the build
