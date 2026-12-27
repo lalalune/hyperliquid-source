@@ -36,6 +36,21 @@ flip fails the specific check); generate() authenticates first and
 regenerates records.json, frames.txt and the callee full-body export
 byte-for-byte.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -198,7 +213,7 @@ def analyze(data):
     extents = {f['start']: (f['start'], f['end']) for f in fdes}
 
     # --- the slot: section, relocation, initialised content ---
-    got = next(s for s in secs if s['name'] == '.got')
+    got = _next_required((s for s in secs if s['name'] == '.got'), "s matching s['name'] == '.got'")
     if (got['address'], got['address'] + got['size']) != GOT_RANGE:
         raise AssertionError('.got extent differs from its pin')
     if not (GOT_RANGE[0] <= SLOT < GOT_RANGE[1]):
