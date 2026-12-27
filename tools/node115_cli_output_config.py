@@ -324,7 +324,7 @@ def native_crosscheck(image, records, executable, cwd, artifact):
         text = p.stdout.decode('utf8')
         found = []
         for line in text.splitlines():
-            m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
+            m = re.match('^\\s*([0-9a-f]+):\\s+((?:[0-9a-f]{2}(?:\\s+|\\Z))+)', line, flags=re.ASCII)
             if m:
                 found.append((int(m[1], 16), bytes.fromhex(m[2])))
         expected = [(int(x['va'], 16), bytes.fromhex(x['bytes'])) for x in records['instructions'][label]]
