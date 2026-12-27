@@ -79,6 +79,9 @@ def helper_edges(image, text, helpers):
     base = image.secs[".text"]["address"]
     groups = [helper_candidates(image, text, model) for model in helpers]
     require(list(map(len, groups)) == [7, 3, 2], "helper candidates")
+    for group in groups:
+        distances = sorted(abs(a - START) for a in group)
+        require(distances[0] < distances[1], "helper ambiguity")
     clone, release, reply = [group[0] for group in groups]
     slots = {}
     for addr, (_, fields) in zip((clone, release, reply), helpers):
