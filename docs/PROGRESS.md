@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **76/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17496 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17519 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 7/23 | 30.43% |
-| Target .text bytes compared | 78,739,129/83,719,936 | 94.05063% |
-| Target .text bytes raw-equal | 77,332,016/83,719,936 | 92.36989% |
-| Target .text bytes relocation-qualified | 78,704,201/83,719,936 | 94.00891% |
+| Target .text bytes compared | 78,756,450/83,719,936 | 94.07132% |
+| Target .text bytes raw-equal | 77,349,376/83,719,936 | 92.39063% |
+| Target .text bytes relocation-qualified | 78,721,522/83,719,936 | 94.02960% |
 | Non-.text file-backed bytes compared | 20,444,786/22,176,096 | 92.19290% |
 | Non-.text file-backed bytes raw-equal | 20,444,786/22,176,096 | 92.19290% |
-| Whole-ELF bytes compared | 99,183,915/105,896,032 | 93.66160% |
-| Whole-ELF bytes raw-equal | 97,776,802/105,896,032 | 92.33283% |
+| Whole-ELF bytes compared | 99,201,236/105,896,032 | 93.67795% |
+| Whole-ELF bytes raw-equal | 97,794,162/105,896,032 | 92.34922% |
 | First-party .text bytes compared | 30,467,639/83,719,936 | 36.39233% |
-| Indexed unwind starts with a comparison window at the same address | 134,285/135,313 | 99.24028% |
+| Indexed unwind starts with a comparison window at the same address | 134,310/135,313 | 99.25876% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,394/17,496 | 99.42% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,417/17,519 | 99.42% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
-| node115 | rust-alloc | 7,320,931/7,480,094 (97.87%) | 5,940/11,111 (53.46%) | 11,108/11,111 (99.97%) |
-| node115 | rust-core | 7,754,580/7,939,454 (97.67%) | 11,031/21,273 (51.85%) | 21,272/21,273 (100.00%) |
-| node115 | rust-std | 517,438/535,032 (96.71%) | 609/1,262 (48.26%) | 1,262/1,262 (100.00%) |
+| node115 | rust-alloc | 7,329,631/7,488,755 (97.88%) | 5,950/11,120 (53.51%) | 11,117/11,120 (99.97%) |
+| node115 | rust-core | 7,756,628/7,941,502 (97.67%) | 11,036/21,278 (51.87%) | 21,277/21,278 (100.00%) |
+| node115 | rust-std | 517,735/535,329 (96.71%) | 610/1,263 (48.30%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,136,822/25,178,665 (95.86%) | 37,299/60,881 (61.27%) | 60,871/60,881 (99.98%) |
+| node115 | vendored-crates | 24,143,137/25,184,980 (95.86%) | 37,309/60,891 (61.27%) | 60,881/60,891 (99.98%) |
 
 ### Unmatched candidates with different extents
 
@@ -116,11 +116,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,739,129/83,719,936 bytes (94.05063%). Raw-equal positions: 77,332,016/83,719,936 (92.36989%). Whole ELF reproduced: no.
+Compared .text: 78,756,450/83,719,936 bytes (94.07132%). Raw-equal positions: 77,349,376/83,719,936 (92.39063%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,444,786/22,176,096 bytes (92.19290%). Raw-equal positions: 20,444,786/22,176,096 (92.19290%).
 
-Of 135,313 node #115 unwind-index entries, 134,285 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,310 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -129152,7 +129152,6 @@ Of 135,313 node #115 unwind-index entries, 134,285 start at the address of a com
 | [Exchange global vote: clear a passed round of a special action, second copy (0x53d6b30)](../research/work-items/RE-010-node115-exchange-vote-clear-53d6b30/census.json) | `0x53d6b30..0x53d6c4c` | Independent Rust 1.95.0 harness | 228/284 (80.28%) |
 | [Exchange backstop withdrawal, second copy (0x559ff80)](../research/work-items/RE-010-node115-exchange-backstop-withdraw-2a890d0/census.json) | `0x559ff80..0x55a019a` | Independent Rust 1.95.0 harness | 519/538 (96.47%) |
 | [Exchange backstop withdrawal, third copy (0x55a01a0)](../research/work-items/RE-010-node115-exchange-backstop-withdraw-2a890d0/census.json) | `0x55a01a0..0x55a03ba` | Independent Rust 1.95.0 harness | 519/538 (96.47%) |
-| [alloc (rustc 1.95.0) <Vec<(String, L1Map<String, String>)> as SpecFromIter<_, GenericShunt<Map<Cloned<slice::Iter<_>>, F>, Result<Infallible, E>>>>::from_iter (0x5b70fb0), called from Result::from_iter 0x50f91b0; Map::try_fold inlined, Cloned::try_fold 0x4fdd470 out of line; F and E are layout stand-ins](../research/work-items/RE-010-node115-exchange-checked-rows-5b70fb0/census.json) | `0x5b70fb0..0x5b712e4` | rustc-1.95.0 sysroot monomorphization | 781/820 (95.24%) |
 | [Exchange outcome settlement: price in 0..=1 or 'invalid settlement price', settle the outcome, then its fallback outcome at 0; on failure mark, report and remember the user (0x2c5bac0) [stand-in callees; the panic Location of the report is l1/src/exchange/impl_outcome.rs:355:50 in the node, the harness's own in the build]](../research/work-items/RE-010-node115-exchange-outcome-settlement-2c5bac0/census.json) | `0x2c5bac0..0x2c5be8e` | Independent Rust 1.95.0 harness | 926/974 (95.07%) |
 | [serde_json Value::serialize into a Vec<u8> JSON serializer (0x159ce70)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x159ce70..0x159d51e` | published-crate rebuild (serde_json 1.0.154 with preserve_order, rustc 1.95.0 ThinLTO, codegen-units 6 for the harness crate) | 1,594/1,710 (93.22%) |
 | [serde_json 1.0.154 Value::serialize<&mut Serializer<&mut Vec<u8>>> CGU variant 2 (0x173edc0, 1,919 B)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x173edc0..0x173f53f` | rustc 1.95.0 ThinLTO vendored crate section | 1,805/1,919 (94.06%) |
@@ -129205,6 +129204,32 @@ Of 135,313 node #115 unwind-index entries, 134,285 start at the address of a com
 | [Consensus: fold that signs one validator action (tag 0xc2, variant 2: address and time) per 40-byte row and writes the 360-byte results (0x294af20)](../research/work-items/RE-008-node115-jail-actions-fold/records.json) | `0x294af20..0x294b127` | Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO) | 496/519 (95.57%) |
 | [Consensus: next timeout of an owned ordered map whose signer is in a B-tree set; released timeouts are dropped on the way (0x294bd80)](../research/work-items/RE-008-node115-consensus-timeout-search/records.json) | `0x294bd80..0x294c08e` | Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO) | 750/782 (95.91%) |
 | [OrderWireSerde pretty JSON writer via Order::serialize. Both nested map entries differ in length.](../research/work-items/RE-010-i3912-order-pretty-115/comparison.json) | `0x2893980..0x2893c79` | first-party clean-room rebuild | 761/761 (100.00%) |
+| [alloc::vec::Vec::from_iter over the owning L1Map values, called at 0x44771f8 (0x3d73430)](../research/work-items/RE-002-i11390-ring-values-3d73430/records.json) | `0x3d73430..0x3d73cf1` | Rust 1.95.0 ThinLTO object placed using registered helpers and observed GOT and unwind bindings | 2,241/2,241 (100.00%) |
+| [Rust lazy Storage::get_or_init_slow for the logging context (0x4752e40)](../research/work-items/RE-002-i11390-log-context-tls/records.json) | `0x4752e40..0x4752f69` | Rust 1.95.0 ThinLTO, 9 PC-relative bindings and one verified TLSGD to local-exec pair | 297/297 (100.00%) |
+| [core::ptr::drop_in_place for ActionTracker with a String and two small-or-tree maps, layout model (0x38fb430)](../research/work-items/RE-002-node115-action-tracker-drop/records.json) | `0x38fb430..0x38fb638` | Rust 1.95.0 nested map drop, layout-equivalent types, ThinLTO, observed ELF placement | 520/520 (100.00%) |
+| [Client tree value drop with two counted senders and collection tail (0x51c3c40)](../research/work-items/RE-002-i11390-client-value-51c3c40/records.json) | `0x51c3c40..0x51c3e16` | Rust 1.95.0 ThinLTO object placed using observed helper, GOT and PLT addresses | 470/470 (100.00%) |
+| [core::ptr::drop_in_place for a context container with shared parameters, local message and frame stack, layout model (0x563a360)](../research/work-items/RE-002-node115-context-container-drop/records.json) | `0x563a360..0x563a526` | Rust 1.95.0 context container drop, layout-equivalent types, ThinLTO, observed ELF placement | 454/454 (100.00%) |
+| [Rust alloc VecDeque drop over 32-byte batches containing vectors of 632-byte rows (0x2501790)](../research/work-items/RE-002-node115-row-deque-drop/records.json) | `0x2501790..0x2501a87` | Rust 1.95.0 VecDeque destructor, layout-equivalent row and buffer types, ThinLTO, observed GOT placement | 759/759 (100.00%) |
+| [VecDeque owning iterator collecting 80-byte rows with inline cleanup (0x23490c0)](../research/work-items/RE-002-i11390-ring-owned-80-inline/records.json) | `0x23490c0..0x23495d2` | Rust 1.95.0 ThinLTO object placed using observed drop, GOT and unwind addresses | 1,298/1,298 (100.00%) |
+| [VecDeque owning iterator collecting 80-byte rows with inline cleanup (0x235b860)](../research/work-items/RE-002-i11390-ring-owned-80-inline/records.json) | `0x235b860..0x235bd72` | Rust 1.95.0 ThinLTO object placed using observed drop, GOT and unwind addresses | 1,298/1,298 (100.00%) |
+| [Flattened compact JSON log proxy over address, topics and data (0x50b4120)](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x50b4120..0x50b423b` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 283/283 (100.00%) |
+| [Vec of borrowed BTreeMap entries with 20-byte keys and 88-byte values (0x234bec0)](../research/work-items/RE-002-i11390-tree-refs-234bec0/records.json) | `0x234bec0..0x234c1d2` | Rust 1.95.0 ThinLTO object placed using observed source location, GOT and unwind addresses | 786/786 (100.00%) |
+| [serde_json 1.0.154 SerializeMap::serialize_entry over str and the Normal or Fallback update_class enum (0x50983d0)](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x50983d0..0x50985f0` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 544/544 (100.00%) |
+| [Vec collector of 32-byte tagged rows from a borrowed iterator (0x2345780)](../research/work-items/RE-002-i11390-tagged-rows-2345780/records.json) | `0x2345780..0x23459b9` | Rust 1.95.0 ThinLTO object placed using observed find_map, reserve, GOT and unwind addresses | 569/569 (100.00%) |
+| [serde derived Entry<BookOrder> reader over serde_json StrRead, Spot slab (0x4219a10)](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x4219a10..0x4219d8d` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 893/893 (100.00%) |
+| [Rayon owned StackJob::execute via LockLatch (0x565dd80)](../research/work-items/RE-002-i11389-rayon-owned-jobs/records.json) | `0x565dd80..0x565e01b` | Rust 1.95.0 ThinLTO, Rayon 1.10.0 and rayon-core 1.12.1 with an owned capture and optional result model, RELA placement and IE to LE relaxation | 667/667 (100.00%) |
+| [Rayon owned StackJob::execute via SpinLatch (0x56696e0)](../research/work-items/RE-002-i11389-rayon-owned-jobs/records.json) | `0x56696e0..0x56699fa` | Rust 1.95.0 ThinLTO, Rayon 1.10.0 and rayon-core 1.12.1 with an owned capture and optional result model, RELA placement and IE to LE relaxation | 794/794 (100.00%) |
+| [Vec element drop for 224-byte entries with nested payload and optional set (0x5b4ae00)](../research/work-items/RE-002-i11390-vec-entry-drop-5b4ae00/records.json) | `0x5b4ae00..0x5b4afd7` | Rust 1.95.0 ThinLTO object placed using observed destructor, iterator, GOT and unwind addresses | 471/471 (100.00%) |
+| [serde_core 1.0.229 Serialize for a pretty JSON pair of u64 values using itoa 0x2caca90](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x22f7460..0x22f774d` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 749/749 (100.00%) |
+| [serde_core 1.0.229 Serialize for a pretty JSON pair of u64 values using itoa 0x2e06970](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x22f7ed0..0x22f81bd` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 749/749 (100.00%) |
+| [serde_core 1.0.229 Serialize for a pretty JSON pair of u64 values using itoa 0x25fba40](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x22f8440..0x22f872d` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 749/749 (100.00%) |
+| [serde_json 1.0.154 SerializeMap::serialize_entry over str and an eight-variant JSON-RPC error code (0x173e180)](../research/work-items/RE-001-i3906-foundation-serde-placement/offline.log) | `0x173e180..0x173e319` | Rust 1.95.0 vendored dependency placed with recorded node #115 destinations | 409/409 (100.00%) |
+| [core::ptr::drop_in_place for a Rayon worker result at 0x5641e30](../research/work-items/RE-002-i11390-job-result-drop/records.json) | `0x5641e30..0x5641f90` | Rust 1.95.0 with two PLT32 and five GOTPCREL placements | 352/352 (100.00%) |
+| [Vec of borrowed 32-byte rows from a lookup-filtered iterator, called at 0x2e1e61a (0x2383660)](../research/work-items/RE-002-i11390-borrowed-rows-2383660/records.json) | `0x2383660..0x23837f3` | Rust 1.95.0 ThinLTO object placed using observed lookup, reserve, GOT and unwind addresses | 403/403 (100.00%) |
+| [Vec collector over filtered 208-byte ring or tree rows, called at 0x2a4a0a4 and 0x2a4a2f9 (0x2350ba0)](../research/work-items/RE-002-i11390-filter-rows-2350ba0/records.json) | `0x2350ba0..0x2350ee4` | Rust 1.95.0 ThinLTO object placed using observed callback, iterator, reserve, GOT and unwind addresses | 836/836 (100.00%) |
+| [Rayon StackJob::execute for cross-registry install of a parallel collection (0x565c3f0)](../research/work-items/RE-002-i11389-rayon-cross-job/records.json) | `0x565c3f0..0x565c5ce` | Rust 1.95.0 ThinLTO, Rayon 1.10.0 and rayon-core 1.12.1 with a layout model, 20 relocation fields and a checked IE to LE relaxation | 478/478 (100.00%) |
+| [core::ptr::drop_in_place for the JSON rejection model at 0x2f08cc0](../research/work-items/RE-002-i11390-json-rejection-drop/records.json) | `0x2f08cc0..0x2f08dbc` | Rust 1.95.0 with two GOTPCREL and one PLT32 placements | 252/252 (100.00%) |
+| [Result collection via GenericShunt with 56-byte string map rows (0x5b70fb0)](../research/work-items/RE-002-i11390-shunt-rows-5b70fb0/records.json) | `0x5b70fb0..0x5b712e4` | Rust 1.95.0 ThinLTO object placed using observed fold, drop, reserve, GOT and unwind addresses | 820/820 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 517/517 (100.00%) |
