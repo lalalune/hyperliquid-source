@@ -70,6 +70,17 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -485,7 +496,7 @@ def _refuse_output_alias(binary, output, names):
     output = Path(output)
     candidates = [output / name for name in names]
     try:
-        candidates += [entry for entry in output.iterdir()
+        candidates += [entry for entry in _sorted_paths(output.iterdir())
                        if entry.name != binary.name]
     except OSError:
         pass
