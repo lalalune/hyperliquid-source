@@ -228,7 +228,10 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
                 "%s must be a dict keyed by exact integer indices" % name)
     if any(type(v) is not bool for v in probe_pass.values()):
         raise ValueError("probe_pass values must be bools")
-    if any(v not in ("sweep", "status6", "next")
+    # Exact strings only: membership invokes __eq__, so a
+    # foreign object answering True for 'sweep' spelled an
+    # outcome no driver returned.
+    if any(type(v) is not str or v not in ("sweep", "status6", "next")
            for v in driver.values()):
         raise ValueError(
             "driver outcomes must be 'sweep', 'status6' or 'next'")
