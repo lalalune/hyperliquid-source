@@ -405,6 +405,42 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex2 = window[pos]
+        vex2_v = (~(vex2 >> 3)) & 15
+        vex2_op = window[pos + 1]
+        if (window[pos + 2] >> 6 == 3
+                and ((vex2_op == 0x4B and (vex2 >> 2) & 1
+                      and (vex2 & 3) in (0, 1))
+                     or (vex2_op == 0x99 and not (vex2 >> 2) & 1
+                         and vex2_v == 0 and (vex2 & 3) in (0, 1)))):
+            rex = 0 if vex2 & 0x80 else 4
+            pos += 2
+            reg, rm = modrm(True)
+            if vex2_op == 0x4B:
+                name = "kunpckbw" if vex2 & 3 else "kunpckwd"
+                return finish(name, ("x", reg), rm, 16, cc=vex2_v)
+            return finish("ktestb" if vex2 & 3 else "ktestw",
+                          ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 1 and not vex_pp and window[pos + 3] >> 6 == 3
+                and ((vex_op == 0x4B and vex_l and not vex_w)
+                     or (vex_op == 0x99 and not vex_l and not vex_v))):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if vex_op == 0x4B:
+                return finish("kunpckdq", ("x", reg), rm, 16, cc=vex_v)
+            return finish("ktestd" if vex_w else "ktestq",
+                          ("x", reg), rm, 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1213,6 +1249,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("kunpckbw", "kunpckwd", "kunpckdq",
+                    "ktestb", "ktestw", "ktestd", "ktestq"):
+            if not hasattr(self, "kmask"):
+                self.kmask = [0] * 8
+            if op.startswith("kunpck"):
+                half = {"kunpckbw": 8, "kunpckwd": 16, "kunpckdq": 32}[op]
+                low = self.kmask[row.cc & 7] & ((1 << half) - 1)
+                high = self.kmask[row.b[1] & 7] & ((1 << half) - 1)
+                self.kmask[row.a[1] & 7] = low | high << half
+            else:
+                width = {"ktestb": 8, "ktestw": 16,
+                         "ktestd": 32, "ktestq": 64}[op]
+                mask = (1 << width) - 1
+                left = self.kmask[row.a[1] & 7] & mask
+                right = self.kmask[row.b[1] & 7] & mask
+                self.zf = left & right == 0
+                self.cf = left | right == 0
         else:
             self.step_vector(row, op)
         return row.next
