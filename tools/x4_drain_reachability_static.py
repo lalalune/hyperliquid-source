@@ -70,6 +70,21 @@ Answers, all static and re-derived by analyze() below:
     payload_drop_x5's pad stores 0 into the state word at
     0x5cfc4da before any unwind can reach it.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import bisect
 import hashlib
 import json
@@ -359,7 +374,7 @@ def check_pins(data):
 
 def rela_entries(data):
     secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
@@ -439,8 +454,8 @@ def reference_census(data):
             rf'^\s+{site:x}:\t[0-9a-f ]+\t{kind}\s+{tgt:x}\b', re.M)
         check(bool(pat.search(text)),
               f'branch hit at {site:#x} is not an instruction boundary')
-        role = next(r for r, (a, b, _) in OWNERS.items()
-                    if a == fde['start'] and b == fde['end'])
+        role = _next_required((r for r, (a, b, _) in OWNERS.items()
+                    if a == fde['start'] and b == fde['end']), "r matching a == fde['start'] and b == fde['end']")
         found[tgt]['direct_branches'].append(
             {'site': hex(site), 'kind': kind, 'containing_body': role})
 
@@ -545,13 +560,13 @@ def reference_census(data):
     # (f) fall-through into drain_x4: the preceding FDE must be
     # the pinned preceding body and the gap must be int3 fill
     ordered = sorted(fdes, key=lambda f: f['start'])
-    idx = next(i for i, f in enumerate(ordered)
-               if f['start'] == DRAIN_TARGETS['drain_x4'])
+    idx = _next_required((i for i, f in enumerate(ordered)
+               if f['start'] == DRAIN_TARGETS['drain_x4']), "i matching f['start'] == DRAIN_TARGETS['drain_x4']")
     prev = ordered[idx - 1]
     ps, pe, _ = OWNERS['preceding_body']
     check((prev['start'], prev['end']) == (ps, pe),
           'preceding FDE is not the pinned preceding body')
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     check(is_int3_fill(data, text_sec, pe, DRAIN_TARGETS['drain_x4']),
           'gap before drain_x4 is not int3 fill')
     records['fallthrough'] = {
@@ -622,7 +637,7 @@ def parse_lsda(data, lsda_va, func_start):
     function start when the header omits it).
     """
     secs = sections(data)
-    tab = next(s for s in secs if s['name'] == '.gcc_except_table')
+    tab = _next_required((s for s in secs if s['name'] == '.gcc_except_table'), "s matching s['name'] == '.gcc_except_table'")
     _, raw = read(tab['address'], data, tab['size'])
     base = tab['address']
     p = lsda_va - base
