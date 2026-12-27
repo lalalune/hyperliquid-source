@@ -42,8 +42,7 @@ def _exact(value, name):
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
     _exact(value, "varint64 value")
-    if not 0 <= value <= MASK64:
-        raise ValueError("varint64 value out of range")
+    value &= MASK64
     out = bytearray()
     while value > 0x7F:
         out.append((value & 0xFF) | 0x80)
