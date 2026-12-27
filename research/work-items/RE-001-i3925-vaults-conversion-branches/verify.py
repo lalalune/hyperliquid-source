@@ -36,7 +36,19 @@ def run(args, cwd=ROOT, env=None, success=True):
     return result.stdout
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '44b41df4a4c66d61cf2f835edd2ed5a178ae3577391106067984c3510f40e344'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     assert sha(data) == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
     extents = {r['start']: r['end'] for r in fde_extents(data)[1]}
