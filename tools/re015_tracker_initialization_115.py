@@ -14,6 +14,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -255,7 +274,7 @@ class Image:
             raise ValueError('invalid dynamic relocation section')
         self.rela = {}
         for p in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-            off = struct.unpack_from('<Q', data, p)[0]
+            off = _unpack_from_strict('<Q', data, p)[0]
             self.rela.setdefault(off, []).append(p)
 
     def read(self, va, size):
@@ -269,7 +288,7 @@ class Image:
         if len(ps) != 1:
             raise ValueError('missing or duplicate relocation')
         p = ps[0]
-        actual_slot, info, addend = struct.unpack_from('<QQq', self.data, p)
+        actual_slot, info, addend = _unpack_from_strict('<QQq', self.data, p)
         if actual_slot != slot or info != 8 or addend < 0:
             raise ValueError('relocation is not the expected RELATIVE entry')
         if expected is not None and addend != expected:
@@ -691,7 +710,7 @@ def compare_historical(image, data):
         raise ValueError('historical relocation section mismatch')
     found = []
     for p in range(old_rela[0]['offset'], old_rela[0]['offset'] + old_rela[0]['size'], 24):
-        off, info, addend = struct.unpack_from('<QQq', data, p)
+        off, info, addend = _unpack_from_strict('<QQq', data, p)
         if off == old_slot:
             found.append((info, addend))
     if found != [(8, 0x2180ff)] or struct.unpack('<Q', old_read(old_slot + 8, 8))[0] != 9 or old_read(0x2180ff, 9) != b'NvTestnet':
