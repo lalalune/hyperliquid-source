@@ -1,0 +1,161 @@
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import re8_quorum_count115  # noqa: E402
+import ripemd160_precompile_115  # noqa: E402
+import risk_position_update115  # noqa: E402
+import staking_admission_gate115  # noqa: E402
+import staking_listed_set115  # noqa: E402
+
+MODS = (re8_quorum_count115, ripemd160_precompile_115, risk_position_update115, staking_admission_gate115, staking_listed_set115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None, mem=None, k=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.k = [0] * 8
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (k or {}).items():
+        machine.k[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    for addr, value in (mem or {}).items():
+        machine.memory.write(addr, 16, value)
+    machine.step(dec(mod, raw))
+    return machine
+
+
+# vpshufhw xmm1{k3}, xmm2, 0x1b / {z}; vpshuflw likewise
+CASES = {"vpshufhw": [0x62, 0xF1, 0x7E, 0x0B, 0x70, 0xCA, 0x1B],
+         "vpshufhwz": [0x62, 0xF1, 0x7E, 0x8B, 0x70, 0xCA, 0x1B],
+         "vpshuflw": [0x62, 0xF1, 0x7F, 0x0B, 0x70, 0xCA, 0x1B],
+         "vpshuflwz": [0x62, 0xF1, 0x7F, 0x8B, 0x70, 0xCA, 0x1B]}
+
+
+def pack(lanes):
+    return sum((v & 0xFFFF) << (16 * i)
+               for i, v in enumerate(lanes))
+
+
+OLD = pack([0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7])
+SRC = pack([10, 20, 30, 40, 50, 60, 70, 80])
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODS:
+            for name, raw in CASES.items():
+                with self.subTest(mod=mod.__name__, op=name):
+                    row = dec(mod, raw)
+                    self.assertEqual(row.op, name.rstrip("z"))
+                    self.assertEqual(row.size, len(raw))
+                    z = 1 << 16 if name.endswith("z") else 0
+                    self.assertEqual((row.a, row.b, row.cc),
+                                     (("x", 1), ("x", 2),
+                                      0x1B | (3 << 8) | z))
+            with self.subTest(mod=mod.__name__):
+                row = dec(mod, [0x62, 0xF1, 0x7F, 0x8F, 0x70, 0x48, 0x01, 0x1B])
+                self.assertEqual((row.op, row.b[0], row.b[4], row.cc, row.size),
+                                 ("vpshuflw", "m", 16,
+                                  0x1B | (7 << 8) | (1 << 16), 8))
+                row = dec(mod, [0x62, 0xF1, 0x7E, 0x09, 0x70, 0x48, 0xFF, 0x1B])
+                self.assertEqual((row.op, row.b[0], row.b[4], row.cc),
+                                 ("vpshufhw", "m", -16, 0x1B | (1 << 8)))
+                # aaa=0 unmasked, 256/512-bit,
+                # broadcast, V' cleared, vvvv not
+                # reserved, wrong pp (66, none),
+                # U=0, wrong mm, wrong opcode,
+                # W=1, dest/source above xmm15.
+                for raw in ([0x62, 0xF1, 0x7E, 0x08, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7E, 0x2B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7F, 0x4B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7E, 0x1B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7E, 0x03, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x76, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7A, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7D, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7C, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF2, 0x7E, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF3, 0x7E, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF0, 0x7E, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0x7E, 0x0B, 0xFF, 0xCA, 0x1B],
+                            [0x62, 0xF1, 0xFE, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xE1, 0x7E, 0x0B, 0x70, 0xCA, 0x1B],
+                            [0x62, 0xB1, 0x7F, 0x0B, 0x70, 0xCA, 0x1B]):
+                    with self.assertRaises(mod.EvidenceError):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        for mod in MODS:
+            # Native vectors: src words
+            # 10..80, old a0..a7, imm8 0x1b.
+            checks = [
+                ("hw-merge-A5", CASES["vpshufhw"], 0xA5,
+                 pack([10, 0xA1, 30, 0xA3, 0xA4, 70, 0xA6, 50])),
+                ("hw-zero-A5", CASES["vpshufhwz"], 0xA5,
+                 pack([10, 0, 30, 0, 0, 70, 0, 50])),
+                ("lw-merge-5A", CASES["vpshuflw"], 0x5A,
+                 pack([0xA0, 30, 0xA2, 10, 50, 0xA5, 70, 0xA7])),
+                ("lw-zero-5A", CASES["vpshuflwz"], 0x5A,
+                 pack([0, 30, 0, 10, 50, 0, 70, 0])),
+                ("hw-full-1b", CASES["vpshufhw"], 0xFF,
+                 pack([10, 20, 30, 40, 80, 70, 60, 50])),
+                ("lw-full-1b", CASES["vpshuflw"], 0xFF,
+                 pack([40, 30, 20, 10, 50, 60, 70, 80])),
+                ("hw-full-immff", [0x62, 0xF1, 0x7E, 0x0B, 0x70, 0xCA, 0xFF],
+                 0xFF, pack([10, 20, 30, 40, 80, 80, 80, 80])),
+                ("lw-full-imm00", [0x62, 0xF1, 0x7F, 0x0B, 0x70, 0xCA, 0x00],
+                 0xFF, pack([10, 10, 10, 10, 50, 60, 70, 80])),
+                ("hw-mask0", CASES["vpshufhw"], 0, OLD),
+                ("lw-mask0z", CASES["vpshuflwz"], 0, 0),
+            ]
+            for name, raw, mask, want in checks:
+                with self.subTest(mod=mod.__name__, op=name):
+                    m = run(mod, raw, {1: OLD, 2: SRC}, k={3: mask})
+                    self.assertEqual(m.xmm[1], want)
+            with self.subTest(mod=mod.__name__, op="mem-lwz-k7"):
+                m = run(mod, [0x62, 0xF1, 0x7F, 0x8F, 0x70, 0x48, 0x01, 0x1B],
+                        {1: OLD}, {0: 0x1000}, {0x1010: SRC}, k={7: 0x5A})
+                self.assertEqual(m.xmm[1],
+                                 pack([0, 30, 0, 10, 50, 0, 70, 0]))
+            with self.subTest(mod=mod.__name__, op="mem-hw-negdisp"):
+                m = run(mod, [0x62, 0xF1, 0x7E, 0x09, 0x70, 0x48, 0xFF, 0x1B],
+                        {1: OLD}, {0: 0x1000}, {0x0FF0: SRC}, k={1: 0xFF})
+                self.assertEqual(m.xmm[1],
+                                 pack([10, 20, 30, 40, 80, 70, 60, 50]))
+            with self.subTest(mod=mod.__name__, op="alias-source"):
+                m = run(mod, [0x62, 0xF1, 0x7E, 0x0B, 0x70, 0xD2, 0x1B],
+                        {2: SRC}, k={3: 0xA5})
+                self.assertEqual(m.xmm[2],
+                                 pack([10, 20, 30, 40, 50, 70, 70, 50]))
+
+
+if __name__ == "__main__":
+    unittest.main()
