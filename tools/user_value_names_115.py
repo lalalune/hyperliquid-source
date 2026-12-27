@@ -27,6 +27,14 @@ no Debug formatter. This tool checks the serde name sources that remain:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import re
@@ -202,11 +210,11 @@ def bind(data):
     census = dispatch_census(data)
     if census != sorted(DISPATCH):
         raise ValueError('dispatch census changed: ' + ', '.join(hex(v) for v in census))
-    if read_va(data, IGNORE[0], 2) != bytes.fromhex(IGNORE[1]):
+    if read_va(data, IGNORE[0], 2) != strict_fromhex(IGNORE[1]):
         raise ValueError('ignore index changed')
     sites = {}
     for site, (guard, expect) in DISPATCH.items():
-        raw = bytes.fromhex(expect)
+        raw = strict_fromhex(expect)
         if read_va(data, guard, len(raw)) != raw:
             raise ValueError(f'length guard at {guard:#x} changed')
         length_miss = branch_target(data, guard + len(raw))
@@ -214,7 +222,7 @@ def bind(data):
             else branch_target(data, site + 11)
         if site in LENGTH_MISS_PREFIX:
             va, prefix = LENGTH_MISS_PREFIX[site]
-            if length_miss != va or read_va(data, va, len(prefix) // 2) != bytes.fromhex(prefix) \
+            if length_miss != va or read_va(data, va, len(prefix) // 2) != strict_fromhex(prefix) \
                     or va + len(prefix) // 2 != letter_miss:
                 raise ValueError(f'length miss at {site:#x} changed')
         elif length_miss != letter_miss:
