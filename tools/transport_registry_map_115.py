@@ -365,6 +365,87 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x81 and window[pos + 2] in (0x8C, 0x8E):
+        # AVX masked qword load/store
+        # (VEX.128.66.0F38.W1 8C /r
+        # load, 8E /r store,
+        # vpmaskmovq): only the 3-byte
+        # VEX C4 form exists (m-mmmm=
+        # 0F38, pp=66, W=1; W=0 is
+        # vpmaskmovd, a separate dword
+        # variant, and L=1 is the ymm
+        # form, not modeled in these
+        # xmm-only modules, so both are
+        # rejected here).  The xmm in
+        # ModRM reg (VEX.R inverted) is
+        # the load dest / store source,
+        # the mask xmm is in VEX.vvvv
+        # (inverted, carried in cc),
+        # and r/m (VEX.B inverted,
+        # VEX.X for SIB index) must be
+        # memory: mod=3 raises #UD
+        # natively (verified locally)
+        # and is rejected.  Wrong pp
+        # (none/F3/F2), wrong m-mmmm
+        # (0F/0F3A/none), opcode 8D,
+        # the 2-byte VEX form, any
+        # legacy prefix or REX before
+        # the VEX prefix, and the EVEX
+        # form are all rejected.
+        # Memory disp8/disp32 are
+        # unscaled, RIP-relative
+        # disp32.  Direction is by
+        # operand kind: load row.a is
+        # ("x", reg) with row.b the
+        # memory operand, store row.a
+        # is the memory operand with
+        # row.b ("x", reg).
+        op = "vpmaskmovq"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        cc = (~(window[pos + 1] >> 3)) & 15
+        store = window[pos + 2] == 0x8E
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod == 3:
+            raise EvidenceError(
+                "vpmaskmovq register r/m at %#x" % va)
+        base, index, scale, rip = None, None, 1, False
+        operand = None
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | vex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | vex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | vex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0]
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        if store:
+            return finish(op, operand, ("x", reg | vex_r), 16, cc=cc)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1507,55 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmaskmovq":
+            # AVX masked qword load/store
+            # (VEX.128.66.0F38.W1 8C/8E):
+            # mask xmm is in cc, its sign
+            # bit per qword lane (bits 63
+            # and 127) selects the lane;
+            # other mask bits are ignored.
+            # Load (row.a xmm, row.b mem):
+            # a selected lane copies the
+            # memory qword, an unselected
+            # lane is zeroed (old dest
+            # not preserved).  Store
+            # (row.a mem, row.b xmm): a
+            # selected lane writes the
+            # source qword, an unselected
+            # lane leaves memory
+            # unchanged.  Only selected
+            # lanes touch memory (8 bytes
+            # each), so an unselected
+            # lane cannot fault, matching
+            # native fault suppression
+            # (mask 0 load/store at a null
+            # address succeeds natively).
+            # Mask and source are read
+            # before any write, so dest
+            # may alias the mask.
+            # Native-verified incl.
+            # partial masks both ways,
+            # sign-bit-only selection
+            # (0x7FFF... off, 0x8000...
+            # on), zeroed load lanes,
+            # unchanged store lanes, high
+            # registers and disp8 forms.
+            mask = self.xmm[row.cc & 15]
+            if row.a[0] == "x":
+                addr = self.address(row.b)
+                value = 0
+                if mask >> 63 & 1:
+                    value = self.memory.read(addr, 8)
+                if mask >> 127 & 1:
+                    value |= self.memory.read(addr + 8, 8) << 64
+                self.xmm[row.a[1]] = value
+            else:
+                addr = self.address(row.a)
+                source = self.xmm[row.b[1]]
+                if mask >> 63 & 1:
+                    self.memory.write(addr, 8, source & MASK[8])
+                if mask >> 127 & 1:
+                    self.memory.write(addr + 8, 8, source >> 64)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
