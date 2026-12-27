@@ -78,7 +78,18 @@ def fail(msg):
     return 1
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['RELA scan (whole file, .rela.dyn file range 0x6be8+0x163cc8, .rela.plt 0x16a8b0+0x1a10):', 'rela.dyn: addend hits for the window starts 0x605e860 and 0x606a110: none', 'rela.plt: addend hits for the same window starts: none', '', 'In-window rip-relative references: none in 0x605e860 or 0x606a110.', 'No window uses %fs:0x28 (no stack canary in either window).', 'PLT calls in-window: none. Direct calls in-window: in 0x605e860, callback 0x606a110 at 0x605e893; in 0x606a110, none.', 'Whole-file qword scan for 0x605e860 and 0x606a110 (8-byte little-endian): no occurrence of either.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("work binary digest mismatch")
