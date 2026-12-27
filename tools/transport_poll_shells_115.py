@@ -180,18 +180,18 @@ def decode(code, va):
             raise ValueError('legacy high byte register is outside the subset')
 
     if 0x50 <= op <= 0x57:
-        # 66 50 is PUSH r16: a 2-byte slot, not 8.
-        return done('push', 2 if pfx66 else 8, ('r', (op - 0x50) | (b << 3)))
+        # 66 50 is PUSH r16: a 2-byte slot, not 8; REX.W wins over 66h.
+        return done('push', 2 if pfx66 and not w else 8, ('r', (op - 0x50) | (b << 3)))
     if 0x58 <= op <= 0x5f:
-        return done('pop', 2 if pfx66 else 8, ('r', (op - 0x58) | (b << 3)))
+        return done('pop', 2 if pfx66 and not w else 8, ('r', (op - 0x58) | (b << 3)))
     if op in (0x68, 0x6a):
         # PUSH imm32 (sign-extended to 64) / imm8 (sign-extended);
         # with 66 both push a 16-bit slot.
         if op == 0x68:
-            v = sx(imm(2 if pfx66 else 4), 16 if pfx66 else 32)
+            v = sx(imm(2 if pfx66 and not w else 4), 16 if pfx66 and not w else 32)
         else:
             v = sx(imm(1), 8)
-        return done('push', 2 if pfx66 else 8, ('i', v & M64))
+        return done('push', 2 if pfx66 and not w else 8, ('i', v & M64))
     if 0x90 <= op <= 0x97:
         if op == 0x90 and not b:
             return done('nop')
@@ -308,7 +308,7 @@ def decode(code, va):
     if op == 0x8f:
         rm, reg = modrm()
         require(reg & 7 == 0, '8F extension')
-        return done('popm', 2 if pfx66 else 8, rm)
+        return done('popm', 2 if pfx66 and not w else 8, rm)
     if op == 0xcc:
         return done('int3')
     if op == 0xff:
@@ -321,7 +321,7 @@ def decode(code, va):
         if sub == 4:
             return done('jmpm', 8, rm)
         if sub == 6:
-            return done('push', 2 if pfx66 else 8, rm)
+            return done('push', 2 if pfx66 and not w else 8, rm)
         raise ValueError('FF extension')
     if op == 0x0f:
         op2 = code[p]
