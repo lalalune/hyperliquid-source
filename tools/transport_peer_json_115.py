@@ -368,6 +368,69 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and 0x20 <= window[pos + 3] <= 0x25:
+        # AVX512F/VL signed saturating down-convert, 128-bit
+        # unmasked (EVEX.128.F3.0F38.W0 20 vpmovswb,
+        # 21 vpmovsdb, 22 vpmovsqb, 23 vpmovsdw,
+        # 24 vpmovsqw, 25 vpmovsqd): source xmm in ModRM
+        # reg (EVEX.R/R'), dest in r/m (xmm or memory
+        # of 8/4/2/8/4/8 bytes respectively).  Only
+        # aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08),
+        # vvvv=1111 and W=0 (P1 exactly 0x7E) accepted;
+        # registers above xmm15 raise EvidenceError.
+        # Disp8 scaled by dest size.
+        op = {0x20: "vpmovswb", 0x21: "vpmovsdb",
+              0x22: "vpmovsqb", 0x23: "vpmovsdw",
+              0x24: "vpmovsqw", 0x25: "vpmovsqd"}[window[pos + 3]]
+        disp_scale = {0x20: 8, 0x21: 4, 0x22: 2,
+                      0x23: 8, 0x24: 4, 0x25: 8}[window[pos + 3]]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        src = reg | evex_r | evex_rr
+        if src > 15:
+            raise EvidenceError("vpmov saturating register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpmov saturating register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, operand, ("x", src), disp_scale)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1438,6 +1501,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovswb", "vpmovsdb", "vpmovsqb", "vpmovsdw", "vpmovsqw", "vpmovsqd"):
+            # AVX512F/VL signed saturating down-convert,
+            # 128-bit unmasked (EVEX.128.F3.0F38.W0
+            # 20-25): each signed source element is
+            # saturated to the dest signed range; dest
+            # xmm upper bits zeroed,
+            # memory dest written at dest size only
+            # (wb/dw/qd 8, db/qw 4, qb 2 bytes).
+            # Native-verified vectors in the test.
+            src_bytes, dst_bytes, count = {
+                "vpmovswb": (2, 1, 8), "vpmovsdb": (4, 1, 4),
+                "vpmovsqb": (8, 1, 2), "vpmovsdw": (4, 2, 4),
+                "vpmovsqw": (8, 2, 2), "vpmovsqd": (8, 4, 2)}[op]
+            source = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(count):
+                elem = (source >> (8 * src_bytes * lane)) & ((1 << (8 * src_bytes)) - 1)
+                if elem >> (8 * src_bytes - 1):
+                    elem -= 1 << (8 * src_bytes)
+                lo = -(1 << (8 * dst_bytes - 1))
+                hi = (1 << (8 * dst_bytes - 1)) - 1
+                elem = lo if elem < lo else hi if elem > hi else elem
+                result |= (elem & ((1 << (8 * dst_bytes)) - 1)) << (8 * dst_bytes * lane)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a),
+                                  dst_bytes * count, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
