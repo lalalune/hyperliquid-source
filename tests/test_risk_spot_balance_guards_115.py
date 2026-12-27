@@ -59,6 +59,8 @@ class SpotBalanceGuards115Test(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-spot-balance-guards/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-spot-balance-guards/README.md', 'research/work-items/RE-007-node115-risk-spot-balance-guards/bodies.bin', 'research/work-items/RE-007-node115-risk-spot-balance-guards/comparison.txt', 'research/work-items/RE-007-node115-risk-spot-balance-guards/packet.json', 'research/work-items/RE-007-node115-risk-spot-balance-guards/records.json', 'research/work-items/RE-007-node115-risk-spot-balance-guards/register.py', 'research/work-items/RE-007-node115-risk-spot-balance-guards/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-spot-balance-guards/verify.py', 'src/node115-risk-spot-balance-guards/Cargo.lock', 'src/node115-risk-spot-balance-guards/Cargo.toml', 'src/node115-risk-spot-balance-guards/README.md', 'src/node115-risk-spot-balance-guards/main.rs', 'src/node115-risk-spot-balance-guards/opaque/Cargo.toml', 'src/node115-risk-spot-balance-guards/opaque/lib.rs', 'tests/test_risk_spot_balance_guards_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
