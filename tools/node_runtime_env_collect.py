@@ -298,9 +298,14 @@ def decode(image, va):
     cur = Cursor(image, va)
     rex = 0
     lock = False
+    opsz16 = False
     while True:
         b = cur.take(1)
-        if b in (0x66, 0x2e):
+        if b == 0x66:
+            # Operand-size prefix: 16-bit forms below; REX.W wins.
+            opsz16 = True
+            continue
+        if b == 0x2e:
             continue
         if b == 0xf0:
             lock = True
@@ -309,7 +314,8 @@ def decode(image, va):
     if 0x40 <= b <= 0x4f:
         rex = b
         b = cur.take(1)
-    w = 64 if rex & 8 else 32
+    w = 64 if rex & 8 else 16 if opsz16 else 32
+    iz = 2 if w == 16 else 4
     rexb = (rex & 1) << 3
     fin = lambda text, fn: Insn(va, cur.pos - va, text, fn)  # noqa: E731
 
@@ -336,11 +342,11 @@ def decode(image, va):
         return mk(kind, lambda nxt: alu_fn(kind, reg, operand(rm, nxt), direction_rm_dest, w))
     if b < 0x40 and (b & 7) == 5 and ((b >> 3) & 7) in ALU:
         kind = ALU[(b >> 3) & 7]
-        imm = cur.stake(4)
+        imm = cur.stake(iz)
         return mk(kind + 'i', lambda nxt: alui_fn(kind, operand(('r', 0), nxt), imm, w))
     if b in (0x81, 0x83, 0x80):
         _, reg, rm = read_modrm(cur, rex)
-        imm = cur.stake(4 if b == 0x81 else 1)
+        imm = cur.stake(iz if b == 0x81 else 1)
         kind = ALU[reg & 7] if (reg & 7) in ALU else None
         if kind is None:
             raise EmuError('unsupported group-1 op')
@@ -362,16 +368,19 @@ def decode(image, va):
         return fin('nop', lambda cpu: None)
     if 0xb8 <= b <= 0xbf:
         n = (b & 7) | rexb
-        imm = cur.take(8 if rex & 8 else 4)
+        imm = cur.take(8 if rex & 8 else iz)
 
-        def f(cpu, n=n, imm=imm):
-            cpu.r[n] = imm
+        def f(cpu, n=n, imm=imm, w=w):
+            if w == 16:
+                cpu.r[n] = (cpu.r[n] & ~0xFFFF & M64) | imm
+            else:
+                cpu.r[n] = imm
         return fin('movabs' if rex & 8 else 'movi', f)
     if b == 0xc7:
         _, reg, rm = read_modrm(cur, rex)
         if reg & 7:
             raise EmuError('unsupported c7 form')
-        imm = cur.stake(4)
+        imm = cur.stake(iz)
         return mk('movi', lambda nxt: movi_fn(operand(rm, nxt), imm, w))
     if b == 0xc1:
         _, reg, rm = read_modrm(cur, rex)
@@ -452,6 +461,8 @@ def alu_fn(kind, reg, opnd, rm_dest, bits):
         if kind != 'cmp':
             if rm_dest:
                 put(cpu, r, bits)
+            elif bits < 32:
+                cpu.r[reg] = (cpu.r[reg] & ~((1 << bits) - 1) & M64) | r
             else:
                 cpu.r[reg] = r if bits == 32 else r & M64
     return f
@@ -484,10 +495,10 @@ def mov_fn(opc, reg, opnd, bits):
             put(cpu, cpu.r[reg], bits)
         elif opc == 0x8b:
             v = get(cpu, bits)
-            cpu.r[reg] = v if bits == 64 else v & 0xffffffff
+            cpu.r[reg] = v if bits == 64 else (cpu.r[reg] & ~0xFFFF & M64) | v if bits == 16 else v & 0xffffffff
         else:
             v = ea(cpu)
-            cpu.r[reg] = v if bits == 64 else v & 0xffffffff
+            cpu.r[reg] = v if bits == 64 else (cpu.r[reg] & ~0xFFFF & M64) | (v & 0xFFFF) if bits == 16 else v & 0xffffffff
     return f
 
 
@@ -581,12 +592,17 @@ def atomic_fn(opc, reg, opnd, bits):
             flags_arith(cpu, 'cmp', cpu.r[0] & mask, dest, bits)
             if cpu.zf:
                 put(cpu, cpu.r[reg] & mask, bits)
+            elif bits < 32:
+                cpu.r[0] = (cpu.r[0] & ~mask & M64) | dest
             else:
                 cpu.r[0] = dest if bits == 64 else dest & mask
         else:
             src = cpu.r[reg] & mask
             put(cpu, flags_arith(cpu, 'add', dest, src, bits), bits)
-            cpu.r[reg] = dest if bits == 64 else dest & mask
+            if bits < 32:
+                cpu.r[reg] = (cpu.r[reg] & ~mask & M64) | dest
+            else:
+                cpu.r[reg] = dest if bits == 64 else dest & mask
     return f
 
 
