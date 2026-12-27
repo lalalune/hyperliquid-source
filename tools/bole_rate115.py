@@ -1020,7 +1020,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
-            self.put(row.a, width, result)
+            if count:
+                self.put(row.a, width, result)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -1046,7 +1047,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
-            self.put(row.a, width, result)
+            if count:
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1143,8 +1145,6 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
