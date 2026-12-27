@@ -11,6 +11,18 @@ sys.path.insert(0, str(HERE.parent/'RE-001-node115-l1-ownership'))
 from inventory import own, check, sha
 from pair.verify import ELFFile, symbols, section, name, refs, data, dest, u32, record, compare
 
+EXPECTED_OFFLINE_LOG_EXACT = ['a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)', '0x59230d0 625 551 549 19 control 625 27', '0x5923510 1020 952 944 19 control 1020 27', '0x52a3940 908 862 856 13 wrong sequence [52, 424, 429, 439]', '0x5283290 908 864 856 13 wrong sequence [52, 424, 429, 439]', '0x59d92b0 359 343 343 4 wrong sequence -', '0x53cad70 411 370 363 12 runtime caller', '0x53cb060 769 730 721 12 runtime caller', 'bodies.bin cd2701f3f5f65212cf629dfe9c5a2c8d31851f0f720ba37e65c53bb51fe370ca', 'comparison.json ba2f59b4fba43f799da9885da56e4eee49806e32010dc572913e58585280f605']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 BORROW, OWN = 0x59230d0, 0x5923510
 GOT = 0x64e4d08
 HEX = ('to_hex_raw', GOT)
