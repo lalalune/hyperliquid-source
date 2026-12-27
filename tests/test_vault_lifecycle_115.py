@@ -37,6 +37,8 @@ class VaultLifecycle(unittest.TestCase):
             self.assertNotIn("\n".join(lines) + "\n", self.vectors, hex(at))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3925-vaults-lifecycle-whole-calls/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'lifecycle.py', 'records.json', 'vault_scenarios.py', 'verify.py'])
         for row in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = row.split("  ")
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
