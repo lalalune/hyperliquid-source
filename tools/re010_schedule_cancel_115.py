@@ -6,6 +6,17 @@ not an x86 disassembler or a whole-program control-flow analysis. The input is
 never executed. Branch and relocation operands are decoded from the ELF.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -361,7 +372,7 @@ def check_body(data, secs, start, end, expected_hash):
 def indexed_functions(data, secs):
     _, index = unwind_index(data)
     _, records = eh_frame_records(data, secs)
-    indexed = {row['start']: row for row in index}
+    indexed = strict_dict_comp(((row['start']), (row)) for row in (index))
     selected = {}
     rows = []
     for role, start, expected_end, expected_hash in FDE_PINS:
