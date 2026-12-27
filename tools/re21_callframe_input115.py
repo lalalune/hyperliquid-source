@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Regenerate selected node 115 CALL input and frame handoff evidence from ELF bytes."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -441,7 +452,7 @@ def select_fdes(data, sec):
             if fde['start'] in found:
                 raise ValueError('duplicate selected FDE start')
             found[fde['start']] = fde
-    index_map = {row['start']: row for row in index if row['start'] in selected}
+    index_map = strict_dict_comp(((row['start']), (row)) for row in (index) if (row['start'] in selected))
     rows, bodies, exceptions = [], [], []
     for label, start in FUNCTIONS:
         fde, idx = found.get(start), index_map.get(start)
