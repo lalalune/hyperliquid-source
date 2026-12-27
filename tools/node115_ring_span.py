@@ -4,6 +4,21 @@
 The small x86 decoder accepts only the instruction forms needed by this packet.
 It never advances a captured CPU state or executes the captured program.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -426,8 +441,8 @@ def inspect_static(data):
         require(containing == owner and row['site'] + 5 <= containing['end'], 'caller containment changed')
         row['owner_start'] = containing['start']
         # Local decoding is evidence of alignment, not a whole-caller CFG proof.
-        row['local_decode_start'] = next(c['start'] for c in contexts
-                                        if c['instructions'][-1]['va'] == row['site'])
+        row['local_decode_start'] = _next_required((c['start'] for c in contexts
+                                        if c['instructions'][-1]['va'] == row['site']), "c['start'] matching c['instructions'][-1]['va'] == row['site']")
     lea = decode(read(data, secs, LOCATION_SITE, 7), LOCATION_SITE)
     require(len(lea) == 1 and lea[0]['assembly'].startswith('lea rdi, qword [rip+'),
             'source Location reference changed')
