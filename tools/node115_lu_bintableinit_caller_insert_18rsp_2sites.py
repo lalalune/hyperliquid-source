@@ -54,8 +54,7 @@ PAIRS = (("start", "end"), ("start_va", "end_va"),
 _U64 = (1 << 64) - 1
 _HEX_RE = re.compile(r"0x[0-9a-fA-F]+\Z")
 _RANGE_RE = re.compile(
-    r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
-    r"(?:\s*\((\d+) bytes\))?\s*\Z")
+    '\\s*(0x[0-9a-fA-F]+)\\s*\\.\\.\\s*(0x[0-9a-fA-F]+)(?:\\s*\\((\\d+) bytes\\))?\\s*\\Z', flags=re.ASCII)
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
     r"([a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
