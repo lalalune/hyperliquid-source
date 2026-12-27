@@ -4,6 +4,17 @@ This is static evidence extraction, not an x86 disassembler or a node emulator.
 Selected instruction starts were inspected separately. Their complete containing
 FDE bytes are pinned; branch and operand values below come from ELF bytes.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -870,7 +881,7 @@ def extract(data):
     by_start = {}
     for fde in fdes:
         by_start.setdefault(fde['start'], []).append(fde)
-    indexed = {i['start']: i for i in index}
+    indexed = strict_dict_comp(((i['start']), (i)) for i in (index))
     body_rows, body_bytes, extents, selected_fdes = [], {}, [], {}
     for label, start, end, digest in BODIES:
         matches = by_start.get(start, [])
