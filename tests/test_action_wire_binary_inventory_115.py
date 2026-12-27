@@ -73,7 +73,13 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertFalse(row['gates']['identity'])
 
     def test_functions_without_a_body(self):
-        self.assertEqual([r['start'] for r in self.match], ['0x28cd7a0', '0x538cd30', '0x5397b50'])
+        executors = ['0x28cd7a0', '0x538cd30', '0x5397b50']
+        validators = {
+            '0x28faf90': '0x28cd7a0',
+            '0x53c3830': '0x5397b50',
+            '0x53c3c00': '0x538cd30',
+        }
+        self.assertEqual([r['start'] for r in self.match], executors + list(validators))
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
@@ -85,7 +91,12 @@ class ActionWireBinaryInventory(unittest.TestCase):
             row, = [r for r in self.table if r['start'] == start]
             self.assertEqual((row['counted'], row['window'], row['registered_id']), ('yes', 'raw-equal', name))
         for r in self.match:
-            self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
+            if r['start'] in executors:
+                self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
+            else:
+                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '963', 'none'))
+                self.assertIn('ww and xx', r['evidence'])
+                self.assertIn(validators[r['start']], r['evidence'])
 
     def test_rules_do_not_open_the_registry(self):
         for path in (PACKET / 'tool').glob('*.py'):
