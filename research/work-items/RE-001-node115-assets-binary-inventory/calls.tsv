@@ -55,29 +55,29 @@ target	functions	first_user	how	owner	compare_state	label
 0x1840310	1	0x1a5f040	call	foundation/vendored-crates	raw-equal	<<alt_state_decode::trackers::PerpAssetInfo as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rm
 0x1841180	1	0x1b39a90	call	assets	raw-equal	TokenGenesis::visit_seq over a byte string, rmp-serde error type (0x1841180)
 0x18477c0	1	0x1b39a90	call	foundation/vendored-crates	raw-equal	<<alt_state_decode::exch::TokenGenesis as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_ser
-0x1879610	1	0x1a83670	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x1879610): 3 of 4 references agree
+0x1879610	1	0x1a83670	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x1879610): 3 of 4 references agree
 0x1879660	2	0x1a5f040	call	foundation/vendored-crates	relocation-qualified	rmp_serde 1.3.0 _ZN4core3ptr111drop_in_place$LT$core..result..Result$LT$$LP$alloc..string..String$C$u64$RP$$C$rmp_serde..decode..Error$GT$$GT$17h5f8ff
-0x187a370	2	0x18040a0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
+0x187a370	2	0x18040a0	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
 0x187ae20	1	0x1a072f0	call	foundation/vendored-crates	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<T, rmp_serde::decode::Error>> (rmp-serde 1.3.0), Err niche 2^63 + 1 at offset 0 [layout-equivalent represen
 0x187b160	2	0x18040a0	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-187b160 (0x187b160)
-0x187d560	1	0x1a072f0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result:
+0x187d560	1	0x1a072f0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result:
 0x187dcd0	1	0x1c14a50	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr142drop_in_place$LT$core..option..Option$LT$indexmap..map..IndexMap$LT$u32$C$hl_w21_ihb_lib_hb_small..V2$LT$alloc..string
 0x187f260	1	0x1b39a90	call	foundation/vendored-crates	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<T, rmp_serde::decode::Error>> (rmp-serde 1.3.0), Err niche 2^63 + 1 at offset 0 [layout-equivalent represen
 0x1884530	2	0x18040a0	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x1888dd0	2	0x18039c0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x48, align 8 [layout-equivalent representative (u64, (D, 
-0x189e700	1	0x1c3a7f0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x189e700): 10 of 10 references agree
-0x189e820	1	0x1c14a50	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<fam_a_decode::spot_evm::SpotMeta> (0x189e820)
-0x189f330	1	0x1a83670	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x189f330): 10 of 10 references agree
+0x1888dd0	2	0x18039c0	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x48, align 8 [layout-equivalent representative (u64, (D, 
+0x189e700	1	0x1c3a7f0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x189e700): 10 of 10 references agree
+0x189e820	1	0x1c14a50	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<fam_a_decode::spot_evm::SpotMeta> (0x189e820)
+0x189f330	1	0x1a83670	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x189f330): 10 of 10 references agree
 0x189f500	10	0x1932410	call	foundation/vendored-crates	raw-equal	rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h1befc96fb051e527E
-0x189f7e0	2	0x18040a0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x189f7e0	2	0x18040a0	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x18a0910	1	0x1a83670	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<(alloc::strin
-0x18a1900	1	0x1a072f0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<<alloc::colle
-0x18a4c60	1	0x1b39a90	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x18a4c60): 9 of 9 references agree
-0x18a7460	2	0x18040a0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<fam_a_decode::oracle_hip3::OutcomeTracker> (0x18a7460)
+0x18a1900	1	0x1a072f0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<<alloc::colle
+0x18a4c60	1	0x1b39a90	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x18a4c60): 9 of 9 references agree
+0x18a7460	2	0x18040a0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<fam_a_decode::oracle_hip3::OutcomeTracker> (0x18a7460)
 0x18a8c20	2	0x18039c0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr73drop_in_place$LT$alloc..vec..Vec$LT$hl_node115_rmp_opaq_lib..Id32$GT$$GT$17hd673e22ec29bfee6E
 0x18a9c20	1	0x1c14a50	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr91drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_libb..SV$LT$2_usize$GT$$GT$$GT$17h27338665bfee0debE
 0x18a9d20	2	0x18040a0	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-18a9d20 (0x18a9d20)
-0x18aa010	2	0x18040a0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..KS$LT$1820_usize$GT$$C$hl_w20_unb_p
+0x18aa010	2	0x18040a0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..KS$LT$1820_usize$GT$$C$hl_w20_unb_p
 0x18aa9a0	2	0x1841180	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x18ab010	2	0x18040a0	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-18ab010 (0x18ab010)
 0x18ab2b0	2	0x180af90	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
@@ -152,23 +152,23 @@ target	functions	first_user	how	owner	compare_state	label
 0x1d92710	2	0x1ee5190	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr101drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$serde_json..error..Error$GT$$GT$17h7d9e53f60c3f0a44E
 0x1d92f80	1	0x1f32ee0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$u8$GT$$C$serde_json..error..Error$GT$$GT$17hadd56a79d1263
 0x1d93240	1	0x1f28660	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr108drop_in_place$LT$core..result..Result$LT$hl_node115_rmp_json_lib..SCopyNz$C$serde_json..error..Error$GT$$GT$17h4f08eee4839
-0x1d93410	1	0x1e54850	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
+0x1d93410	1	0x1e54850	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
 0x1d93f00	1	0x1e4ae40	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr111drop_in_place$LT$core..result..Result$LT$hl_node115_sjb_bin..gen..e001..E001$C$serde_json..error..Error$GT$$GT$17h4cb6df02
 0x1d94250	1	0x1e54850	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-1d94250 (0x1d94250)
 0x1d96680	1	0x1e4ae40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result:
 0x1d96f00	1	0x1e54850	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr142drop_in_place$LT$core..option..Option$LT$indexmap..map..IndexMap$LT$u32$C$hl_w21_ihb_lib_hb_small..V2$LT$alloc..string
 0x1d98320	1	0x1ebd300	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr111drop_in_place$LT$core..result..Result$LT$hl_node115_sjb_bin..gen..e001..E001$C$serde_json..error..Error$GT$$GT$17h4cb6df02
 0x1d9cdd0	1	0x1e54850	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x1da04d0	1	0x1effb60	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x48, align 8 [layout-equivalent representative (u64, (D, 
-0x1dabd60	1	0x1effb60	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x1dabd60): 10 of 10 references agree
-0x1dabe80	1	0x1e54850	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<fam_a_decode::spot_evm::SpotMeta> (0x1dabe80)
-0x1dac990	1	0x1ead490	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x1dac990): 10 of 10 references agree
-0x1dacfa0	1	0x1e54850	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x1da04d0	1	0x1effb60	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x48, align 8 [layout-equivalent representative (u64, (D, 
+0x1dabd60	1	0x1effb60	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x1dabd60): 10 of 10 references agree
+0x1dabe80	1	0x1e54850	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<fam_a_decode::spot_evm::SpotMeta> (0x1dabe80)
+0x1dac990	1	0x1ead490	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x1dac990): 10 of 10 references agree
+0x1dacfa0	1	0x1e54850	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x1dae0d0	1	0x1ead490	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<(alloc::strin
 0x1daeb80	10	0x1e4ae40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17hd67dadf5caa15cf4E
-0x1daf2b0	1	0x1e4ae40	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<<alloc::colle
-0x1db2a80	1	0x1ebd300	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x1db2a80): 9 of 9 references agree
-0x1db4b60	1	0x1e54850	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<fam_a_decode::oracle_hip3::OutcomeTracker> (0x1db4b60)
+0x1daf2b0	1	0x1e4ae40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<<alloc::colle
+0x1db2a80	1	0x1ebd300	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x1db2a80): 9 of 9 references agree
+0x1db4b60	1	0x1e54850	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<fam_a_decode::oracle_hip3::OutcomeTracker> (0x1db4b60)
 0x1db6450	1	0x1effb60	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr73drop_in_place$LT$alloc..vec..Vec$LT$hl_node115_rmp_opaq_lib..Id32$GT$$GT$17hd673e22ec29bfee6E
 0x1db7450	1	0x1e54850	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr91drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_libb..SV$LT$2_usize$GT$$GT$$GT$17h27338665bfee0debE
 0x1db7550	1	0x1e54850	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-1db7550 (0x1db7550)
@@ -267,13 +267,13 @@ target	functions	first_user	how	owner	compare_state	label
 0x22aa070	1	0x1ead490	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5impls87_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize17h
 0x22ab8a0	1	0x1ead490	call	foundation/vendored-crates	relocation-qualified	serde_core relocation-qualified match: _ZN10serde_core2de5impls87_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$core..option..Op
 0x22f8440	1	0x2925b40	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229 Serialize for a pretty JSON pair of u64 values using itoa 0x25fba40
-0x23093f0	3	0x18040a0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x23093f0): 10 of 10 references agree
+0x23093f0	3	0x18040a0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x23093f0): 10 of 10 references agree
 0x230ca40	1	0x2927760	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17hdd143b3fa47170daE
 0x2317660	2	0x2758eb0	call	evm/vendored-crates	relocation-qualified	alloc () _ZN73_$LT$alloc..vec..Vec$LT$u8$GT$$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hebebd53a241264ebE
 0x231dc90	1	0x2927020	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
 0x231e050	30	0x2200060	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
 0x2326460	1	0x1c3a7f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9168139f5cee443aE
-0x2328e50	2	0x1c14a50	call	foundation/rust-alloc	relocation-qualified	Rust alloc Vec drop layout 0x2328e50 (payload unknown)
+0x2328e50	2	0x1c14a50	call	foundation/rust-alloc	raw-equal	Rust alloc Vec drop layout 0x2328e50 (payload unknown)
 0x233cec0	1	0x18040a0	call	foundation/vendored-crates	relocation-qualified	<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x233cec0): 3 of 4 references agree
 0x233dc80	1	0x1805380	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h1c545
 0x233dd60	1	0x1805380	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17hf3b54
@@ -313,22 +313,22 @@ target	functions	first_user	how	owner	compare_state	label
 0x246e040	3	0x18040a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..
 0x246e3a0	5	0x1805380	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x246f370	2	0x1c14a50	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x2471e20	3	0x18039c0	call	foundation/rust-alloc	relocation-qualified	<alloc::collections::btree::map::BTreeMap<u32, p06rows::R<p06rows::C<alloc::string::String, p06rows::l1::L1Map<u64, [u64; 4: usize]>, u64>>> as core::
+0x2471e20	3	0x18039c0	call	foundation/rust-alloc	raw-equal	<alloc::collections::btree::map::BTreeMap<u32, p06rows::R<p06rows::C<alloc::string::String, p06rows::l1::L1Map<u64, [u64; 4: usize]>, u64>>> as core::
 0x2472630	3	0x1b39a90	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x24726c0	2	0x1c14a50	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x2473860	2	0x1b39a90	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x2473d20	1	0x1c14a50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d2ae510d
 0x2476150	3	0x18040a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x24761e0	1	0x1a072f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
-0x24799d0	2	0x1c14a50	call	foundation/rust-alloc	relocation-qualified	alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06bb241dc2f33423E
+0x24799d0	2	0x1c14a50	call	foundation/rust-alloc	raw-equal	alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06bb241dc2f33423E
 0x247dda0	1	0x1a072f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x24a58d0	1	0x1a072f0	call	foundation	raw-equal	MessagePack action reader family (0x24a58d0)
 0x24a5980	1	0x180af90	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x24a6610	3	0x241e280	call	foundation/rust-core	relocation-qualified	core::fmt Debug unsigned 64-bit reference (0x24a6610)
+0x24a6610	3	0x241e280	call	foundation/rust-core	raw-equal	core::fmt Debug unsigned 64-bit reference (0x24a6610)
 0x24a7c50	35	0x19ba800	address	abci/rust-core	raw-equal	Rust 1.95.0 core, capture string formatting (0x24a7c50)
-0x24fb0a0	3	0x18039c0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fb0a0)
+0x24fb0a0	3	0x18039c0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fb0a0)
 0x25012c0	1	0x1c14a50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2b0d99ac9b918
-0x2501550	2	0x1c14a50	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2501550)
+0x2501550	2	0x1c14a50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2501550)
 0x2506190	2	0x2925b40	call	evm/vendored-crates	relocation-qualified	serde_json () _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h16a18014d3aa38
 0x2507200	2	0x2927440	call	action-wire/vendored-crates	relocation-qualified	Serializer generic instantiated for an Action payload (_ZN104_$LT$serde..private..ser..content..ContentSerializer$LT$E$GT$$u20$as$u20$serde_core..ser.
 0x251b810	1	0x1932410	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h006c20f27faa18e9E
@@ -404,7 +404,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x269f010	2	0x1803f00	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x26ab310	7	0x269c160	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$serde_json..error..Error$GT$$GT$17ha9b03
 0x26ae520	7	0x269c160	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h2210129f94d20a7fE
-0x26ae5f0	1	0x2684930	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x26ae5f0): 10 of 10 references agree
+0x26ae5f0	1	0x2684930	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x26ae5f0): 10 of 10 references agree
 0x26ae8e0	1	0x26a6f30	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h0d3dea60905bacb4E.llvm.17814043642161245554
 0x26b3670	1	0x2684930	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x26b5c60	1	0x26888b0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr73drop_in_place$LT$alloc..vec..Vec$LT$hl_node115_rmp_opaq_lib..Id32$GT$$GT$17hd673e22ec29bfee6E
@@ -423,7 +423,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x272d270	1	0x1b39a90	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
 0x272f6c0	1	0x1b39a90	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_seq17h00b912bcd61bb08dE
 0x2730220	1	0x1b39a90	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor18visit_borrowed_str17h58dda4a3421868d3E
-0x277e390	1	0x2891af0	call	foundation/rust-core	relocation-qualified	exact copy of node115-re004-deploy-drop-50f0280 (0x50f0280); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of 
+0x277e390	1	0x2891af0	call	foundation/rust-core	raw-equal	exact copy of node115-re004-deploy-drop-50f0280 (0x50f0280); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of 
 0x2823920	2	0x2022c50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodi
 0x282a5e0	2	0x2022c50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodi
 0x283d580	1	0x19ba800	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h161684c61f8c7884E
@@ -543,7 +543,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x298b150	1	0x2928940	call	foundation/vendored-crates	relocation-qualified	Pretty JSON address (0x298b150)
 0x298c770	1	0x2928fd0	call	foundation/vendored-crates	relocation-qualified	alloy-primitives 1.6.1 Serialize for FixedBytes<20> (Address), rmp_serde Serializer<Vec<u8>> (0x298c770)
 0x298d2f0	1	0x1e4ae40	call	foundation/vendored-crates	unmatched	alloy_primitives unmatched same-extent candidate: _ZN16alloy_primitives4bits5serde108_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_p
-0x29af3c0	3	0x18040a0	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
+0x29af3c0	3	0x18040a0	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
 0x2b93c30	2	0x269d730	call	assets	raw-equal	SzPriv visiting i64 json error formatter (CGU1, 62 B)
 0x2b93c70	1	0x269de40	call	assets	raw-equal	same compiled body as alt-trading-json-25cdf70 (0x25cdf70), but 1 of 6 callee/data referents differ: +0x98 0x6431d50->0x644b9d8. Owner from this copy'
 0x2b94050	1	0x269d730	call	assets	raw-equal	same compiled body as alt-trading-json-25cdf70 (0x25cdf70), but 1 of 6 callee/data referents differ: +0x98 0x6431d50->0x644b9f8. Owner from this copy'
@@ -622,35 +622,35 @@ target	functions	first_user	how	owner	compare_state	label
 0x2fc6c90	1	0x31c1680	call	foundation/vendored-crates	raw-equal	<<alt_state_decode::trackers::PerpAssetInfo as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rm
 0x2fc7c00	1	0x3164390	call	assets	raw-equal	TokenGenesis::visit_seq over a byte string, rmp-serde error type (0x2fc7c00)
 0x2fce170	1	0x3164390	call	foundation/vendored-crates	raw-equal	<<alt_state_decode::exch::TokenGenesis as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_ser
-0x3000e40	1	0x3176ce0	call	foundation/rust-core	relocation-qualified	Rust core Result<T, rmp_serde::decode::Error> drop layout 0x3000e40 (payload unknown)
-0x3000e90	2	0x3108700	call	foundation/rust-core	relocation-qualified	core drop_in_place::<Result<T, rmp_serde::decode::Error>> (rustc 1.95.0), io::Error dropped by pointer [layout-equivalent T; the node's T is not ident
-0x3001c20	2	0x2f88890	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
-0x30027c0	1	0x314e930	call	foundation/rust-core	relocation-qualified	core Result drop with rmp-serde Error, representative payload A (0x30027c0)
+0x3000e40	1	0x3176ce0	call	foundation/rust-core	raw-equal	Rust core Result<T, rmp_serde::decode::Error> drop layout 0x3000e40 (payload unknown)
+0x3000e90	2	0x3108700	call	foundation/rust-core	raw-equal	core drop_in_place::<Result<T, rmp_serde::decode::Error>> (rustc 1.95.0), io::Error dropped by pointer [layout-equivalent T; the node's T is not ident
+0x3001c20	2	0x2f88890	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
+0x30027c0	1	0x314e930	call	foundation/rust-core	raw-equal	core Result drop with rmp-serde Error, representative payload A (0x30027c0)
 0x3002b40	2	0x2f88890	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x3004fd0	1	0x314e930	call	foundation/rust-core	relocation-qualified	map drop (executed rows, 0x187a4d0) [FDE twin of 0x187a4d0; relocation destinations unverified]
+0x3004fd0	1	0x314e930	call	foundation/rust-core	raw-equal	map drop (executed rows, 0x187a4d0) [FDE twin of 0x187a4d0; relocation destinations unverified]
 0x3005840	1	0x323d8d0	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr142drop_in_place$LT$core..option..Option$LT$indexmap..map..IndexMap$LT$u32$C$hl_w21_ihb_lib_hb_small..V2$LT$alloc..string
-0x3006ae0	1	0x3164390	call	foundation/rust-core	relocation-qualified	core Result drop with rmp-serde Error, representative payload A (0x3006ae0)
+0x3006ae0	1	0x3164390	call	foundation/rust-core	raw-equal	core Result drop with rmp-serde Error, representative payload A (0x3006ae0)
 0x300bd00	2	0x2f88890	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x30104b0	2	0x2f88180	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x30104b0)
-0x3026520	1	0x30e94a0	call	abci/rust-core	relocation-qualified	core drop_in_place of PerpMeta layout in clearinghouse root (0x3026520)
-0x30266a0	1	0x323d8d0	call	assets/rust-core	relocation-qualified	core drop_in_place SpotMeta (0x30266a0)
-0x3027200	1	0x3176ce0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x3027200): 10 of 10 references agree
+0x30104b0	2	0x2f88180	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x30104b0)
+0x3026520	1	0x30e94a0	call	abci/rust-core	raw-equal	core drop_in_place of PerpMeta layout in clearinghouse root (0x3026520)
+0x30266a0	1	0x323d8d0	call	assets/rust-core	raw-equal	core drop_in_place SpotMeta (0x30266a0)
+0x3027200	1	0x3176ce0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x3027200): 10 of 10 references agree
 0x30273d0	10	0x30546c0	call	foundation/vendored-crates	raw-equal	rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h32387b4118e731a8E
-0x3027710	2	0x2f88890	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x3027710	2	0x2f88890	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x30288c0	1	0x3176ce0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<(alloc::strin
-0x3029a50	1	0x314e930	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::spot_evm::Aqav2TokenInfo> (0x3029a50)
-0x302d1f0	1	0x3164390	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x302d1f0): 9 of 9 references agree
-0x302fa40	2	0x2f88890	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<OutcomeTracker> (tem, dts, utd, tto, otq, ots, qts) (0x302fa40)
+0x3029a50	1	0x314e930	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<alt_state_decode::spot_evm::Aqav2TokenInfo> (0x3029a50)
+0x302d1f0	1	0x3164390	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x302d1f0): 9 of 9 references agree
+0x302fa40	2	0x2f88890	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<OutcomeTracker> (tem, dts, utd, tto, otq, ots, qts) (0x302fa40)
 0x3031280	2	0x2f88180	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr73drop_in_place$LT$alloc..vec..Vec$LT$hl_node115_rmp_opaq_lib..Id32$GT$$GT$17hd673e22ec29bfee6E
 0x3032200	1	0x323d8d0	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr91drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_libb..SV$LT$2_usize$GT$$GT$$GT$17h27338665bfee0debE
-0x3032300	2	0x2f88890	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
-0x3032670	2	0x2f88890	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..KS$LT$1820_usize$GT$$C$hl_w20_unb_p
+0x3032300	2	0x2f88890	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
+0x3032670	2	0x2f88890	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..KS$LT$1820_usize$GT$$C$hl_w20_unb_p
 0x30330f0	2	0x2fc7c00	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x3033710	2	0x2f88890	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
+0x3033710	2	0x2f88890	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
 0x30338c0	2	0x2f8fd40	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-30338c0 (0x30338c0)
 0x3033a30	2	0x2fc7c00	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x30340e0	1	0x30e94a0	call	foundation/rust-core	relocation-qualified	core drop_in_place::<Result<T, rmp_serde::decode::Error>> (rustc 1.95.0), io::Error dropped by pointer [layout-equivalent T; the node's T is not ident
-0x3034130	1	0x323d8d0	call	foundation/rust-core	relocation-qualified	core drop_in_place::<Result<T, rmp_serde::decode::Error>> (rustc 1.95.0), io::Error dropped by pointer [layout-equivalent T; the node's T is not ident
+0x30340e0	1	0x30e94a0	call	foundation/rust-core	raw-equal	core drop_in_place::<Result<T, rmp_serde::decode::Error>> (rustc 1.95.0), io::Error dropped by pointer [layout-equivalent T; the node's T is not ident
+0x3034130	1	0x323d8d0	call	foundation/rust-core	raw-equal	core drop_in_place::<Result<T, rmp_serde::decode::Error>> (rustc 1.95.0), io::Error dropped by pointer [layout-equivalent T; the node's T is not ident
 0x3040ef0	1	0x323d8d0	call	foundation/vendored-crates	relocation-qualified	<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig> as serde_core::de::SeqAccess>::next_eleme
 0x30420c0	1	0x3176ce0	call	foundation/vendored-crates	relocation-qualified	<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig> as serde_core::de::SeqAccess>::next_eleme
 0x3042770	1	0x3176ce0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN59_$LT$$RF$mut$u20$A$u20$as$u20$serde_core..de..SeqAccess$GT$12next_element17h723b2c048cb8b1e0E
@@ -723,7 +723,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x36dae30	1	0x369f730	call	action-wire	raw-equal	drop_in_place of the 418-variant signer recovery error (0x36dae30)
 0x36db3e0	1	0x369cc10	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h741de73791df3b10E [layout-equivalent type parameters; original 
 0x3708fc0	2	0x3c4a580	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h3348deb2eb78df93E
-0x3709ea0	1	0x3c42880	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) insert_entry for an L1Map row layout [stand-in types] (0x3709ea0)
+0x3709ea0	1	0x3c42880	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) insert_entry for an L1Map row layout [stand-in types] (0x3709ea0)
 0x37c3570	1	0x4153a80	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next
 0x37c4aa0	1	0x3c4af90	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::Iter<.
 0x37c50e0	1	0x4197630	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next
@@ -737,10 +737,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x38096c0	1	0x2f89c10	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x3809f70	1	0x2f88890	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x3809ff0	1	0x2f89c10	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x387ca60	1	0x3c497c0	call	foundation/rust-alloc	relocation-qualified	foundation BTreeMap::from_iter (0x23b4840) [FDE twin of 0x23b4840; relocation destinations unverified]
-0x387e910	1	0x3c42880	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) BTreeMap::from_iter for a row layout read from the node [stand-in types] (0x387e910)
-0x38f7260	1	0x38a0980	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<state::Token> (representative layout, 0x38f7260)
-0x38fb750	1	0x38a0980	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x387ca60	1	0x3c497c0	call	foundation/rust-alloc	raw-equal	foundation BTreeMap::from_iter (0x23b4840) [FDE twin of 0x23b4840; relocation destinations unverified]
+0x387e910	1	0x3c42880	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) BTreeMap::from_iter for a row layout read from the node [stand-in types] (0x387e910)
+0x38f7260	1	0x38a0980	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<state::Token> (representative layout, 0x38f7260)
+0x38fb750	1	0x38a0980	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x38fe0a0	1	0x38ae820	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr89drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_coll..ES$LT$1_usize$C$88_usize$GT$$GT$$GT$17h2b5a02c3781f8c77
 0x38ff4b0	1	0x38d9ee0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1098_usize$GT$$C$hl_
 0x3903190	2	0x3c4a580	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h258d374ccd65788dE
@@ -756,7 +756,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x392d960	3	0x3164390	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x392f8e0	3	0x2f88890	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x3930410	1	0x323d8d0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d2ae510d
-0x3931530	2	0x323d8d0	call	foundation/rust-alloc	relocation-qualified	alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06bb241dc2f33423E
+0x3931530	2	0x323d8d0	call	foundation/rust-alloc	raw-equal	alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06bb241dc2f33423E
 0x39344e0	3	0x30e94a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0f7ee972f
 0x3934970	2	0x323d8d0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x3935670	2	0x314e930	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
@@ -892,10 +892,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x3cad600	1	0x40a9490	call	foundation	raw-equal	JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3cad600)
 0x3cd8900	1	0x3c497c0	call	foundation	raw-equal	L1Map::put discard previous value, u64 key and byte value (layout witness)
 0x3ce4890	1	0x38d9ee0	call	foundation	raw-equal	base l1_map L1Map::insert calling entry, u64 to u64 [stand-in types] (0x3ce4890)
-0x3d08df0	1	0x3c49540	call	action-wire/rust-core	relocation-qualified	Action wire error_drop error drop copy (c3d08df0 copy) at 0x3d08df0
+0x3d08df0	1	0x3c49540	call	action-wire/rust-core	raw-equal	Action wire error_drop error drop copy (c3d08df0 copy) at 0x3d08df0
 0x3d0aa80	3	0x3c41550	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h0d3dea60905bacb4E.llvm.17814043642161245554
 0x3d0bff0	1	0x3c4a260	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<(alloc::strin
-0x3d0fd00	1	0x3c42880	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x3d0fd00)
+0x3d0fd00	1	0x3c42880	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x3d0fd00)
 0x3d16860	2	0x3c44dc0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr84drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PPMPPPPP$GT$$GT$17h7013f7ad9b32c611E [la
 0x3d1a200	2	0x2892150	call	assets	raw-equal	outcome::outcome_scale (RE-004 i3908-b4 reconstruction; lead l1/src/spot_meta.rs)
 0x3d2b200	1	0x3c43ae0	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field
@@ -949,17 +949,17 @@ target	functions	first_user	how	owner	compare_state	label
 0x3d50f20	1	0x3c459d0	call	foundation/vendored-crates	raw-equal	rmp (0.8.15) _ZN3rmp6encode4sint10write_sint17h8af0932ece30e432E
 0x3d51450	6	0x3c408d0	call	foundation/vendored-crates	raw-equal	rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
 0x3d517e0	5	0x3c405f0	call	foundation/vendored-crates	raw-equal	rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter> (0x3d517e0)
-0x3d57b80	2	0x3be28a0	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
+0x3d57b80	2	0x3be28a0	call	foundation/rust-core	raw-equal	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x3d580e0	1	0x3d52b90	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h0d3dea60905bacb4E.llvm.12465565710903083220
-0x3d62070	2	0x39c76e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodi
-0x3d63760	2	0x39c76e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodi
-0x3d8e1f0	3	0x2f88890	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x3d8e1f0): 10 of 10 references agree
+0x3d62070	2	0x39c76e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodi
+0x3d63760	2	0x39c76e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodi
+0x3d8e1f0	3	0x2f88890	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x3d8e1f0): 10 of 10 references agree
 0x3d90d10	3	0x3c44dc0	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17hdd143b3fa47170daE
 0x3d984d0	2	0x3bfe280	call	evm/vendored-crates	relocation-qualified	alloc () _ZN73_$LT$alloc..vec..Vec$LT$u8$GT$$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hebebd53a241264ebE
-0x3da5370	2	0x323d8d0	call	foundation/rust-core	relocation-qualified	<alloc::vec::Vec<family_b::trackers::TokenInfo> as core::ops::drop::Drop>::drop (0x3da5370)
+0x3da5370	2	0x323d8d0	call	foundation/rust-core	raw-equal	<alloc::vec::Vec<family_b::trackers::TokenInfo> as core::ops::drop::Drop>::drop (0x3da5370)
 0x3da5df0	1	0x30e94a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9168139f5cee443aE
-0x3dad670	1	0x3c497c0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) from_iter for a probe row layout [stand-in types; caller not shown to be L1Map] (0x3dad670)
-0x3dc5230	1	0x3c42880	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dc5230)
+0x3dad670	1	0x3c497c0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) from_iter for a probe row layout [stand-in types; caller not shown to be L1Map] (0x3dad670)
+0x3dc5230	1	0x3c42880	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dc5230)
 0x3ed2180	7	0x3be2a50	call	foundation/vendored-crates	raw-equal	indexmap (2.5.0) _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h016519a7b0db1f7fE (one of 3 identical bodies)
 0x3ed2280	4	0x3c49e70	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h31cabac2da31e13eE
 0x3ee7590	2	0x3c45c00	call	foundation/vendored-crates	relocation-qualified	Consensus JSON serialize_raw (0x3ee7590)
@@ -989,32 +989,32 @@ target	functions	first_user	how	owner	compare_state	label
 0x3ef3450	21	0x369cc10	call	foundation/vendored-crates	raw-equal	serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$5error17hffb90492f3ae96ceE
 0x3ef34a0	25	0x369cc10	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map17h3b05ef4edae47062E
 0x3ef3560	26	0x369cc10	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17h22f5fe9ef0f9a8feE
-0x3f13310	3	0x2f88890	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
+0x3f13310	3	0x2f88890	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
 0x3f19b30	1	0x3c497c0	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$9or_insert17h127660a6ba01ebdaE (RE-001-node115-foundation-l1-map-byte-matches)
 0x3f1aa60	1	0x4125410	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$serde_json..error..Error$GT$$GT$17ha9b03
-0x3f1ac90	1	0x4109400	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place<core::result::Result<alt_trading_json_decode::CStaking,serde_json::error::Error>>::h27ade4f730a722e0 (0x3f1ac90)
+0x3f1ac90	1	0x4109400	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place<core::result::Result<alt_trading_json_decode::CStaking,serde_json::error::Error>>::h27ade4f730a722e0 (0x3f1ac90)
 0x3f1ad10	2	0x3fdff30	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr109drop_in_place$LT$core..result..Result$LT$hl_node115_rmp_json_lib..SDropStr$C$serde_json..error..Error$GT$$GT$17h788cdfe64d
-0x3f1b6d0	1	0x403b210	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr133drop_in_place$LT$core..result..Result$LT$alloy_primitives..bits..fixed..FixedBytes$LT$20_usize$GT$$C$serde_
+0x3f1b6d0	1	0x403b210	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr133drop_in_place$LT$core..result..Result$LT$alloy_primitives..bits..fixed..FixedBytes$LT$20_usize$GT$$C$serde_
 0x3f1ba40	1	0x40726e0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr108drop_in_place$LT$core..result..Result$LT$hl_node115_rmp_json_lib..SCopyNz$C$serde_json..error..Error$GT$$GT$17h4f08eee4839
-0x3f1bd20	1	0x40a9490	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
+0x3f1bd20	1	0x40a9490	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xa8, align 8 [layout-equivalent representative (u64, (D, 
 0x3f1ca10	1	0x405e090	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr102drop_in_place$LT$core..result..Result$LT$ethabi..contract..Contract$C$serde_json..error..Error$GT$$GT$17hf3e0765d2d624bdfE
 0x3f1cd90	1	0x40a9490	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1098_usize$GT$$C$hl_
-0x3f1f650	1	0x405e090	call	foundation/rust-core	relocation-qualified	map drop (executed rows, 0x187a4d0) [FDE twin of 0x187a4d0; relocation destinations unverified]
+0x3f1f650	1	0x405e090	call	foundation/rust-core	raw-equal	map drop (executed rows, 0x187a4d0) [FDE twin of 0x187a4d0; relocation destinations unverified]
 0x3f1fe60	1	0x40a9490	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr142drop_in_place$LT$core..option..Option$LT$indexmap..map..IndexMap$LT$u32$C$hl_w21_ihb_lib_hb_small..V2$LT$alloc..string
 0x3f212c0	1	0x40149d0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr102drop_in_place$LT$core..result..Result$LT$ethabi..contract..Contract$C$serde_json..error..Error$GT$$GT$17hf3e0765d2d624bdfE
 0x3f268b0	1	0x40a9490	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1098_usize$GT$$C$hl_
-0x3f2a480	1	0x4021c60	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x3f2a480)
+0x3f2a480	1	0x4021c60	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x3f2a480)
 0x3f2afc0	3	0x3f0f350	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$serde_json..error..Error$GT$$GT$17ha9b03
 0x3f38b20	13	0x3f0f350	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h741de73791df3b10E [layout-equivalent type parameters; original 
-0x3f39080	1	0x4021c60	call	abci/rust-core	relocation-qualified	core drop_in_place of PerpMeta layout in clearinghouse root (0x3f39080)
-0x3f39200	1	0x40a9490	call	assets/rust-core	relocation-qualified	exact copy of node115-assets-spot-meta-drop-30266a0 (0x30266a0); every callee and data referent is equivalent. Source window: core drop_in_place SpotM
-0x3f39d60	1	0x4109400	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x3f39d60): 10 of 10 references agree
-0x3f3a1e0	1	0x40a9490	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x3f39080	1	0x4021c60	call	abci/rust-core	raw-equal	core drop_in_place of PerpMeta layout in clearinghouse root (0x3f39080)
+0x3f39200	1	0x40a9490	call	assets/rust-core	raw-equal	exact copy of node115-assets-spot-meta-drop-30266a0 (0x30266a0); every callee and data referent is equivalent. Source window: core drop_in_place SpotM
+0x3f39d60	1	0x4109400	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x3f39d60): 10 of 10 references agree
+0x3f3a1e0	1	0x40a9490	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x3f3b450	1	0x4109400	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<(alloc::strin
-0x3f3c740	1	0x405e090	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::spot_evm::Aqav2TokenInfo> (0x3f3c740)
-0x3f3fe00	1	0x40149d0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x3f3fe00): 9 of 9 references agree
-0x3f400d0	1	0x3c42880	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x3f400d0)
-0x3f42440	1	0x40a9490	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<OutcomeTracker> (tem, dts, utd, tto, otq, ots, qts) (0x3f42440)
+0x3f3c740	1	0x405e090	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<alt_state_decode::spot_evm::Aqav2TokenInfo> (0x3f3c740)
+0x3f3fe00	1	0x40149d0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x3f3fe00): 9 of 9 references agree
+0x3f400d0	1	0x3c42880	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x3f400d0)
+0x3f42440	1	0x40a9490	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<OutcomeTracker> (tem, dts, utd, tto, otq, ots, qts) (0x3f42440)
 0x3f43c50	1	0x4021c60	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr89drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_coll..ES$LT$1_usize$C$88_usize$GT$$GT$$GT$17h2b5a02c3781f8c77
 0x3f44ab0	1	0x40a9490	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr91drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_libb..SV$LT$2_usize$GT$$GT$$GT$17h27338665bfee0debE
 0x3f44bb0	1	0x40a9490	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
@@ -1112,12 +1112,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x421b1c0	3	0x2f88180	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x421b240	1	0x30e94a0	call	assets	raw-equal	same compiled body as node115-re008-newtype-deserialize-fpdecimal-537f6e0 (0x537f6e0), but 2 of 2 callee/data referents differ: +0x3 0x924f08->0x7c93f
 0x421b260	2	0x2f88180	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x421b2e0	1	0x3d1a320	call		none	
+0x421b2e0	1	0x3d1a320	call	assets	raw-equal	Spot metadata token and outcome display name (0x421b2e0)
 0x421e1a0	1	0x3176ce0	call	l1-shared	raw-equal	MessagePack action reader family (0x421e1a0)
 0x421e9d0	7	0x2891af0	call	l1-shared	raw-equal	decimal to integer units with three rounding modes
 0x422f9b0	1	0x2f8d3d0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x4231600	3	0x4216900	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$serde_json..error..Error$GT$$GT$17ha9b03
-0x42320d0	2	0x369f730	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place of the shared Error with address-taking I/O drop, called by Vault::max_distributable (0x42320d0)
+0x42320d0	2	0x369f730	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place of the shared Error with address-taking I/O drop, called by Vault::max_distributable (0x42320d0)
 0x4232440	3	0x4216900	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h1134ad4f9362449fE [layout-equivalent type parameters; original 
 0x42327b0	3	0x4216900	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h5431d99e8c389146E
 0x43099f0	1	0x3c4a730	call	l1-shared	raw-equal	exact decimal text with f64 fallback
@@ -1156,7 +1156,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4527380	1	0x30e94a0	call	assets	raw-equal	same compiled body as node115-re008-newtype-deserialize-oid-5913df0 (0x5913df0), but 2 of 2 callee/data referents differ: +0x3 0x93800f->0x7d3bf8, +0x
 0x45273a0	1	0x2f88180	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x452a050	2	0x2f8d3d0	address	foundation/rust-core	raw-equal	masked twin of FDE 0x1641940 (0x452a050)
-0x4549c40	1	0x3c42880	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
+0x4549c40	1	0x3c42880	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
 0x4551b00	1	0x3c497c0	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4551b00)
 0x4553d60	1	0x3c49540	call	assets/rust-alloc	raw-equal	alloc VecDeque::binary_search_by over ([u8; 16], usize) instantiated by reconstructed l1 code (RE-004 i3908-b2; callee of 0x3c49540)
 0x45547e0	3	0x3c47b60	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x45547e0)
@@ -1164,8 +1164,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x4556d70	5	0x3c484f0	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4556d70)
 0x45584b0	1	0x3c47b60	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x45584b0)
 0x458b290	1	0x323d8d0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hce2e9332d5119e
-0x458ea60	4	0x2f88180	call	abci/rust-alloc	relocation-qualified	alloc VecDeque::drop for 72-byte metadata rows (0x458ea60)
-0x4590550	2	0x323d8d0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x4590550)
+0x458ea60	4	0x2f88180	call	abci/rust-alloc	raw-equal	alloc VecDeque::drop for 72-byte metadata rows (0x458ea60)
+0x4590550	2	0x323d8d0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x4590550)
 0x4592eb0	2	0x3c434c0	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.140) _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Seri
 0x45a2dd0	2	0x3c44dc0	call	action-wire/vendored-crates	relocation-qualified	Serializer generic instantiated for an Action payload (_ZN104_$LT$serde..private..ser..content..ContentSerializer$LT$E$GT$$u20$as$u20$serde_core..ser.
 0x45a8f80	26	0x3a72c40	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
@@ -1207,7 +1207,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x46dfb90	1	0x38d9ee0	call	orderbook	raw-equal	l1/book best price of both sides, iterator stepped in place (0x46dfb90)
 0x46e0cb0	1	0x2f88750	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x46eaa80	8	0x46a6d80	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$serde_json..error..Error$GT$$GT$17ha9b03
-0x46ec470	1	0x46aa570	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
+0x46ec470	1	0x46aa570	call	foundation/rust-core	raw-equal	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x46ec7e0	8	0x46a6d80	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h1134ad4f9362449fE [layout-equivalent type parameters; original 
 0x46ecd10	3	0x3c44dc0	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17h84faf257bc925570E.llvm.14466162278335300626
 0x46eed80	2	0x46e05d0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_OXPPP$GT$$GT$17hf29a2419eba5a84fE [layou
@@ -1250,31 +1250,31 @@ target	functions	first_user	how	owner	compare_state	label
 0x4817f90	1	0x49097c0	call	foundation/vendored-crates	raw-equal	<<alt_state_decode::trackers::PerpAssetInfo as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rm
 0x4818e00	1	0x4abd210	call	assets	raw-equal	TokenGenesis::visit_seq over a byte string, rmp-serde error type (0x4818e00)
 0x481f990	1	0x4abd210	call	foundation/vendored-crates	raw-equal	<<alt_state_decode::exch::TokenGenesis as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_ser
-0x484e260	1	0x4b11390	call	foundation/rust-core	relocation-qualified	Drop glue core::ptr::drop_in_place (rust-core, orityRateDelayParams$C$rmp_serde..decode..Error$GT$$GT$)
+0x484e260	1	0x4b11390	call	foundation/rust-core	raw-equal	Drop glue core::ptr::drop_in_place (rust-core, orityRateDelayParams$C$rmp_serde..decode..Error$GT$$GT$)
 0x484e2b0	2	0x49097c0	call	foundation/vendored-crates	relocation-qualified	rmp_serde 1.3.0 _ZN4core3ptr111drop_in_place$LT$core..result..Result$LT$$LP$alloc..string..String$C$u64$RP$$C$rmp_serde..decode..Error$GT$$GT$17h5f8ff
-0x484f040	2	0x47db550	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 168-byte rows whose values own nested heap data [stand-in types] (0x484f040)
+0x484f040	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 168-byte rows whose values own nested heap data [stand-in types] (0x484f040)
 0x484fb50	1	0x4a6d7c0	call	foundation/vendored-crates	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<T, rmp_serde::decode::Error>> (rmp-serde 1.3.0), Err niche 2^63 + 1 at offset 0 [layout-equivalent represen
-0x484fe90	2	0x47db550	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 16-byte rows, BTreeMap in the capacity niche) [layout-equivalent repr
+0x484fe90	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 16-byte rows, BTreeMap in the capacity niche) [layout-equivalent repr
 0x48522b0	1	0x4a6d7c0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr219drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1245_usize$GT$$C$hl_
 0x4852af0	1	0x48b9160	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr142drop_in_place$LT$core..option..Option$LT$indexmap..map..IndexMap$LT$u32$C$hl_w21_ihb_lib_hb_small..V2$LT$alloc..string
 0x4853e30	1	0x4abd210	call	foundation/vendored-crates	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<T, rmp_serde::decode::Error>> (rmp-serde 1.3.0), Err niche 2^63 + 1 at offset 0 [layout-equivalent represen
 0x4858f30	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1098_usize$GT$$C$hl_
-0x485d600	2	0x47dad40	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x48, align 8 [layout-equivalent representative (u64, (D, 
-0x4872860	1	0x4be2cc0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x4872860): 10 of 10 references agree
-0x4872980	1	0x48b9160	call	risk/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of the 0x360-byte spot market table on its own, tree of the 0xa8-byte rows dropped as a by-value iterator (layout st
-0x48734e0	1	0x4b11390	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x48734e0): 10 of 10 references agree
+0x485d600	2	0x47dad40	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x48, align 8 [layout-equivalent representative (u64, (D, 
+0x4872860	1	0x4be2cc0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x4872860): 10 of 10 references agree
+0x4872980	1	0x48b9160	call	risk/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place of the 0x360-byte spot market table on its own, tree of the 0xa8-byte rows dropped as a by-value iterator (layout st
+0x48734e0	1	0x4b11390	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x48734e0): 10 of 10 references agree
 0x48736b0	10	0x48b9160	call	foundation/vendored-crates	raw-equal	rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h1befc96fb051e527E
-0x4873bb0	2	0x47db550	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x4873bb0	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x158, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x4874dc0	1	0x4b11390	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<(alloc::strin
-0x4875db0	1	0x4a6d7c0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<<alloc::colle
-0x4878d60	1	0x4abd210	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x4878d60): 9 of 9 references agree
-0x487b440	2	0x47db550	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<fam_a_decode::oracle_hip3::OutcomeTracker> (0x487b440)
+0x4875db0	1	0x4a6d7c0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<<alloc::colle
+0x4878d60	1	0x4abd210	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x4878d60): 9 of 9 references agree
+0x487b440	2	0x47db550	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<fam_a_decode::oracle_hip3::OutcomeTracker> (0x487b440)
 0x487cbd0	2	0x47dad40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr89drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_coll..ES$LT$1_usize$C$88_usize$GT$$GT$$GT$17h2b5a02c3781f8c77
 0x487dbd0	1	0x48b9160	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr91drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_libb..SV$LT$2_usize$GT$$GT$$GT$17h27338665bfee0debE
-0x487dcd0	2	0x47db550	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 24-byte rows, BTreeMap in the capacity niche) [layout-equivalent repr
+0x487dcd0	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 24-byte rows, BTreeMap in the capacity niche) [layout-equivalent repr
 0x487dfc0	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..KS$LT$1820_usize$GT$$C$hl_w20_unb_p
 0x487e950	2	0x4818e00	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr219drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1191_usize$GT$$C$hl_
-0x487efc0	2	0x47db550	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 24-byte rows, BTreeMap in the capacity niche) [layout-equivalent repr
+0x487efc0	2	0x47db550	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 24-byte rows, BTreeMap in the capacity niche) [layout-equivalent repr
 0x487f130	2	0x47e2760	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1098_usize$GT$$C$hl_
 0x487f200	2	0x4818e00	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1098_usize$GT$$C$hl_
 0x487f8c0	1	0x4be2cc0	call	foundation/vendored-crates	relocation-qualified	rmp_serde 1.3.0 _ZN4core3ptr175drop_in_place$LT$core..result..Result$LT$$LP$alloc..vec..Vec$LT$alloc..string..String$GT$$C$alloc..vec..Vec$LT$alloc..s
@@ -1362,7 +1362,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4e386d0	1	0x5a2a370	call	foundation/vendored-crates	relocation-qualified	rmp 0.8.14 write_sint::<&mut rmp_serde::encode::FallibleWriter>, compiled reconstruction RE-002-i3925-rmp-write-sint-4e386d0 (0x4e386d0)
 0x4eff9e0	1	0x4d61490	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
 0x4effb80	1	0x50bf0d0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN10serde_json5error5Error12fix_position17h7945cb37fc4edd5cE
-0x4f0a070	2	0x47db550	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
+0x4f0a070	2	0x47db550	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
 0x4fb39c0	1	0x4d612c0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.140) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17he5f13decde8b35b (one of 2 identical bodies)
 0x4fcd720	2	0x5a27a60	call	evm/vendored-crates	relocation-qualified	serde_json () _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h16a18014d3aa38
 0x4fe6680	2	0x5a29950	call	action-wire/vendored-crates	relocation-qualified	Serializer generic instantiated for an Action payload (_ZN104_$LT$serde..private..ser..content..ContentSerializer$LT$E$GT$$u20$as$u20$serde_core..ser.
@@ -1413,7 +1413,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5247710	1	0x48b9160	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x524c850	2	0x47db550	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..
 0x524d1a0	1	0x48b9160	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x524d510	2	0x47dad40	call	foundation/rust-alloc	relocation-qualified	<alloc::collections::btree::map::BTreeMap<u32, p06rows::R<p06rows::C<alloc::string::String, p06rows::l1::L1Map<u64, [u64; 4: usize]>, u64>>> as core::
+0x524d510	2	0x47dad40	call	foundation/rust-alloc	raw-equal	<alloc::collections::btree::map::BTreeMap<u32, p06rows::R<p06rows::C<alloc::string::String, p06rows::l1::L1Map<u64, [u64; 4: usize]>, u64>>> as core::
 0x524e480	1	0x4a6d7c0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x524e510	1	0x48b9160	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0f7ee972f
 0x5259050	1	0x50bf0d0	call	foundation/vendored-crates	raw-equal	serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE
@@ -1483,8 +1483,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x57d64d0	1	0x47e0110	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x57e1600	2	0x5a00b00	call	action-wire	raw-equal	Action wire error_drop error drop copy (c57e1600 copy) at 0x57e1600
 0x581f830	4	0x57cd620	address	foundation/vendored-crates	raw-equal	tokio (1.44.2) _ZN67_$LT$tokio..runtime..task..id..Id$u20$as$u20$core..fmt..Display$GT$3fmt17he684049ae367e6e3E
-0x585bc20	1	0x48b9160	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585bc20)
-0x585c480	2	0x47dad40	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x585c480)
+0x585bc20	1	0x48b9160	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585bc20)
+0x585c480	2	0x47dad40	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x585c480)
 0x585f8b0	1	0x48b9160	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hce2e9332d5119e
 0x586a170	2	0x48b9160	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$14deserialize_u817h1c
 0x586a260	2	0x47db550	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
@@ -1504,8 +1504,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x5963650	3	0x529ae80	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
 0x5963a10	32	0x4d77860	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
 0x5968340	1	0x4d7e460	call	foundation/vendored-crates	relocation-qualified	serde (1.0.217) _ZN70_$LT$serde..de..impls..StringVisitor$u20$as$u20$serde..de..Visitor$GT$11visit_bytes17h97f5c
-0x59d1370	1	0x5739240	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodi
-0x59d56b0	1	0x5739240	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodi
+0x59d1370	1	0x5739240	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodi
+0x59d56b0	1	0x5739240	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodi
 0x59efd70	1	0x4a6d7c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h5784c9187efdea72E
 0x59efe80	1	0x4b65750	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h161684c61f8c7884E
 0x59eff00	1	0x48eaea0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h161684c61f8c7884E
@@ -1615,7 +1615,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5ab0db0	1	0x5a29060	call	assets	raw-equal	assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x5ab0db0)
 0x5aecff0	1	0x4814520	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x5aed070	1	0x49097c0	call	risk	raw-equal	serde_derive Deserialize for newtype struct MarginTableId, instantiated for &mut rmp_serde::Deserializer: tail call to rmp_serde Deserializer::deseria
-0x5b1c8c0	1	0x47db550	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x5b1c8c0): 10 of 10 references agree
+0x5b1c8c0	1	0x47db550	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place, type not identified (0x5b1c8c0): 10 of 10 references agree
 0x5b20290	3	0x50ebe40	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17hdd143b3fa47170daE
 0x5b2c010	2	0x4d77860	call	evm/vendored-crates	raw-equal	alloc () _ZN73_$LT$alloc..vec..Vec$LT$u8$GT$$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hebebd53a241264ebE
 0x5b4c080	1	0x4be2cc0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9168139f5cee443aE

@@ -20,16 +20,15 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x22f5de0	0x22f5f48	360	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119 l1/src/spot_meta.rs:590 l1/src/spot_meta.rs:1055; the owner on main stays. A type, key set, line or receiver decides it	place: run 0x22f5c80..0x22f5de0 of assets; callers: orderbook	outside	0x23f0a80
 0x22f6090	0x22f6366	726	assets	raw-equal	only travelling lines l1/src/qtys/impl_sz.rs:39; the owner on main stays. A type, key set, line or receiver decides it	callers: exchange	outside	0x2c300a0
 0x22f6d50	0x22f71d2	1154		none	only travelling lines l1/src/qtys/impl_sz.rs:39 l1/src/qtys/mod.rs:848; no window. A type, key set, line or receiver decides it	callers: orderbook	outside	0x23ebea0
-0x22f8440	0x22f872d	749		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: only assets, 0x2925b40	assets	0x2925b40
 0x2315e80	0x2316480	1536	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: risk	outside	0x22b3d40
 0x2317810	0x2317b04	756	assets	raw-equal	only travelling lines l1/src/qtys/mod.rs:835; the owner on main stays. A type, key set, line or receiver decides it	callers: exchange	outside	0x2c71250
 0x23225a0	0x2322708	360	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x2cd3b70
-0x23446c0	0x2344d70	1712		none	only travelling lines l1/src/asset/pdi.rs:32; no window. A type, key set, line or receiver decides it	rules: assets; callers: info-api	outside	0x22b6490 0x22b6cd0 0x22b7510 0x22b7d50
+0x23446c0	0x2344d70	1712	assets	relocation-qualified	only travelling lines l1/src/asset/pdi.rs:32; the owner on main stays. A type, key set, line or receiver decides it	rules: assets; callers: info-api	outside	0x22b6490 0x22b6cd0 0x22b7510 0x22b7d50
 0x2348510	0x23489e9	1241	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	rules: assets; callers: info-api	outside	0x296a390
-0x234b000	0x234b75d	1885		none	only travelling lines l1/src/qtys/impl_wei.rs:6 l1/src/spot_meta.rs:119; no window. A type, key set, line or receiver decides it	rules: assets; callers: info-api	outside	0x296a390
+0x234b000	0x234b75d	1885	assets	relocation-qualified	only travelling lines l1/src/qtys/impl_wei.rs:6 l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	rules: assets; callers: info-api	outside	0x296a390
 0x234b760	0x234b913	435	assets	raw-equal	only travelling lines l1/src/asset/pdi.rs:32; the owner on main stays. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x2bdf8f0
 0x234c8e0	0x234cada	506	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:590; the owner on main stays. A type, key set, line or receiver decides it	callers: risk	outside	0x2bb33a0
-0x2357a10	0x2357cfd	749		none	only travelling lines l1/src/asset/pdi.rs:32; no window. A type, key set, line or receiver decides it	rules: assets; callers: dex-registry exchange	outside	0x2cfd3b0
+0x2357a10	0x2357cfd	749	assets	relocation-qualified	only travelling lines l1/src/asset/pdi.rs:32; the owner on main stays. A type, key set, line or receiver decides it	rules: assets; callers: dex-registry exchange	outside	0x2cfd3b0
 0x2358cb0	0x2358e72	450	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci exchange	outside	0x2c57b00
 0x2359710	0x2359969	601	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: risk	outside	0x2bb33a0
 0x235e200	0x235e647	1095	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: info-api	outside	0x296a390
@@ -61,8 +60,6 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x276b430	0x276b80b	987	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci	outside	0x2895f10
 0x276d0f0	0x276d1cf	223	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci exchange	outside	0x28946b0
 0x282eb70	0x282ebc6	86	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci	outside	0x276b430
-0x2830710	0x2831201	2801		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: abci exchange	outside	0x2bdbaa0 0x2c1aee0
-0x285c7e0	0x285d19b	2491		none	only travelling lines l1/src/qtys/impl_ntl.rs:682; no window. A type, key set, line or receiver decides it	callers: abci exchange	outside	0x2bdbaa0 0x2c182b0
 0x285d440	0x285e103	3267		none	only travelling lines l1/src/perp_meta.rs:163; no window. A type, key set, line or receiver decides it	callers: abci exchange	outside	0x2bdbaa0 0x2c0bfa0
 0x2891cb0	0x2891df6	326	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	place: run 0x2891af0..0x2892150 of assets; callers: abci action-wire exchange	outside	0x2894fa0 0x2c01920
 0x2891e00	0x2891f46	326	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	place: run 0x2891af0..0x2892150 of assets; callers: abci exchange	outside	0x28946b0
@@ -87,7 +84,7 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x2a882a0	0x2a88371	209	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: exchange	outside	0x2c343b0 0x2c74e40
 0x2a8cbc0	0x2a8cc64	164	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci action-wire exchange	outside	0x28cd7a0 0x2bfb080 0x2c3edb0
 0x2a91740	0x2a918e7	423	assets	raw-equal	only travelling lines l1/src/asset/pdi.rs:32 l1/src/perp_meta.rs:163; the owner on main stays. A type, key set, line or receiver decides it	callers: action-wire	outside	0x235b080
-0x2a918f0	0x2a92959	4201		none	only travelling lines l1/src/spot_meta.rs:119; no window. A type, key set, line or receiver decides it	rules: info-api; callers: info-api	outside	0x2379dc0
+0x2a918f0	0x2a92959	4201	assets	relocation-qualified	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	rules: info-api; callers: info-api	outside	0x2379dc0
 0x2b92a50	0x2b92be6	406	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: info-api	outside	0x296a390
 0x2bb10b0	0x2bb12a9	505	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci	outside	0x2339c80
 0x2bb12b0	0x2bb154e	670	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci	outside	0x2338fb0
@@ -150,8 +147,7 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x3077410	0x30786af	4767	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	rules: risk; callers: SpotClearinghouse	outside	0x32d1140 0x3747e60
 0x320b510	0x320c658	4424	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: UserState	outside	0x2f69630
 0x366c160	0x366c39b	571	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci dex-registry evm	outside	0x366df10 0x3dbda80 0x3dcc920
-0x366d200	0x366df0c	3340		none	only travelling lines l1/src/asset/pdi.rs:32; no window. A type, key set, line or receiver decides it	rules: risk; callers: abci dex-registry evm	outside	0x2c509b0 0x55bef10 0x55c0010
-0x3671530	0x3671719	489		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: exchange	outside	0x38b97a0
+0x366d200	0x366df0c	3340	assets	relocation-qualified	only travelling lines l1/src/asset/pdi.rs:32; the owner on main stays. A type, key set, line or receiver decides it	rules: risk; callers: abci dex-registry evm	outside	0x2c509b0 0x55bef10 0x55c0010
 0x3674a40	0x3674b3a	250	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x3ddbb40 0x3ec18c0 0x3ec1a20
 0x36931e0	0x3693566	902		none	only travelling lines l1/src/qtys/mod.rs:834 l1/src/qtys/mod.rs:847; no window. A type, key set, line or receiver decides it	rules: l1-shared; callers: dex-registry exchange	outside	0x2c32960 0x5575680 0x5575f60
 0x3693bd0	0x36943ef	2079		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: risk	outside	0x2bb2ec0 0x547d430 0x547d910
@@ -201,10 +197,9 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x3d52570	0x3d5259d	45	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: risk	outside	0x38db300
 0x3d6edd0	0x3d6eed1	257	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: exchange	outside	0x4201850
 0x3d72dd0	0x3d7332d	1373	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x2bdf8f0 0x54a9c70 0x54b66b0
-0x3dbda80	0x3dbdf6d	1261		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	rules: assets; callers: abci dex-registry evm	outside	0x366d200
-0x3dcc920	0x3dcce0d	1261		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	rules: assets; callers: abci dex-registry evm	outside	0x366d200
 0x3dce6b0	0x3dce8e6	566	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: evm exchange	outside	0x3c4ae30
 0x3efb050	0x3f0dfaf	77663		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: Exchange	outside	0x40908e0
+0x3f10ac0	0x3f10c10	336	assets	relocation-qualified	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: exchange	outside	0x2c619b0 0x55debb0
 0x41a5600	0x41a5764	356	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: only assets, 0x3c43780	assets	0x3c43780
 0x42019b0	0x4201dc4	1044		none	only travelling lines l1/src/perp_meta.rs:163 l1/src/qtys/mod.rs:834; no window. A type, key set, line or receiver decides it	rules: risk; callers: abci evm exchange	outside	0x447df40
 0x4202460	0x4202c7e	2078		none	only travelling lines l1/src/perp_meta.rs:163 l1/src/qtys/impl_ntl.rs:70; no window. A type, key set, line or receiver decides it	rules: risk; place: risk between 0x4201dd0 and 0x4203320; callers: abci evm exchange	outside	0x447d1d0
@@ -331,8 +326,6 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x5362120	0x5362470	848	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci dex-registry evm	outside	0x5b72670 0x5b94100
 0x537d0a0	0x537d33f	671	assets	raw-equal	only travelling lines l1/src/qtys/mod.rs:835 l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x5575080
 0x537d340	0x537d5df	671	assets	raw-equal	only travelling lines l1/src/qtys/mod.rs:835 l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x5575380
-0x5434da0	0x5435891	2801		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x55177f0 0x55f99b0
-0x54358a0	0x5436391	2801		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x5542360 0x55faa80
 0x545eaf0	0x545fa29	3897		none	only travelling lines l1/src/qtys/impl_ntl.rs:70 l1/src/qtys/mod.rs:847 l1/src/spot_meta.rs:119 l1/src/spot_meta.rs:590; no window. A type, key set, line or receiver decides it	callers: abci action-wire dex-registry	outside	0x51fa7a0
 0x545fa30	0x5460922	3826		none	only travelling lines l1/src/perp_meta.rs:163 l1/src/perp_meta.rs:287 l1/src/qtys/impl_ntl.rs:70 l1/src/qtys/mod.rs:847; no window. A type, key set, line or receiver decides it	callers: abci action-wire dex-registry	outside	0x51f9c70
 0x5486720	0x54897e0	12480		none	several owners: l1/src/evm/hyper_evm.rs:120 l1/src/simulate_panic.rs:10; no window. A type, key set, line or receiver decides it	rules: abci; place: abci between 0x5485f80 and 0x548d8c0; callers: abci	outside	0x5a06600
@@ -386,10 +379,8 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x5a00e70	0x5a00fb1	321	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	place: run 0x5a00b00..0x5a01310 of assets; callers: abci evm exchange	outside	0x517a670 0x517b760
 0x5a00fc0	0x5a01101	321	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	place: run 0x5a00b00..0x5a01310 of assets; callers: abci action-wire evm	outside	0x517af50 0x517c040 0x54efca0 0x54f1270
 0x5a090d0	0x5a09428	856		none	only travelling lines l1/src/qtys/mod.rs:833; no window. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x54a9c70 0x54b66b0
-0x5a11d90	0x5a124cc	1852		none	only travelling lines l1/src/qtys/mod.rs:831 l1/src/qtys/mod.rs:833; no window. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x54a9c70
 0x5a124d0	0x5a12b49	1657		none	only travelling lines l1/src/qtys/mod.rs:831 l1/src/qtys/mod.rs:833; no window. A type, key set, line or receiver decides it	rules: orderbook; callers: dex-registry exchange	outside	0x54b66b0
 0x5a12b50	0x5a131c9	1657		none	only travelling lines l1/src/qtys/mod.rs:831 l1/src/qtys/mod.rs:833; no window. A type, key set, line or receiver decides it	rules: orderbook; callers: dex-registry exchange	outside	0x54a9c70
-0x5a131d0	0x5a1390c	1852		none	only travelling lines l1/src/qtys/mod.rs:831 l1/src/qtys/mod.rs:833; no window. A type, key set, line or receiver decides it	callers: dex-registry exchange	outside	0x54b66b0
 0x5a21510	0x5a21ed0	2496		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x5569000
 0x5a21ed0	0x5a22890	2496		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x5568a80
 0x5a22910	0x5a22c0b	763	assets	raw-equal	only travelling lines l1/src/qtys/mod.rs:831 l1/src/qtys/mod.rs:833 l1/src/spot_meta.rs:119 l1/src/spot_meta.rs:590; the owner on main stays. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x555d440 0x555f0d0 0x5561980 0x55650b0 and 2 more
@@ -404,7 +395,7 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x5b00f70	0x5b0104f	223	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x517a670 0x517b760
 0x5b04130	0x5b04fd6	3750		none	no type, key or line of its own; no window. A type, key set, line or receiver decides it	callers: exchange	outside	0x55556a0 0x55581e0
 0x5b2c080	0x5b2c374	756	assets	raw-equal	only travelling lines l1/src/qtys/mod.rs:835; the owner on main stays. A type, key set, line or receiver decides it	callers: evm exchange	outside	0x5601e50 0x5605ee0
-0x5b70590	0x5b70a6f	1247		none	only travelling lines l1/src/spot_meta.rs:590; no window. A type, key set, line or receiver decides it	rules: assets; callers: orderbook	outside	0x590da50
+0x5b70590	0x5b70a6f	1247	assets	relocation-qualified	only travelling lines l1/src/spot_meta.rs:590; the owner on main stays. A type, key set, line or receiver decides it	rules: assets; callers: orderbook	outside	0x590da50
 0x5b71b80	0x5b71d42	450	assets	raw-equal	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it	callers: abci evm exchange	outside	0x55cd180 0x55cd510
 0x5b753b0	0x5b7599c	1516	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: evm l1-shared	outside	0x4d541f0
 0x5b78020	0x5b7833b	795		none	only travelling lines l1/src/qtys/impl_wei.rs:6; no window. A type, key set, line or receiver decides it	rules: assets; callers: exchange	outside	0x4d55950
@@ -413,4 +404,4 @@ start	end	bytes	owner_on_main	compare_state	evidence	lead	paths	users
 0x5b85800	0x5b859f5	501	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:590; the owner on main stays. A type, key set, line or receiver decides it	callers: risk	outside	0x547ddf0 0x547e210
 0x5b8f0e0	0x5b8f5a4	1220	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: abci action-wire evm	outside	0x5348af0
 0x5b96410	0x5b968d4	1220	assets	raw-equal	only travelling lines l1/src/spot_meta.rs:119; the owner on main stays. A type, key set, line or receiver decides it	callers: abci action-wire evm	outside	0x5348750
-0x5b96cd0	0x5b971af	1247		none	only travelling lines l1/src/spot_meta.rs:590; no window. A type, key set, line or receiver decides it	rules: assets; callers: orderbook	outside	0x5905cf0
+0x5b96cd0	0x5b971af	1247	assets	relocation-qualified	only travelling lines l1/src/spot_meta.rs:590; the owner on main stays. A type, key set, line or receiver decides it	rules: assets; callers: orderbook	outside	0x5905cf0

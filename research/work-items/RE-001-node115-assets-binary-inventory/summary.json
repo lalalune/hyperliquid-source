@@ -1,12 +1,12 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 4457,
+  "functions_examined": 4454,
   "decisions": {
     "assets": 793,
-    "library": 2159,
+    "library": 2163,
     "other:abci": 8,
-    "other:action-dispatch": 9,
-    "other:action-wire": 94,
+    "other:action-dispatch": 10,
+    "other:action-wire": 93,
     "other:bridge": 4,
     "other:dex-registry": 4,
     "other:evm": 2,
@@ -19,11 +19,11 @@
     "other:foundation/vendored-crates": 136,
     "other:info-api": 12,
     "other:l1-shared": 15,
-    "other:orderbook": 70,
+    "other:orderbook": 72,
     "other:risk": 181,
     "other:staking": 6,
     "other:vaults": 10,
-    "undecided": 415
+    "undecided": 406
   },
   "owned": {
     "functions": 793,
@@ -53,26 +53,25 @@
       "type-name": 28
     },
     "compare_state": {
-      "none": 2,
-      "raw-equal": 658,
+      "none": 1,
+      "raw-equal": 659,
       "relocation-qualified": 133
     }
   },
   "owned_without_a_matching_window": [
-    "0x38d9ee0",
-    "0x421b2e0"
+    "0x38d9ee0"
   ],
   "registered_under_assets": {
-    "functions": 1105,
-    "bytes": 1186330,
+    "functions": 1115,
+    "bytes": 1201710,
     "compare_state": {
-      "raw-equal": 1047,
-      "relocation-qualified": 57,
+      "raw-equal": 1094,
+      "relocation-qualified": 20,
       "unmatched": 1
     },
     "decision": {
-      "assets": 515,
-      "library": 62,
+      "assets": 516,
+      "library": 63,
       "other:action-wire": 42,
       "other:exchange": 100,
       "other:fees": 6,
@@ -80,17 +79,17 @@
       "other:foundation/vendored-crates": 60,
       "other:orderbook": 2,
       "other:risk": 55,
-      "undecided": 259
+      "undecided": 267
     }
   },
   "undecided_with_a_window_under_assets": {
-    "functions": 259,
-    "bytes": 189817,
+    "functions": 267,
+    "bytes": 204534,
     "window_differs": []
   },
   "undecided_without_a_window": {
-    "functions": 156,
-    "bytes": 646826
+    "functions": 139,
+    "bytes": 614087
   },
   "moves_into_assets": {
     "functions": 0,

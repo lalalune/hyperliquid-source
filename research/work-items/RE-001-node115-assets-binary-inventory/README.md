@@ -16,21 +16,21 @@
 | **Owned** | **793** | **792,607** |
 | strong: the body shows a type, a whole key or variant set, or a line that does not travel | 668 | 725,003 |
 | probable | 125 | 67,604 |
-| owned, raw-equal window | 658 | 705,287 |
+| owned, raw-equal window | 659 | 705,618 |
 | owned, equal outside relocation fields | 133 | 84,173 |
-| **owned, no window or one that does not match** ([open.tsv](open.tsv)) | **2** | **3,147** |
+| **owned, no window or one that does not match** ([open.tsv](open.tsv)) | **1** | **2,816** |
 | owned, registered under another component | 276 | 136,353 |
-| **Undecided and not counted** ([weak.tsv](weak.tsv)) | **415** | **836,643** |
-| of these, with a window under assets | 259 | 189,817 |
-| of these, without a window | 156 | 646,826 |
+| **Undecided and not counted** ([weak.tsv](weak.tsv)) | **406** | **818,621** |
+| of these, with a window under assets | 267 | 204,534 |
+| of these, without a window | 139 | 614,087 |
 
-A function is owned only by evidence in its body or a published ruling. "Registered under assets" is no evidence: 259 windows of assets show nothing that decides, and are not
+A function is owned only by evidence in its body or a published ruling. "Registered under assets" is no evidence: 267 windows of assets show nothing that decides, and are not
 counted here. (The [vaults list](../RE-001-node115-vaults-binary-inventory/README.md) counts such rows as weak.) They keep their owner on main.
 
-Open functions: `0x38d9ee0` (2,816 B, no window), `0x421b2e0` (331 B, no window).
+Open functions: `0x38d9ee0` (2,816 B, no window).
 Every undecided window of assets matches.
 
-[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 4,457 functions examined.
+[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 4,454 functions examined.
 
 | What the decision rests on (column `how`) | Rule | Functions | Bytes |
 | --- | --- | ---: | ---: |
@@ -94,16 +94,18 @@ weak or absent there: receivers, short keys and variant sets that the rules tabl
 | `.rodata` addresses ([data.tsv](data.tsv)) | 827 | 1 in no registered data window |
 | `.data.rel.ro` addresses | 325 | 7 in none: tables of pointers only, each slot checked by the data packet; they have no comparable byte |
 | `.data` addresses | 6 | none |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 1,621 | 3 without a matching window: `0x298d2f0` `0x421b2e0` `0x469f430`. [targets.tsv](targets.tsv) says who owns them: 1 assets, 1 library, 1 undecided |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 1,621 | 2 without a matching window: `0x298d2f0` `0x469f430`. [targets.tsv](targets.tsv) says who owns them: 0 assets, 1 library, 1 undecided |
 | Functions only taken by address | 12 | none |
 | Calls and jumps through a register or a table | 439 | no static target; not resolved |
 | Contents behind data operands ([operands.tsv](operands.tsv)) | 4,810 fields | 3,887 in 592 functions: 4 differ, 24 have only a placeholder, 3,393 were never recorded, 466 are in functions that the audit does not cover |
 
 A data window that holds an address says nothing about the comparison of one reference. That is the last row. There, only a compared content counts as done.
+The numbers of that row are those of the operand audit. The builds were captured later: [RE-001-node115-assets-operand-content](../RE-001-node115-assets-operand-content/README.md) compares
+the data, call and GOT operands of 784 functions, and 3,252 of the 3,393 fields that were never recorded are equal there.
 
 ## Limits
 
-- A function without a type, key, line or proved receiver cannot be given to a component by its body. The 415 undecided functions are such; most of the 156 without a window
+- A function without a type, key, line or proved receiver cannot be given to a component by its body. The 406 undecided functions are such; most of the 139 without a window
   have a line of spot_meta.rs or qtys that the compiler copied into them.
 - Two rows by published ruling (`0x3c42880`, `0x3c47b60`) rest on neighbours; they are probable.
 - A `from` row of state.tsv shows what a caller hands over, not the type that the source names: a function that takes `&SpotMeta` and one that takes the list inside it get the same pointer. That is why SpotMeta needs
