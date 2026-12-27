@@ -16,6 +16,17 @@ stores value -> 0, short read -> 0x16): two u64 leaves, three byte leaves.
 Group 47's handler (0x63735a0) is exactly packet #271's next-question FDE,
 verified unclaimed before building.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import glob
 import hashlib
 import json
@@ -278,11 +289,11 @@ def main():
     total_bytes = 0
     total_strict = 0
     fdes = parse_eh_frame(data)
-    fde_starts = {a: b for a, b in fdes}
+    fde_starts = strict_dict_comp(((a), (b)) for a, b in (fdes))
     rel, rela_total = parse_rela(data)
     ok(rela_total == 60723, "rela total %d != 60723" % rela_total)
     ok(sum(1 for _ in rel) == 59534, "RELATIVE count != 59534")
-    leaves = {l["leaf"].split("/", 1)[1]: l for l in rec["leaves"]}
+    leaves = strict_dict_comp(((l["leaf"].split("/", 1)[1]), (l)) for l in (rec["leaves"]))
     ok(len(leaves) == 5, "expected 5 leaves, got %d" % len(leaves))
 
     for e in exhibits:
@@ -380,7 +391,7 @@ def main():
     # whole-.text raw E8 census: 0 direct entries per handler
     text_off, text_size, text_va = 0x1418300, 0x4FD7700, 0x1419300
     handlers = {int(e["range"].split("..")[0], 16) for e in exhibits}
-    hits = {h: 0 for h in handlers}
+    hits = strict_dict_comp(((h), (0)) for h in (handlers))
     for i in range(text_size - 5):
         if data[text_off + i] == 0xE8:
             rel32 = struct.unpack_from("<i", data, text_off + i + 1)[0]
