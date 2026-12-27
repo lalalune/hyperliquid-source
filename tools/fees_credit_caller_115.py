@@ -368,6 +368,90 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x7D:
+        # AVX512BW/VL VPERMT2W, the
+        # unmasked EVEX.128 form
+        # (EVEX.128.66.0F38.W1 7D /r,
+        # pp=66, m-mmmm=0F38, W=1):
+        # dest xmm is ModRM reg
+        # (EVEX.R inverted; EVEX.R'
+        # must be 1 so dest stays in
+        # xmm0-15, the registers
+        # modelled here) and is also
+        # the first table, the index
+        # xmm is EVEX.vvvv (inverted,
+        # carried in cc; EVEX.V' must
+        # be 1 so it stays in
+        # xmm0-15), and the second
+        # table is ModRM r/m (xmm,
+        # EVEX.B inverted, or mem128
+        # with EVEX.X/B GPR extension,
+        # disp8 scaled by 16).  There
+        # is no broadcast form:
+        # EVEX.b raises #UD with both
+        # register and memory
+        # sources.  Only the unmasked
+        # form is accepted: a
+        # writemask (aaa != 0, no mask
+        # registers modelled), z,
+        # EVEX.b, L'L != 00 (ymm/zmm
+        # forms), EVEX.R' = 0 (dest
+        # xmm16-31), EVEX.V' = 0
+        # (index xmm16-31), W=0
+        # (vpermt2b), pp other than
+        # 66, m-mmmm other than 0F38,
+        # another opcode (7E is
+        # vpermt2d/q), a legacy prefix
+        # or REX before the EVEX
+        # prefix, and the VEX form are
+        # all rejected (native #UD
+        # for EVEX.b, wrong pp,
+        # m-mmmm=0F/0F3A, z with
+        # aaa=0, legacy prefix/REX
+        # before EVEX and VEX form).
+        op = "vpermt2w"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        index = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index_gpr, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index_gpr = ((sib >> 3) & 7) | vex_x
+                if index_gpr == 4:
+                    index_gpr = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index_gpr, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index_gpr, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=index)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1536,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermt2w":
+            # AVX512BW/VL VPERMT2W
+            # (EVEX.128.66.0F38.W1 7D /r,
+            # unmasked): dest row.a is
+            # also the first table, the
+            # index xmm index is cc
+            # (EVEX.vvvv) and row.b is
+            # the second table (xmm or
+            # mem128).  For each word
+            # lane, the low 4 bits of
+            # the index word select a
+            # word from the dest table
+            # (bit 3 = 0) or the second
+            # table (bit 3 = 1), bits
+            # 2:0 choosing the lane;
+            # higher index bits are
+            # ignored.  All sources are
+            # read before dest is
+            # written, so dest may alias
+            # the index register or the
+            # second table.  Native-
+            # verified incl. both
+            # tables, ignored high index
+            # bits, mem128 second table,
+            # disp8 scaling, high
+            # registers, aliasing, and
+            # #UD for EVEX.b (register
+            # and memory), wrong pp,
+            # wrong m-mmmm, z with
+            # aaa=0, legacy prefix/REX
+            # before EVEX and VEX form.
+            table1 = self.xmm[row.a[1]]
+            index = self.xmm[row.cc & 15]
+            table2 = self.vector(row.b)
+            result = 0
+            for lane in range(8):
+                select = index >> (16 * lane) & 0xF
+                table = table2 if select & 8 else table1
+                result |= (table >> (16 * (select & 7))
+                           & 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
