@@ -26,6 +26,8 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
+    if not Path(binary).is_file():
+        raise ValueError(f'Ghidra import binary does not exist: {binary}')
     command = [str(launcher), str(project_dir), name,
                '-import', str(binary), '-processor', 'x86:LE:64:default',
                '-analysisTimeoutPerFile', '1800', '-max-cpu', '4', '-log', str(log)]
