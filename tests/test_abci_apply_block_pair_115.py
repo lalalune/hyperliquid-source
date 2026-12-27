@@ -324,6 +324,10 @@ class ApplyBlockPair(unittest.TestCase):
         for name, rec in self.doc["layouts"].items():
             row, = [w for w in windows if w["target"] == "node115"
                     and w["start"] < rec["end"] and w["end"] > rec["start"]]
+            if name != "catchup":  # the two live layouts have a full match since
+                self.assertEqual(row["evidence"], "research/work-items/RE-009-node115-apply-block/records.json")
+                self.assertEqual((row["start"], row["end"], row["target_body_sha256"]), (rec["start"], rec["end"], rec["target"]["sha256"]))
+                continue
             self.assertEqual(row["comparison_mode"], "extent-mismatch")
             self.assertEqual(row["source"]["length"], rec["compiler"]["size"])
             self.assertEqual(row["source"]["body_sha256"], rec["compiler"]["sha256"])
