@@ -80,7 +80,7 @@ def _checked_bytes(value, name):
     if type(value) in (bytes, bytearray):
         return bytes(value)
     if type(value) is memoryview and value.ndim == 1 \
-            and value.c_contiguous:
+            and value.c_contiguous and value.itemsize == 1:
         return value.tobytes()
     raise ValueError(f"{name} must be a contiguous byte buffer")
 
@@ -114,7 +114,9 @@ class Trace:
     def __init__(self, timestamp=0, type_=0, payload=b""):
         if type(timestamp) is not int or type(type_) is not int:
             raise ValueError("timestamp and type_ must be exact ints")
-        self.timestamp = timestamp
+        # +0x00 is a uint64: mask like the type byte and the
+        # encoder, so 2**64 and 0 are the same Trace.
+        self.timestamp = timestamp & 0xFFFFFFFFFFFFFFFF
         self.type = type_ & 0xFF
         self.payload = _checked_bytes(payload, "payload")
 
@@ -210,14 +212,14 @@ def decode_trace(data, trace):
         whose declared length disagrees with the actual trailing bytes
         still decodes, with the whole remainder as the payload.
     """
+    # A wide-element view's element count is not a byte
+    # length, so refuse it before the length arms read it.
+    if isinstance(data, memoryview) and (
+            data.ndim != 1 or not data.c_contiguous
+            or data.itemsize != 1):
+        raise ValueError("data must be a contiguous byte buffer")
     if len(data) <= 7:
         return Status(K_INCOMPLETE, MSG_DECODE_TRACE_FAILED)
-    # Past the no-read arm the record bytes are dereferenced: a
-    # strided/multi-dimensional view crashed raw in struct (and
-    # its gathered payload bytes are not the record), so refuse
-    # it before the trace is mutated.
-    if isinstance(data, memoryview) and (
-            data.ndim != 1 or not data.c_contiguous):
         raise ValueError("data must be a contiguous byte buffer")
     trace.timestamp = struct.unpack_from("<Q", data, 0)[0]
     if len(data) <= 12:
