@@ -65,6 +65,11 @@ def read(data,va,n):
 
 def default_fragment(body):
     body=_data(body)
+    # Both overlapping MOVABS stores must be whole: a body cut after
+    # the second opcode still satisfied the overlap check on its one
+    # remaining byte and returned a fragment shorter than the literal.
+    if len(body)<0x5f:
+        raise ValueError('curl default fragment body is truncated')
     if body[0x47:0x49]!=b'\x48\xb9' or body[0x55:0x57]!=b'\x48\xb9':
         raise ValueError('curl default MOVABS opcode changed')
     tail,head=body[0x49:0x51],body[0x57:0x5f]
