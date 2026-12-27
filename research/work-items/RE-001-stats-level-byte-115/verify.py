@@ -155,7 +155,25 @@ def parse_excerpt(path):
     return out
 
 
+EXPECTED_LEVEL_WRITES_TSV_EXACT = ['site\tcontaining_fde\timm\tbase_reg\tscope', '0x6071a32\t0x6071a00..0x6071b60\t0x3\tdi\tmarked']
+
+def level_writes_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LEVEL_WRITES_TSV_EXACT else 'level-writes.tsv'
+
+EXPECTED_STATS_MARKED_FDES_TSV_EXACT = ['fde_start\tfde_end', '0x5d2ca10\t0x5d2ca1c', '0x5d2e090\t0x5d2e0de', '0x5d2e770\t0x5d2e832', '0x5d32560\t0x5d3257b', '0x5d32a30\t0x5d32a51', '0x5d48960\t0x5d48979', '0x5e080f0\t0x5e095ed', '0x5eeeb80\t0x5eeee06', '0x5fcdae0\t0x5fcdf63', '0x5fcf590\t0x5fcf658', '0x5fd5e00\t0x5fd5f07', '0x5fd6240\t0x5fd6271', '0x5fd7560\t0x5fd76b1', '0x5fe6910\t0x5fe707e', '0x5fe7d00\t0x5fe7edf', '0x6028eb0\t0x6028f88', '0x606fa20\t0x606fa2c', '0x606fa30\t0x606fa39', '0x606fa40\t0x606fa4b', '0x606fba0\t0x606fc59', '0x606fef0\t0x606ffce', '0x606ffd0\t0x60700c4', '0x6070490\t0x60704d2', '0x6070610\t0x60706c9', '0x6070700\t0x60707c1', '0x6070810\t0x6070ab5', '0x6070b30\t0x6070c2a', '0x6070c50\t0x6070d92', '0x6070dc0\t0x6070e9a', '0x6070ea0\t0x607103c', '0x6071040\t0x607105b', '0x6071060\t0x60710ab', '0x60710b0\t0x60710fb', '0x6071a00\t0x6071b60', '0x6071ba0\t0x6071ccb', '0x6076030\t0x6076615', '0x6076b20\t0x6077712', '0x6077712\t0x6077816', '0x6077820\t0x60780a0', '0x607e420\t0x607e536', '0x60956f0\t0x609570c', '0x6095710\t0x609579a', '0x6095e70\t0x609661c', '0x6096790\t0x6096f0c', '0x60986b0\t0x6098a9c', '0x6099100\t0x6099698', '0x6099e70\t0x609a1a9', '0x609d0e0\t0x609d75e', '0x609d760\t0x609d954', '0x609d980\t0x609dc18', '0x609dc40\t0x609de39', '0x609de80\t0x609e29e', '0x60a2470\t0x60a3191', '0x60d7d20\t0x60d7db9', '0x60d8b10\t0x60da1a7', '0x60db570\t0x60db5cc', '0x6200b70\t0x6200be1', '0x6200bf0\t0x6200c61', '0x6200c70\t0x6200ce1', '0x6200cf0\t0x6200d7f', '0x6200d80\t0x6200e0f', '0x6200e10\t0x6200ed8']
+
+def stats_marked_fdes_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_STATS_MARKED_FDES_TSV_EXACT else 'stats-marked-fdes.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if level_writes_tsv_exact_mismatch(open(_exact_dir / 'level-writes.tsv').read().splitlines()):
+        raise AssertionError('level-writes.tsv exact mismatch')
+    if stats_marked_fdes_tsv_exact_mismatch(open(_exact_dir / 'stats-marked-fdes.tsv').read().splitlines()):
+        raise AssertionError('stats-marked-fdes.tsv exact mismatch')
     data = open(BIN_ABS, "rb").read()
     segs = segments(data)
 
