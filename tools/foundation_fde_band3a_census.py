@@ -23,6 +23,31 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -434,7 +459,7 @@ def build_records(target, address, offset, size, rows):
             body = handle.read(end - start)
             if len(body) != end - start:
                 raise AssertionError('short body for %x..%x' % (start, end))
-            result.append([hex(start), hex(end), len(body),
+            result.append([_hex_strict(start), _hex_strict(end), len(body),
                            hashlib.sha256(body).hexdigest(),
                            instruction_count(target, start, end)])
     return result
@@ -447,7 +472,7 @@ def _validate_record(record):
     for text in (start_text, end_text):
         if (not isinstance(text, str)
                 or re.fullmatch(r'0x[0-9a-f]+', text) is None
-                or hex(int(text, 16)) != text):
+                or _hex_strict(int(text, 16)) != text):
             raise AssertionError('fde record mismatch: %r' % (record,))
     start, end = int(start_text, 16), int(end_text, 16)
     if not _is_int(size) or end - start != size:
@@ -474,9 +499,9 @@ def validate_evidence(evidence):
     band = evidence['band']
     if not isinstance(band, dict) or set(band) != {'start', 'end'}:
         raise AssertionError('evidence band mismatch')
-    if band['start'] != hex(BAND_START):
+    if band['start'] != _hex_strict(BAND_START):
         raise AssertionError('evidence band start mismatch')
-    if band['end'] != hex(BAND_END):
+    if band['end'] != _hex_strict(BAND_END):
         raise AssertionError('evidence band end mismatch')
     fdes = evidence['fdes']
     if not isinstance(fdes, list) or not fdes:
