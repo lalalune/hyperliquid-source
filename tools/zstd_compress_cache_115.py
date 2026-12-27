@@ -57,9 +57,11 @@ ERR_PARAM_UNSUPPORTED = -60
 
 def _s32(value):
     # Parameter ids and values are int32 (the zstd enum/int
-    # arguments); non-integers pass through unchanged.
+    # arguments): bool/float/NaN spellings used to pass through
+    # unchanged, aliasing ids, satisfying range checks, or being
+    # stored into the params struct instead of refusing.
     if type(value) is not int:
-        return value
+        raise ValueError('parameter id/value must be an exact int')
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= 1 << 31 else value
 
