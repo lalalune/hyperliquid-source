@@ -26,7 +26,7 @@ class AbciL1MapSerializersWave2Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(lines), 9)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines if ln.strip()}, {'README.md', 'bodies.bin', 'l1map_serializers.rs', 'records.json', 'targets.json', 'verify.py', 'offline.log', 'rule_h_dups.py', 'rule-h-dups.json'})
         for ln in lines:
             digest, fname = ln.split(None, 1)
             p = PACKET_DIR / fname.strip()
