@@ -265,6 +265,8 @@ def _xxh3_avalanche(h):
 
 def xxh3_64_short(data):
     """Direct transliteration of the helper's len 0..16 branches."""
+    if type(data) is memoryview:
+        data = data.tobytes()
     n = len(data)
     if n > MAX_MODEL_LEN:
         raise ValueError(f'not modelled: length {n} > {MAX_MODEL_LEN}')
