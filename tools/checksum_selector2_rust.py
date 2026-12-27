@@ -3,6 +3,54 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -206,7 +254,7 @@ def native_record(data,listing=None):
             if start==oracle.START and any(i.mnemonic=='call' for i in ins):raise ValueError('Unclosed checksum helper')
             lines.append(f"\n{start:#x}..{end:#x}; {end-start} bytes/{len(ins)} instructions; SHA-256 "+row['sha256'])
             for kind,raw in row['frames'].items():lines.append(kind+' '+raw['va']+' '+raw['bytes_hex'])
-            lines.extend(f'{i.address:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)
+            lines.extend(_ascii_ws_strip(f'{i.address:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}', "right") for i in ins)
         Path(listing).write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
     parameters=dict(initial=oracle.initial,initial_lanes=oracle.initial_lanes,
                     lane_p2=oracle.p2,lane_p1=oracle.p1,lane_rotations=oracle.rotations,
@@ -325,7 +373,7 @@ def verify(rustc,output):
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 dependencies_sha256={Path(m.__file__).name:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
                                      for m in (engine,fde_extents,elf_index)},
-                compiler_version=version.strip().splitlines(),compiler_flags=flags,
+                compiler_version=_ascii_ws_strip(version).splitlines(),compiler_flags=flags,
                 compiler_executable_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),
                 own_code_sha256=hashlib.sha256(body).hexdigest(),own_object_sha256=hashlib.sha256(first.read_bytes()).hexdigest(),
                 own_bytes=len(body),own_instructions=len(instructions),own_object_reproducible=True,
@@ -335,7 +383,7 @@ def verify(rustc,output):
                 scope='Only newly compiled own Rust is interpreted. Original leaf and selected dispatcher2 forwarding; finite valid-buffer/null comparisons. No streaming API, other selectors, source/compiler provenance or whole-node equivalence claimed.')
     (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust checksum, function-relative offsets; not original target code.']
-    lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
+    lines.extend(_ascii_ws_strip(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}', "right") for i in instructions)
     (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
     return record
 
