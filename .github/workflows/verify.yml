@@ -33,6 +33,9 @@ jobs:
       - run: make verify fde-index catalogue index reproduce
         env:
           PYTHONDONTWRITEBYTECODE: "1"
+      # Committed provenance records are derived from the captured ELF;
+      # nothing else in CI compares them, so a stale record passed.
+      - run: python3 tools/build_provenance.py --check
       - run: git diff --stat -- README.md docs research/catalogue
   tests:
     runs-on: ubuntu-24.04
