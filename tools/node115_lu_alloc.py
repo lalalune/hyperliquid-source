@@ -33,6 +33,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -1459,13 +1484,13 @@ def check_census(data):
     for target, (want_e8, want_e9) in CENSUS.items():
         e8 = scan_targets(text, text_addr, 0xE8, target)
         _require(e8 == want_e8,
-                 "census E8 %#x: %s" % (target, [hex(x) for x in e8]))
+                 "census E8 %#x: %s" % (target, [_hex_strict(x) for x in e8]))
         e9 = scan_targets(text, text_addr, 0xE9, target)
         _require(e9 == want_e9,
-                 "census E9 %#x: %s" % (target, [hex(x) for x in e9]))
+                 "census E9 %#x: %s" % (target, [_hex_strict(x) for x in e9]))
         lea = _scan_lea(text, text_addr, target)
         _require(not lea,
-                 "census LEA %#x: %s" % (target, [hex(x) for x in lea]))
+                 "census LEA %#x: %s" % (target, [_hex_strict(x) for x in lea]))
     entries = _rela_entries(data)
     _require(all(addend not in CENSUS
                  for _offset, _info, addend in entries),
