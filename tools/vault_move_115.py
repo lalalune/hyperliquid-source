@@ -643,7 +643,7 @@ class Machine:
                 if count:
                     self.cf = bool(res & 1) if kind == 0 else bool(res >> (w - 1))
                     self.of = (bool(res >> (w - 1)) != self.cf if kind == 0
-                               else bool(res >> (w - 1)) != bool(res >> (w - 2))) if count == 1 else None
+                               else bool(res >> (w - 1)) != bool((res >> (w - 2)) & 1)) if count == 1 else None
             elif kind in (2, 3):  # rcl / rcr through CF, period w + 1
                 turn = count % (w + 1)
                 val = a | ((1 if self.cf else 0) << w)
@@ -656,7 +656,7 @@ class Machine:
                 if count:
                     self.cf = bool(val >> w)
                     self.of = (bool(res >> (w - 1)) != self.cf if kind == 2
-                               else bool(res >> (w - 1)) != bool(res >> (w - 2))) if count == 1 else None
+                               else bool(res >> (w - 1)) != bool((res >> (w - 2)) & 1)) if count == 1 else None
             elif kind in (4, 6):  # shl / sal
                 res = (a << count) & mask
                 if count:
