@@ -12,6 +12,21 @@ displacement of the subject code is edited. No objdump or readelf output is pars
 
     python3 tools/vault_withdraw_gate_115.py --out <dir>
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import collections
@@ -2491,7 +2506,7 @@ def structural_controls(image, harness, k, cases):
     raises("decoder refuses a window that ends inside the body", lambda: decode_range(image, GATE, image.exact_fde(GATE)[1] - 1), EvidenceError)
     raises("truncated section table", lambda: Image(bytes(image.blob[:48])), Exception)
 
-    wide = next(case for case in cases if case.name == "good")
+    wide = _next_required((case for case in cases if case.name == "good"), 'case matching case.name == "good"')
     stripped = Harness(image)
     del stripped.machine.calls[FEE]
     raises("fee helper call without a model", lambda: stripped.run(wide), Halt)
@@ -2503,7 +2518,7 @@ def structural_controls(image, harness, k, cases):
     for slot in (SLOT_AVAIL, SLOT_MEMCMP, SLOT_OVERFLOW):
         loose = Harness(image)
         del loose.machine.slots[MARK_BASE + slot]
-        probe = next(case for case in cases if case.name == {SLOT_AVAIL: "good", SLOT_MEMCMP: "tree-map", SLOT_OVERFLOW: "set-overflow-up"}[slot])
+        probe = _next_required((case for case in cases if case.name == {SLOT_AVAIL: "good", SLOT_MEMCMP: "tree-map", SLOT_OVERFLOW: "set-overflow-up"}[slot]), 'case matching case.name == {SLOT_AVAIL: "good", SLOT_MEMCMP: "tree-map", SLOT_OVERFLOW: "set-overflow-up"}[...')
         raises("hook %#x (%s) removed" % (slot, SLOT_NAMES[slot]), lambda: loose.run(probe), Halt)
 
     def tampered(name, role, value):
@@ -2518,7 +2533,7 @@ def structural_controls(image, harness, k, cases):
     tampered("tampered kind floor constant", "kind_floor", 0.5)
     tampered("tampered latest date constant", "latest_date", 2147473119)
 
-    base = next(case for case in cases if case.name == "good")
+    base = _next_required((case for case in cases if case.name == "good"), 'case matching case.name == "good"')
     out.append(("record fraction byte flipped", run_case(harness, good_case(entries=[(key, record[:7] + bytes([record[7] ^ 1]) + record[8:]) for key, record in base.entries]))
                 != spec_gate(base, k), "mismatch"))
     out.append(("search key one byte off", run_case(harness, good_case(search=base.search[:19] + bytes([base.search[19] ^ 1]))) != spec_gate(base, k), "mismatch"))
