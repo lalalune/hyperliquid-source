@@ -241,13 +241,15 @@ class Machine(cpu.Machine):
             elif mand == 0x66:
                 lanes = struct.unpack("<4I", src)
                 result = struct.pack("<4I", *(lanes[(imm >> (2 * i)) & 3] for i in range(4)))
-            elif mand == 0xf2:
+            elif mand == 0xf3:
+                # F3 0F 70 is PSHUFHW (high words); F2 is PSHUFLW.
                 words = struct.unpack("<4H", src[8:])
                 result = src[:8] + struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4)))
             else:
                 words = struct.unpack("<4H", src[:8])
                 result = struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4))) + src[8:]
             self.xmm[reg] = result
+            return
         if two == 0x60 and mand != 0x66:
             raise cpu.ToolError("punpcklbw without mandatory 66h prefix at %#x" % here)
         if two == 0x60:
