@@ -31,7 +31,9 @@ def own_machine(path,machine_type=DateMachine):
     text=[(name,section) for name,section in image.sec.items() if name.startswith('.text') and section[2]]
     if len(text)!=1 or text[0][0]!='.text.node115_date_from_ce_days':
         raise ValueError('Exactly one known Rust scalar section required')
-    _,(_,offset,size)=text[0];body=data[offset:offset+size]
+    _,(_,offset,size)=text[0]
+    if offset<0 or size<0 or offset+size>len(data):raise ValueError('Truncated own Rust object section')
+    body=data[offset:offset+size]
     from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_REG,CS_OP_IMM,CS_OP_MEM
     cs=Cs(CS_ARCH_X86,CS_MODE_64);cs.detail=True
     instructions=list(cs.disasm(body,0x100000));rows=[]
