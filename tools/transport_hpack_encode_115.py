@@ -422,6 +422,11 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x5b):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("cvtps2dq", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1247,6 +1252,30 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "cvtps2dq":
+            def convert(value, mode):
+                if value != value or value in (math.inf, -math.inf):
+                    return 0x80000000
+                if mode == 0:
+                    rounded = round(value)
+                elif mode == 1:
+                    rounded = math.floor(value)
+                elif mode == 2:
+                    rounded = math.ceil(value)
+                else:
+                    rounded = math.trunc(value)
+                if not -0x80000000 <= rounded <= 0x7FFFFFFF:
+                    return 0x80000000
+                return rounded & MASK[4]
+            src = self.vector(row.b)
+            mode = (getattr(self, "mxcsr", 0x1F80) >> 13) & 3
+            result = 0
+            for index in range(4):
+                shift = 32 * index
+                value = struct.unpack(
+                    "<f", struct.pack("<I", (src >> shift) & MASK[4]))[0]
+                result |= convert(value, mode) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
