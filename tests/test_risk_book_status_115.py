@@ -56,6 +56,8 @@ class RiskBookStatus115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-book-status/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-book-status/README.md', 'research/work-items/RE-007-node115-risk-book-status/bodies.bin', 'research/work-items/RE-007-node115-risk-book-status/callers.py', 'research/work-items/RE-007-node115-risk-book-status/cfi.sh', 'research/work-items/RE-007-node115-risk-book-status/cfi_compare.py', 'research/work-items/RE-007-node115-risk-book-status/decode_location.py', 'research/work-items/RE-007-node115-risk-book-status/inputs/d99de045904ffc-target_vectors.rs.txt', 'research/work-items/RE-007-node115-risk-book-status/offline.log', 'research/work-items/RE-007-node115-risk-book-status/packet.json', 'research/work-items/RE-007-node115-risk-book-status/records.json', 'research/work-items/RE-007-node115-risk-book-status/register.py', 'research/work-items/RE-007-node115-risk-book-status/verify.py', 'src/node115-risk-book-status/Cargo.lock', 'src/node115-risk-book-status/Cargo.toml', 'src/node115-risk-book-status/README.md', 'src/node115-risk-book-status/src/main.rs', 'tests/test_risk_book_status_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
