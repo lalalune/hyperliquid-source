@@ -545,7 +545,7 @@ def disasm_rows(data, start, end):
         capture_output=True, text=True).stdout
     rows = {}
     pattern = re.compile(
-        r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*\t(.*)$')
+        '^\\s+([0-9a-f]+):\\t((?:[0-9a-f]{2} )+)\\s*\\t(.*)\\Z', flags=re.ASCII)
     for line in text.splitlines():
         match = pattern.match(line)
         if match:
