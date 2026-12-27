@@ -5,6 +5,8 @@ Subject: FDE 0x5a01310..0x5a015b0 (672 bytes) in node #115 — the spot_meta
 scale select. Entry helper: FDE 0x3d1a200..0x3d1a2b4 (180 bytes), reached
 only through slot 0x64e6a78.
 """
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -757,4 +759,20 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
