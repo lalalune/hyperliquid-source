@@ -17,6 +17,7 @@ class DropGlue(unittest.TestCase):
         cls.t, cls.doc, cls.blob = mod.recheck()
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (HERE / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/gen.py', 'harness/spec.py', 'match.py', 'objfile.py', 'offline.log', 'windows.json'])
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
