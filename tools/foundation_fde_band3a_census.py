@@ -53,19 +53,17 @@ SECTION_TYPES = frozenset({
 })
 SECTION_FLAGS = 'WAXMSILOGTCxoEDlp'
 _SECTION_COUNT = re.compile(
-    r'^There are (\d+) section headers, starting at offset 0x([0-9a-f]+):$')
+    '^There are (\\d+) section headers, starting at offset 0x([0-9a-f]+):\\Z', flags=re.ASCII)
 _SECTION_ROW = re.compile(
-    r'^  \[ *(\d+)\] (\S*) +(\S+) +([0-9a-f]+) ([0-9a-f]+) ([0-9a-f]+) '
-    r'([0-9a-f]{2})(?: +([A-Za-z]+))? +(\d+) +(\d+) +(\d+)$')
+    '^  \\[ *(\\d+)\\] (\\S*) +(\\S+) +([0-9a-f]+) ([0-9a-f]+) ([0-9a-f]+) ([0-9a-f]{2})(?: +([A-Za-z]+))? +(\\d+) +(\\d+) +(\\d+)\\Z', flags=re.ASCII)
 _FDE_ROW = re.compile(
-    r'^([0-9a-f]{8}) ([0-9a-f]{16}) ([0-9a-f]{8}) FDE cie=([0-9a-f]{8}) '
-    r'pc=([0-9a-f]{16})\.\.([0-9a-f]{16})$')
-_CIE_ROW = re.compile(r'^([0-9a-f]{8}) ([0-9a-f]{16}) 00000000 CIE$')
-_ZERO_ROW = re.compile(r'^([0-9a-f]{8}) ZERO terminator$')
-_OBJDUMP_ROW = re.compile(r'^ *([0-9a-f]+):\t([^\t]*)(?:\t([^\t]*))?$')
-_SYMBOL_ROW = re.compile(r'^([0-9a-f]{16}) <([^<>]+)>:$')
-_MANIFEST_ROW = re.compile(r'^([0-9a-f]{64})  (\S+)$')
-_DIGEST = re.compile(r'^[0-9a-f]{64}$')
+    '^([0-9a-f]{8}) ([0-9a-f]{16}) ([0-9a-f]{8}) FDE cie=([0-9a-f]{8}) pc=([0-9a-f]{16})\\.\\.([0-9a-f]{16})\\Z', flags=re.ASCII)
+_CIE_ROW = re.compile('^([0-9a-f]{8}) ([0-9a-f]{16}) 00000000 CIE\\Z', flags=re.ASCII)
+_ZERO_ROW = re.compile('^([0-9a-f]{8}) ZERO terminator\\Z', flags=re.ASCII)
+_OBJDUMP_ROW = re.compile('^ *([0-9a-f]+):\\t([^\\t]*)(?:\\t([^\\t]*))?\\Z', flags=re.ASCII)
+_SYMBOL_ROW = re.compile('^([0-9a-f]{16}) <([^<>]+)>:\\Z', flags=re.ASCII)
+_MANIFEST_ROW = re.compile('^([0-9a-f]{64})  (\\S+)\\Z', flags=re.ASCII)
+_DIGEST = re.compile('^[0-9a-f]{64}\\Z', flags=re.ASCII)
 
 
 def _is_int(value):
