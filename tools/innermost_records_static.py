@@ -46,6 +46,54 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1992,7 +2040,7 @@ def _decode(data, secs, start, end):
             continue
         addr = int(match.group(1), 16)
         raw = re.sub(r'\s', '', match.group(2))
-        text = (match.group(3) or '').strip().split('#')[0].rstrip()
+        text = _ascii_ws_strip(_ascii_ws_strip(match.group(3) or '').split('#')[0], "right")
         if not text and last is not None \
                 and addr == last + len(bytes.fromhex(rows[last][0])):
             rows[last] = (rows[last][0] + raw, rows[last][1])
@@ -2126,7 +2174,7 @@ _XMM_STORES = {'movups', 'movaps', 'movdqa', 'movdqu', 'movupd', 'movapd'}
 
 
 def _split_ops(text):
-    parts = text.split(None, 1)
+    parts = _ascii_ws_split(text, 1)
     if len(parts) < 2:
         return (parts[0] if parts else ''), []
     ops, depth, cur = [], 0, ''
@@ -2136,12 +2184,12 @@ def _split_ops(text):
         elif ch == ')':
             depth -= 1
         if ch == ',' and depth == 0:
-            ops.append(cur.strip())
+            ops.append(_ascii_ws_strip(cur))
             cur = ''
         else:
             cur += ch
-    if cur.strip():
-        ops.append(cur.strip())
+    if _ascii_ws_strip(cur):
+        ops.append(_ascii_ws_strip(cur))
     return parts[0], ops
 
 
