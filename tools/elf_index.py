@@ -85,7 +85,7 @@ def entry_file_offset(data):
     secs = sections(data)
     entry = struct.unpack_from('<Q', data, 24)[0]
     offsets = {s['offset'] + entry - s['address'] for s in secs
-               if s['type'] != _SHT_NOBITS and s['flags'] & _SHF_ALLOC and s['flags'] & _SHF_EXECINSTR and s['address'] <= entry < s['address'] + s['size']}
+               if s['type'] == _SHT_PROGBITS and s['flags'] & _SHF_ALLOC and s['flags'] & _SHF_EXECINSTR and s['address'] <= entry < s['address'] + s['size']}
     if len(offsets) != 1:
         raise ValueError('ELF entry does not have one unambiguous executable file mapping')
     return offsets.pop()
