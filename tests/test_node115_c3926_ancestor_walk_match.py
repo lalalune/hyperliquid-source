@@ -36,6 +36,8 @@ class AncestorWalkMatch(unittest.TestCase):
         cls.shard = json.loads(SHARD.read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-c3926-ancestor-walk-match/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'cases.jsonl', 'records.json', 'validation.log', 'verify.py', 'walk.hex', 'walk.rs'])
         for line in (P/'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(sha((P/name).read_bytes()), digest, name)
