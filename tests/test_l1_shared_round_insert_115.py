@@ -64,7 +64,19 @@ class RoundInsert(unittest.TestCase):
             row = rows[rec["start"]]
             self.assertEqual(row["dependency"], "rust-alloc")
             self.assertEqual(row["source"]["body_sha256"], rec["after"])
-            self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], rec["before"])
+            prior = row["prior_candidate"]
+            if rec["start"] in (0x1d655e0, 0x24cce40):
+                # Wave 1 and this build independently placed the same two searches.
+                wave = "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1"
+                self.assertEqual(prior["source"]["path"], wave + "/placed.bin")
+                for key in ("id", "target", "component", "dependency", "start", "end", "target_body_sha256"):
+                    self.assertEqual(prior[key], row[key])
+                src = prior["source"]
+                raw = (ROOT / src["path"]).read_bytes()
+                self.assertEqual(src["body_sha256"], rec["after"])
+                self.assertEqual(v.sha(raw[src["offset"]:src["offset"]+src["length"]]), rec["after"])
+                prior = prior["prior_candidate"]
+            self.assertEqual(prior["source"]["body_sha256"], rec["before"])
             self.assertNotIn("relocations", row)
 
     def test_cleanup(self):
