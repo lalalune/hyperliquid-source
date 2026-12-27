@@ -21,6 +21,8 @@ EXPECTED_NOT_EXECUTED = {
 
 class VaultsBehaviorSubAccount115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-vaults-behavior-subaccount/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../src/vaults/tests/sub_account_derive_address_115.rs', '../../../src/vaults/tests/sub_account_derive_address_115.tsv', '../../../src/vaults/tests/sub_account_is_sub_account_115.rs', '../../../src/vaults/tests/sub_account_is_sub_account_115.tsv', '../../../src/vaults/tests/sub_account_master_lookup_115.rs', '../../../src/vaults/tests/sub_account_master_lookup_115.tsv', 'README.md', 'offline.log', 'verification.json', 'verify.py'])
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
