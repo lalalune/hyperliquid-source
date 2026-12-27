@@ -16,6 +16,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -807,7 +832,7 @@ def main(argv=()):
                   0x6363CC4, 0x6363CD7, 0x6363CEA, 0x6363CF7]
     check("all 8 slot compares are cmp",
           all(mnemonic_of(by_addr[a]) == "cmp" for a in slot_addrs),
-          str([(hex(a), mnemonic_of(by_addr[a])) for a in slot_addrs
+          str([(_hex_strict(a), mnemonic_of(by_addr[a])) for a in slot_addrs
                if mnemonic_of(by_addr[a]) != "cmp"]))
     check("no reversed-operand slot compare",
           all("0x1" in operands_of(by_addr[a]) and
