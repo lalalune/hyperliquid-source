@@ -36,6 +36,25 @@ CHAIN = (0x36e1b90, 0x36e1bff)
 CC = {0x76: 'jbe', 0x77: 'ja', 0x86: 'jbe', 0x87: 'ja', 0x84: 'je', 0x85: 'jne'}
 
 
+def _evidence_lines(text, keepends=False):
+    """Split evidence text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character can
+    forge an extra evidence row or shift every later row match.
+    Ordinary LF/CRLF text (including a trailing newline) is unchanged.
+    """
+    parts = text.split("\n")
+    if keepends:
+        lines = [part + "\n" for part in parts[:-1]]
+        if parts[-1]:
+            lines.append(parts[-1])
+        return lines
+    if parts and parts[-1] == "":
+        parts.pop()
+    return [part[:-1] if part.endswith("\r") else part for part in parts]
+
+
 def rip_f64(data, va, length):
     """Target and value of the RIP-relative operand ending an instruction of `length`."""
     t = rel32(va, code(data, va, length), length)
@@ -311,7 +330,7 @@ def generate(binary, output):
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
-        rows = [l for l in frames.splitlines() if f'pc={CHAIN[0]:016x}..{CHAIN[1]:016x}' in l]
+        rows = [l for l in _evidence_lines(frames) if f'pc={CHAIN[0]:016x}..{CHAIN[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'map_sum': (0x36a2a8b, 0x36a2ad6), 'post_gate': (0x36a2d59, 0x36a30de), 'chain_iterator': CHAIN}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
