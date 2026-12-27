@@ -427,7 +427,8 @@ def generate_cases(seed=115):
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -582,7 +583,8 @@ def _bindings_rows():
         add(f"bind-byte-{off:04d}", "byte_value",
             {"start": hex(start), "offset": off},
             {"byte": body[off]})
-    assert len(rows) == 600, len(rows)
+    if not (len(rows) == 600):
+        raise AssertionError(len(rows))
     return rows
 
 
