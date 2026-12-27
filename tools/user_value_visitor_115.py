@@ -245,11 +245,18 @@ def byte_chains(data, start, end):
         if [k for k, _ in chain] != list(range(1, 16)):
             raise ValueError('byte-key chain is not 15 consecutive bytes')
         tail = bytes(c for _, c in chain)
-        heads = [h for h in firsts if bytes([h]) + tail in (b'perp_to_position', b'n_open_positions')]
+        # firsts is every cmp eax, imm8 in the function, so the
+        # same head byte can legitimately appear at another site;
+        # counting occurrences instead of distinct heads rejected
+        # a valid chain as headless. Likewise a repeated chain
+        # names the same key once.
+        heads = sorted({h for h in firsts
+                        if bytes([h]) + tail in
+                        (b'perp_to_position', b'n_open_positions')})
         if len(heads) != 1:
             raise ValueError('byte-key chain head not found')
         out.append((bytes([heads[0]]) + tail).decode('ascii'))
-    return sorted(out)
+    return sorted(set(out))
 
 
 def pcmpeqb_count(data, start, end):
