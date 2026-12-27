@@ -62,6 +62,17 @@ open edge of this packet, as are the source
 identities of the two table consumers.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -335,8 +346,8 @@ def rip_census(data):
     tsec = secs['.text']
     tva, toff, tsize = tsec[3], tsec[4], tsec[5]
     text = data[toff:toff + tsize]
-    final = {hex(t): [] for t in FIELD_VAS}
-    trailing = {hex(t): [] for t in FIELD_VAS}
+    final = strict_dict_comp(((hex(t)), ([])) for t in (FIELD_VAS))
+    trailing = strict_dict_comp(((hex(t)), ([])) for t in (FIELD_VAS))
     targets = set(FIELD_VAS)
     for modrm in RIP_MODRM:
         pos = 0
@@ -431,8 +442,7 @@ def analyze(data):
               for name, (s, e) in PINNED_BODIES.items()}
     words = [hex(w) for w in struct.unpack_from(
         '<8I', read(data, GLOBAL_BASE, 32), 0)]
-    got = {hex(va): resolve_got(data, relas, secs, va)
-           for va in GOT_SLOTS}
+    got = strict_dict_comp(((hex(va)), (resolve_got(data, relas, secs, va))) for va in (GOT_SLOTS))
     vtable = {
         'base': '0x64c5760',
         'plus_0x18': hex(resolve_pointer(data, relas, 0x64c5778)),
@@ -450,8 +460,7 @@ def analyze(data):
             '0x475b160': e8_census(data, 0x475b160),
             '0x5c87d50': e8_census(data, 0x5c87d50),
         },
-        'imm64': {hex(t): imm64_census(data, t)
-                  for t in (0x64fee20, 0x64fee24, 0x64fee38)},
+        'imm64': strict_dict_comp(((hex(t)), (imm64_census(data, t))) for t in ((0x64fee20, 0x64fee24, 0x64fee38))),
     }
     pins = []
     for va, want, role in INSTRUCTION_PINS:
