@@ -18,6 +18,17 @@ authenticates the whole capture, pins those facts in bytes, and
 regenerates the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -574,7 +585,7 @@ def authenticate(data):
 def analyze(data):
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
     relas = relative_relocations(data)
     names = list(OWNERS) + list(CALLERS)
     specs = dict(OWNERS)
@@ -597,7 +608,7 @@ def analyze(data):
             'A routine or caller body is reached through a relocation')
     text = next(section for section in section_list if section['name'] == '.text')
     text_body = data[text['offset']:text['offset'] + text['size']]
-    census = {spec['range'][0]: [] for spec in OWNERS.values()}
+    census = strict_dict_comp(((spec['range'][0]), ([])) for spec in (OWNERS.values()))
     cursor = text_body.find(b'\xe8')
     while cursor != -1:
         site = text['address'] + cursor
@@ -634,11 +645,8 @@ def analyze(data):
                                  ASSERT_LOCATION_2_VA)
     require({key: assert_location_2[key] for key in ('file', 'line', 'column')}
             == ASSERT_LOCATION_2, 'Link assertion location changed')
-    bindings = {
-        hx(slot): (hx(relas[slot]) if slot in relas else None)
-        for slot in (COPY_SLOT, ASSERT_SLOT, PANIC_SLOT, PANIC_WORD_SLOT,
-                     OVERFLOW_SLOT, PAD_SLOT)
-    }
+    bindings = strict_dict_comp(((hx(slot)), (hx(relas[slot]) if slot in relas else None)) for slot in ((COPY_SLOT, ASSERT_SLOT, PANIC_SLOT, PANIC_WORD_SLOT,
+                     OVERFLOW_SLOT, PAD_SLOT)))
     require(bindings[hx(ASSERT_SLOT)] == hx(ASSERT_TARGET),
             'Assertion helper slot binding changed')
     require(bindings[hx(PANIC_SLOT)] == hx(PANIC_TARGET),
