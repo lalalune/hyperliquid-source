@@ -300,8 +300,21 @@ impl Exchange {
             return applied;
         }
         match *action {
-            // #3912. The bounds checks precede the main DEX lookup in all three dispatchers.
+            // #3912. q and jj validate before lookup. m requires Main even on rejection.
             V::k(enabled) => self.main_for_vote()?.risk.adl_enabled = enabled,
+            V::m(value) => {
+                let main = self.main_for_vote()?;
+                let remaining = checked(value)?;
+                let cap = if chain == 3 {
+                    1_000_000_000_000
+                } else {
+                    5_000_000_000_000
+                };
+                if remaining > cap {
+                    return Err(reject(0x40));
+                }
+                main.risk.adl_shortfall_remaining = remaining;
+            }
             V::q(fee) => {
                 let fee = checked(fee)?;
                 self.main_for_vote()?.bridge2_withdraw_fee = fee;

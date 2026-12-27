@@ -18,7 +18,7 @@ EXECUTORS = [
     (0x538cd30, 0x5397b4d, 0x92246c, 'r13', 'rbp', 0x7c0, 0x5394e95),
     (0x5397b50, 0x53a296d, 0x9226b4, 'r13', 'rbp', 0x1330, 0x539fcb5),
 ]
-VOTES = {29: ('k', 0x508), 35: ('q', 0x4c0), 78: ('jj', 0x509)}
+VOTES = {29: ('k', 0x508), 31: ('m', 0x4b8), 35: ('q', 0x4c0), 78: ('jj', 0x509)}
 SLOT = 0x64e6ad8
 
 
@@ -52,7 +52,10 @@ def check_lookup(node):
 
 
 def arm(ins, at, word, owner, base, success):
-    if word == 35:
+    if word == 31:
+        chain = 0x170a if base == 0x1330 else 0xb9a
+        at = sequence(ins, at, 'mov rbx, qword ptr [r15 + 8]', f'movzx ebp, byte ptr [{owner} + {chain:#x}]')
+    elif word == 35:
         at = sequence(ins, at, 'mov rbx, qword ptr [r15 + 8]', 'movabs rax, 0xccccccccccccccc', 'cmp rbx, rax')
     else:
         at = sequence(ins, at, 'movzx ebx, byte ptr [r15 + 8]')
@@ -73,9 +76,24 @@ def arm(ins, at, word, owner, base, success):
     call = ins[at]
     require(call.mnemonic == 'call' and call.op_str.startswith('qword ptr [rip + ')
             and at + call.size + call.disp == SLOT, 'main DEX call')
+    write = at + call.size
+    if word == 31:
+        limit = sequence(ins, write, 'movabs rcx, 0xccccccccccccccc', 'cmp rbx, rcx')
+        require(ins[limit].mnemonic == 'jae', 'shortfall numeric bound')
+        invalid = ins[limit].operands[0].imm
+        sequence(ins, invalid, 'mov rbp, qword ptr [rsp + 8]', 'mov word ptr [rbp], 0x154',
+                 'mov qword ptr [rbp + 8], rbx', f'jmp {success+11:#x}')
+        cap = sequence(ins, limit + ins[limit].size, 'cmp bpl, 3',
+                       'movabs rcx, 0xe8d4a51000', 'movabs rdx, 0x48c27395000',
+                       'cmove rdx, rcx', 'cmp rbx, rdx')
+        require(ins[cap].mnemonic == 'ja', 'strict chain cap')
+        high = ins[cap].operands[0].imm
+        sequence(ins, high, 'mov rbp, qword ptr [rsp + 8]', 'mov word ptr [rbp], 0x40', f'jmp {success+11:#x}')
+        failure = f'{invalid:#x},{high:#x}'
+        write = cap + ins[cap].size
     field = VOTES[word][1]
-    store = f'mov qword ptr [rax + {field:#x}], rbx' if word == 35 else f'mov byte ptr [rax + {field:#x}], bl'
-    sequence(ins, at + call.size, store, f'jmp {success:#x}')
+    store = f'mov qword ptr [rax + {field:#x}], rbx' if word in (31, 35) else f'mov byte ptr [rax + {field:#x}], bl'
+    sequence(ins, write, store, f'jmp {success:#x}')
     return hex(at), failure
 
 
@@ -121,7 +139,7 @@ def main():
             if word == 78:
                 controls(node, ins, start, call, error, owner, base, success)
             print(hex(lo), hex(table), word, key, hex(start), call, error, hex(success), hex(field))
-    print('9 paths verified, 12 corruptions rejected. No complete executor comparison.')
+    print('12 paths verified, 12 corruptions rejected. No complete executor comparison.')
 
 
 if __name__ == '__main__':

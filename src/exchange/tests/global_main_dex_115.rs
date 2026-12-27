@@ -103,3 +103,54 @@ fn rejection_precedes_lookup_and_preserves_state() {
     }
     assert_eq!(MissingMain.status(), None);
 }
+
+#[test]
+fn shortfall_lookup_then_numeric_bound_then_chain_cap() {
+    let vote = |ex: &mut Exchange, chain, value| {
+        let action = GlobalVote::m(value);
+        assert_eq!(action.selector().index(), 11);
+        assert_eq!(action.selector().names(), ("m", None));
+        ex.apply_global(chain, &action, |_| panic!("no token lookup"))
+    };
+    assert_eq!(vote(&mut Exchange::new(), 3, u64::MAX), Err(MissingMain));
+    let mut ex = with_main();
+    let remaining = |ex: &Exchange| {
+        ex.dex_registry
+            .get(Pdi(0))
+            .unwrap()
+            .clearinghouse
+            .risk
+            .adl_shortfall_remaining
+    };
+    for (chain, cap) in [
+        (3, 1_000_000_000_000),
+        (2, 5_000_000_000_000),
+        (255, 5_000_000_000_000),
+    ] {
+        for value in [0, cap - 1, cap] {
+            vote(&mut ex, chain, value).unwrap();
+            assert_eq!(remaining(&ex), value);
+        }
+        for value in [cap + 1, LIMIT - 1] {
+            assert_eq!(
+                vote(&mut ex, chain, value),
+                Err(Rejected {
+                    status: 0x40,
+                    detail: None
+                })
+            );
+        }
+        for value in [LIMIT, u64::MAX] {
+            assert_eq!(
+                vote(&mut ex, chain, value),
+                Err(Rejected {
+                    status: 0x154,
+                    detail: Some(value)
+                })
+            );
+        }
+        assert_eq!(remaining(&ex), cap);
+        apply(&mut ex, GlobalVote::k(true)).unwrap();
+        assert_eq!(remaining(&ex), cap);
+    }
+}
