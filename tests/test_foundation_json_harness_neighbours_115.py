@@ -12,6 +12,8 @@ SHARD = ROOT / "research/byte-windows/foundation-json-harness-neighbours.json"
 
 class TestFoundationJsonHarnessNeighbours115(unittest.TestCase):
     def test_zero_registry_lockfile_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-json-harness-neighbours/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'census.json', 'offline.log', 'plan.json'])
         lock = (ROOT / "research/work-items/RE-001-node115-foundation-seqmap-json-visitors/harness/Cargo.lock").read_text(encoding="utf-8")
         self.assertNotIn("registry+", lock)
         manifest = PKT / "MANIFEST.sha256"
