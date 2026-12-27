@@ -110,6 +110,8 @@ def call_sites(img, rows):
 def be(data, off, w):
     if type(data) not in (bytes, bytearray) or type(off) is not int or type(w) is not int:
         raise ValueError('be requires exact bytes/bytearray data and exact int off/w')
+    if off < 0 or w < 0 or off + w > len(data):
+        raise ValueError('be read past end of buffer')
     return int.from_bytes(data[off:off + w], "big")
 
 
@@ -159,6 +161,10 @@ def model(tag, aux, data, table, mut=frozenset()):
     if type(tag) is not int or type(aux) is not int or type(data) not in (bytes, bytearray) or type(table) not in (list, tuple) or type(mut) is not frozenset:
         raise ValueError('model requires exact int tag/aux, exact bytes/bytearray data, exact list/tuple table and exact frozenset mut')
     """Expected observable outcome of one front-end run: a call (callee, regs) or a return, plus reader state."""
+    if not 0 <= tag <= 0xFF:
+        fail("cached tag %#x is outside the front end's domain" % tag)
+    if len(table) < 256:
+        raise ValueError('model requires the 256-entry jump table')
     n = len(data)
     off, rem = 0, n
     ptr = IN
