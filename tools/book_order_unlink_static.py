@@ -20,6 +20,21 @@ pins those facts, and regenerates the packet. It does not execute the
 node.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import os
@@ -390,7 +405,7 @@ def analyze(data):
     actual = {index for index, (a, b) in enumerate(zip(left, right)) if a != b}
     require(actual <= covered, 'Twin byte differences escaped the classified instructions')
     require(len(DIFF_SITES) == 24, 'Diff site count changed')
-    text = next(section for section in section_list if section['name'] == '.text')
+    text = _next_required((section for section in section_list if section['name'] == '.text'), "section matching section['name'] == '.text'")
     text_body = data[text['offset']:text['offset'] + text['size']]
     census = {spec['range'][0]: [] for spec in OWNERS.values()}
     cursor = text_body.find(b'\xe8')
