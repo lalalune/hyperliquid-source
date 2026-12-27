@@ -27,6 +27,8 @@ class CopiesRelocations(unittest.TestCase):
         cls.filled = load(FILLED / "comparison.json")
 
     def test_manifests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3913-fees-copies-relocations-final/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'callees.py', 'comparison.json', 'offline.log', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'windows.json', 'witnesses.json'])
         for packet in (FILLED,):
             for line in (packet / "MANIFEST.sha256").read_text().splitlines():
                 digest, name = line.split("  ")
