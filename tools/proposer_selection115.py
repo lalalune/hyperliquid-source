@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Static node115 proposer bindings. This module never executes captured code."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import gzip
@@ -217,8 +232,8 @@ def capture(data):
     bodies = [body(elf, elf.fde(a)) for a in STARTS]
     tables = []
     for start in (0x4d38fd0, 0x4d391b0):
-        target_body = next(b for b in bodies if b['start'] == start)
-        row = next(r for r in target_body['rip_operands'] if r['section'] == '.rodata')
+        target_body = _next_required((b for b in bodies if b['start'] == start), "b matching b['start'] == start")
+        row = _next_required((r for r in target_body['rip_operands'] if r['section'] == '.rodata'), "r matching r['section'] == '.rodata'")
         address = row['address']
         raw = elf.read(address, 16)
         targets = [address + x for x in struct.unpack('<4i', raw)]
