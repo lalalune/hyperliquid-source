@@ -81,6 +81,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = (ROOT / 'research/work-items/'
@@ -428,7 +453,7 @@ def decode_location(data, by_offset, va):
     flen = qword(data, by_offset, va + 8)
     line, col = struct.unpack('<II', read(data, va + 0x10, 8)[1])
     name = read(data, fptr, flen)[1].decode()
-    return {'struct': hex(va), 'file': name, 'line': line, 'col': col}
+    return {'struct': _hex_strict(va), 'file': name, 'line': line, 'col': col}
 
 
 def location_records(data, by_offset, table):
@@ -449,14 +474,14 @@ def slot_records(data, by_offset):
             rel = [a for t, _, a in entries if t == 8]
             require(len(rel) == 1 and rel[0] == want,
                     f'slot {slot:#x} relocation changed')
-            out.append({'slot': hex(slot), 'kind': 'R_X86_64_RELATIVE',
-                        'target': hex(want)})
+            out.append({'slot': _hex_strict(slot), 'kind': 'R_X86_64_RELATIVE',
+                        'target': _hex_strict(want)})
         else:
             gd = [(s, a) for t, s, a in entries if t == 6]
             require(len(gd) == 1, f'slot {slot:#x} glob_dat changed')
             name = dynsym_name(data, gd[0][0])
             require(name == want, f'slot {slot:#x} symbol changed')
-            out.append({'slot': hex(slot), 'kind': 'R_X86_64_GLOB_DAT',
+            out.append({'slot': _hex_strict(slot), 'kind': 'R_X86_64_GLOB_DAT',
                         'symbol': name})
     return out
 
@@ -466,7 +491,7 @@ def string_records(data):
     for va, (want, role) in sorted(STRINGS.items()):
         got = read(data, va, len(want))[1]
         require(got == want, f'string at {va:#x} changed')
-        out.append({'address': hex(va), 'length': len(want),
+        out.append({'address': _hex_strict(va), 'length': len(want),
                     'role': role, 'text': want.decode()})
     # The two nested-runtime message copies must be byte-identical.
     a = STRINGS[0x469d92][0]
@@ -686,7 +711,7 @@ def text_census(data):
     def containing(va):
         i = bisect.bisect_right(starts, va) - 1
         if i >= 0 and rows[i]['start'] <= va < rows[i]['end']:
-            return hex(rows[i]['start'])
+            return _hex_strict(rows[i]['start'])
         return None
 
     def sec_name(off):
@@ -706,17 +731,17 @@ def text_census(data):
         if b == 0xe8:
             t = tbase + i + 5 + unpack('<i', tb, i + 1)[0]
             if t in targets:
-                rel32[t].append({'site': hex(tbase + i),
+                rel32[t].append({'site': _hex_strict(tbase + i),
                                  'in_body': containing(tbase + i)})
         elif b == 0xff and tb[i + 1] in (0x15, 0x25):
             slot = tbase + i + 6 + unpack('<i', tb, i + 2)[0]
             if slot == BUILDER_SLOT:
-                slot_hits.append(hex(tbase + i))
+                slot_hits.append(_hex_strict(tbase + i))
         # A disp32 field starting at i references R(i); check
         # membership for every offset (fields are unaligned).
         r = tbase + i + 4 + unpack('<i', tb, i)[0]
         if r in targets:
-            disp32[r].append(hex(tbase + i))
+            disp32[r].append(_hex_strict(tbase + i))
     out = {}
     for role, target in sorted(CENSUS_TARGETS.items()):
         pat = struct.pack('<Q', target)
@@ -726,16 +751,16 @@ def text_census(data):
             j = data.find(pat, pos)
             if j < 0:
                 break
-            imm64.append({'file_offset': hex(j),
+            imm64.append({'file_offset': _hex_strict(j),
                           'section': sec_name(j)})
             pos = j + 1
-        out[role] = {'target': hex(target),
+        out[role] = {'target': _hex_strict(target),
                      'rel32_callers': rel32[target],
                      'imm64_references': imm64,
                      'disp32_field_starts': disp32[target]}
     require(slot_hits == ['0x15d7026', '0x15d70c2', '0x2ae16f2'],
             'builder slot call census changed')
-    slot_census = {'slot': hex(BUILDER_SLOT), 'call_sites': slot_hits,
+    slot_census = {'slot': _hex_strict(BUILDER_SLOT), 'call_sites': slot_hits,
                    'note': 'byte-pattern census over .text; the '
                            'three sites are instruction starts in '
                            'the retained objdump exports of '
@@ -756,7 +781,7 @@ def analyze(data):
                 f'{role} FDE extent changed')
         digest = hashlib.sha256(read(data, a, b - a)[1]).hexdigest()
         require(digest == want, f'{role} body digest changed')
-        owners.append({'role': role, 'start': hex(a), 'end': hex(b),
+        owners.append({'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
                        'bytes': b - a, 'sha256': digest})
     slots = slot_records(data, by_offset)
     strings = string_records(data)
