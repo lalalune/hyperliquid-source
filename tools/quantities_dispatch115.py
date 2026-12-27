@@ -7,6 +7,14 @@ Part 3 rebuilds the dispatcher as a pure Python model and compares it with the i
     python3 tools/quantities_dispatch115.py --out <dir>
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import bisect
 import hashlib
 import math
@@ -2328,7 +2336,7 @@ MUTANTS = [
 
 
 def patch_map(row):
-    va, old, new = row[0], bytes.fromhex(row[1]), bytes.fromhex(row[2])
+    va, old, new = row[0], strict_fromhex(row[1]), strict_fromhex(row[2])
     return {va + i: b for i, b in enumerate(new) if old[i] != b}
 
 
@@ -2337,7 +2345,7 @@ def verify_mutants(image):
         if len(old) != len(new):
             raise EvidenceError("mutant length: " + label)
         have = image.blob[image.offset(va):image.offset(va) + len(old) // 2]
-        if have != bytes.fromhex(old):
+        if have != strict_fromhex(old):
             raise EvidenceError("mutant original bytes differ at %#x: %s" % (va, label))
 
 
@@ -2439,7 +2447,7 @@ class FixtureImage:
     """Image stand-in built from code-bytes.json: virtual address equals the blob offset."""
 
     def __init__(self, document):
-        self.blob = SparseBlob([(part["va"], bytes.fromhex("".join(part["hex"]))) for part in document.values()])
+        self.blob = SparseBlob([(part["va"], strict_fromhex("".join(part["hex"]))) for part in document.values()])
 
     def offset(self, va):
         return va
