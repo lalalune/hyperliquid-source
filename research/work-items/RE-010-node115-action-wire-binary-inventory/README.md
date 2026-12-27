@@ -11,7 +11,10 @@
 
 ## Updated comparison for #3912
 
-The [current table](action-wire.tsv) has **5,902 counted functions, 5,898 raw-equal and four without a matching body** (139,576 bytes).
+The [current table](action-wire.tsv) has **5,903 counted functions, 5,899 raw-equal and four without a matching body** (139,576 bytes).
+The [indented Order writer](../RE-010-i3912-order-pretty-115/README.md) at 0x2893980 moved from undecided to counted.
+The unlinked object agrees on all 661 fixed bytes. Its 25 operand destinations are taken from #115.
+This refresh also picks up the registry transfer of 0x2d2fa80 and 0x2d301b0 to orderbook. Neither is counted.
 The change from 5,919 includes [the agreed vaults moves](../RE-001-node115-function-owners/agreed-vaults-moves.tsv) at accefaa7813.
 Nineteen counted VaultSpotMode functions left the list and two child vault writers joined it. No owner is changed by this refresh.
 The [JSON GasAuctionChange reader](../RE-010-i3912-gas-auction-json-115/README.md) at 0x46c6460 now matches after filling 20

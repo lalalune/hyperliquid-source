@@ -30,13 +30,13 @@ This decision does not resolve ownership between order books and exchange.
 [records.json](records.json) selects this inventory for the catalogue. The old map and
 the other components' denominators remain intact. No new bytes match as a result.
 [inventory.tsv](inventory.tsv) includes 174 audited functions absent from the old map
-and retains the eight weak assignments.
+and retains the five weak assignments.
 
 The [router replay](../RE-001-i3925-vaults-router-receivers/) resolves the
 three subaccount creation handlers to action-dispatch. It also finds the
 selected Vault receiver in the three distribution callers. These are
 included as leads with no window. That brings the known scope to **275
-functions and 413,304 bytes**, of which 272 functions and 404,655 bytes
+functions and 415,114 bytes**, of which 272 functions and 406,465 bytes
 have a placement audit. The older 272-function audit and gate flags do
 not cover the three new leads. No gate changes or whole-node claim.
 

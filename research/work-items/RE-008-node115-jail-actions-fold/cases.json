@@ -1,0 +1,25 @@
+{
+ "builds": {
+  "u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^_RNvCs[0-9A-Za-z]+_2up10next_nonce(\\.llvm\\.\\d+)?$": "0x15064f0",
+  "^_RNvCs[0-9A-Za-z]+_2up4sign(\\.llvm\\.\\d+)?$": "0x38d9c60",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_2up6ActionECs[0-9A-Za-z]+_4fold(\\.llvm\\.\\d+)?$": "0x38f74f0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x294af20",
+   "symbol": "8Iterator4fold.*2up6Signed.*14extend_trusted",
+   "component": "consensus",
+   "label": "Consensus: fold that signs one validator action (tag 0xc2, variant 2: address and time) per 40-byte row and writes the 360-byte results",
+   "build": "u16"
+  }
+ ]
+}

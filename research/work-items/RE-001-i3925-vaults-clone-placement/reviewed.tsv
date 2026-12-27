@@ -1,0 +1,7 @@
+start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
+0x2940610	415	vaults	library	now	R2	strong	one-key field writer: it writes the 11 letters user_states and hands an iterator over the map on; it writes no struct header and no field of a follower (RE-001-i3925-vaults-clone-receivers runs every instruction of the three)
+0x44fad20	415	vaults	library	now	R2	strong	one-key field writer: it writes the 11 letters user_states and hands an iterator over the map on; it writes no struct header and no field of a follower (RE-001-i3925-vaults-clone-receivers runs every instruction of the three)
+0x4e0c820	415	vaults	library	now	R2	strong	one-key field writer: it writes the 11 letters user_states and hands an iterator over the map on; it writes no struct header and no field of a follower (RE-001-i3925-vaults-clone-receivers runs every instruction of the three)
+0x50f8a80	1282	foundation/rust-core	vaults	now	R2b	probable	the inlined Clone of a row (User, Vault) of 208 bytes makes up the body of the closure or loop; the same 13 fields as 0x51d10d0 (RE-001-i3925-vaults-clone-receivers)
+0x51d10d0	818	foundation/rust-core	vaults	now	R4	strong	Clone of the whole 184-byte Vault value: the source pointer is its first argument and all 13 fields are copied (RE-001-i3925-vaults-clone-receivers)
+0x561de40	955	foundation/rust-core	vaults	now	R2b	probable	the inlined Clone of a row (User, Vault) of 208 bytes makes up the body of the closure or loop; the same 13 fields as 0x51d10d0 (RE-001-i3925-vaults-clone-receivers)

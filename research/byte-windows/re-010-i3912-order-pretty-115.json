@@ -1,0 +1,49 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3912-order-pretty-2893980",
+   "label": "OrderWireSerde pretty JSON writer via Order::serialize. Both nested map entries differ in length.",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 42547584,
+   "end": 42548345,
+   "target_body_sha256": "0817ce2bb47d90bd3d5161cd974fe135bd95b2007fddb9a21d69b3e8ab66e742",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-order-pretty-115/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 761,
+    "body_sha256": "0817ce2bb47d90bd3d5161cd974fe135bd95b2007fddb9a21d69b3e8ab66e742"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 FDE. All 25 displacements computed from #115 destinations. See prior_candidate for the unlinked object.",
+   "evidence": "research/work-items/RE-010-i3912-order-pretty-115/comparison.json",
+   "prior_candidate": {
+    "id": "node115-i3912-order-pretty-2893980",
+    "label": "OrderWireSerde pretty JSON writer via Order::serialize. Both nested map entries differ in length.",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 42547584,
+    "end": 42548345,
+    "target_body_sha256": "0817ce2bb47d90bd3d5161cd974fe135bd95b2007fddb9a21d69b3e8ab66e742",
+    "source": {
+     "path": "research/work-items/RE-010-i3912-order-pretty-115/body.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 761,
+     "body_sha256": "36781c6948f70bb177610aa5a87fb5a5f7e0b54ad5b4a80a1c183c527b785048"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .text FDE with matching type, field names, code outside object relocations and unwind.",
+    "evidence": "research/work-items/RE-010-i3912-order-pretty-115/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-010-i3912-order-pretty-115/comparison.json",
+     "pointer": [
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

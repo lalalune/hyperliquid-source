@@ -1,0 +1,15 @@
+[package]
+name = "fold"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+up = { path = "up" }
+jem = { path = "jem" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+[workspace]

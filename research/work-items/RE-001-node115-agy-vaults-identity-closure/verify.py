@@ -5,19 +5,19 @@ Independently verifies all six acceptance pillars for component `vaults` on Linu
 node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
 
   1. Denominator & scope reconciliation: all 272 pinned first-party `vaults` functions in
-     pinned_functions.tsv (404,655 B, post-RE-001-node115-vaults-binary-inventory owner moves,
+     pinned_functions.tsv (406,465 B, post-RE-001-node115-vaults-binary-inventory owner moves,
      0 open functions in open.tsv) are registered under `vaults` with no `dependency` tag in
      research/byte-windows.json + shards (0 missing, 0 reassigned).
   2. Code identity: all 272/272 (100.00%) pinned first-party `vaults` windows equal #115
-     .text in every byte (404,655/404,655 B, 0 relocation-only, 0 byte diffs), with exact
+     .text in every byte (406,465/406,465 B, 0 relocation-only, 0 byte diffs), with exact
      .eh_frame_hdr FDE extents and 0 global code-window overlaps across the registry.
   3. Call & GOT closure: all outgoing direct .text FDE call/jump targets (incl. 0x4e386d0,
      the final previously open callee) and all .got .text targets across the 272 windows
      (audited relocation fields + binary-inventory calls.tsv + direct E8/E9/FF15/FF25 byte
      scan) are registered in research/byte-windows.json (0 unregistered); .plt target
      0x63f0a50 (_Unwind_Resume) is accounted for.
-  4. Data & vtable-slot closure: all 655/655 distinct data references (.rodata 449,
-     .data.rel.ro 200, .data 6) verified directly from #115 instruction displacements in
+  4. Data & vtable-slot closure: all 658/658 distinct data references (.rodata 449,
+     .data.rel.ro 203, .data 6) verified directly from #115 instruction displacements in
      data_refs.tsv are covered by research/data-windows.json + shards (0 uncovered), and all
      vtable .text slots in referenced .data.rel.ro tables are registered (0 unregistered).
   5. Unwind & exception-table closure: all 272/272 (100.00%) first-party `vaults` windows and
@@ -227,7 +227,7 @@ def load_pinned_functions(pkt: Path) -> list:
                           if r["decision"] == "vaults" or
                           (r["decision"] == "undecided" and r["owner_on_main"] == "vaults"))
     check([r[:3] for r in rows] == expected, "pinned functions differ from binary inventory")
-    check(sum(r[2] for r in rows) == 404655, "vaults byte count")
+    check(sum(r[2] for r in rows) == 406465, "vaults byte count")
     return rows
 
 
@@ -244,7 +244,7 @@ def load_data_refs(pkt: Path) -> list:
             continue
         sec, addr, fn_va, disp_va, next_va, mode, gslot = line.split("\t")
         rows.append((sec, int(addr, 16), int(fn_va, 16), int(disp_va, 16), int(next_va, 16), mode, int(gslot, 16)))
-    check(len(rows) == 655, f"expected 655 data ref rows, got {len(rows)}")
+    check(len(rows) == 658, f"expected 658 data ref rows, got {len(rows)}")
     data = pkt.parent / "RE-001-node115-vaults-binary-inventory/data.tsv"
     with data.open(encoding="utf-8") as f:
         expected = sorted((r["section"], int(r["address"], 16)) for r in csv.DictReader(f, delimiter="\t"))

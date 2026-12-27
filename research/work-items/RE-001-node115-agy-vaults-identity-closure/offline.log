@@ -1,18 +1,18 @@
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
-ok    2314 decisions are reproduced from the binary, decisions.tsv and the recorded owners
+ok    2324 decisions are reproduced from the binary, decisions.tsv and the recorded owners
 ok    summary.json follows from inventory.tsv
 ok    open.tsv is the owned functions without an exact or relocation-qualified window
 ok    moves.tsv follows from inventory.tsv
-ok    the decisions of this table still ask for each of the 86 owner moves in moved.tsv
+ok    the decisions of this table still ask for each of the 92 owner moves in moved.tsv
 ok    weak.tsv is the counted functions whose owner nothing in the body shows
 ok    no weak row is decided as vaults
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
-ok    25 functions without a window that use an owned one are decided
+ok    24 functions without a window that use an owned one are decided
 ok    a function that leaves vaults and is reached from vaults alone is library or base code
 ok    35 functions hold the variant names D and U; every path up from them first meets vaults or VoteGlobalVaultModification
-ok    differences.tsv lists all 4 functions on which effects.tsv and this table differ
+ok    differences.tsv lists all 10 functions on which effects.tsv and this table differ
 ok    3 copies of the visit_enum 0x2861470 reach the names D and U and are owned; 21 reach the names of another enum and are not
 ok    the 8 readers of a UserState with 4 elements are reached from vaults alone
 ok    control: without derive texts 57 readers and writers of vault types are no longer found
@@ -23,8 +23,8 @@ ok    control: a key that the body does not have is not found
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
 ok    the two decodes of the 272 owned functions agree on every branch and rip-relative operand
-ok    655 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    939 called or referenced functions are reproduced
+ok    658 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    942 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
@@ -33,9 +33,9 @@ ok    control: one missing function changes the call table
 ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
-0x1df1b70 same unlinked body, placed 378
-0x22a79f0 same unlinked body, placed 242
-0x4515ea0 same unlinked body, placed 242
-0x4d43240 same unlinked body, placed 242
+0x51d10d0 818 equal bytes, 18 bindings, 19 changes rejected
+0x50f8a80 1282 equal bytes, 20 bindings, 21 changes rejected
+0x561de40 955 equal bytes, 20 bindings, 21 changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3055 bytes after placement, no masks
 WROTE research/work-items/RE-001-node115-agy-vaults-identity-closure/records.json
-SELF-TEST PASS: vaults 4/4 identity closed (272/272 fp raw-equal 404655 B, 939/939 direct, 655/655 data, 272 fp + 4 dep unwind equal, 8/8 controls rejected)
+SELF-TEST PASS: vaults 4/4 identity closed (272/272 fp raw-equal 406465 B, 942/942 direct, 658/658 data, 272 fp + 4 dep unwind equal, 8/8 controls rejected)

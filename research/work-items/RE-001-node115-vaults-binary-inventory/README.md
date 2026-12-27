@@ -1,6 +1,6 @@
 # RE-001 #3925: function list of vaults, decided from the binary
 
-- Component: `vaults` (part of #3925). No gate changes, no window moves with this version, and nothing is matched here.
+- Component: `vaults` (part of #3925). Six reviewed moves applied. No gate changes.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
@@ -16,12 +16,12 @@
 | of these, proved by a type, key set, Location or receiver (strong) | 262 | 386,715 |
 | probable (three copies of a list writer and two inlined clones, R2b) | 5 | 13,320 |
 | weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 5 | 6,430 |
-| Registered under vaults on main | 272 | 404,655 |
+| Registered under vaults on main | 272 | 406,465 |
 
-The two totals of 272 are not the same set. `0x2940610`, `0x44fad20` and `0x4e0c820` are registered under vaults and are library code; `0x51d10d0`, `0x561de40` and `0x50f8a80`
-are owned and registered under `foundation/rust-core`. **A statement about "272 of 272" that uses the registered set does not speak for this list.**
+The two lists now agree at every start and end. The [placement replay](../RE-001-i3925-vaults-clone-placement/)
+binds 58 relocation fields in the three clones independently compiled from Rust. The earlier unlinked candidates remain in the registry.
 
-Every owned function has a window: 269 are raw-equal and 3 (the clones) are equal outside relocation fields. Raw-equal is not proof of
+Every owned function has a raw-equal window after placement. Raw-equal is not proof of
 operand content ([what the operands name](../RE-001-node115-vaults-operand-content/README.md)): 256 of the 268 of the second version had masked relocation fields in an earlier registry row and got their field values from a later relocation packet, 88 of them on 2026-12-25 from packets of
 audited field placement (such as [this one](../RE-001-node115-agy-vaults-relocation-fields/README.md)) that fill in the values of #115. Only 12 never had a mask. [open.tsv](open.tsv), the list of
 owned functions without such a window, is empty. That is a statement about code bytes, not about the parts listed under "The other parts".
@@ -31,13 +31,13 @@ owned functions without such a window, is empty. That is a statement about code 
 [type-owners.tsv](../RE-001-node115-function-owners/type-owners.tsv) gives the type to action-wire, because #115 reads it only inside `VoteGlobalAction`. This table
 follows that. Four of the 27 (`0x203a710`, `0x2113660`, `0x39a25e0`, `0x573a440`) still have a library tag on main.
 
-**Owner moves.** [moved.tsv](moved.tsv) lists the 86 windows that this packet moved, each with window id, old and new owner, rule, strength and evidence:
-51 into vaults (51,550 B; from foundation 41, abci 3, risk 3, info-api 2, staking 2) and 35 out (12,021 B; to `foundation/vendored-crates` 14, exchange 7,
-dex-registry 6, info-api 4, orderbook 3, foundation 1). They are also in [moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv). Only the owner changed; one row
+**Owner moves.** [moved.tsv](moved.tsv) lists the 92 windows that this packet moved, each with window id, old and new owner, rule, strength and evidence:
+54 into vaults (54,605 B; from foundation 44, abci 3, risk 3, info-api 2, staking 2) and 38 out (13,266 B; to `foundation/vendored-crates` 17, exchange 7,
+dex-registry 6, info-api 4, orderbook 3, foundation 1). They are also in [moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv). The three clones gained placed bodies. In the earlier moves only the owner changed, and one row
 (`0x41ca680`) got the sentence about the move in its label. [vaults_moves.py](vaults_moves.py) gives earlier packets and tests the owners they were built with; three
 replays and seven test files call it, and the record of `0x41ca680` in RE-001-node115-exact-copy-registration follows the move.
 
-[moves.tsv](moves.tsv) lists the 6 changes still to make: the three clones in (3,055 B, from `foundation/rust-core`) and the three writers of `user_states` out (1,245 B, to
+[moves.tsv](moves.tsv) has no outstanding changes. The [six decisions](../RE-001-i3925-vaults-clone-placement/reviewed.tsv) applied after review were the three clones in (3,055 B, from `foundation/rust-core`) and the three writers of `user_states` out (1,245 B, to
 `foundation/vendored-crates`). The other 26 of the second version are done. A weak row never changes an owner.
 
 ## What the review found, and the cause of each miss

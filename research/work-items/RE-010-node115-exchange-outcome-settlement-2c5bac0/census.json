@@ -1,0 +1,184 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 46512832,
+   "end": 46513806,
+   "role": "direct outcome settlement",
+   "symbol": "_ZN6settle8Exchange14settle_outcome17ha1290f8344f9b7beE",
+   "source_offset": 0,
+   "source_body_sha256": "2f11d31848dd7c858bd2590232ff3bd7c09f557c1dc2492e06d97b655af12d7c",
+   "target_body_sha256": "191e37f27b7818670163ea4d3ae10b3c42d1afea67c23aa36bc8683dfff886d4",
+   "relocations": [
+    {
+     "offset": 144,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 235,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 297,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 345,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 552,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 563,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 686,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 916,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 962,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 970,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x90",
+     "node": "0x4592b0",
+     "build": ".LCPI7_0",
+     "check": "data equal (8 bytes)",
+     "note": "the constant 1.0"
+    },
+    {
+     "offset": "0xb8",
+     "node": "0x3c08e50",
+     "build": "_ZN5other8fallback17h7b746cf65c898fe5E",
+     "slot": "0x64e7de8",
+     "check": "other body: node 650 bytes, build 296",
+     "note": "stand-in for the fallback outcome of a question"
+    },
+    {
+     "offset": "0xeb",
+     "node": "0x2c20a90",
+     "build": ".text._ZN6settle8Exchange6settle17h9ee363365ab31eb9E",
+     "check": "other body: node 3890 bytes, build 263",
+     "note": "stand-in for the settlement of the books"
+    },
+    {
+     "offset": "0x129",
+     "node": "0x2c20a90",
+     "build": ".text._ZN6settle8Exchange6settle17h9ee363365ab31eb9E",
+     "check": "other body: node 3890 bytes, build 263",
+     "note": "stand-in for the settlement of the books"
+    },
+    {
+     "offset": "0x159",
+     "node": "0x60e7a4",
+     "build": ".rodata..Lanon.8244f94267ca32c5c6f5930c6b47c866.0",
+     "check": "data equal (24 bytes)"
+    },
+    {
+     "offset": "0x202",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x228",
+     "node": "0x644d798",
+     "build": ".data.rel.ro..Lanon.8244f94267ca32c5c6f5930c6b47c866.2",
+     "location": "l1/src/exchange/impl_outcome.rs:355:50",
+     "check": "location settle.rs:58:18 in the build",
+     "note": "differs: the build's Location names its own file and line"
+    },
+    {
+     "offset": "0x233",
+     "node": "0x4524e40",
+     "build": "_ZN5other5event17h8b728a379d2c3e2aE",
+     "slot": "0x64e4ea8",
+     "check": "other body: node 369 bytes, build 74",
+     "note": "stand-in for the diagnostic event"
+    },
+    {
+     "offset": "0x2ae",
+     "slot": "0x64dfb50",
+     "node": "memcmp",
+     "build": "memcmp",
+     "check": "same import"
+    },
+    {
+     "offset": "0x394",
+     "node": "0x26dc590",
+     "build": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hec4867b6eb30be9eE",
+     "check": "body equal outside its fields (277 bytes)",
+     "note": "vacant insertion into the B-tree set of 20-byte addresses"
+    },
+    {
+     "offset": "0x3c2",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x3ca",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 974,
+    "raw_equal_bytes": 926,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 926,
+    "equal_non_relocation_bytes": 926,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

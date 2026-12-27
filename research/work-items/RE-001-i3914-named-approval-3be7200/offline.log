@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+3.14.10 5.0.7 0.33
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3be7200 0x3be7996
+first behavior ok 0 9 1970-01-01T00:00:00 instructions 393/397 calls 26 pairs 18
+second behavior ok 0 9 1970-01-01T00:00:00 instructions 393/397 calls 26 pairs 18
+raw 1780 / 1942 outside 1772 / 1782 {'PLT32': 14, 'GOTPCREL': 12, 'PC32': 14}
+differing offsets 0x5d3 0x5d4 0x5d6 0x5d7 0x5d8 0x5d9 0x5da 0x5dc 0x5dd 0x5e1
+timestamp at +0x5d3 488b0848894c24448b40088944244c 8b4808894c244c488b004889442444
+
+[1/1] test_l1_shared_named_approval_3be7200_115.py
+test_archived_compiler_output (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_archived_compiler_output) ... node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3be7200 0x3be7996
+raw 1780 / 1942 outside 1772 / 1782 {'PLT32': 14, 'GOTPCREL': 12, 'PC32': 14}
+differing offsets 0x5d3 0x5d4 0x5d6 0x5d7 0x5d8 0x5d9 0x5da 0x5dc 0x5dd 0x5e1
+timestamp at +0x5d3 488b0848894c24448b40088944244c 8b4808894c244c488b004889442444
+ok
+test_timestamp_copy (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_timestamp_copy) ... ok
+test_wrong_field_or_new_instruction_difference (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_wrong_field_or_new_instruction_difference) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.798s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+RE-010-node115-agent-named-approve-partial/verify.py --self-test
+ValueError: non-call byte or opcode

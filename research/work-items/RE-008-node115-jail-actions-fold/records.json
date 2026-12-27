@@ -1,0 +1,100 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x294af20",
+   "end": "0x294b127",
+   "label": "Consensus: fold that signs one validator action (tag 0xc2, variant 2: address and time) per 40-byte row and writes the 360-byte results",
+   "symbol": "8Iterator4fold.*2up6Signed.*14extend_trusted",
+   "component": "consensus",
+   "bytes": 519,
+   "raw_equal": 496,
+   "fields": [
+    {
+     "offset": 283,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvCs5IoNXOujUw6_2up10next_nonce",
+     "target": "0x15064f0",
+     "slot": "0x64e0a68"
+    },
+    {
+     "offset": 388,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvCs5IoNXOujUw6_2up4sign",
+     "target": "0x38d9c60",
+     "slot": "0x64e6c60"
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 480,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs5IoNXOujUw6_2up6ActionECs6e69orirSf2_4fold.llvm.2794219880352629989",
+     "target": "0x38f74f0"
+    },
+    {
+     "offset": 488,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    },
+    {
+     "offset": 515,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470e900883078c068d058e048f03860203b8010e38410e30420e28420e20420e18420e10410e08410e9008",
+   "lsda": "ff9b21011c990206d40300fa020eec030088034f0000d7030de60301e4032300007f000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "74b59319c55c3b1bca1cac4ad0f0756fd3ad1fe10db2e8cc92e8604a5cfad053",
+   "body_sha256": "859d68daffe4b8573ed6b77596629dafa4f545f4ebfc5f57b1b7d9eea0b3548c",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs5IoNXOujUw6_2up6ActionECs6e69orirSf2_4fold.llvm.2794219880352629989",
+   "target": "0x38f74f0",
+   "basis": "different body: 60 bytes built, 4108 in the node"
+  },
+  {
+   "symbol": "_RNvCs5IoNXOujUw6_2up10next_nonce",
+   "target": "0x15064f0",
+   "basis": "different body: 70 bytes built, 531 in the node"
+  },
+  {
+   "symbol": "_RNvCs5IoNXOujUw6_2up4sign",
+   "target": "0x38d9c60",
+   "basis": "different body: 236 bytes built, 636 in the node"
+  },
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "memcpy",
+   "target": "memcpy",
+   "basis": "import"
+  }
+ ]
+}

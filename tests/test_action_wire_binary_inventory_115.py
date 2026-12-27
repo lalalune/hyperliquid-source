@@ -76,6 +76,9 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertEqual([r['start'] for r in self.match], ['0x28cd7a0', '0x538cd30', '0x5397b50', '0x20f00b0'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
+        order, = [r for r in self.table if r['start'] == '0x2893980']
+        self.assertEqual((order['counted'], order['window'], order['registered_id']),
+                         ('yes', 'raw-equal', 'node115-i3912-order-pretty-2893980'))
         for r in self.match[:3]:
             self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
 

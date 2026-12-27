@@ -1,0 +1,140 @@
+--- a/order.rs
++++ b/order.rs
+@@ -1,32 +1,30 @@
+ //! Order of the action wire (field names and order after `src/node115-alt-trading-action-serialize`, MIT).
+ use serde::{Serialize, Serializer};
+-/// Stand-in for the decimal text of a 1e-8 quantity (0x41c57f0): a separate function `u64 -> String`.
+-#[inline(never)]
+-pub fn decimal(value: u64) -> String {
+-    assert!(value <= i64::MAX as u64, "decimal overflow");
+-    let text = format!("{}.{:08}", value / 100_000_000, value % 100_000_000);
+-    text.trim_end_matches('0').trim_end_matches('.').to_owned()
+-}
++#[path = "wire_qty.rs"]
++mod wire_qty;
++use wire_qty::wire_qty_to_string as decimal;
+ #[derive(Clone, Copy, Serialize)]
+ pub enum Tif { Alo, Ioc, Gtc, FrontendMarket, LiquidationMarket }
+ #[derive(Clone, Copy, Serialize)]
+ #[serde(rename_all = "camelCase")]
+ pub enum Tpsl { Tp, Sl }
+-#[derive(Clone, Copy, Serialize)]
+-#[serde(into = "TriggerWireSerde")]
+-pub struct Trigger { pub is_market: bool, pub trigger_px: u64, pub tpsl: Tpsl }
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase")]
+-pub struct TriggerWireSerde { pub is_market: bool, pub trigger_px: String, pub tpsl: Tpsl }
+-impl From<Trigger> for TriggerWireSerde {
+-    fn from(t: Trigger) -> Self {
+-        let Trigger { is_market, trigger_px, tpsl } = t;
+-        Self { is_market, tpsl, trigger_px: decimal(trigger_px) }
++#[derive(Clone, Copy)]
++pub enum OrderTypeWire { Limit { tif: Tif }, Trigger(Trigger) }
++
++impl Serialize for OrderTypeWire {
++    #[inline(always)]
++    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStructVariant;
++        match self {
++            Self::Limit { tif } => {
++                let mut limit = serializer.serialize_struct_variant("OrderTypeWire", 0, "limit", 1)?;
++                limit.serialize_field("tif", tif)?;
++                limit.end()
++            }
++            Self::Trigger(trigger) => serializer.serialize_newtype_variant("OrderTypeWire", 1, "trigger", trigger),
++        }
+     }
+ }
+-#[derive(Clone, Copy, Serialize)]
+-#[serde(rename_all = "camelCase")]
+-pub enum OrderTypeWire { Limit { tif: Tif }, Trigger(Trigger) }
+ #[derive(Clone, Copy)]
+ pub struct Cloid(pub [u8; 16]);
+ impl Serialize for Cloid {
+@@ -41,10 +39,9 @@
+     pub asset: u32, pub is_buy: bool, pub limit_px: u64, pub sz: u64, pub reduce_only: bool,
+     pub order_type: OrderTypeWire, pub cloid: Option<Cloid>,
+ }
+-#[derive(Serialize)]
+ pub struct OrderWireSerde {
+     pub a: AssetWire, pub b: bool, pub p: String, pub s: String, pub r: bool, pub t: OrderTypeWire,
+-    #[serde(skip_serializing_if = "Option::is_none")] pub c: Option<Cloid>,
++    pub c: Option<Cloid>,
+ }
+ impl From<Order> for OrderWireSerde {
+     fn from(o: Order) -> Self {
+@@ -52,6 +49,18 @@
+         Self { a: AssetWire(asset), b: is_buy, p: decimal(limit_px), s: decimal(sz), r: reduce_only, t: order_type, c: cloid }
+     }
+ }
++#[derive(Clone, Copy, Serialize)]
++#[serde(into = "TriggerWireSerde")]
++pub struct Trigger { pub is_market: bool, pub trigger_px: u64, pub tpsl: Tpsl }
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct TriggerWireSerde { pub is_market: bool, pub trigger_px: String, pub tpsl: Tpsl }
++impl From<Trigger> for TriggerWireSerde {
++    fn from(t: Trigger) -> Self {
++        let Trigger { is_market, trigger_px, tpsl } = t;
++        Self { is_market, tpsl, trigger_px: decimal(trigger_px) }
++    }
++}
+ /// Further records: they give the field writers extra callers, so that those stay separate functions.
+ #[derive(Serialize)]
+ pub struct A { a: bool, b: String, c: Tpsl }
+@@ -69,3 +78,36 @@
+ pub enum Other4 { One { tif: u64 }, Two(String), Three { tif: u64, a: u64 }, Zero {} }
+ #[derive(Serialize)]
+ pub struct T2(pub Tif);
++
++use serde::ser::SerializeStruct;
++#[inline(never)]
++fn write_type<S: SerializeStruct>(s: &mut S, v: &OrderTypeWire) -> Result<(), S::Error> {
++    s.serialize_field("t", v)
++}
++#[inline(never)]
++fn write_cloid<S: SerializeStruct>(s: &mut S, v: &Option<Cloid>) -> Result<(), S::Error> {
++    s.serialize_field("c", v)
++}
++#[inline(never)]
++fn finish<S: SerializeStruct>(s: S) -> Result<S::Ok, S::Error> {
++    s.end()
++}
++impl Serialize for OrderWireSerde {
++    #[inline(always)]
++    fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
++        let completed = {
++            let mut s = ser.serialize_struct("OrderWireSerde", 6 + self.c.is_some() as usize)?;
++            s.serialize_field("a", &self.a)?;
++            s.serialize_field("b", &self.b)?;
++            s.serialize_field("p", &self.p)?;
++            s.serialize_field("s", &self.s)?;
++            s.serialize_field("r", &self.r)?;
++            write_type(&mut s, &self.t)?;
++            if self.c.is_some() {
++                write_cloid(&mut s, &self.c)?;
++            }
++            s
++        };
++        finish(completed)
++    }
++}
+--- a/bin/order_pretty.rs
++++ b/bin/order_pretty.rs
+@@ -5,6 +5,8 @@
+ #[path = "../filler.rs"]
+ mod filler;
+ entry! {
++    E8 E8C order::AssetWire;
++    E9 E9C order::OrderTypeWire;
+     E0 E0C order::Other4;
+     E1 E1C VecDeque<W<24>>;
+     E2 E2C VecDeque<W<4>>;
+@@ -57,6 +59,6 @@
+     K32 = <order::T2 as Serialize>::serialize::<&'static mut Pretty<'static>>;
+ }
+ fn main() {
+-    std::hint::black_box([&E0, &E0C, &E1, &E1C, &E2, &E2C, &E3, &E3C, &E4, &E4C, &E5, &E5C, &E6, &E6C, &E7, &E7C, &W0, &W0C, &W1, &W1C, &W2, &W2C, &W3, &W3C, &W4, &W4C, &K0, &K1, &K2, &K3, &K4, &K5, &K6, &K7, &K8, &K9, &K10, &K11, &K12, &K13, &K14, &K15, &K16, &K17, &K18, &K19, &K20, &K21, &K22, &K23, &K24, &K25, &K26, &K27, &K28, &K29, &K30, &K31, &K32]);
++    std::hint::black_box([&E8, &E8C, &E9, &E9C, &E0, &E0C, &E1, &E1C, &E2, &E2C, &E3, &E3C, &E4, &E4C, &E5, &E5C, &E6, &E6C, &E7, &E7C, &W0, &W0C, &W1, &W1C, &W2, &W2C, &W3, &W3C, &W4, &W4C, &K0, &K1, &K2, &K3, &K4, &K5, &K6, &K7, &K8, &K9, &K10, &K11, &K12, &K13, &K14, &K15, &K16, &K17, &K18, &K19, &K20, &K21, &K22, &K23, &K24, &K25, &K26, &K27, &K28, &K29, &K30, &K31, &K32]);
+     filler::all(std::env::args().count());
+ }
