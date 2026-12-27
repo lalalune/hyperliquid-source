@@ -130,6 +130,7 @@ def _extents(path, registry, windows_required, ids):
             address, size = row.get('address'), row.get('size')
             if not (type(address) is int and type(size) is int
                     and address >= 0 and size > 0
+                    and address + size <= 1 << 64
                     and 'start' not in row and 'end' not in row):
                 malformed(path, f'data window {wid} has malformed '
                                 f'address/size [{address!r}, {size!r})')
@@ -140,7 +141,7 @@ def _extents(path, registry, windows_required, ids):
             # anything in the sweep below, so it read as a clean report
             # while hiding whatever it was meant to cover.
             if type(start) is not int or type(end) is not int \
-                    or start < 0 or end <= start:
+                    or start < 0 or end <= start or end > 1 << 64:
                 malformed(path, f'window {wid} has malformed range '
                                 f'[{start!r}, {end!r})')
         if target == 'node115':
