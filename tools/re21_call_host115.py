@@ -15,6 +15,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -309,7 +328,7 @@ def relative_relocations(data, secs, wanted):
     sec = matches[0]
     result = {}
     for off in range(sec["offset"], sec["offset"] + sec["size"], 24):
-        slot, info, addend = struct.unpack_from("<QQq", data, off)
+        slot, info, addend = _unpack_from_strict("<QQq", data, off)
         if slot not in wanted:
             continue
         if slot in result or info != 8:
@@ -341,7 +360,7 @@ def symbol_relocation(data, secs, slot):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = secs[_sh_link]
@@ -356,7 +375,7 @@ def symbol_relocation(data, secs, slot):
         raise ValueError("malformed dynamic records")
     hits = []
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
-        target, info, addend = struct.unpack_from("<QQq", data, off)
+        target, info, addend = _unpack_from_strict("<QQq", data, off)
         if target == slot:
             hits.append((off, info, addend))
     if len(hits) != 1:
@@ -366,7 +385,7 @@ def symbol_relocation(data, secs, slot):
     if kind != 6 or not index or index >= sym["size"] // 24:
         raise ValueError("unexpected dynamic symbol relocation")
     sym_off = sym["offset"] + index * 24
-    name_index, symbol_info, other, shndx, value, symbol_size = struct.unpack_from("<IBBHQQ", data, sym_off)
+    name_index, symbol_info, other, shndx, value, symbol_size = _unpack_from_strict("<IBBHQQ", data, sym_off)
     if name_index >= strings["size"]:
         raise ValueError("symbol name outside dynamic string table")
     name_off = strings["offset"] + name_index
@@ -472,7 +491,7 @@ def frame_rows(data, secs):
                         bytes.fromhex("4489ac24f00000004c89bc24f40000004c89b424fc000000")
                         if opcode == 0xf2 else
                         bytes.fromhex("4489ac24c00000004c89bc24c40000004c89b424cc000000"))
-        if key != expected_key or tuple(struct.unpack_from("<I", key, p)[0] - base for p in (4, 12, 20)) != (0x90, 0x94, 0x9c):
+        if key != expected_key or tuple(_unpack_from_strict("<I", key, p)[0] - base for p in (4, 12, 20)) != (0x90, 0x94, 0x9c):
             raise ValueError("frame key stores changed: " + label)
         action, _, _ = read_va(data, secs, action_va, len(action_bytes), executable=True)
         if action != action_bytes:
@@ -565,7 +584,7 @@ def classification_pair(data, secs):
                                   (0x22, bytes.fromhex("660f7405"), 0x4537f0)):
         if first[pos - 4:pos] != opcode or second[pos - 4:pos] != opcode:
             raise ValueError("classification literal reference changed")
-        targets = [base + pos + 4 + struct.unpack_from("<i", body, pos)[0]
+        targets = [base + pos + 4 + _unpack_from_strict("<i", body, pos)[0]
                    for base, body in ((first_va, first), (second_va, second))]
         if targets != [expected, expected]:
             raise ValueError("classification literal target changed")
@@ -594,7 +613,7 @@ def decode_edge(data, secs, va, kind):
     else:
         raise ValueError("unexpected transfer opcode")
     raw, sec, off = read_va(data, secs, va, size, executable=True)
-    return raw, sec, off, va + size + struct.unpack_from(fmt, raw, pos)[0]
+    return raw, sec, off, va + size + _unpack_from_strict(fmt, raw, pos)[0]
 
 
 def edge_rows(data, secs):
@@ -700,7 +719,7 @@ def relative_operand(body, base, pos):
         raise ValueError("masked operand has unsupported opcode")
     if pos + 4 > len(body):
         raise ValueError("truncated relative operand")
-    return kind, base + pos + 4 + struct.unpack_from("<i", body, pos)[0]
+    return kind, base + pos + 4 + _unpack_from_strict("<i", body, pos)[0]
 
 
 def compare_pair(data, secs, kind, left_va, right_va, offsets, host_offset, ends):
