@@ -74,7 +74,7 @@ def _word(name, value):
     so refuse it like bool/non-int.
     """
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & M64
 
 
@@ -126,13 +126,11 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
         if type(initial) is memoryview and initial.ndim != 1:
             # cast("B") flattens a multi-dimensional view into a
             # 24-byte struct nobody supplied as one flat buffer.
-            raise ValueError("initial is not a 24-byte struct: %r"
-                             % (initial,))
+            raise ValueError("initial is not a 24-byte struct")
         try:
             raw = memoryview(initial).cast("B").tobytes()
         except (TypeError, ValueError):
-            raise ValueError("initial is not a 24-byte struct: %r"
-                             % (initial,))
+            raise ValueError("initial is not a 24-byte struct")
         out = bytearray(raw)
     if len(out) != 24:
         raise ValueError("result struct is 24 bytes")
@@ -167,7 +165,7 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
         else:
             kind, args = ALIGNED_ALLOC, (p, tz)
     if not callable(allocate):
-        raise ValueError("allocate is not callable: %r" % (allocate,))
+        raise ValueError("allocate is not callable")
     calls.append((kind, args))
     result = _word("allocator return", allocate(kind, args))
     if result != 0:
