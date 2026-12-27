@@ -42,9 +42,15 @@ def _field(payload, name):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError on the term reads below.
-    if name not in payload.__dict__:
+    # A dict-subclass __dict__ can answer __contains__ and
+    # __getitem__ for fields never stored, summing foreign
+    # terms; only the exact instance dict spells the fields.
+    state = payload.__dict__
+    if type(state) is not dict:
+        raise ValueError("payload state is not an exact dict")
+    if name not in state:
         raise ValueError("payload is missing field %r" % name)
-    return payload.__dict__[name]
+    return state[name]
 
 
 def element_terms(payload):
