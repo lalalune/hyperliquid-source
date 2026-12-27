@@ -18,6 +18,17 @@ slot 0). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -191,7 +202,7 @@ def bind(data, fdes):
     if struct.unpack('<d', read_va(data, DEFAULT_F64[0], 8))[0] != DEFAULT_F64[1]:
         raise ValueError('msc default f64 changed')
     idx = matcher_indices(data)
-    if idx != {n: i for i, n in enumerate(NAMES)}:
+    if idx != strict_dict_comp(((n), (i)) for i, n in (enumerate(NAMES))):
         raise ValueError('matcher index order changed')
     for name, call, store, final, off, size in ELEMENTS:
         if not (VISITOR[0] <= call < store < VISITOR[1] and VISITOR[0] <= final < VISITOR[1]):
