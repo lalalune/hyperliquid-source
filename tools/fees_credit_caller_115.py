@@ -419,6 +419,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x29, 0x37):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pcmpeqq" if three == 0x29 else "pcmpgtq", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1254,6 +1259,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pcmpeqq", "pcmpgtq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            out = 0
+            for lane in range(2):
+                a = (left >> (64 * lane)) & MASK[8]
+                b = (right >> (64 * lane)) & MASK[8]
+                if op == "pcmpeqq":
+                    hit = a == b
+                else:
+                    hit = (a - (1 << 64) if a & SIGN[8] else a) > (b - (1 << 64) if b & SIGN[8] else b)
+                out |= (MASK[8] if hit else 0) << (64 * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
