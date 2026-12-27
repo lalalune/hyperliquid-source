@@ -159,11 +159,11 @@ def generate(binary,output):
         if len(rows)!=len(spec['relocations']):raise ValueError('native runtime-tag relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(rows)+'\n').encode('utf-8'))
     (output/'frames.txt').write_bytes(('\n'.join(frame_lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--binary',type=Path,default=TARGET)
     ap.add_argument('--output',type=Path,default=ROOT/'work/runtime-tag115');args=ap.parse_args()
-    r=generate(args.binary,args.output);print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}))
+    r=generate(args.binary,args.output);print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}, sort_keys=True))
