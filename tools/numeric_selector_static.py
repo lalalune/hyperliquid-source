@@ -169,7 +169,15 @@ def caller_branches(data):
 def extract(data):
     spec=specification();ss,read=reader(data);_,fs,_=fde_extents(data)
     sec=next(s for s in ss if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels={}
+    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+        # A second record for one slot silently shadowed the
+        # first in the dict comprehension: a conflicting earlier
+        # record beside the genuine later one still certified
+        # the slot's binding as unique (cf. nonce_ordering_static
+        # and priority_prefix_static, which refuse this).
+        if a in rels:raise ValueError('numeric selector duplicate relocation record')
+        rels[a]=(i,v)
     dyn=next(s for s in ss if s['name']=='.dynsym');strings_sec=next(s for s in ss if s['name']=='.dynstr');strings=data[strings_sec['offset']:strings_sec['offset']+strings_sec['size']]
     facts=[];bindings={};exports={};native_frames=[]
     with tempfile.TemporaryDirectory() as tmp:
