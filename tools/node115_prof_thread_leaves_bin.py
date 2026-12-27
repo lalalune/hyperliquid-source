@@ -33,6 +33,17 @@ import struct
 import subprocess
 import sys
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 BINARY_REL = os.path.join("artifacts", "node", "115", "hl-node")
 BINARY_SIZE = 105896032
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -120,7 +131,7 @@ def main():
     for ex in exhibits:
         s, e = int(ex["range"][0], 16), int(ex["range"][1], 16)
         stored = open(os.path.join(pkt, ex["name"] + ".objdump.txt")).read()
-        strict = sum(1 for l in stored.splitlines() if STRICT.match(l))
+        strict = sum(1 for l in _evidence_lines(stored) if STRICT.match(l))
         if strict == ex["strict"]:
             ok("strict count %s = %d" % (ex["name"], strict))
         else:
@@ -130,7 +141,7 @@ def main():
             ["objdump", "-d", "--start-address=%#x" % s,
              "--stop-address=%#x" % e, binary],
             capture_output=True, text=True, check=True).stdout
-        regen = "\n".join(out.splitlines()[2:]) + "\n"
+        regen = "\n".join(_evidence_lines(out)[2:]) + "\n"
         if regen == stored:
             ok("objdump regen %s" % ex["name"])
         else:
