@@ -15,6 +15,18 @@ sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['start bytes raw non_field first second symbols offset', '0x23092a0 63 55 55 25 57 1 0', '0x230d020 49 41 41 21 43 1 63', '0x2782670 56 48 48 20 50 1 112', '0x2ee75d0 53 45 45 21 47 1 168', '0x302b940 56 48 48 28 50 1 221', '0x38fa050 56 48 48 24 50 1 277', '0x38fbf20 56 48 48 20 50 1 112', '0x3d0f000 56 48 48 28 50 1 221', '0x43565d0 56 48 48 24 50 1 277', '0x4dfa0b0 56 48 48 20 50 1 112', '0x594d920 48 42 40 20 42 2 333', '0x594f2a0 48 42 40 20 42 2 381', '0x5954580 49 43 41 21 43 1 63', '0x5957340 52 46 44 21 46 2 429']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-vector-pairs.json")
