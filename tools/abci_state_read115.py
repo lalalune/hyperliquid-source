@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Recover a selected node-115 state read, outer decode, and failure path."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -484,7 +495,7 @@ def selected_fdes(data, rows):
     by_start = {}
     for record in records:
         by_start.setdefault(record['start'], []).append(record)
-    by_index = {row['start']: row for row in index}
+    by_index = strict_dict_comp(((row['start']), (row)) for row in (index))
     selected = []
     for name, start, end in FDE_PINS:
         found = by_start.get(start, [])
@@ -506,7 +517,7 @@ def selected_fdes(data, rows):
             'lsda_va': hex(rec['lsda']) if rec['lsda'] is not None else None,
             'sha256': hashlib.sha256(raw).hexdigest(), 'body_hex': raw.hex(),
         })
-    return selected, {name: by_start[start][0] for name, start, _ in FDE_PINS}
+    return selected, strict_dict_comp(((name), (by_start[start][0])) for name, start, _ in (FDE_PINS))
 
 
 def pinned_windows(data, rows):
