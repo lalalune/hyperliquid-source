@@ -19,7 +19,12 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: outside-pr-limit-${{ github.event.workflow_run.head_sha || github.run_id }}
+  # Serialize runs for the same head repository and branch (the same PR),
+  # not merely the same head commit: unrelated PRs can share a head SHA
+  # (e.g. opened directly from a main tip), and GitHub cancels a pending
+  # run when a newer run joins its concurrency group, so grouping by SHA
+  # silently dropped the pending PR's limit check.
+  group: outside-pr-limit-${{ github.event.workflow_run.head_repository.full_name || github.run_id }}-${{ github.event.workflow_run.head_branch || github.run_id }}
   cancel-in-progress: false
 
 jobs:
