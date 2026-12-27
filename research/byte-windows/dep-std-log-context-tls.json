@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-log-context-tls-4752e40",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "target": "node115",
+      "start": 74788416,
+      "end": 74788713,
+      "label": "Rust lazy Storage::get_or_init_slow for the logging context (0x4752e40)",
+      "source_kind": "Rust 1.95.0 ThinLTO, 9 PC-relative bindings and one verified TLSGD to local-exec pair",
+      "boundary_basis": "Complete ELF FDE and Rust Storage slow-path symbol with matching CIE and CFA, tail jump at 0x47381cb",
+      "target_body_sha256": "9f496b3685107b96b1857348ca49c884ed4d6247f615f4f67aa7c675072d8d9c",
+      "evidence": "research/work-items/RE-002-i11390-log-context-tls/records.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-log-context-tls/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 297,
+        "body_sha256": "9f496b3685107b96b1857348ca49c884ed4d6247f615f4f67aa7c675072d8d9c"
+      }
+    }
+  ]
+}
