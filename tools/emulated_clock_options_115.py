@@ -104,6 +104,10 @@ def _div_1e6(value):
     return -q if value < 0 else q
 
 
+_PINNED_PARSE_BOOL = parse_bool
+_PINNED_DIV_1E6 = _div_1e6
+
+
 class EmulatedClockOptions:
     """The EmulatedSystemClock's two options plus its time state.
 
@@ -136,6 +140,10 @@ class EmulatedClockOptions:
         raise KeyError(name)
 
     def set_option(self, name, value):
+        # parse_bool is the pinned bool parser: rebound, a
+        # foreign parser set the clock flags.
+        if globals().get("parse_bool") is not _PINNED_PARSE_BOOL:
+            raise ValueError("parse_bool helper is not pinned")
         if type(name) is not str:
             raise KeyError(name)
         if name == "time_elapse_only_sleep":
@@ -201,6 +209,10 @@ class EmulatedClockOptions:
         else:
             base = _i64(_callee(self.wrapped, "get_current_time")(),
                         "current time")
+        # _div_1e6 is the pinned divisor: rebound, the
+        # offset converted at a foreign scale.
+        if globals().get("_div_1e6") is not _PINNED_DIV_1E6:
+            raise ValueError("_div_1e6 helper is not pinned")
         return _i64(base + _div_1e6(offset), "current time")
 
     def now_micros(self):
