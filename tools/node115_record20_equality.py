@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Produce an offline byte-bound certificate for the #115 20-byte record comparator."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -124,7 +139,7 @@ def extract(data, authenticate=True):
     caller_fdes = [f for f in fdes if f['start'] == 0x4e08ed0]
     demand(caller_fdes == [{'fde': 0xf25dac, 'cie': CIE, 'start': 0x4e08ed0,
                             'end': 0x4e09953, 'lsda': None}], 'caller FDE changed')
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
+    frame = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     demand(frame['address'] == frame['offset'], '.eh_frame mapping changed')
     cie = cies[CIE]
     demand(cie == {'va': CIE, 'augmentation': 'zR', 'code_align': 1, 'data_align': -8,
