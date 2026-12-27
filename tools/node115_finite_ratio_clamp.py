@@ -390,6 +390,11 @@ def model(numerator, divisor, epsilon=EPS):
     """Independent value model, not an instruction emulator or target execution."""
     require(all(type(v) is int and 0 <= v < (1 << 64) for v in (numerator, divisor)),
             'expected binary64 bit patterns')
+    # The clamp threshold is the pinned epsilon the leaf loads:
+    # an unchecked epsilon=0 let a below-epsilon divisor reach
+    # the division and a huge epsilon rejected every divisor.
+    require(type(epsilon) is int and epsilon == EPS,
+            'epsilon is not the pinned clamp threshold')
     if (numerator & ABS) >= INF or (divisor & ABS) >= INF:
         return {'status': 0, 'xmm0_bits': numerator, 'division_reached': False}
     x = numerator
