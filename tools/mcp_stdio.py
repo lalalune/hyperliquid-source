@@ -75,7 +75,7 @@ def _parse_frame(line):
     if not isinstance(value, dict):
         raise RuntimeError('REA stdio server sent a non-object JSON frame')
     _require_utf8_text(value)
-    if 'jsonrpc' in value and value['jsonrpc'] != '2.0':
+    if value.get('jsonrpc') != '2.0':
         raise RuntimeError('REA stdio server sent a frame with an unsupported jsonrpc version')
     return value
 
