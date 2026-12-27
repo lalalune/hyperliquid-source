@@ -1,0 +1,43 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3be7200 code 1942 raw equal 1780 rel32 40
+0x3900d60 code 389 raw equal 381 rel32 2
+0x370cdc0 code 285 raw equal 261 rel32 6
+0x3be7200 FDE 0x1241f64 84 LSDA 69 sites 10
+0x3900d60 FDE 0xe377f4 80 LSDA 0 sites 0
+0x370cdc0 FDE 0xe06118 56 LSDA 0 sites 0
+register differences {'source': 0, 'copy': 143, 'call': 143, 'reload': 0, 'returned': 0}
+rejected 0x3be7200 0x5d5 case 5
+rejected 0x3900d60 0x12f case 5
+rejected 0x370cdc0 0xc5 case 5
+652 cases {'no replacement': 509, 'stack': 137, 'maximum': 6}
+
+[1/1] test_l1_shared_named_approval_3be7200_115.py
+test_archived_compiler_output (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_archived_compiler_output) ... node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3be7200 0x3be7996
+raw 1780 / 1942 outside 1772 / 1782 {'PLT32': 14, 'GOTPCREL': 12, 'PC32': 14}
+differing offsets 0x5d3 0x5d4 0x5d6 0x5d7 0x5d8 0x5d9 0x5da 0x5dc 0x5dd 0x5e1
+timestamp at +0x5d3 488b0848894c24448b40088944244c 8b4808894c244c488b004889442444
+ok
+test_reject_unwind_and_child_corruption (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_reject_unwind_and_child_corruption) ... ok
+test_three_compiled_functions (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_three_compiled_functions) ... node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3be7200 code 1942 raw equal 1780 rel32 40
+0x3900d60 code 389 raw equal 381 rel32 2
+0x370cdc0 code 285 raw equal 261 rel32 6
+0x3be7200 FDE 0x1241f64 84 LSDA 69 sites 10
+0x3900d60 FDE 0xe377f4 80 LSDA 0 sites 0
+0x370cdc0 FDE 0xe06118 56 LSDA 0 sites 0
+register differences {'source': 0, 'copy': 143, 'call': 143, 'reload': 0, 'returned': 0}
+rejected 0x3be7200 0x5d5 case 5
+rejected 0x3900d60 0x12f case 5
+rejected 0x370cdc0 0xc5 case 5
+652 cases {'no replacement': 509, 'stack': 137, 'maximum': 6}
+ok
+test_timestamp_copy (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_timestamp_copy) ... ok
+test_wrong_field_or_new_instruction_difference (test_l1_shared_named_approval_3be7200_115.NamedApproval.test_wrong_field_or_new_instruction_difference) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.479s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

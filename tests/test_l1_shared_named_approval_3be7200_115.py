@@ -43,3 +43,23 @@ class NamedApproval(unittest.TestCase):
         corrupt[0x20] ^= 1
         with self.assertRaisesRegex(ValueError, "compiler residue"):
             self.packet["report"](self.node, bytes(corrupt), self.fields)
+
+    def test_three_compiled_functions(self):
+        subprocess.run([sys.executable, "-B", str(HERE / "link.py")], check=True)
+
+    def test_reject_unwind_and_child_corruption(self):
+        packet = runpy.run_path(str(HERE / "link.py"))
+        target = packet["uw"].load_target()
+        rows = {int(k): v for k, v in json.loads((HERE / "link.json").read_text()).items()}
+        start = packet["APPROVE"]
+        for key, message in (("fde", "placed frame"), ("lsda", "exception table")):
+            row = rows[start].copy()
+            raw = bytearray.fromhex(row[key])
+            raw[24] ^= 1
+            row[key] = raw.hex()
+            with self.assertRaisesRegex(ValueError, message):
+                packet["unwind"](start, row, target)
+        child = packet["INSERT"]
+        bad = {**rows, child: {**rows[child], "symbol": rows[packet["VACANT"]]["symbol"]}}
+        with self.assertRaisesRegex(ValueError, "direct edge"):
+            packet["bind"](bad, target)

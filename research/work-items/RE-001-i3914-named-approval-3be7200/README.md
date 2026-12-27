@@ -73,3 +73,52 @@ python3 -B "$D/compare.py" --builds "$tmp"
 python3 tools/run_tests.py tests --only tests/test_l1_shared_named_approval_3be7200_115.py
 (cd "$D" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Differential replay through the pending set
+
+[link.py](link.py) and [compiler records](link.json) follow the two direct
+relocations in the same build. The field at +0x60a of approval names the
+tree insertion at 0x3900d60. Its field at +0x166 names vacant entry
+insertion at 0x370cdc0. In these helpers all 381 and 261 bytes outside
+two and six compiler fields agree respectively. Both helpers already
+have [separate evidence](../RE-001-pending-tree-3900d60/).
+
+All three compiled unwind programs and exception tables agree. The
+FDEs are 84, 80 and 56 bytes. The comparison places the CIE distance,
+initial PC and, for approval only, the exception table pointer using
+observed node locations. It compares the CIE contents with the personality
+field cleared and the personality checked by symbol. Approval has ten
+call-site ranges in a 69-byte LSDA at 0x2f6b34. These results establish
+agreement of the records for the probe. They confer no unwind registration
+while approval still differs in .text.
+
+The [original harness](../RE-001-i3914-l1-shared-agent-named-approve-exec/)
+interprets the node side. A second instance fetches these three Rust
+bodies at separate interpreter addresses. The two calls between them
+use the compiler symbol bindings. Other code, import and data destinations
+use measured node displacements, including interior addends. Only the
+four-byte compiler fields are filled. All other instructions, including the
+four differing moves, remain as compiled. Both sides use the original
+allocator, libc, Once and panic hooks. No native node execution or
+independent placement claim is involved.
+
+All 652 seeded and fixed inputs agree on the stored vector, full tracker,
+live allocation addresses, sizes and contents, and the harness results
+including frees. Of 143 replacements, 137 take the timestamp at RSP+0xa4
+and six take the maximum at 0x4679d0. Neither overlaps RSP+0x44..+0x50.
+The other 509 inputs never reach this copy.
+
+At +0x5e2 the only general registers allowed to differ are RAX and RCX.
+The load at 0x3be77f1 overwrites EAX. Only RCX can differ at 0x3be7809.
+The pending tree is empty on this path. After the load at 0x3900e8c,
+all sixteen general registers agree at 0x3900e90 and again at 0x3be780e.
+This is a path-specific observation. It leaves the byte discrepancy open.
+Shifting a timestamp or key read in each body separately changes case 5.
+The tests also reject a different child binding, unwind opcode or LSDA byte.
+
+Run the following after the builds above. Omit --builds to use the archived
+compiler objects. See [link replay](link.log).
+
+```sh
+python3 -B "$D/link.py" --builds "$tmp"
+```
