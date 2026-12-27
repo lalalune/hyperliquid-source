@@ -15,6 +15,31 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET_REL = 'research/work-items/RE-001-node115-slice20-equal'
@@ -322,11 +347,11 @@ def caller_census(image, frames):
                 index = bisect_right(starts, site) - 1
                 owner = ordered[index] if index >= 0 else None
                 require(owner is not None and site + 5 <= owner['end'], 'caller hit has no FDE owner')
-                hits.append({'site': site, 'target': target, 'opcode': hex(opcode),
+                hits.append({'site': site, 'target': target, 'opcode': _hex_strict(opcode),
                              'bytes_hex': image.data[pos:pos + 5].hex(),
                              'owner_start': owner['start'], 'owner_end': owner['end']})
             pos += 1
-        examined[hex(opcode)] = count
+        examined[_hex_strict(opcode)] = count
     return {'text_start': TEXT_START, 'text_end': TEXT_END, 'text_size': text['size'],
             'scan': 'every byte position with five bytes remaining; signed rel32, E8 and E9',
             'examined_opcode_positions': examined, 'hits': sorted(hits, key=lambda h: h['site'])}
