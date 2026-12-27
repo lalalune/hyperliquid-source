@@ -37,6 +37,8 @@ def owned():
 def reads(node, rel, wanted):
     """Data addresses that the wanted functions refer to."""
     cache, got, out = rules.scan.load(), node.by['.got'], set()
+    if len(cache['refs']) % 5:
+        raise ValueError('refs census is not a whole number of 5-field rows: %d' % len(cache['refs']))
     for fn, _, target, _, _ in zip(*[iter(cache['refs'])] * 5):
         if cache['funcs'][fn][0] in wanted:
             if got['address'] <= target < got['address'] + got['size'] and rel.get(target) and not rel[target][1]:
