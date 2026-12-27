@@ -5,6 +5,21 @@ New code is independently authored under the repository's MIT license. No
 captured code is executed. This is a deliberately restricted x86-64 decoder,
 not a general disassembler; unsupported encodings fail closed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -425,12 +440,12 @@ def extract(data):
                  result_test['operands'] == [reg(0, 64, 0x48), reg(0, 64, 0x48)]), 'caller result use changed')
         caller_rows.append({'call': call, 'result_test': result_test, 'owner_fde': owner,
                             'owner_body_sha256': digest(read(owner['start'], owner['end']-owner['start']))})
-    owner = next(f for f in fdes if f['start'] == SOURCE_OWNER)
+    owner = _next_required((f for f in fdes if f['start'] == SOURCE_OWNER), "f matching f['start'] == SOURCE_OWNER")
     require(owner['start'] < SOURCE_LEA < owner['end'] and owner['start'] < CALL_SITES[0] < owner['end'], 'source owner changed')
     source_insn = decode(read(SOURCE_LEA, 7), SOURCE_LEA)[0]
     require(source_insn['op'] == 'lea' and source_insn['operands'][0]['name'] == 'rsi' and
             source_insn['operands'][1]['target'] == LOCATION, 'source Location reference changed')
-    reloc_section = next(s for s in ss if s['name'] == '.rela.dyn')
+    reloc_section = _next_required((s for s in ss if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     require(reloc_section['type'] == 4 and reloc_section['size'] % 24 == 0, 'invalid relocation section')
     relocs = []
     for off in range(reloc_section['offset'], reloc_section['offset']+reloc_section['size'], 24):
