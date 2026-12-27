@@ -13,6 +13,25 @@ import pathlib
 import random
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -659,7 +678,7 @@ def copy_symbol_name(img):
     if not found:
         raise ToolError("the copy slot is not a GLOB_DAT relocation of the expected symbol")
     sym_off = img.sections[".dynsym"][1] + 24 * COPY_SYMBOL_INDEX
-    name_at = struct.unpack_from("<I", img.data, sym_off)[0]
+    name_at = _unpack_from_strict("<I", img.data, sym_off)[0]
     str_off = img.sections[".dynstr"][1] + name_at
     return bytes(img.data[str_off:img.data.index(b"\0", str_off)]).decode()
 
