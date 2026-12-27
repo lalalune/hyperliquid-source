@@ -149,6 +149,12 @@ def bind(data, fdes):
         raise ValueError('wrapper frames changed')
     node_loc = location(data, LOC_NODE)
     engine_loc = location(data, LOC_ENGINE)
+    # The node Location is reported in the evidence (node.rs:623:40
+    # per the module docstring) but was never checked, unlike the
+    # engine Location: a moved/changed node Location passed bind
+    # and was emitted as if it were the pinned one.
+    if not node_loc[0].endswith('node.rs') or node_loc[1:] != (623, 40):
+        raise ValueError('node Location changed')
     if engine_loc != ('l1/src/abci/engine.rs', 262, 17):
         raise ValueError('engine Location changed')
     return {
