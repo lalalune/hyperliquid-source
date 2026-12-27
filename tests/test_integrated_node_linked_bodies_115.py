@@ -19,6 +19,7 @@ class IntegratedNodeLinkedBodies(unittest.TestCase):
         cls.target = linked.Elf(linked.TARGET)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'linked_bodies.py', 'offline.log', 'records.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             want, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
