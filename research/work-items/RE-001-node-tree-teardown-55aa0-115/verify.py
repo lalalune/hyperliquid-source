@@ -51,7 +51,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['site\tkind\tcaller_fde\trdi_at_call\tnote', '0x5d55b40\tcall\t0x5d55aa0..0x5d55d4c\t[deepest unrolled node +0x18]\tself-recursive call extending the +0x18 descent past the unrolled depth', '0x5d6c30f\tcall\t0x5d6bdf0..0x5d6c395\t[rbp +0x1240]\texternal caller passing its holder +0x1240 field', '0x5d84aa9\tcall\t0x5d8479c..0x5d85475\t[rbx +0x1240]\texternal caller in the larger rbx-holder teardown function; site follows a __cxa_rethrow call in a cleanup fragment', '0x5d87d35\tcall\t0x5d878f0..0x5d887b0\t[rbx +0x1240]\texternal caller in the larger rbx-holder teardown function', '0x5d8847d\tcall\t0x5d878f0..0x5d887b0\t[rbx +0x1240]\tsecond call from the same teardown function as 0x5d87d35']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
