@@ -7,6 +7,7 @@ a small fixed-pattern x86-64 decoder, evaluates them concretely over generated
 inputs (the target is never executed), and compares every outcome with an
 independent Python re-implementation.  Output files are deterministic.
 """
+import os
 import argparse
 import bisect
 import hashlib
@@ -1434,4 +1435,17 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
