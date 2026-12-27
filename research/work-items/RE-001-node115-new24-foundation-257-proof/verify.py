@@ -15,6 +15,19 @@ from elftools.elf.elffile import ELFFile
 sys.path.insert(0, "tools")
 from fde_extents import eh_frame_records
 
+EXPECTED_OFFLINE_LOG_SHA256 = 'b8a384d7fa6c0958477634c1cd94e780242a32cdd73f995c5157393c70e885b6'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 if not __debug__:
     raise RuntimeError("run without -O")
 
