@@ -37,6 +37,54 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -830,19 +878,19 @@ def decompose_marker(b):
 def parse_spec(text):
     """SPEC text -> {label: [arm, ...]}; arm = [(key, calls, segments), ...] tried in order."""
     spec = {}
-    for line in text.strip().split('\n'):
-        head, *rules = [p.strip() for p in line.split('|')]
-        label, idx = head.split()
+    for line in _ascii_ws_strip(text).split('\n'):
+        head, *rules = [_ascii_ws_strip(p) for p in line.split('|')]
+        label, idx = _ascii_ws_split(head)
         arm = []
         for rule in rules:
             key, calls, toks = rule.split(' ; ')
-            k = key.strip()
+            k = _ascii_ws_strip(key)
             if '/' in k:
                 v, w = k.split('/')
                 k = (int(v, 16), int(w))
             cs = []
             for c in calls.split(','):
-                c = c.strip()
+                c = _ascii_ws_strip(c)
                 if not c:
                     continue
                 f = c.split('~')
@@ -853,7 +901,7 @@ def parse_spec(text):
                 else:
                     cs.append((f[0], f[1], 'des', f[2], None if f[3] == '-' else int(f[3], 16),
                                f[4], None if f[5] == '-' else int(f[5], 16)))
-            arm.append((k, tuple(cs), parse_segs(toks.split())))
+            arm.append((k, tuple(cs), parse_segs(_ascii_ws_split(toks))))
         spec.setdefault(label, []).append(arm)
         if int(idx) != len(spec[label]) - 1:
             raise ValueError(f'SPEC {label} index {idx} out of order')
@@ -1315,7 +1363,7 @@ def image_sites(img, fn):
     Neighbouring jump table entries whose arms have the same SPEC rules (duplicated
     arm bodies, e.g. E114A 25/26) are skipped: swapping them is an equivalent mutant.
     """
-    spec_rules = [ln.split('|', 1)[1] for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
+    spec_rules = [ln.split('|', 1)[1] for ln in _ascii_ws_strip(SPEC).split('\n') if _ascii_ws_split(ln)[0] == fn.label]
     sites = []
     for i in range(0, fn.n - 1, 5):
         a, b = fn.table_va + 4 * i, fn.table_va + 4 * (i + 1)
@@ -1402,9 +1450,9 @@ def generate(out_dir, data=None):
                                    hex(fn.ident), hex(fn.table_va), str(fn.n), hex(fn.err), str(len(fn.insns)),
                                    ','.join('%x' % c for c in fn.callees), ','.join('%x' % s for s in fn.slots),
                                    ','.join('%x/%d' % k for k in knobs(fn))]))
-        lines = [ln for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
+        lines = [ln for ln in _ascii_ws_strip(SPEC).split('\n') if _ascii_ws_split(ln)[0] == fn.label]
         for idx, ln in enumerate(lines):
-            arm_lines.append(f'{fn.label}\t{idx}\t{fn.arms[idx]:#x}\t{ln.split("|", 1)[1].strip()}')
+            arm_lines.append(f'{fn.label}\t{idx}\t{fn.arms[idx]:#x}\t{_ascii_ws_strip(ln.split("|", 1)[1])}')
         for i, case, got, ok in rows:
             label, ident, knob, seed, inp, peek = case
             if isinstance(got, tuple) and got and got[0] == 'fault':
