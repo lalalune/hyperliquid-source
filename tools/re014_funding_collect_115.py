@@ -19,6 +19,17 @@ No objdump or readelf output is parsed and the binary is never executed. Standar
     python3 tools/re014_funding_collect_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import collections
 import hashlib
@@ -296,7 +307,7 @@ class Harness:
             self.machine.slots[MARK + slot] = hook
         for entry in (FOLD,) + BRIDGES:
             start, end = image.exact_fde(entry)
-            self.locs[entry] = {loc: name for loc, name in zip(panic_locations(image, start, end), ("A", "B"))}
+            self.locs[entry] = strict_dict_comp(((loc), (name)) for loc, name in (zip(panic_locations(image, start, end), ("A", "B"))))
             self.targets[entry] = direct_targets(image, start, end)[:2]
 
     def expect(self, condition, text):
@@ -589,7 +600,7 @@ def digest(value):
 
 def run_stream(harness, count, reached):
     stats = {"cases": 0, "mismatches": 0, "first": None, "kinds": collections.Counter()}
-    caught = {name: 0 for name in VARIANTS}
+    caught = strict_dict_comp(((name), (0)) for name in (VARIANTS))
     rows = []
     for index, case in enumerate(make_cases(count)):
         entries = (FOLD,) if case.name.startswith("fold") else BRIDGES
@@ -669,7 +680,7 @@ def structural_controls(image, harness, cases):
         out.append((name, bool(hit), hit or "not detected"))
 
     def clone(case, **kw):
-        fields = {key: getattr(case, key) for key in Case.__slots__}
+        fields = strict_dict_comp(((key), (getattr(case, key))) for key in (Case.__slots__))
         fields.update(kw)
         return Case(**fields)
 
@@ -817,7 +828,7 @@ def function_rows(image, reached):
 def analyse(count=7000, mutant_pool=160, image=None):
     image = image or load_image()
     harness = Harness(image)
-    reached = {entry: set() for entry in (FOLD,) + BRIDGES}
+    reached = strict_dict_comp(((entry), (set())) for entry in ((FOLD,) + BRIDGES))
 
     class Hits(dict):
         def __missing__(self, key):
