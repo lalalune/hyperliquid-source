@@ -3,6 +3,14 @@
 
 Static analysis only. No captured executable or external program is invoked.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -216,7 +224,7 @@ def require(data, secs, va, expected, executable=True):
     # pin could match the wrong bytes or no bytes at all.
     if type(data) not in (bytes, bytearray) or type(va) is not int or type(expected) is not str or not expected or len(expected) % 2 or any(c not in '0123456789abcdef' for c in expected) or type(executable) is not bool:
         raise ValueError('require requires exact bytes data, int va, canonical hex str expected and bool executable')
-    expected = bytes.fromhex(expected)
+    expected = strict_fromhex(expected)
     if get(data, secs, va, len(expected), executable) != expected:
         raise ValueError('fixed instruction mismatch at ' + hex(va))
     return expected
@@ -303,7 +311,7 @@ def relative_target(data, secs, site, kind):
 
 
 def branch_target(data, secs, site, opcode):
-    op = bytes.fromhex(opcode)
+    op = strict_fromhex(opcode)
     width = 1 if len(op) == 1 else 4
     raw = get(data, secs, site, len(op) + width, True)
     if not raw.startswith(op):
