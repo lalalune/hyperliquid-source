@@ -12,6 +12,25 @@ import decimal_scaled_u64 as elf
 from elf_index import sections
 from fde_extents import eh_frame_records
 import capstone
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -104,7 +123,7 @@ def core(data, identity=True, body_hashes=True, _layout=None):
         actual = data[image.file_offset(va):image.file_offset(va)+len(bytes.fromhex(raw))]
         need(actual.hex() == raw, 'instruction obligation: ' + label)
         anchors.append({'label': label, 'va': hex(va), 'raw_hex': raw})
-    raw, length, line, column = struct.unpack_from('<QQII', data, image.file_offset(LOCATION))
+    raw, length, line, column = _unpack_from_strict('<QQII', data, image.file_offset(LOCATION))
     need(raw == 0 and image.slots.get(LOCATION) == LOCATION_PATH, 'Location relocation')
     need((length, line, column) == (22, 245, 43), 'Location coordinates')
     need(data[image.file_offset(LOCATION_PATH):image.file_offset(LOCATION_PATH)+22] == b'node/src/gossip_rpc.rs', 'source path')
@@ -151,7 +170,7 @@ def observe(data):
     text = data[image.text_off:image.text_off+image.text_size]; at=text.find(b'\xff\x15'); callers=[]
     while at >= 0:
         va=image.text_va+at
-        if at+6 <= len(text) and va+6+struct.unpack_from('<i',text,at+2)[0] == UPDATE_SLOT:
+        if at+6 <= len(text) and va+6+_unpack_from_strict('<i',text,at+2)[0] == UPDATE_SLOT:
             lo,hi=image.fde_of(va); decoded=list(cs.disasm(data[image.file_offset(lo):image.file_offset(hi)],lo))
             boundary=next((x for x in decoded if x.address==va),None)
             callers.append({'site':hex(va),'owner_start':hex(lo),'owner_end':hex(hi),
@@ -191,7 +210,7 @@ def controls(data):
     _, rel_offset, rel_size = image.sections['.rela.dyn']
     for slot, label in ((LOCATION, 'Location relocation'), (UPDATE_SLOT, 'update relocation')):
         entries = [at for at in range(rel_offset,rel_offset+rel_size,24)
-                   if struct.unpack_from('<Q',data,at)[0] == slot]
+                   if _unpack_from_strict('<Q',data,at)[0] == slot]
         need(len(entries)==1, 'unique relocation control row')
         offset=entries[0]+16; changed=bytearray(data); changed[offset]^=1
         try: core(bytes(changed),identity=False,body_hashes=False)
