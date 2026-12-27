@@ -45,6 +45,24 @@ import sys as _prior_sys
 _prior_sys.path.insert(0, _prior_os.path.dirname(__file__))
 import node115_prior_corpus as prior_corpus
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 
 # --- Validated identity reader -------------------------------------------
 # One reader fronts every entry point below.  Identity is exact: a bool
@@ -184,7 +202,7 @@ def _parse_json(raw, what, exact=False):
         raise ValueError("%s carries a non-JSON constant: %s" % (what, name))
 
     try:
-        value = json.loads(text, object_pairs_hook=pairs,
+        value = _strict_json_loads(text, object_pairs_hook=pairs,
                            parse_constant=constant)
     except ValueError:
         raise
