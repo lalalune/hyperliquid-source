@@ -74,6 +74,13 @@ def _ptr(value, name="pointer"):
     # text/integer and hashable opaque tokens are unaffected.
     if isinstance(value, (list, dict, set, bytearray)):
         raise ValueError("%s is not a pointer value" % name)
+    try:
+        # A tuple wrapping a list/dict is equally unhashable and
+        # crashed raw with TypeError on hash(node) in _lookup.
+        hash(value)
+    except TypeError:
+        raise ValueError(
+            "%s is not a pointer value" % name) from None
     return value
 
 
