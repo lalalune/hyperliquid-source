@@ -1,0 +1,896 @@
+{
+ "dec": [
+  {
+   "decisions": [
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "abci"
+     ],
+     "inference": "The function is the poll body of an async command handler in node/src/hl_node.rs; its log strings are node CLI messages about validator IP changes and abci state translation. The abci/state.rs:102/113 Locations are the call sites of a read and a write from an inlined abci/state.rs fragment, passed to foundation's generic file reader and writer. The function's own code is node-runtime. Because the rules do not separate inlined lines from own lines, the strict-rules owner stays undecided and node-runtime is a strong lead. 0x2cde430 is its sibling (same Locations, same strings, same structure) and should get the same answer.",
+     "observations": [
+      "FDE 0x2ae41e0..0x2ae6d66 (11,142 B).",
+      "First-party Locations, read from .data.rel.ro after RELATIVE relocations: l1/src/abci/state.rs:102:40 (Location 0x64767d8, lea at 0x2ae4f04) and l1/src/abci/state.rs:113:9 (0x64767c0, lea at 0x2ae4f2d).",
+      "node/src/hl_node.rs Locations: 242:13 at 0x2ae5d4a, 205:88 at 0x2ae5f52, 206:71 at 0x2ae5f87, 282:107 at 0x2ae5fa6, 286:55 at 0x2ae5fcd, 165:47 at 0x2ae5fec and 0x2ae5ff9, 179:21 at 0x2ae62ea, 289:25 at 0x2ae6327. The only other Locations are 3 /rustc/ ones; there is no base/ Location in the body.",
+      "The abci Locations are passed as arguments. 0x64767d8 is loaded into rdx right before the call to 0x422e410 at 0x2ae4f0b, and 0x64767c0 into rcx right before the call to 0x422ed40 at 0x2ae4f3f. effects.tsv gives both callees to foundation (R3, typed file reader/writer of base).",
+      "Strings unique to 0x2ae41e0 and 0x2cde430 (RIP-relative scan of .text): 0x437b17 'successfully translated abci state', 0x445e36 'checking reachability first before changing validator ip from', 0x44d9d9 'node ip to change to must match the machine's public ip: '. Also 'hl-node', 'no wallet key provided', 'could not parse wallet key' and 'invalid wallet key' at 0x92a890.",
+      "Command switch through jump table 0x60411c: cases 0 and 1 call poller 0x2aeaef0 (effects: undecided, lead node-runtime); case 2 is the abci-state translate read/write path.",
+      "Callers: call at 0x2ae1a47 in 0x2ae1690 (node-runtime, R5a strong, node/src/utils.rs:66) and call at 0x2b40577 in 0x2b404b0. No data references.",
+      "Other holders of Location 0x64767d8: 0x2cde430 and the cold stub 0x564a680, which also holds node/src/hl_node.rs:346:66. 0x64767c0 is referenced only by 0x2ae41e0 and 0x2cde430."
+     ],
+     "owner": "node-runtime",
+     "prior_packet": "RE-001-node115-ownership-rules/effects.tsv: undecided, R7 weak, lead node-runtime (place between 0x2ae3cc0 evm_kvs.rs:101 and 0x2ae6d70 hl_node.rs:359). RE-001-node115-function-owners/double-claims.tsv: lead component:node-runtime (inlined-location). No row in open-lead-rulings, answers.tsv or answers-round-3.tsv.",
+     "rule": "R1 does not apply: no derive text or type name. R5a does not decide by its letter: the home lines come from two components (8 node-runtime lines, 2 abci lines) and neither file is in travelling-lines.tsv. No P row exists. R5 (place) points to node-runtime but is only a lead. node-runtime is still probable, not proved: the 2 abci lines are #[track_caller] Location arguments to the foundation file reader and writer. That makes them a small inlined abci/state.rs fragment (an inlined line, 71% accurate), and the 8 hl_node.rs lines are the function's own lines (97% accurate). effects.tsv still gives undecided under the strict rules. If a strict-rules owner is needed, use undecided with lead node-runtime.",
+     "start": "0x2ae41e0",
+     "why_listed": "abci (RE-009): state 'open', basis 'location-minority' (abci:2 node-runtime:8), lead component:node-runtime. The abci README says rows where abci Locations are a minority are open and not counted. node-runtime (RE-012): set B, 'own-location-majority', lead inlined-location."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "abci"
+     ],
+     "inference": "This is a second monomorph of the same hl_node.rs async command body as 0x2ae41e0, polling 0x2cb6500 instead of 0x2aeaef0. It is not an equal body (different length and callees) but shows the same lines and strings, so it gets the same answer. The own code is node-runtime and the abci lines come from an inlined read/write fragment. This is not proved under the letter of R5a.",
+     "observations": [
+      "FDE 0x2cde430..0x2ce0dd1 (10,657 B).",
+      "l1/src/abci/state.rs:102:40 (0x64767d8) loaded at 0x2cdf000 just before call 0x422e410 at 0x2cdf007; l1/src/abci/state.rs:113:9 (0x64767c0) at 0x2cdf029 just before call 0x422ed40 at 0x2cdf03b. These are the same Location statics that 0x2ae41e0 uses.",
+      "node/src/hl_node.rs Locations: 242:13 at 0x2cdfe0f, 205:88 at 0x2ce000e, 206:71 at 0x2ce0043, 282:107 at 0x2ce0062, 286:55 at 0x2ce0089, 165:47 at 0x2ce00a8 and 0x2ce00b5, 179:21 at 0x2ce0382, 289:25 at 0x2ce03bc. These are the same line set as 0x2ae41e0, in a different Location copy (0x644e0xx). Plus 3 /rustc/ Locations.",
+      "Same unique strings as 0x2ae41e0: 'successfully translated abci state' (0x2cdf0ff), 'checking reachability first before changing validator ip from' (0x2cdebc1), 'node ip to change to must match the machine's public ip: ' (0x2ce03b5).",
+      "Command jump table 0x60bfc0: cases 0 and 1 call poller 0x2cb6500 (effects: undecided, lead node-runtime); case 2 calls 0x422e410 and 0x422ed40.",
+      "Only caller: call at 0x2ae1eeb in 0x2ae1690 (node-runtime R5a strong). No data references."
+     ],
+     "owner": "node-runtime",
+     "prior_packet": "RE-001-node115-ownership-rules/effects.tsv: undecided, R7 weak, 'no window; no rule decides it'. RE-001-node115-function-owners/double-claims.tsv: lead component:node-runtime (inlined-location). No P row.",
+     "rule": "Same reasoning as 0x2ae41e0. R1 does not apply. R5a does not decide by its letter (abci:2 and node-runtime:8 lines, none travelling). There is no P row, and place is only a lead. node-runtime is probable because the abci lines are #[track_caller] arguments of an inlined read/write fragment and the hl_node.rs lines are the function's own. Under strict rules.md it stays undecided with lead node-runtime.",
+     "start": "0x2cde430",
+     "why_listed": "abci (RE-009): state 'open', 'location-minority' abci:2 node-runtime:8, lead node-runtime, not counted. node-runtime (RE-012): set B, own-location-majority."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "abci"
+     ],
+     "inference": "It is a vote-adding method of RawSignatureTracker called through HashSignatureTracker (abci). Under R4 the receiver type decides, so the owner is l1-shared. The abci listing rests on callers only, which rules.md R6 never accepts as ownership. Drop it from the abci list.",
+     "observations": [
+      "FDE 0x28aeac0..0x28b02a9 (6,121 B).",
+      "Locations: only /rustc/ ones, core/iter/traits/accum.rs:204:1 (0x6440b90), alloc btree/map.rs:306:46 (0x64304c0, twice) and core/iter/adapters/filter.rs:243:17 (0x6440ba8). No first-party Location and no type or field name string.",
+      "Second argument rsi is saved at [rsp+0x28]; the body derives rsi+0x18 (stored to [rsp+0x100]) at 0x28aebbd and rsi+0x38 (stored to [rsp+0x158]) at 0x28aebc9. This is the same receiver layout the l1-shared packet records (map at +0x18, policy at +0x38). The registered sister 0x5378220 also builds receiver+0x18 at 0x537831d.",
+      "Callees: 0x28a9db0 twice (ValueState quorum test, l1-shared R4 strong) and 0x37141b0 via GOT slot 0x64e6ac0 (staking validator-snapshot membership). The sisters 0x5378220, 0x537aa60 and 0x537b870 also call 0x37141b0, and they hold l1/src/raw_signature_tracker.rs:231:9 (Location 0x64a7f08; effects: l1-shared R1 strong).",
+      "Only caller: call at 0x2760a6d in 0x27606d0, which holds l1/src/abci/hash_signature_tracker.rs:107:28 and :123:32 (abci own-location). No data references.",
+      "It looks like a sibling monomorph of 0x28b2f10 (same length, same 0x28a9db0 callee, same /rustc/ Location set; other callees differ)."
+     ],
+     "owner": "l1-shared",
+     "prior_packet": "RE-001-node115-ownership-rules/effects.tsv: l1-shared, R4 strong, 'method of RawSignatureTracker'. RE-001-node115-l1-shared-binary-inventory: owned R4 strong by-hand [tested: map:1@18 calls:0x28a9db0]. RE-001-node115-staking-binary-inventory: other:l1-shared R4 strong.",
+     "rule": "R4 (method of the receiver's type): the receiver is RawSignatureTracker. Type owner is l1-shared by T4 (type-owners.tsv basis 'file', l1/src/raw_signature_tracker.rs; no types.tsv override). T3 is silent because there are holders on both the abci side (HashSignatureTracker paths) and the exchange side. effects.tsv already publishes this as R4 strong. Callers (abci) are only R6 leads.",
+     "start": "0x28aeac0",
+     "why_listed": "abci (RE-009): state 'open', basis 'only-abci-callers;call', only sysroot Locations, lead callers-first-party (R6: not an owner, not counted). l1-shared: decision owned, R4 strong."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "abci"
+     ],
+     "inference": "This is the sibling monomorph of 0x28aeac0 and gets the same answer: the RawSignatureTracker method belongs to l1-shared. Drop it from abci.",
+     "observations": [
+      "FDE 0x28b2f10..0x28b46f9 (6,121 B).",
+      "Only /rustc/ Locations: accum.rs:204:1, btree/map.rs:306:46 (twice), filter.rs:243:17 (leas at 0x28b465e to 0x28b468b). No first-party Location or type string.",
+      "Second argument saved at [rsp+0x28] (0x28b2f39). Receiver+0x18 at 0x28b300d and receiver+0x38 at 0x28b3019, the same layout as 0x28aeac0 and 0x28b02b0.",
+      "Callees: 0x28a9db0 twice (ValueState quorum, l1-shared R4 strong) and 0x37141b0 through GOT 0x64e6ac0, the same pattern as the raw_signature_tracker.rs:231 sisters.",
+      "Only caller: call at 0x2760f5d in 0x2760bc0 (abci, own Location hash_signature_tracker.rs:107:28 and :123:32). No data references."
+     ],
+     "owner": "l1-shared",
+     "prior_packet": "RE-001-node115-ownership-rules/effects.tsv: l1-shared, R4 strong. RE-001-node115-l1-shared-binary-inventory: owned R4 strong [tested: map:1@18 calls:0x28a9db0]. Staking inventory: other:l1-shared.",
+     "rule": "R4 with receiver RawSignatureTracker (type owner l1-shared, T4 basis file; T3 silent because of holders with mixed owners). This is the published effects.tsv answer. The abci listing is R6 callers only.",
+     "start": "0x28b2f10",
+     "why_listed": "abci (RE-009): 'open', only-abci-callers, sysroot Locations only, lead callers-first-party, not counted. l1-shared: owned R4 strong."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "This is a third monomorph of the RawSignatureTracker vote method, reached from exchange global-vote code. The owner comes from the receiver type, so l1-shared under R4. Exchange's claim rests only on callers and callees. Drop it from exchange.",
+     "observations": [
+      "FDE 0x28b02b0..0x28b1aa9 (6,137 B).",
+      "Only /rustc/ Locations: accum.rs:204:1 (0x28b19c5), btree/map.rs:306:46 (twice), filter.rs:243:17. No first-party Location or type string.",
+      "Receiver: lea rax,[rsi+0x18] at 0x28b039d, rsi saved at [rsp+0x20] (0x28b03a6), lea rax,[rsi+0x38] at 0x28b03ab. This is the same map and policy layout as the two siblings.",
+      "Callees: 0x28a9b70 twice (ValueState quorum test, l1-shared R4 strong) and 0x37141b0 via GOT 0x64e6ac0 (staking snapshot membership, the same pattern as the raw_signature_tracker.rs:231 sisters 0x5378220, 0x537aa60 and 0x537b870).",
+      "Only caller: call at 0x2699767 in 0x2699750 (exchange owned-reviewed-window, 487 B), a thin wrapper that passes rsi..r9 through and checks the result tag 0x86. 0x2699750 is called from 0x2420c90 (exchange) and 0x2bf00f0 (exchange R5a probable, l1/src/exchange/impl_global.rs:974). No data references."
+     ],
+     "owner": "l1-shared",
+     "prior_packet": "RE-001-node115-ownership-rules/effects.tsv: l1-shared, R4 strong. RE-001-node115-l1-shared-binary-inventory: owned R4 strong [tested: map:1@18 hands-on:1+38]. Staking inventory: other:l1-shared.",
+     "rule": "R4 with receiver RawSignatureTracker (l1-shared by T4 file basis). The exchange listing is 'owned-caller-evidence', that is callees and callers only, which R6 says never decides.",
+     "start": "0x28b02b0",
+     "why_listed": "exchange (RE-010-i3919): state 'owned-caller-evidence', 'uncompared', basis 'calls 0x1d68ec0:action-wire 0x2421da0:foundation 0x2422a40:foundation 0x28a9b70:l1-shared'. That is call-graph evidence only. l1-shared: owned R4 strong."
+    }
+   ],
+   "notes": "Scratch scripts and per-function dumps are in <scratch>/ (ev.py: disassembly, Locations and strings after RELATIVE relocations; callers.py: rel32 call/jmp and RELATIVE data-ref scan; leascan.py: RIP-relative reference scan of .text; f<addr>.txt: outputs). The worktree was not modified. The PIE's Location pointers need the 59,534 R_X86_64_RELATIVE entries in .rela.dyn; reading .data.rel.ro raw bytes alone gives zero pointers. Open point: rules.md R5a does not separate inlined Locations from own Locations, so 0x2ae41e0 and 0x2cde430 stay undecided under the letter of the rules (effects.tsv R7). node-runtime is reported as probable because the abci/state.rs:102 and :113 lines are #[track_caller] arguments to foundation's file reader/writer 0x422e410/0x422ed40 inside an inlined fragment, and the 8 hl_node.rs lines are the function's own. A ruling on inlined #[track_caller] Locations would settle both. Both are dropped from abci either way: abci's own README already marks them open, location-minority, not counted. The RawSignatureTracker trio has no first-party Location in its own body. 'proved' for them rests on the published R4 strong row in effects.tsv plus the receiver layout (+0x18 map, +0x38 policy) and quorum callees checked here. If 'proved' must mean a line or type string in the body itself, downgrade them to probable."
+  },
+  {
+   "decisions": [
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "action-dispatch",
+      "evm"
+     ],
+     "inference": "0x5601e50 is the unit-2, recording instance of the end_block.rs function whose unit-1 copy is 0x2c71250, with the hyper_evm.rs block builder (0x29a6b90 in unit 1) inlined into it. Five signs agree: the same pair of call sites, the same small/big bool argument and labels, the callee correspondence, the size, and the fact that the two Locations are split exactly across 0x2c71250 and 0x29a6b90 in the other unit. So the hyper_evm.rs line is an inlined line, and the function's own line is end_block.rs:194:32. That gives exchange; the function is probably the Exchange method build_{small,big}_evm_block_and_apply_l1_effects, with an is_big flag. Under R5a, end_block.rs lines can never be action-dispatch. The evm claim rests only on the inlined line. It stays probable because R5a's letter (all home lines in one component) is not met by the raw body: the split depends on reading two code units together.",
+     "observations": [
+      "Extent 0x5601e50..0x5605ed6 (16,518 B), from an .eh_frame FDE (work/index/node-115-fde.tsv). Binary SHA-256 a6e2897c...5301 was checked.",
+      "Panic Locations it loads (decoded through R_X86_64_RELATIVE relocations): 0x5604ddc lea 0x64aa650 = ('l1/src/exchange/end_block.rs',194,32). 0x56057c2 lea 0x64aa1d8 = ('l1/src/evm/hyper_evm.rs',182,62), with the message 0x929a63 'Uint conversion error' and an error vtable 0x64aad80, passed to unwrap_failed (GOT 0x64df6a0 -> 0x1680c30). 0x5604c96/0x5604ce2 lea 0x64aa398 = ('l1/src/qtys/mod.rs',835,1); this file travels. 0x560576b = std once.rs:219. No type, variant or field name strings.",
+      "A scan of .text finds only 0x5601e50 and 0x5605ee0 referring to Location 0x64aa650 (end_block.rs:194:32) and Location 0x64aa1d8 (hyper_evm.rs:182:62). In the other code unit, the same lines are held by two separate functions: 0x2c71250 holds 0x644d9a8 end_block.rs:194:32, and 0x29a6b90 holds 0x6443ca8 hyper_evm.rs:182:62.",
+      "0x2c71250 (3,157 B) has one direct call to 0x29a6b90 (12,999 B), at 0x2c71336. That is the only caller of 0x29a6b90 found. 0x2c71250 is called twice by 0x2c71eb0 (0x2c72050 with edx=0 and 0x2c72560 with edx=1). Its first-party Locations are end_block.rs:194:32 plus qtys/mod.rs:835 (travels) and std once.rs.",
+      "Callers of 0x5601e50: only 0x5486720, twice. At 0x5486d62 the call has edx=0 and follows lea 0x92a5cf 'build_small_evm_block_and_apply_l1_effects' (len 0x2a). At 0x548726d it has edx=1 and follows lea 0x92a5f9 'build_big_evm_block_and_apply_l1_effects' (len 0x28). 0x2c71eb0 shows the same two labels (0x60ea04, 0x60ea2e) in front of its two calls to 0x2c71250. No data references to 0x5601e50.",
+      "The direct callees of 0x5601e50 include the unit-2 counterparts of the callees that belong to 0x2c71250 itself: outer router 0x54a2f90 (0x2c71250 calls 0x2bda7c0), run_block_action 0x5601970 (0x2c71250 calls 0x2c70fe0), and tx runner 0x5600b00 (0x2c71250 calls 0x2c70160). The body also makes the EVM GOT calls of 0x29a6b90: 0x64e6e10->0x433dc40, 0x64e6e18->0x434bda0, 0x64e6e20->0x42124c0, 0x64e6e30->0x4210ce0, 0x64e6e68->0x42114e0. Its size (16,518 B) is close to 3,157 + 12,999 = 16,156 B.",
+      "l1/src/exchange/end_block.rs and l1/src/evm/hyper_evm.rs are not in travelling-lines.tsv. components.json path rules: l1/exchange/* is exchange, l1/evm/* is evm. Action-dispatch covers only l1/exchange/handlers/* and impl_execute_action.rs."
+     ],
+     "owner": "exchange",
+     "prior_packet": "none decides it. RE-010-i3919-exchange-owned-inventory lists it as owned-location exchange. RE-011-node115-evm-function-ownership/verdicts.tsv says evm intrinsic, from the inlined hyper_evm.rs line. RE-001-node115-staking-binary-inventory has it undecided with lead exchange. ownership-rules effects.tsv has it undecided (R7, no window).",
+     "rule": "R5a on the outer function: its only first-party line that stays at home is l1/src/exchange/end_block.rs:194:32, which is exchange by the path rule. The body's other first-party line, l1/src/evm/hyper_evm.rs:182:62, comes from a callee that was inlined; that callee is emitted on its own in the other code unit (0x29a6b90). R5a's literal test fails on the raw body, which holds lines of two components, so the result is probable, not proved. R6: callers were not used. R2 and R3 do not apply.",
+     "start": "0x5601e50",
+     "why_listed": "exchange (RE-010-i3919): state owned-location, because the body holds exchange/end_block.rs:194; the row also notes assets and evm. action-dispatch (RE-010-node115): set open, rule router-caller-elsewhere. It is the recording outer-router caller (it calls 0x54a2f90); the README already says it is not counted and that its central counterpart 0x2c71250 is registered under exchange. This is callee/caller evidence only. evm (RE-011-i3918): set open, rule location-minority (assets:1 evm:1 exchange:1), not counted. RE-011-node115-evm-function-ownership/verdicts.tsv calls it 'intrinsic loc:l1/src/evm/ block builder'. That reading rests on the hyper_evm.rs line, which is inlined. Other packets: ownership-rules effects.tsv has R7 undecided ('no window'). double-claims.tsv has it open with lead abci (callers). The staking inventory has it undecided with lead exchange. No P ruling names it: it appears in open-lead-rulings only in the callers column of 0x4d52b60 and 0x5600b00."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "action-dispatch",
+      "evm"
+     ],
+     "inference": "It is the second generic instance (timed) of the same end_block.rs function as 0x5601e50, with the hyper_evm.rs block builder inlined. The owner is exchange on the outer function's own line, probable for the same reason as 0x5601e50. The two bodies are not equal under the equal-body rule because their callees differ, but they get the same answer on their own evidence.",
+     "observations": [
+      "Extent 0x5605ee0..0x5609de8 (16,136 B), from an FDE.",
+      "Locations it loads: 0x5608dcf refers to 0x64aa650 = end_block.rs:194:32. 0x56096eb refers to 0x64aa1d8 = hyper_evm.rs:182:62, with 'Uint conversion error'. It also loads 0x64aa398 qtys/mod.rs:835 (travels) and std once.rs:219. These are the same Location records as in 0x5601e50, and only these two functions refer to them in this unit.",
+      "Callers: only 0x54897e0, twice. 0x5489ea6 has edx=0 and 0x548a3ad has edx=1; 0x54897e0 also references the labels 'build_small_evm_block_and_apply_l1_effects' and 'build_big_evm_block_and_apply_l1_effects'. No data references.",
+      "Its set of direct callees equals that of 0x5601e50 except for the timed/recording variants: 0x54a3a00 (timed outer router) in place of 0x54a2f90, 0x5601be0 (run_block_action) in place of 0x5601970, 0x55ffc90 in place of 0x5600b00, and 0x5620aa0 missing. It makes the same EVM GOT calls (0x64e6e10..0x64e6e68).",
+      "The unit-1 counterpart is again 0x2c71250 (end_block.rs:194:32, calls 0x29a6b90 which holds hyper_evm.rs:182:62), called by 0x2c71eb0 with edx=0 and edx=1."
+     ],
+     "owner": "exchange",
+     "prior_packet": "none decides it. Exchange owned-location, an evm intrinsic verdict from the inlined line, a staking lead of exchange, and effects.tsv undecided, as for 0x5601e50.",
+     "rule": "R5a on the outer function, the same as 0x5601e50: its only first-party line that stays at home is l1/src/exchange/end_block.rs:194:32 (exchange). l1/src/evm/hyper_evm.rs:182:62 is the line of the inlined callee whose separate unit-1 copy is 0x29a6b90. It is probable, not proved, because the raw body holds lines of two components. Callers were not used (R6).",
+     "start": "0x5605ee0",
+     "why_listed": "exchange (RE-010-i3919): owned-location, exchange/end_block.rs:194, with assets and evm noted. action-dispatch (RE-010-node115): set open, router-caller-elsewhere. It is the timed outer-router caller (it calls 0x54a3a00), with central counterpart 0x2c71250 under exchange; the README says it is not counted. evm (RE-011-i3918): set open, location-minority (assets:1 evm:1 exchange:1). verdicts.tsv says evm intrinsic 'block builder' from the hyper_evm.rs line. effects.tsv has it undecided (R7). double-claims.tsv has it open with lead abci (callers). The staking inventory has it undecided with lead exchange."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "action-dispatch"
+     ],
+     "inference": "The function is StakingLinkTracker's confirm-link method. It checks that the trading user has a pending request and that the staking user has no link yet, then inserts the link both ways into user_to_staking_link. The receiver is proved by the field offset, so under R4 the owner is staking, whoever calls it. The action-dispatch admission rests only on callers and should drop.",
+     "observations": [
+      "Extent 0x469fe90..0x46a02ea (1,114 B), from an FDE. No panic Locations. Strings it loads: 0x7db46e 'Trading user must request before staking user' (at 0x46a0060..0x46a0076) and 0x7db418 'Staking user already has a link established' (at 0x46a01fe..0x46a0214). Both are stored with error code word 0x16f; the success path writes 0x1a2.",
+      "Body: a B-tree search over 20-byte keys (memcmp via GOT 0x64dfb50 with len 0x14; key stride 0x14, value stride 0x15 at node+0xd3, len at node+0xe6). It looks up both users (two searches, each with alloc helper 0x4559130). It then calls 0x3ce1080 twice; that is the L1Map<[u8;20],_>::insert that only 0x469fa60 and 0x469fe90 use (staking inventory).",
+      "Callers: none direct. The only data reference is GOT slot 0x64e7a80, which is loaded at 0x2c1d3a8, 0x2cf8e45, 0x54f5d28, 0x552c638, 0x58c0725 and 0x58c0815. In 0x2c1d070, 0x2cf8e00 and 0x58c07d0 the receiver is rsi = Exchange+0x40a0. In 0x58c06e0 it is +0x4c10, the same field inside a container that holds Exchange at +0xb70. 0x54f56c0 and 0x552bfd0 pass r15 the same way.",
+      "Writers of Exchange: 0x2c6bee0 does lea rdx,[r14+0x40a0] then calls 0x2ce8750, which writes the key 'staking_link_tracker' (len 0x14, at 0x5cb487..). 0x2c6c800 does lea rsi,[rbx+0x40a0] then calls 0x2ce55d0, the same key. In rodata the key sits between validator_l1_vote_tracker and action_delayer.",
+      "Related rodata names: 'struct StakingLinkTracker' at 0x7da27b; 'user_to_staking_link' and 'StakingLink' at 0x7db49b, directly after the two error strings this body uses.",
+      "type-owners.tsv: StakingLinkTracker is component:staking, basis reviewed. StakingLink is component:staking, basis reviewed."
+     ],
+     "owner": "staking",
+     "prior_packet": "RE-001-node115-ownership-rules/effects.tsv: staking, R4, strong, claim. RE-001-node115-staking-binary-inventory: decision staking, R4, strong.",
+     "rule": "R4: it is a method of its receiver's type. The receiver is proved to be StakingLinkTracker: every call site passes Exchange+0x40a0, and the Exchange writers hand that same offset to the key staking_link_tracker. Owner of StakingLinkTracker: Exchange, a state carrier, holds it directly, so T3 is silent; T4 type-owners.tsv gives component:staking with basis reviewed, which is strong. This matches ownership-rules effects.tsv (R4 strong, staking) and the staking inventory (R4 strong).",
+     "start": "0x469fe90",
+     "why_listed": "staking (RE-001-node115-staking-binary-inventory): decision staking, R4 strong, 'staking user confirms a link: a method of StakingLinkTracker (self is Exchange+0x40a0...)'. action-dispatch (RE-010-node115): set C, rule private-callee;got. It has no Location and every caller (0x2c1d070 0x2cf8e00 0x54f56c0 0x552bfd0) is in that inventory. That is caller-only evidence (R6). Also: verdicts.tsv has it as staking intrinsic, from the string 'Staking user already has a link established'."
+    }
+   ],
+   "notes": "I didn't edit anything in the worktree. My scratch scripts and disassembly are in <scratch>/w5601/ (hl5601.py and locs.py, plus *.asm and *.txt). The parent folder dbl/ is shared with another worker: its an.py was overwritten while I was using it. The files there named after my functions (5601e50.txt, 5605ee0.txt, 469fe90.txt, c1.txt, c2.txt, owners.tsv) are from my early runs; the .data.rel.ro values in them were read before relocations were applied. Use the w5601/ copies.\n\nIn the PIE binary, .data.rel.ro and .got hold zeros on disk; pointers have to be read from the R_X86_64_RELATIVE addends in .rela.dyn.\n\nSide finding: 0x2c71250 (exchange on main) has only one first-party home line, end_block.rs:194:32, and no ruling table row of its own.\n\n0x5601e50 and 0x5605ee0 are probable, not proved. The exchange answer depends on reading the two code units together, which shows that hyper_evm.rs:182:62 is inlined from 0x29a6b90. Upgrading them to strong needs a decision on how R5a treats a line proved to be inlined this way."
+  },
+  {
+   "decisions": [
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "The first argument has TwapTracker's layout: user_to_id_to_state at +0x18, keyed by 20-byte user and then u64 TwapId. The function only touches that field and forwards the whole object to the registered TwapTracker step. That makes it a TwapTracker method handling a slice result (update running record, then step), so R4 gives orderbook. The exchange argument is a parameter. It is not the receiver: it is the state carrier whose layout varies between the twins. Callers and the travelling dex-registry/assets lines do not decide.",
+     "observations": [
+      "FDE 0x5a11d90..0x5a124cc, 1,852 B. Only direct caller: call at 0x54af031 in 0x54a9c70. No data references to it.",
+      "rdi is kept at [rsp+0x40]. lea rsi,[rdi+0x18] (0x5a11dbc), then 0x4dc5ad0 (L1Map entry) and 0x4da6d70 (or_default), keyed by the 20-byte value at rsi (16 B + dword +0x10). The inner rows are searched for the u64 id in rdx, with stride 0x68/0x70.",
+      "TwapTracker serializers 0x5a0d240 and 0x5a0c6a0 write the keys running_heap, user_to_id_to_state and user_to_id_to_waiting (literal run at 0x93a70b, RE-006-i3915-tracker-link). Both read the user_to_id_to_state ring header from tracker +0x18/+0x20/+0x28/+0x30 (0x5a0d316.., 0x5a0c7a3..) with 0x38-byte user records, and user_to_id_to_waiting from +0x38..+0x50.",
+      "The same rdi goes as first argument to the registered orderbook TWAP step 0x5a13910 at 0x5a12023 (RE-006-node115-twap-step-bodies-5a13910 rebuilt it as advance(&mut self, user, id, state, events) on users at +0x18).",
+      "It writes the running record: it adds to row +0x30 and +0x38 with overflow panics at l1/src/qtys/mod.rs:831:1 and 833:1 (Locations 0x64bc7e8, 0x64b0ae0, 0x64bc890, 0x64a12c8).",
+      "It checks u16 response tags 0xc8 and 0x1a2 at [rcx]. It calls 0x4e4c690 (action-wire error reply converter) and the GOT slot 0x64e80f0 -> 0x41c9b70 (action-wire order error formatter).",
+      "r8 (the exchange) is kept at [rsp+0x38]. The body reads clearinghouse asset/10000 (magic 0x346dc5d63886594b >>11) from r8+0x1338, bound-checked against +0x1340, stride 0x510, with an unwrap Location at l1/src/dex_registry/clearinghouses.rs:11:29 (0x648b990). It then calls 0x5182b60 (registered assets, running-record view).",
+      "Other strings: alloc string.rs:2916:14 (0x64b80e8), 'a Display implementation returned an error unexpectedly'. No type, variant or field name strings.",
+      "travelling-lines.tsv: qtys/mod.rs 831/833 travel (qtys path) and dex_registry/clearinghouses.rs:11 travels (267 functions, 13 sets). No non-travelling first-party line.",
+      "Twin 0x5a131d0 has the same length. With RIP-relative and branch fields masked, the only differences are the displacements [rax+0x1338]/[rax+0x1340] here against [rax+0x7c8]/[rax+0x7d0] there (the +0xb70 exchange layout). Callees also differ: 0x5a13910 against 0x5a145d0. So it is not an exact copy. It is the same code over the other exchange layout. 80 raw bytes differ.",
+      "Earlier rows: effects.tsv gives undecided (no type, no own line, no bracket). owners.tsv.gz gives lead dex-registry (inlined-location). RE-001 assets inventory gives undecided ('a ... receiver decides it'). Registry: no window."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-006-i3915-orderbook-function-inventory (orderbook, set M, callee basis). RE-001-node115-function-owners owners.tsv.gz names a dex-registry lead (inlined-location, a lead only).",
+     "rule": "R4 (method -> owner of its receiver type). The receiver is shown to be TwapTracker by a field offset and the map keys. TwapTracker is orderbook by T4: a reviewed row, recorded as strong in types.tsv. R5a does not apply because every first-party line in the body travels.",
+     "start": "0x5a11d90",
+     "why_listed": "exchange: state owned-caller-evidence, admitted only by callees (0x41c9b70 action-wire, 0x4524e40/0x4da6d70/0x4dc5ad0 foundation) plus the Locations assets and dex-registry. That is a caller/callee argument and decides nothing. orderbook: set M from groups.py line 31, basis 'callee:0x5a13910/...', 'TWAP slice result: updates the running record and steps the tracker'. This is also a callee lead, but its owner agrees with R4."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "This is the twin of 0x5a11d90 for the second exchange layout (+0xb70 shift). Its receiver is the same TwapTracker object, so R4 gives orderbook.",
+     "observations": [
+      "FDE 0x5a131d0..0x5a1390c, 1,852 B. Only direct caller: call at 0x54bb8a1 in 0x54b66b0. No data references to it.",
+      "Masked instruction stream (RIP and branch fields) equals 0x5a11d90 except that it uses [rax+0x7d0]/[rax+0x7c8] where 0x5a11d90 uses +0x1340/+0x1338.",
+      "It uses the same entry helpers 0x4dc5ad0/0x4da6d70 on rdi+0x18, and calls step 0x5a145d0 (registered orderbook, 'perpetual TWAP step, second copy') with the same rdi at 0x5a13463.",
+      "Same Locations: qtys/mod.rs:831:1 and 833:1, dex_registry/clearinghouses.rs:11:29, alloc string.rs:2916:14. Callees: 0x5182b60, 0x5a10250, 0x5947550, 0x57f36b0, 0x4e4c690, 0x5a4a6f0, GOT 0x41c9b70, GOT 0x59630a0 (grow_one), memcpy.",
+      "No non-travelling first-party line, no type or variant name string.",
+      "effects.tsv: undecided. owners.tsv.gz: dex-registry lead (inlined-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-006-i3915-orderbook-function-inventory (orderbook, set M).",
+     "rule": "R4: receiver TwapTracker, shown by the field offset +0x18 (user_to_id_to_state) and the user/TwapId map keys. TwapTracker is orderbook by T4 (reviewed, strong in types.tsv). Same code as 0x5a11d90 over the other exchange layout, so it gets the same answer.",
+     "start": "0x5a131d0",
+     "why_listed": "exchange: owned-caller-evidence, admitted only by callees and Locations. orderbook: set M from groups.py line 31, callee basis, 'TWAP slice result'."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "This is the spot form of the TWAP slice result handler. It is a method of the tracker whose +0x18 field is user_to_id_to_state, so R4 gives orderbook. It needs no exchange layout, which is why its twin differs only in relocation fields.",
+     "observations": [
+      "FDE 0x5a124d0..0x5a12b49, 1,657 B. Only direct caller: call at 0x54bbafc in 0x54b66b0. No data references to it.",
+      "lea rsi,[rdi+0x18] (0x5a124fe), then 0x4dc2040 (L1Map entry) and 0x4da7360 (or_default) on the 20-byte user key. The inner rows (stride 0x68) are searched for the id in rdx.",
+      "Both TwapTracker serializers (0x5a0d240, 0x5a0c6a0) read user_to_id_to_state from +0x18..+0x30.",
+      "It adds to running row +0x30 and +0x38 (0x5a12709..0x5a1272d) with qtys/mod.rs:831:1 and 833:1 overflow Locations. Then the same rdi ([rsp+0x30]) is passed to the registered orderbook spot TWAP step 0x5a13f70 at 0x5a1274d.",
+      "Callees: 0x5182640 (registered orderbook exact copy, spot TWAP running view), 0x5a10560 (orderbook), 0x5948db0 (orderbook drop), 0x57f36b0, 0x4e4c690 (action-wire), GOT 0x41c9b70 (action-wire), GOT 0x5962310 (grow_one), memcpy, 0x5a4a6f0 (drop glue).",
+      "No exchange clearinghouse access, no dex_registry Location, no non-travelling first-party line, no type name strings.",
+      "Twin 0x5a12b50: the masked diff (RIP-relative displacements and branch targets masked) is empty and 60 raw bytes differ. All differences are in relocation fields, including the step callee 0x5a13f70 against 0x5a14c30.",
+      "open-lead-rulings rulings.tsv names orderbook as strong, basis type-bracket, which rule P treats as a lead. effects.tsv: undecided, lead orderbook. owners.tsv.gz: assets lead (inlined-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-node115-open-lead-rulings (orderbook, strong, type-bracket = lead). RE-006-i3915-orderbook-function-inventory (orderbook, set M).",
+     "rule": "R4: receiver TwapTracker (spot tracker), shown by the field offset +0x18 and the user/TwapId map keys. TwapTracker is orderbook by T4 (strong). Rule P (open-lead-rulings, strong orderbook) is only a lead here because its basis is type-bracket. The answer rests on R4.",
+     "start": "0x5a124d0",
+     "why_listed": "exchange: owned-caller-evidence, admitted only by callees (0x41c9b70 action-wire, 0x4524e40/0x4da7360/0x4dc2040 foundation) plus the assets Location. orderbook: set M from groups.py line 31, callee basis."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "This is a relocation-only copy of 0x5a124d0 reached from the other begin_block layout (0x54a9c70). It gets the same R4 answer: orderbook.",
+     "observations": [
+      "FDE 0x5a12b50..0x5a131c9, 1,657 B. Only direct caller: call at 0x54af28c in 0x54a9c70. No data references to it.",
+      "Identical to 0x5a124d0 with RIP-relative and branch-target fields masked: 60 raw bytes differ, all in rel32 fields. Step callee 0x5a14c30 (registered orderbook 'spot TWAP step, second copy') takes the place of 0x5a13f70. Every other callee and data referent is the same.",
+      "Same rdi+0x18 entry on 0x4dc2040/0x4da7360 and the same qtys 831/833 Locations. rdi is passed to 0x5a14c30 at 0x5a12dcd.",
+      "open-lead-rulings: orderbook, strong, type-bracket (lead). owners.tsv.gz: assets lead (inlined-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-node115-open-lead-rulings (orderbook, lead). RE-006-i3915-orderbook-function-inventory (orderbook, set M).",
+     "rule": "R4 (TwapTracker receiver, field offset +0x18 and map keys; TwapTracker orderbook T4 strong). It equals 0x5a124d0 outside relocation fields, so the equal-body rule gives the same answer.",
+     "start": "0x5a12b50",
+     "why_listed": "exchange: owned-caller-evidence (callees only). orderbook: set M from groups.py line 31, callee basis."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "The body is Book code: best and stored-price maintenance of the book's trigger and trailing orders, selection, and sort by size. It reads the exchange only for the mark price and positions, and the exchange layout is why the twin exists. If Book (rsi, the first argument after the sret) is the receiver, R4 gives orderbook. That reading is likely but not proven, because an Exchange-side free function with the arguments (book, exchange) would compile the same way. So the answer is probable, not proved. Exchange's admission rests on callers alone.",
+     "observations": [
+      "FDE 0x591c1e0..0x591d173, 3,987 B. Only direct caller: call at 0x54d6d35 in 0x54d57b0, once per 0x120-byte book. No data references to it.",
+      "rsi is the book: [rsi+0x110] is the asset (0x591c1f7). rsi+0xa8 goes to 0x50eaf10 (registered orderbook 'l1/book best price of both sides') at 0x591c215. Book +0xe8/+0xf8/+0x100 is the user-to-order map. RE-006-i3915-levelperp documents the same book offsets (+0xa8 side, +0xe8 user map, +0x110 asset).",
+      "It writes BookOrder values: best price +0xd0 (stores at 0x591c84e and 0x591c919) and stored price +0x90 (0x591cb6b). It reads trigger +0xc0, side +0xba/+0xb2, kind +0xc9 and reduce-only +0xa0 (RE-006-i3915-trailing-scan).",
+      "rdx is the exchange: clearinghouse vector at [rdx+0x7c8], bound [rdx+0x7d0], stride 0x510, index asset/10000; px is read at row +0x158.",
+      "Locations, after applying R_X86_64_RELATIVE relocations: l1/src/dex_registry/clearinghouses.rs:11:29 (0x648b990, after 'called Result::unwrap() on an Err value'), l1/src/clearinghouse/oracle/oracle.rs:433:18 (0x64b6600), z_vendor/indexmap/src/map.rs:762:26 (0x6493b30), alloc btree/navigate.rs:560:47 and :173:36, std sync/once.rs:219:20 (lazy zero-account default at 0x64fda80).",
+      "travelling-lines.tsv: oracle.rs:433 travels (60 functions, 7 sets) and dex_registry/clearinghouses.rs:11 travels (267 functions, 13 sets). No non-travelling first-party line, no type or variant name string. The .rodata loads are only f64 constants (-100000.0, 100000.0, 1.0, 0.9, 1.1 and the u64/f64 conversion constants).",
+      "Callees: 0x50eaf10 (orderbook), 0x4e190a0 (foundation L1Map IterMut::next), 0x5a01110 (assets tick), 0x4717440/0x3ee6740/0x455cb20/0x35be560 (library lookups), 0x53ee570 (core insertion sort), GOT 0x4f38640 (driftsort), 0x5962770 (grow_one), 0x5c87d50 (Once::call), 0x44e0810.",
+      "Twin 0x591b240: with RIP and branch fields masked, the only differences are [rbx+0x7c8]/[rbx+0x7d0] here against [rbx+0x1338]/[rbx+0x1340] there (+0xb70 exchange layout), plus the sort GOT slot (0x64e5b30 -> 0x4f38640 against 0x64eba50 -> 0x4f3a1d0). 132 raw bytes differ, so this is not an exact copy.",
+      "The registered 0x23fdb60 (3,764 B, foundation, 'collect the waiting trigger and trailing orders ...') has another length, so the equal-body rule does not bind. A registry label is not evidence.",
+      "Earlier rows: effects.tsv gives undecided (no window). owners.tsv.gz gives a dex-registry lead (callers-first-party). RE-001 assets inventory gives undecided ('receiver decides it'). RE-006 orderbook-ownership-inventory said risk (other-file, from travelling oracle.rs)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-006-i3915-trailing-scan and RE-006-i3915-orderbook-function-inventory (orderbook, set M). owners.tsv.gz names a dex-registry lead (callers). RE-006-i3915-orderbook-ownership-inventory said risk (travelling file).",
+     "rule": "R4 lead: the receiver is Book, shown by field offsets. Book is orderbook by T4, basis file l1/src/book/book/mod.rs. It is only probable because the function also takes the Exchange state carrier, and which argument is self rests on argument order (book in rsi, exchange in rdx). R1 does not fire (no derive text, no type name, no whole field or variant set). R5a fails because every first-party line travels.",
+     "start": "0x591c1e0",
+     "why_listed": "exchange: owned-caller-evidence, admitted only by callees (0x4e190a0 foundation, 0x50eaf10 orderbook, 0x5a01110 assets) plus the dex-registry and risk Locations. That is caller/callee evidence and is not admissible as proof. orderbook: set M from groups.py line 16, basis 'caller:0x2bf2ed0/0x54cfa90/0x54d57b0 callee:...0x50eaf10...', 'scan of the stored trigger and trailing orders of one perpetual book', citing RE-006-i3915-trailing-scan (interpreted vectors, observation)."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "This is the exchange-layout twin of the stored-order scan. Same R4 reasoning: Book receiver gives orderbook, probable. Callers and the travelling dex-registry/risk lines do not decide.",
+     "observations": [
+      "FDE 0x591b240..0x591c1d3, 3,987 B. Only direct caller: call at 0x54d1055 in 0x54cfa90, the +0xb70 copy of 0x54d57b0. No data references to it.",
+      "Masked instruction stream equals 0x591c1e0 except for the displacements [rbx+0x1338]/[rbx+0x1340] (clearinghouses) and the sort GOT slot 0x64eba50 -> 0x4f3a1d0 (driftsort_main). 132 raw bytes differ.",
+      "Same book offsets: rsi+0xa8 goes to 0x50eaf10, rsi+0x110 is the asset, +0xe8 is the owner map. Best-price stores at 0x591b8ae and 0x591b979.",
+      "Same Locations: dex_registry/clearinghouses.rs:11:29, clearinghouse/oracle/oracle.rs:433:18, indexmap map.rs:762:26, btree navigate.rs 560/173, once.rs:219. All first-party lines travel. No type or variant name strings.",
+      "RE-006-i3915-order-twins: 186 sequences run through the copy and print the original's lines, and inverting the copy's jumps changes the output.",
+      "effects.tsv: undecided. owners.tsv.gz: dex-registry lead (callers-first-party)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-006-i3915-order-twins, RE-006-i3915-orderbook-function-inventory (orderbook, set M). owners.tsv.gz names a dex-registry lead (callers).",
+     "rule": "R4 lead (Book receiver by field offsets; Book orderbook T4 by file). Same code as 0x591c1e0 over the +0xb70 exchange layout, so it gets the same answer. Probable for the same reason: whether Book or Exchange is self rests on argument order.",
+     "start": "0x591b240",
+     "why_listed": "exchange: owned-caller-evidence (callees only, plus the dex-registry and risk Locations). orderbook: set M from groups.py line 16, caller/callee basis. The twin was confirmed by RE-006-i3915-order-twins (the +0xb70 copy prints the same lines as the original)."
+    }
+   ],
+   "notes": "Target checked: artifacts/node/115/hl-node, SHA-256 a6e2897c...5301. Nothing in the worktree was edited. The scratchpad folder <scratch>/ is shared with at least one other concurrent agent: my first rel.pkl there was overwritten. My final helper data is in <scratch>/me6x/ (rel.pkl, callers.py). The disassembly files at <scratch>/<addr>.asm may also have been rewritten by another agent, although the findings were taken when they were created.\n\nPair check: none of the three pairs is byte-identical.\n- 0x591b240/0x591c1e0 (132 B differ) and 0x5a11d90/0x5a131d0 (80 B differ) differ outside relocation fields. Each pair differs in two displacement operands, +0x1338/+0x1340 against +0x7c8/+0x7d0, which is the +0xb70 exchange layout. Branch and call targets also differ.\n- 0x5a124d0/0x5a12b50 (60 B differ) differ only in relocation fields. The step callee is 0x5a13f70 in one and 0x5a14c30 in the other.\n\nEvery first-party Location in all six bodies travels per travelling-lines.tsv: dex_registry/clearinghouses.rs:11, oracle.rs:433, qtys/mod.rs:831/833. So R5a decides none of them.\n\nThe registry has 0x2d2fa80 (1,836 B) and 0x2d301b0 (1,662 B) as foundation, 'Reply to one slice of a perp/spot TWAP', and 0x23fdb60 (3,764 B) as foundation, the trigger/trailing collector. These look like inlined relatives of these functions, but their lengths differ, so the equal-body rule does not apply. Their foundation labels may deserve the same R4 review.\n\nBoth lists that name these functions, exchange and orderbook, admitted them on caller/callee bases only. Exchange should drop all six. Orderbook keeps them, but its basis should be R4 rather than callers/callees."
+  },
+  {
+   "decisions": [
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "The function is the third compiled instance of the Book step that cancels aggressive orders at the open-interest cap, with the id probe inlined. Its receiver is Book, proved by four Book-specific offsets and the slab stride, and it hands the book to the orderbook cancel. It is not an equal body of 0x58f6d70 (other length, inlined probe), so the equal-body rule does not apply; it reaches orderbook on its own through R4. Nothing in the body is exchange code.",
+     "observations": [
+      "FDE 0x23e4c80..0x23e58e5, 3,173 B. No sret: the first argument rdi is read directly.",
+      "0x23e4cbc..0x23e4d3c reads [rdi+0xe8] (tag compared with i64::MIN through neg/jno), +0xf0, +0xf8 and +0x100. This is Book's per-user map at book+0xe8: a ring, or a tree when the tag is i64::MIN (same layout as in RE-006-node115-book-far-cancel and RE-006-i3915-unlinks).",
+      "0x23e545e cmp rcx,[rax+0x90]; 0x23e5470 mov rax,[rax+0x88]; 0x23e5477 imul rcx,0x110; a vacant check follows; 0x23e54bf cmp byte [rax+0xd2],0. These are the Book slab (stride 0x110, bounded by book+0x90) and the side byte at entry+0xd2.",
+      "Constants: 0x458dc8 = -1.0, 0x458e48 = 0.01, 0x4559c0 = -0.0 (sign flip). Together they compute price/ref - 1 > 0.01, negated by side.",
+      "0x23e57ab calls 0x23cdb30 (registered orderbook, recursive Book cancel) with rdi = the saved book.",
+      "Other callees: 0x22ba390 (BTreeSet::from_iter, orderbook/rust-alloc), 0x2444c50 (btree dying_next).",
+      "Locations: alloc btree/navigate.rs 600:48, 198:39, 534:47, 161:36; hashbrown raw/mod.rs 1886:29, 88:9, 89:9; indexmap map/core.rs 59:35. All library.",
+      "Only caller: 0x2bdf8f0 at 0x2be146f (block-start host, unregistered). No data references.",
+      "RE-006-node115-book-far-cancel matched 0x58f6d70 and 0x58f73d0 (both registered orderbook, 1,617 B) as the same Book step, cancel_aggressive_orders_at_oi_cap, with the same book+0xe8, +0x80/0x88 stride 0x110, +0xd2 and 1 % semantics. It names 0x23e4c80 as the third, inlined instance.",
+      "Owners table lead: exchange by callers-first-party (weak). effects.tsv: undecided, R7."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-006-node115-book-far-cancel names it the third instance, unmatched. No packet assigns an owner.",
+     "rule": "R4: a method goes to the owner of its receiver's type. Here the receiver is shown to be Book by its field offsets, and Book is orderbook by T4 (basis file, l1/src/book/book/mod.rs, strong). The two Locations it holds (alloc btree, hashbrown, indexmap) are library lines and do not count. Callers alone decide nothing (R6).",
+     "start": "0x23e4c80",
+     "why_listed": "exchange: state owned-caller-evidence, admitted only because it calls 0x23cdb30, which is registered orderbook. That is a callee/caller lead (R6), not ownership. orderbook: set M, groups.py basis callee:0x23cdb30 'recursive cancellation sweep over the orders of a book' (also a callee basis), so it is correct only by coincidence of reason."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "Spot order placement on one book: checks, the book insert, fill events, and recording the order id under the user at book+0xe8. Its self argument is Book, so R4 gives orderbook. It stays probable because it also does fee-cap, transaction-hash and event work that a free exchange function taking &mut Book would show in the same way, and an exchange packet models it. It is not library code: alloc lines only.",
+     "observations": [
+      "FDE 0x23e88a0..0x23ea307, 6,759 B. rdi is the sret (rbp); rsi is saved at [rsp+0x98].",
+      "0x23e8b45/0x23e8b4d load [book+0x110] (the asset) and pass it with [r13+0x90] to 0x2892150 (assets, spot price-step check).",
+      "0x23e9e15/0x23e9e1d lea rsi,[book+0xe8] and call 0x2db8ce0 (L1Map entry by a 20-byte user), then 0x2423360 (or_default), then 0x2dc7250 (L1Map insert u64): the order id is added to the user's row in Book's per-user map.",
+      "Book pointer passed as rsi to 0x23f0a80 at 0x23e8e90 (the inlined spot book insert/matching loop that the orderbook inventory counts) and to 0x23da5f0 at 0x23e92a6 and 0x23e98c8 (orderbook open-order row collection, read.tsv).",
+      "Further callees: 0x23fcb20 (orderbook counters), 0x2a82220 (fees open-order cap), 0x421dc00 x2 (l1-shared tx hash), 0x22f09c0 (fill event builder, 0x2c8-byte records), 0x24f2b90 (VecDeque clone), plus drop glue 0x242b530, 0x24315b0, 0x243a3b0, 0x243a3f0.",
+      "Its only Location is alloc btree/map.rs 306:46 (library). No type name, key or first-party line.",
+      "Callers: 0x22e8390 (at 0x22e9c23) and 0x2c22790 (three sites: 0x2c231f0, 0x2c235b7, 0x2c242d6). Both unregistered. No data references.",
+      "Other copies 0x58fe4d0 and 0x58fabd0 (7,070 B each) are unregistered.",
+      "RE-002-node115-library-residual-dispositions puts it in first-party exchange through RE-010-node115-exchange-spot-fill-events, whose source is a behaviour model. The owners table gives lead sysroot:alloc (library-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-002-node115-library-residual-dispositions / RE-010-node115-exchange-spot-fill-events (exchange, behaviour model, not ownership evidence).",
+     "rule": "R4: the receiver (the first argument after sret) is Book by its field offsets, and Book is orderbook (T4, file). Only probable: the body also carries fee, hash and event work, and a published exchange behaviour model exists.",
+     "start": "0x23e88a0",
+     "why_listed": "exchange: owned-caller-evidence, from calls to 0x23fcb20 (orderbook), 0x2423360 (foundation), 0x2892150 (assets) and 0x2a82220 (fees). These are callee leads only. orderbook: set B 'calls-own-file' (it calls a function that names l1/src/book or l1/src/slab), also only a call-based reason."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange",
+      "foundation (registry window node115-i3906-dec24-w32-23fdb60 should be re-registered as orderbook, no tag)"
+     ],
+     "inference": "Book::triggered collects the trigger and trailing orders of one perpetual book that the oracle price sets off. The receiver is Book (book+0x110, +0xa8 handed to the orderbook best-price routine, +0xe8 per-user map), so R4 gives orderbook. The foundation registration has no rule behind it: no base line, and it calls other components. The dex-registry and risk lines are inlined accessors and travel.",
+     "observations": [
+      "FDE 0x23fdb60..0x23fea14, 3,764 B. rdi is the sret, rsi the book, rdx the exchange/dex list.",
+      "0x23fdb7a reads [book+0x110] (the asset); 0x23fdb81 add rsi,0xa8, then calls 0x22f6370 (registered orderbook 'l1/book best price of both sides').",
+      "0x23fdc79..: reads [book+0xe8]/+0xf0 (the per-user L1Map of Book, i64::MIN tag).",
+      "Dex lookup: asset/10000 through mul 0x346dc5d63886594b and shr 11, checked against [rdx+0x7d0], row stride 0x510 at [rdx+0x7c8]. Error word 0x156, unwrap message at 0x7d3212, vtable 0x648c5f8, Location 0x648b990 = l1/src/dex_registry/clearinghouses.rs:11:29 (travelling: 267 functions, 6 other components).",
+      "0x23fe983: Location 0x642f7a0 = l1/src/clearinghouse/oracle/oracle.rs:433:18 (travelling: 60 functions, 5 other components).",
+      "Other Locations: std sync/once.rs 219:20 (lazy static at 0x64fda80/0x64fdaf8), btree navigate.rs 560:47 and 173:36, indexmap map.rs 762:26.",
+      "Callees: 0x262e5a0 (L1Map IterMut::next), 0x2891f50 (assets perp price step), 0x26cf370 (insertion sort), 0x35be560, 0x3ee6740, 0x455cb20, 0x4717440, 0x44e0810 (error drop).",
+      "Only caller: 0x2bf2ed0 at 0x2bf4402 (unregistered perp block host). No data references.",
+      "Copies 0x591b240 and 0x591c1e0 (3,987 B) are unregistered and differ in length.",
+      "The wave32 README calls it 'first party' and builds it as Book::triggered in harness/l1/src/triggered.rs, yet the window is registered as foundation.",
+      "Owners table lead: dex-registry by callers-first-party (weak). effects.tsv: undecided."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-i3906-foundation-dec24-wave32 (registered foundation; its README calls the function first party, Book::triggered).",
+     "rule": "R4: the receiver is Book (field offsets plus the orderbook best-price helper on book+0xa8), and Book is orderbook. R3 (foundation) does not apply: there is no base line or base body, and it calls orderbook (0x22f6370) and assets (0x2891f50) functions. Its first-party lines all travel (clearinghouses.rs:11 and oracle.rs:433 are in travelling-lines.tsv), so R5a is silent.",
+     "start": "0x23fdb60",
+     "why_listed": "exchange: owned-caller-evidence (calls to 0x22f6370 orderbook, 0x262e5a0 foundation, 0x2891f50 assets; Locations dex-registry and risk), callee leads only. orderbook: set M, groups.py basis caller:0x2bf2ed0 plus callees, 'scan of the stored trigger and trailing orders of one perpetual book'."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange"
+     ],
+     "inference": "Placement of a spot TWAP into the TwapTracker. It reads the waiting map and running-heap length at the exact offsets the TwapTracker serializer names, inserts into the waiting map, and calls the orderbook tracker helpers. The receiver is therefore TwapTracker, so orderbook. The base l1_map line is inlined generic code and travels. The perpetual twin is 0x2d35a80 (unregistered, same orderbook M row).",
+     "observations": [
+      "FDE 0x2d36860..0x2d3764c, 3,564 B. rdi is the result, rsi (r14) the tracker, rdx the TWAP request.",
+      "0x2d36907 calls 0x2d35520 (registered orderbook, TWAP per-user count) with the tracker. If the result is above 9 it writes error word 0xd2.",
+      "0x2d3693f..0x2d369a3 reads [tracker+0x38] (compared with i64::MIN), +0x40, +0x48, +0x50 with element stride 0x38; 0x2d369c2 reads [tracker+0x10].",
+      "0x2d36f3f add r14,0x38, then 0x2db1cb0 (L1Map entry by user) and 0x24227e0 (or_default): inserts into the waiting map.",
+      "TwapTracker layout from its key-naming serializer 0x5a0d240: running_heap at +0x0; user_to_id_to_state at +0x18 (tag at +0x18, ptr +0x20, head +0x28, len +0x30, stride 0x38; key text 0x93a717); user_to_id_to_waiting at +0x38 (+0x38/+0x40/+0x48/+0x50, stride 0x38; key text 0x93a72a); running_heap key text 0x93a70b.",
+      "Callees: 0x2d2e170 (orderbook, start of a spot TWAP), 0x2a80cb0 and 0x22e5090 (assets spot scaling), 0x294b390, library btree/VecDeque helpers, 0x2ddd6e0 and 0x2e00ad0 (drop glue).",
+      "Location: base/src/l1_map/entry.rs 64:17 (travelling, base). Strings: 'Out of bounds access' at 0x5ee15f.",
+      "Only caller: 0x22e81c0 at 0x22e82a9 (registered exchange 'order cursor run' candidate). No data references.",
+      "rulings.tsv: orderbook, strong, reviewed. effects.tsv: orderbook, P, probable. Owners table lead: foundation by inlined-location (weak)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-node115-open-lead-rulings (orderbook, strong, reviewed).",
+     "rule": "R4: the receiver is TwapTracker, proved by its field layout. TwapTracker is orderbook (types.tsv: T4, reviewed, strong). P agrees: the open-lead ruling says orderbook, strong, reviewed.",
+     "start": "0x2d36860",
+     "why_listed": "exchange: owned-caller-evidence (callees 0x15ed960, 0x22e5090, 0x24227e0, 0x2a80cb0; Location foundation), callee leads only. orderbook: set M, groups.py basis callee:0x2d2e170/0x2d35520, 'TWAP placement into the tracker, with the per-user count'."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange",
+      "foundation (registry window node115-i3906-dec24-w26-2d331a0 should move to orderbook, no tag)"
+     ],
+     "inference": "The trigger and limit sweep over every perpetual TWAP. It iterates both TwapTracker maps in place and calls the orderbook start and finish functions, so the owner is orderbook. The foundation window rests on no rule: main's label is not evidence, and R3 fails. Re-register the window as orderbook and drop it from exchange. The orderbook list should then count it in set A instead of M.",
+     "observations": [
+      "FDE 0x2d331a0..0x2d33e4c, 3,244 B. rdi is the tracker, saved at [rsp+0x8].",
+      "0x2d33220..0x2d3325f reads [rdi+0x38] (i64::MIN tag test), +0x40, +0x48, +0x50, stride 0x38 (imul 0x38 at 0x2d33296): user_to_id_to_waiting.",
+      "0x2d33667..0x2d336e3 reads [tracker+0x18] (i64::MIN test), +0x20, +0x28, +0x30, stride 0x38: user_to_id_to_state. These match serializer 0x5a0d240, which loads the key texts at 0x93a70b, 0x93a717 and 0x93a72a.",
+      "The tracker is passed on to 0x2d32de0 (orderbook TWAP finish), 0x2d2efa0 (removal; an exact copy of assets 0x2d2f510) and 0x2d2d960 (orderbook start of a perp TWAP).",
+      "Location: l1/src/dex_registry/clearinghouses.rs:11:29 (travelling), with unwrap text 0x7d3212 and vtable 0x648c5f8.",
+      "Only caller: 0x2bf2ed0 at 0x2bf58b2 (unregistered). No data references.",
+      "tools cmp: masked instruction stream identical to 0x5a18b30 (713 insns, 0 differences). 0x5a197e0 differs in 2 insns ([r12+0x7c8]/[r12+0x7d0] against +0x1338/+0x1340). Both are registered orderbook (consensus-evm-alt-w4.json).",
+      "The wave26 README calls the function first party; its harness is check.rs with a tracker argument. effects.tsv: foundation, R7, weak. Owners table lead: dex-registry (inlined-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-i3906-foundation-dec24-wave26 (foundation registration; its README says first party).",
+     "rule": "R4: the receiver is TwapTracker by two field offsets, and TwapTracker is orderbook (T4 reviewed, strong). Equal bodies get equal answers: 0x5a18b30 (masked-identical) and 0x5a197e0 (differs only in two exchange-state offsets) are registered orderbook. R3 does not hold: it calls orderbook and assets functions and has no base line.",
+     "start": "0x2d331a0",
+     "why_listed": "exchange: owned-caller-evidence (callees 0x2422fe0 risk, 0x2d2efa0 assets, 0x2d32de0 orderbook, 0x2db7420 foundation; Location dex-registry), leads only. orderbook: set M, callee basis 'TWAP trigger sweep'. Both lists still count it although the window is registered as foundation, so it is counted twice."
+    },
+    {
+     "confidence": "proved",
+     "dependency": "",
+     "drop_from": [
+      "exchange",
+      "foundation (registry window node115-i3906-dec24-w26-2d33e50 should move to orderbook, no tag)"
+     ],
+     "inference": "The spot twin of 0x2d331a0. Its TwapTracker receiver is proved the same way, so orderbook. Foundation has no basis.",
+     "observations": [
+      "FDE 0x2d33e50..0x2d34a56, 3,078 B. No Location and no rodata string.",
+      "0x2d33ed0..0x2d33f42 reads [rdi+0x38], +0x40, +0x48, +0x50 with stride 0x38 (waiting map). 0x2d342f7..0x2d34373 reads [tracker+0x18], +0x20, +0x28, +0x30 (state map). Same layout as TwapTracker serializer 0x5a0d240.",
+      "Callees: 0x2d32af0 (orderbook spot TWAP finish), 0x2d2f510 (assets spot trigger removal), 0x2d2e170 (orderbook spot TWAP start), 0x2422930 and 0x2db7040 (L1Map), 0x2385b20/0x2385d50/0x238ffe0/0x24465c0 (btree), 0x2ddf460 (drop).",
+      "Only caller: 0x2bdf8f0 at 0x2be494a. No data references.",
+      "Masked instruction stream identical to 0x5a1a490 and 0x5a1b0a0 (684 insns, 0 differences). Both are registered orderbook.",
+      "effects.tsv: foundation, R7, weak. Owners table lead: exchange by callers (weak)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-i3906-foundation-dec24-wave26 (foundation registration).",
+     "rule": "R4: the receiver is TwapTracker (fields at +0x18 and +0x38), and TwapTracker is orderbook. Equal bodies: 0x5a1a490 and 0x5a1b0a0 are masked-identical and registered orderbook. R3 does not apply.",
+     "start": "0x2d33e50",
+     "why_listed": "exchange: owned-caller-evidence (callees 0x2422930 foundation, 0x2d2f510 assets, 0x2d32af0 orderbook, 0x2db7040 foundation), leads only. orderbook: set M, callee basis 'TWAP trigger sweep'. It is double-counted beside the foundation window."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "exchange",
+      "foundation (registry window node115-i3906-dec24-w25-2d2fa80 should move to orderbook, no tag)"
+     ],
+     "inference": "The reply to one perpetual TWAP slice: it updates the running TwapState in the tracker's state map and advances or finishes the order through orderbook tracker code. Orderbook is the best-supported owner. It is not proved, because only one tracker offset is read directly. Foundation and dex-registry both lack a rule-backed basis.",
+     "observations": [
+      "FDE 0x2d2fa80..0x2d301ac, 1,836 B. rdi is the tracker, saved at [rsp+0x48].",
+      "0x2d2faac lea rsi,[rdi+0x18], then 0x2db9660 (L1Map<[u8;20], 32-byte nested map> entry, value stride 0x38 matching user_to_id_to_state) and 0x2423540 (or_default). It then searches by TWAP id in a tree of 0x68-byte values.",
+      "0x2d2fceb passes the tracker as rdi to 0x2d30830 (registered orderbook 'TWAP tracker, perpetual order after a slice'). 0x2d2fecb passes it as rsi to 0x2d2c6e0 (orderbook-registered exact copy of assets 0x2d2d020, TWAP removal).",
+      "Locations: l1/src/qtys/mod.rs 831:1 and 833:1 (travelling, qtys), alloc string.rs 2916:14, l1/src/dex_registry/clearinghouses.rs 11:29 (travelling).",
+      "Other callees: 0x2a81a70 (assets running record), 0x25f77a0 (action-wire reply text), 0x44e0810, 0x2429fd0, 0x2df6730 (drops), 0x24cd630.",
+      "Only caller: 0x2bdf8f0 at 0x2be4871. No data references.",
+      "effects.tsv: dex-registry, R1, probable, 'Locations l1/src/dex_registry/clearinghouses.rs'. That line is in travelling-lines.tsv (267 functions, 6 other components), and a Location is not R1 type evidence. Owners table lead: dex-registry (inlined-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-i3906-foundation-dec24-wave25 (foundation). effects.tsv proposes dex-registry by a travelling Location (invalid).",
+     "rule": "R4: the receiver is TwapTracker by one field (the user_to_id_to_state entry at +0x18), and the tracker is passed to the orderbook TWAP advance. TwapTracker is orderbook. Only probable: a single field offset. R3 fails. The dex-registry 'R1' in effects.tsv rests on a travelling Location, which R1 and R5a do not accept.",
+     "start": "0x2d2fa80",
+     "why_listed": "exchange: owned-caller-evidence (callees 0x2423540 foundation, 0x25f77a0 action-wire, 0x2a81a70 assets, 0x2d2c6e0 orderbook; Locations assets, dex-registry), leads only. orderbook: set M, callee basis 0x2d30830, 'TWAP slice result'."
+    },
+    {
+     "confidence": "probable",
+     "dependency": "",
+     "drop_from": [
+      "exchange",
+      "foundation (registry window node115-i3906-dec24-w25-2d301b0 should move to orderbook, no tag)"
+     ],
+     "inference": "The spot twin of 0x2d2fa80, with the same TwapTracker receiver evidence, so orderbook, probable. The assets lead comes only from travelling qtys lines.",
+     "observations": [
+      "FDE 0x2d301b0..0x2d3082e, 1,662 B. rdi is the tracker, saved at [rsp+0x40].",
+      "0x2d301dc lea rsi,[rdi+0x18], then 0x2dba200 (L1Map entry) and 0x2423d30 (or_default).",
+      "0x2d30419 passes the tracker to 0x2d30eb0 (registered orderbook 'TWAP tracker, spot order after a slice'). 0x2d305a0 passes it to 0x2d2d020 (assets, spot TWAP removal).",
+      "Locations: l1/src/qtys/mod.rs 831:1 and 833:1 (travelling), alloc string.rs 2916:14. No dex-registry line in the spot version.",
+      "Only caller: 0x2bdf8f0 at 0x2be4abf. No data references.",
+      "rulings.tsv: orderbook, strong, type-bracket (a lead). effects.tsv: orderbook, R1, probable. Owners table lead: assets (inlined-location)."
+     ],
+     "owner": "orderbook",
+     "prior_packet": "RE-001-node115-open-lead-rulings (orderbook, strong, type-bracket = lead). RE-001-i3906-foundation-dec24-wave25 (foundation registration).",
+     "rule": "R4, as for 0x2d2fa80: the TwapTracker receiver is shown by the +0x18 entry, and the tracker is passed to orderbook 0x2d30eb0. Probable. The open-lead ruling (orderbook, strong) has basis type-bracket, which P treats as a lead only, but it agrees.",
+     "start": "0x2d301b0",
+     "why_listed": "exchange: owned-caller-evidence (callees 0x2423d30 foundation, 0x25f77a0 action-wire, 0x2a81550 assets, 0x2d2d020 assets; Location assets), leads only. orderbook: set M, callee basis 0x2d30eb0, 'TWAP slice result'."
+    }
+   ],
+   "notes": "I worked read-only. Scratch files are in <scratch>/ (disassembly *.asm, tools/ev.py, which decodes Locations using the .rela.dyn RELATIVE addends, tools/callers.py, tools/cmp.py, tools/who.py). Only the exchange and orderbook lists hold these eight functions. No other list (action-dispatch, evm, abci, node-runtime, l1-shared, staking) names them.\n\nSummary:\n1. All eight belong to orderbook, with no dependency tag. 0x23e4c80, 0x23e88a0 and 0x23fdb60 take a Book receiver (book+0xe8 per-user map, +0x110 asset, +0x88/0x90 slab with stride 0x110, +0xa8 handed to the orderbook best-price routine). The five TWAP functions take a TwapTracker receiver. Their offsets +0x18 (user_to_id_to_state) and +0x38 (user_to_id_to_waiting), both with stride 0x38, are fixed by serializer 0x5a0d240, which loads the key texts 0x93a70b, 0x93a717 and 0x93a72a.\n2. The exchange list should drop all eight. Its state owned-caller-evidence rests only on callees, which R6 counts as a lead.\n3. Foundation is wrong for 0x23fdb60, 0x2d331a0, 0x2d33e50, 0x2d2fa80 and 0x2d301b0. No base line or base body supports it (R3), and each body calls orderbook and assets functions. The wave25, wave26 and wave32 READMEs themselves call these functions first party. Their windows should be re-registered as orderbook. Until then the orderbook set-M rows double-count against the foundation windows. After the move they belong in set A.\n4. Equal bodies: 0x2d331a0 is masked-identical to 0x5a18b30 (and differs from 0x5a197e0 only in two exchange offsets). 0x2d33e50 is masked-identical to 0x5a1a490 and 0x5a1b0a0. All four copies are already registered orderbook, so this group is currently an equal-body conflict on main.\n5. effects.tsv gives 0x2d2fa80 dex-registry by 'R1' from the clearinghouses.rs:11 Location. That line travels (travelling-lines.tsv: 267 functions, 6 other components), and a Location is not type evidence, so the row is invalid. Every first-party line in these bodies travels: clearinghouses.rs:11, oracle.rs:433, qtys/mod.rs 831/833 and base l1_map/entry.rs:64.\n6. Confidence: 'proved' where the receiver reads two or more type-specific offsets (0x23e4c80, 0x23fdb60, 0x2d36860, 0x2d331a0, 0x2d33e50). 'Probable' for 0x2d2fa80 and 0x2d301b0, which read one tracker field. 'Probable' for 0x23e88a0, which also does fee, hash and event work and has an exchange behaviour-model packet. The method-versus-free-function distinction cannot be seen in the binary. 'Proved' here means the self argument's type is shown by its own field offsets.\n7. Callers, for the record only: 0x2bdf8f0 calls 0x23e4c80, 0x2d33e50, 0x2d2fa80 and 0x2d301b0. 0x2bf2ed0 calls 0x23fdb60 and 0x2d331a0. 0x22e81c0 calls 0x2d36860. 0x22e8390 and 0x2c22790 call 0x23e88a0. None of the eight has a data reference."
+  }
+ ],
+ "ver": [
+  {
+   "verdicts": [
+    {
+     "checked": [
+      "Binary SHA-256 is a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. The FDE extent is 0x5601e50..0x5605ed6 (16,518 B).",
+      "I decoded the Locations through the R_X86_64_RELATIVE addends with my own script, not the earlier worker's. 0x5604ddc lea 0x64aa650 = ('l1/src/exchange/end_block.rs',194,32). 0x56057c2 lea 0x64aa1d8 = ('l1/src/evm/hyper_evm.rs',182,62), next to 0x929a63 'Uint conversion error'. 0x5604c96/0x5604ce2 lea 0x64aa398 = qtys/mod.rs:835:1. 0x560576b = std once.rs:219:20. No other first-party Locations.",
+      "The end_block.rs:194:32 Location goes in rsi to GOT 0x64e4ea8 -> 0x4524e40, with edi=3, after the byte at [rax+0x434a] is set to 1. 0x4524e40 is a 369-byte routine guarded by a Once.",
+      "Full-.text disp32 scan: 0x64aa650 and 0x64aa1d8 are referenced only from 0x5601e50 and 0x5605ee0. 0x644d9a8 (end_block.rs:194:32) is referenced only from 0x2c71250 (at 0x2c714df), and 0x6443ca8 (hyper_evm.rs:182:62) only from 0x29a6b90 (at 0x29a9900).",
+      "0x29a6b90 is called only from 0x2c71336 in 0x2c71250. The scan's other hit, at 0x1cb4707, is a false positive (mov [rsp+0xcf],eax). Neither function has a data reference.",
+      "0x5601e50 is called only at 0x5486d62 (xor edx,edx; label lea 0x92a5cf 'build_small_evm_block_and_apply_l1_effects'; timer 0x5c842e0) and at 0x548726d (mov edx,1; label 0x92a5f9 'build_big_evm_block_and_apply_l1_effects'). 0x2c71250 is called only at 0x2c72050 (edx=0, label 0x60ea04) and 0x2c72560 (edx=1, label 0x60ea2e) from 0x2c71eb0. No data references to 0x5601e50.",
+      "Both callers, 0x5486720 and 0x2c71eb0, hold the same first-party Locations: hyper_evm.rs:120:17, exchange.rs:607:17, simulate_panic.rs:10:13, spot_meta.rs:119:33, qtys and base.",
+      "0x5601e50 has 74 unique direct callees; 0x2c71250 and 0x29a6b90 together also have 74. Its GOT call targets equal the union for 0x2c71250 and 0x29a6b90, except that unit 1 has 0x3fbb420 and lacks 0x51fc3e0 and 0x51fcd30. Both have jump-table and size-table leas of the same shape (0x92b428 vs 0x602d58: 0x70,0x68,0x78,0x88,0x78).",
+      "0x2c71250's first-party Locations are end_block.rs:194:32 plus qtys/mod.rs:835 and std once.rs. It calls 0x29a6b90, 0x2bda7c0, 0x2c70fe0 and 0x2c70160.",
+      "In components.json, exchange is l1/exchange/*, evm is l1/evm/*, and action-dispatch is only l1/exchange/handlers/* and impl_execute_action.rs. travelling-lines.tsv has no end_block or hyper_evm row.",
+      "Rows in the lists: the exchange list has it as owned-location end_block.rs:194. Action-dispatch has it open with router-caller-elsewhere. The evm list has it open with location-minority. The evm verdicts.tsv says 'intrinsic loc:l1/src/evm/'. effects.tsv says undecided (R7, no window). owners.tsv.gz has a component:abci lead from callers-first-party."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "exchange",
+     "reason": "I re-checked every observation the decision depends on, and the reading holds. 0x5601e50 is the unit-2 counterpart of 0x2c71250, with 0x29a6b90 inlined into it. Its callers match those of 0x2c71250 exactly: same labels, same small/big flag in edx, and the same timer call 0x5c842e0. In unit 1 the two Locations sit in two separate functions, and 0x29a6b90 has exactly one caller, 0x2c71250. The union of the two unit-1 callee sets has the same size and shape as the callee set of 0x5601e50. So hyper_evm.rs:182:62 comes from inlined code, and R5a on the outer function's own line gives exchange (l1/exchange/*). Neither end_block.rs nor hyper_evm.rs is in travelling-lines.tsv. Under R5a an end_block.rs line can never be action-dispatch, and the evm admission rests only on the inlined line, so drop it from action-dispatch and evm. Probable is the right level, and it should not be raised. Two reasons: (1) read literally, the raw body holds home lines of two components (exchange and evm). (2) Nothing in the binary shows that end_block.rs:194:32 is the outer function's own line rather than a line inlined from an end_block.rs helper. The 194:32 site is a single call, with edi=3, to the Once-guarded routine 0x4524e40. 0x2c71250 also has that line as its only first-party line. The caller 0x5486720 itself holds hyper_evm.rs:120:17, so hyper_evm.rs code also wraps this call one level up. If build_*_evm_block_and_apply_l1_effects were defined in hyper_evm.rs with end_block.rs code inlined into it, the answer would be evm. Nothing I found shows that, but nothing rules it out, so the result stays probable. Callers (R6) do not decide it, and the owner table's abci lead is caller-only.",
+     "start": "0x5601e50",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "The FDE extent is 0x5605ee0..0x5609de8 (16,136 B).",
+      "Locations: 0x5608dcc lea 0x64aa650 = end_block.rs:194:32. 0x56096e8 lea 0x64aa1d8 = hyper_evm.rs:182:62, next to 0x56096da lea 0x929a63 'Uint conversion error'. 0x5608c86/0x5608cd2 = qtys/mod.rs:835:1. 0x5609691 = std once.rs:219:20.",
+      "Callers: only 0x5489ea6 (xor edx,edx; label lea 0x92a5cf build_small_... at 0x5489e4f) and 0x548a3ad (mov edx,1; label 0x92a5f9 build_big_... at 0x548a35e), both in 0x54897e0. No data references.",
+      "Direct-callee diff against 0x5601e50: it has 0x54a3a00, 0x55ffc90 and 0x5601be0 in place of 0x54a2f90, 0x5600b00 and 0x5601970, and 0x5620aa0 is missing. GOT diff: it adds 0x3fbb420 and lacks 0x51fc3e0 and 0x51fcd30.",
+      "Location references in unit 2 come only from 0x5601e50 and 0x5605ee0. The unit-1 split between 0x2c71250 and 0x29a6b90 is as described for 0x5601e50.",
+      "Rows in the lists: exchange owned-location, action-dispatch open router-caller-elsewhere, evm open location-minority, verdicts.tsv evm intrinsic, effects.tsv undecided R7, owners.tsv.gz a component:abci lead from callers."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "exchange",
+     "reason": "This is the second instance of the same end_block.rs function as 0x5601e50, with the hyper_evm.rs block builder inlined. It holds the same Location records, has the same caller pattern with labels and the small/big flag, and has the same unit-1 counterpart, 0x2c71250, which calls 0x29a6b90. The owner is exchange under R5a on the outer function's own line. It is probable for the same two reasons as 0x5601e50: two components' home lines in the raw body, and no proof that end_block.rs:194:32 is not itself inlined. Drop it from action-dispatch (callers only) and evm (inlined line only). One small correction to the callee comparison. Besides the router, run_block_action and tx-runner swaps, and the missing 0x5620aa0, 0x5605ee0's GOT calls differ from 0x5601e50's: it calls 0x3fbb420, as unit-1 0x29a6b90 does, and lacks 0x51fc3e0 and 0x51fcd30. The EVM GOT slots 0x64e6e10..0x64e6e68 are shared as stated. This does not change the answer.",
+     "start": "0x5605ee0",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "The FDE extent is 0x469fe90..0x46a02ea (1,114 B). No panic Locations.",
+      "Strings: movups loads from 0x7db46e..0x7db48b 'Trading user must request before staking user' and from 0x7db418..0x7db433 'Staking user already has a link established'. Code word 0x16f is stored at 0x46a0085 and 0x46a0223, and 0x1a2 at 0x46a02c0. 0x7db49b holds 'user_to_staking_link' followed by 'StakingLink'.",
+      "memcmp: GOT 0x64dfb50 is an R_X86_64_GLOB_DAT for memcmp, called with edx=0x14. Node key stride is 0x14, keys start at node+8, values at node+0xd3, length at node+0xe6. Calls: 0x3ce1080 twice and 0x4559130 twice.",
+      "No direct calls. Its only data reference is the RELATIVE slot 0x64e7a80, loaded at 0x2c1d3a8, 0x2cf8e45, 0x54f5d28, 0x552c638, 0x58c0725 and 0x58c0815.",
+      "Receiver at each site: 0x2c1d371 add r14,0x40a0 -> rsi. 0x2cf8e15 add rcx,0x40a0. 0x54f5ceb add r15,0x40a0. 0x552c5fb add r15,0x4c10. 0x58c06f5 add rcx,0x4c10. 0x58c07e5 add rcx,0x40a0.",
+      "Exchange writers: 0x2c6c55a lea rdx,[r14+0x40a0] -> call 0x2ce8750, which loads key 0x60cff9 'staking_link_tracker' (edx=0x14) and tail-jumps to 0x25d9350. 0x2c6cee5 lea rsi,[rbx+0x40a0] -> call 0x2ce55d0 (same key, jmp 0x25a50d0). 0x2c6bee0's one-key callees write 18 Exchange keys.",
+      "type-owners.tsv has StakingLinkTracker as component:staking reviewed, and StakingLink as component:staking reviewed.",
+      "T2: around 0x46a02f0 and 0x5363e30 the neighbours in owners.tsv.gz are a mix of risk, foundation and l1-shared, with no single component on both sides, so T2 is silent.",
+      "Rows in the lists: staking inventory decision staking R4 strong. effects.tsv staking R4 strong. Action-dispatch set C with rule private-callee;got (caller-based). owners.tsv.gz class unknown."
+     ],
+     "corrected_confidence": "proved",
+     "corrected_owner": "staking",
+     "reason": "R4 holds: the receiver is the StakingLinkTracker field of Exchange. Every call site passes base+0x40a0 (or +0x4c10 = 0xb70+0x40a0) in rsi. In the Exchange writer, 0x2c6bee0, offset 0x40a0 goes to 0x2ce8750, which writes the key 'staking_link_tracker' with length 0x14. 0x2c6bee0 writes the Exchange field keys sub_account_tracker, bridge2, staking, hyper_evm, validator_l1_vote_tracker, staking_link_tracker, action_delayer and others, so it is the Exchange writer. The body reads only small offsets of self (0, 8, 0x10, 0x18), which fits one tracker struct, and it loads the two staking-link error strings. Type owner: Exchange is a state carrier and holds it directly, so T3 is silent. The analyst did not address T2. I checked it: the writers of StakingLinkTracker (0x46a02f0 and 0x5363e30, which reference 'user_to_staking_link', and 0x25d9350) do not have one component on both sides within 20,000 bytes. The neighbours are mixed risk, foundation and l1-shared, so T2 is silent. T4 type-owners.tsv: StakingLinkTracker is component:staking with basis reviewed, which is strong. The action-dispatch admission is caller-only (R6) and drops. Two small corrections to the observations. The writer 0x2ce8750 loads the key copy at 0x60cff9; 0x5cb487 is another copy of the same neighbouring keys. In the wrappers 0x2cf8e00, 0x58c07d0 and 0x58c06e0 the base is an incoming argument (rcx), so there the base is identified as Exchange by the matching offset; the wrapper's own code does not show it.",
+     "start": "0x469fe90",
+     "verdict": "upheld"
+    }
+   ]
+  },
+  {
+   "verdicts": [
+    {
+     "checked": [
+      "FDE 0x5a11d90..0x5a124cc, 1,852 B (node-115-fde.tsv). The only E8/E9 rel32 to the start is the call at 0x54af031 in 0x54a9c70. No R_X86_64_RELATIVE addend points to it.",
+      "Prologue: rdi->[rsp+0x40], then lea rsi,[rdi+0x18] at 0x5a11dbc, a 20-byte key from rsi (16 B + dword +0x10), then calls 0x4dc5ad0 and 0x4da6d70. B-tree node search: u16 len at +0x4da, u64 keys compared with rdx(r15), value stride 0x68, children at +0x4e0. Other representation: 0x57f36b0, stride 0x70.",
+      "Serializer 0x5a0d240 passes the keys at 0x93a70b 'running_heap', 0x93a717 'user_to_id_to_state' (len 0x13) and 0x93a72a 'user_to_id_to_waiting'. It reads [r15+0x18..0x30] for state and [r15+0x38..0x50] for waiting. 0x5a0c6a0 reads the same offsets.",
+      "u16 tags 0xc8 and 0x1a2 at [r14]. GOT call 0x64e80f0 at 0x5a11f46. 0x4e4c690 at 0x5a1203a.",
+      "Running row: it adds to [rbp+0x30] and [rbp+0x38] with overflow panics. Locations decoded with RELATIVE relocs: 0x64bc7e8/0x64b0ae0 = l1/src/qtys/mod.rs:831:1, 0x64bc890/0x64a12c8 = qtys/mod.rs:833:1.",
+      "At 0x5a12023, call 0x5a13910 with rdi=[rsp+0x40] (the same tracker), rsi=user, rdx=id, rcx=r8 (the exchange), r8=events.",
+      "Exchange reads: mul magic 0x346dc5d63886594b >>11 on [rbp], cmp with [r8+0x1340], load [r8+0x1338], stride 0x510. Panic Location 0x648b990 = l1/src/dex_registry/clearinghouses.rs:11:29, with 'called `Result::unwrap()` on an `Err` value' at 0x7d3212. It also reads exchange+0x60 into the event and pushes a 0x2b8-byte event with tag 4 onto the r9 vector.",
+      "0x64b80e8 = alloc/src/string.rs:2916:14, with 'a Display implementation returned an error unexpectedly' at 0x93a961.",
+      "Masked diff against 0x5a131d0: only +0x1340/+0x1338 against +0x7d0/+0x7c8. 80 raw bytes differ.",
+      "owners.tsv.gz row: lead dex-registry, inlined-location. The exchange inventory row is owned-caller-evidence, built from callees and Locations only."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "I re-checked every observation and they hold. The receiver's layout matches TwapTracker: the map at rdi+0x18 is user_to_id_to_state in both serializers, keyed by the 20-byte user and then the u64 id. TwapTracker is orderbook by its reviewed row (T4, strong). Exchange admitted this function on callees alone, so it should drop it. What I reject is 'proved'. The function takes two state objects: the tracker in rdi and the exchange in r8. It reads the exchange's own layout too: clearinghouses at r8+0x1338, bound +0x1340, stride 0x510, plus a field at r8+0x60. That is the same situation the analyst marked only probable for 0x591c1e0. A free function or an exchange-side function whose first parameter is the tracker would compile the same way. So the claim that the tracker is self rests on argument order, and R4 gives orderbook only at probable. Callers, the travelling dex-registry/qtys lines and the owners.tsv dex-registry lead decide nothing.",
+     "start": "0x5a11d90",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x5a131d0..0x5a1390c, 1,852 B. The only direct caller is the call at 0x54bb8a1 in 0x54b66b0. No data reference.",
+      "Masked instruction diff against 0x5a11d90: cmp [rax+0x7d0] and mov [rax+0x7c8] in place of +0x1340/+0x1338. Nothing else differs.",
+      "At 0x5a13463, call 0x5a145d0 with rdi=[rsp+0x40], rsi=[rsp+0x48], rdx=r15, rcx=[rsp+0x38] (the exchange), r8=r13.",
+      "Same Locations: qtys/mod.rs:831:1 and 833:1, dex_registry/clearinghouses.rs:11:29, string.rs:2916:14. None names a type or variant.",
+      "80 raw bytes differ from 0x5a11d90, so it is not an exact copy."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "This is the +0xb70 exchange-layout twin of 0x5a11d90, and I confirmed it: the masked diff is only the clearinghouse displacements. It has the same receiver evidence (rdi+0x18 = user_to_id_to_state, user/TwapId keys) and passes the same rdi to step 0x5a145d0, so orderbook by R4 holds and exchange should drop it. As with its twin, though, it also reads the exchange layout (r8+0x7c8/+0x7d0). Whether the tracker or the exchange is self rests on argument order, so the level is probable, not proved.",
+     "start": "0x5a131d0",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x5a124d0..0x5a12b49, 1,657 B. The only direct caller is the call at 0x54bbafc in 0x54b66b0. No data reference.",
+      "rdi->[rsp+0x30], then lea rsi,[rdi+0x18] at 0x5a124fe, then calls 0x4dc2040 (0x5a12529) and 0x4da7360 (0x5a12531).",
+      "Call 0x5a13f70 at 0x5a1274d with rdi=[rsp+0x30], rcx=[rsp+0x28] (r8), r8=[rsp+0x40] (r9).",
+      "r8: lea rdx,[rax+0x90] with rax=[rsp+0x28], then call 0x5182640 at 0x5a12798. No +0x1338/+0x7c8 access and no dex_registry Location.",
+      "Locations 0x64bc7e8, 0x64bc890, 0x64b0ae0, 0x64a12c8 = qtys/mod.rs:831:1 and 833:1, and 0x64b80e8 = string.rs:2916:14. All travel.",
+      "Callees include 0x5a10560 (rsi = tracker), 0x4e4c690, GOT 0x64e80f0, 0x5948db0 and 0x5a4a6f0.",
+      "The masked diff against 0x5a12b50 is empty. 60 raw bytes differ.",
+      "rulings.tsv: orderbook, strong, basis type-bracket (rule P treats that as a lead). owners.tsv.gz: assets lead, inlined-location."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "The receiver evidence holds. rdi+0x18 goes through the spot L1Map entry 0x4dc2040/0x4da7360 on the 20-byte user, then the u64 id search. The same rdi goes to spot step 0x5a13f70, and the running row is updated with qtys 831/833 panics. TwapTracker is orderbook (T4 reviewed). Exchange's admission is callees only, so it should drop it. The claim that there is no exchange access is true only for clearinghouse layout. The function still takes a second state object in r8: it passes r8+0x90 to 0x5182640 and forwards r8 to the step. So whether the tracker is self is again decided by argument order, the standard the analyst applied to 0x591c1e0. Open-lead-rulings is type-bracket, which is a lead only. Probable, not proved.",
+     "start": "0x5a124d0",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x5a12b50..0x5a131c9, 1,657 B. The only direct caller is the call at 0x54af28c in 0x54a9c70. No data reference.",
+      "The masked diff against 0x5a124d0 is empty. 60 raw bytes differ, all in rel32 fields.",
+      "Call 0x5a14c30 at 0x5a12dcd in place of 0x5a13f70, with the same argument setup.",
+      "Same rdi+0x18 entry on 0x4dc2040/0x4da7360 and the same qtys 831/833 Locations."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "I confirmed this is a relocation-only copy of 0x5a124d0: the masked diff is empty and 60 raw bytes differ. The equal-body rule gives it the same answer as 0x5a124d0: orderbook by R4 on the TwapTracker receiver. Exchange should drop it. The level drops to probable for the same reason as 0x5a124d0: a second state argument in r8 means self is decided by argument order only.",
+     "start": "0x5a12b50",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x591c1e0..0x591d173, 3,987 B. The only direct caller is the call at 0x54d6d35 in 0x54d57b0. No data reference.",
+      "mov r12,[rsi+0x110] at 0x591c1f7. add rsi,0xa8, then call 0x50eaf10 at 0x591c215. It reads [r8+0xe8], [r8+0xf0], [r8+0xf8] and [r8+0x100], where r8 = the saved rsi.",
+      "rdx->rbx: asset/10000 (magic >>11) compared with [rbx+0x7d0] (panic Location 0x648b990 = dex_registry/clearinghouses.rs:11:29), then [rbx+0x7c8] + idx*0x510. asset%10000 is compared with [row+0x158] and panics through 0x64df620 with 0x64b6600 = l1/src/clearinghouse/oracle/oracle.rs:433:18. It then loads [[row+0x150] + idx*0x60 + 0x20].",
+      "Other Locations: 0x6493b30 = z_vendor/indexmap/src/map.rs:762:26, 0x649dd40/0x649dd58 = btree/navigate.rs:560:47 and 173:36, 0x648c4c0 = std sync/once.rs:219:20. The .rodata loads are only f64 constants.",
+      "Direct callees: 0x50eaf10, 0x4e190a0, 0x5a01110, 0x4717440, 0x3ee6740, 0x455cb20, 0x35be560, 0x53ee570 and 0x44e0810, plus GOT calls.",
+      "Masked diff against 0x591b240: only [rbx+0x7d0]/[rbx+0x7c8] against +0x1340/+0x1338. 132 raw bytes differ.",
+      "owners.tsv.gz: dex-registry lead, callers-first-party. Foundation inventory: undecided. Exchange row: owned-caller-evidence."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "I re-checked the book offsets and they hold. rsi+0x110 is the asset, rsi+0xa8 goes to 0x50eaf10, and +0xe8/+0xf0/+0xf8/+0x100 is the user map. The caller steps through 0x120-byte books, and RE-006 levelperp and trailing-scan agree. The exchange in rdx supplies the clearinghouse/oracle row. Every first-party line travels, and exchange's admission is callers/callees only. Probable is the right level, because whether Book or Exchange is self rests on argument order. One misread to correct: row +0x158 is not a price. It is the length of a vector at row +0x150, bound-checked against asset%10000 with the oracle.rs:433:18 panic. The price is the f64 at [[row+0x150] + idx*0x60 + 0x20]. This does not change the owner.",
+     "start": "0x591c1e0",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x591b240..0x591c1d3, 3,987 B. The only direct caller is the call at 0x54d1055 in 0x54cfa90. No data reference.",
+      "Masked instruction diff against 0x591c1e0: cmp rdx,[rbx+0x1340] and mov r14,[rbx+0x1338] in place of +0x7d0/+0x7c8. Nothing else differs once RIP and branch fields are masked.",
+      "132 raw bytes differ from 0x591c1e0.",
+      "Same Location set: clearinghouses.rs:11:29, oracle.rs:433:18, indexmap map.rs:762:26, navigate.rs, once.rs."
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "I confirmed this is the +0xb70 exchange-layout twin of 0x591c1e0: the masked diff is only the clearinghouse displacements, and the GOT sort slot differs inside a relocation field. It has the same Book offsets and the same travelling Locations, so the answer is the same: orderbook, probable by R4 on a Book receiver read from argument order. Exchange's admission is callers only, so it should drop it. The +0x158 note under 0x591c1e0 applies here too.",
+     "start": "0x591b240",
+     "verdict": "upheld"
+    }
+   ]
+  },
+  {
+   "verdicts": [
+    {
+     "checked": [
+      "FDE 0x2ae41e0..0x2ae6d66 (11,142 B) in work/index/node-115-fde.tsv; artifact SHA-256 a6e2897c...5301 confirmed",
+      "Locations read after R_X86_64_RELATIVE relocation: lea 0x2ae4f04 -> 0x64767d8 l1/src/abci/state.rs:102:40, then call 0x422e410 at 0x2ae4f0b; lea 0x2ae4f2d -> 0x64767c0 l1/src/abci/state.rs:113:9 in rcx, then call 0x422ed40 at 0x2ae4f3f",
+      "node/src/hl_node.rs Locations: 242:13 (0x2ae5d4a), 205:88 (0x2ae5f52), 206:71 (0x2ae5f87), 282:107 (0x2ae5fa6), 286:55 (0x2ae5fcd), 165:47 (0x2ae5fec and 0x2ae5ff9), 179:21 (0x2ae62ea), 289:25 (0x2ae6327); otherwise only /rustc/ std once.rs:219:20 (3 times)",
+      "Strings: 0x437b17 'successfully translated abci state' (0x2ae5002), 0x445e36 'checking reachability first before changing validator ip from' (0x2ae4ad4), 0x44d9d9 'node ip to change to must match the machine's public ip' (0x2ae6320), 0x434a2d 'failed to parse hl-node args', 0x92a890 'hl-node'/wallet-key texts",
+      "Jump table load at 0x2ae45a7 (0x60411c); calls to 0x2aeaef0 at 0x2ae4627 and 0x2ae548c",
+      "rel32 scan of .text: callers are call 0x2ae1a47 in 0x2ae1690 and call 0x2b40577 in 0x2b404b0 (the second caller holds only tokio current_thread Locations); no RELATIVE data reference",
+      "Holders of 0x64767d8: 0x2ae41e0, 0x2cde430, 0x564a680 (the last also holds hl_node.rs:346:66 and calls 0x422e410); 0x64767c0 is held only by 0x2ae41e0 and 0x2cde430",
+      "effects.tsv: 0x2ae41e0 undecided R7 weak, lead node-runtime; 0x422e410 foundation R3 weak; 0x422ed40 foundation R3 probable; 0x2ae1690 node-runtime R5a strong; neither hl_node.rs nor abci/state.rs is in travelling-lines.tsv"
+     ],
+     "corrected_confidence": "undecided",
+     "corrected_owner": "undecided",
+     "reason": "I re-checked every observation and all of them hold. The owner does not follow from rules.md, though. The function has home lines from two components: hl_node.rs (8 lines, node-runtime) and abci/state.rs:102/113 (2 lines). Neither file is in travelling-lines.tsv, and the only other holder of these abci Locations (0x2cde430, 0x564a680) carries node-runtime lines only, so the abci lines do not travel either. R5a therefore does not apply. No P row exists: the one open-lead-rulings row that names this address is 0x1562670, which only lists it as a caller. R5 (place: evm_kvs.rs:101 and hl_node.rs:359 on either side) and R6 (caller 0x2ae1690, node-runtime R5a strong) are leads only. R7 with no owner on main gives undecided, which matches effects.tsv (undecided, R7 weak, lead node-runtime). The analyst's argument is sound but sits outside the rules: the two abci Locations are #[track_caller] arguments (rdx before call 0x422e410 at 0x2ae4f0b, rcx before call 0x422ed40 at 0x2ae4f3f), so this is an inlined abci/state.rs read/write fragment. That makes node-runtime a strong lead, not a probable owner. Report it as undecided with lead node-runtime until there is a ruling on inlined #[track_caller] Locations. Dropping it from abci is correct: the abci list already has it as open, location-minority, not counted. The node-runtime list (RE-012 set B) should treat it as a lead only, not as owned.",
+     "start": "0x2ae41e0",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x2cde430..0x2ce0dd1 (10,657 B)",
+      "lea 0x2cdf000 -> 0x64767d8 l1/src/abci/state.rs:102:40, then call 0x422e410 at 0x2cdf007; lea 0x2cdf029 -> 0x64767c0 l1/src/abci/state.rs:113:9, then call 0x422ed40 at 0x2cdf03b",
+      "hl_node.rs Locations 242:13 (0x2cdfe0f -> 0x644e0e0), 205:88, 206:71, 282:107, 286:55, 165:47 (two leas), 179:21 (0x2ce0382), 289:25 (0x2ce03bc); otherwise 3 /rustc/ once.rs:219:20",
+      "Strings 'successfully translated abci state' (0x2cdf0ff), 'checking reachability first before changing validator ip from' (0x2cdebc1), 'node ip to change to must match the machine's public ip' (0x2ce03b5), 'failed to parse hl-node args' (0x2ce02d6)",
+      "Jump table load at 0x2cde66c (0x60bfc0); calls to 0x2cb6500 at 0x2cde6f4 and 0x2cdf58b",
+      "rel32 scan: only caller is call 0x2ae1eeb in 0x2ae1690 (the other hit, 0x2cde373, is a false match inside an immediate); no RELATIVE data reference",
+      "effects.tsv row: undecided, R7 weak, 'no window; no rule decides it'"
+     ],
+     "corrected_confidence": "undecided",
+     "corrected_owner": "undecided",
+     "reason": "The observations re-check. It holds the same two abci Location statics as 0x2ae41e0, as #[track_caller] arguments to the foundation file reader and writer, plus the same eight hl_node.rs lines in a separate Location copy (0x644e0xx) and the same node CLI strings. As with 0x2ae41e0, R5a does not apply (two components' home lines, none travelling), there is no P row, and the only caller (0x2ae1690) is R6, a lead. Unlike 0x2ae41e0 there is not even a place window: effects.tsv says 'no window; no rule decides it'. Under R7 it is undecided with lead node-runtime, not node-runtime probable. It is not an equal body to 0x2ae41e0 (10,657 B against 11,142 B, poller 0x2cb6500 against 0x2aeaef0), so equal-body propagation does not apply. Same answer for the abci drop: correct, since the abci list already has it as open and not counted. The node-runtime set B should hold it as a lead only.",
+     "start": "0x2cde430",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x28aeac0..0x28b02a9 (6,121 B)",
+      "Prologue: rsi -> [rsp+0x28] at 0x28aeae9, rdi -> [rsp+0x1b8]; r8 is read as two tagged options (byte at 0 plus 32 bytes, byte at +0x21 plus 20 bytes)",
+      "lea rcx,[rax+0x18] at 0x28aebbd and add rax,0x38 at 0x28aebc9; every receiver reload reads only +0x20/+0x28/+0x30; the ring index uses a stride of 0x50 (lea rcx,[rdx+rdx*4]; shl 4); length test 2*len < 0x899 at 0x28b007b",
+      "[rsp+0x158] (receiver+0x38) is passed as rdx to call 0x28a9db0 at 0x28afc75 and 0x28afd36",
+      "Indirect call through GOT 0x64e6ac0, which resolves through RELATIVE to 0x37141b0 (effects: staking R1 strong)",
+      "Locations: only /rustc/ accum.rs:204:1, btree/map.rs:306:46 (twice), filter.rs:243:17; no first-party Location",
+      "rel32 scan: only caller is call 0x2760a6d in 0x27606d0; no data reference",
+      "Sister 0x5378220: lea r12+0x18 at 0x537831d and r12+0x38 at 0x537832a; GOT 0x64e6ac0 call at 0x5378533; raw_signature_tracker.rs:231:9 passed to 0x4e41510 at 0x53788f2, then cmp rax,0x897; 0x5373ab0 called twice. 0x537aa60 and 0x537b870 also hold 231:9 and call GOT 0x64e6ac0",
+      "Binary strings: 'struct RawSignatureTracker with 3 elements', 'tuple struct VoteTracker', 'tuple struct SignatureTracker', source file node/src/consensus/signature_tracker.rs; type-owners.tsv: RawSignatureTracker l1-shared (file), VoteTracker staking (reviewed), SignatureTracker consensus (file)",
+      "effects.tsv: 0x28aeac0 l1-shared R4 strong 'first argument is the tracker'; 0x28a9db0 l1-shared R7 weak; types.tsv ValueState foundation -> l1-shared T3 probable, published no"
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "l1-shared",
+     "reason": "The receiver is real: rsi is saved at [rsp+0x28], and the body reads only +0x18..+0x30 (an L1Map-like enum: the niche 0x8000000000000000 at +0x18 selects the B-tree branch at +0x20/+0x28/+0x30, the other branch is a ring of 0x50-byte rows) and passes +0x38 (the hsc policy) to the quorum test 0x28a9db0. It touches no offset beyond +0x38. That is the 3-field tracker record {name, i, hsc}. The binary, however, has two other tracker types besides 'struct RawSignatureTracker with 3 elements': 'tuple struct VoteTracker' (type-owners: staking, reviewed) and 'tuple struct SignatureTracker' (type-owners: consensus by file). RE-008-alt-vote-trackers also reads HashSignatureTracker.tracker as SignatureTracker<H> wrapping the record directly. A newtype over the record has the same offsets, so the body does not show which type the receiver is. Under rules.md the strength is the weaker of 'body shows type' and 'type belongs to component', so l1-shared is probable, not proved. The best support for l1-shared is the sister 0x5378220 (not an equal body): it holds l1/src/raw_signature_tracker.rs:231:9 and has the same shape (r12+0x18 and r12+0x38, a quorum test called twice, a GOT call to 0x37141b0 for staking snapshot membership, a 0x897 row-count threshold). Two citations need correcting. First, 0x28a9db0 is not 'l1-shared R4 strong' under the rules: effects.tsv has it as R7 weak, the R4 strong comes from the l1-shared inventory, and ValueState's l1-shared owner is an unpublished T3 lead in types.tsv. Second, effects.tsv says 'the first argument is the tracker', but rdi is the out slot and rsi is the tracker. The drop from abci stands: abci's claim is callers only (R6).",
+     "start": "0x28aeac0",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x28b2f10..0x28b46f9 (6,121 B)",
+      "mov [rsp+0x28],rsi at 0x28b2f39; lea rcx,[rax+0x18] at 0x28b300d; add rax,0x38 at 0x28b3019",
+      "Callees: 0x28a9db0 x2, 0x238d1b0 x4, 0x2930d40 x2, GOT 0x64e6ac0 (-> 0x37141b0) x1, 0x2dc0820, 0x2dc0df0, 0x2db3c90, 0x2db1860; identical to 0x28aeac0 except the two helpers",
+      "Locations: /rustc/ accum.rs:204:1, btree/map.rs:306:46 x2, filter.rs:243:17 only",
+      "rel32 scan: only caller is call 0x2760f5d in 0x2760bc0; no data reference",
+      "effects.tsv: l1-shared R4 strong; abci inventory: open, only-abci-callers, lead callers-first-party"
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "l1-shared",
+     "reason": "This is the sibling of 0x28aeac0: same length, same callee multiset except the two B-tree helpers (0x2db3c90/0x2db1860 against 0x2dbc990/0x2db8200), and the same /rustc/ Location set. The receiver is rsi at [rsp+0x28], with +0x18 and +0x38 derived the same way, and it is passed to 0x28a9db0 twice, with GOT 0x64e6ac0 -> 0x37141b0. The same limit applies: the offsets fit the 3-field tracker record, and the newtypes VoteTracker (staking) and SignatureTracker (consensus) over that record have the same offsets, so the body does not show RawSignatureTracker by itself. l1-shared is probable (R4, with support from the raw_signature_tracker.rs:231 sisters), not proved. The 0x28a9db0 'R4 strong' citation is from the l1-shared inventory; under the rules it is R7 weak. Drop from abci: correct (R6, callers only).",
+     "start": "0x28b2f10",
+     "verdict": "weaker"
+    },
+    {
+     "checked": [
+      "FDE 0x28b02b0..0x28b1aa9 (6,137 B)",
+      "0x28b039d lea rax,[rsi+0x18]; 0x28b03a6 mov [rsp+0x20],rsi; 0x28b03ab lea rax,[rsi+0x38]; receiver reloads read only +0x20/+0x28/+0x30",
+      "Callees: 0x28a9b70 x2, 0x1d68ec0 x2, 0x29329b0 x6, 0x238eed0 x4, GOT 0x64e6ac0 (-> 0x37141b0) x1",
+      "Locations: /rustc/ accum.rs:204:1, btree/map.rs:306:46 x2, filter.rs:243:17 only",
+      "rel32 scan: only caller is call 0x2699767 in 0x2699750; 0x2699750 is called from 0x2420d97 (in 0x2420c90) and 0x2bf0323 (in 0x2bf00f0); no data reference to 0x28b02b0",
+      "effects.tsv: 0x28b02b0 l1-shared R4 strong; 0x28a9b70 l1-shared R7 weak; 0x2bf00f0 exchange R5a probable (impl_global.rs:974)",
+      "Exchange inventory row: owned-caller-evidence, uncompared, caller-evidence only"
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "l1-shared",
+     "reason": "The receiver is rsi: lea rax,[rsi+0x18] at 0x28b039d, rsi saved at [rsp+0x20], lea rax,[rsi+0x38] at 0x28b03ab. Receiver reloads read only +0x20/+0x28/+0x30, and receiver+0x38 goes to the quorum test 0x28a9b70, called twice. There is a GOT call 0x64e6ac0 -> 0x37141b0. This is the same tracker-record shape as the other two, so the same limit applies. This monomorph is reached from exchange global-vote code (0x2699750 <- 0x2bf00f0, impl_global.rs:974), and a VoteTracker (staking, reviewed) newtype over the record cannot be excluded by offsets. The body has no first-party line or type text. l1-shared is therefore probable by R4, with the raw_signature_tracker.rs:231 sisters as support, not proved. 0x28a9b70 is R7 weak in effects.tsv, not R4 strong. Drop from exchange: correct. The exchange row is 'owned-caller-evidence' built from callees and callers only (0x1d68ec0, 0x2421da0, 0x2422a40, 0x28a9b70), and no rule accepts that.",
+     "start": "0x28b02b0",
+     "verdict": "weaker"
+    }
+   ]
+  },
+  {
+   "verdicts": [
+    {
+     "checked": [
+      "SHA-256 a6e2897c...5301 confirmed; FDE 0x23e4c80..0x23e58e5 (3,173 B)",
+      "rdi read at 0x23e4cbc [rdi+0xe8], 0x23e4ccb +0xf0, 0x23e4cdf +0x100, 0x23e4ceb +0xf8; rdi saved at 0x23e4d61 to [rsp+0x8]; lea [rdi+0x80] at 0x23e4d66",
+      "0x23e545e cmp rcx,[book+0x90]; 0x23e5470 mov rax,[book+0x88]; 0x23e5477 imul 0x110; 0x23e547e cmp dword [slot],2; 0x23e54bf cmp byte [rax+0xd2],0",
+      "0x458dc8=-1.0, 0x458e48=0.01, 0x4559c0=-0.0 (decoded doubles)",
+      "0x23e57ab call 0x23cdb30 with rdi=[rsp+0x8] (book), rcx/r8 = incoming rdx/rcx unread; 0x23cdb30 registered orderbook",
+      "Locations decoded via .rela.dyn RELATIVE: btree navigate.rs 600:48,198:39,534:47,161:36; hashbrown raw/mod.rs 1886:29,88:9,89:9; indexmap map/core.rs 59:35; no first-party line",
+      "Only caller call at 0x2be146f in 0x2bdf8f0 (unregistered); 0 relocation data refs",
+      "58f6d70 reads [rdi+0xe8], [r15+0x90]/[r15+0x88], imul 0x110, +0xd2; registered orderbook (re-006-node115-book-far-cancel.json); README names 0x23e4c80 the third instance",
+      "Unregistered on main; effects.tsv undecided R7; exchange inventory row is caller-evidence only (calls 0x23cdb30)"
+     ],
+     "corrected_confidence": "proved",
+     "corrected_owner": "orderbook",
+     "reason": "I re-checked the receiver from the binary and it holds. rdi is saved at [rsp+0x8] (0x23e4d61). The body reads book+0xe8/+0xf0/+0xf8/+0x100 (per-user map, i64::MIN tag test through neg/jno), lea book+0x80, and the slab at +0x88 bounded by +0x90 with stride 0x110 and a vacant tag 2. It also reads the side byte at +0xd2 and the price at +0xb0. The constants are -1.0, 0.01 and -0.0. This is the same layout as registered 0x58f6d70 (+0xe8, r15+0x90/+0x88, imul 0x110, +0xd2). rdx and rcx are saved and passed unread to orderbook 0x23cdb30, so the only typed state the body touches is Book. R4 with Book (type-owners.tsv: file, l1/src/book/book/mod.rs) gives strong. All Locations are library. Caveat: the binary cannot tell a method from a free function. 'Proved' rests on the rules' convention that field offsets prove the receiver.",
+     "start": "0x23e4c80",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x23e88a0..0x23ea307 (6,759 B); rdi->rbp (sret), rsi saved [rsp+0x98] at 0x23e88ba",
+      "0x23e8b45/0x23e8b4d [book+0x110] -> rsi of call 0x2892150 (assets) with rdi=r13+0x90",
+      "0x23e8e85 rsi=book -> call 0x23f0a80; 0x23e9298 and 0x23e98c0 rsi=book -> call 0x23da5f0",
+      "0x23e9e15/0x23e9e1d lea rsi,[book+0xe8] -> call 0x2db8ce0; 0x23e9f44/0x23e9f4c lea rdi,[book+0x38]",
+      "Only Location 0x64304c0 = alloc btree/map.rs:306:46",
+      "Callers: 0x22e9c23 in 0x22e8390; 0x2c231f0, 0x2c235b7, 0x2c242d6 in 0x2c22790; all unregistered; 0 data refs",
+      "Orderbook inventory row set B 'calls-own-file'; exchange row caller-evidence only; dispositions.tsv: exchange via behaviour-model packet"
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "I confirmed that the saved rsi is Book. 0x23e8b4d reads [book+0x110] (asset). 0x23e9e1d does lea [book+0xe8] -> 0x2db8ce0 (L1Map entry by user). 0x23e9f4c does lea [book+0x38]. The book is passed as rsi to 0x23f0a80 (orderbook inventory B own-file) and twice to 0x23da5f0. 'Probable' is right, not 'proved'. The body also does exchange-level work: fill-event records, the l1-shared tx hash, the fees open-order cap, and the assets price step through [r13+0x90]. RE-010-node115-exchange-spot-fill-events reads 0x23f0a80 as 'the book' and 0x23e88a0 as the exchange caller. That packet is a behaviour model, not ownership evidence, but a free exchange function with inlined Book methods would look the same in the binary. Exchange's own row is callee-only (R6). Its only Location is alloc btree/map.rs 306:46.",
+     "start": "0x23e88a0",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x23fdb60..0x23fea14 (3,764 B); rdi->r14 sret, rsi->rbp, rdx->rbx",
+      "0x23fdb7a mov r15,[rsi+0x110]; 0x23fdb81 add rsi,0xa8; 0x23fdb90 call 0x22f6370 (registered orderbook)",
+      "0x23fdc79 [rbp+0xe8], 0x23fdca0 [rbp+0xf0]",
+      "0x23fdbdb movabs 0x346dc5d63886594b; 0x23fdbef cmp [rbx+0x7d0]; 0x23fdc0b [rbx+0x7c8]; imul 0x510; 0x156 error word",
+      "Locations: 0x648b990 l1/src/dex_registry/clearinghouses.rs:11:29, 0x642f7a0 l1/src/clearinghouse/oracle/oracle.rs:433:18, std once.rs 219:20, btree navigate.rs 560:47/173:36, indexmap map.rs 762:26; unwrap text 0x7d3212, vtable 0x648c5f8->0x44e0810",
+      "travelling-lines.tsv: clearinghouses.rs 11 (267 fn, 6 other, 13 sets), oracle.rs 433 (60, 5, 7)",
+      "Only caller 0x2bf4402 in 0x2bf2ed0 (unregistered); 0 data refs",
+      "Registered foundation (node115-i3906-dec24-w32-23fdb60); wave32 README line 5/9/11 says Book::triggered, first party"
+     ],
+     "corrected_confidence": "proved",
+     "corrected_owner": "orderbook",
+     "reason": "Re-derived. rsi (rbp) is Book: 0x23fdb7a reads [rsi+0x110], then add rsi,0xa8 and a call to orderbook 0x22f6370 (best price of both sides), then reads book+0xe8/+0xf0 (per-user map). rdx is the exchange state: [rdx+0x7d0] bound, [rdx+0x7c8] rows with stride 0x510, asset/10000 through 0x346dc5d63886594b, error word 0x156. That is the inlined dex accessor whose Location, clearinghouses.rs:11:29, travels (267 functions, 6 components). oracle.rs:433:18 travels too (60, 5). No base line, so R3 fails and the foundation window has no rule-backed basis. Its sibling 0x591c1e0 (out, book, exchange) is documented as orderbook in RE-006-i3915-trailing-scan, and the wave32 README itself models this function as Book::triggered. One caveat: like 0x23e88a0 it also reads exchange fields inline, so 'proved' depends on treating the book argument as the receiver.",
+     "start": "0x23fdb60",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "0x5a0d240: lea 0x93a70b/0x93a717/0x93a72a key texts; reads [r15+0x18..0x30] and [r15+0x38..0x50]; registered orderbook TwapTracker::serialize",
+      "FDE 0x2d36860..0x2d3764c (3,564 B); rsi->r14",
+      "0x2d36907 call 0x2d35520 (registered orderbook); 0x2d36916 cmp rax,9; 0x2d36921 mov word [rbx],0xd2",
+      "0x2d3693f..0x2d369a3 [r14+0x38/0x40/0x48/0x50]; 0x2d369c2 [r14+0x10]; 0x2d36f3f add r14,0x38; 0x2d36f7b call 0x2db1cb0; 0x2d36f88 call 0x24227e0",
+      "Direct callees incl. 0x2d2e170 (orderbook), 0x2a80cb0, 0x22e5090, 0x294b390",
+      "Location 0x642faf0 base/src/l1_map/entry.rs:64:17 (travelling, base); 'Out of bounds access' 0x5ee15f",
+      "Only caller 0x22e82a9 in 0x22e81c0 (registered exchange); 0 data refs; unregistered itself",
+      "rulings.tsv orderbook strong reviewed; effects.tsv orderbook P probable"
+     ],
+     "corrected_confidence": "proved",
+     "corrected_owner": "orderbook",
+     "reason": "Re-derived the TwapTracker receiver. The serializer at 0x5a0d240 loads the key texts 'running_heap' (0x93a70b, field at +0), 'user_to_id_to_state' (0x93a717, +0x18..+0x30) and 'user_to_id_to_waiting' (0x93a72a, +0x38..+0x50). These match the TwapTracker struct in the harness packets and the state file's spot_twap_tracker. 0x2d36860 passes r14=rsi to orderbook 0x2d35520 (cmp rax,9 -> error 0xd2), reads [r14+0x38/0x40/0x48/0x50] and [r14+0x10] (running_heap length), then does add r14,0x38 and the L1Map entry + or_default insert into the waiting map. TwapTracker is orderbook (types.tsv T4 strong; type-owners reviewed). The base l1_map/entry.rs:64 line travels.",
+     "start": "0x2d36860",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x2d331a0..0x2d33e4c (3,244 B); 0x2d3322a mov [rsp+0x8],rdi",
+      "0x2d33220 [rdi+0x38] neg/jno; 0x2d33231 +0x40; 0x2d33243 +0x50; 0x2d33247 +0x48; imul 0x38 at 0x2d33296/0x2d3329d/0x2d332a4",
+      "0x2d3366c [tracker+0x18]; 0x2d336e3 [tracker+0x20]",
+      "0x2d33a9e call 0x2d32de0 (orderbook); 0x2d33b62 call 0x2d2efa0 (assets xcopy of 0x2d2f510); 0x2d33c40 call 0x2d2d960 (orderbook) with rdi=tracker",
+      "Location 0x648b990 clearinghouses.rs:11:29, unwrap 0x7d3212, vtable 0x648c5f8",
+      "masked cmp: 0x5a18b30 0 diffs/713; 0x5a197e0 2 diffs (+0x7c8/+0x7d0 vs +0x1338/+0x1340); both registered orderbook in consensus-evm-alt-w4.json",
+      "Only caller 0x2bf58b2 in 0x2bf2ed0; 0 data refs; registered foundation node115-i3906-dec24-w26-2d331a0; effects.tsv foundation R7 weak"
+     ],
+     "corrected_confidence": "proved",
+     "corrected_owner": "orderbook",
+     "reason": "Re-derived. rdi is saved at [rsp+0x8]. The body reads [rdi+0x38] (i64::MIN neg/jno test), +0x40, +0x48, +0x50, with stride 0x38 (imul at 0x2d33296). Later it reads [tracker+0x18] and +0x20. These are the two TwapTracker maps at the offsets the serializer fixes. The tracker is passed to orderbook 0x2d32de0 and 0x2d2d960, and to 0x2d2efa0 (an exact copy of assets 0x2d2f510). My masked comparison is identical to 0x5a18b30 (713/713 instructions, 0 differences). It differs from 0x5a197e0 only in [r12+0x7c8]/[r12+0x7d0] against +0x1338/+0x1340. Both copies are registered orderbook, and their callees are parallel copies. R3 fails: no base line, and it calls orderbook and assets code. clearinghouses.rs:11 travels. The foundation window conflicts with its equal bodies. equal-body-conflicts.tsv does not list this group.",
+     "start": "0x2d331a0",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x2d33e50..0x2d34a56 (3,078 B)",
+      "0x2d33ed0 [rdi+0x38]; 0x2d33eda mov [rsp+0x8],rdi; 0x2d33ee1 +0x40; 0x2d33ef3 +0x50; 0x2d33ef7 +0x48",
+      "0x2d342fc [tracker+0x18]; 0x2d34373 [tracker+0x20]",
+      "Direct callees: 2385b20 2385d50 238ffe0 2422930 24465c0 2d2e170 2d2f510 2d32af0 2db7040 2ddf460",
+      "No Location decoded in the body",
+      "masked cmp 0x5a1a490 and 0x5a1b0a0: 0 diffs/684; both registered orderbook",
+      "Only caller 0x2be494a in 0x2bdf8f0; 0 data refs; registered foundation node115-i3906-dec24-w26-2d33e50"
+     ],
+     "corrected_confidence": "proved",
+     "corrected_owner": "orderbook",
+     "reason": "Re-derived. The body reads [rdi+0x38/0x40/0x48/0x50] (waiting map, rdi saved at [rsp+0x8]) and later [tracker+0x18] and +0x20 (state map), the same TwapTracker layout as the serializer. Its callees include orderbook 0x2d32af0 and 0x2d2e170 and assets 0x2d2f510. It has no Location and no rodata string, so there is no base line and R3 fails. My masked comparison is identical to 0x5a1a490 and 0x5a1b0a0 (684/684, 0 differences), both registered orderbook. The foundation window is therefore an unlisted equal-body conflict.",
+     "start": "0x2d33e50",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x2d2fa80..0x2d301ac (1,836 B); 0x2d2faa7 mov [rsp+0x48],rdi; 0x2d2faac lea rsi,[rdi+0x18]; 0x2d2fabe call 0x2db9660; 0x2d2fac6 call 0x2423540",
+      "0x2d2fceb rdi=[rsp+0x48] -> 0x2d2fcfe call 0x2d30830 (registered orderbook); 0x2d2fecb rsi=[rsp+0x48] -> 0x2d2fed6 call 0x2d2c6e0 (orderbook xcopy of assets 0x2d2d020)",
+      "0x2d30830: lea rsi,[rdi+0x18] at 0x2d3085a, tracker passed to 0x2d32de0 at 0x2d30dd5",
+      "Locations: qtys/mod.rs 831:1 (0x642d228, 0x64374f8), 833:1 (0x642d3e0, 0x6432f40), alloc string.rs 2916:14, clearinghouses.rs 11:29",
+      "travelling-lines.tsv: clearinghouses.rs 11 measured 267/6/13; qtys 831/833 utility",
+      "Only caller 0x2be4871 in 0x2bdf8f0; 0 data refs; registered foundation w25; effects.tsv dex-registry R1 probable"
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "Re-derived. rdi is saved at [rsp+0x48]. The body does lea rsi,[rdi+0x18] -> 0x2db9660 (L1Map<[u8;20], nested map> entry, foundation) -> 0x2423540 or_default. That is the user_to_id_to_state field. The same pointer is passed as rdi to orderbook 0x2d30830 (which itself only does lea [rdi+0x18] and passes the tracker on to 0x2d32de0) and as rsi to 0x2d2c6e0. The body reads only one tracker field directly, so 'probable' is right. The effects.tsv dex-registry 'R1' rests on clearinghouses.rs:11, which travels (267 functions, 6 other components) and is a Location, not type evidence, so that row is invalid. The qtys 831/833 lines travel. There is no base line, so R3 fails for foundation.",
+     "start": "0x2d2fa80",
+     "verdict": "upheld"
+    },
+    {
+     "checked": [
+      "FDE 0x2d301b0..0x2d3082e (1,662 B); 0x2d301d7 mov [rsp+0x40],rdi; 0x2d301dc lea rsi,[rdi+0x18]",
+      "0x2d30419 rdi=[rsp+0x40] -> 0x2d3042c call 0x2d30eb0 (registered orderbook; it does lea rsi,[rdi+0x18] at 0x2d30eda)",
+      "0x2d305a0 rsi=[rsp+0x40] -> 0x2d305ab call 0x2d2d020 (registered assets)",
+      "Locations: qtys/mod.rs 831:1, 833:1 (x2 each), alloc string.rs 2916:14; no clearinghouses line",
+      "Only caller 0x2be4abf in 0x2bdf8f0; 0 data refs; registered foundation w25",
+      "rulings.tsv orderbook strong type-bracket; effects.tsv orderbook R1 probable"
+     ],
+     "corrected_confidence": "probable",
+     "corrected_owner": "orderbook",
+     "reason": "Re-derived the spot twin. rdi is saved at [rsp+0x40]. The body does lea rsi,[rdi+0x18] -> 0x2dba200 / 0x2423d30 (state map entry and or_default). The tracker is passed as rdi to orderbook 0x2d30eb0 (which does the same lea [rdi+0x18]) and as rsi to assets 0x2d2d020. The only lines are the travelling qtys 831/833 and alloc string.rs, with no dex-registry line. One direct field gives 'probable'. The open-lead ruling's basis, type-bracket, is only a lead under P, but it agrees. Foundation has no R3 basis.",
+     "start": "0x2d301b0",
+     "verdict": "upheld"
+    }
+   ]
+  }
+ ]
+}

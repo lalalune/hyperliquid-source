@@ -102,11 +102,22 @@ def reconcile(image):
         require(image.exact_fde(va) == (va, end), hex(va))
         if va in other:
             require(int(other[va]["end"], 16) == end and other[va]["component"] != "vaults", "registration")
+    # R4 evidence in RE-001-i3925-vaults-router-receivers. These remain
+    # uncovered until whole functions are rebuilt. They receive no byte credit.
+    leads = {0x2bddac0: 2403, 0x54a53c0: 3123, 0x54a6000: 3123}
+    decisions = keyed(rows("RE-010-node115-action-dispatch-binary-inventory"), "start")
+    for va, size in leads.items():
+        require(va not in counted and va not in old, "distribution already counted")
+        require(image.exact_fde(va) == (va, va+size), "distribution bounds")
+        require(decisions[va]["decision"] == "not dispatch", "contradictory dispatch ownership")
+        result.append(f"{va:#x}\t{va+size:#x}\t{size}\tlead\tR4\t0\t-")
+    result[1:] = sorted(result[1:], key=lambda line: int(line.split()[0], 16))
     doc = dict(target_sha256=SHA, replaces_scope_of=[MAPPED], mapped=len(old),
                retained=len(old.keys() & counted.keys()), registered_elsewhere=len(other),
                other_unmatched_bytes=sum(old[k] - k for k in EXTERNAL),
-               witnesses=verify_locations(image, old), counted=len(counted),
-               bytes=sum(int(r["bytes"]) for r in counted.values()))
+               witnesses=verify_locations(image, old), audited=len(counted), counted=len(counted)+len(leads),
+               unaudited_bytes=sum(leads.values()),
+               bytes=sum(int(r["bytes"]) for r in counted.values()) + sum(leads.values()))
     return "\n".join(result) + "\n", json.dumps(doc, indent=2) + "\n"
 
 
@@ -135,6 +146,7 @@ if __name__ == "__main__":
         require(path.read_text() == body, name)
     old = extents(MAPPED)
     doc = json.loads(outputs[1])
+    require((doc["counted"], doc["bytes"]) == (275, 413304), "expanded scope")
     for witness in doc["witnesses"]:
         pc = int(witness[1], 16)
         try:
@@ -144,7 +156,8 @@ if __name__ == "__main__":
         raise ValueError(f"accepted modified displacement at {pc:#x}")
     print(SHA)
     print("238 mapped = 98 retained + 136 registered elsewhere + 4 external callers")
-    print("272 counted FDEs, 404655 bytes, 8 weak assignments retained")
+    print("272 audited FDEs, 404655 bytes, 8 weak assignments retained")
+    print("275 tracked FDEs, 413304 bytes including 3 unmatched distribution callers, 8649 bytes")
     print("7 source locations and 2 order placement calls verified, 9 mutations rejected")
     if args.live:
         print("136 external registered extents and owners checked against the registry")
