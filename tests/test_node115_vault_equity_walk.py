@@ -1,4 +1,5 @@
 """Replay node #115 vault equity rows, and show that wrong child walks fail them."""
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -10,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-vault-equity-walk"
+PARENT_PACKET = ROOT / "research/work-items/RE-010-i3925-vaults-parent-equity"
 WALK = "for &child in child_vaults {"
 WRONG = [
     # Count distinct children only and skip the parent, as proposed in #11178.
@@ -49,6 +51,25 @@ def cargo_test(root):
         env=dict(os.environ, CARGO_TARGET_DIR=str(root / "target")), capture_output=True, text=True)
 
 
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if (name.startswith("/") or ".." in name.split("/")) and name not in external:
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class VaultEquityWalk(unittest.TestCase):
     def test_rows_rederive_from_target(self):
         run = subprocess.run([sys.executable, str(PACKET / "verify.py")], capture_output=True, text=True)
@@ -73,6 +94,17 @@ class VaultEquityWalk(unittest.TestCase):
                     run = cargo_test(root)
                     self.assertNotEqual(run.returncode, 0)
                     self.assertIn("test result: FAILED. 0 passed; 1 failed", run.stdout, run.stderr)
+
+    def test_parent_equity_packet_manifest(self):
+        external = {'../../../src/hl-node/tests/data/vault_parent_equity_115.tsv'}
+        entries = manifest_entries((PARENT_PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"), external)
+        files = {p.relative_to(PARENT_PACKET).as_posix() for p in PARENT_PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries) - external, files)
+        self.assertEqual(set(entries) & external, external)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PARENT_PACKET / name).resolve().read_bytes()).hexdigest(), digest, name)
 
 
 if __name__ == "__main__":
