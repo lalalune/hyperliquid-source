@@ -425,6 +425,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not rep and not repne
+            and window[pos] == 0x2A):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("cvtpi2pd" if opsize else "cvtpi2ps", ("x", reg), rm,
+                      w=16 if opsize else 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1244,6 +1250,19 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cvtpi2ps", "cvtpi2pd"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 8)) & MASK[8]
+            values = [((src >> (32 * index)) & MASK[4]) - (1 << 32)
+                      if (src >> (32 * index)) & SIGN[4]
+                      else (src >> (32 * index)) & MASK[4] for index in range(2)]
+            if op == "cvtpi2pd":
+                self.xmm[row.a[1]] = (struct.unpack("<Q", struct.pack("<d", float(values[0])))[0]
+                                      | struct.unpack("<Q", struct.pack("<d", float(values[1])))[0] << 64)
+            else:
+                low = (struct.unpack("<I", struct.pack("<f", float(values[0])))[0]
+                       | struct.unpack("<I", struct.pack("<f", float(values[1])))[0] << 32)
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[8]) | low
         else:
             self.step_vector(row, op)
         return row.next
