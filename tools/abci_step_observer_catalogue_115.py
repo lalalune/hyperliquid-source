@@ -17,6 +17,21 @@ constructor 0x1548bb0 (slot 0x64e1020). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import collections
 import json
@@ -207,7 +222,7 @@ def frame(fdes, va):
 def slot_calls(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = [], 0
     while True:
