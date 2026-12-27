@@ -155,6 +155,14 @@ def two_run_search(f0, f2, f3, keys, key):
         raise ValueError(
             "descriptor start %d past ring end %d" % (start, f0))
     skip = (f0 - start) & MASK
+    # The two runs partition the f0-record buffer: run B holds
+    # f3 - skip records at [0, f3 - skip), so a count past f0
+    # makes run B overlap run A's records and the logical
+    # sequence would contain those records twice. No ring
+    # producer spells a count past its buffer capacity.
+    if f3 > f0:
+        raise ValueError(
+            "descriptor count %d past buffer capacity %d" % (f3, f0))
     if f3 <= skip:
         return _search_from_base(keys, start, f3, key)
     len1 = f3 - skip
