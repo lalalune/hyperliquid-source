@@ -35,6 +35,14 @@ starts from .eh_frame_hdr, and strings. The captured binary is not
 executed. objdump and readelf are not started. Addresses are ELF virtual
 addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -159,7 +167,7 @@ def table_entry(data, table, index):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -168,7 +176,7 @@ def branch(data, site, op, length, target):
     if (type(data) is not bytes or type(site) is not int or type(op) is not str
             or type(length) is not int or type(target) is not int):
         raise ValueError('branch requires exact bytes data, int site/length/target and str op')
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+    if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
@@ -187,7 +195,7 @@ def markers(data):
         if got != arm:
             raise ValueError(f'table {MARKER_TABLE:#x} marker {marker:#x} is {got:#x}, not {arm:#x}')
         raw, site, target, kind = WIDE[arm]
-        if read_va(data, arm, len(raw) // 2) != bytes.fromhex(raw):
+        if read_va(data, arm, len(raw) // 2) != strict_fromhex(raw):
             raise ValueError(f'instruction bytes changed at {arm:#x} ({kind} arm)')
         branch(data, site, 'e9', 5, target)
         out[hex(marker)] = {'arm': hex(arm), 'kind': kind, 'joins': hex(target)}
