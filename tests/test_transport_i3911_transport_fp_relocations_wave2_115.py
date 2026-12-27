@@ -21,7 +21,7 @@ class TestTransportFpRelocationsWave2115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = vp.parse_manifest(manifest)
-        self.assertGreaterEqual(len(rows), 5)
+        self.assertEqual({name.strip().lstrip('*') for _, name in rows}, {'README.md', 'comparison.json', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py'})
         for want, rel in rows:
             target = PACKET_DIR / rel
             self.assertTrue(target.is_file(), f"Missing manifest file: {rel}")
