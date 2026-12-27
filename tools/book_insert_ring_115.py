@@ -12,6 +12,17 @@ specification. Conditions are then flipped on the bytes to show that the compari
 is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -91,7 +102,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -834,7 +845,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1600,7 +1611,7 @@ class Case:
 
     def patched(self, **kw):
         _require_fields(self, *Case.__slots__)
-        out = Case(**{name: getattr(self, name) for name in Case.__slots__})
+        out = Case(**strict_dict_comp(((name), (getattr(self, name))) for name in (Case.__slots__)))
         for name, value in kw.items():
             setattr(out, name, value)
         return out
@@ -1704,8 +1715,8 @@ class Harness:
         self.machine = Machine(image, patches)
         self.machine.step_limit = STEP_LIMIT if not patches else MUTANT_STEP_LIMIT
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
-        symbols = {slot: (symbol, kind) for slot, kind, _, symbol in image.relocations()}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
+        symbols = strict_dict_comp(((slot), ((symbol, kind))) for slot, kind, _, symbol in (image.relocations()))
         if symbols[SLOT_COPY][1] != 6 or symbols[SLOT_COPY][0] == 0:
             raise EvidenceError("copy slot is not an imported symbol")
         machine.memory.statics[SLOT_COPY] = FAKE_COPY
@@ -2242,7 +2253,7 @@ class NextHarness:
         self.image = image
         self.machine = Machine(image, patches)
         self.machine.step_limit = STEP_LIMIT if not patches else MUTANT_STEP_LIMIT
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         self.machine.memory.statics[SLOT_NEXT_PANIC] = relative[SLOT_NEXT_PANIC]
         self.machine.slots = {relative[SLOT_NEXT_PANIC]: self.on_panic}
         self.machine.real = frozenset()
