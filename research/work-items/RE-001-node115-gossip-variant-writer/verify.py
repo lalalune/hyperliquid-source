@@ -281,7 +281,18 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_HISTORY_AUDIT_JSON_EXACT = {'base': '05bc2de303c05525b71e7e257426e741bc66a390', 'paths': ['research', 'tools', 'tests', 'docs', 'src'], 'method': "Base-tree git grep for the candidate address and literals over the selected paths, plus git log -S pickaxe over the full reachable history at base for 'GossipStatus' and '5a80370'. Complements the all-state PR census in scope-check.json.", 'tree_grep_address_hits': [], 'pickaxe_gossipstatus_commits': [], 'pickaxe_address_commits': [], 'hits': [{'path': 'research/work-items/RE-001-node115-consensus-local-delivery/verify.py', 'matches': ["literal_context_0x93b84a context bytes contain 'ClientBlocks'/'start_round' as surrounding rodata; the packet's bodies are 0x5a7c4d0 and 0x5a7f3a0 and it claims no writer behaviour."]}]}
+
+def history_audit_json_exact_mismatch(value):
+    return None if value == EXPECTED_HISTORY_AUDIT_JSON_EXACT else 'history-audit.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if history_audit_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'history-audit.json'))):
+        raise AssertionError('history-audit.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
