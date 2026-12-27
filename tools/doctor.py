@@ -234,6 +234,11 @@ def _ghidra_version(ghidra):
         match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
         if match:
             version = match.group(1) or None
+        elif re.fullmatch(r'\s*application\.version\s*', line):
+            # A bare key is a repeated key with an empty value in
+            # java.util.Properties, so it overrides an earlier
+            # version instead of leaving the stale one reported.
+            version = None
     return version
 
 
