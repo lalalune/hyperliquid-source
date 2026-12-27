@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Extract selected node-115 block/precheck/result evidence without execution."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -996,7 +1007,7 @@ def generate(data, out):
     _, fdes, _ = fde_extents(data)
     if type(fdes) is not list:
         raise ValueError('expected exact list of FDE records')
-    selected = {start: (label, end) for label, start, end in FUNCTIONS}
+    selected = strict_dict_comp(((start), ((label, end))) for label, start, end in (FUNCTIONS))
     by_start = {}
     for fde in fdes:
         _fde(fde)
@@ -1093,7 +1104,7 @@ def generate(data, out):
             operands['item_external_key_stack'] != operands['item_external_key_reload'] or
             operands['handler_external_key_stack'] != operands['handler_external_key_reload']):
         raise ValueError('cross-stage pointer projection mismatch')
-    destinations = {label: expected_dest for label, _, _, expected_dest, _ in TRANSFERS}
+    destinations = strict_dict_comp(((label), (expected_dest)) for label, _, _, expected_dest, _ in (TRANSFERS))
     if destinations['precheck_helper_a'] != destinations['handler_helper_a'] or \
             destinations['precheck_helper_b'] != destinations['handler_helper_b']:
         raise ValueError('cross-stage helper slot mismatch')
