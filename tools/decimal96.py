@@ -8,6 +8,28 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_json_loads(text, **kwargs):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    kwargs.setdefault("object_pairs_hook", _no_dup)
+    kwargs.setdefault("parse_constant", _no_const)
+    return json.loads(text, **kwargs)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-node115-decimal96-normalize'
 COMPONENT = ROOT / 'src/node115-decimal96-normalize'
@@ -281,7 +303,7 @@ def validate(binary):
     need(isinstance(binary, Path), 'binary must be a Path')
     data = binary.read_bytes()
     record = analyze(data)
-    need(record == json.loads((PACKET/'records.json').read_text()), 'frozen native records differ')
+    need(record == _strict_json_loads((PACKET/'records.json').read_text()), 'frozen native records differ')
     expected = fixture(data)
     need(expected == (COMPONENT/'target-vectors.tsv').read_bytes(), 'frozen vectors differ')
     return {'status': 'PASS', 'target_sha256': SHA, 'cases': len(expected.splitlines()),
