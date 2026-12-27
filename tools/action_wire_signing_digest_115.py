@@ -379,6 +379,91 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x7F == 0x79 and window[pos + 1] == 0x5A) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x7F == 0x79 and window[pos + 2] == 0x5A)):
+        # AVX VEX.128 packed double to
+        # packed single conversion
+        # (VEX.128.66.0F5A.W0 /r
+        # vcvtpd2ps, pp=66, m-mmmm=
+        # 0F): dest xmm is ModRM reg
+        # (VEX.R inverted), source is
+        # r/m (xmm or mem128, VEX.B
+        # inverted in the 3-byte form).
+        # The canonical encoding is
+        # the 2-byte VEX (C5) form; the
+        # 3-byte VEX (C4) form with
+        # m-mmmm=0F is also accepted,
+        # as the CPU accepts it, and it
+        # is required for a high r/m
+        # xmm register via VEX.B.
+        # VEX.vvvv must be 1111 (a
+        # named vvvv raises #UD on the
+        # CPU, verified natively) and
+        # VEX.W is ignored by the CPU
+        # for this instruction (W=1
+        # executes identically,
+        # verified natively), so it is
+        # not checked.  Only the
+        # VEX.128 form is accepted
+        # here: L=1 (the 256-bit form
+        # converting four doubles from
+        # ymm/m256), pp other than 66
+        # (vcvtps2pd / vcvtsd2ss /
+        # vcvtss2sd), m-mmmm other
+        # than 0F, other opcodes, any
+        # legacy prefix or REX before
+        # the VEX prefix, and the EVEX
+        # form are all rejected.
+        # Memory disp8/disp32 are
+        # unscaled, RIP-relative
+        # disp32; the memory source
+        # is 16 bytes.
+        op = "vcvtpd2ps"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1548,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtpd2ps":
+            # AVX VEX.128 packed double
+            # to packed single conversion
+            # (VEX.128.66.0F5A.W0 /r):
+            # dest is row.a, source is
+            # row.b (xmm or mem128).  The
+            # two source doubles convert
+            # to singles in dest bits
+            # 63:0 and dest bits 127:64
+            # are zeroed.  Rounding is
+            # per MXCSR.RC; these modules
+            # model no MXCSR state, so
+            # the architectural default
+            # round-to-nearest-even
+            # applies, as with the legacy
+            # cvtpd2ps here.  NaN payloads
+            # truncate to the top 23
+            # fraction bits with the
+            # quiet bit set (sNaNs are
+            # quieted); overflow rounds
+            # to infinity (the tie at
+            # (2 - 2^-25) * 2^127 goes to
+            # infinity) and underflow
+            # produces denormals or a
+            # signed zero, ties to even.
+            # The source is read before
+            # dest is written, so dest
+            # may alias the source.
+            # Native-verified incl. high
+            # registers, mem128 source,
+            # W=1 ignored, and vvvv other
+            # than 1111 / wrong m-mmmm
+            # raising #UD.
+            def narrow(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", struct.unpack("<d", struct.pack("<Q", bits))[0]))[0]
+                except OverflowError:
+                    return 0xFF800000 if bits >> 63 else 0x7F800000
+            src = self.vector(row.b)
+            self.xmm[row.a[1]] = narrow(src & 0xFFFFFFFFFFFFFFFF) | narrow(src >> 64) << 32
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
