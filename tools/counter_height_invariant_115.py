@@ -16,6 +16,17 @@ it with the box height it reads before calling the step. This tool binds:
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -151,7 +162,7 @@ def bind(data, fdes):
                       (0x5a055e6, WRAPPER_A), (0x5a05fc9, WRAPPER_A)):
         if frame(fdes, va) != owner:
             raise ValueError(f'{va:#x} left its function')
-    ends = {f['start']: f['end'] for f in fdes}
+    ends = strict_dict_comp(((f['start']), (f['end'])) for f in (fdes))
     census = {
         'wrapper_A_before_compare': height_stores(data, WRAPPER_A, 0x5a055e6),
         'wrapper_B_before_compare': height_stores(data, WRAPPER_B, 0x5a06e1e),
