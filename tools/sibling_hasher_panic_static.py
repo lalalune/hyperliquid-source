@@ -71,6 +71,31 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -393,7 +418,7 @@ def _decode_lsda(read, lsda_va, fde_start):
 
 def _parse_objdump(text):
     out = {}
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         match = re.match(r'\s+([0-9a-f]+):\t([0-9a-f ]+?)\s*\t(.*)', line)
         if match:
             site = int(match.group(1), 16)
@@ -779,7 +804,7 @@ def generate(binary, output):
         lines = []
         for role, (a, b, _) in list(OWNERS.items()) + \
                 list(BOUNDARIES.items()) + list(SHIMS.items()):
-            rows = [l for l in native.splitlines()
+            rows = [l for l in _split_ascii_lines(native)
                     if f'pc={a:016x}..{b:016x}' in l]
             if len(rows) != 1:
                 raise ValueError('native FDE disagreement')
