@@ -33,6 +33,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -355,7 +380,7 @@ def name_struct(data, lea, length_store, ptr_store, pair_lea, pair_store, name):
     if rsp_disp(pair_raw) != base + 0x10:
         raise ValueError(f'pair store at {pair_store[0]:#x} is not 16 bytes after the name')
     pair = struct.unpack('<2d', read_va(data, rip(data, pair_lea), 16)[1])
-    return {'name': name, 'string': hex(text_va), 'length': length, 'struct': hex(base), 'pair': list(pair)}
+    return {'name': name, 'string': _hex_strict(text_va), 'length': length, 'struct': _hex_strict(base), 'pair': list(pair)}
 
 
 def bind(data, fdes):
@@ -404,8 +429,8 @@ def bind(data, fdes):
             raw = read_va(data, call, 6)[1]
             if raw[:2] != b'\xff\x15' or rip(data, (call, raw.hex())) != slot:
                 raise ValueError(f'slot call at {call:#x} changed')
-        getters.append({'getter': hex(g), 'display': hex(thunk), 'format_call': hex(fmt_call),
-                        'constructor_call': hex(ctor_call)})
+        getters.append({'getter': _hex_strict(g), 'display': _hex_strict(thunk), 'format_call': _hex_strict(fmt_call),
+                        'constructor_call': _hex_strict(ctor_call)})
 
     wrappers = sorted({row[1] for row in WRAPPER_CALLERS} | {0x422c960})
     census = direct_calls(data, set(GETTER_CALLS) | set(wrappers) | {HOP})
@@ -431,8 +456,8 @@ def bind(data, fdes):
         clocks = clock_calls(data, fde)
         if clocks < 2:
             raise ValueError(f'fewer than two clock reads in {fde[0]:#x}')
-        return {'call': hex(call), 'getter': hex(getter), 'function': hex(fde[0]), 'global_load': hex(lock[0]),
-                'closure': hex(rsp_disp(rsi)), 'clock_reads': clocks, 'record_call': hex(record_follows(data, call))}
+        return {'call': _hex_strict(call), 'getter': _hex_strict(getter), 'function': _hex_strict(fde[0]), 'global_load': _hex_strict(lock[0]),
+                'closure': _hex_strict(rsp_disp(rsi)), 'clock_reads': clocks, 'record_call': _hex_strict(record_follows(data, call))}
 
     sites = []
     for call, getter, fde, lock, closure, lea, length, name, pair_lea, pair_store, ptr in STATIC_SITES:
@@ -452,7 +477,7 @@ def bind(data, fdes):
             raise ValueError(f'argument at {call:#x} does not point at the name struct')
         for pin in arg_pins:
             pinned(data, pin)
-        callers[wrapper].append({'call': hex(call), 'argument': reg, **info})
+        callers[wrapper].append({'call': _hex_strict(call), 'argument': reg, **info})
 
     for pin in HOP_BODY + HOP_PAIR:
         pinned(data, pin)
@@ -467,7 +492,7 @@ def bind(data, fdes):
         n = struct.unpack_from('<I', pinned(data, length), 4)[0]
         if read_va(data, text_va, n)[1].decode() != HOP_NAME:
             raise ValueError(f'hop name at {call:#x} changed')
-        hop_rows.append({'call': hex(call), 'string': hex(text_va), 'length': n})
+        hop_rows.append({'call': _hex_strict(call), 'string': _hex_strict(text_va), 'length': n})
     if sorted(census[HOP]) != [row[0] for row in HOP_CALLERS]:
         raise ValueError('hop caller census changed')
     callers[0x422c960].append({'call': '0x3673b63', 'argument': 'rdi', 'name': HOP_NAME, 'struct': '0x58',
@@ -498,13 +523,13 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'template': {'va': hex(TEMPLATE), 'text': 'bucket_guard/{}'},
-        'global': {'slot': hex(GLOBAL_SLOT), 'address': hex(GLOBAL), 'section': '.data'},
-        'clock': {'now': hex(NOW), 'got': hex(CLOCK_GOT), 'symbol': 'clock_gettime', 'clock_id': 1},
+        'template': {'va': _hex_strict(TEMPLATE), 'text': 'bucket_guard/{}'},
+        'global': {'slot': _hex_strict(GLOBAL_SLOT), 'address': _hex_strict(GLOBAL), 'section': '.data'},
+        'clock': {'now': _hex_strict(NOW), 'got': _hex_strict(CLOCK_GOT), 'symbol': 'clock_gettime', 'clock_id': 1},
         'getters': getters,
         'key_search': {'site': '0x2bdf7e9', 'keys': '0x1a28', 'key_stride': '0x18', 'length_u16': '0x1b32',
                        'edges': '0x1b38', 'compare': 'memcmp'},
-        'calls': {hex(g): len(census[g]) for g in sorted(GETTER_CALLS)},
+        'calls': {_hex_strict(g): len(census[g]) for g in sorted(GETTER_CALLS)},
         'by_kind': dict(sorted(collections.Counter(r['kind'] for r in sites).items())),
         'names': dict(sorted(names.items())),
         'distinct_names': len(names),
