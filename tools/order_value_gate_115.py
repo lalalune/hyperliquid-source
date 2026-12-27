@@ -9,6 +9,7 @@ the AL-immediate ALU forms added) so the tool needs no disassembler.
 
 Usage: python3 tools/order_value_gate_115.py --out <folder>
 """
+import os
 import argparse
 import bisect
 import collections
@@ -1915,7 +1916,23 @@ def main(argv=None):
 
 if __name__ == "__main__":
     try:
-        main()
-    except ToolError as error:
-        print(f"error: {error}", file=sys.stderr)
-        sys.exit(1)
+        try:
+            main()
+        except ToolError as error:
+            print(f"error: {error}", file=sys.stderr)
+            sys.exit(1)
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
