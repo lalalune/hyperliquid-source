@@ -78,7 +78,9 @@ def _check_ref(ref):
         raise ValueError("destroyed must be an exact bool")
     if type(_field(ref, "owners")) is not int or ref.owners < 1 \
             or ref.destroyed:
-        raise ValueError(f"ref {ref.name!r} has no live owner to release")
+        # No !r of the name: a name whose __repr__ raises escaped
+        # as that exception instead of this refusal.
+        raise ValueError("ref has no live owner to release")
 
 
 def _check_events(events):
@@ -136,7 +138,7 @@ def _check_node(node):
     if type(_field(node, "disposed")) is not bool:
         raise ValueError("disposed must be an exact bool")
     if node.disposed:
-        raise ValueError(f"node {node.name!r} is already disposed")
+        raise ValueError("node is already disposed")
     if type(_field(node, "heap_string")) is not bool:
         raise ValueError("heap_string must be a bool")
     if node.heap_string:
@@ -161,7 +163,7 @@ def _validate_tree(node):
     while pending:
         node = pending.pop()
         if id(node) in seen:
-            raise ValueError(f"node {node.name!r} is reached more than once")
+            raise ValueError("node is reached more than once")
         seen.add(id(node))
         _check_node(node)
         ref = _null_to_none(node.ref)
@@ -169,7 +171,7 @@ def _validate_tree(node):
             ref_releases[id(ref)] = ref_releases.get(id(ref), 0) + 1
             if ref_releases[id(ref)] > ref.owners:
                 raise ValueError(
-                    f"ref {ref.name!r} released more times than it has owners")
+                    "ref released more times than it has owners")
         nxt = _null_to_none(node.next)
         if nxt is not None:
             pending.append(nxt)
