@@ -232,7 +232,18 @@ def build(t, frames, root):
                 required=controls, unix_millis_sha256=clock(t, root)), bytes(pool)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 clock 3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f', '0x402f2f0 5401 raw 5045 outside fields 5033 LSDA 212 helpers 17', 'open 0x3ef1a90 207 102', 'open 0x3c86df0 2522 1803', '0x1a5d780 6325 raw 5933 outside fields 5925 LSDA 204 helpers 21', '0x1eeb790 5369 raw 5027 outside fields 5005 LSDA 212 helpers 17', 'open 0x1d75420 207 102', 'open 0x2d88950 2522 1809', '0x3090750 6325 raw 5939 outside fields 5925 LSDA 204 helpers 21', 'open 0x30273d0 56 56', 'open 0x3003e70 383 383', '0x4a22f10 6325 raw 5942 outside fields 5925 LSDA 204 helpers 21', "required {'0x1a5d780': {'length': 6621, 'sha256': '6afebca2f7818c5fa68d4c490e4ed12e82225fc5601fca6d49cc2ddbb3e56707'}, '0x1eeb790': {'length': 5445, 'sha256': 'a9a9f7553e01110d4b3854b08d7d69eac5d0bc1f5a06fd18ae63872155965951'}, '0x402f2f0': {'length': 5445, 'sha256': 'a9a9f7553e01110d4b3854b08d7d69eac5d0bc1f5a06fd18ae63872155965951'}}"]
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     t = c.Target()
     imports(t)
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
