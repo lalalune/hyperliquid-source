@@ -16,6 +16,7 @@ from replaced_rows import ReplacedRows, owner_moved  # noqa: E402
 
 class TestAgyAbciRelocationFields115(unittest.TestCase):
     def test_manifest_and_verify_self_test(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'placed.bin', 'pre_promotion.json', 'records.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
