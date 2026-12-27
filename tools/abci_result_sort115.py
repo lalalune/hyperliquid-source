@@ -5,6 +5,14 @@ The fixed windows are instruction-aligned observations, not a general x86
 instruction decoder. Earlier proposals supply the surrounding context; the
 selected unwind ranges are the only new code bodies examined here.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -269,7 +277,7 @@ def read_va(data, secs, va, size):
 
 def check_window(data, secs, va, expected_hex):
     _require_fields('read_va')
-    expected = bytes.fromhex(expected_hex)
+    expected = strict_fromhex(expected_hex)
     if read_va(data, secs, va, len(expected)) != expected:
         raise ValueError('selected byte window mismatch at ' + hex(va))
 
@@ -374,7 +382,7 @@ def decode_transfer(data, secs, va, opcode):
     _require_fields('read_va', 'struct')
     if type(va) is not int:
         raise ValueError('transfer address must be exact')
-    op = bytes.fromhex(opcode)
+    op = strict_fromhex(opcode)
     if opcode in ('e8', 'e9'):
         length, disp_at, disp_fmt = 5, 1, '<i'
     elif opcode == 'ff15' or opcode.startswith('488d'):
@@ -751,8 +759,8 @@ def produce(data):
     outputs['windows.tsv'] = as_tsv(
         ['ownership', 'role', 'va', 'file_offset', 'length', 'raw_hex'],
         [['context' if role.startswith('context_') else 'new', role, hex(va),
-          hex(mapped_offset(data, secs, va, len(bytes.fromhex(raw)))), len(bytes.fromhex(raw)),
-          read_va(data, secs, va, len(bytes.fromhex(raw))).hex()]
+          hex(mapped_offset(data, secs, va, len(strict_fromhex(raw)))), len(strict_fromhex(raw)),
+          read_va(data, secs, va, len(strict_fromhex(raw))).hex()]
          for role, va, raw in WINDOWS])
     outputs['transfers.tsv'] = as_tsv(
         ['ownership', 'role', 'va', 'file_offset', 'opcode', 'raw_hex', 'target_kind', 'target_va'],
