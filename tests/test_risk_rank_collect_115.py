@@ -70,7 +70,7 @@ class RankCollect115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
-        self.assertGreaterEqual(len(rows), 12)
+        self.assertEqual({name.strip() for _, name in rows}, {'research/work-items/RE-007-node115-risk-rank-collect/README.md', 'research/work-items/RE-007-node115-risk-rank-collect/bodies.bin', 'research/work-items/RE-007-node115-risk-rank-collect/callers.py', 'research/work-items/RE-007-node115-risk-rank-collect/offline.log', 'research/work-items/RE-007-node115-risk-rank-collect/packet.json', 'research/work-items/RE-007-node115-risk-rank-collect/records.json', 'research/work-items/RE-007-node115-risk-rank-collect/register.py', 'research/work-items/RE-007-node115-risk-rank-collect/verify.py', 'src/node115-risk-rank-collect/Cargo.lock', 'src/node115-risk-rank-collect/Cargo.toml', 'src/node115-risk-rank-collect/main.rs', 'src/node115-risk-rank-collect/README.md', 'src/node115-risk-rank-collect/rows/Cargo.toml', 'src/node115-risk-rank-collect/rows/lib.rs', 'tests/test_risk_rank_collect_115.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
