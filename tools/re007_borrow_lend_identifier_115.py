@@ -36,6 +36,21 @@ out-of-range inputs must all be caught.
 Only the standard library, the repository's shared ELF/unwind parsers and the
 merged margin-identifier tool are used.  The capture is never executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -458,12 +473,12 @@ def int_tables(image, rows, entries):
     out = {}
     targets = dict(entries)
     for tag in (1, 4):
-        start = next(i for i, r in enumerate(rows) if r.va == targets[tag])
-        stop = next(i for i in range(start, len(rows)) if rows[i].op == 'jmpind')
+        start = _next_required((i for i, r in enumerate(rows) if r.va == targets[tag]), 'i matching r.va == targets[tag]')
+        stop = _next_required((i for i in range(start, len(rows)) if rows[i].op == 'jmpind'), "i matching rows[i].op == 'jmpind'")
         window = rows[start:stop + 1]
-        lea = next(q for q in reversed(window) if q.op == 'lea' and q.rm[5])
-        cmp_ = next(q for q in window if q.op == 'cmp' and q.ext == 'imm')
-        ja = next(q for q in window if q.op == 'ja')
+        lea = _next_required((q for q in reversed(window) if q.op == 'lea' and q.rm[5]), "q matching q.op == 'lea' and q.rm[5]")
+        cmp_ = _next_required((q for q in window if q.op == 'cmp' and q.ext == 'imm'), "q matching q.op == 'cmp' and q.ext == 'imm'")
+        ja = _next_required((q for q in window if q.op == 'ja'), "q matching q.op == 'ja'")
         table = lea.rm[4]
         ops = []
         for k in range(cmp_.imm + 1):
