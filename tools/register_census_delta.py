@@ -25,6 +25,7 @@ import bisect
 import hashlib
 import importlib.util
 import json
+import posixpath
 import re
 import sys
 import unicodedata
@@ -153,9 +154,14 @@ def register(packet):
         source = row.get("source")
         paths = [row.get("evidence"),
                  source.get("path") if isinstance(source, dict) else None]
-        return not any(isinstance(x, str)
-                       and x.startswith("research/work-items/")
-                       and not x.startswith(packet_dir) for x in paths)
+        # Judge the packet a path names, not its spelling: a respelled
+        # './research/work-items/other/...' or 'research//work-items/'
+        # is still another packet's row, and deleting it for the
+        # spelling loses windows this registration does not own.
+        named = [posixpath.normpath(x.replace("\\", "/")).lstrip("/")
+                 for x in paths if isinstance(x, str)]
+        return not any(x.startswith("research/work-items/")
+                       and not x.startswith(packet_dir) for x in named)
 
     root = ROOT.resolve()
     try:
