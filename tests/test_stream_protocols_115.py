@@ -58,6 +58,7 @@ class TestStreamProtocols115(unittest.TestCase):
         self.assertEqual(self.data[va : va + len(name)], name)
 
     def test_packet_manifest_valid(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'records.json'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         for line in manifest.read_text(encoding="utf-8").splitlines():
