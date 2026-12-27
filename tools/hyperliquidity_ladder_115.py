@@ -109,6 +109,8 @@ class Machine(cpu.Machine):
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
         mand, bad_prefix = _mandatory_prefix(data, insn)
+        if insn.size > 15:
+            cpu.fail(f"instruction over the 15-byte length limit at {here:#x}")
         if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x62, 0x15, 0x54,
                    0x56, 0x6e, 0x7e, 0x2e, 0x2c, 0x57, 0x28) and bad_prefix:
             cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
