@@ -90,8 +90,18 @@ def emit_entry(prefix, name, value, delimiter):
     # only the value itself is checked on that arm.
     if _text(value, "value") == "":
         return ""
-    return (_text(prefix, "prefix") + _text(name, "name") + "="
-            + value + _text(delimiter, "delimiter"))
+    prefix = _text(prefix, "prefix")
+    name = _text(name, "name")
+    delimiter = _text(delimiter, "delimiter")
+    if not name or "=" in name or (delimiter and delimiter in name) \
+            or (delimiter and delimiter in value):
+        # The emission is parsed back by splitting on the
+        # delimiter and the first '=': a name/value carrying
+        # either spelling round-trips as different entries
+        # (value '1; b=2' reads back as two options), and an
+        # empty name emits '=1', an empty-key parse error.
+        raise ValueError("entry name/value is not delimiter-safe")
+    return prefix + name + "=" + value + delimiter
 
 
 def serialize_map(entries, prefix="", delimiter="; ",
