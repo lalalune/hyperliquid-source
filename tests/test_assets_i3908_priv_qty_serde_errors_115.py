@@ -11,6 +11,7 @@ PKT = ROOT / "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors"
 
 class AssetsPrivQtySerdeErrors115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'assets_priv_qty_serde_errors.rs', 'bodies.bin', 'offline.log', 'records.json', 'verify.py'])
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
