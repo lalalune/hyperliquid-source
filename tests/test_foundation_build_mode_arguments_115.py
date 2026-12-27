@@ -16,6 +16,8 @@ class BuildModeArgumentsTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-base-build-mode-arguments/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'compare.py', 'extract.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/base/Cargo.toml', 'harness/base/src/build_mode.rs', 'harness/base/src/lib.rs', 'harness/variants/asstr.rs', 'harness/variants/endstr.rs', 'harness/variants/inl.rs', 'harness/variants/into.rs', 'harness/variants/letexpr.rs', 'harness/variants/mutarg.rs', 'harness/variants/neg.rs', 'harness/variants/open_range.rs', 'harness/variants/pubfn.rs', 'harness/variants/rsplit_once.rs', 'harness/variants/shadow.rs', 'harness/variants/split_at.rs', 'harness/variants/strfrom.rs', 'harness/variants/to_string.rs', 'offline.log', 'ours.bin', 'records.json', 'sweep.sh'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             want, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
