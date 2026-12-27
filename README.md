@@ -116,6 +116,9 @@ still differ. The [relocation comparison](research/work-items/RE-001-i3906-liste
 accounts for all 24,861 bytes in four first-party and 17 dependency functions
 using observed #115 destinations. The [vote-map constructors and signed-upload reader](research/work-items/RE-001-i3906-vote-upload-placement/)
 add 24,753 placed code bytes and six jump tables with 274 checked entries.
+The [JSON dependency comparisons](research/work-items/RE-001-i3906-foundation-serde-placement/)
+resolve 108 relocation fields across seven functions. All 4,376 bytes
+match after placement, including the three distinct pairs of writer calls.
 
 The [diagnostic probe](research/work-items/RE-001-i3906-foundation-diagnostics/)
 adds 125 disjoint data windows. The [four lazy tables](research/work-items/RE-001-i3906-foundation-lazy-tables/)
