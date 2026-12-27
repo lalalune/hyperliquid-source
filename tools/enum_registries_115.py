@@ -85,6 +85,13 @@ FIELD_BYTES = {t: w for t, (_, _, w) in TYPES.items()}
 
 
 def _registry_for_type(option_type):
+    # Hash path/field widths are pinned: rebound, parse
+    # and serialize ran under foreign constants.
+    if globals().get("HASH_THRESHOLD") != 20 or \
+            globals().get("HASH_SEED") != 0xC70F6907:
+        raise ValueError("enum registry constants are not pinned")
+    if globals().get("FIELD_BYTES") != {11: 1, 12: 1, 13: 1, 14: 4, 15: 1, 16: 1, 24: 1}:
+        raise ValueError("FIELD_BYTES constant is not pinned")
     # The OptionType is an exact integer key: True/13.0 must not
     # alias a registered type through hash/equality.
     if type(option_type) is not int:
