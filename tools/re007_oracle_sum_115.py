@@ -416,6 +416,26 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 2 and evex_pp == 2 and not evex_ll
+                and ((evex_op == 0x52 and not evex_w) or evex_op == 0x72)
+                and (evex_op == 0x52 or evex_w or evex_v == 0)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = ("vdpbf16ps" if evex_op == 0x52 else
+                    "vcvtne2ps2bf16" if evex_w else "vcvtneps2bf16")
+            return finish(name, ("x", reg), rm, 16, cc=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1232,6 +1252,40 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vdpbf16ps", "vcvtneps2bf16", "vcvtne2ps2bf16"):
+            def to_bf16(raw):
+                if raw & 0x7F800000 == 0x7F800000 and raw & 0x7FFFFF:
+                    return (raw >> 16 | 0x0040) & 0xFFFF
+                return (raw + 0x7FFF + (raw >> 16 & 1)) >> 16 & 0xFFFF
+            if op == "vdpbf16ps":
+                first, second = self.xmm[row.cc], self.vector(row.b)
+                result = 0
+                for lane in range(4):
+                    total = struct.unpack(
+                        "<f", struct.pack(
+                            "<I", self.xmm[row.a[1]] >> (32 * lane) & MASK[4]))[0]
+                    for half in range(2):
+                        index = 2 * lane + half
+                        left = struct.unpack(
+                            "<f", struct.pack(
+                                "<I", (first >> (16 * index) & 0xFFFF) << 16))[0]
+                        right = struct.unpack(
+                            "<f", struct.pack(
+                                "<I", (second >> (16 * index) & 0xFFFF) << 16))[0]
+                        total += left * right
+                    bits = struct.unpack("<I", struct.pack("<f", total))[0]
+                    result |= bits << (32 * lane)
+                self.xmm[row.a[1]] = result
+            else:
+                sources = [self.vector(row.b)]
+                if op == "vcvtne2ps2bf16":
+                    sources.append(self.xmm[row.cc])
+                result = 0
+                for group, source in enumerate(sources):
+                    for lane in range(4):
+                        raw = source >> (32 * lane) & MASK[4]
+                        result |= to_bf16(raw) << (16 * (4 * group + lane))
+                self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
