@@ -25,7 +25,8 @@ def run(code_hex):
     machine.regs[mod.RAX], machine.regs[8] = mod.const(A), mod.const(B)
     machine.pc = VA
     machine.step()
-    assert machine.pc == VA + len(code)
+    if machine.pc != VA + len(code):
+        raise AssertionError(f'expected {VA + len(code)!r}, got {machine.pc!r}')
     return machine.regs[mod.RAX].v, machine.regs[8].v
 
 
