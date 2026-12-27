@@ -41,6 +41,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, text, frame
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -177,7 +202,7 @@ def bind(data, fdes):
         got = location(data, rel, va)
         if got != expect:
             raise ValueError(f'Location {va:#x} changed')
-        locations[hex(va)] = '%s:%d:%d' % got
+        locations[_hex_strict(va)] = '%s:%d:%d' % got
     # every pinned site lies inside the one function 0x2b41b70
     for va in list(FIXED) + [r[0] for r in REFERENCES]:
         if frame(fdes, va) != AWAIT_FN:
@@ -200,24 +225,24 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'function': {
-            'fde': hex(AWAIT_FN),
+            'fde': _hex_strict(AWAIT_FN),
             'state_byte': '[rsi] +0x21, jump table 0x60499c',
-            'direct_callers': [[hex(v), hex(frame(fdes, v))] for v in callers],
+            'direct_callers': [[_hex_strict(v), _hex_strict(frame(fdes, v))] for v in callers],
         },
         'non_validator': {
-            'call': hex(0x2b42429) + ' -> ' + hex(NONVALIDATOR),
+            'call': hex(0x2b42429) + ' -> ' + _hex_strict(NONVALIDATOR),
             'pending': 'result dword 2 returns pending',
-            'all_direct_calls': [[hex(v), hex(frame(fdes, v))] for v in census[NONVALIDATOR]],
+            'all_direct_calls': [[_hex_strict(v), _hex_strict(frame(fdes, v))] for v in census[NONVALIDATOR]],
             'warn': 'slot 0x64e0ae8 at 0x2b423ad, template 0x43460d, message 0x605fe1',
         },
         'spawn': {
-            'call': hex(0x2b4261c) + ' -> ' + hex(SPAWN),
+            'call': hex(0x2b4261c) + ' -> ' + _hex_strict(SPAWN),
             'name': '0x60601e initial_slow_state_for_join (0x1b bytes)',
             'location': locations[hex(0x6447158)],
             'handle': 'state +0x3f0',
         },
         'await': {
-            'poll': hex(0x2b42641) + ' -> ' + hex(JOIN_POLL),
+            'poll': hex(0x2b42641) + ' -> ' + _hex_strict(JOIN_POLL),
             'pending': 'first output byte != 0: state +0x3f8 = 3, return pending',
             'release': 'lock cmpxchg 0xcc -> 0x84 on the handle',
             'error': 'result word [rsp+0x438] != 0 -> 0x2a90e10, Result::unwrap panic slot 0x64df6a0 at '
