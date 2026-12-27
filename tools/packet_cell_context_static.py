@@ -87,6 +87,21 @@ Answers, all static and re-derived by analyze() below:
     structures and lack the flag/xchg companions; the
     four-instruction template is what discriminates.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -555,7 +570,7 @@ def check_pins(data):
 
 def rela_entries(data):
     secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
@@ -644,7 +659,7 @@ def location_at(data, rel, va):
 def scoped_location_census(data):
     rel = relative_map(data)
     secs = sections(data)
-    sec = next(s for s in secs if s['name'] == '.data.rel.ro')
+    sec = _next_required((s for s in secs if s['name'] == '.data.rel.ro'), "s matching s['name'] == '.data.rel.ro'")
     found = []
     va = sec['address']
     while va < sec['address'] + sec['size'] - 24:
@@ -686,7 +701,7 @@ def panic_message(data):
 
 
 def text_section(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     _, raw = read(sec['address'], data, sec['size'])
     return sec['address'], raw
 
