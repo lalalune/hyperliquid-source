@@ -17,6 +17,17 @@ this FDE), lu-miss frontier survey (16 survivors), next-candidate
 disjointness, disjointness over every exhibit range, slug uniqueness,
 MANIFEST.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -889,7 +900,7 @@ def main(argv=()):
     check("no node table 0x6511780 read",
           not any("0x6511780" in l for l in lines))
 
-    by_addr = {addr_of(l): l for l in lines}
+    by_addr = strict_dict_comp(((addr_of(l)), (l)) for l in (lines))
     # Entry register mapping + frame (push/pop rbx only).
     check("entry mov rcx to rax",
           "mov" in by_addr[0x63495B0] and "%rcx,%rax" in by_addr[0x63495B0])
