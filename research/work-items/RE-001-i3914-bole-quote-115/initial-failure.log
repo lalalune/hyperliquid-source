@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/bole_quote_115.rs (src/l1-shared/target/debug/deps/bole_quote_115-1c0a0b9f1af3c383)
+
+running 1 test
+test compare_deposit_quotes ... FAILED
+
+failures:
+
+---- compare_deposit_quotes stdout ----
+
+thread 'compare_deposit_quotes' (3356198) panicked at tests/bole_quote_115.rs:45:13:
+assertion `left == right` failed: 2 100 100 109 123 280 230 100000000000001 50 1000 3 4 5000000 1 1 80 80 1 0 0 80,21,22,44,1076,7,0
+  left: Some(100)
+ right: Some(80)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    compare_deposit_quotes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test bole_quote_115`
