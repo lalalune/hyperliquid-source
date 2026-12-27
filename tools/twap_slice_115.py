@@ -1085,7 +1085,8 @@ class Machine:
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
             if count == 0:
-                self.put(row.a, width, value)  # flags stay; a 32-bit register's upper half clears
+                # Masked count 0 is a no-op: destination (including
+                # bits 63:32 of a 32-bit register) and flags unchanged.
                 return row.next
             if op in ("rol", "ror", "rcl", "rcr"):
                 bits = 8 * width
@@ -1189,8 +1190,7 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
+            # Masked count 0 is a no-op: destination and flags unchanged.
         elif op == "bsf":
             # BSF defines ZF (set iff the source is zero); a zero source
             # leaves the destination unchanged, mirroring BSR in these tools.
