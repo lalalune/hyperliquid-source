@@ -22,6 +22,24 @@ v = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(v)
 
 
+
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
 class PlacedInsert(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -94,11 +112,14 @@ class PlacedInsert(unittest.TestCase):
             self.assertEqual(index["evidence_sha256"][local + "/" + name], v.sha((PKT / name).read_bytes()))
 
     def test_packet(self):
-        names = sorted((p for p in PKT.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"),
-                       key=lambda p: p.name)
-        self.assertEqual((PKT / "MANIFEST.sha256").read_text().splitlines(), [
-            f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}" for p in names
-        ])
+        entries = manifest_entries((PKT / "MANIFEST.sha256").read_text())
+        prefix = PKT.relative_to(ROOT).as_posix() + "/"
+        files = {prefix + q.relative_to(PKT).as_posix() for q in PKT.rglob("*")
+                 if q.is_file() and q.name != "MANIFEST.sha256"
+                 and "__pycache__" not in q.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
 
 if __name__ == "__main__":
