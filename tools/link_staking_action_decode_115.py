@@ -156,6 +156,11 @@ def parse(binary):
     }, descriptor_rows
 
 
+_PINNED_PARSE = parse
+_PINNED_JSON = json
+_PINNED_CSV = csv
+
+
 def generate(binary, out):
     if not isinstance(binary, Path) or not str(binary):
         raise ValueError("generate requires an exact binary path")
@@ -169,6 +174,10 @@ def generate(binary, out):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError("generate requires an exact out path")
+    # Parser/writers are pinned: rebound, foreign
+    # evidence bypassed the digest/arm checks.
+    if globals().get('parse') is not _PINNED_PARSE or globals().get('json') is not _PINNED_JSON or globals().get('csv') is not _PINNED_CSV:
+        raise ValueError('generate helpers are not pinned')
     summary, rows = parse(binary)
     out.mkdir(parents=True, exist_ok=True)
     (out/'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
