@@ -485,6 +485,12 @@ def recon_serialize(tag, cap, length):
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).
     """
+    # The tag is a declaration-order index into the four names:
+    # a negative tag wrapped to the last name (Mainnet) and an
+    # out-of-range tag crashed raw, instead of refusing a tag
+    # no serializer arm owns.
+    if type(tag) is not int or not 0 <= tag < len(NAMES):
+        raise ValueError('recon_serialize requires a tag inside the name set')
     name = NAMES[tag]
     grows = []
     if cap == length:
