@@ -1,23 +1,26 @@
 section	address	what	functions	first_user	window	owner	size
-.data	0x64efc58	constant or table	3	0x2bdf8f0	node115-staking-data-64efc58	foundation	40
+.data	0x64efc58	constant or table	4	0x2bdf8f0	node115-staking-data-64efc58	foundation	40
 .data	0x64efc80	constant or table	7	0x2420b60	node115-staking-data-64efc80	exchange	48
 .data	0x64efcb0	constant or table	7	0x2420b60	node115-staking-data-64efcb0	exchange	48
-.data	0x64f01c0	constant or table	24	0x276e8c0	node115-fees-dataobj-64f01c0	foundation	32
-.data	0x64f01d8	constant or table	24	0x276e8c0	node115-fees-dataobj-64f01c0	foundation	32
+.data	0x64f01c0	constant or table	38	0x276e8c0	node115-fees-dataobj-64f01c0	foundation	32
+.data	0x64f01d8	constant or table	38	0x276e8c0	node115-fees-dataobj-64f01c0	foundation	32
 .data	0x64f06c0	constant or table	3	0x2bdf8f0	node115-dobj2-64f06c0	foundation	88
-.data	0x64fb8b0	constant or table	2	0x3699410			
-.data	0x64fb8e8	constant or table	2	0x3699410			
-.data	0x64fd958	constant or table	8	0x2a8be00	node115-fees-dataobj-64fd958	fees	88
-.data	0x64fd9a8	constant or table	8	0x2a8be00	node115-fees-dataobj-64fd958	fees	88
-.data	0x64fd9b0	constant or table	11	0x2bf2ed0	node115-fees-dataobj-64fd9b0	fees	72
-.data	0x64fda80	constant or table	6	0x2bf2ed0	node115-fees-dataobj-64fda80	fees	128
-.data	0x64fdaf8	constant or table	6	0x2bf2ed0	node115-fees-dataobj-64fda80	fees	128
-.data.rel.ro	0x63fc148	Location /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs:2061:38	3	0x2bdf8f0	node115-chrono-location-63fc148	foundation	24
-.data.rel.ro	0x63fe250	vtable or function table	24	0x276e8c0	node115-storage-relro-63fe250	storage	40
-.data.rel.ro	0x63fe278	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	24	0x276e8c0	node115-storage-relro-63fe278	storage	24
+.data	0x64fb8b0	constant or table	5	0x2a84e60			
+.data	0x64fb8e8	constant or table	5	0x2a84e60			
+.data	0x64fd958	constant or table	33	0x2a83ef0	node115-fees-dataobj-64fd958	fees	88
+.data	0x64fd9a8	constant or table	33	0x2a83ef0	node115-fees-dataobj-64fd958	fees	88
+.data	0x64fd9b0	constant or table	20	0x2bf2ed0	node115-fees-dataobj-64fd9b0	fees	72
+.data	0x64fda20	constant or table	2	0x2b7ca30			
+.data	0x64fda30	constant or table	2	0x2b7ca30			
+.data	0x64fda38	constant or table	2	0x2b7ca30			
+.data	0x64fda80	constant or table	15	0x2a84e60	node115-fees-dataobj-64fda80	fees	128
+.data	0x64fdaf8	constant or table	15	0x2a84e60	node115-fees-dataobj-64fda80	fees	128
+.data.rel.ro	0x63fc148	Location /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs:2061:38	4	0x2bdf8f0	node115-chrono-location-63fc148	foundation	24
+.data.rel.ro	0x63fe250	vtable or function table	38	0x276e8c0	node115-storage-relro-63fe250	storage	40
+.data.rel.ro	0x63fe278	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	38	0x276e8c0	node115-storage-relro-63fe278	storage	24
 .data.rel.ro	0x6411220	vtable or function table	3	0x2bdf8f0	node115-fdc-once-vtable-6411220	constants	40
 .data.rel.ro	0x6411248	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	3	0x2bdf8f0	node115-foundation-deplocation-6411248	foundation	24
-.data.rel.ro	0x641ccb0	str failed to fill whole buffer	34	0x1850600	node115-sysroot-data-641ccb0	foundation	24
+.data.rel.ro	0x641ccb0	str failed to fill whole buffer	35	0x1850600	node115-sysroot-data-641ccb0	foundation	24
 .data.rel.ro	0x641ce88	pointer table	3	0x1866630			
 .data.rel.ro	0x641ce90	vtable or function table	58	0x18062c0	node115-bridge-length-641ce90	bridge	32
 .data.rel.ro	0x641d100	str struct BolePool with 22 elements	2	0x18062c0	node115-dobj2-641d100	exchange	16
@@ -51,11 +54,12 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x641f8a0	str struct variant TemplateRole::QuestionOutcome with 1 element	2	0x1876970	node115-vaults-relro-641f8a0	exchange	16
 .data.rel.ro	0x641f960	pointer table	8	0x17fbf60	node115-ob-ptr-641f960	orderbook	32
 .data.rel.ro	0x641f970	data without a pointer first	8	0x17fbf60	node115-ob-ptr-641f960	orderbook	32
-.data.rel.ro	0x641f9b0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	34	0x1850600	node115-foundation-deplocation-641f9b0	foundation	24
-.data.rel.ro	0x641f9c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	34	0x1850600	node115-foundation-deplocation-641f9c8	foundation	24
-.data.rel.ro	0x641f9e0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	15	0x1921060	node115-foundation-deplocation-641f9e0	foundation	24
-.data.rel.ro	0x641f9f8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	34	0x1850600	node115-foundation-deplocation-641f9f8	foundation	24
+.data.rel.ro	0x641f9b0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	35	0x1850600	node115-foundation-deplocation-641f9b0	foundation	24
+.data.rel.ro	0x641f9c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	35	0x1850600	node115-foundation-deplocation-641f9c8	foundation	24
+.data.rel.ro	0x641f9e0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	16	0x1917dc0	node115-foundation-deplocation-641f9e0	foundation	24
+.data.rel.ro	0x641f9f8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	35	0x1850600	node115-foundation-deplocation-641f9f8	foundation	24
 .data.rel.ro	0x641fa10	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:593:61	2	0x199ce60	node115-foundation-deplocation-641fa10	foundation	24
+.data.rel.ro	0x641fab8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:670:9	1	0x2c71eb0	node115-i11363-dobj-w1-641fab8	foundation	24
 .data.rel.ro	0x6420040	pointer table	2	0x1eba6d0			
 .data.rel.ro	0x6420058	vtable or function table	32	0x1e07570	node115-bridge-length-6420058	bridge	32
 .data.rel.ro	0x6420238	str struct BolePool with 22 elements	1	0x1f4fd20	node115-elf-layout-w18-relro-6420238	exchange	16
@@ -144,76 +148,97 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x642c518	vtable or function table	1	0x183c570	node115-risk-expected-642c518	risk	32
 .data.rel.ro	0x642cb18	vtable or function table	1	0x1864ff0	node115-dobj3-642cb18	exchange	32
 .data.rel.ro	0x642cb78	vtable or function table	1	0x1876890	node115-dobj3-642cb78	exchange	32
+.data.rel.ro	0x642d958	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x22a91d0	node115-evm-rpc-hdata-642d958	foundation	24
 .data.rel.ro	0x642dc00	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1979:9	1	0x22f8730	node115-serde-json-location-642dc00	foundation	24
 .data.rel.ro	0x642dc18	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x22e6ba0	node115-serde-json-location-642dc18	foundation	24
 .data.rel.ro	0x642e2b8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096:17	33	0x18062c0	node115-foundation-deplocation-642e2b8	foundation	24
-.data.rel.ro	0x642f2b0	str d	1	0x23c5330	node115-aw-data-upper-642f2b0	action-wire	176
+.data.rel.ro	0x642e318	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36	1	0x2667140	node115-i11363-dobj-w1-642e318	foundation	24
+.data.rel.ro	0x642f2b0	str d	3	0x23c4ce0	node115-aw-data-upper-642f2b0	action-wire	176
 .data.rel.ro	0x642f400	str Perp	3	0x23c6290	node115-dobj2-642f400	exchange	112
 .data.rel.ro	0x642fa38	Location l1/src/exchange/impl_global.rs:974:46	1	0x2bf00f0	node115-exchange-site-642fa38	exchange	24
 .data.rel.ro	0x642fa50	Location l1/src/exchange/impl_global.rs:970:46	1	0x2420b60	node115-exchange-site-642fa50	exchange	24
 .data.rel.ro	0x642fa80	vtable or function table	3	0x2420b60	node115-staking-data-642fa80	exchange	40
 .data.rel.ro	0x642faa8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	3	0x2420b60	node115-lib-deplocation-642faa8	foundation	24
+.data.rel.ro	0x642fad8	Location base/src/l1_map/entry.rs:60:13	1	0x2c544f0	node115-foundation-location-642fad8	foundation	24
 .data.rel.ro	0x642faf0	Location base/src/l1_map/entry.rs:64:17	1	0x2c3d6a0	node115-foundation-location-642faf0	foundation	24
+.data.rel.ro	0x642fbc0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47	1	0x2667140	node115-i11363-dobj-w1-642fbc0	foundation	24
 .data.rel.ro	0x642fd20	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	2	0x2416260	node115-foundation-deplocation-642fd20	foundation	24
 .data.rel.ro	0x6430190	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x23cc000	node115-serde-json-location-6430190	foundation	24
 .data.rel.ro	0x64301a8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	4	0x23cc000	node115-serde-json-location-64301a8	foundation	24
-.data.rel.ro	0x64304c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	5	0x2420b60	node115-i11363-dobj-w1-64304c0	foundation	24
+.data.rel.ro	0x64304c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	6	0x2420b60	node115-i11363-dobj-w1-64304c0	foundation	24
 .data.rel.ro	0x64304f0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	2	0x2416260	node115-foundation-deplocation-64304f0	foundation	24
 .data.rel.ro	0x64315c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:971:9	2	0x24c0ee0	node115-i11363-dobj-w1-64315c0	foundation	24
-.data.rel.ro	0x6432c68	str dateTime	2	0x25d3240	node115-i11363-dobj-w1-6432c68	dex-registry	112
+.data.rel.ro	0x6432c68	str dateTime	4	0x25d2cf0	node115-i11363-dobj-w1-6432c68	dex-registry	112
 .data.rel.ro	0x6432d18	str side_names	1	0x25d8cb0	node115-vaults-relro-6432d18	exchange	16
 .data.rel.ro	0x6432d28	str parent	1	0x25d8cb0	node115-vaults-relro-6432d28	exchange	16
 .data.rel.ro	0x6432d68	str StandaloneOutcome	3	0x1debf40	node115-dobj2-6432d68	foundation	48
 .data.rel.ro	0x6432f40	Location l1/src/qtys/mod.rs:833:1	3	0x2a8be00	node115-assets-site-6432f40	assets	24
-.data.rel.ro	0x6432f58	Location l1/src/qtys/mod.rs:847:1	2	0x2bdf8f0	node115-assets-site-6432f58	assets	24
+.data.rel.ro	0x6432f58	Location l1/src/qtys/mod.rs:847:1	7	0x2bdf8f0	node115-assets-site-6432f58	assets	24
 .data.rel.ro	0x6432f70	Location l1/src/qtys/mod.rs:834:1	2	0x2bdf8f0	node115-assets-site-6432f70	assets	24
-.data.rel.ro	0x6432f88	Location l1/src/qtys/impl_ntl.rs:70:1	2	0x2c300a0	node115-assets-site-6432f88	assets	24
-.data.rel.ro	0x6433560	vtable or function table	2	0x2bdf8f0	node115-core-dyn-debug-vtable-6433560	foundation	32
+.data.rel.ro	0x6432f88	Location l1/src/qtys/impl_ntl.rs:70:1	3	0x2c300a0	node115-assets-site-6432f88	assets	24
+.data.rel.ro	0x6432fb8	Location l1/src/qtys/impl_ntl.rs:16:1	1	0x2c767d0	node115-assets-site-6432fb8	assets	24
+.data.rel.ro	0x6433560	vtable or function table	7	0x2bdf8f0	node115-core-dyn-debug-vtable-6433560	foundation	32
 .data.rel.ro	0x6433610	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x25d8cb0	node115-foundation-deplocation-6433610	foundation	24
 .data.rel.ro	0x64338b8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x25505a0	node115-serde-json-location-64338b8	foundation	24
 .data.rel.ro	0x64338d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1979:9	2	0x252e4f0	node115-serde-json-location-64338d0	foundation	24
 .data.rel.ro	0x64338e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x25505a0	node115-serde-json-location-64338e8	foundation	24
 .data.rel.ro	0x6433900	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1989:9	2	0x252e4f0	node115-serde-json-location-6433900	foundation	24
-.data.rel.ro	0x6433bb0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	17	0x22e6ba0	node115-foundation-deplocation-6433bb0	foundation	24
+.data.rel.ro	0x6433bb0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	22	0x22e6ba0	node115-foundation-deplocation-6433bb0	foundation	24
+.data.rel.ro	0x6433be0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:510:42	1	0x2609d70	node115-foundation-deplocation-6433be0	foundation	24
 .data.rel.ro	0x6433c88	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	1	0x25d8cb0	node115-foundation-deplocation-6433c88	foundation	24
 .data.rel.ro	0x6433ca0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:747:42	1	0x25505a0	node115-serde-json-location-6433ca0	foundation	24
 .data.rel.ro	0x6435a90	vtable or function table	1	0x180ac80	node115-vaults-relro-6435a90	action-wire	32
-.data.rel.ro	0x6437528	Location l1/src/books.rs:14:16	2	0x2bdf8f0	node115-ob-location-6437528	orderbook	24
-.data.rel.ro	0x6437540	Location l1/src/books.rs:19:47	7	0x2bdf8f0	node115-ob-location-6437540	orderbook	24
+.data.rel.ro	0x64371e0	Location l1/src/spot_meta.rs:590:25	1	0x2667140	node115-assets-site-64371e0	assets	24
+.data.rel.ro	0x6437528	Location l1/src/books.rs:14:16	4	0x2bdf8f0	node115-ob-location-6437528	orderbook	24
+.data.rel.ro	0x6437540	Location l1/src/books.rs:19:47	10	0x2bdf8f0	node115-ob-location-6437540	orderbook	24
 .data.rel.ro	0x64376e8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:560:47	1	0x2bdf8f0	node115-foundation-deplocation-64376e8	foundation	24
 .data.rel.ro	0x6437700	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:173:36	1	0x2bdf8f0	node115-foundation-deplocation-6437700	foundation	24
 .data.rel.ro	0x6437760	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x269baf0	node115-foundation-deplocation-6437760	foundation	24
+.data.rel.ro	0x6437880	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs:59:35	1	0x2a84e60	node115-dobjw-6437880	foundation	24
 .data.rel.ro	0x64379c0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	1	0x269baf0	node115-foundation-deplocation-64379c0	foundation	24
+.data.rel.ro	0x64379d8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:88:9	1	0x2a84e60	node115-dobjw-64379d8	foundation	24
+.data.rel.ro	0x64379f0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:89:9	1	0x2a84e60	node115-dobjw-64379f0	foundation	24
+.data.rel.ro	0x6437a08	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:1886:29	1	0x2a84e60	node115-ob-foreign-location-6437a08	orderbook	24
 .data.rel.ro	0x6437a20	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:2505:9	1	0x2bdf8f0			
 .data.rel.ro	0x643a778	Location l1/src/exchange/stake_requirement.rs:5:62	1	0x235a050	node115-exchange-site-643a778	exchange	24
 .data.rel.ro	0x643ae90	str registerAndAssociateNamedOutcomeFromTemplate	4	0x2748820	node115-vaults-relro-643ae90	exchange	80
+.data.rel.ro	0x643af70	str l	1	0x22a91d0	node115-dobj2-643af70	foundation	160
 .data.rel.ro	0x643b3e0	Location l1/src/qtys/mod.rs:835:1	1	0x2c59480	node115-assets-site-643b3e0	assets	24
 .data.rel.ro	0x643b410	Location l1/src/qtys/mod.rs:848:1	1	0x276e8c0	node115-assets-site-643b410	assets	24
 .data.rel.ro	0x643b448	vtable or function table	1	0x276e8c0	node115-core-dyn-debug-vtable-643b448	foundation	32
-.data.rel.ro	0x643b6a0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x2756610	node115-foundation-deplocation-643b6a0	foundation	24
-.data.rel.ro	0x643b6d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	4	0x2756610	node115-foundation-deplocation-643b6d0	foundation	24
-.data.rel.ro	0x643e158	str enabled	2	0x2868470	node115-dobj2-643e158	foundation	48
+.data.rel.ro	0x643b6a0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x274a6f0	node115-foundation-deplocation-643b6a0	foundation	24
+.data.rel.ro	0x643b6d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	5	0x274a6f0	node115-foundation-deplocation-643b6d0	foundation	24
 .data.rel.ro	0x6440630	str a	1	0x267ac30	node115-vaults-relro-6440630	foundation	48
+.data.rel.ro	0x6440960	Location l1/src/spot_meta.rs:590:25	1	0x2c52480	node115-assets-site-6440960	assets	24
+.data.rel.ro	0x6440bf0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x28b4700	node115-serde-json-location-6440bf0	foundation	24
+.data.rel.ro	0x6440c20	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x28b4700	node115-foundation-deplocation-6440c20	foundation	24
 .data.rel.ro	0x6443ac0	str technical	3	0x299ea40	node115-i11363-dobj-w1-6443ac0	foundation	32
+.data.rel.ro	0x6443cc0	Location l1/src/evm/hyper_evm.rs:120:17	1	0x2c71eb0			
 .data.rel.ro	0x6443cd8	Location l1/src/qtys/impl_ntl.rs:682:1	1	0x2c59480	node115-assets-site-6443cd8	assets	24
 .data.rel.ro	0x6445938	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169:43	7	0x182a3c0	node115-foundation-deplocation-6445938	foundation	24
 .data.rel.ro	0x64459b0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:2489:9	7	0x182a3c0	node115-foundation-deplocation-64459b0	foundation	24
+.data.rel.ro	0x6446ee0	Location l1/src/qtys/mod.rs:847:1	5	0x2a82ea0	node115-assets-site-6446ee0	assets	24
+.data.rel.ro	0x6446ef8	Location l1/src/qtys/impl_ntl.rs:70:1	2	0x2a83ef0	node115-assets-site-6446ef8	assets	24
 .data.rel.ro	0x6446f10	Location l1/src/exchange/impl_bole.rs:547:43	1	0x2a8be00	node115-exchange-site-6446f10	exchange	24
 .data.rel.ro	0x6446f28	vtable or function table	1	0x2bf2ed0	node115-fees-dataobj-6446f28	fees	40
 .data.rel.ro	0x6446f50	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	1	0x2bf2ed0	node115-lib-deplocation-6446f50	fees	24
+.data.rel.ro	0x6447488	vtable or function table	5	0x2a82ea0	node115-core-dyn-debug-vtable-6447488	assets	32
 .data.rel.ro	0x6448388	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1	1	0x2a8ccc0	node115-lib-deplocation-6448388	foundation	24
 .data.rel.ro	0x644a810	pointer table	1	0x2a8ccc0	node115-fdc-empty-hash-table-644a810	foundation	32
 .data.rel.ro	0x644a820	data without a pointer first	1	0x2a8ccc0	node115-fdc-empty-hash-table-644a810	foundation	32
 .data.rel.ro	0x644a978	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x2a8b400	node115-serde-json-location-644a978	foundation	24
-.data.rel.ro	0x644ac08	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26	1	0x2bf2ed0	node115-ob-foreign-location-644ac08	orderbook	24
+.data.rel.ro	0x644ac08	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26	2	0x2346ea0	node115-ob-foreign-location-644ac08	orderbook	24
 .data.rel.ro	0x644b120	str failed to fill whole buffer	1	0x26904d0	node115-sysroot-data-644b120	foundation	24
 .data.rel.ro	0x644c8d8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs:82:9	1	0x2c300a0	node115-lib-deplocation-644c8d8	foundation	24
 .data.rel.ro	0x644ca60	Location l1/src/clearinghouse/oracle/oracle.rs:433:18	2	0x2bf8d70	node115-risk-location-644ca60	risk	24
 .data.rel.ro	0x644d5a8	Location l1/src/clearinghouse/oracle/oracle.rs:438:18	1	0x2bdf8f0	node115-risk-location-644d5a8	risk	24
-.data.rel.ro	0x644d648	Location l1/src/qtys/mod.rs:835:1	1	0x2c71250	node115-assets-site-644d648	assets	24
+.data.rel.ro	0x644d5f0	Location l1/src/qtys/mod.rs:833:1	3	0x2b80e80	node115-assets-site-644d5f0	assets	24
+.data.rel.ro	0x644d648	Location l1/src/qtys/mod.rs:835:1	2	0x2c70160	node115-assets-site-644d648	assets	24
+.data.rel.ro	0x644d660	Location l1/src/qtys/mod.rs:834:1	3	0x2c289b0	node115-assets-site-644d660	assets	24
 .data.rel.ro	0x644d678	Location l1/src/exchange/impl_vault.rs:154:63	1	0x2c3d6a0	node115-exchange-site-644d678	exchange	24
 .data.rel.ro	0x644d690	Location l1/src/exchange/impl_vault.rs:314:67	1	0x2c3f5e0	node115-exchange-site-644d690	exchange	24
 .data.rel.ro	0x644d6a8	Location l1/src/exchange/impl_vault.rs:349:74	1	0x2c3f5e0	node115-exchange-site-644d6a8	exchange	24
+.data.rel.ro	0x644d6c0	Location l1/src/qtys/mod.rs:847:1	4	0x2bfd0c0	node115-assets-site-644d6c0	assets	24
 .data.rel.ro	0x644d6d8	Location l1/src/exchange/begin_block.rs:1408:40	1	0x2bdf8f0	node115-exchange-site-644d6d8	exchange	24
 .data.rel.ro	0x644d6f0	Location l1/src/exchange/begin_block.rs:1413:40	1	0x2bdf8f0	node115-exchange-site-644d6f0	exchange	24
 .data.rel.ro	0x644d708	Location l1/src/exchange/begin_block.rs:1423:28	1	0x2bdf8f0	node115-exchange-site-644d708	exchange	24
@@ -228,8 +253,8 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x644d7f8	Location l1/src/exchange/impl_trading.rs:748:34	1	0x2c31c70	node115-exchange-site-644d7f8	exchange	24
 .data.rel.ro	0x644d810	Location l1/src/exchange/impl_abstraction.rs:407:40	1	0x2c37ee0	node115-exchange-site-644d810	exchange	24
 .data.rel.ro	0x644d828	Location l1/src/exchange/impl_abstraction.rs:276:28	2	0x2c343b0	node115-exchange-site-644d828	exchange	24
-.data.rel.ro	0x644d840	Location l1/src/exchange/impl_abstraction.rs:279:28	16	0x2bf2ed0	node115-exchange-site-644d840	exchange	24
-.data.rel.ro	0x644d858	Location l1/src/spot_meta.rs:590:25	5	0x2bb2ec0	node115-assets-site-644d858	assets	24
+.data.rel.ro	0x644d840	Location l1/src/exchange/impl_abstraction.rs:279:28	15	0x2bf2ed0	node115-exchange-site-644d840	exchange	24
+.data.rel.ro	0x644d858	Location l1/src/spot_meta.rs:590:25	6	0x2bb2ec0	node115-assets-site-644d858	assets	24
 .data.rel.ro	0x644d870	Location l1/src/exchange/impl_spot_deploy.rs:471:35	1	0x2c57090	node115-exchange-site-644d870	exchange	24
 .data.rel.ro	0x644d888	Location l1/src/exchange/impl_spot_deploy.rs:476:18	1	0x2c57090	node115-exchange-site-644d888	exchange	24
 .data.rel.ro	0x644d8a0	Location l1/src/exchange/impl_spot_deploy.rs:484:18	1	0x2c57090	node115-exchange-site-644d8a0	exchange	24
@@ -241,19 +266,21 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x644d930	Location l1/src/exchange/simulate_portfolio_margin.rs:113:30	1	0x2c64870	node115-exchange-site-644d930	exchange	24
 .data.rel.ro	0x644d948	Location l1/src/exchange/simulate_portfolio_margin.rs:127:53	1	0x2c64870	node115-exchange-site-644d948	exchange	24
 .data.rel.ro	0x644d960	Location l1/src/exchange/simulate_portfolio_margin.rs:130:48	1	0x2c64870	node115-exchange-site-644d960	exchange	24
-.data.rel.ro	0x644d990	Location l1/src/asset/pdi.rs:32:14	2	0x2bdf8f0	node115-assets-site-644d990	assets	24
+.data.rel.ro	0x644d978	Location l1/src/exchange/exchange.rs:607:17	1	0x2c71eb0	node115-exchange-site-644d978	exchange	24
+.data.rel.ro	0x644d990	Location l1/src/asset/pdi.rs:32:14	5	0x2bdf8f0	node115-assets-site-644d990	assets	24
 .data.rel.ro	0x644d9a8	Location l1/src/exchange/end_block.rs:194:32	1	0x2c71250	node115-exchange-site-644d9a8	exchange	24
 .data.rel.ro	0x644d9c0	Location l1/src/exchange/impl_bole.rs:384:35	1	0x2c80670	node115-exchange-site-644d9c0	exchange	24
 .data.rel.ro	0x644d9d8	Location l1/src/exchange/impl_user.rs:195:40	1	0x2c77640	node115-exchange-site-644d9d8	exchange	24
-.data.rel.ro	0x644da18	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	1	0x2bdf8f0	node115-foundation-deplocation-644da18	foundation	24
-.data.rel.ro	0x644da58	vtable or function table	1	0x2bdf8f0	node115-fdc-once-vtable-644da58	foundation	40
-.data.rel.ro	0x644db50	Location base/src/bucket_guard.rs:118:21	1	0x2bdf8f0	node115-foundation-location-644db50	foundation	24
+.data.rel.ro	0x644da18	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	2	0x2bdf8f0	node115-foundation-deplocation-644da18	foundation	24
+.data.rel.ro	0x644da58	vtable or function table	2	0x2bdf8f0	node115-fdc-once-vtable-644da58	foundation	40
+.data.rel.ro	0x644db50	Location base/src/bucket_guard.rs:118:21	2	0x2bdf8f0	node115-foundation-location-644db50	foundation	24
 .data.rel.ro	0x644dd18	vtable or function table	1	0x2c57090			
+.data.rel.ro	0x644dd58	vtable or function table	4	0x2bfd0c0	node115-core-dyn-debug-vtable-644dd58	assets	32
 .data.rel.ro	0x644e6d0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1	1	0x2c58c70	node115-lib-deplocation-644e6d0	exchange	24
-.data.rel.ro	0x644f1e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	7	0x2bb03b0	node115-foundation-deplocation-644f1e8	foundation	24
-.data.rel.ro	0x644f200	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	14	0x2bb03b0	node115-foundation-deplocation-644f200	foundation	24
+.data.rel.ro	0x644f1e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	9	0x2bb03b0	node115-foundation-deplocation-644f1e8	foundation	24
+.data.rel.ro	0x644f200	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	19	0x2badc30	node115-foundation-deplocation-644f200	foundation	24
 .data.rel.ro	0x6452d78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x2d22660	node115-foundation-deplocation-6452d78	foundation	24
-.data.rel.ro	0x64622f0	str failed to fill whole buffer	34	0x2fd7260	node115-storage-relro-64622f0	storage	24
+.data.rel.ro	0x64622f0	str failed to fill whole buffer	35	0x2fd7260	node115-storage-relro-64622f0	storage	24
 .data.rel.ro	0x64624c8	pointer table	3	0x2fedf20			
 .data.rel.ro	0x64624d0	vtable or function table	58	0x2f8ab50	node115-bridge-length-64624d0	bridge	32
 .data.rel.ro	0x64627a0	str struct BolePool with 22 elements	2	0x2f8ab50	node115-dobj2-64627a0	exchange	16
@@ -287,15 +314,15 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x6464e50	str struct variant TemplateRole::QuestionOutcome with 1 element	2	0x2ffe200	node115-vaults-relro-6464e50	exchange	16
 .data.rel.ro	0x6464f10	pointer table	8	0x2f802b0	node115-ob-ptr-6464f10	orderbook	32
 .data.rel.ro	0x6464f20	data without a pointer first	8	0x2f802b0	node115-ob-ptr-6464f10	orderbook	32
-.data.rel.ro	0x6464f60	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	34	0x2fd7260	node115-foundation-deplocation-6464f60	foundation	24
-.data.rel.ro	0x6464f78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	34	0x2fd7260	node115-foundation-deplocation-6464f78	foundation	24
-.data.rel.ro	0x6464f90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	15	0x30b07c0	node115-foundation-deplocation-6464f90	foundation	24
-.data.rel.ro	0x6464fa8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	34	0x2fd7260	node115-foundation-deplocation-6464fa8	foundation	24
+.data.rel.ro	0x6464f60	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	35	0x2fd7260	node115-foundation-deplocation-6464f60	foundation	24
+.data.rel.ro	0x6464f78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	35	0x2fd7260	node115-foundation-deplocation-6464f78	foundation	24
+.data.rel.ro	0x6464f90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	16	0x3081350	node115-foundation-deplocation-6464f90	foundation	24
+.data.rel.ro	0x6464fa8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	35	0x2fd7260	node115-foundation-deplocation-6464fa8	foundation	24
 .data.rel.ro	0x6464fc0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:593:61	2	0x31300f0	node115-foundation-deplocation-6464fc0	foundation	24
-.data.rel.ro	0x6468ce8	vtable or function table	2	0x3699410			
-.data.rel.ro	0x6468d10	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	2	0x3699410	node115-lib-deplocation-6468d10	risk	24
-.data.rel.ro	0x646a160	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	3	0x3692600	node115-serde-json-location-646a160	foundation	24
-.data.rel.ro	0x646a190	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	5	0x3692600	node115-serde-json-location-646a190	foundation	24
+.data.rel.ro	0x6468ce8	vtable or function table	5	0x2a84e60			
+.data.rel.ro	0x6468d10	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	5	0x2a84e60	node115-lib-deplocation-6468d10	risk	24
+.data.rel.ro	0x646a160	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	5	0x3692600	node115-serde-json-location-646a160	foundation	24
+.data.rel.ro	0x646a190	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	7	0x3692600	node115-serde-json-location-646a190	foundation	24
 .data.rel.ro	0x646cef0	vtable or function table	1	0x2f8f830	node115-vaults-relro-646cef0	foundation	32
 .data.rel.ro	0x646f278	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	3	0x3917e70	node115-i11363-dobj-w1-646f278	foundation	24
 .data.rel.ro	0x646f798	vtable or function table	2	0x3a9b6c0	node115-i11363-dobj-w1-646f798	exchange	32
@@ -308,23 +335,24 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x6473b80	vtable or function table	4	0x39d1b10	node115-vaults-relro-6473b80	foundation	32
 .data.rel.ro	0x6473f88	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096:17	33	0x2f8ab50	node115-foundation-deplocation-6473f88	foundation	24
 .data.rel.ro	0x6473fa0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1716:31	2	0x39d1b10	node115-foundation-deplocation-6473fa0	foundation	24
-.data.rel.ro	0x6475d80	str enabled	2	0x3bcf4c0	node115-dobj2-6475d80	exchange	48
-.data.rel.ro	0x6476060	str d	1	0x3bdd050	node115-aw-data-upper-6476060	action-wire	176
+.data.rel.ro	0x6476060	str d	3	0x3bdca00	node115-aw-data-upper-6476060	action-wire	176
 .data.rel.ro	0x6476120	str Perp	3	0x3bdd280	node115-dobj2-6476120	exchange	112
 .data.rel.ro	0x6476260	str registerAndAssociateNamedOutcomeFromTemplate	4	0x3bdfd00	node115-vaults-relro-6476260	exchange	80
-.data.rel.ro	0x6476588	Location l1/src/qtys/mod.rs:847:1	3	0x2bf2ed0	node115-assets-site-6476588	assets	24
-.data.rel.ro	0x64765a0	Location l1/src/qtys/impl_ntl.rs:70:1	3	0x2bf2ed0	node115-assets-site-64765a0	assets	24
-.data.rel.ro	0x6476678	Location l1/src/spot_meta.rs:590:25	14	0x2bdf8f0	node115-assets-site-6476678	assets	24
-.data.rel.ro	0x64768a8	Location l1/src/perp_meta.rs:163:38	3	0x2bf2ed0	node115-assets-site-64768a8	assets	24
-.data.rel.ro	0x64768d8	Location l1/src/spot_meta.rs:119:33	21	0x2bdf8f0	node115-assets-site-64768d8	assets	24
-.data.rel.ro	0x64768f0	Location l1/src/spot_meta.rs:125:37	3	0x2c57090	node115-assets-site-64768f0	assets	24
-.data.rel.ro	0x6476a30	Location l1/src/spot_meta.rs:1055:9	3	0x2bdf8f0	node115-assets-site-6476a30	assets	24
-.data.rel.ro	0x6476b20	vtable or function table	8	0x2a8be00	node115-vaults-relro-6476b20	vaults	40
-.data.rel.ro	0x6476b48	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	8	0x2a8be00	node115-lib-deplocation-6476b48	foundation	24
-.data.rel.ro	0x6478138	vtable or function table	3	0x2bf2ed0	node115-core-dyn-debug-vtable-6478138	foundation	32
+.data.rel.ro	0x6476300	str l	1	0x4519220	node115-dobj2-6476300	foundation	160
+.data.rel.ro	0x6476588	Location l1/src/qtys/mod.rs:847:1	6	0x2a84e60	node115-assets-site-6476588	assets	24
+.data.rel.ro	0x64765a0	Location l1/src/qtys/impl_ntl.rs:70:1	6	0x2a84e60	node115-assets-site-64765a0	assets	24
+.data.rel.ro	0x6476678	Location l1/src/spot_meta.rs:590:25	28	0x2667140	node115-assets-site-6476678	assets	24
+.data.rel.ro	0x64768a8	Location l1/src/perp_meta.rs:163:38	9	0x2bf2ed0	node115-assets-site-64768a8	assets	24
+.data.rel.ro	0x64768d8	Location l1/src/spot_meta.rs:119:33	107	0x2667140	node115-assets-site-64768d8	assets	24
+.data.rel.ro	0x64768f0	Location l1/src/spot_meta.rs:125:37	19	0x2c53850	node115-assets-site-64768f0	assets	24
+.data.rel.ro	0x6476a30	Location l1/src/spot_meta.rs:1055:9	10	0x2bdf8f0	node115-assets-site-6476a30	assets	24
+.data.rel.ro	0x6476b20	vtable or function table	33	0x2a83ef0	node115-vaults-relro-6476b20	vaults	40
+.data.rel.ro	0x6476b48	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	33	0x2a83ef0	node115-lib-deplocation-6476b48	foundation	24
+.data.rel.ro	0x6478138	vtable or function table	6	0x2a84e60	node115-core-dyn-debug-vtable-6478138	foundation	32
 .data.rel.ro	0x6478240	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	2	0x3c2a060	node115-foundation-deplocation-6478240	foundation	24
-.data.rel.ro	0x64787c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	4	0x3c033f0	node115-serde-json-location-64787c8	foundation	24
-.data.rel.ro	0x64787e0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	17	0x3bf00b0	node115-foundation-deplocation-64787e0	foundation	24
+.data.rel.ro	0x6478258	Location l1/src/perp_meta.rs:287:28	3	0x2c4fe30	node115-assets-site-6478258	assets	24
+.data.rel.ro	0x64787c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	5	0x3be17d0	node115-serde-json-location-64787c8	foundation	24
+.data.rel.ro	0x64787e0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	20	0x3be17d0	node115-foundation-deplocation-64787e0	foundation	24
 .data.rel.ro	0x6479770	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	2	0x3c2a060	node115-foundation-deplocation-6479770	foundation	24
 .data.rel.ro	0x6479d30	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x3d4f010	node115-foundation-deplocation-6479d30	foundation	24
 .data.rel.ro	0x6479dd8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	1	0x3d4f010	node115-foundation-deplocation-6479dd8	foundation	24
@@ -405,45 +433,54 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x6481e00	vtable or function table	1	0x4111ac0	node115-fdc-expected-vtable-6481e00	exchange	32
 .data.rel.ro	0x6481e40	vtable or function table	1	0x4112920	node115-dobj5-6481e40	exchange	32
 .data.rel.ro	0x6481ea0	vtable or function table	1	0x411ac80	elf-data-core-dec24-w1-section-6481ea0	node-runtime	32
-.data.rel.ro	0x6483e08	Location l1/src/dex_registry/perp_dex.rs:29:29	3	0x2bf2ed0	node115-ob-foreign-location-6483e08	dex-registry	24
+.data.rel.ro	0x6483e08	Location l1/src/dex_registry/perp_dex.rs:29:29	6	0x2bf2ed0	node115-ob-foreign-location-6483e08	dex-registry	24
 .data.rel.ro	0x6483e20	Location l1/src/dex_registry/perp_dex.rs:34:33	12	0x2bdf8f0	node115-ob-foreign-location-6483e20	dex-registry	24
 .data.rel.ro	0x6483f48	str a	1	0x389c1d0	node115-vaults-relro-6483f48	foundation	48
-.data.rel.ro	0x6484140	vtable or function table	12	0x2bdf8f0			
-.data.rel.ro	0x6484870	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x4200260	node115-foundation-deplocation-6484870	foundation	24
-.data.rel.ro	0x6484888	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	4	0x4200260	node115-foundation-deplocation-6484888	foundation	24
-.data.rel.ro	0x6487460	Location l1/src/qtys/mod.rs:835:1	5	0x2c64870	node115-assets-site-6487460	assets	24
-.data.rel.ro	0x6487478	Location l1/src/qtys/impl_wei.rs:6:1	9	0x2a8be00	node115-assets-site-6487478	assets	24
+.data.rel.ro	0x6484038	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	2	0x2b7ca30	node115-foundation-deplocation-6484038	foundation	24
+.data.rel.ro	0x6484078	vtable or function table	2	0x2b7ca30			
+.data.rel.ro	0x6484140	vtable or function table	15	0x2bdf8f0			
+.data.rel.ro	0x6484870	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	3	0x4200260	node115-foundation-deplocation-6484870	foundation	24
+.data.rel.ro	0x6484888	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	5	0x4200260	node115-foundation-deplocation-6484888	foundation	24
+.data.rel.ro	0x6487460	Location l1/src/qtys/mod.rs:835:1	25	0x2a80930	node115-assets-site-6487460	assets	24
+.data.rel.ro	0x6487478	Location l1/src/qtys/impl_wei.rs:6:1	27	0x2a83ef0	node115-assets-site-6487478	assets	24
 .data.rel.ro	0x648afd8	str parent	1	0x4490cd0	node115-vaults-relro-648afd8	exchange	16
-.data.rel.ro	0x648b458	str dateTime	2	0x44622a0	node115-i11363-dobj-w1-648b458	dex-registry	112
+.data.rel.ro	0x648b458	str dateTime	4	0x4461d50	node115-i11363-dobj-w1-648b458	dex-registry	112
 .data.rel.ro	0x648b638	str side_names	1	0x4490cd0	node115-vaults-relro-648b638	exchange	16
 .data.rel.ro	0x648b648	str StandaloneOutcome	3	0x3f7ea60	node115-dobj2-648b648	foundation	48
 .data.rel.ro	0x648b978	Location l1/src/dex_registry/dex_registry.rs:37:48	3	0x2bdf8f0			
-.data.rel.ro	0x648b990	Location l1/src/dex_registry/clearinghouses.rs:11:29	39	0x2bdf8f0	node115-ob-foreign-location-648b990	dex-registry	24
-.data.rel.ro	0x648b9a8	Location l1/src/dex_registry/clearinghouses.rs:17:33	21	0x2bdf8f0	node115-ob-foreign-location-648b9a8	dex-registry	24
-.data.rel.ro	0x648b9c0	Location l1/src/qtys/mod.rs:834:1	3	0x2bdf8f0	node115-assets-site-648b9c0	assets	24
+.data.rel.ro	0x648b990	Location l1/src/dex_registry/clearinghouses.rs:11:29	73	0x2a82ea0	node115-ob-foreign-location-648b990	dex-registry	24
+.data.rel.ro	0x648b9a8	Location l1/src/dex_registry/clearinghouses.rs:17:33	29	0x2a82ea0	node115-ob-foreign-location-648b9a8	dex-registry	24
+.data.rel.ro	0x648b9c0	Location l1/src/qtys/mod.rs:834:1	6	0x2a82ea0	node115-assets-site-648b9c0	assets	24
+.data.rel.ro	0x648ba38	Location l1/src/qtys/mod.rs:847:1	4	0x2a82ea0	node115-assets-site-648ba38	assets	24
+.data.rel.ro	0x648ba50	Location l1/src/qtys/impl_ntl.rs:70:1	3	0x2a82ea0	node115-assets-site-648ba50	assets	24
 .data.rel.ro	0x648ba68	Location l1/src/qtys/impl_ntl.rs:26:1	3	0x2bdf8f0	node115-assets-site-648ba68	assets	24
 .data.rel.ro	0x648bd40	Location l1/src/qtys/mod.rs:833:1	3	0x2bdf8f0	node115-assets-site-648bd40	assets	24
-.data.rel.ro	0x648c498	vtable or function table	6	0x2bf2ed0	node115-vaults-relro-648c498	vaults	40
-.data.rel.ro	0x648c4c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	6	0x2bf2ed0	node115-lib-deplocation-648c4c0	foundation	24
-.data.rel.ro	0x648c5f8	vtable or function table	42	0x2bdf8f0	node115-bridge-refdata-648c5f8	bridge	32
+.data.rel.ro	0x648bfc0	Location l1/src/spot_meta.rs:590:25	3	0x2c25160	node115-assets-site-648bfc0	assets	24
+.data.rel.ro	0x648c498	vtable or function table	15	0x2a84e60	node115-vaults-relro-648c498	vaults	40
+.data.rel.ro	0x648c4c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	15	0x2a84e60	node115-lib-deplocation-648c4c0	foundation	24
+.data.rel.ro	0x648c598	vtable or function table	4	0x2a82ea0	node115-core-dyn-debug-vtable-648c598	foundation	32
+.data.rel.ro	0x648c5f8	vtable or function table	81	0x2a82ea0	node115-bridge-refdata-648c5f8	bridge	32
 .data.rel.ro	0x648c940	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x4490cd0	node115-foundation-deplocation-648c940	foundation	24
 .data.rel.ro	0x648cfe0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x4491020	node115-serde-json-location-648cfe0	foundation	24
-.data.rel.ro	0x648cff8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	2	0x4491020	node115-serde-json-location-648cff8	foundation	24
+.data.rel.ro	0x648cff8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	3	0x4490790	node115-serde-json-location-648cff8	foundation	24
 .data.rel.ro	0x648de00	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	1	0x4490cd0	node115-foundation-deplocation-648de00	foundation	24
 .data.rel.ro	0x648de40	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:747:42	1	0x4490a70	node115-serde-json-location-648de40	foundation	24
+.data.rel.ro	0x648f428	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x4519220	node115-serde-json-location-648f428	foundation	24
 .data.rel.ro	0x648f540	str failed to fill whole buffer	1	0x3d438a0	node115-sysroot-data-648f540	foundation	24
 .data.rel.ro	0x64914f0	Location l1/src/exchange/stake_requirement.rs:5:62	3	0x294ceb0	node115-exchange-site-64914f0	exchange	24
 .data.rel.ro	0x64929d8	str technical	3	0x4693690	node115-i11363-dobj-w1-64929d8	foundation	32
+.data.rel.ro	0x6492ef0	Location l1/src/simulate_panic.rs:10:13	1	0x2c71eb0	node115-l1-shared-location-6492ef0	l1-shared	24
+.data.rel.ro	0x6492f08	Location l1/src/spot_meta.rs:590:25	3	0x2667140	node115-assets-site-6492f08	assets	24
 .data.rel.ro	0x6492f20	str template:	1	0x448e890			
-.data.rel.ro	0x6493650	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/num/mod.rs:418:5	3	0x2c3d6a0	node115-lib-deplocation-6493650	foundation	24
+.data.rel.ro	0x6493650	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/num/mod.rs:418:5	13	0x2a82ea0	node115-lib-deplocation-6493650	foundation	24
 .data.rel.ro	0x6493668	Location l1/src/exchange/impl_ledger.rs:1812:45	1	0x46dbba0	node115-exchange-site-6493668	exchange	24
 .data.rel.ro	0x6493860	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1979:9	8	0x4648350	node115-foundation-deplocation-6493860	foundation	24
 .data.rel.ro	0x6493890	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1989:9	8	0x4648350	node115-foundation-deplocation-6493890	foundation	24
-.data.rel.ro	0x6493a00	Location l1/src/qtys/impl_ntl.rs:683:1	4	0x5594f60	node115-assets-site-6493a00	assets	24
-.data.rel.ro	0x6493ad0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	23	0x3692600	node115-foundation-deplocation-6493ad0	foundation	24
+.data.rel.ro	0x6493a00	Location l1/src/qtys/impl_ntl.rs:683:1	25	0x2a82ea0	node115-assets-site-6493a00	assets	24
+.data.rel.ro	0x6493ad0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	27	0x3692600	node115-foundation-deplocation-6493ad0	foundation	24
 .data.rel.ro	0x6493b18	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:524:42	2	0x4658ca0	node115-serde-json-location-6493b18	foundation	24
-.data.rel.ro	0x6493b30	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26	16	0x2c343b0	node115-ob-foreign-location-6493b30	orderbook	24
-.data.rel.ro	0x6497718	str failed to fill whole buffer	34	0x4827e70	node115-sysroot-data-6497718	foundation	24
+.data.rel.ro	0x6493b30	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26	33	0x2667140	node115-ob-foreign-location-6493b30	orderbook	24
+.data.rel.ro	0x6497718	str failed to fill whole buffer	35	0x4827e70	node115-sysroot-data-6497718	foundation	24
 .data.rel.ro	0x64978f0	pointer table	3	0x483ae60			
 .data.rel.ro	0x64978f8	vtable or function table	58	0x47dd890	node115-bridge-length-64978f8	bridge	32
 .data.rel.ro	0x6497b58	str struct BolePool with 22 elements	2	0x47dd890	node115-dobj2-6497b58	exchange	16
@@ -477,10 +514,10 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x649a298	str struct variant TemplateRole::QuestionOutcome with 1 element	2	0x484b620	node115-vaults-relro-649a298	exchange	16
 .data.rel.ro	0x649a358	pointer table	7	0x47d3140	node115-ob-ptr-649a358	orderbook	32
 .data.rel.ro	0x649a368	data without a pointer first	7	0x47d3140	node115-ob-ptr-649a358	orderbook	32
-.data.rel.ro	0x649a3a8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	34	0x4827e70	node115-foundation-deplocation-649a3a8	foundation	24
-.data.rel.ro	0x649a3c0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	34	0x4827e70	node115-foundation-deplocation-649a3c0	foundation	24
-.data.rel.ro	0x649a3d8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	15	0x48f2e00	node115-foundation-deplocation-649a3d8	foundation	24
-.data.rel.ro	0x649a3f0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	34	0x4827e70	node115-foundation-deplocation-649a3f0	foundation	24
+.data.rel.ro	0x649a3a8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	35	0x4827e70	node115-foundation-deplocation-649a3a8	foundation	24
+.data.rel.ro	0x649a3c0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	35	0x4827e70	node115-foundation-deplocation-649a3c0	foundation	24
+.data.rel.ro	0x649a3d8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	16	0x48f2e00	node115-foundation-deplocation-649a3d8	foundation	24
+.data.rel.ro	0x649a3f0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	35	0x4827e70	node115-foundation-deplocation-649a3f0	foundation	24
 .data.rel.ro	0x649a408	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:593:61	2	0x48aa150	node115-foundation-deplocation-649a408	foundation	24
 .data.rel.ro	0x649a8d8	vtable or function table	1	0x4814850	node115-vaults-relro-649a8d8	foundation	32
 .data.rel.ro	0x649aa78	vtable or function table	1	0x4836ba0	node115-vaults-relro-649aa78	foundation	32
@@ -496,6 +533,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x649c238	str d	2	0x4d6ae30	node115-dobj4-649c238	exchange	176
 .data.rel.ro	0x649c2f8	str Perp	2	0x4d6b270	node115-dobj2-649c2f8	exchange	112
 .data.rel.ro	0x649c398	str registerAndAssociateNamedOutcomeFromTemplate	2	0x4d6c110	node115-vaults-relro-649c398	exchange	80
+.data.rel.ro	0x649cbf0	Location base/src/l1_map/entry.rs:60:13	2	0x55c6460	node115-foundation-location-649cbf0	foundation	24
 .data.rel.ro	0x649cc08	Location base/src/l1_map/entry.rs:64:17	2	0x559ac10	node115-foundation-location-649cc08	foundation	24
 .data.rel.ro	0x649ceb0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x4d79af0	node115-foundation-deplocation-649ceb0	foundation	24
 .data.rel.ro	0x649cec8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	9	0x4d79af0	node115-foundation-deplocation-649cec8	foundation	24
@@ -504,35 +542,47 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x649dd58	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:173:36	2	0x54a9c70	node115-foundation-deplocation-649dd58	foundation	24
 .data.rel.ro	0x649e8b8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:2489:9	4	0x48038a0	node115-i11363-dobj-w1-649e8b8	foundation	24
 .data.rel.ro	0x649e918	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26	2	0x54cfa90	node115-ob-foreign-location-649e918	orderbook	24
+.data.rel.ro	0x649e948	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs:59:35	2	0x5582180	node115-fees-dataobj-649e948	fees	24
 .data.rel.ro	0x649ea60	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169:43	4	0x48038a0	node115-i11363-dobj-w1-649ea60	foundation	24
+.data.rel.ro	0x649eb08	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:88:9	2	0x5582180	node115-fees-dataobj-649eb08	fees	24
+.data.rel.ro	0x649eb20	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:89:9	2	0x5582180	node115-fees-dataobj-649eb20	fees	24
+.data.rel.ro	0x649eb38	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:1886:29	2	0x5582180	node115-fees-dataobj-649eb38	fees	24
 .data.rel.ro	0x649ebf8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:2505:9	2	0x54a9c70			
 .data.rel.ro	0x64a0de0	Location l1/src/exchange/stake_requirement.rs:5:62	2	0x5b7a610	node115-exchange-site-64a0de0	exchange	24
 .data.rel.ro	0x64a0f90	str technical	2	0x50b7ef0	node115-i11363-dobj-w1-64a0f90	foundation	32
 .data.rel.ro	0x64a12c8	Location l1/src/qtys/mod.rs:833:1	4	0x54a9c70	node115-assets-site-64a12c8	assets	24
-.data.rel.ro	0x64a12e0	Location l1/src/qtys/mod.rs:847:1	4	0x54a9c70	node115-assets-site-64a12e0	assets	24
+.data.rel.ro	0x64a12e0	Location l1/src/qtys/mod.rs:847:1	14	0x54a9c70	node115-assets-site-64a12e0	assets	24
 .data.rel.ro	0x64a12f8	Location l1/src/qtys/mod.rs:834:1	3	0x54a9c70	node115-assets-site-64a12f8	assets	24
-.data.rel.ro	0x64a1310	Location l1/src/qtys/impl_ntl.rs:70:1	4	0x5570660	node115-assets-site-64a1310	assets	24
-.data.rel.ro	0x64a19d0	vtable or function table	4	0x54a9c70	node115-core-dyn-debug-vtable-64a19d0	foundation	32
+.data.rel.ro	0x64a1310	Location l1/src/qtys/impl_ntl.rs:70:1	5	0x5570660	node115-assets-site-64a1310	assets	24
+.data.rel.ro	0x64a1340	Location l1/src/qtys/impl_ntl.rs:16:1	2	0x560dd90	node115-assets-site-64a1340	assets	24
+.data.rel.ro	0x64a19d0	vtable or function table	14	0x54a9c70	node115-core-dyn-debug-vtable-64a19d0	foundation	32
 .data.rel.ro	0x64a1e58	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1979:9	1	0x5011ae0	node115-foundation-deplocation-64a1e58	foundation	24
 .data.rel.ro	0x64a1e88	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:1989:9	1	0x5011ae0	node115-foundation-deplocation-64a1e88	foundation	24
-.data.rel.ro	0x64a1eb8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	17	0x4d79af0	node115-foundation-deplocation-64a1eb8	foundation	24
-.data.rel.ro	0x64a3b78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x5184750	node115-serde-json-location-64a3b78	foundation	24
-.data.rel.ro	0x64a3b90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x5184750	node115-serde-json-location-64a3b90	foundation	24
-.data.rel.ro	0x64a3eb8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	8	0x5209260	node115-i11363-dobj-w1-64a3eb8	foundation	24
+.data.rel.ro	0x64a1eb8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	22	0x4d79af0	node115-foundation-deplocation-64a1eb8	foundation	24
+.data.rel.ro	0x64a3b78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x51778e0	node115-serde-json-location-64a3b78	foundation	24
+.data.rel.ro	0x64a3b90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	2	0x51778e0	node115-serde-json-location-64a3b90	foundation	24
+.data.rel.ro	0x64a3eb8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	10	0x5209260	node115-i11363-dobj-w1-64a3eb8	foundation	24
 .data.rel.ro	0x64a3ed0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:747:42	1	0x51899c0	node115-serde-json-location-64a3ed0	foundation	24
 .data.rel.ro	0x64a3ee8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:768:42	2	0x51833f0	node115-serde-json-location-64a3ee8	foundation	24
 .data.rel.ro	0x64a46c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17	1	0x52a7fc0	node115-l1-shared-deplocation-64a46c8	l1-shared	24
 .data.rel.ro	0x64a7f50	Location l1/src/exchange/impl_global.rs:974:46	2	0x54ccef0	node115-exchange-site-64a7f50	exchange	24
 .data.rel.ro	0x64a7f68	vtable or function table	4	0x53d6b30	node115-staking-relro-64a7f68	staking	40
 .data.rel.ro	0x64a7f90	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	4	0x53d6b30	node115-lib-deplocation-64a7f90	foundation	24
-.data.rel.ro	0x64a8048	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x537de20	node115-serde-json-location-64a8048	foundation	24
-.data.rel.ro	0x64a8078	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	2	0x537de20	node115-foundation-deplocation-64a8078	foundation	24
+.data.rel.ro	0x64a8048	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	3	0x537ca60	node115-serde-json-location-64a8048	foundation	24
+.data.rel.ro	0x64a8078	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	3	0x537ca60	node115-foundation-deplocation-64a8078	foundation	24
 .data.rel.ro	0x64a9890	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs:82:9	2	0x5570660	node115-lib-deplocation-64a9890	foundation	24
-.data.rel.ro	0x64aa080	str dateTime	1	0x5478dd0	node115-i11363-dobj-w1-64aa080	dex-registry	112
+.data.rel.ro	0x64a98c0	vtable or function table	2	0x5601e50			
+.data.rel.ro	0x64a9900	Location l1/src/qtys/mod.rs:847:1	13	0x54df920	node115-assets-site-64a9900	assets	24
+.data.rel.ro	0x64a9918	Location l1/src/qtys/impl_ntl.rs:70:1	1	0x5580d10	node115-assets-site-64a9918	assets	24
+.data.rel.ro	0x64aa080	str dateTime	2	0x5478b20	node115-i11363-dobj-w1-64aa080	dex-registry	112
 .data.rel.ro	0x64aa178	str StandaloneOutcome	1	0x54797f0	node115-dobj2-64aa178	exchange	48
 .data.rel.ro	0x64aa1a8	Location l1/src/clearinghouse/oracle/oracle.rs:433:18	4	0x54db9a0	node115-risk-location-64aa1a8	risk	24
 .data.rel.ro	0x64aa1c0	Location l1/src/clearinghouse/oracle/oracle.rs:438:18	2	0x54a9c70	node115-risk-location-64aa1c0	risk	24
+.data.rel.ro	0x64aa1d8	Location l1/src/evm/hyper_evm.rs:182:62	2	0x5601e50			
 .data.rel.ro	0x64aa278	Location l1/src/exchange/exchange.rs:607:17	2	0x5a6c8f0	node115-exchange-site-64aa278	exchange	24
+.data.rel.ro	0x64aa2c0	Location l1/src/qtys/mod.rs:833:1	4	0x5560d60	node115-assets-site-64aa2c0	assets	24
+.data.rel.ro	0x64aa398	Location l1/src/qtys/mod.rs:835:1	4	0x55ffc90	node115-assets-site-64aa398	assets	24
+.data.rel.ro	0x64aa3b0	Location l1/src/qtys/mod.rs:834:1	6	0x5560d60	node115-assets-site-64aa3b0	assets	24
 .data.rel.ro	0x64aa3e0	Location l1/src/exchange/impl_vault.rs:154:63	2	0x559ac10	node115-exchange-site-64aa3e0	exchange	24
 .data.rel.ro	0x64aa3f8	Location l1/src/exchange/impl_vault.rs:314:67	2	0x5594f60	node115-exchange-site-64aa3f8	exchange	24
 .data.rel.ro	0x64aa410	Location l1/src/exchange/impl_vault.rs:349:74	2	0x5594f60	node115-exchange-site-64aa410	exchange	24
@@ -546,7 +596,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x64aa4e8	Location l1/src/exchange/impl_outcome.rs:355:50	10	0x5554660	node115-exchange-site-64aa4e8	exchange	24
 .data.rel.ro	0x64aa500	Location l1/src/exchange/impl_trading.rs:401:86	4	0x55f7090	node115-exchange-site-64aa500	exchange	24
 .data.rel.ro	0x64aa518	Location l1/src/exchange/impl_trading.rs:903:14	2	0x5570660	node115-exchange-site-64aa518	exchange	24
-.data.rel.ro	0x64aa530	Location l1/src/spot_meta.rs:590:25	8	0x547d430	node115-assets-site-64aa530	assets	24
+.data.rel.ro	0x64aa530	Location l1/src/spot_meta.rs:590:25	14	0x547d430	node115-assets-site-64aa530	assets	24
 .data.rel.ro	0x64aa548	Location l1/src/exchange/impl_spot_deploy.rs:471:35	2	0x55cbcc0	node115-exchange-site-64aa548	exchange	24
 .data.rel.ro	0x64aa560	Location l1/src/exchange/impl_spot_deploy.rs:476:18	2	0x55cbcc0	node115-exchange-site-64aa560	exchange	24
 .data.rel.ro	0x64aa578	Location l1/src/exchange/impl_spot_deploy.rs:484:18	2	0x55cbcc0	node115-exchange-site-64aa578	exchange	24
@@ -557,16 +607,19 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x64aa5f0	Location l1/src/exchange/simulate_portfolio_margin.rs:113:30	1	0x55e3770	node115-exchange-site-64aa5f0	exchange	24
 .data.rel.ro	0x64aa608	Location l1/src/exchange/simulate_portfolio_margin.rs:127:53	1	0x55e3770	node115-exchange-site-64aa608	exchange	24
 .data.rel.ro	0x64aa620	Location l1/src/exchange/simulate_portfolio_margin.rs:130:48	1	0x55e3770	node115-exchange-site-64aa620	exchange	24
-.data.rel.ro	0x64aa638	Location l1/src/asset/pdi.rs:32:14	4	0x54a9c70	node115-assets-site-64aa638	assets	24
+.data.rel.ro	0x64aa638	Location l1/src/asset/pdi.rs:32:14	10	0x54a9c70	node115-assets-site-64aa638	assets	24
+.data.rel.ro	0x64aa650	Location l1/src/exchange/end_block.rs:194:32	2	0x5601e50	node115-exchange-site-64aa650	exchange	24
 .data.rel.ro	0x64aa668	Location l1/src/exchange/impl_bole.rs:547:43	2	0x54a9c70	node115-exchange-site-64aa668	exchange	24
 .data.rel.ro	0x64aa680	Location l1/src/exchange/impl_user.rs:195:40	2	0x560fa10	node115-exchange-site-64aa680	exchange	24
-.data.rel.ro	0x64aa698	vtable or function table	10	0x54a9c70	node115-once-family-64aa698	foundation	40
-.data.rel.ro	0x64aa6c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	10	0x54a9c70	node115-once-family-64aa6c0	foundation	24
+.data.rel.ro	0x64aa698	vtable or function table	19	0x54a9c70	node115-once-family-64aa698	foundation	40
+.data.rel.ro	0x64aa6c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	19	0x54a9c70	node115-once-family-64aa6c0	foundation	24
 .data.rel.ro	0x64aa6d8	vtable or function table	2	0x54a9c70	node115-once-family-64aa6d8	foundation	40
 .data.rel.ro	0x64aa860	Location base/src/bucket_guard.rs:118:21	2	0x54a9c70	node115-foundation-location-64aa860	foundation	24
+.data.rel.ro	0x64aad80	vtable or function table	2	0x5601e50			
 .data.rel.ro	0x64aae40	vtable or function table	2	0x55cbcc0			
-.data.rel.ro	0x64ab5d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	4	0x547cff0	node115-foundation-deplocation-64ab5d0	foundation	24
-.data.rel.ro	0x64ab600	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	12	0x547cff0	node115-foundation-deplocation-64ab600	foundation	24
+.data.rel.ro	0x64aae60	vtable or function table	13	0x54df920	node115-core-dyn-debug-vtable-64aae60	assets	32
+.data.rel.ro	0x64ab5d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	5	0x547cff0	node115-foundation-deplocation-64ab5d0	foundation	24
+.data.rel.ro	0x64ab600	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	16	0x547a100	node115-foundation-deplocation-64ab600	foundation	24
 .data.rel.ro	0x64ab868	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:747:42	1	0x547cd90	node115-serde-json-location-64ab868	foundation	24
 .data.rel.ro	0x64ab8b0	pointer table	2	0x543ef80			
 .data.rel.ro	0x64abe50	vtable or function table	1	0x573e1b0	node115-i11363-dobj-w1-64abe50	exchange	32
@@ -580,38 +633,39 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x64b0240	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1716:31	1	0x572b360	node115-foundation-deplocation-64b0240	foundation	24
 .data.rel.ro	0x64b0270	str failed to fill whole buffer	1	0x57c2bc0	node115-sysroot-data-64b0270	foundation	24
 .data.rel.ro	0x64b0d08	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:971:9	2	0x57f0120	node115-foundation-deplocation-64b0d08	foundation	24
+.data.rel.ro	0x64b0f90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:202:26	4	0x5560d60	node115-fees-dataobj-64b0f90	fees	24
 .data.rel.ro	0x64b4c50	vtable or function table	1	0x47e2390	node115-vaults-relro-64b4c50	foundation	32
 .data.rel.ro	0x64b6618	Location l1/src/qtys/mod.rs:835:1	2	0x55cf5d0	node115-assets-site-64b6618	assets	24
-.data.rel.ro	0x64b6648	Location l1/src/books.rs:14:16	4	0x54a9c70	node115-ob-location-64b6648	orderbook	24
-.data.rel.ro	0x64b6660	Location l1/src/books.rs:19:47	16	0x54a9c70	node115-ob-location-64b6660	orderbook	24
+.data.rel.ro	0x64b6648	Location l1/src/books.rs:14:16	8	0x54a9c70	node115-ob-location-64b6648	orderbook	24
+.data.rel.ro	0x64b6660	Location l1/src/books.rs:19:47	22	0x54a9c70	node115-ob-location-64b6660	orderbook	24
 .data.rel.ro	0x64b66c8	Location l1/src/qtys/mod.rs:848:1	2	0x5939610	node115-assets-site-64b66c8	assets	24
 .data.rel.ro	0x64b6790	vtable or function table	2	0x5939610	node115-core-dyn-debug-vtable-64b6790	foundation	32
-.data.rel.ro	0x64b6bc0	vtable or function table	2	0x5941020	node115-dobj5-64b6bc0	exchange	32
-.data.rel.ro	0x64b6be0	vtable or function table	2	0x5941020	node115-ob-debug-vtable-64b6be0	orderbook	32
-.data.rel.ro	0x64b6c00	vtable or function table	1	0x5941850			
-.data.rel.ro	0x64b6c20	vtable or function table	1	0x5941020			
 .data.rel.ro	0x64b6cd8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x58de770	node115-serde-json-location-64b6cd8	foundation	24
-.data.rel.ro	0x64b7cf8	str enabled	2	0x59fdb30	node115-dobj2-64b7cf8	exchange	48
 .data.rel.ro	0x64b7ff8	Location l1/src/exchange/impl_bole.rs:384:35	1	0x5a31270	node115-exchange-site-64b7ff8	exchange	24
-.data.rel.ro	0x64bab10	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x5a0a6a0	node115-serde-json-location-64bab10	foundation	24
-.data.rel.ro	0x64bab28	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	2	0x5a09eb0	node115-foundation-deplocation-64bab28	foundation	24
+.data.rel.ro	0x64bab10	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x5a0a6a0	node115-serde-json-location-64bab10	foundation	24
+.data.rel.ro	0x64bab28	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	3	0x5a09eb0	node115-foundation-deplocation-64bab28	foundation	24
 .data.rel.ro	0x64bc590	Location l1/src/spot_meta.rs:590:25	2	0x5af2180	node115-assets-site-64bc590	assets	24
 .data.rel.ro	0x64bc7e8	Location l1/src/qtys/mod.rs:831:1	2	0x5af2180	node115-assets-site-64bc7e8	assets	24
 .data.rel.ro	0x64bcba8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x5af02c0	node115-serde-json-location-64bcba8	foundation	24
 .rodata	0x4325c4	constant or table	142	0x1850600	node115-i11363-dobj-w1-4325c4	foundation	20
-.rodata	0x433517	constant or table	1	0x448e890	node115-i11363-dobj-w1-433517	foundation	3
-.rodata	0x43351a	constant or table	166	0x1850600	node115-i11363-dobj-w1-43351a	foundation	22
+.rodata	0x432bcb	constant or table	2	0x2a83ef0	elf-data-core-dec24-w1-literal-432bcb	dex-registry	23
+.rodata	0x433517	constant or table	2	0x2667140	node115-i11363-dobj-w1-433517	foundation	3
+.rodata	0x43351a	constant or table	169	0x1850600	node115-i11363-dobj-w1-43351a	foundation	22
+.rodata	0x434a84	constant or table	3	0x2c425d0			
+.rodata	0x438c95	constant or table	2	0x2a83ef0	elf-data-core-dec24-w1-literal-438c95	dex-registry	25
 .rodata	0x43d137	constant or table	3	0x2c5cce0			
 .rodata	0x446a6b	constant or table	3	0x180ac80	node115-i11363-dobj-w1-446a6b	foundation	31
 .rodata	0x4481b6	constant or table	3	0x2bdf8f0			
 .rodata	0x449f16	constant or table	1	0x4492f10			
 .rodata	0x44f07a	constant or table	14	0x183c570	node115-i11363-dobj-w1-44f07a	foundation	30
-.rodata	0x450170	constant or table	20	0x2bdf8f0	node115-i11363-dobj-w1-450170	foundation	16
+.rodata	0x450170	constant or table	71	0x2667140	node115-i11363-dobj-w1-450170	foundation	16
+.rodata	0x450180	constant or table	3	0x2bec9d0	node115-i11363-dobj-w1-450180	foundation	16
 .rodata	0x450260	text default_hip3_lim	5	0x2baaea0	node115-dobj3-450260	exchange	16
 .rodata	0x450590	text user_to_evm_to_l	5	0x2baaea0	node115-dobj3-450590	exchange	16
 .rodata	0x4505a0	text ploy_gas_auction	5	0x2baaea0	node115-dobj3-4505a0	exchange	16
 .rodata	0x4505b0	text ng_err_dur_guard	5	0x2baaea0	node115-dobj3-4505b0	exchange	16
 .rodata	0x4505c0	text reserve_accumula	5	0x2baaea0	node115-dobj3-4505c0	exchange	16
+.rodata	0x4507f0	constant or table	2	0x5601e50	elf-data-core-dec24-w1-literal-4507f0	foundation	16
 .rodata	0x450870	text teUnifiedAccount	5	0x23c65f0	elf-data-core-dec24-w1-literal-450870	exchange	16
 .rodata	0x450bb0	text teDexAbstraction	5	0x23c65f0	elf-data-core-dec24-w1-literal-450bb0	exchange	16
 .rodata	0x450ca0	text 1_stream_tracker	5	0x2baaea0	node115-dobj3-450ca0	exchange	16
@@ -619,21 +673,27 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x450cc0	text register_token_g	5	0x2baaea0	node115-dobj3-450cc0	exchange	16
 .rodata	0x450cd0	text post_only_until_	5	0x2baaea0	node115-dobj3-450cd0	exchange	16
 .rodata	0x450ce0	text user_to_display_	5	0x2baaea0	node115-dobj3-450ce0	exchange	16
-.rodata	0x450f10	constant or table	3	0x2bdf8f0	node115-i3915-rodata-450f10	orderbook	16
-.rodata	0x450f30	text reduce_only_oids	2	0x5941020	node115-i11363-dobj-w1-450f30	foundation	16
+.rodata	0x450e80	constant or table	3	0x2bfb080	elf-data-core-dec24-w1-literal-450e80	vaults	16
+.rodata	0x450f10	constant or table	6	0x2bdf8f0	node115-i3915-rodata-450f10	orderbook	16
+.rodata	0x450f20	text ................	12	0x2bfb080	node115-i3914-dobj-450f20	evm-rpc	16
 .rodata	0x450ff0	constant or table	5	0x2baaea0	node115-i11363-dobj-w1-450ff0	staking	16
 .rodata	0x451000	constant or table	5	0x2baaea0	node115-dobj3-451000	exchange	16
 .rodata	0x451010	constant or table	5	0x2baaea0	node115-dobj3-451010	exchange	16
-.rodata	0x451210	constant or table	20	0x2bdf8f0	node115-i11363-dobj-w1-451210	foundation	16
+.rodata	0x451210	constant or table	71	0x2667140	node115-i11363-dobj-w1-451210	foundation	16
 .rodata	0x451370	constant or table	5	0x2baaea0	node115-dobj3-451370	exchange	16
 .rodata	0x451380	text user_to_evm_stat	5	0x2baaea0	node115-dobj3-451380	exchange	16
+.rodata	0x451390	constant or table	3	0x2bfb080	node115-i3914-dobj-451390	l1-shared	16
 .rodata	0x4516a0	text nly_until_height	5	0x2baaea0	node115-dobj3-4516a0	exchange	16
 .rodata	0x4516b0	text perp_deploy_gas_	5	0x2baaea0	node115-dobj3-4516b0	exchange	16
 .rodata	0x4516c0	constant or table	5	0x2baaea0	node115-dobj3-4516c0	exchange	16
 .rodata	0x4518f0	constant or table	12	0x2a8a000	node115-dobj6-4518f0	exchange	16
 .rodata	0x451cc0	text ault_hip3_limits	5	0x2baaea0	node115-dobj3-451cc0	exchange	16
 .rodata	0x451cd0	text hip3_stale_mark_	5	0x2baaea0	node115-dobj3-451cd0	exchange	16
+.rodata	0x451ce0	constant or table	9	0x2bfd360			
 .rodata	0x451f30	constant or table	1	0x448d7b0	node115-rocksdb-451f30	foundation	16
+.rodata	0x452020	constant or table	3	0x2c51ab0	node115-agy-storage-data-w4-452020	storage	16
+.rodata	0x452030	constant or table	15	0x2a89500	elf-data-core-dec24-w1-literal-452030	vaults	16
+.rodata	0x452040	constant or table	15	0x2a89500	elf-data-core-dec24-w1-literal-452040	vaults	16
 .rodata	0x452090	text max_order_distan	5	0x2baaea0	node115-dobj3-452090	exchange	16
 .rodata	0x4520a0	text allowed_liquidat	5	0x2baaea0	node115-dobj3-4520a0	exchange	16
 .rodata	0x452430	constant or table	5	0x2baaea0	node115-dobj3-452430	exchange	16
@@ -642,6 +702,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x452460	constant or table	5	0x2baaea0	node115-dobj3-452460	exchange	16
 .rodata	0x4527c0	text m_system_balance	5	0x2baaea0	node115-dobj3-4527c0	exchange	16
 .rodata	0x4527d0	constant or table	5	0x2baaea0	node115-dobj3-4527d0	exchange	16
+.rodata	0x452990	constant or table	2	0x5601e50	node115-rocksdb-452990	foundation	16
 .rodata	0x452a10	text invalid Duration	6	0x1839480	node115-i11363-dobj-w1-452a10	foundation	16
 .rodata	0x452ad0	text _account_tracker	5	0x2baaea0	node115-dobj3-452ad0	exchange	16
 .rodata	0x452e20	text owed_liquidators	5	0x2baaea0	node115-dobj3-452e20	exchange	16
@@ -653,15 +714,17 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x4534e0	text lock_logic_guard	5	0x2baaea0	node115-dobj3-4534e0	exchange	16
 .rodata	0x4534f0	text _perp_dex_limits	5	0x2baaea0	node115-dobj3-4534f0	exchange	16
 .rodata	0x453500	text user_to_schedule	5	0x2baaea0	node115-dobj3-453500	exchange	16
-.rodata	0x453520	constant or table	3	0x2bdf8f0	node115-i3914-dobj-453520	l1-shared	16
+.rodata	0x453520	constant or table	4	0x2bdf8f0	node115-i3914-dobj-453520	l1-shared	16
 .rodata	0x453530	constant or table	4	0x2bdf8f0	node115-transport-4of4-data-453530	transport	16
 .rodata	0x453700	constant or table	8	0x182a3c0	elf-data-core-dec24-w1-literal-453700	exchange	16
 .rodata	0x453790	text ActivateUnifiedA	5	0x23c65f0	elf-data-core-dec24-w1-literal-453790	exchange	16
+.rodata	0x4537f0	constant or table	3	0x2c51ab0	node115-agy-storage-data-w4-4537f0	storage	16
 .rodata	0x453860	text traction_enabled	5	0x2baaea0	node115-dobj3-453860	exchange	16
 .rodata	0x453870	text dex_abstraction_	5	0x2baaea0	node115-dobj3-453870	exchange	16
 .rodata	0x453880	text ay_account_value	5	0x2baaea0	node115-dobj3-453880	exchange	16
 .rodata	0x453890	constant or table	3	0x2bdf8f0			
 .rodata	0x453ae0	constant or table	12	0x1850600	node115-dobj3-453ae0	exchange	16
+.rodata	0x453b70	constant or table	3	0x2bfd360	elf-data-core-dec24-w1-literal-453b70	fees	16
 .rodata	0x453c60	text ndex_update_time	3	0x2b98e20	node115-i11363-dobj-w1-453c60	exchange	16
 .rodata	0x453cb0	constant or table	5	0x2baaea0	node115-dobj3-453cb0	exchange	16
 .rodata	0x453cc0	text ed_freeze_height	5	0x2baaea0	node115-dobj3-453cc0	exchange	16
@@ -671,7 +734,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x4540a0	text validator_l1_vot	5	0x2baaea0	node115-dobj3-4540a0	exchange	16
 .rodata	0x454320	text token_to_genesis	3	0x22e6ba0	elf-data-core-dec24-w1-literal-454320	foundation	16
 .rodata	0x4543b0	text begin_block_logi	5	0x2baaea0	node115-dobj3-4543b0	exchange	16
-.rodata	0x4543c0	constant or table	6	0x2bdf8f0	elf-data-core-dec24-w1-literal-4543c0	fees	16
+.rodata	0x4543c0	constant or table	7	0x2bdf8f0	elf-data-core-dec24-w1-literal-4543c0	fees	16
 .rodata	0x454730	text default_perp_dex	5	0x2baaea0	node115-dobj3-454730	exchange	16
 .rodata	0x454790	constant or table	1	0x448d7b0			
 .rodata	0x4547a0	constant or table	1	0x448d7b0			
@@ -679,17 +742,23 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x4549e0	text ActivateDexAbstr	5	0x23c65f0	elf-data-core-dec24-w1-literal-4549e0	exchange	16
 .rodata	0x454ab0	text l1_wei_remaining	5	0x2baaea0	node115-dobj3-454ab0	exchange	16
 .rodata	0x454ac0	text last_hlp_cancel_	5	0x2baaea0	node115-dobj3-454ac0	exchange	16
+.rodata	0x454ad0	constant or table	3	0x2c47660			
 .rodata	0x454ca0	constant or table	8	0x182a3c0	elf-data-core-dec24-w1-literal-454ca0	exchange	16
+.rodata	0x454dc0	constant or table	15	0x2a89500	elf-data-core-dec24-w1-literal-454dc0	vaults	16
 .rodata	0x454e10	text scheduled_freeze	5	0x2baaea0	node115-dobj3-454e10	exchange	16
 .rodata	0x454e20	text funding_err_dur_	5	0x2baaea0	node115-dobj3-454e20	exchange	16
 .rodata	0x455170	text hlp_start_of_day	5	0x2baaea0	node115-dobj3-455170	exchange	16
 .rodata	0x455180	constant or table	5	0x2baaea0	node115-dobj3-455180	exchange	16
 .rodata	0x4551a0	text 1844674407370955	3	0x2c5cce0			
+.rodata	0x4551b0	constant or table	3	0x2c767d0			
 .rodata	0x4551f0	text nRequestsSurplus	1	0x2ed62e0	node115-dobj4-4551f0	exchange	16
 .rodata	0x455380	constant or table	5	0x2baaea0	elf-data-core-dec24-w1-literal-455380	risk	16
+.rodata	0x4553c4	constant or table	6	0x2c4fe30	node115-serialization-diagnostics-4553c0	serialization	16
+.rodata	0x4553cc	constant or table	6	0x2c4fe30	node115-serialization-diagnostics-4553c0	serialization	16
 .rodata	0x4554b0	text initial_usdc_evm	5	0x2baaea0	node115-dobj3-4554b0	exchange	16
 .rodata	0x4554c0	text partial_liquidat	5	0x2baaea0	node115-dobj3-4554c0	exchange	16
 .rodata	0x4554d0	text staking_link_tra	5	0x2baaea0	node115-dobj3-4554d0	exchange	16
+.rodata	0x4554f0	constant or table	1	0x2c71eb0			
 .rodata	0x4557d0	text tionFromTemplate	5	0x2749410	node115-i11363-dobj-w1-4557d0	exchange	16
 .rodata	0x455800	constant or table	3	0x2a8a000			
 .rodata	0x455820	text last_index_updat	3	0x2b98e20	node115-i11363-dobj-w1-455820	exchange	16
@@ -703,48 +772,70 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x456130	text spot_twap_tracke	5	0x2baaea0	node115-dobj3-456130	exchange	16
 .rodata	0x456140	text ance_from_anchor	5	0x2baaea0	node115-dobj3-456140	exchange	16
 .rodata	0x456150	text funding_distribu	5	0x2baaea0	node115-dobj3-456150	exchange	16
+.rodata	0x4564b0	constant or table	3	0x2c425d0			
 .rodata	0x456700	constant or table	3	0x26a1db0	elf-data-core-dec24-w1-literal-456700	exchange	16
+.rodata	0x456790	constant or table	15	0x2a89500	elf-data-core-dec24-w1-literal-456790	vaults	16
 .rodata	0x456810	text multi_sig_tracke	5	0x2baaea0	node115-dobj3-456810	exchange	16
 .rodata	0x456be0	text invalid question	1	0x3c08a60			
 .rodata	0x457960	text tuple struct Res	2	0x2d4a240	elf-data-core-dec24-w1-literal-457960	exchange	32
+.rodata	0x457d20	constant or table	3	0x2bfd360	node115-dobj4-457d20	consensus	32
+.rodata	0x457d28	constant or table	3	0x2bfd360	node115-dobj4-457d20	consensus	32
+.rodata	0x457d30	constant or table	3	0x2bfd360	node115-dobj4-457d20	consensus	32
 .rodata	0x457ee0	text assertion failed	4	0x24c0ee0	node115-i11363-dobj-w1-457ee0	foundation	32
 .rodata	0x457f80	constant or table	2	0x2bdf8f0	node115-i11363-dobj-w1-457f80	foundation	32
+.rodata	0x458280	text quote token pric	3	0x2c52d30			
+.rodata	0x458420	constant or table	3	0x2c01920			
+.rodata	0x458430	constant or table	3	0x2c01920			
 .rodata	0x458500	text too many outcome	1	0x3c0a180			
-.rodata	0x458cd0	constant or table	3	0x2c6b3b0	node115-aw-rodata-low-458cd0	assets	8
-.rodata	0x458cd8	constant or table	2	0x54a9c70	node115-transport-4of4-data-wave5-458cd8	transport	8
-.rodata	0x458ce8	constant or table	1	0x2588530	node115-i11363-dobj-w1-458ce8	dex-registry	8
-.rodata	0x458d50	constant or table	6	0x2bdf8f0	node115-transport-4of4-data-458d50	transport	8
-.rodata	0x458d58	constant or table	5	0x2bdf8f0	node115-i11363-dobj-w1-458d58	foundation	8
-.rodata	0x458dc8	constant or table	11	0x2bdf8f0	node115-rocksdb-458dc8	foundation	8
+.rodata	0x4585a0	constant or table	3	0x2c51ab0	node115-agy-storage-data-w4-4585a0	storage	32
+.rodata	0x4585c0	text assertion failed	1	0x2c71eb0	node115-i11363-dobj-w1-4585c0	foundation	32
+.rodata	0x458cd0	constant or table	9	0x2c25160	node115-aw-rodata-low-458cd0	assets	8
+.rodata	0x458cd8	constant or table	5	0x2c425d0	node115-transport-4of4-data-wave5-458cd8	transport	8
+.rodata	0x458ce8	constant or table	9	0x2588530	node115-i11363-dobj-w1-458ce8	dex-registry	8
+.rodata	0x458d50	constant or table	10	0x2bdf8f0	node115-transport-4of4-data-458d50	transport	8
+.rodata	0x458d58	constant or table	15	0x2bdf8f0	node115-i11363-dobj-w1-458d58	foundation	8
+.rodata	0x458dc8	constant or table	23	0x2bdf8f0	node115-rocksdb-458dc8	foundation	8
 .rodata	0x458e08	constant or table	2	0x560b9f0	elf-data-core-dec24-w1-literal-458e08	exchange	8
 .rodata	0x458e48	constant or table	3	0x2c75420	node115-aw-rodata-low-458e48	action-wire	8
-.rodata	0x458e50	constant or table	15	0x276e8c0	elf-data-core-dec24-w1-literal-458e50	vaults	8
-.rodata	0x458fd8	text dateTimeuserRole	1	0x2588530	node115-i11363-dobj-w1-458fd8	dex-registry	8
-.rodata	0x459010	constant or table	9	0x276e8c0	node115-i11363-dobj-w1-459010	foundation	8
-.rodata	0x459090	constant or table	5	0x2bdf8f0	node115-jemalloc-pool-459090	foundation	8
+.rodata	0x458e50	constant or table	28	0x276e8c0	elf-data-core-dec24-w1-literal-458e50	vaults	8
+.rodata	0x458e58	constant or table	1	0x2c71eb0			
+.rodata	0x458f40	constant or table	2	0x54df000	elf-data-core-dec24-w1-literal-458f40	staking	8
+.rodata	0x458fd8	text dateTimeuserRole	9	0x2588530	node115-i11363-dobj-w1-458fd8	dex-registry	8
+.rodata	0x458fe8	constant or table	3	0x2c52d30			
+.rodata	0x459010	constant or table	19	0x276e8c0	node115-i11363-dobj-w1-459010	foundation	8
+.rodata	0x459038	constant or table	3	0x2bec9d0	elf-data-core-dec24-w1-literal-459038	foundation	8
+.rodata	0x459090	constant or table	15	0x2bdf8f0	node115-jemalloc-pool-459090	foundation	8
 .rodata	0x459098	constant or table	10	0x19664b0	node115-i11363-dobj-w1-459098	foundation	8
 .rodata	0x4590a8	constant or table	3	0x1b1c130	elf-data-core-dec24-w1-literal-4590a8	foundation	8
+.rodata	0x4590b8	constant or table	4	0x2c2ebc0	node115-rocksdb-4590b8	foundation	8
 .rodata	0x459218	constant or table	2	0x29ac100	node115-i11363-dobj-w1-459218	foundation	8
-.rodata	0x4592b0	constant or table	22	0x1813140	node115-jemalloc-pool-4592b0	foundation	8
+.rodata	0x459220	constant or table	3	0x2c2ebc0			
+.rodata	0x459280	constant or table	3	0x2bfd360	node115-jemalloc-pool-459280	foundation	8
+.rodata	0x4592b0	constant or table	28	0x1813140	node115-jemalloc-pool-4592b0	foundation	8
 .rodata	0x4592c8	constant or table	3	0x276e8c0	node115-rocksdb-4592c8	foundation	8
-.rodata	0x4592d8	constant or table	4	0x2bf8d70	elf-data-core-dec24-w1-literal-4592d8	vaults	8
-.rodata	0x459360	constant or table	17	0x276e8c0	node115-jemalloc-pool-459360	foundation	8
+.rodata	0x4592d8	constant or table	7	0x2bf8d70	elf-data-core-dec24-w1-literal-4592d8	vaults	8
+.rodata	0x4592e8	constant or table	1	0x2c71eb0			
+.rodata	0x459348	constant or table	3	0x2c70160	node115-i11363-dobj-w1-459348	foundation	8
+.rodata	0x459360	constant or table	40	0x276e8c0	node115-jemalloc-pool-459360	foundation	8
 .rodata	0x459368	text keywordsL1TxHash	11	0x20b1b00	node115-i11363-dobj-w1-459368	exchange	8
 .rodata	0x459378	constant or table	3	0x36a09f0			
 .rodata	0x459380	constant or table	3	0x2c3d6a0	node115-rocksdb-459380	foundation	8
 .rodata	0x4593a8	constant or table	2	0x54a9c70			
+.rodata	0x4593e0	constant or table	5	0x2c01920	node115-rocksdb-4593e0	foundation	8
 .rodata	0x4593e8	constant or table	2	0x54a9c70	node115-rocksdb-4593e8	foundation	8
 .rodata	0x459490	constant or table	9	0x276e8c0	node115-rocksdb-459490	foundation	8
 .rodata	0x4594a0	constant or table	3	0x2c3d6a0			
+.rodata	0x459510	constant or table	1	0x2667140	node115-i3915-rodata-459510	orderbook	8
 .rodata	0x459530	constant or table	2	0x54cfa90			
 .rodata	0x459568	constant or table	2	0x54a9c70			
 .rodata	0x459590	text statuses/etc/ssl	4	0x518a280			
+.rodata	0x459608	constant or table	3	0x2a84e60	node115-rocksdb-459608	foundation	8
 .rodata	0x459690	text categoryunjailed	11	0x20b1b00	node115-i11363-dobj-w1-459690	foundation	8
 .rodata	0x4596a8	constant or table	10	0x1debf40	node115-i11363-dobj-w1-4596a8	exchange	8
-.rodata	0x459808	constant or table	12	0x276e8c0	node115-i11363-dobj-w1-459808	foundation	8
-.rodata	0x459810	constant or table	6	0x1850600	elf-data-core-dec24-w1-literal-459810	info-api	8
+.rodata	0x459808	constant or table	22	0x276e8c0	node115-i11363-dobj-w1-459808	foundation	8
+.rodata	0x459810	constant or table	7	0x1850600	elf-data-core-dec24-w1-literal-459810	info-api	8
 .rodata	0x459828	constant or table	2	0x560b9f0	elf-data-core-dec24-w1-literal-459828	exchange	8
-.rodata	0x4599a0	constant or table	10	0x2c37ee0	node115-rocksdb-4599a0	foundation	8
+.rodata	0x4599a0	constant or table	15	0x2b80e80	node115-rocksdb-4599a0	foundation	8
 .rodata	0x459a20	constant or table	2	0x5594f60			
 .rodata	0x459a60	constant or table	3	0x2bdf8f0	node115-rocksdb-459a60	foundation	8
 .rodata	0x459a90	constant or table	3	0x55cf460			
@@ -754,38 +845,42 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x459ca0	constant or table	1	0x21f7ff0			
 .rodata	0x459ca8	constant or table	3	0x2c75420			
 .rodata	0x459e28	constant or table	5	0x1850600	node115-dobj3-459e28	exchange	4
-.rodata	0x459e64	constant or table	10	0x1a72dd0	node115-dobj3-459e64	exchange	4
+.rodata	0x459e64	constant or table	11	0x1a72dd0	node115-dobj3-459e64	exchange	4
 .rodata	0x459e8c	text timemeanbodylhvt	4	0x2c678e0	node115-i11363-dobj-w1-459e8c	foundation	4
 .rodata	0x459e98	constant or table	5	0x1850600	node115-dobj3-459e98	exchange	4
-.rodata	0x459eb8	text pmmtuobccoinMark	10	0x1b1c130	elf-data-core-dec24-w1-literal-459eb8	abci	4
+.rodata	0x459eb8	text pmmtuobccoinMark	11	0x1b1c130	elf-data-core-dec24-w1-literal-459eb8	abci	4
 .rodata	0x459ebc	text uobccoinMarkopen	7	0x1b1c130	elf-data-core-dec24-w1-literal-459ebc	foundation	4
 .rodata	0x459ef4	text metamnaqpxdgsqts	3	0x22e6ba0	node115-dobj2-459ef4	risk	4
-.rodata	0x459ef8	text mnaqpxdgsqtshave	10	0x1c1e610	node115-i11363-dobj-w1-459ef8	foundation	4
-.rodata	0x459f00	text sqtshaveboolhold	5	0x18d5760	elf-data-core-dec24-w1-literal-459f00	exchange	4
-.rodata	0x459f34	constant or table	10	0x1b1c130	elf-data-core-dec24-w1-literal-459f34	abci	4
-.rodata	0x459f58	text sotsusdcjsoncurr	5	0x18d5760	elf-data-core-dec24-w1-literal-459f58	exchange	4
-.rodata	0x459f78	text Timedatedvpdznfn	19	0x1850600	node115-i11363-dobj-w1-459f78	foundation	4
-.rodata	0x459f7c	text datedvpdznfnfull	1	0x2588530	node115-i11363-dobj-w1-459f7c	dex-registry	4
-.rodata	0x45a004	constant or table	10	0x1c1e610	node115-i11363-dobj-w1-45a004	foundation	4
-.rodata	0x45a090	text spotSlabNtliINFO	12	0x191d4a0	node115-i11363-dobj-w1-45a090	action-wire	4
-.rodata	0x45a0ac	constant or table	10	0x1c1e610	node115-i11363-dobj-w1-45a0ac	foundation	4
+.rodata	0x459ef8	text mnaqpxdgsqtshave	11	0x1c1e610	node115-i11363-dobj-w1-459ef8	foundation	4
+.rodata	0x459f00	text sqtshaveboolhold	8	0x18d5760	elf-data-core-dec24-w1-literal-459f00	exchange	4
+.rodata	0x459f10	text HYPEmut Kindloop	21	0x2bfbe20	elf-data-core-dec24-w1-literal-459f10	assets	4
+.rodata	0x459f34	constant or table	11	0x1b1c130	elf-data-core-dec24-w1-literal-459f34	abci	4
+.rodata	0x459f58	text sotsusdcjsoncurr	8	0x18d5760	elf-data-core-dec24-w1-literal-459f58	exchange	4
+.rodata	0x459f78	text Timedatedvpdznfn	26	0x1850600	node115-i11363-dobj-w1-459f78	foundation	4
+.rodata	0x459f7c	text datedvpdznfnfull	9	0x2588530	node115-i11363-dobj-w1-459f7c	dex-registry	4
+.rodata	0x459fe4	text outrpmbm/evmFull	1	0x3d33cc0	elf-data-core-dec24-w1-literal-459fe4	assets	4
+.rodata	0x45a004	constant or table	11	0x1c1e610	node115-i11363-dobj-w1-45a004	foundation	4
+.rodata	0x45a090	text spotSlabNtliINFO	14	0x191d4a0	node115-i11363-dobj-w1-45a090	action-wire	4
+.rodata	0x45a0ac	constant or table	11	0x1c1e610	node115-i11363-dobj-w1-45a0ac	foundation	4
+.rodata	0x45a0b0	constant or table	3	0x2bfc4e0			
 .rodata	0x45a0d0	text PerpuIntHintBole	6	0x2416be0	node115-i11363-dobj-w1-45a0d0	foundation	4
-.rodata	0x45a0d4	text uIntHintBolewith	1	0x2588530	node115-i11363-dobj-w1-45a0d4	dex-registry	4
-.rodata	0x45a0f4	text sqpqvoteEaMmUint	5	0x18d5760	elf-data-core-dec24-w1-literal-45a0f4	exchange	4
+.rodata	0x45a0d4	text uIntHintBolewith	9	0x2588530	node115-i11363-dobj-w1-45a0d4	dex-registry	4
+.rodata	0x45a0f4	text sqpqvoteEaMmUint	8	0x18d5760	elf-data-core-dec24-w1-literal-45a0f4	exchange	4
 .rodata	0x45a108	text namelmpetwapSpot	2	0x2ed7770	node115-i11363-dobj-w1-45a108	foundation	4
 .rodata	0x45a114	constant or table	6	0x2416be0	node115-i11363-dobj-w1-45a114	foundation	4
-.rodata	0x45a138	text pmmupmlnsotqtype	9	0x1b1c130	elf-data-core-dec24-w1-literal-45a138	abci	4
-.rodata	0x45a140	text sotqtypeMain is	5	0x18d5760	elf-data-core-dec24-w1-literal-45a140	exchange	4
-.rodata	0x45a184	text pmdlIpv6DoneKryo	10	0x1b1c130	node115-i11363-dobj-w1-45a184	risk	4
-.rodata	0x45a1c0	text ubglscrisizeCall	10	0x1b1c130	elf-data-core-dec24-w1-literal-45a1c0	abci	4
+.rodata	0x45a124	constant or table	1	0x2667140	node115-i3915-rodata-45a124	orderbook	4
+.rodata	0x45a138	text pmmupmlnsotqtype	10	0x1b1c130	elf-data-core-dec24-w1-literal-45a138	abci	4
+.rodata	0x45a140	text sotqtypeMain is	8	0x18d5760	elf-data-core-dec24-w1-literal-45a140	exchange	4
+.rodata	0x45a184	text pmdlIpv6DoneKryo	11	0x1b1c130	node115-i11363-dobj-w1-45a184	risk	4
+.rodata	0x45a1c0	text ubglscrisizeCall	11	0x1b1c130	elf-data-core-dec24-w1-literal-45a1c0	abci	4
 .rodata	0x45a1c4	constant or table	8	0x19664b0	elf-data-core-dec24-w1-literal-45a1c4	exchange	4
+.rodata	0x45a1d0	constant or table	1	0x2667140	node115-i3915-rodata-45a1d0	orderbook	4
+.rodata	0x45a1e8	text PURR as dyn i128	3	0x2c4fe30			
 .rodata	0x464984	constant or table	28	0x18062c0	elf-data-core-dec24-w1-section-464984	l1-shared	12
-.rodata	0x465a95	text `NaiveDate - Tim	3	0x2bdf8f0	node115-fees-dataobj-465a95	fees	34
-.rodata	0x4679d0	constant or table	25	0x239afd0	node115-vaults-literal-4679d0	vaults	12
-.rodata	0x4679d4	constant or table	25	0x239afd0	node115-vaults-literal-4679d0	vaults	12
-.rodata	0x4679d8	constant or table	25	0x239afd0	node115-vaults-literal-4679d0	vaults	12
-.rodata	0x46e84c	text ...attempted to	2	0x5941020	node115-serialization-diagnostics-46e84c	serialization	1
-.rodata	0x46e92e	text .assertion fail	2	0x5941020	node115-serialization-diagnostics-46e92e	serialization	2
+.rodata	0x465a95	text `NaiveDate - Tim	4	0x2bdf8f0	node115-fees-dataobj-465a95	fees	34
+.rodata	0x4679d0	constant or table	31	0x239afd0	node115-vaults-literal-4679d0	vaults	12
+.rodata	0x4679d4	constant or table	30	0x239afd0	node115-vaults-literal-4679d0	vaults	12
+.rodata	0x4679d8	constant or table	30	0x239afd0	node115-vaults-literal-4679d0	vaults	12
 .rodata	0x46ea12	text 0001020304050607	1	0x46dbba0	node115-rust-literal-46ea12	foundation	200
 .rodata	0x4ab67c	constant or table	1	0x1828750	node115-decoder-switch-4ab67c	exchange	88
 .rodata	0x4abd20	constant or table	1	0x1835af0	node115-decoder-switch-4abd20	exchange	84
@@ -809,6 +904,10 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x4d04dc	constant or table	1	0x1910830	node115-rust-switch-4cfd8c	exchange	1892
 .rodata	0x4d04f0	constant or table	1	0x19119f0	node115-rust-dispatch-4d04f0	action-wire	972
 .rodata	0x4d0874	constant or table	1	0x19119f0	node115-rust-dispatch-4d04f0	action-wire	972
+.rodata	0x4d17ec	constant or table	1	0x1917dc0	node115-map-switch-4d17ec	foundation	1896
+.rodata	0x4d1b70	constant or table	1	0x1917dc0	node115-map-switch-4d17ec	foundation	1896
+.rodata	0x4d1bb8	constant or table	1	0x1917dc0	node115-map-switch-4d17ec	foundation	1896
+.rodata	0x4d1f3c	constant or table	1	0x1917dc0	node115-map-switch-4d17ec	foundation	1896
 .rodata	0x4d31c0	constant or table	1	0x191d4a0	node115-rust-switch-4d31c0	exchange	1920
 .rodata	0x4d3544	constant or table	1	0x191d4a0	node115-rust-switch-4d31c0	exchange	1920
 .rodata	0x4d358c	constant or table	1	0x191d4a0	node115-rust-switch-4d31c0	exchange	1920
@@ -952,9 +1051,9 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5c898f	text fbonvlchainIdnon	2	0x19a4a50	node115-i11363-dobj-w1-5c898f	exchange	1
 .rodata	0x5c8990	text bonvlchainIdnonc	3	0x1921060	node115-i11363-dobj-w1-5c8990	action-wire	1
 .rodata	0x5c8991	text onvlchainIdnonce	5	0x19a4a50	node115-i11363-dobj-w1-5c8991	action-wire	1
-.rodata	0x5c8992	text nvlchainIdnonceg	4	0x1b1c130	node115-i11363-dobj-w1-5c8992	evm	1
+.rodata	0x5c8992	text nvlchainIdnonceg	5	0x1917dc0	node115-i11363-dobj-w1-5c8992	evm	1
 .rodata	0x5c8993	text vlchainIdnoncega	1	0x1c3f8c0	node115-i11363-dobj-w1-5c8993	action-wire	1
-.rodata	0x5c8994	text lchainIdnoncegas	3	0x1921060	node115-i11363-dobj-w1-5c8994	action-wire	1
+.rodata	0x5c8994	text lchainIdnoncegas	4	0x1917dc0	node115-i11363-dobj-w1-5c8994	action-wire	1
 .rodata	0x5c89a4	text tovalueinputstru	1	0x1bfd160	elf-data-core-dec24-w1-section-5c89a4	exchange	2
 .rodata	0x5c8baf	text rstruct Bridge2	4	0x1a153f0	node115-i11363-dobj-w1-5c8baf	action-wire	1
 .rodata	0x5c8cd3	text fsgmstruct Hip3D	1	0x1c1e610	node115-dobj2-5c8cd3	dex-registry	2
@@ -974,9 +1073,9 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5c9045	text pmlbwombsvipmmst	1	0x1b1c130			
 .rodata	0x5c9048	text bwombsvipmmstruc	1	0x1b1c130			
 .rodata	0x5c904b	text mbsvipmmstruct F	1	0x1b1c130			
-.rodata	0x5c9254	text cdkmsnvneyParity	1	0x1921060	node115-i11363-dobj-w1-5c9254	action-wire	1
-.rodata	0x5c9255	text dkmsnvneyParitys	4	0x19a4a50	node115-i11363-dobj-w1-5c9255	action-wire	1
-.rodata	0x5c9256	text kmsnvneyParityst	2	0x1910830	node115-i11363-dobj-w1-5c9256	action-wire	1
+.rodata	0x5c9254	text cdkmsnvneyParity	2	0x1917dc0	node115-i11363-dobj-w1-5c9254	action-wire	1
+.rodata	0x5c9255	text dkmsnvneyParitys	5	0x1917dc0	node115-i11363-dobj-w1-5c9255	action-wire	1
+.rodata	0x5c9256	text kmsnvneyParityst	3	0x1910830	node115-i11363-dobj-w1-5c9256	action-wire	1
 .rodata	0x5c93b0	text bucket_guardstar	1	0x19cf7e0	node115-rust-literal-5c93b0	evm	12
 .rodata	0x5c93bc	text start_gas_weiend	1	0x19cf7e0	node115-rust-literal-5c93bc	assets	13
 .rodata	0x5c93c9	text end_gas_weitoken	1	0x19cf7e0	node115-rust-literal-5c93c9	assets	11
@@ -1343,12 +1442,16 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5e546b	text descriptiondispl	2	0x20b1b00	node115-rust-literal-5e546b	foundation	11
 .rodata	0x5e5476	text displayNamestruc	2	0x20b1b00	node115-rust-literal-5e5476	foundation	11
 .rodata	0x5e9040	text MapAccess::next_	2	0x20b1b00	node115-rust-literal-5e9040	foundation	44
-.rodata	0x5ea8db	text SideMapbook_orde	6	0x1c03260	node115-i11363-dobj-w1-5ea8db	foundation	7
+.rodata	0x5ea8db	text SideMapbook_orde	7	0x1c03260	node115-i11363-dobj-w1-5ea8db	foundation	7
 .rodata	0x5eac52	text user_statesdaily	1	0x22e6ba0			
 .rodata	0x5eac5d	text daily_exchange_s	1	0x22e6ba0	node115-rust-literal-5eac5d	foundation	34
 .rodata	0x5eac7f	text token_to_max_sup	1	0x22e6ba0	node115-elf-layout-w17-rodata-5eac7f	risk	19
 .rodata	0x5eac92	text token_fees_colle	1	0x22e6ba0	elf-data-core-dec24-w1-section-5eac92	risk	20
 .rodata	0x5ebb0c	constant or table	1	0x23c0620	node115-elf-layout-w5-jt-5ebb0c	exchange	200
+.rodata	0x5ebf30	constant or table	1	0x23c4ce0	node115-elf-layout-w5-jt-5ebf30	action-wire	152
+.rodata	0x5ebf6c	constant or table	1	0x23c4ce0	node115-elf-layout-w5-jt-5ebf30	action-wire	152
+.rodata	0x5ebfc8	constant or table	1	0x23c5000	node115-elf-layout-w5-jt-5ebfc8	action-wire	152
+.rodata	0x5ec004	constant or table	1	0x23c5000	node115-elf-layout-w5-jt-5ebfc8	action-wire	152
 .rodata	0x5ec060	constant or table	1	0x23c5330	node115-elf-layout-w5-jt-5ec060	exchange	152
 .rodata	0x5ec09c	constant or table	1	0x23c5330	node115-elf-layout-w5-jt-5ec060	exchange	152
 .rodata	0x5ec230	constant or table	1	0x23c6290	node115-decoder-switch-5ec230	exchange	80
@@ -1386,22 +1489,28 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5ed597	text LMchexbase58toPe	2	0x2418120	elf-data-core-dec24-w1-section-5ed597	exchange	1
 .rodata	0x5ed598	text Mchexbase58toPer	3	0x2418120	elf-data-core-dec24-w1-section-5ed598	exchange	1
 .rodata	0x5ed599	text chexbase58toPerp	3	0x2418120	elf-data-core-dec24-w1-section-5ed599	exchange	1
-.rodata	0x5ee15f	text Out of bounds ac	1	0x2c3d6a0	elf-data-core-dec24-w1-section-5ee15f	foundation	20
+.rodata	0x5ed748	constant or table	2	0x2c4fe30	node115-i3915-rodata-5ed748	orderbook	2048
+.rodata	0x5ee15f	text Out of bounds ac	2	0x2c3d6a0	elf-data-core-dec24-w1-section-5ee15f	foundation	20
 .rodata	0x5ef5a8	constant or table	1	0x2588530			
 .rodata	0x5ef5c4	constant or table	1	0x2588530			
+.rodata	0x5efefc	constant or table	1	0x25d2cf0	node115-rust-dispatch-5efefc	dex-registry	32
+.rodata	0x5eff1c	constant or table	1	0x25d2f90	node115-rust-dispatch-5eff1c	dex-registry	32
 .rodata	0x5eff3c	constant or table	1	0x25d3240	node115-rust-dispatch-5eff3c	dex-registry	32
 .rodata	0x5eff5c	constant or table	1	0x25d3340	node115-rust-dispatch-5eff5c	dex-registry	32
+.rodata	0x5eff7c	constant or table	1	0x25d74e0	node115-rust-dispatch-5eff7c	dex-registry	28
+.rodata	0x5eff98	constant or table	1	0x25d7590	node115-rust-dispatch-5eff98	dex-registry	28
 .rodata	0x5efff4	constant or table	1	0x25d8cb0	node115-rust-dispatch-5efff4	action-wire	32
 .rodata	0x5f0004	constant or table	1	0x25d8cb0	node115-rust-dispatch-5efff4	action-wire	32
+.rodata	0x5f1268	constant or table	1	0x2609d70	node115-elf-layout-w5-jt-5f1268	foundation	28
 .rodata	0x5f155b	text dspotDustConvers	1	0x25505a0	node115-i11363-dobj-w1-5f155b	orderbook	1
 .rodata	0x5f15aa	text nirresting_szOor	1	0x25505a0	node115-i3915-rodata-5f15aa	orderbook	1
 .rodata	0x5f15ac	text rresting_szOorig	1	0x25505a0	node115-i3915-rodata-5f15ac	orderbook	1
-.rodata	0x5f16e2	text stringshortStrin	1	0x2588530	node115-i11363-dobj-w1-5f16e2	dex-registry	6
-.rodata	0x5f16e8	text shortStringhlPer	1	0x2588530	node115-rust-literal-5f16e8	dex-registry	11
-.rodata	0x5f16f3	text hlPerpvariant in	1	0x2588530	node115-i11363-dobj-w1-5f16f3	dex-registry	6
+.rodata	0x5f16e2	text stringshortStrin	3	0x2588530	node115-i11363-dobj-w1-5f16e2	dex-registry	6
+.rodata	0x5f16e8	text shortStringhlPer	3	0x2588530	node115-rust-literal-5f16e8	dex-registry	11
+.rodata	0x5f16f3	text hlPerpvariant in	3	0x2588530	node115-i11363-dobj-w1-5f16f3	dex-registry	6
 .rodata	0x5f1718	text side_namesparent	1	0x25505a0	elf-data-core-dec24-w1-section-5f1718	exchange	10
 .rodata	0x5f1722	text parentisBuyStand	1	0x25505a0	node115-i11363-dobj-w1-5f1722	exchange	6
-.rodata	0x5f172d	text StandaloneOutcom	3	0x1debf40	elf-data-core-dec24-w1-section-5f172d	foundation	17
+.rodata	0x5f172d	text StandaloneOutcom	4	0x1debf40	elf-data-core-dec24-w1-section-5f172d	foundation	17
 .rodata	0x5f173d	text eQuestionOutcome	2	0x1debf40	elf-data-core-dec24-w1-section-5f172d	foundation	17
 .rodata	0x5f173e	text QuestionOutcomeU	3	0x1debf40	elf-data-core-dec24-w1-section-5f173e	foundation	15
 .rodata	0x5f1745	text nOutcomeUnvalida	2	0x1debf40	elf-data-core-dec24-w1-section-5f173e	foundation	15
@@ -1409,17 +1518,19 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5f17af	text TemplateIdTempla	1	0x1b9e1f0	node115-i11363-dobj-w1-5f17af	action-wire	10
 .rodata	0x5f1876	constant or table	2	0x1850600	node115-i11363-dobj-w1-5f1876	exchange	3
 .rodata	0x5f209b	text UsdcNtlTokenName	1	0x1b1c130	node115-i11363-dobj-w1-5f209b	foundation	7
-.rodata	0x5f2167	text internal error:	17	0x22e6ba0	node115-rust-literal-5f2167	foundation	40
-.rodata	0x5f21ca	text called `Result::	2	0x2bdf8f0	elf-data-core-dec24-w1-section-5f21ca	assets	43
+.rodata	0x5f2167	text internal error:	23	0x22e6ba0	node115-rust-literal-5f2167	foundation	40
+.rodata	0x5f21ca	text called `Result::	7	0x2bdf8f0	elf-data-core-dec24-w1-section-5f21ca	assets	43
 .rodata	0x5f29d0	constant or table	1	0x2690330	node115-rust-dispatch-5f29d0	foundation	20
 .rodata	0x5f29e4	constant or table	1	0x26904d0	node115-rust-dispatch-5f29e4	foundation	16
 .rodata	0x5f29f4	constant or table	1	0x2690710	node115-rust-dispatch-5f29f4	exchange	20
 .rodata	0x5f2b70	constant or table	1	0x269baf0	node115-rust-dispatch-5f2b70	action-wire	40
 .rodata	0x5f2b84	constant or table	1	0x269baf0	node115-rust-dispatch-5f2b70	action-wire	40
 .rodata	0x5f3edb	text WeiIpvariant ind	6	0x1850600	node115-i11363-dobj-w1-5f3edb	foundation	3
+.rodata	0x5f3ede	text Ipvariant index	1	0x28b49a0	node115-i11363-dobj-w1-5f3ede	foundation	2
 .rodata	0x5f419e	text VoteTrackerReadP	1	0x1850600	node115-i11363-dobj-w1-5f419e	foundation	11
+.rodata	0x5f4203	text SharePx.SzSziUsd	1	0x269b120	node115-i11363-dobj-w1-5f4203	assets	5
 .rodata	0x5f4210	text UsdcPxBooksCloid	1	0x1c3f8c0	node115-i11363-dobj-w1-5f4210	foundation	6
-.rodata	0x5f4216	text BooksCloiddata d	2	0x1850600	elf-data-core-dec24-w1-section-5f4216	dex-registry	5
+.rodata	0x5f4216	text BooksCloiddata d	3	0x1850600	elf-data-core-dec24-w1-section-5f4216	dex-registry	5
 .rodata	0x5f4868	constant or table	1	0x2740f40	elf-data-core-dec24-w1-jump-5f4868	exchange	192
 .rodata	0x5f489c	constant or table	1	0x2740f40	elf-data-core-dec24-w1-jump-5f4868	exchange	192
 .rodata	0x5f48d8	constant or table	1	0x2740f40	elf-data-core-dec24-w1-jump-5f4868	exchange	192
@@ -1427,6 +1538,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5f495c	constant or table	1	0x2741340	elf-data-core-dec24-w1-jump-5f4928	exchange	132
 .rodata	0x5f49ac	constant or table	1	0x27415d0	elf-data-core-dec24-w1-jump-5f49ac	exchange	132
 .rodata	0x5f49e0	constant or table	1	0x27415d0	elf-data-core-dec24-w1-jump-5f49ac	exchange	132
+.rodata	0x5f5464	constant or table	1	0x2747610	node115-rust-dispatch-5f5464	foundation	16
 .rodata	0x5f5474	constant or table	1	0x27478b0	node115-decoder-switch-5f5474	exchange	16
 .rodata	0x5f54c8	constant or table	1	0x2748820	node115-rust-switch-5f54c8	dex-registry	128
 .rodata	0x5f5548	constant or table	1	0x2748e10	node115-rust-switch-5f5548	dex-registry	128
@@ -1443,16 +1555,16 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5f66c5	text epmvpmarpnbbogpm	2	0x27610b0	node115-i11363-dobj-w1-5f66c5	foundation	1
 .rodata	0x5f66c6	text pmvpmarpnbbogpml	2	0x27610b0	node115-dobj4-5f66c6	exchange	3
 .rodata	0x5f66cd	text pnbbogpmlbwombsu	2	0x27610b0	node115-dobj4-5f66cd	foundation	1
-.rodata	0x5f66ce	text nbbogpmlbwombsuu	5	0x274b060	elf-data-core-dec24-w1-section-5f66ce	foundation	1
+.rodata	0x5f66ce	text nbbogpmlbwombsuu	6	0x274a6f0	elf-data-core-dec24-w1-section-5f66ce	foundation	1
 .rodata	0x5f66d0	text bogpmlbwombsuuse	1	0x27617e0	node115-dobj4-5f66d0	exchange	3
 .rodata	0x5f66d3	text pmlbwombsuuser_t	2	0x27610b0	node115-dobj4-5f66d3	exchange	3
 .rodata	0x5f66d6	text bwombsuuser_to_s	2	0x27610b0	node115-dobj4-5f66d6	exchange	3
 .rodata	0x5f66d9	text mbsuuser_to_stat	2	0x27610b0	node115-dobj4-5f66d9	exchange	3
-.rodata	0x5f6799	text lcddescriptiondi	3	0x274b060	elf-data-core-dec24-w1-section-5f6799	dex-registry	1
-.rodata	0x5f679a	text cddescriptiondis	1	0x274b060	elf-data-core-dec24-w1-section-5f679a	orderbook	1
-.rodata	0x5f679b	text ddescriptiondisp	1	0x274b060	node115-i11363-dobj-w1-5f679b	foundation	1
+.rodata	0x5f6799	text lcddescriptiondi	4	0x274a6f0	elf-data-core-dec24-w1-section-5f6799	dex-registry	1
+.rodata	0x5f679a	text cddescriptiondis	2	0x274a6f0	elf-data-core-dec24-w1-section-5f679a	orderbook	1
+.rodata	0x5f679b	text ddescriptiondisp	2	0x274a6f0	node115-i11363-dobj-w1-5f679b	foundation	1
 .rodata	0x5f679c	text descriptiondispl	2	0x274b3a0	node115-rust-literal-5f679c	action-wire	11
-.rodata	0x5f67b3	text kratestiersrefer	1	0x274b060	elf-data-core-dec24-w1-section-5f67b3	dex-registry	1
+.rodata	0x5f67b3	text kratestiersrefer	2	0x274a6f0	elf-data-core-dec24-w1-section-5f67b3	dex-registry	1
 .rodata	0x5f6b4e	text nounqufsndomutuo	2	0x275b420	node115-dobj4-5f6b4e	exchange	3
 .rodata	0x5f6b51	text nqufsndomutuoamd	2	0x275b420	node115-dobj4-5f6b51	exchange	3
 .rodata	0x5f6b54	text fsndomutuoamdomn	2	0x275b420	node115-dobj4-5f6b54	exchange	2
@@ -1470,6 +1582,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5f6c60	text settleOutcomeset	3	0x275bd60	node115-rust-literal-5f6c60	dex-registry	13
 .rodata	0x5f6c6d	text settleQuestionva	3	0x275bd60	node115-rust-literal-5f6c6d	dex-registry	14
 .rodata	0x5f6c93	text avariant index 0	3	0x275abc0	node115-i11363-dobj-w1-5f6c93	foundation	1
+.rodata	0x5f6cd8	text AnnotationUnvali	1	0x22a91d0	node115-vaults-literal-5f6cd8	foundation	10
 .rodata	0x5f6ce2	text UnvalidatedAnnot	2	0x274b3a0	node115-rust-literal-5f6ce2	action-wire	21
 .rodata	0x5f6cf7	text displayNameversi	2	0x274b3a0	node115-rust-literal-5f6cf7	action-wire	11
 .rodata	0x5f6d13	text mmasteruser_to_s	1	0x2756610	elf-data-core-dec24-w1-section-5f6d13	foundation	1
@@ -1480,12 +1593,17 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5f6f5d	text vnmsdOutcomeSubD	2	0x275af60			
 .rodata	0x5f6f60	text sdOutcomeSubDepl	2	0x275abc0	elf-data-core-dec24-w1-section-5f6f60	foundation	2
 .rodata	0x5f724e	text called `Result::	1	0x276e8c0	node115-dobj5-5f724e	exchange	43
+.rodata	0x5fe81f	text aeth_id_to_depos	2	0x28b4700	node115-i11363-dobj-w1-5fe81f	foundation	1
 .rodata	0x5feb29	text BucketGuardlast_	5	0x1850600	node115-decoder-literal-5feb29	foundation	11
 .rodata	0x5ff725	text GossipPriorityGa	1	0x267ac30	elf-data-core-dec24-w1-section-5ff725	foundation	24
+.rodata	0x5ff73d	text cwpwGossipPriori	2	0x28b4700	elf-data-core-dec24-w1-section-5ff73d	foundation	2
+.rodata	0x5ff73f	text pwGossipPriority	2	0x28b4700	elf-data-core-dec24-w1-section-5ff73f	foundation	2
 .rodata	0x5ff741	text GossipPriorityGa	2	0x19271c0	elf-data-core-dec24-w1-section-5ff741	exchange	25
 .rodata	0x5ffaad	text UnvalidatedKeywo	2	0x2907a40	node115-i11363-dobj-w1-5ffaad	action-wire	24
 .rodata	0x5ffaf3	text UnvalidatedKeywo	2	0x2907e40	node115-i11363-dobj-w1-5ffaf3	action-wire	25
+.rodata	0x5ffe46	constant or table	1	0x28b4700	elf-data-core-dec24-w1-section-5ffe46	action-wire	1
 .rodata	0x601e91	text technicalvariant	2	0x29ac100	node115-rust-literal-601e91	action-wire	9
+.rodata	0x601fd0	text HyperEvm not ini	1	0x2c71eb0			
 .rodata	0x602d1c	constant or table	1	0x294ceb0			
 .rodata	0x604fb8	text ctxclssclftrustc	1	0x2a8b400	node115-dobj4-604fb8	exchange	3
 .rodata	0x604fbb	text clssclftrustchnp	1	0x2a8b400	node115-dobj4-604fbb	exchange	3
@@ -1493,6 +1611,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x604fc1	text ftrustchnpdluaRb	1	0x2a8b400	node115-dobj4-604fc1	exchange	3
 .rodata	0x604fca	text pdluaRblpqusctru	1	0x2a8b400	node115-dobj4-604fca	exchange	3
 .rodata	0x604fe8	text struct Locusfiel	1	0x2a8e010	node115-decoder-literal-604fe8	exchange	12
+.rodata	0x605542	text called `Result::	5	0x2a82ea0	node115-transport-4of4-data-605542	transport	43
 .rodata	0x607970	constant or table	1	0x2b98e20	node115-rust-switch-607970	exchange	268
 .rodata	0x6079c8	constant or table	1	0x2b98e20	node115-rust-switch-607970	exchange	268
 .rodata	0x608ebc	constant or table	1	0x2ba84b0	node115-dobj3-608ebc	exchange	404
@@ -1503,21 +1622,49 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x609118	constant or table	1	0x2baba10	node115-elf-layout-w5-jt-609118	exchange	200
 .rodata	0x60a4d0	constant or table	1	0x2bdf8f0			
 .rodata	0x60a558	constant or table	1	0x2bf00f0			
+.rodata	0x60a778	constant or table	1	0x2c32960			
 .rodata	0x60a78c	constant or table	1	0x2c37ee0			
+.rodata	0x60a7a8	constant or table	1	0x2c47660			
+.rodata	0x60a7f0	constant or table	1	0x2c47660			
+.rodata	0x60a800	constant or table	1	0x2c47660			
+.rodata	0x60a848	constant or table	1	0x2c47660			
+.rodata	0x60a890	constant or table	1	0x2c47660			
+.rodata	0x60a8d8	constant or table	1	0x2c47660			
+.rodata	0x60a920	constant or table	1	0x2c47660			
+.rodata	0x60a968	constant or table	1	0x2c47660			
+.rodata	0x60a978	constant or table	1	0x2c47660			
+.rodata	0x60a9c0	constant or table	1	0x2c47660			
+.rodata	0x60aa08	constant or table	1	0x2c47660			
+.rodata	0x60aa50	constant or table	1	0x2c47660			
+.rodata	0x60aa98	constant or table	1	0x2c47660			
+.rodata	0x60aae0	constant or table	1	0x2c47660			
+.rodata	0x60ab28	constant or table	1	0x2c47660			
+.rodata	0x60ab70	constant or table	1	0x2c47660			
+.rodata	0x60abb8	constant or table	1	0x2c47660			
+.rodata	0x60ac00	constant or table	1	0x2c47660			
+.rodata	0x60ac48	constant or table	1	0x2c47660			
+.rodata	0x60ac90	constant or table	1	0x2c47660			
+.rodata	0x60acd8	constant or table	1	0x2c47660			
+.rodata	0x60ad20	constant or table	1	0x2c47660			
+.rodata	0x60ad68	constant or table	1	0x2c47660			
+.rodata	0x60adac	constant or table	1	0x2c47660			
+.rodata	0x60adf4	constant or table	1	0x2c47660			
+.rodata	0x60ae6c	constant or table	1	0x2c57b00	elf-data-core-dec24-w1-jump-60ae6c	assets	64
+.rodata	0x60aeac	constant or table	1	0x2c58950	elf-data-core-dec24-w1-jump-60aeac	assets	64
 .rodata	0x60aeec	constant or table	1	0x2c58c70			
 .rodata	0x60aefc	constant or table	1	0x2c59960			
 .rodata	0x60af30	constant or table	1	0x2c74e40			
-.rodata	0x60c47e	text mTtPpcMlyovappro	3	0x2bbdba0	node115-i11363-dobj-w1-60c47e	dex-registry	1
+.rodata	0x60c47e	text mTtPpcMlyovappro	5	0x2bbdba0	node115-i11363-dobj-w1-60c47e	dex-registry	1
 .rodata	0x60c47f	text TtPpcMlyovapprov	2	0x2bbdba0	elf-data-core-dec24-w1-section-60c47f	abci	1
-.rodata	0x60c480	text tPpcMlyovapprove	8	0x2bb1fb0	elf-data-core-dec24-w1-section-60c480	exchange	1
+.rodata	0x60c480	text tPpcMlyovapprove	10	0x2bb1fb0	elf-data-core-dec24-w1-section-60c480	exchange	1
 .rodata	0x60c481	text PpcMlyovapproveA	2	0x2bbdba0	node115-i3915-rodata-60c481	orderbook	1
 .rodata	0x60c482	text pcMlyovapproveAg	2	0x2bbdba0			
 .rodata	0x60c484	text MlyovapproveAgen	3	0x2bbdba0			
 .rodata	0x60c485	text lyovapproveAgent	2	0x2bbdba0	node115-staking-data-60c485	staking	1
 .rodata	0x60c486	text yovapproveAgentb	2	0x2bbdba0			
-.rodata	0x60c487	text ovapproveAgentba	11	0x2bb0220	elf-data-core-dec24-w1-section-60c487	foundation	1
+.rodata	0x60c487	text ovapproveAgentba	10	0x2bb0220	elf-data-core-dec24-w1-section-60c487	foundation	1
 .rodata	0x60c981	text exdvariant index	1	0x2bbb580	node115-i11363-dobj-w1-60c981	foundation	1
-.rodata	0x60c983	text dvariant index 0	5	0x2bb0220	node115-i11363-dobj-w1-60c983	foundation	1
+.rodata	0x60c983	text dvariant index 0	6	0x2badf50	node115-i11363-dobj-w1-60c983	foundation	1
 .rodata	0x60caea	text apwapetsemtsntsu	2	0x2c680a0			
 .rodata	0x60caed	text apetsemtsntsutsu	2	0x2c680a0			
 .rodata	0x60caf0	text tsemtsntsutsutam	2	0x2c680a0			
@@ -1529,10 +1676,11 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x60cb05	text sogtdetceipmcsre	2	0x2c68690	node115-dobj4-60cb05	exchange	3
 .rodata	0x60cb08	text tdetceipmcsrevpv	2	0x2c68690	node115-dobj4-60cb08	exchange	3
 .rodata	0x60cb0b	text tceipmcsrevpvaci	2	0x2c68690	node115-dobj4-60cb0b	exchange	3
+.rodata	0x60cb0e	text ipmcsrevpvaciuop	2	0x2bbf0d0	elf-data-core-dec24-w1-section-60cb0e	foundation	1
 .rodata	0x60cb0f	text pmcsrevpvaciuopt	2	0x2c68690	node115-dobj4-60cb0f	exchange	3
 .rodata	0x60cb12	text srevpvaciuoptOut	2	0x2c68690	node115-dobj4-60cb12	exchange	3
 .rodata	0x60cb18	text aciuoptOuttoggle	1	0x2c68690	elf-data-core-dec24-w1-section-60cb18	abci	3
-.rodata	0x60cb1b	text uoptOuttoggleSpo	6	0x2bb0d00	node115-i3915-rodata-60cb1b	orderbook	1
+.rodata	0x60cb1b	text uoptOuttoggleSpo	8	0x2bb0d00	node115-i3915-rodata-60cb1b	orderbook	1
 .rodata	0x60cced	text tnvntcsctosoacad	2	0x2c6de30	elf-data-core-dec24-w1-section-60cced	exchange	2
 .rodata	0x60ccef	text vntcsctosoacadlo	2	0x2c6de30	elf-data-core-dec24-w1-section-60ccef	exchange	2
 .rodata	0x60ccf1	text tcsctosoacadlocu	2	0x2c6de30	elf-data-core-dec24-w1-section-60ccf1	exchange	2
@@ -1541,59 +1689,68 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x60ccf7	text soacadlocusperp_	5	0x2bb26e0	elf-data-core-dec24-w1-section-60ccf7	exchange	2
 .rodata	0x60ccf9	text acadlocusperp_de	2	0x2c6de30	elf-data-core-dec24-w1-section-60ccf9	exchange	2
 .rodata	0x60ccfb	text adlocusperp_dexs	2	0x2c6de30	elf-data-core-dec24-w1-section-60ccfb	exchange	2
-.rodata	0x60ccfd	text locusperp_dexssp	1	0x2c6c800			
-.rodata	0x60cd02	text perp_dexsspot_bo	1	0x2c6c800			
-.rodata	0x60cd0b	text spot_booksagent_	1	0x2c6c800			
-.rodata	0x60cd15	text agent_trackerfun	1	0x2c6c800			
-.rodata	0x60cd22	text funding_distribu	1	0x2c6c800			
-.rodata	0x60cd3a	text funding_update_g	1	0x2c6c800			
-.rodata	0x60cd61	text allowed_liquidat	1	0x2c6c800			
-.rodata	0x60cdd5	text cancel_aggressiv	3	0x2baaea0	node115-dobj3-60cdd5	exchange	51
-.rodata	0x60ce08	text last_hlp_cancel_	1	0x2c6c800			
-.rodata	0x60ce1c	text post_only_until_	1	0x2c6c800			
+.rodata	0x60ccfd	text locusperp_dexssp	2	0x2c6bee0			
+.rodata	0x60cd02	text perp_dexsspot_bo	2	0x2c6bee0			
+.rodata	0x60cd0b	text spot_booksagent_	2	0x2c6bee0			
+.rodata	0x60cd15	text agent_trackerfun	2	0x2c6bee0			
+.rodata	0x60cd22	text funding_distribu	2	0x2c6bee0			
+.rodata	0x60cd3a	text funding_update_g	2	0x2c6bee0			
+.rodata	0x60cd61	text allowed_liquidat	2	0x2c6bee0			
+.rodata	0x60cda0	text max_order_distan	1	0x2c6bee0	elf-data-core-dec24-w1-section-60cda0	foundation	30
+.rodata	0x60cdd5	text cancel_aggressiv	4	0x2baaea0	node115-dobj3-60cdd5	exchange	51
+.rodata	0x60ce08	text last_hlp_cancel_	2	0x2c6bee0			
+.rodata	0x60ce1c	text post_only_until_	2	0x2c6bee0			
 .rodata	0x60ce30	text post_only_until_	1	0x2c6c800			
-.rodata	0x60ce6b	text book_empty_user_	3	0x2baaea0	node115-dobj3-60ce6b	exchange	36
-.rodata	0x60ceb5	text spot_disabledpru	1	0x2c6c800			
-.rodata	0x60cec2	text prune_agent_idxm	1	0x2c6c800			
-.rodata	0x60ced1	text max_hlp_withdraw	3	0x2baaea0	node115-dobj3-60ced1	exchange	33
-.rodata	0x60cf13	text register_token_g	1	0x2c6c800			
-.rodata	0x60cf2d	text perp_deploy_gas_	1	0x2c6c800			
-.rodata	0x60cf44	text spot_pair_deploy	1	0x2c6c800			
-.rodata	0x60cf6c	text begin_block_logi	1	0x2c6c800			
-.rodata	0x60cfb9	text partial_liquidat	1	0x2c6c800			
-.rodata	0x60cfd5	text evm_enabledvalid	1	0x2c6c800			
+.rodata	0x60ce6b	text book_empty_user_	4	0x2baaea0	node115-dobj3-60ce6b	exchange	36
+.rodata	0x60ceb5	text spot_disabledpru	2	0x2c6bee0			
+.rodata	0x60cec2	text prune_agent_idxm	2	0x2c6bee0			
+.rodata	0x60ced1	text max_hlp_withdraw	4	0x2baaea0	node115-dobj3-60ced1	exchange	33
+.rodata	0x60cf13	text register_token_g	2	0x2c6bee0			
+.rodata	0x60cf2d	text perp_deploy_gas_	2	0x2c6bee0			
+.rodata	0x60cf44	text spot_pair_deploy	2	0x2c6bee0			
+.rodata	0x60cf6c	text begin_block_logi	2	0x2c6bee0			
+.rodata	0x60cfb9	text partial_liquidat	2	0x2c6bee0			
+.rodata	0x60cfd5	text evm_enabledvalid	2	0x2c6bee0			
 .rodata	0x60d01b	text default_hip3_lim	1	0x2c6c800	elf-data-core-dec24-w1-section-60d01b	abci	19
-.rodata	0x60d02e	text hip3_stale_mark_	1	0x2c6c800			
-.rodata	0x60d05a	text lvthip3_no_cross	1	0x2c6c800			
-.rodata	0x60d05d	text hip3_no_crossini	1	0x2c6c800			
-.rodata	0x60d06a	text initial_usdc_evm	1	0x2c6c800			
-.rodata	0x60d0c3	text dex_abstraction_	1	0x2c6c800			
+.rodata	0x60d02e	text hip3_stale_mark_	2	0x2c6bee0			
+.rodata	0x60d05a	text lvthip3_no_cross	2	0x2c6bee0			
+.rodata	0x60d05d	text hip3_no_crossini	2	0x2c6bee0			
+.rodata	0x60d06a	text initial_usdc_evm	2	0x2c6bee0			
+.rodata	0x60d0c3	text dex_abstraction_	2	0x2c6bee0			
 .rodata	0x60d0df	text ptpmipmnmscstruc	1	0x2ce7b40	elf-data-core-dec24-w1-section-60d0df	foundation	2
 .rodata	0x60d0e1	text pmipmnmscstruct	1	0x2c6c800	elf-data-core-dec24-w1-section-60d0e1	abci	3
-.rodata	0x60d0e4	text pmnmscstruct Exc	1	0x2c6c800			
+.rodata	0x60d0e4	text pmnmscstruct Exc	2	0x2c6bee0			
 .rodata	0x60d0e7	text mscstruct Exchan	1	0x2ce9840	elf-data-core-dec24-w1-section-60d0e7	foundation	3
 .rodata	0x60d0ea	text struct Exchangef	1	0x2c7d1f0	elf-data-core-dec24-w1-section-60d0ea	exchange	15
+.rodata	0x60d1f9	text bucket_guardstar	2	0x2bad920	node115-staking-literal-60d1f9	dex-registry	12
+.rodata	0x60d205	text start_gas_weiend	2	0x2bad920	node115-staking-literal-60d205	dex-registry	13
+.rodata	0x60d212	text end_gas_weitoken	2	0x2bad920	node115-staking-literal-60d212	dex-registry	11
+.rodata	0x60d21d	text tokeninitial_gas	3	0x2bad560	elf-data-core-dec24-w1-section-60d21d	foundation	5
+.rodata	0x60d222	text initial_gas_to_l	3	0x2bad560	node115-staking-literal-60d222	dex-registry	37
+.rodata	0x60d247	text min_gasgmPriorit	2	0x2bad920	elf-data-core-dec24-w1-section-60d247	foundation	7
 .rodata	0x60d24e	text gmPriorityRateDe	1	0x2ce7b40	node115-i3915-rodata-60d24e	orderbook	2
 .rodata	0x60d250	text PriorityRateDela	1	0x2ce7b40	elf-data-core-dec24-w1-section-60d250	abci	23
-.rodata	0x60d267	text DrbaAwCgpagpcpgp	8	0x2bb0d00	elf-data-core-dec24-w1-section-60d267	exchange	1
-.rodata	0x60d268	text rbaAwCgpagpcpgpp	1	0x2ce7b40	node115-dobj2-60d268	orderbook	1
-.rodata	0x60d269	text baAwCgpagpcpgppr	1	0x2ce7b40	elf-data-core-dec24-w1-section-60d269	assets	1
-.rodata	0x60d26a	text aAwCgpagpcpgpprp	1	0x2ce7b40	elf-data-core-dec24-w1-section-60d26a	abci	1
-.rodata	0x60d26b	text AwCgpagpcpgpprpm	1	0x2ce7b40	elf-data-core-dec24-w1-section-60d26b	abci	1
-.rodata	0x60d26e	text gpagpcpgpprpmdbn	1	0x2ce7b40	node115-i3915-rodata-60d26e	orderbook	3
-.rodata	0x60d271	text gpcpgpprpmdbnumd	1	0x2ce7b40	node115-i3915-rodata-60d271	orderbook	3
-.rodata	0x60d274	text pgpprpmdbnumdeno	1	0x2ce7b40	node115-i3915-rodata-60d274	orderbook	3
-.rodata	0x60d277	text prpmdbnumdenomde	1	0x2ce7b40	node115-i3915-rodata-60d277	orderbook	3
-.rodata	0x60d27a	text mdbnumdenomdecay	1	0x2ce7b40	node115-i3915-rodata-60d27a	orderbook	3
+.rodata	0x60d267	text DrbaAwCgpagpcpgp	9	0x2badf50	elf-data-core-dec24-w1-section-60d267	exchange	1
+.rodata	0x60d268	text rbaAwCgpagpcpgpp	2	0x2badf50	node115-dobj2-60d268	orderbook	1
+.rodata	0x60d269	text baAwCgpagpcpgppr	3	0x2badf50	elf-data-core-dec24-w1-section-60d269	assets	1
+.rodata	0x60d26a	text aAwCgpagpcpgpprp	2	0x2badf50	elf-data-core-dec24-w1-section-60d26a	abci	1
+.rodata	0x60d26b	text AwCgpagpcpgpprpm	2	0x2badf50	elf-data-core-dec24-w1-section-60d26b	abci	1
+.rodata	0x60d26e	text gpagpcpgpprpmdbn	2	0x2baeb50	node115-i3915-rodata-60d26e	orderbook	3
+.rodata	0x60d271	text gpcpgpprpmdbnumd	2	0x2baeb50	node115-i3915-rodata-60d271	orderbook	3
+.rodata	0x60d274	text pgpprpmdbnumdeno	2	0x2baeb50	node115-i3915-rodata-60d274	orderbook	3
+.rodata	0x60d277	text prpmdbnumdenomde	2	0x2baeb50	node115-i3915-rodata-60d277	orderbook	3
+.rodata	0x60d27a	text mdbnumdenomdecay	2	0x2baeb50	node115-i3915-rodata-60d27a	orderbook	3
 .rodata	0x60d29c	text fNsqpOutcomesnSe	5	0x2bb0220	elf-data-core-dec24-w1-section-60d29c	exchange	1
 .rodata	0x60d29d	text NsqpOutcomesnSet	4	0x2bb0d00	elf-data-core-dec24-w1-section-60d29d	exchange	1
+.rodata	0x60d29e	text sqpOutcomesnSett	1	0x2bb10b0	node115-dobj4-60d29e	assets	3
 .rodata	0x60d2a1	text OutcomesnSettled	1	0x2bb15e0	node115-i11363-dobj-w1-60d2a1	foundation	7
-.rodata	0x60d2a8	text snSettledOutcome	2	0x2bb1680	elf-data-core-dec24-w1-section-60d2a8	assets	1
+.rodata	0x60d2a8	text snSettledOutcome	3	0x2bb1680	elf-data-core-dec24-w1-section-60d2a8	assets	1
 .rodata	0x60d2a9	text nSettledOutcomep	4	0x2bb1680	elf-data-core-dec24-w1-section-60d2a9	exchange	1
 .rodata	0x60d2aa	text SettledOutcomepc	1	0x2bb1f90	node115-rust-literal-60d2aa	foundation	14
 .rodata	0x60d2b8	text pcerLtvReserveIn	2	0x2bbe9f0	elf-data-core-dec24-w1-section-60d2b8	dex-registry	1
 .rodata	0x60d2ba	text erLtvReserveInde	1	0x2bbb580			
 .rodata	0x60d2bf	text ReserveIndexlast	1	0x2bbf0b0	node115-i11363-dobj-w1-60d2bf	assets	12
+.rodata	0x60d448	constant or table	1	0x2c22790	node115-i3915-rodata-60d448	orderbook	2048
 .rodata	0x60dc48	constant or table	2	0x2bdf8f0			
 .rodata	0x60dc5c	constant or table	2	0x2bdf8f0			
 .rodata	0x60e19e	text distribute_fundi	1	0x2bdf8f0			
@@ -1605,7 +1762,45 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x60e21e	text prune_book_empty	1	0x2bdf8f0			
 .rodata	0x60e23a	text cancel_aggressiv	1	0x2bdf8f0			
 .rodata	0x60e25c	text refresh_main_per	1	0x2bdf8f0			
+.rodata	0x60e27e	text quote token .e.g	1	0x2bfc4e0			
+.rodata	0x60e2a0	constant or table	1	0x2c01920			
+.rodata	0x60e2d0	text all assets must	1	0x2c47660			
+.rodata	0x60e2e0	text be halted before	1	0x2c47660			
+.rodata	0x60e2ee	text re disabling dex	1	0x2c47660			
+.rodata	0x60e2fe	text already disabled	1	0x2c47660			
+.rodata	0x60e30c	text ed by validators	1	0x2c47660			
+.rodata	0x60e31c	text already disabled	1	0x2c47660			
+.rodata	0x60e32c	text by quote token	1	0x2c47660			
+.rodata	0x60e335	text token migration	1	0x2c47660			
+.rodata	0x60e345	text cross margin not	1	0x2c4e550			
+.rodata	0x60e34f	text in not supported	1	0x2c4e550			
+.rodata	0x60e35f	text Cannot change no	1	0x2c4e550			
+.rodata	0x60e36f	text rmal margin mode	1	0x2c4e550			
+.rodata	0x60e37f	text to strict isola	1	0x2c4e550			
+.rodata	0x60e38f	text ted or no cross	1	0x2c4e550			
+.rodata	0x60e39a	text ross margin mode	1	0x2c4e550			
+.rodata	0x60e3aa	text can only change	1	0x2c47660			
+.rodata	0x60e3ba	text perp annotation	1	0x2c47660			
+.rodata	0x60e3c6	text ion once per day	1	0x2c47660			
+.rodata	0x60e44e	text externalPerpPxs	1	0x2c509b0			
+.rodata	0x60e45a	text Pxs missing perp	1	0x2c509b0			
+.rodata	0x60e46a	text quote token has	1	0x2c52d30			
+.rodata	0x60e489	text can deploy at mo	1	0x2c52d30			
+.rodata	0x60e4ab	text quote token must	1	0x2c52d30			
+.rodata	0x60e4ca	text Finalization mus	1	0x2c544f0			
+.rodata	0x60e566	text First storage sl	1	0x2c544f0			
+.rodata	0x60e59e	text HyperCore deploy	1	0x2c544f0			
+.rodata	0x60e5b0	text Custom storage s	1	0x2c544f0			
+.rodata	0x60e5e9	text Pending EVM cont	1	0x2c544f0			
+.rodata	0x60e605	text unable to unset	1	0x2c552f0			
+.rodata	0x60e626	text must unset usdc	1	0x2c552f0			
+.rodata	0x60e648	text Native token alr	1	0x2c51f20			
 .rodata	0x60e6b2	text could not conver	1	0x2c57090			
+.rodata	0x60e6d5	text action not allow	1	0x2c57b00	elf-data-core-dec24-w1-section-60e6d5	assets	37
+.rodata	0x60e6fa	text at most 10000 ge	1	0x2c55a20			
+.rodata	0x60e735	text vaults and subac	1	0x2c55a20			
+.rodata	0x60e766	text missing token ma	1	0x2c55a20			
+.rodata	0x60e77e	text deployer has not	1	0x2c58950	elf-data-core-dec24-w1-section-60e77e	assets	38
 .rodata	0x60e7a4	text invalid settleme	1	0x2c5bac0			
 .rodata	0x60e7e3	text invalid descript	1	0x2c59960			
 .rodata	0x60e7f6	text invalid nameinva	1	0x2c59960			
@@ -1617,15 +1812,20 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x60e8cd	text invalid question	1	0x2c5be90			
 .rodata	0x60e94f	text duplicate outcom	1	0x2c5fa80			
 .rodata	0x60e975	text incorrect questi	1	0x2c607e0			
+.rodata	0x60e990	text perp DEX not dis	1	0x2c47660			
+.rodata	0x60e9a5	text perp DEX already	1	0x2c47660			
+.rodata	0x60e9ae	text already migrated	1	0x2c47660			
 .rodata	0x60e9be	text versionassertion	1	0x2c678e0	elf-data-core-dec24-w1-section-60e9be	abci	7
-.rodata	0x60ebfa	text called `Result::	1	0x2c57090	elf-data-core-dec24-w1-section-60ebfa	foundation	43
+.rodata	0x60e9c5	text assertion failed	1	0x2c71eb0			
+.rodata	0x60ea04	text build_small_evm_	1	0x2c71eb0			
+.rodata	0x60ea2e	text build_big_evm_bl	1	0x2c71eb0			
+.rodata	0x60ebfa	text called `Result::	5	0x2bfd0c0	elf-data-core-dec24-w1-section-60ebfa	foundation	43
 .rodata	0x60f741	constant or table	2	0x2bb03b0	elf-data-core-dec24-w1-section-60f741	exchange	1
 .rodata	0x61686e	text tuple struct Leg	1	0x2d4a020	node115-rust-literal-61686e	exchange	19
 .rodata	0x616af5	text order_ntlmax_pxe	2	0x2d22660	node115-dobj4-616af5	exchange	9
 .rodata	0x616afe	text max_pxema/tmp/ev	2	0x2d22660	node115-dobj4-616afe	exchange	6
 .rodata	0x616b04	text ema/tmp/evm_db_b	3	0x2d22660	node115-dobj4-616b04	exchange	3
 .rodata	0x616c10	text LegMaprunning_he	1	0x1c3f8c0	node115-i11363-dobj-w1-616c10	foundation	6
-.rodata	0x616c4b	text TwapIdnext_slice	1	0x2d2be50	node115-i11363-dobj-w1-616c4b	foundation	6
 .rodata	0x641ae0	text .cumVlmnRequests	1	0x2ed62e0	node115-i3915-rodata-641ae0	orderbook	1
 .rodata	0x641ae1	text cumVlmnRequestsU	1	0x2ed62e0	node115-dobj4-641ae1	exchange	6
 .rodata	0x641ae7	text nRequestsUsednRe	1	0x2ed62e0	node115-dobj4-641ae7	exchange	13
@@ -1643,6 +1843,10 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x642130	text registerStandalo	1	0x2eded10	node115-rust-literal-642130	dex-registry	37
 .rodata	0x642155	text settleOutcomeset	1	0x2eded10	node115-rust-literal-642155	dex-registry	13
 .rodata	0x642162	text settleQuestionpa	1	0x2eded10	node115-rust-literal-642162	dex-registry	14
+.rodata	0x642320	constant or table	1	0x2ee2ce0	node115-rust-dispatch-642320	dex-registry	28
+.rodata	0x6423ca	text stringshortStrin	1	0x2ee2ce0	elf-data-core-dec24-w1-section-6423ca	dex-registry	6
+.rodata	0x6423d0	text shortStringhlPer	1	0x2ee2ce0	node115-rust-literal-6423d0	dex-registry	11
+.rodata	0x6423db	text hlPerpDQCPGOEtok	1	0x2ee2ce0	elf-data-core-dec24-w1-section-6423db	dex-registry	6
 .rodata	0x6434d5	text specialStatusesc	1	0x2f06da0	node115-dobj4-6434d5	exchange	15
 .rodata	0x644564	text allTimesinceOpen	1	0x2f182e0	node115-dobj4-644564	exchange	7
 .rodata	0x64456b	text sinceOpensinceCh	1	0x2f182e0	node115-dobj4-64456b	exchange	9
@@ -1653,6 +1857,10 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x655454	constant or table	1	0x2fd7260	node115-dobj3-655454	exchange	1212
 .rodata	0x6557d8	constant or table	1	0x2fd7260	node115-dobj3-655454	exchange	1212
 .rodata	0x655820	constant or table	1	0x2fd7260	node115-dobj3-655454	exchange	1212
+.rodata	0x672f48	constant or table	1	0x3081350	node115-rust-switch-672f48	dex-registry	1896
+.rodata	0x6732cc	constant or table	1	0x3081350	node115-rust-switch-672f48	dex-registry	1896
+.rodata	0x673314	constant or table	1	0x3081350	node115-rust-switch-672f48	dex-registry	1896
+.rodata	0x673698	constant or table	1	0x3081350	node115-rust-switch-672f48	dex-registry	1896
 .rodata	0x6736b0	constant or table	1	0x3083660	node115-rust-switch-6736b0	assets	2032
 .rodata	0x673a34	constant or table	1	0x3083660	node115-rust-switch-6736b0	assets	2032
 .rodata	0x673a7c	constant or table	1	0x3083660	node115-rust-switch-6736b0	assets	2032
@@ -1812,9 +2020,9 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7932e4	text fbonvlchainIdnon	2	0x3300560	node115-i11363-dobj-w1-7932e4	exchange	1
 .rodata	0x7932e5	text bonvlchainIdnonc	3	0x3309630	node115-i11363-dobj-w1-7932e5	action-wire	1
 .rodata	0x7932e6	text onvlchainIdnonce	5	0x30b07c0	node115-i11363-dobj-w1-7932e6	action-wire	1
-.rodata	0x7932e7	text nvlchainIdnonceg	4	0x31a3ed0	node115-i11363-dobj-w1-7932e7	evm	1
+.rodata	0x7932e7	text nvlchainIdnonceg	5	0x3081350	node115-i11363-dobj-w1-7932e7	evm	1
 .rodata	0x7932e8	text vlchainIdnoncega	1	0x326d210	node115-i11363-dobj-w1-7932e8	action-wire	1
-.rodata	0x7932e9	text lchainIdnoncegas	3	0x3171450	node115-i11363-dobj-w1-7932e9	action-wire	1
+.rodata	0x7932e9	text lchainIdnoncegas	4	0x3081350	node115-i11363-dobj-w1-7932e9	action-wire	1
 .rodata	0x7932f9	text tovalueinputstru	1	0x32a1740	elf-data-core-dec24-w1-section-7932f9	exchange	2
 .rodata	0x793504	text rstruct Bridge2	4	0x3252490	node115-i11363-dobj-w1-793504	action-wire	1
 .rodata	0x793628	text fsgmstruct Hip3D	1	0x3171450	elf-data-core-dec24-w1-section-793628	exchange	2
@@ -1834,9 +2042,9 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7939e0	text pmlbwombsvipmmst	1	0x3309630			
 .rodata	0x7939e3	text bwombsvipmmstruc	1	0x3309630			
 .rodata	0x7939e6	text mbsvipmmstruct F	1	0x3309630			
-.rodata	0x793bef	text cdkmsnvneyParity	1	0x333eef0	node115-i11363-dobj-w1-793bef	action-wire	1
-.rodata	0x793bf0	text dkmsnvneyParitys	4	0x3252490	node115-i11363-dobj-w1-793bf0	action-wire	1
-.rodata	0x793bf1	text kmsnvneyParityst	2	0x3098940	node115-i11363-dobj-w1-793bf1	action-wire	1
+.rodata	0x793bef	text cdkmsnvneyParity	2	0x3081350	node115-i11363-dobj-w1-793bef	action-wire	1
+.rodata	0x793bf0	text dkmsnvneyParitys	5	0x3081350	node115-i11363-dobj-w1-793bf0	action-wire	1
+.rodata	0x793bf1	text kmsnvneyParityst	3	0x3081350	node115-i11363-dobj-w1-793bf1	action-wire	1
 .rodata	0x793d4b	text bucket_guardstar	1	0x3083660	node115-rust-literal-793d4b	evm	12
 .rodata	0x793d57	text start_gas_weiend	1	0x3083660	node115-rust-literal-793d57	assets	13
 .rodata	0x793d64	text end_gas_weitoken	1	0x3083660	node115-rust-literal-793d64	assets	11
@@ -2001,29 +2209,32 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x79c54d	text struct BolePoolt	3	0x2773470	node115-decoder-literal-79c54d	exchange	15
 .rodata	0x79c5c5	text dpduoosepmvpmarp	2	0x3699620			
 .rodata	0x79c5c7	text duoosepmvpmarpnb	2	0x3699620			
-.rodata	0x79c5c9	text oosepmvpmarpnbbo	5	0x36923b0	elf-data-core-dec24-w1-section-79c5c9	foundation	1
+.rodata	0x79c5c9	text oosepmvpmarpnbbo	4	0x36923b0	elf-data-core-dec24-w1-section-79c5c9	foundation	1
 .rodata	0x79c5ca	text osepmvpmarpnbbog	2	0x3699620			
 .rodata	0x79c5cc	text epmvpmarpnbbogpm	3	0x3695530			
 .rodata	0x79c5cd	text pmvpmarpnbbogpml	1	0x3699620	elf-data-core-dec24-w1-section-79c5cd	exchange	3
 .rodata	0x79c5d4	text pnbbogpmlbwombsu	3	0x3699620	elf-data-core-dec24-w1-section-79c5d4	foundation	1
 .rodata	0x79c5d5	text nbbogpmlbwombsus	2	0x3699620	elf-data-core-dec24-w1-section-79c5d5	vaults	1
+.rodata	0x79c5d6	text bbogpmlbwombsust	1	0x3692b40	node115-i11363-dobj-w1-79c5d6	foundation	1
 .rodata	0x79c5d7	text bogpmlbwombsustr	1	0x3699620			
 .rodata	0x79c5da	text pmlbwombsustruct	2	0x3699620			
 .rodata	0x79c5dd	text bwombsustruct Re	2	0x3699620			
 .rodata	0x79c5e0	text mbsustruct Reser	1	0x3699620	elf-data-core-dec24-w1-section-79c5e0	exchange	3
-.rodata	0x79c5e3	text ustruct Reserves	2	0x369ead0	elf-data-core-dec24-w1-section-79c5e3	foundation	1
+.rodata	0x79c5e3	text ustruct Reserves	4	0x369ead0	elf-data-core-dec24-w1-section-79c5e3	foundation	1
 .rodata	0x79c5e4	text struct Reservest	3	0x2c7cfd0	node115-rust-literal-79c5e4	exchange	14
 .rodata	0x79c61a	text struct Reservess	3	0x2c7cf30	node115-rust-literal-79c61a	exchange	15
 .rodata	0x79c6db	text TtPpcMmlyvtuple	2	0x369dc80			
-.rodata	0x79c6dc	text tPpcMmlyvtuple s	5	0x36923b0	elf-data-core-dec24-w1-section-79c6dc	assets	1
+.rodata	0x79c6dc	text tPpcMmlyvtuple s	7	0x36923b0	elf-data-core-dec24-w1-section-79c6dc	assets	1
 .rodata	0x79c6dd	text PpcMmlyvtuple st	2	0x369dc80	elf-data-core-dec24-w1-section-79c6dd	dex-registry	1
 .rodata	0x79c6de	text pcMmlyvtuple str	2	0x369dc80			
 .rodata	0x79c6e0	text Mmlyvtuple struc	3	0x369dc80			
-.rodata	0x79c6e1	text mlyvtuple struct	3	0x369dc80	elf-data-core-dec24-w1-section-79c6e1	assets	1
+.rodata	0x79c6e1	text mlyvtuple struct	5	0x369dc80	elf-data-core-dec24-w1-section-79c6e1	assets	1
 .rodata	0x79c6e2	text lyvtuple struct	2	0x369dc80	elf-data-core-dec24-w1-section-79c6e2	abci	1
 .rodata	0x79c6e3	text yvtuple struct R	2	0x369dc80			
 .rodata	0x79c6e5	text tuple struct Res	3	0x2c7d110	node115-rust-literal-79c6e5	exchange	25
+.rodata	0x79cc47	text sfield index 0 <	1	0x3692b40	node115-i11363-dobj-w1-79cc47	foundation	1
 .rodata	0x79cc5e	text struct ReserveLe	3	0x2c7d410	node115-rust-literal-79cc5e	exchange	22
+.rodata	0x79ccae	text ifstruct UserTok	2	0x369ee90	elf-data-core-dec24-w1-section-79ccae	assets	1
 .rodata	0x79ccb0	text struct UserToken	3	0x2c7cf70	node115-rust-literal-79ccb0	exchange	24
 .rodata	0x79d19a	text tuple struct Unv	3	0x22f5a80	node115-rust-literal-79d19a	exchange	49
 .rodata	0x79d2d9	text template:name ca	3	0x2c59960			
@@ -2031,8 +2242,8 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x79d2e2	text name cannot star	4	0x2c59960			
 .rodata	0x79d355	text validator_l1_vot	3	0x2bdf8f0			
 .rodata	0x79d38b	constant or table	1	0x3695530			
+.rodata	0x79d3a4	text ShareReserveInde	1	0x369d2a0	node115-i11363-dobj-w1-79d3a4	assets	5
 .rodata	0x79d3a9	text ReserveIndexinva	1	0x369ee70	node115-i11363-dobj-w1-79d3a9	assets	12
-.rodata	0x7a151c	text TwapIdnext_slice	1	0x38ca900	node115-i11363-dobj-w1-7a151c	foundation	6
 .rodata	0x7a6504	constant or table	1	0x39d1b10	node115-rust-dispatch-7a6504	foundation	80
 .rodata	0x7a6540	constant or table	1	0x39d1b10	node115-rust-dispatch-7a6504	foundation	80
 .rodata	0x7a9bf4	constant or table	1	0x3a84520	node115-rust-dispatch-7a9bf4	foundation	80
@@ -2046,6 +2257,10 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7b2c30	constant or table	1	0x3bd7d50	node115-elf-layout-w5-jt-7b2ae4	exchange	404
 .rodata	0x7b2c78	constant or table	1	0x3bda740	node115-elf-layout-w5-jt-7b2c78	exchange	200
 .rodata	0x7b2d40	constant or table	1	0x3bdb2b0	node115-elf-layout-w5-jt-7b2d40	exchange	200
+.rodata	0x7b2e84	constant or table	1	0x3bdca00	node115-elf-layout-w5-jt-7b2e84	action-wire	152
+.rodata	0x7b2ec0	constant or table	1	0x3bdca00	node115-elf-layout-w5-jt-7b2e84	action-wire	152
+.rodata	0x7b2f1c	constant or table	1	0x3bdcd30	node115-elf-layout-w5-jt-7b2f1c	action-wire	152
+.rodata	0x7b2f58	constant or table	1	0x3bdcd30	node115-elf-layout-w5-jt-7b2f1c	action-wire	152
 .rodata	0x7b2fb4	constant or table	1	0x3bdd050	node115-elf-layout-w5-jt-7b2fb4	exchange	152
 .rodata	0x7b2ff0	constant or table	1	0x3bdd050	node115-elf-layout-w5-jt-7b2fb4	exchange	152
 .rodata	0x7b30e4	constant or table	1	0x3bdd280	node115-decoder-switch-7b30e4	exchange	80
@@ -2069,15 +2284,16 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7b387c	constant or table	1	0x3c2ba70			
 .rodata	0x7b9873	text struct Annotatio	3	0x27736d0	node115-rust-literal-7b9873	exchange	17
 .rodata	0x7b9977	text struct GasAuctio	3	0x2c7cd60	node115-rust-literal-7b9977	exchange	17
-.rodata	0x7b9af7	text lcddescriptiondi	3	0x3c0b390	elf-data-core-dec24-w1-section-7b9af7	exchange	1
-.rodata	0x7b9af8	text cddescriptiondis	3	0x3c2be20	elf-data-core-dec24-w1-section-7b9af8	action-wire	1
-.rodata	0x7b9af9	text ddescriptiondisp	5	0x3c03250	elf-data-core-dec24-w1-section-7b9af9	exchange	1
+.rodata	0x7b9af7	text lcddescriptiondi	6	0x3be17d0	elf-data-core-dec24-w1-section-7b9af7	exchange	1
+.rodata	0x7b9af8	text cddescriptiondis	5	0x3be17d0	elf-data-core-dec24-w1-section-7b9af8	action-wire	1
+.rodata	0x7b9af9	text ddescriptiondisp	8	0x3be17d0	elf-data-core-dec24-w1-section-7b9af9	exchange	1
 .rodata	0x7b9afa	text descriptiondispl	2	0x3be1fd0	node115-rust-literal-7b9afa	action-wire	11
-.rodata	0x7b9b11	text nkstruct ExtraAg	4	0x3c04e50	elf-data-core-dec24-w1-section-7b9b11	exchange	1
-.rodata	0x7b9b35	text aassetbisBuysszr	4	0x3c0ab30	node115-i11363-dobj-w1-7b9b35	orderbook	1
-.rodata	0x7b9b3b	text bisBuysszrreduce	4	0x3c2be20	elf-data-core-dec24-w1-section-7b9b3b	action-wire	1
+.rodata	0x7b9b11	text nkstruct ExtraAg	6	0x3be17d0	elf-data-core-dec24-w1-section-7b9b11	exchange	1
+.rodata	0x7b9b12	text kstruct ExtraAge	2	0x3be17d0	elf-data-core-dec24-w1-section-7b9b12	dex-registry	1
+.rodata	0x7b9b35	text aassetbisBuysszr	5	0x3bef4a0	node115-i11363-dobj-w1-7b9b35	orderbook	1
+.rodata	0x7b9b3b	text bisBuysszrreduce	5	0x3bef4a0	elf-data-core-dec24-w1-section-7b9b3b	action-wire	1
 .rodata	0x7b9b41	text sszrreduceOnlymm	4	0x3c04e50	elf-data-core-dec24-w1-section-7b9b41	action-wire	1
-.rodata	0x7b9b44	text rreduceOnlymminu	1	0x3d35550	elf-data-core-dec24-w1-section-7b9b44	action-wire	1
+.rodata	0x7b9b44	text rreduceOnlymminu	2	0x3bef4a0	elf-data-core-dec24-w1-section-7b9b44	action-wire	1
 .rodata	0x7b9b4f	text mminutesrandomiz	2	0x3c2be20	elf-data-core-dec24-w1-section-7b9b4f	action-wire	1
 .rodata	0x7b9b60	text ttestrsteaerciew	5	0x3c05360	elf-data-core-dec24-w1-section-7b9b60	action-wire	1
 .rodata	0x7b9b9a	text ooidfield index	8	0x3c03250	node115-i11363-dobj-w1-7b9b9a	orderbook	1
@@ -2094,14 +2310,14 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7b9d40	text utsstruct Aqav2D	1	0x3c2dce0	node115-dobj2-7b9d40	exchange	3
 .rodata	0x7b9d43	text struct Aqav2Dail	3	0x292cbf0	node115-rust-literal-7b9d43	exchange	31
 .rodata	0x7b9d7f	text forderfield inde	5	0x3c03250	node115-i11363-dobj-w1-7b9d7f	foundation	1
-.rodata	0x7b9d9b	text utamousgdsogtdet	1	0x3c2df50	node115-dobj4-7b9d9b	exchange	3
-.rodata	0x7b9d9e	text mousgdsogtdetcei	1	0x3c2df50	node115-dobj4-7b9d9e	exchange	3
-.rodata	0x7b9da1	text sgdsogtdetceipmc	1	0x3c2df50	node115-dobj4-7b9da1	exchange	3
-.rodata	0x7b9da4	text sogtdetceipmcsre	1	0x3c2df50	node115-dobj4-7b9da4	exchange	3
-.rodata	0x7b9da7	text tdetceipmcsrevpv	1	0x3c2df50	node115-dobj4-7b9da7	exchange	3
-.rodata	0x7b9daa	text tceipmcsrevpvaci	1	0x3c2df50	node115-dobj4-7b9daa	exchange	3
-.rodata	0x7b9dae	text pmcsrevpvacienum	1	0x3c2df50	node115-dobj4-7b9dae	exchange	3
-.rodata	0x7b9db1	text srevpvacienum De	1	0x3c2df50	node115-dobj4-7b9db1	exchange	3
+.rodata	0x7b9d9b	text utamousgdsogtdet	2	0x3c2df50	node115-dobj4-7b9d9b	exchange	3
+.rodata	0x7b9d9e	text mousgdsogtdetcei	2	0x3c2df50	node115-dobj4-7b9d9e	exchange	3
+.rodata	0x7b9da1	text sgdsogtdetceipmc	2	0x3c2df50	node115-dobj4-7b9da1	exchange	3
+.rodata	0x7b9da4	text sogtdetceipmcsre	2	0x3c2df50	node115-dobj4-7b9da4	exchange	3
+.rodata	0x7b9da7	text tdetceipmcsrevpv	2	0x3c2df50	node115-dobj4-7b9da7	exchange	3
+.rodata	0x7b9daa	text tceipmcsrevpvaci	2	0x3c2df50	node115-dobj4-7b9daa	exchange	3
+.rodata	0x7b9dae	text pmcsrevpvacienum	2	0x3c2df50	node115-dobj4-7b9dae	exchange	3
+.rodata	0x7b9db1	text srevpvacienum De	2	0x3c2df50	node115-dobj4-7b9db1	exchange	3
 .rodata	0x7b9db7	text acienum DelayedA	1	0x3c2df50	elf-data-core-dec24-w1-section-7b9db7	abci	3
 .rodata	0x7b9e25	text struct PriorityT	3	0x2c7d190	node115-rust-literal-7b9e25	node-runtime	22
 .rodata	0x7b9f2a	text ctxclssclftrustc	1	0x3c2e340	node115-dobj4-7b9f2a	abci	3
@@ -2111,6 +2327,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7b9f3c	text pdluaRblpqusctru	1	0x3c2e340	node115-dobj4-7b9f3c	abci	3
 .rodata	0x7b9f45	text qusctruacvlthcmp	1	0x3c2e340	node115-dobj4-7b9f45	abci	3
 .rodata	0x7b9f54	text pmumscenum VoteC	1	0x3c2e340	node115-dobj4-7b9f54	abci	3
+.rodata	0x7b9f57	text mscenum VoteChoi	1	0x3d2f090	elf-data-core-dec24-w1-section-7b9f57	foundation	3
 .rodata	0x7b9f80	text struct ExchangeC	3	0x2c7d490	node115-rust-literal-7b9f80	exchange	23
 .rodata	0x7b9f97	text struct GossipPri	3	0x2c7d4d0	node115-rust-literal-7b9f97	node-runtime	27
 .rodata	0x7ba1e8	text struct PriorityR	3	0x2c7d270	node115-rust-literal-7ba1e8	node-runtime	30
@@ -2174,22 +2391,23 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7ba955	text struct OutcomeTr	3	0x27730d0	node115-rust-literal-7ba955	exchange	21
 .rodata	0x7ba96a	text struct OutcomeSi	3	0x2c7d430	node115-rust-literal-7ba96a	exchange	22
 .rodata	0x7ba980	text tuple struct Set	3	0x2c7d170	node115-rust-literal-7ba980	exchange	28
-.rodata	0x7ba9ad	text nounqufsndomutuo	1	0x3c0b390	node115-dobj4-7ba9ad	exchange	3
-.rodata	0x7ba9b0	text nqufsndomutuoamd	1	0x3c0b390	node115-dobj4-7ba9b0	exchange	3
-.rodata	0x7ba9b3	text fsndomutuoamdomn	1	0x3c0b390	node115-dobj4-7ba9b3	exchange	2
-.rodata	0x7ba9b5	text ndomutuoamdomndm	3	0x3c0ab30	node115-dobj4-7ba9b5	exchange	3
-.rodata	0x7ba9b8	text mutuoamdomndmaod	1	0x3c0b390	node115-dobj4-7ba9b8	exchange	3
-.rodata	0x7ba9bb	text uoamdomndmaodent	1	0x3c0b390	node115-dobj4-7ba9bb	exchange	3
-.rodata	0x7ba9be	text mdomndmaodentemd	1	0x3c0b390	node115-dobj4-7ba9be	exchange	3
-.rodata	0x7ba9c1	text mndmaodentemdtsu	1	0x3c0b390	node115-dobj4-7ba9c1	exchange	3
-.rodata	0x7ba9c4	text maodentemdtsutdt	1	0x3c0b390	node115-dobj4-7ba9c4	exchange	3
-.rodata	0x7ba9c7	text dentemdtsutdttoo	1	0x3c0b390	node115-dobj4-7ba9c7	exchange	3
-.rodata	0x7ba9d0	text utdttootqotsqtss	1	0x3c0b390	node115-dobj4-7ba9d0	exchange	3
+.rodata	0x7ba9ad	text nounqufsndomutuo	2	0x3c0b390	node115-dobj4-7ba9ad	exchange	3
+.rodata	0x7ba9b0	text nqufsndomutuoamd	2	0x3c0b390	node115-dobj4-7ba9b0	exchange	3
+.rodata	0x7ba9b3	text fsndomutuoamdomn	2	0x3c0b390	node115-dobj4-7ba9b3	exchange	2
+.rodata	0x7ba9b5	text ndomutuoamdomndm	4	0x3c0ab30	node115-dobj4-7ba9b5	exchange	3
+.rodata	0x7ba9b8	text mutuoamdomndmaod	2	0x3c0b390	node115-dobj4-7ba9b8	exchange	3
+.rodata	0x7ba9bb	text uoamdomndmaodent	2	0x3c0b390	node115-dobj4-7ba9bb	exchange	3
+.rodata	0x7ba9be	text mdomndmaodentemd	2	0x3c0b390	node115-dobj4-7ba9be	exchange	3
+.rodata	0x7ba9c1	text mndmaodentemdtsu	2	0x3c0b390	node115-dobj4-7ba9c1	exchange	3
+.rodata	0x7ba9c4	text maodentemdtsutdt	2	0x3c0b390	node115-dobj4-7ba9c4	exchange	3
+.rodata	0x7ba9c7	text dentemdtsutdttoo	2	0x3c0b390	node115-dobj4-7ba9c7	exchange	3
+.rodata	0x7ba9d0	text utdttootqotsqtss	2	0x3c0b390	node115-dobj4-7ba9d0	exchange	3
 .rodata	0x7ba9f7	text daily_exchange_s	1	0x3bfd020	node115-rust-literal-7ba9f7	risk	34
 .rodata	0x7baa19	text token_to_max_sup	1	0x3bfd020	node115-elf-layout-w17-rodata-7baa19	exchange	19
 .rodata	0x7baa2c	text token_fees_colle	1	0x3bfd020	elf-data-core-dec24-w1-section-7baa2c	abci	20
 .rodata	0x7baa4c	text spot_dusting_opt	1	0x3bfd020	node115-elf-layout-w17-rodata-7baa4c	exchange	28
 .rodata	0x7baa7c	text eectoken_to_pend	1	0x3bfd020			
+.rodata	0x7baa9f	text sohstruct Scalar	1	0x3d33340	elf-data-core-dec24-w1-section-7baa9f	foundation	3
 .rodata	0x7baab6	text enum OutcomeSubD	3	0x27735b0	node115-rust-literal-7baab6	exchange	36
 .rodata	0x7bab00	text registerAndAssoc	5	0x3be08f0	node115-rust-literal-7bab00	dex-registry	44
 .rodata	0x7bab2c	text registerQuestion	3	0x3c0b800	node115-rust-literal-7bab2c	dex-registry	28
@@ -2200,13 +2418,20 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7bab88	text struct SettledOu	3	0x2c7ce30	node115-rust-literal-7bab88	exchange	25
 .rodata	0x7baba1	text struct SettledQu	3	0x2c7d090	node115-rust-literal-7baba1	exchange	26
 .rodata	0x7babbb	text struct SettledOu	3	0x2c7d330	node115-rust-literal-7babbb	exchange	28
+.rodata	0x7bac1a	text AnnotationUnvali	1	0x4519220	node115-vaults-literal-7bac1a	foundation	10
 .rodata	0x7bac24	text UnvalidatedAnnot	2	0x3be1fd0	node115-rust-literal-7bac24	action-wire	21
 .rodata	0x7bac39	text displayNameOrder	2	0x3be1fd0	node115-rust-literal-7bac39	action-wire	11
 .rodata	0x7bac52	text gas_auction_rest	3	0x2bdf8f0			
-.rodata	0x7bad69	text DSinternal error	8	0x3c03730	elf-data-core-dec24-w1-section-7bad69	exchange	1
+.rodata	0x7bac6f	text bucket_guardstar	2	0x3be5b70	node115-staking-literal-7bac6f	dex-registry	12
+.rodata	0x7bac7b	text start_gas_weiend	2	0x3be5b70	node115-staking-literal-7bac7b	dex-registry	13
+.rodata	0x7bac88	text end_gas_weitoken	2	0x3be5b70	node115-staking-literal-7bac88	dex-registry	11
+.rodata	0x7bac93	text tokeninitial_gas	3	0x3be5b70	elf-data-core-dec24-w1-section-7bac93	foundation	5
+.rodata	0x7bac98	text initial_gas_to_l	3	0x3be5b70	node115-staking-literal-7bac98	dex-registry	37
+.rodata	0x7bacbd	text min_gasinitial_r	3	0x3be5b70	elf-data-core-dec24-w1-section-7bacbd	foundation	7
+.rodata	0x7bad69	text DSinternal error	9	0x3bef4a0	elf-data-core-dec24-w1-section-7bad69	exchange	1
 .rodata	0x7bae2d	text gmPriorityRateDe	1	0x3d35550	node115-i3915-rodata-7bae2d	orderbook	2
 .rodata	0x7bae2f	text PriorityRateDela	1	0x3d35550	node115-elf-layout-w17-rodata-7bae2f	abci	23
-.rodata	0x7bae46	text AwCPgpagpcpgpprp	1	0x3d35550			
+.rodata	0x7bae46	text AwCPgpagpcpgpprp	2	0x3bef4a0			
 .rodata	0x7bae4a	text gpagpcpgpprpmdbn	2	0x3bf00b0			
 .rodata	0x7bae4d	text gpcpgpprpmdbnumd	2	0x3bf00b0			
 .rodata	0x7bae50	text pgpprpmdbnumdeno	2	0x3bf00b0			
@@ -2214,6 +2439,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7bae56	text mdbnumdenomdecay	2	0x3bf00b0			
 .rodata	0x7bb0c7	text genesis already	3	0x2c56a80			
 .rodata	0x7bb1cc	text NsqpOutcomeSettl	4	0x3c03730	elf-data-core-dec24-w1-section-7bb1cc	exchange	1
+.rodata	0x7bb1cd	text sqpOutcomeSettle	1	0x3d33340	node115-dobj4-7bb1cd	assets	3
 .rodata	0x7bb1d0	text OutcomeSettledOu	1	0x3c04a00	node115-i11363-dobj-w1-7bb1d0	exchange	7
 .rodata	0x7bb1d7	constant or table	1	0x3c05340	node115-rust-literal-7bb1d7	exchange	14
 .rodata	0x7bb1e5	constant or table	9	0x2c5fa80			
@@ -2235,10 +2461,20 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7bb48f	text vnmsdOutcomeSubD	2	0x3c0ab30	elf-data-core-dec24-w1-section-7bb48f	exchange	3
 .rodata	0x7bb492	text sdOutcomeSubDepl	2	0x3c0ad30	elf-data-core-dec24-w1-section-7bb492	foundation	2
 .rodata	0x7bb4e3	text median_risk_free	3	0x2bdf8f0			
+.rodata	0x7bb520	constant or table	3	0x2bec9d0	node115-elf-layout-w17-rodata-7bb520	assets	2048
 .rodata	0x7bbe3e	text versionauxgchoic	1	0x3c2d780	elf-data-core-dec24-w1-section-7bbe3e	abci	7
+.rodata	0x7bc079	text full name alread	3	0x2c54190	node115-assets-data-7bc079	assets	21
+.rodata	0x7bc08e	text token full name	3	0x2c54190	node115-assets-data-7bc08e	assets	56
+.rodata	0x7bc1d5	text deployer trading	3	0x2c58880	node115-assets-data-7bc1d5	assets	51
+.rodata	0x7bc2d5	text Address is alrea	9	0x2c54260	node115-assets-data-7bc2d5	assets	39
+.rodata	0x7bc2fc	text evm contract alr	6	0x2c54260			
+.rodata	0x7bc314	text EVM extra wei de	6	0x2c54260			
+.rodata	0x7bc344	text cannot revoke to	3	0x2c579f0	node115-assets-data-7bc344	assets	64
+.rodata	0x7bc389	text cannot reset leg	3	0x2c58880	node115-assets-data-7bc389	assets	35
+.rodata	0x7bc3ac	text deployer trading	3	0x2c58880	node115-assets-data-7bc3ac	assets	42
 .rodata	0x7bc3d6	text too many active	9	0x2c5fa80			
 .rodata	0x7bc3fb	text limit exceededTw	9	0x2c5fa80			
-.rodata	0x7bc44d	text called `Result::	3	0x2bf2ed0	node115-aw-rodata-low-7bc44d	action-wire	43
+.rodata	0x7bc44d	text called `Result::	6	0x2a84e60	node115-aw-rodata-low-7bc44d	action-wire	43
 .rodata	0x7bc5f7	constant or table	2	0x3c033f0	elf-data-core-dec24-w1-section-7bc5f7	assets	1
 .rodata	0x7bc928	constant or table	1	0x3d43700	node115-rust-dispatch-7bc928	action-wire	20
 .rodata	0x7bc93c	constant or table	1	0x3d438a0	node115-rust-dispatch-7bc93c	foundation	16
@@ -2448,11 +2684,14 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7c5b8b	text sqpstruct Settle	1	0x4032e70	node115-dobj3-7c5b8b	exchange	3
 .rodata	0x7c60de	text side_namesstruct	1	0x3f96950	node115-decoder-literal-7c60de	foundation	10
 .rodata	0x7c6185	constant or table	1	0x2fd7260	node115-i11363-dobj-w1-7c6185	foundation	11
+.rodata	0x7c6190	constant or table	2	0x5601e50			
+.rodata	0x7c61a0	constant or table	2	0x5601e50			
 .rodata	0x7c61a7	text UsdcPxBooksClaim	1	0x326d210	node115-i11363-dobj-w1-7c61a7	foundation	6
 .rodata	0x7c61ad	text BooksClaimReward	2	0x2fd7260	elf-data-core-dec24-w1-section-7c61ad	dex-registry	5
 .rodata	0x7c624d	text Out of bounds ac	1	0x3bf1740	node115-staking-literal-7c624d	staking	20
 .rodata	0x7c72f0	constant or table	1	0x41fe460	node115-elf-layout-w5-jt-7c72f0	exchange	200
 .rodata	0x7c818c	text roundprev_timene	1	0x4200260	node115-l1-list-data-7c818c	exchange	5
+.rodata	0x7c821b	text Ipvariant index	1	0x420f710	node115-i11363-dobj-w1-7c821b	foundation	2
 .rodata	0x7c825e	text tuple struct Bro	3	0x24202a0	node115-rust-literal-7c825e	exchange	24
 .rodata	0x7c8333	text tuple struct Leg	1	0x42290a0	node115-rust-literal-7c8333	exchange	19
 .rodata	0x7c8413	text lraw_usduenum Le	1	0x4209b80	node115-i3915-rodata-7c8413	orderbook	1
@@ -2465,12 +2704,14 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7c842f	text nofrasstruct Del	1	0x421ed60	elf-data-core-dec24-w1-section-7c842f	exchange	2
 .rodata	0x7c8431	text frasstruct Deleg	1	0x421ed60	elf-data-core-dec24-w1-section-7c8431	exchange	1
 .rodata	0x7c8432	text rasstruct Delega	1	0x421ed60	elf-data-core-dec24-w1-section-7c8432	assets	1
-.rodata	0x7c8433	text asstruct Delegat	1	0x421ed60	node115-i11363-dobj-w1-7c8433	foundation	1
+.rodata	0x7c8433	text asstruct Delegat	3	0x420f710	node115-i11363-dobj-w1-7c8433	foundation	1
 .rodata	0x7c845a	text struct ReserveAc	3	0x2d4a4f0	node115-rust-literal-7c845a	exchange	25
 .rodata	0x7c84d3	text Ifield index 0 <	1	0x4209b80	node115-i11363-dobj-w1-7c84d3	risk	1
 .rodata	0x7c85a2	text struct GossipPri	3	0x292d930	node115-rust-literal-7c85a2	orderbook	31
 .rodata	0x7c86b3	text OutcomeDeployers	2	0x3c04aa0			
 .rodata	0x7c87dd	text versionBroadcast	1	0x4200260	node115-l1-list-data-7c87dd	exchange	7
+.rodata	0x7c87ef	text ................	6	0x2bfad60			
+.rodata	0x7c87ff	constant or table	6	0x2bfad60			
 .rodata	0x7c89f4	text ninternal error:	2	0x420bfb0	elf-data-core-dec24-w1-section-7c89f4	foundation	1
 .rodata	0x7c8a30	text mkcReferenceOrac	1	0x420bfb0	elf-data-core-dec24-w1-section-7c8a30	foundation	1
 .rodata	0x7c8a97	text not an outcome d	3	0x420d5f0			
@@ -2479,32 +2720,48 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7c8ae2	text max_pxemaGossipP	2	0x420ef00			
 .rodata	0x7c8ae8	text emaGossipPriorit	3	0x420eb90			
 .rodata	0x7c8aeb	text GossipPriorityGa	1	0x389c1d0	elf-data-core-dec24-w1-section-7c8aeb	foundation	24
+.rodata	0x7c8b03	text cwpwGossipPriori	2	0x420f710	elf-data-core-dec24-w1-section-7c8b03	foundation	2
+.rodata	0x7c8b05	text pwGossipPriority	2	0x420f710	elf-data-core-dec24-w1-section-7c8b05	foundation	2
 .rodata	0x7c8b07	text GossipPriorityGa	2	0x32e15c0	elf-data-core-dec24-w1-section-7c8b07	exchange	25
 .rodata	0x7c8b42	text LegMapLtvBoleTok	1	0x326d210	node115-i11363-dobj-w1-7c8b42	foundation	6
-.rodata	0x7c95fa	text called `Result::	12	0x2bdf8f0	node115-i3915-rodata-7c95fa	orderbook	43
+.rodata	0x7c93a9	constant or table	2	0x2b7ca30			
+.rodata	0x7c93b9	constant or table	2	0x2b7ca30			
+.rodata	0x7c95fa	text called `Result::	15	0x2bdf8f0	node115-i3915-rodata-7c95fa	orderbook	43
+.rodata	0x7c9763	constant or table	1	0x420faf0	node115-i3915-rodata-7c9763	orderbook	1
 .rodata	0x7cab5e	constant or table	6	0x2fd7260	node115-i11363-dobj-w1-7cab5e	foundation	3
-.rodata	0x7cab68	constant or table	6	0x2bdf8f0	node115-i3925-vaults-data-7cab68	assets	2048
+.rodata	0x7cab68	constant or table	34	0x2a80930	node115-i3925-vaults-data-7cab68	assets	2048
+.rodata	0x7cef24	constant or table	1	0x4461d50	node115-rust-dispatch-7cef24	dex-registry	32
+.rodata	0x7cef44	constant or table	1	0x4462000	node115-rust-dispatch-7cef44	dex-registry	32
 .rodata	0x7cef64	constant or table	1	0x44622a0	node115-rust-dispatch-7cef64	dex-registry	32
 .rodata	0x7cef84	constant or table	1	0x44623c0	node115-rust-dispatch-7cef84	dex-registry	32
+.rodata	0x7cf4e0	constant or table	1	0x448ef80	node115-rust-dispatch-7cf4e0	dex-registry	28
+.rodata	0x7cf4fc	constant or table	1	0x448f030	node115-rust-dispatch-7cf4fc	dex-registry	28
+.rodata	0x7cf518	constant or table	1	0x448f2b0	node115-rust-dispatch-7cf518	dex-registry	28
 .rodata	0x7cf574	constant or table	1	0x4490cd0	node115-rust-dispatch-7cf574	action-wire	32
 .rodata	0x7cf584	constant or table	1	0x4490cd0	node115-rust-dispatch-7cf574	action-wire	32
 .rodata	0x7d06af	text invalid template	4	0x448df70			
+.rodata	0x7d0933	text nnet_ledger_chan	1	0x4490790	node115-i11363-dobj-w1-7d0933	action-wire	1
 .rodata	0x7d098d	text iamaxFeePerGasma	2	0x4493920	node115-i11363-dobj-w1-7d098d	bridge	1
 .rodata	0x7d098e	text amaxFeePerGasmax	2	0x4493920	node115-i11363-dobj-w1-7d098e	action-wire	1
+.rodata	0x7d0a98	text rstruct UserAndN	1	0x4490790	node115-i3915-rodata-7d0a98	orderbook	1
 .rodata	0x7d0af0	text parentLegacyEip2	1	0x4490a70	node115-i11363-dobj-w1-7d0af0	action-wire	6
+.rodata	0x7d0ea1	text dreduceOnlymodif	1	0x4490790	node115-i11363-dobj-w1-7d0ea1	foundation	1
 .rodata	0x7d1144	text uoidRkkink_rates	2	0x4493920	elf-data-core-dec24-w1-section-7d1144	bridge	1
-.rodata	0x7d1149	text kkink_ratestruct	2	0x4493920	node115-i3915-rodata-7d1149	orderbook	1
+.rodata	0x7d1149	text kkink_ratestruct	4	0x448fae0	node115-i3915-rodata-7d1149	orderbook	1
 .rodata	0x7d1433	text tuple struct Unv	3	0x292d270	node115-rust-literal-7d1433	exchange	31
 .rodata	0x7d168e	text tuple struct Unv	2	0x44dcb10	node115-rust-literal-7d168e	exchange	37
 .rodata	0x7d16e6	text tuple struct Unv	3	0x292d750	node115-rust-literal-7d16e6	exchange	38
 .rodata	0x7d173c	text tuple struct Abs	3	0x2773a90	node115-rust-literal-7d173c	exchange	31
 .rodata	0x7d1bd4	text enum HintsubAcco	3	0x25eb9a0	elf-data-core-dec24-w1-section-7d1bd4	exchange	9
 .rodata	0x7d1c8d	text struct Templates	3	0x25eb960	node115-rust-literal-7d1c8d	exchange	15
+.rodata	0x7d1cca	text stringshortStrin	2	0x448ef80	node115-i11363-dobj-w1-7d1cca	dex-registry	6
+.rodata	0x7d1cd0	text shortStringhlPer	2	0x448ef80	node115-rust-literal-7d1cd0	dex-registry	11
+.rodata	0x7d1cdb	text hlPerpvariant in	2	0x448ef80	node115-i11363-dobj-w1-7d1cdb	dex-registry	6
 .rodata	0x7d1d37	text tuple struct Tem	3	0x25ebce0	node115-rust-literal-7d1d37	exchange	23
 .rodata	0x7d1d9a	text side_namesenum T	1	0x4490a70	elf-data-core-dec24-w1-section-7d1d9a	exchange	10
 .rodata	0x7d1da4	text enum TemplateRol	3	0x25eb720	node115-rust-literal-7d1da4	exchange	17
 .rodata	0x7d1db5	text struct TemplateT	3	0x25eb8c0	node115-rust-literal-7d1db5	exchange	22
-.rodata	0x7d1df1	text StandaloneOutcom	3	0x3f7ea60	elf-data-core-dec24-w1-section-7d1df1	foundation	17
+.rodata	0x7d1df1	text StandaloneOutcom	4	0x3f7ea60	elf-data-core-dec24-w1-section-7d1df1	foundation	17
 .rodata	0x7d1e01	text eQuestionOutcome	2	0x3f7ea60	elf-data-core-dec24-w1-section-7d1df1	foundation	17
 .rodata	0x7d1e02	text QuestionOutcomes	3	0x3f7ea60	elf-data-core-dec24-w1-section-7d1e02	foundation	15
 .rodata	0x7d1e09	text nOutcomestruct C	2	0x3f7ea60	elf-data-core-dec24-w1-section-7d1e02	foundation	15
@@ -2535,16 +2792,19 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7d2870	constant or table	1	0x4493270			
 .rodata	0x7d2c9e	text UnvalidatedKeywo	2	0x44be650	node115-i11363-dobj-w1-7d2c9e	action-wire	24
 .rodata	0x7d2ce4	text UnvalidatedKeywo	2	0x44bead0	node115-i11363-dobj-w1-7d2ce4	action-wire	25
-.rodata	0x7d3212	text called `Result::	42	0x2bdf8f0	node115-vaults-literal2-7d3212	vaults	43
+.rodata	0x7d3212	text called `Result::	81	0x2a82ea0	node115-vaults-literal2-7d3212	vaults	43
 .rodata	0x7d9e5e	constant or table	1	0x46dbba0			
 .rodata	0x7d9eb4	text BucketGuardlast_	5	0x2fd7260	node115-decoder-literal-7d9eb4	foundation	11
 .rodata	0x7da464	text enum Aqav2Rolest	3	0x29b0590			
 .rodata	0x7db367	text too many sub-dep	1	0x469eb80			
 .rodata	0x7db37d	text duplicate sub-de	1	0x469eb80			
+.rodata	0x7db393	text explicit panicou	1	0x2c71eb0	node115-i3914-dobj-7db393	l1-shared	14
 .rodata	0x7db4bb	text Ntl.UsdcBigSpotN	2	0x2fd7260	node115-i11363-dobj-w1-7db4bb	exchange	3
 .rodata	0x7db4cd	text UsdcNtlUsdcRough	1	0x3309630	node115-i11363-dobj-w1-7db4cd	foundation	7
-.rodata	0x7db8e6	text internal error:	23	0x3692600	node115-rust-literal-7db8e6	foundation	40
-.rodata	0x7db945	text SideMapcalled `R	6	0x31bb730	node115-i11363-dobj-w1-7db945	foundation	7
+.rodata	0x7db4e1	text PURR/USDCAssetWi	1	0x2667140	node115-i3915-rodata-7db4e1	orderbook	9
+.rodata	0x7db4e9	text CAssetWireCDepos	1	0x2667140	node115-i3915-rodata-7db4e1	orderbook	9
+.rodata	0x7db8e6	text internal error:	27	0x3692600	node115-rust-literal-7db8e6	foundation	40
+.rodata	0x7db945	text SideMapcalled `R	7	0x31bb730	node115-i11363-dobj-w1-7db945	foundation	7
 .rodata	0x7f153c	constant or table	1	0x4801b00	node115-decoder-switch-7f153c	exchange	88
 .rodata	0x7f1be0	constant or table	1	0x480def0	node115-decoder-switch-7f1be0	exchange	84
 .rodata	0x7f1fc8	constant or table	1	0x4817ab0	node115-rust-dispatch-7f1fc8	exchange	28
@@ -2704,15 +2964,19 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x8f8b84	constant or table	1	0x4bda270	node115-rust-switch-8f87b8	assets	2032
 .rodata	0x8f8f08	constant or table	1	0x4bda270	node115-rust-switch-8f87b8	assets	2032
 .rodata	0x8f8f8c	constant or table	1	0x4bda270	node115-rust-switch-8f87b8	assets	2032
+.rodata	0x901450	constant or table	1	0x4bf4a20	node115-rust-switch-901450	dex-registry	1896
+.rodata	0x9017d4	constant or table	1	0x4bf4a20	node115-rust-switch-901450	dex-registry	1896
+.rodata	0x90181c	constant or table	1	0x4bf4a20	node115-rust-switch-901450	dex-registry	1896
+.rodata	0x901ba0	constant or table	1	0x4bf4a20	node115-rust-switch-901450	dex-registry	1896
 .rodata	0x90e428	text sstruct Vault wi	3	0x4a59030	node115-i11363-dobj-w1-90e428	action-wire	1
 .rodata	0x90e48d	constant or table	3	0x4966c90	node115-i11363-dobj-w1-90e48d	evm	1
 .rodata	0x90e490	constant or table	2	0x480f4f0	node115-decoder-literal-90e490	exchange	12
 .rodata	0x90e59c	text fbonvlchainIdnon	2	0x4978650	node115-i11363-dobj-w1-90e59c	exchange	1
 .rodata	0x90e59d	text bonvlchainIdnonc	3	0x495bae0	node115-i11363-dobj-w1-90e59d	action-wire	1
 .rodata	0x90e59e	text onvlchainIdnonce	5	0x495bae0	node115-i11363-dobj-w1-90e59e	action-wire	1
-.rodata	0x90e59f	text nvlchainIdnonceg	4	0x495bae0	node115-i11363-dobj-w1-90e59f	evm	1
+.rodata	0x90e59f	text nvlchainIdnonceg	5	0x495bae0	node115-i11363-dobj-w1-90e59f	evm	1
 .rodata	0x90e5a0	text vlchainIdnoncega	1	0x4b7c150	node115-i11363-dobj-w1-90e5a0	action-wire	1
-.rodata	0x90e5a1	text lchainIdnoncegas	3	0x4a16c70	node115-i11363-dobj-w1-90e5a1	action-wire	1
+.rodata	0x90e5a1	text lchainIdnoncegas	4	0x4a16c70	node115-i11363-dobj-w1-90e5a1	action-wire	1
 .rodata	0x90e5b1	text tovalueinputstru	1	0x4b9c390	elf-data-core-dec24-w1-section-90e5b1	exchange	2
 .rodata	0x90e7bc	text rstruct Bridge2	4	0x495bae0	node115-i11363-dobj-w1-90e7bc	action-wire	1
 .rodata	0x90e8e0	text fsgmstruct Hip3D	1	0x4a16c70	elf-data-core-dec24-w1-section-90e8e0	exchange	2
@@ -2732,9 +2996,9 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x90ec57	text pmlbwombsvipmmst	1	0x495bae0			
 .rodata	0x90ec5a	text bwombsvipmmstruc	1	0x495bae0			
 .rodata	0x90ec5d	text mbsvipmmstruct F	1	0x495bae0			
-.rodata	0x90ee66	text cdkmsnvneyParity	1	0x4b813b0	node115-i11363-dobj-w1-90ee66	action-wire	1
-.rodata	0x90ee67	text dkmsnvneyParitys	4	0x4978650	node115-i11363-dobj-w1-90ee67	action-wire	1
-.rodata	0x90ee68	text kmsnvneyParityst	2	0x4ae5210	node115-i11363-dobj-w1-90ee68	action-wire	1
+.rodata	0x90ee66	text cdkmsnvneyParity	2	0x4b813b0	node115-i11363-dobj-w1-90ee66	action-wire	1
+.rodata	0x90ee67	text dkmsnvneyParitys	5	0x4978650	node115-i11363-dobj-w1-90ee67	action-wire	1
+.rodata	0x90ee68	text kmsnvneyParityst	3	0x4ae5210	node115-i11363-dobj-w1-90ee68	action-wire	1
 .rodata	0x90efc2	text bucket_guardstar	1	0x4bda270	node115-rust-literal-90efc2	evm	12
 .rodata	0x90efce	text start_gas_weiend	1	0x4bda270	node115-rust-literal-90efce	assets	13
 .rodata	0x90efdb	text end_gas_weitoken	1	0x4bda270	node115-rust-literal-90efdb	assets	11
@@ -2892,6 +3156,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x914368	constant or table	1	0x4d6b160	node115-elf-layout-w5-jt-91432c	exchange	152
 .rodata	0x9143c4	constant or table	1	0x4d6b270	node115-decoder-switch-9143c4	exchange	80
 .rodata	0x914414	constant or table	1	0x4d6b5d0	node115-decoder-switch-914414	exchange	80
+.rodata	0x914508	constant or table	1	0x4d6b8b0	node115-rust-dispatch-914508	foundation	16
 .rodata	0x914544	constant or table	1	0x4d6c110	node115-rust-switch-914544	dex-registry	128
 .rodata	0x9145c4	constant or table	1	0x4d6c710	node115-rust-switch-9145c4	dex-registry	128
 .rodata	0x914664	constant or table	1	0x4d7c850	node115-rust-dispatch-914664	dex-registry	20
@@ -2939,35 +3204,37 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x9168e9	text settleQuestionus	3	0x4d7c850	node115-rust-literal-9168e9	dex-registry	14
 .rodata	0x916b50	text fNsqpOutcomeSett	5	0x4d79af0	elf-data-core-dec24-w1-section-916b50	exchange	1
 .rodata	0x916b51	text NsqpOutcomeSettl	4	0x4d79f30	elf-data-core-dec24-w1-section-916b51	exchange	1
+.rodata	0x916b52	text sqpOutcomeSettle	1	0x4d7a560	node115-dobj4-916b52	assets	3
 .rodata	0x916b55	text OutcomeSettledOu	1	0x4d7aa00	node115-i11363-dobj-w1-916b55	foundation	7
 .rodata	0x916b5c	text SettledOutcomeat	1	0x4d7b1a0	node115-rust-literal-916b5c	foundation	14
 .rodata	0x916b6a	text atvnmsdOutcomeSu	2	0x4d7b7d0			
 .rodata	0x916b6c	text vnmsdOutcomeSubD	2	0x4d7b7d0			
 .rodata	0x916b6f	text sdOutcomeSubDepl	2	0x4d7b9d0	elf-data-core-dec24-w1-section-916b6f	foundation	2
 .rodata	0x916b90	text sorisk_free_rate	3	0x4d7cf80			
-.rodata	0x9171a2	text Out of bounds ac	2	0x559ac10	node115-i3915-rodata-9171a2	orderbook	20
+.rodata	0x9171a2	text Out of bounds ac	4	0x559ac10	node115-i3915-rodata-9171a2	orderbook	20
 .rodata	0x9173a7	constant or table	1	0x4d79af0	elf-data-core-dec24-w1-section-9173a7	exchange	1
 .rodata	0x9185c9	text Weia valid hex s	6	0x4827e70	node115-i11363-dobj-w1-9185c9	foundation	3
-.rodata	0x91b3d1	text SideMapaddressna	6	0x49f1590	node115-i11363-dobj-w1-91b3d1	action-wire	7
+.rodata	0x918770	text ShareClaimReward	1	0x4e36670	node115-i11363-dobj-w1-918770	assets	5
+.rodata	0x91b3d1	text SideMapaddressna	7	0x49f1590	node115-i11363-dobj-w1-91b3d1	action-wire	7
 .rodata	0x91b7bd	constant or table	2	0x4827e70	node115-i11363-dobj-w1-91b7bd	exchange	3
-.rodata	0x91b7c0	constant or table	1	0x54a9c70	node115-i3915-rodata-91b7c0	orderbook	2048
+.rodata	0x91b7c0	constant or table	7	0x54a9c70	node115-i3915-rodata-91b7c0	orderbook	2048
 .rodata	0x91bfdb	text UsdcNtlAssetWire	1	0x495bae0	node115-i11363-dobj-w1-91bfdb	foundation	7
 .rodata	0x91c0c8	text UnvalidatedKeywo	1	0x50c8fa0	node115-i11363-dobj-w1-91c0c8	action-wire	24
 .rodata	0x91c10e	text UnvalidatedKeywo	1	0x50c9390	node115-i11363-dobj-w1-91c10e	action-wire	25
-.rodata	0x91c251	text internal error:	17	0x4d79af0	node115-rust-literal-91c251	foundation	40
-.rodata	0x91c311	text called `Result::	4	0x54a9c70	elf-data-core-dec24-w1-section-91c311	assets	43
+.rodata	0x91c251	text internal error:	22	0x4d79af0	node115-rust-literal-91c251	foundation	40
+.rodata	0x91c311	text called `Result::	14	0x54a9c70	elf-data-core-dec24-w1-section-91c311	assets	43
 .rodata	0x91d214	constant or table	1	0x5188f20			
 .rodata	0x91d228	constant or table	1	0x5189320			
 .rodata	0x91d23c	constant or table	1	0x51899c0			
 .rodata	0x91e438	text oidcrossedfeebui	5	0x5188f20	node115-i11363-dobj-w1-91e438	orderbook	3
 .rodata	0x91e452	text cloidliquidation	3	0x5188f20	node115-i11363-dobj-w1-91e452	orderbook	5
 .rodata	0x91e477	text twapIddeployerFe	2	0x51833f0	node115-i3915-rodata-91e477	orderbook	6
-.rodata	0x91e531	text lcddescriptionnk	1	0x5177db0	node115-i11363-dobj-w1-91e531	orderbook	1
-.rodata	0x91e532	text cddescriptionnkt	1	0x5177db0	elf-data-core-dec24-w1-section-91e532	action-wire	1
-.rodata	0x91e533	text ddescriptionnkti	1	0x5177db0	node115-i11363-dobj-w1-91e533	orderbook	1
+.rodata	0x91e531	text lcddescriptionnk	2	0x51778e0	node115-i11363-dobj-w1-91e531	orderbook	1
+.rodata	0x91e532	text cddescriptionnkt	2	0x51778e0	elf-data-core-dec24-w1-section-91e532	action-wire	1
+.rodata	0x91e533	text ddescriptionnkti	2	0x51778e0	node115-i11363-dobj-w1-91e533	orderbook	1
 .rodata	0x91e534	text descriptionnktif	2	0x51780f0	node115-rust-literal-91e534	action-wire	11
-.rodata	0x91e53f	text nktifabisBuysrre	3	0x5177db0	node115-i3915-rodata-91e53f	orderbook	1
-.rodata	0x91e540	text ktifabisBuysrred	1	0x5177db0	node115-i3915-rodata-91e540	orderbook	1
+.rodata	0x91e53f	text nktifabisBuysrre	4	0x51778e0	node115-i3915-rodata-91e53f	orderbook	1
+.rodata	0x91e540	text ktifabisBuysrred	2	0x51778e0	node115-i3915-rodata-91e540	orderbook	1
 .rodata	0x91e557	text mminutesrandomiz	1	0x5184750	node115-i11363-dobj-w1-91e557	orderbook	1
 .rodata	0x91e568	text tofield index 0	1	0x5184a30	node115-i11363-dobj-w1-91e568	orderbook	1
 .rodata	0x91e720	text displayNamenewDe	2	0x51780f0	node115-rust-literal-91e720	action-wire	11
@@ -2989,14 +3256,17 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x9245c4	text sinceOpensinceCh	1	0x5345270	node115-dobj4-9245c4	exchange	9
 .rodata	0x9245cd	text sinceChangecross	1	0x5345270	node115-dobj4-9245cd	exchange	11
 .rodata	0x924678	text uaubglnubglmubul	2	0x537dc30	node115-i11363-dobj-w1-924678	foundation	1
-.rodata	0x924679	text aubglnubglmubuln	2	0x537dc30	node115-i11363-dobj-w1-924679	foundation	1
+.rodata	0x924679	text aubglnubglmubuln	4	0x537c680	node115-i11363-dobj-w1-924679	foundation	1
 .rodata	0x92468f	text ikkink_rateerbtp	2	0x537dc30	node115-i11363-dobj-w1-92468f	risk	1
 .rodata	0x924690	text kkink_rateerbtpP	2	0x537dc30	node115-i11363-dobj-w1-924690	foundation	1
 .rodata	0x92469a	text erbtpPsmufdpdupm	1	0x537f290	node115-i11363-dobj-w1-92469a	foundation	1
 .rodata	0x924c59	text OutcomeDeployerc	2	0x4d7aa20			
+.rodata	0x924ebc	text cwpwGossipPriori	2	0x537c680	node115-i3915-rodata-924ebc	orderbook	2
+.rodata	0x924ebe	text pwGossipPriority	2	0x537c680	node115-i3915-rodata-924ebe	orderbook	2
 .rodata	0x924ec0	text GossipPriorityGa	2	0x4b76720	elf-data-core-dec24-w1-section-924ec0	exchange	25
 .rodata	0x924f06	constant or table	1	0x537f290			
 .rodata	0x925472	text GasAuctionDetail	1	0x53d4870	node115-dobj5-925472	exchange	17
+.rodata	0x9255df	constant or table	1	0x537ca60	elf-data-core-dec24-w1-section-9255df	action-wire	1
 .rodata	0x92591c	constant or table	1	0x546cba0	elf-data-core-dec24-w1-jump-92591c	exchange	192
 .rodata	0x925950	constant or table	1	0x546cba0	elf-data-core-dec24-w1-jump-92591c	exchange	192
 .rodata	0x92598c	constant or table	1	0x546cba0	elf-data-core-dec24-w1-jump-92591c	exchange	192
@@ -3007,29 +3277,98 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x9262fc	constant or table	1	0x5474e00	node115-elf-layout-w5-jt-9261f8	exchange	404
 .rodata	0x926344	constant or table	1	0x5474e00	node115-elf-layout-w5-jt-9261f8	exchange	404
 .rodata	0x92638c	constant or table	1	0x54777f0	node115-elf-layout-w5-jt-92638c	exchange	200
+.rodata	0x926490	constant or table	1	0x5478b20	node115-rust-dispatch-926490	dex-registry	32
 .rodata	0x9264b0	constant or table	1	0x5478dd0	node115-rust-dispatch-9264b0	dex-registry	32
+.rodata	0x9264fc	constant or table	1	0x547b330	node115-rust-dispatch-9264fc	dex-registry	28
+.rodata	0x926518	constant or table	1	0x547b3e0	node115-rust-dispatch-926518	dex-registry	28
+.rodata	0x926534	constant or table	1	0x547b660	node115-rust-dispatch-926534	dex-registry	28
+.rodata	0x926550	constant or table	1	0x547bb00	node115-rust-dispatch-926550	dex-registry	28
 .rodata	0x9269fc	constant or table	1	0x54a9c70			
 .rodata	0x926a0c	constant or table	1	0x54b66b0			
+.rodata	0x926ba8	constant or table	1	0x5575680			
+.rodata	0x926bbc	constant or table	1	0x5575f60			
+.rodata	0x926bd0	constant or table	1	0x5589950			
+.rodata	0x926bec	constant or table	1	0x558a600			
+.rodata	0x926c08	constant or table	1	0x55aca20			
+.rodata	0x926c50	constant or table	1	0x55aca20			
+.rodata	0x926c60	constant or table	1	0x55aca20			
+.rodata	0x926ca8	constant or table	1	0x55aca20			
+.rodata	0x926cf0	constant or table	1	0x55aca20			
+.rodata	0x926d38	constant or table	1	0x55aca20			
+.rodata	0x926d80	constant or table	1	0x55aca20			
+.rodata	0x926dc8	constant or table	1	0x55aca20			
+.rodata	0x926dd8	constant or table	1	0x55aca20			
+.rodata	0x926e20	constant or table	1	0x55aca20			
+.rodata	0x926e68	constant or table	1	0x55aca20			
+.rodata	0x926eb0	constant or table	1	0x55aca20			
+.rodata	0x926ef8	constant or table	1	0x55aca20			
+.rodata	0x926f40	constant or table	1	0x55aca20			
+.rodata	0x926f88	constant or table	1	0x55aca20			
+.rodata	0x926fd0	constant or table	1	0x55aca20			
+.rodata	0x927018	constant or table	1	0x55aca20			
+.rodata	0x927060	constant or table	1	0x55aca20			
+.rodata	0x9270a8	constant or table	1	0x55aca20			
+.rodata	0x9270f0	constant or table	1	0x55aca20			
+.rodata	0x927138	constant or table	1	0x55aca20			
+.rodata	0x927180	constant or table	1	0x55aca20			
+.rodata	0x9271c8	constant or table	1	0x55aca20			
+.rodata	0x92720c	constant or table	1	0x55aca20			
+.rodata	0x927254	constant or table	1	0x55aca20			
+.rodata	0x92729c	constant or table	1	0x55b2720			
+.rodata	0x9272e4	constant or table	1	0x55b2720			
+.rodata	0x9272f4	constant or table	1	0x55b2720			
+.rodata	0x92733c	constant or table	1	0x55b2720			
+.rodata	0x927384	constant or table	1	0x55b2720			
+.rodata	0x9273cc	constant or table	1	0x55b2720			
+.rodata	0x927414	constant or table	1	0x55b2720			
+.rodata	0x92745c	constant or table	1	0x55b2720			
+.rodata	0x92746c	constant or table	1	0x55b2720			
+.rodata	0x9274b4	constant or table	1	0x55b2720			
+.rodata	0x9274fc	constant or table	1	0x55b2720			
+.rodata	0x927544	constant or table	1	0x55b2720			
+.rodata	0x92758c	constant or table	1	0x55b2720			
+.rodata	0x9275d4	constant or table	1	0x55b2720			
+.rodata	0x92761c	constant or table	1	0x55b2720			
+.rodata	0x927664	constant or table	1	0x55b2720			
+.rodata	0x9276ac	constant or table	1	0x55b2720			
+.rodata	0x9276f4	constant or table	1	0x55b2720			
+.rodata	0x92773c	constant or table	1	0x55b2720			
+.rodata	0x927784	constant or table	1	0x55b2720			
+.rodata	0x9277cc	constant or table	1	0x55b2720			
+.rodata	0x927814	constant or table	1	0x55b2720			
+.rodata	0x92785c	constant or table	1	0x55b2720			
+.rodata	0x9278a0	constant or table	1	0x55b2720			
+.rodata	0x9278e8	constant or table	1	0x55b2720			
+.rodata	0x927990	constant or table	1	0x55cd180	elf-data-core-dec24-w1-jump-927990	assets	64
+.rodata	0x9279d0	constant or table	1	0x55cd510	elf-data-core-dec24-w1-jump-9279d0	assets	64
+.rodata	0x927a10	constant or table	1	0x55cee20	node115-elf-layout-w5-jt-927a10	assets	64
+.rodata	0x927a50	constant or table	1	0x55cf140	node115-elf-layout-w5-jt-927a50	assets	64
 .rodata	0x927a90	constant or table	1	0x55cfe90			
 .rodata	0x927ac4	constant or table	1	0x55d1ff0			
+.rodata	0x927de8	constant or table	1	0x5601e50			
+.rodata	0x927dfc	constant or table	1	0x5601e50			
+.rodata	0x927e10	constant or table	1	0x5601e50			
+.rodata	0x927e24	constant or table	1	0x5605ee0			
+.rodata	0x927e38	constant or table	1	0x5605ee0			
+.rodata	0x927e4c	constant or table	1	0x5605ee0			
 .rodata	0x928c44	constant or table	2	0x55cbcc0			
 .rodata	0x928c8c	text internal error:	1	0x547cd90	node115-rust-literal-928c8c	foundation	40
-.rodata	0x928f70	text dpduooseenabledp	1	0x54900b0	elf-data-core-dec24-w1-section-928f70	abci	2
-.rodata	0x928f72	text duooseenabledpmv	1	0x54900b0	elf-data-core-dec24-w1-section-928f72	abci	2
-.rodata	0x928f74	text ooseenabledpmvpm	3	0x548dce0	elf-data-core-dec24-w1-section-928f74	abci	1
-.rodata	0x928f75	text oseenabledpmvpma	1	0x54900b0	elf-data-core-dec24-w1-section-928f75	abci	2
-.rodata	0x928f77	text eenabledpmvpmarp	1	0x54900b0	node115-i11363-dobj-w1-928f77	foundation	1
+.rodata	0x928f70	text dpduooseenabledp	2	0x54900b0	elf-data-core-dec24-w1-section-928f70	abci	2
+.rodata	0x928f72	text duooseenabledpmv	2	0x54900b0	elf-data-core-dec24-w1-section-928f72	abci	2
+.rodata	0x928f74	text ooseenabledpmvpm	4	0x548dce0	elf-data-core-dec24-w1-section-928f74	abci	1
+.rodata	0x928f75	text oseenabledpmvpma	2	0x54900b0	elf-data-core-dec24-w1-section-928f75	abci	2
+.rodata	0x928f77	text eenabledpmvpmarp	2	0x54900b0	node115-i11363-dobj-w1-928f77	foundation	1
 .rodata	0x928f7f	text pmvpmarpnbbogpml	1	0x54900b0	elf-data-core-dec24-w1-section-928f7f	abci	3
-.rodata	0x928f82	text pmarpnbbogpmlbwo	1	0x54900b0	elf-data-core-dec24-w1-section-928f82	abci	3
-.rodata	0x928f85	text rpnbbogpmlbwombs	2	0x54a94c0	elf-data-core-dec24-w1-section-928f85	foundation	1
-.rodata	0x928f86	text pnbbogpmlbwombsu	1	0x54900b0	elf-data-core-dec24-w1-section-928f86	abci	1
-.rodata	0x928f87	text nbbogpmlbwombsur	1	0x54900b0	elf-data-core-dec24-w1-section-928f87	risk	1
-.rodata	0x928f88	text bbogpmlbwombsura	1	0x5676590	elf-data-core-dec24-w1-section-928f88	assets	1
-.rodata	0x928f89	text bogpmlbwombsurat	1	0x54900b0	elf-data-core-dec24-w1-section-928f89	abci	3
-.rodata	0x928f8c	text pmlbwombsuratest	1	0x54900b0	elf-data-core-dec24-w1-section-928f8c	abci	3
-.rodata	0x928f8f	text bwombsuratestier	1	0x54900b0	elf-data-core-dec24-w1-section-928f8f	abci	3
-.rodata	0x928f92	text mbsuratestiersre	1	0x54900b0	elf-data-core-dec24-w1-section-928f92	abci	3
-.rodata	0x92905d	text dvariant index 0	1	0x5676590	node115-i11363-dobj-w1-92905d	foundation	1
+.rodata	0x928f82	text pmarpnbbogpmlbwo	2	0x54900b0	elf-data-core-dec24-w1-section-928f82	abci	3
+.rodata	0x928f85	text rpnbbogpmlbwombs	4	0x547a100	elf-data-core-dec24-w1-section-928f85	foundation	1
+.rodata	0x928f86	text pnbbogpmlbwombsu	2	0x54900b0	elf-data-core-dec24-w1-section-928f86	abci	1
+.rodata	0x928f87	text nbbogpmlbwombsur	3	0x547c280	elf-data-core-dec24-w1-section-928f87	risk	1
+.rodata	0x928f88	text bbogpmlbwombsura	3	0x547a100	elf-data-core-dec24-w1-section-928f88	assets	1
+.rodata	0x928f89	text bogpmlbwombsurat	2	0x54900b0	elf-data-core-dec24-w1-section-928f89	abci	3
+.rodata	0x928f8c	text pmlbwombsuratest	2	0x54900b0	elf-data-core-dec24-w1-section-928f8c	abci	3
+.rodata	0x928f8f	text bwombsuratestier	2	0x54900b0	elf-data-core-dec24-w1-section-928f8f	abci	3
+.rodata	0x928f92	text mbsuratestiersre	2	0x54900b0	elf-data-core-dec24-w1-section-928f92	abci	3
+.rodata	0x92905d	text dvariant index 0	3	0x547a100	node115-i11363-dobj-w1-92905d	foundation	1
 .rodata	0x92925f	text apwapetsemtsntsu	1	0x55e8690	elf-data-core-dec24-w1-section-92925f	abci	3
 .rodata	0x929262	text apetsemtsntsutsu	1	0x55e8690	elf-data-core-dec24-w1-section-929262	abci	3
 .rodata	0x929265	text tsemtsntsutsutam	1	0x55e8690	elf-data-core-dec24-w1-section-929265	abci	3
@@ -3050,6 +3389,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x929373	text ftrustchnpdluaRb	2	0x55e9430	node115-fees-dataobj-929373	fees	3
 .rodata	0x929379	text chnpdluaRblpqusc	2	0x55e9430	node115-dobj4-929379	exchange	3
 .rodata	0x92937c	text pdluaRblpqusctru	2	0x55e9430	node115-dobj4-92937c	abci	3
+.rodata	0x929382	text blpqusctruacvlth	1	0x5674790	elf-data-core-dec24-w1-section-929382	foundation	3
 .rodata	0x929385	text qusctruacvlthcmp	2	0x55e9430	node115-dobj4-929385	abci	3
 .rodata	0x929394	text pmumscstakesallo	2	0x55e9430	node115-dobj4-929394	abci	3
 .rodata	0x929397	text mscstakesallowed	1	0x5675850	elf-data-core-dec24-w1-section-929397	foundation	3
@@ -3060,7 +3400,8 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x929552	text tnofasstruct Hyp	3	0x548dce0	elf-data-core-dec24-w1-section-929552	abci	1
 .rodata	0x929553	text nofasstruct Hype	1	0x54a94c0			
 .rodata	0x929555	text fasstruct HyperE	1	0x54a94c0			
-.rodata	0x929556	text asstruct HyperEv	2	0x54a94c0	elf-data-core-dec24-w1-section-929556	abci	1
+.rodata	0x929556	text asstruct HyperEv	3	0x547a100	elf-data-core-dec24-w1-section-929556	abci	1
+.rodata	0x929557	text sstruct HyperEvm	1	0x548e580	elf-data-core-dec24-w1-section-929557	foundation	1
 .rodata	0x929567	text tnvntcsctosoacad	1	0x55fe4c0	elf-data-core-dec24-w1-section-929567	abci	2
 .rodata	0x929569	text vntcsctosoacadst	1	0x55fe4c0	elf-data-core-dec24-w1-section-929569	abci	2
 .rodata	0x92956b	text tcsctosoacadstru	1	0x55fe4c0	elf-data-core-dec24-w1-section-92956b	abci	2
@@ -3103,22 +3444,27 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x929968	text pmipmnstruct Exc	2	0x55fc350			
 .rodata	0x92996b	text pmnstruct Exchan	2	0x55fc350			
 .rodata	0x92996e	text struct Exchanges	1	0x5616950	elf-data-core-dec24-w1-section-92996e	exchange	15
+.rodata	0x92997d	text stringshortStrin	3	0x547b330	node115-i11363-dobj-w1-92997d	dex-registry	6
+.rodata	0x929983	text shortStringhlPer	3	0x547b330	node115-rust-literal-929983	dex-registry	11
+.rodata	0x92998e	text hlPerpvariant in	3	0x547b330	node115-i11363-dobj-w1-92998e	dex-registry	6
 .rodata	0x9299ac	text side_namesparent	1	0x547cd90	elf-data-core-dec24-w1-section-9299ac	exchange	10
 .rodata	0x9299b6	text parentStandalone	1	0x547cd90	elf-data-core-dec24-w1-section-9299b6	exchange	6
-.rodata	0x9299bc	text StandaloneOutcom	1	0x547cd90	node115-dobj2-9299bc	risk	17
+.rodata	0x9299bc	text StandaloneOutcom	2	0x547c450	node115-dobj2-9299bc	risk	17
 .rodata	0x9299cd	text QuestionOutcomev	1	0x547cd90	node115-dobj2-9299cd	risk	15
 .rodata	0x9299ec	text Clearinghousesgm	1	0x49abeb0	node115-dobj4-9299ec	exchange	14
 .rodata	0x9299fa	text gmPriorityRateDe	1	0x5676590	elf-data-core-dec24-w1-section-9299fa	consensus	2
 .rodata	0x9299fc	text PriorityRateDela	1	0x5676590	elf-data-core-dec24-w1-section-9299fc	abci	23
-.rodata	0x929a13	text DAwgpagpcpgpprpm	1	0x5676590	elf-data-core-dec24-w1-section-929a13	abci	1
-.rodata	0x929a14	text Awgpagpcpgpprpmd	1	0x5676590	elf-data-core-dec24-w1-section-929a14	abci	1
-.rodata	0x929a16	text gpagpcpgpprpmdbk	1	0x5676590	node115-i3915-rodata-929a16	orderbook	3
-.rodata	0x929a19	text gpcpgpprpmdbkTem	1	0x5676590	node115-i3915-rodata-929a19	orderbook	3
-.rodata	0x929a1c	text pgpprpmdbkTempla	1	0x5676590	node115-i3915-rodata-929a1c	orderbook	3
-.rodata	0x929a1f	text prpmdbkTemplateI	1	0x5676590	node115-i3915-rodata-929a1f	orderbook	3
-.rodata	0x929a22	text mdbkTemplateIdnt	1	0x5676590	node115-i3915-rodata-929a22	orderbook	3
+.rodata	0x929a13	text DAwgpagpcpgpprpm	2	0x547a100	elf-data-core-dec24-w1-section-929a13	abci	1
+.rodata	0x929a14	text Awgpagpcpgpprpmd	2	0x547a100	elf-data-core-dec24-w1-section-929a14	abci	1
+.rodata	0x929a16	text gpagpcpgpprpmdbk	2	0x547add0	node115-i3915-rodata-929a16	orderbook	3
+.rodata	0x929a19	text gpcpgpprpmdbkTem	2	0x547add0	node115-i3915-rodata-929a19	orderbook	3
+.rodata	0x929a1c	text pgpprpmdbkTempla	2	0x547add0	node115-i3915-rodata-929a1c	orderbook	3
+.rodata	0x929a1f	text prpmdbkTemplateI	2	0x547add0	node115-i3915-rodata-929a1f	orderbook	3
+.rodata	0x929a22	text mdbkTemplateIdnt	2	0x547add0	node115-i3915-rodata-929a22	orderbook	3
+.rodata	0x929a25	text kTemplateIdnttut	2	0x547c280	elf-data-core-dec24-w1-section-929a25	risk	1
 .rodata	0x929a26	text TemplateIdnttuti	1	0x4a3d920	node115-i11363-dobj-w1-929a26	action-wire	10
 .rodata	0x929a30	text nttutils::abi_de	1	0x547cff0	elf-data-core-dec24-w1-section-929a30	exchange	3
+.rodata	0x929a63	text Uint conversion	2	0x5601e50			
 .rodata	0x929b14	text assertion failed	2	0x5a6c8f0			
 .rodata	0x929d54	constant or table	4	0x54a9c70			
 .rodata	0x929d68	constant or table	4	0x54a9c70			
@@ -3132,7 +3478,45 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x929e38	text prune_book_empty	2	0x54a9c70			
 .rodata	0x929e54	text cancel_aggressiv	2	0x54a9c70			
 .rodata	0x929e76	text refresh_main_per	2	0x54a9c70			
+.rodata	0x929e98	text quote token .e.g	2	0x54e46c0			
+.rodata	0x929eba	constant or table	2	0x54efca0			
+.rodata	0x929eea	text all assets must	2	0x55aca20			
+.rodata	0x929efa	text be halted before	2	0x55aca20			
+.rodata	0x929f08	text re disabling dex	2	0x55aca20			
+.rodata	0x929f18	text already disabled	2	0x55aca20			
+.rodata	0x929f26	text ed by validators	2	0x55aca20			
+.rodata	0x929f36	text already disabled	2	0x55aca20			
+.rodata	0x929f46	text by quote token	2	0x55aca20			
+.rodata	0x929f4f	text token migration	2	0x55aca20			
+.rodata	0x929f5f	text cross margin not	2	0x55ba650			
+.rodata	0x929f69	text in not supported	2	0x55ba650			
+.rodata	0x929f79	text Cannot change no	2	0x55ba650			
+.rodata	0x929f89	text rmal margin mode	2	0x55ba650			
+.rodata	0x929f99	text to strict isola	2	0x55ba650			
+.rodata	0x929fa9	text ted or no cross	2	0x55ba650			
+.rodata	0x929fb4	text ross margin mode	2	0x55ba650			
+.rodata	0x929fc4	text can only change	2	0x55aca20			
+.rodata	0x929fd4	text perp annotation	2	0x55aca20			
+.rodata	0x929fe0	text ion once per day	2	0x55aca20			
+.rodata	0x92a068	text externalPerpPxs	2	0x55bef10			
+.rodata	0x92a074	text Pxs missing perp	2	0x55bef10			
+.rodata	0x92a084	text quote token has	2	0x55c3680			
+.rodata	0x92a0a3	text can deploy at mo	2	0x55c3680			
+.rodata	0x92a0c5	text quote token must	2	0x55c3680			
+.rodata	0x92a0e4	text Finalization mus	2	0x55c6460			
+.rodata	0x92a180	text First storage sl	2	0x55c6460			
+.rodata	0x92a1b8	text HyperCore deploy	2	0x55c6460			
+.rodata	0x92a1ca	text Custom storage s	2	0x55c6460			
+.rodata	0x92a203	text Pending EVM cont	2	0x55c6460			
+.rodata	0x92a21f	text unable to unset	2	0x55c8120			
+.rodata	0x92a240	text must unset usdc	2	0x55c8120			
+.rodata	0x92a262	text Native token alr	2	0x55c19f0			
 .rodata	0x92a2cc	text could not conver	2	0x55cbcc0			
+.rodata	0x92a2ef	text action not allow	2	0x55cd180	elf-data-core-dec24-w1-section-92a2ef	assets	37
+.rodata	0x92a314	text at most 10000 ge	2	0x55c8fe0			
+.rodata	0x92a34f	text vaults and subac	2	0x55c8fe0			
+.rodata	0x92a380	text missing token ma	2	0x55c8fe0			
+.rodata	0x92a398	text deployer has not	2	0x55cee20	node115-dobj5-92a398	assets	38
 .rodata	0x92a3be	text invalid settleme	2	0x55d4150			
 .rodata	0x92a3fd	text invalid descript	2	0x55cfe90			
 .rodata	0x92a410	text invalid nameinva	2	0x55cfe90			
@@ -3146,9 +3530,13 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x92a539	text deployer has act	2	0x55dad50			
 .rodata	0x92a555	text duplicate outcom	2	0x55db650			
 .rodata	0x92a57b	text incorrect questi	2	0x55dcf10			
+.rodata	0x92a596	text perp DEX not dis	2	0x55aca20			
+.rodata	0x92a5ab	text perp DEX already	2	0x55aca20			
+.rodata	0x92a5b4	text already migrated	2	0x55aca20			
 .rodata	0x92a5c4	text versionauxgbuild	1	0x55e80f0	elf-data-core-dec24-w1-section-92a5c4	abci	7
-.rodata	0x92a732	text called `Result::	2	0x55cbcc0	elf-data-core-dec24-w1-section-92a732	foundation	43
+.rodata	0x92a732	text called `Result::	15	0x54df920	elf-data-core-dec24-w1-section-92a732	foundation	43
 .rodata	0x92ae0b	constant or table	1	0x55fe4c0	elf-data-core-dec24-w1-section-92ae0b	staking	1
+.rodata	0x92b428	constant or table	2	0x5601e50			
 .rodata	0x92f4dc	constant or table	1	0x572b360	node115-rust-dispatch-92f4dc	foundation	80
 .rodata	0x92f518	constant or table	1	0x572b360	node115-rust-dispatch-92f4dc	foundation	80
 .rodata	0x931e03	text descriptiondispl	1	0x572b360	node115-rust-literal-931e03	foundation	11
@@ -3158,28 +3546,34 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x935134	constant or table	1	0x57c2e00	node115-rust-dispatch-935134	action-wire	20
 .rodata	0x936188	text VoteTrackerPxEma	1	0x4827e70	node115-i11363-dobj-w1-936188	foundation	11
 .rodata	0x9361a7	text UsdcPxRawVlma fo	1	0x4b7c150	node115-i11363-dobj-w1-9361a7	foundation	6
-.rodata	0x937d06	text book_order_keysr	2	0x5941020	node115-dobj5-937d06	exchange	15
-.rodata	0x937d18	text untriggered_orde	2	0x5941020	node115-dobj5-937d18	exchange	18
+.rodata	0x9362a8	constant or table	2	0x5582180			
+.rodata	0x9362b0	constant or table	2	0x5582180			
 .rodata	0x937fc2	text order_ntlmax_pxe	2	0x58de5a0	node115-dobj4-937fc2	exchange	9
 .rodata	0x937fcb	text max_pxemaBookOrd	2	0x58de5a0	node115-dobj4-937fcb	exchange	6
 .rodata	0x937fd1	text emaBookOrdersBoo	3	0x58de5a0	node115-dobj4-937fd1	exchange	3
 .rodata	0x938045	text BooksSendAssetAc	2	0x4827e70	elf-data-core-dec24-w1-section-938045	dex-registry	5
 .rodata	0x9382bc	text called `Result::	2	0x5939610	node115-dobj5-9382bc	exchange	43
-.rodata	0x938530	text UserStateversion	2	0x5941020	node115-dobj5-938530	exchange	9
 .rodata	0x938af8	constant or table	1	0x59fe8f0	node115-rust-switch-938af8	exchange	268
 .rodata	0x938b50	constant or table	1	0x59fe8f0	node115-rust-switch-938af8	exchange	268
+.rodata	0x93a200	text Ipvariant index	1	0x537c680	node115-i11363-dobj-w1-93a200	foundation	2
 .rodata	0x93a3c8	text BucketGuardtestr	5	0x4827e70	node115-i11363-dobj-w1-93a3c8	foundation	11
 .rodata	0x93a3e6	text TtPpcMmlyovEnabl	2	0x5a09b00	node115-i3915-rodata-93a3e6	orderbook	1
-.rodata	0x93a3e7	text tPpcMmlyovEnable	4	0x5a09b00	node115-i3915-rodata-93a3e7	orderbook	1
+.rodata	0x93a3e7	text tPpcMmlyovEnable	6	0x5a09b00	node115-i3915-rodata-93a3e7	orderbook	1
 .rodata	0x93a3e8	text PpcMmlyovEnabled	2	0x5a09b00			
 .rodata	0x93a3e9	text pcMmlyovEnabledt	2	0x5a09b00			
 .rodata	0x93a3eb	text MmlyovEnabledtup	3	0x5a09530			
-.rodata	0x93a3ec	text mlyovEnabledtupl	3	0x5a09530	node115-i3915-rodata-93a3ec	orderbook	1
+.rodata	0x93a3ec	text mlyovEnabledtupl	5	0x5a09530	node115-i3915-rodata-93a3ec	orderbook	1
 .rodata	0x93a3ed	text lyovEnabledtuple	2	0x5a09b00			
 .rodata	0x93a3ee	text yovEnabledtuple	2	0x5a09b00			
-.rodata	0x93a3ef	text ovEnabledtuple s	1	0x5aae630	elf-data-core-dec24-w1-section-93a3ef	foundation	1
 .rodata	0x93a3f8	text tuple struct Leg	1	0x5a2f210	node115-rust-literal-93a3f8	exchange	19
-.rodata	0x93a41b	text uiunjailSelfstru	2	0x5a0a380	node115-i3915-rodata-93a41b	orderbook	1
+.rodata	0x93a41b	text uiunjailSelfstru	4	0x5a0a380	node115-i3915-rodata-93a41b	orderbook	1
+.rodata	0x93a41c	text iunjailSelfstruc	2	0x5a0aa60	elf-data-core-dec24-w1-section-93a41c	assets	1
+.rodata	0x93a57c	text bucket_guardstar	1	0x5a015b0	node115-staking-literal-93a57c	dex-registry	12
+.rodata	0x93a588	text start_gas_weiend	1	0x5a015b0	node115-staking-literal-93a588	dex-registry	13
+.rodata	0x93a595	text end_gas_weitoken	1	0x5a015b0	node115-staking-literal-93a595	dex-registry	11
+.rodata	0x93a5a0	text tokeninitial_gas	2	0x5a015b0	elf-data-core-dec24-w1-section-93a5a0	dex-registry	5
+.rodata	0x93a5a5	text initial_gas_to_l	2	0x5a015b0	node115-staking-literal-93a5a5	dex-registry	37
+.rodata	0x93a5ca	text min_gasMaxLevera	2	0x5a015b0	elf-data-core-dec24-w1-section-93a5ca	dex-registry	7
 .rodata	0x93a6f5	text LegMapLtvpReserv	1	0x4b7c150	node115-i11363-dobj-w1-93a6f5	foundation	6
 .rodata	0x93a6fe	text pReserveIndexrun	2	0x5a0a380	node115-i3915-rodata-93a6fe	orderbook	1
 .rodata	0x93a6ff	text ReserveIndexrunn	1	0x5a0aa40	node115-i11363-dobj-w1-93a6ff	assets	12
