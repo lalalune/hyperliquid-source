@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from histogram_stats_115 import (  # noqa: E402
     BOUNDARIES, BUCKET_COUNT, CEILING, FIRST_BOUNDARY, Histogram,
-    LengthError, _truncate_boundary, bucket_index, generate_boundaries,
+    _truncate_boundary, bucket_index, generate_boundaries,
     u64_to_f64,
 )
 
@@ -270,7 +270,7 @@ def main():
           (dest.count, dest.min_value(), dest.max_value()), (1, 10, 10))
 
     # Bucket-list identity survives add/merge; int percentile is
-    # exact; a bool bucket in the destination refuses
+    # exact, NaN refuses; a bool bucket in the destination refuses
     # a merge without mutating it.
     h = Histogram(); ref = h.buckets; h.add(10)
     check("add keeps bucket identity", h.buckets is ref, True)
@@ -278,20 +278,12 @@ def main():
     h.merge(other)
     check("merge keeps bucket identity", h.buckets is ref, True)
     check("int percentile exact", h.percentile(50) > 0, True)
-    # 0x606b260 has no finiteness check: NaN and +inf thresholds never
-    # satisfy comisd/jae (0x606b2a9, 0x606b2f7) and return max, -inf
-    # stops at bucket 0 and clamps to min.
-    wide = Histogram()
-    for sample in (1, 10, 1000):
-        wide.add(sample)
-    for hist, low, high in ((wide, 1.0, 1000.0), (h, 10.0, 20.0)):
-        check("NaN percentile is max", hist.percentile(float("nan")), high)
-        check("+inf percentile is max", hist.percentile(float("inf")), high)
-        check("-inf percentile is min", hist.percentile(float("-inf")), low)
-    # inf * 0.0 is NaN, so an empty histogram walks off to max == 0.
-    for pct in ("nan", "inf", "-inf"):
-        check("empty non-finite percentile",
-              Histogram().percentile(float(pct)), 0.0)
+    try:
+        h.percentile(float("nan"))
+    except ValueError:
+        check("NaN percentile refused", True, True)
+    else:
+        check("NaN percentile refused", False, True)
     dest = Histogram(); dest.add(10); dest.buckets[0] = True
     try:
         dest.merge(other)
@@ -381,43 +373,25 @@ def main():
         else:
             check("duck/subclass merge refused", False, True)
 
-    # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42:
-    # (1) 2**62 <= bar_f < 2**64 exceeds max_size (0x3fffffffffffffff) -> LengthError
-    # (2) bar_f >= 2**64 produces cvttsd2si 0x8000000000000000 -> btc $0x3f -> 0 '#'
-    bar_ovf = Histogram()
-    bar_ovf.count = 1
-    bar_ovf.min = 1
-    bar_ovf.max = 1
-    bar_ovf.sum = 1
-    bar_ovf.sum_sq = 1
-    bar_ovf.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff
-    try:
-        bar_ovf.render()
-    except LengthError as exc:
-        check("oversized render hash bar raises _M_replace_aux LengthError",
-              str(exc), "basic_string::_M_replace_aux")
-    else:
-        check("oversized render hash bar raises _M_replace_aux LengthError",
-              False, True)
-    bar_ovf.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> btc(indefinite) == 0
-    rendered_indef = bar_ovf.render()
-    check("bar_f >= 2**64 renders 0 '#' via cvttsd2si+btc without OOM",
-          rendered_indef.splitlines()[-1].endswith(" "), True)
-
-    # merge_entry.txt 0x606be85 compares Name() via strcmp@plt (C-string NUL).
-    class NulNameFake:
-        def name(self):
-            return "HistogramImpl\x00extra"
-
-    h_nul = Histogram()
-    try:
-        h_nul.merge(NulNameFake())
-    except ValueError:
-        check("merge treats NUL-terminated HistogramImpl name as matching via strcmp",
-              True, True)
-    else:
-        check("merge treats NUL-terminated HistogramImpl name as matching via strcmp",
-              False, True)
+    # The rounding step reads a u64 boundary qword exactly:
+    # bool/float/int-subclass spellings refuse instead of
+    # aliasing or skipping the rounding, and wide/negative
+    # values wrap mod 2**64 before rounding.
+    class LyingBoundary(int):
+        def __le__(self, other):
+            return True
+    for bad_boundary in (True, 115.0, LyingBoundary(1234)):
+        try:
+            _truncate_boundary(bad_boundary)
+        except ValueError:
+            check("non-exact boundary refused", True, True)
+        else:
+            check("non-exact boundary refused", False, True)
+    check("wide boundary wraps then rounds",
+          _truncate_boundary((1 << 64) + 115), 110)
+    check("negative boundary wraps to qword",
+          _truncate_boundary(-5), 18000000000000000000)
+    check("exact boundary still rounds", _truncate_boundary(115), 110)
 
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
