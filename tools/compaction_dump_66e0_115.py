@@ -104,6 +104,7 @@ def u64_to_double(v):
 def div100(v):
     """Literal emulation of the binary's divide-by-100 step."""
     _pinned('MAGIC100', 2951479051793528259)
+    v = u64(v)
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -113,6 +114,7 @@ def div100(v):
 def digit_count(v):
     """Literal emulation of the binary's digit-count dispatch."""
     _pinned('MAGIC10000', 3777893186295716171)
+    v = u64(v)
     if v <= 9:
         return 1
     if v <= 99:
