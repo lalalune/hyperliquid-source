@@ -13,6 +13,17 @@ output is parsed and the binary is never executed. Standard library only.
     python3 tools/bridge_eth_event_wire_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import collections
@@ -74,7 +85,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -117,7 +128,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -823,7 +834,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2564,7 +2575,7 @@ def analyse(image, mutate=True, vectors=9000):
         for row in table[target]:
             row.data = bytes(image.blob[image.offset(row.va):image.offset(row.va) + row.size])
     wire = [(NAMES[case.entry], case.named, harness.serialize(case).hex()) for case in samples()]
-    result = dict(table=table, named=named, vector_count=vectors, keys=key_rows(image, table), events=event_rows(image), texts=text_rows(image), copies=copy_rows(image, harness, cases), wire=wire, sizes={target: image.exact_fde(target)[1] - target for target in TARGETS})
+    result = dict(table=table, named=named, vector_count=vectors, keys=key_rows(image, table), events=event_rows(image), texts=text_rows(image), copies=copy_rows(image, harness, cases), wire=wire, sizes=strict_dict_comp(((target), (image.exact_fde(target)[1] - target)) for target in (TARGETS)))
     result["negatives"] = negative_controls(image, harness, named, table)
     missed = [row for row in result["negatives"] if not row[3]]
     if missed:
