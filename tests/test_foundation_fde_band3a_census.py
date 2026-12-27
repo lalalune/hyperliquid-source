@@ -201,6 +201,26 @@ class FoundationFdeBand3aCensusTest(unittest.TestCase):
 
 
 
+class CheckBandStaticRefusalTest(unittest.TestCase):
+    def test_malformed_row_refusal_does_not_render_row(self):
+        class Boom:
+            def __repr__(self):
+                raise RuntimeError('boom-repr')
+        address, size = 0x1419300, 0x5000000
+        for rows in ([Boom()],
+                     [(CHECKER.BAND_START, CHECKER.BAND_START + 1, Boom())]):
+            with self.assertRaises(AssertionError) as caught:
+                CHECKER.check_band(rows, address, size)
+            self.assertEqual(str(caught.exception), 'malformed FDE row')
+
+    def test_valid_row_still_accepted(self):
+        start, end = CHECKER.BAND_START, CHECKER.BAND_START + 0x10
+        line = ('%08x %016x %08x FDE cie=%08x pc=%016x..%016x'
+                % (0, 0x10, 4, 0, start, end))
+        self.assertTrue(CHECKER.check_band(
+            [(start, end, line)], 0x1419300, 0x5000000))
+
+
 class ExactIntGateTest(unittest.TestCase):
     def test_is_int_requires_exact_int(self):
         class Word(int):
