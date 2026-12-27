@@ -1,0 +1,16 @@
+RE-009 #3923 on 041840c8b72c7684e811fa7f2f22db0c972db2e3
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86-64, offline Rust 1.95.0, two fresh builds per source through compile_pair()
+Reproduction: unshare -Urn python3 -B research/work-items/RE-009-i3923-catchup-cleanup/compare.py --rebuild
+first compile
+second compile identical
+[('node', 1688, None), ('nth_back', 1699, 764), ('reverse', 1687, 818)]
+Compiler data SHA-256 ee6100ce6989253968db04eb3045d3516926d6575f62df84c8ab94310a281757
+Windows Python 3.12 replay: python -B research/work-items/RE-009-i3923-catchup-cleanup/compare.py
+nth_back 8099 bytes, 1699 instructions, 168 of 170 classifications, 4 call order differences
+reverse 8072 bytes, 1687 instructions, 170 of 170 classifications, 0 call order differences
+both builds: six history replacements, normal and exceptional, 15 cleanup routes
+rejected exception save (save exception)
+rejected replacement slot (overlapping store)
+rejected resume register (resume exception)
+rejected deallocation action (reverse call table)
