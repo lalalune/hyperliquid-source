@@ -14,6 +14,25 @@ import re
 import struct
 import sys
 from collections import Counter
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -321,7 +340,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -474,7 +493,7 @@ def parse_eh_frame(data, sec):
         rec = o
         if o + 4 > end:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, o)[0]
+        length = _unpack_from_strict("<I", data, o)[0]
         if length == 0:
             if any(data[o:end]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -484,7 +503,7 @@ def parse_eh_frame(data, sec):
         if length < 4 or rec + 4 + length > end:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = rec + 4 + length
-        cie_id = struct.unpack_from("<I", data, o + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, o + 4)[0]
         if cie_id == 0:
             p = o + 8
             if p >= rec_end:
@@ -561,8 +580,8 @@ def parse_eh_frame(data, sec):
             if rec + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field_va = addr + (o + 8 - off)
-            init = struct.unpack_from("<i", data, o + 8)[0] + field_va
-            rng = struct.unpack_from("<I", data, o + 12)[0]
+            init = _unpack_from_strict("<i", data, o + 8)[0] + field_va
+            rng = _unpack_from_strict("<I", data, o + 12)[0]
             _range_pair(init, init + rng, "FDE range")
             fdes.append((init, init + rng))
         o = rec_end
@@ -754,7 +773,7 @@ def main(argv=()):
         n = sec[3] // 24
         rel = 0
         for i in range(n):
-            r_info = struct.unpack_from("<Q", data, sec[2] + i * 24 + 8)[0]
+            r_info = _unpack_from_strict("<Q", data, sec[2] + i * 24 + 8)[0]
             if (r_info & 0xFFFFFFFF) == 8:
                 rel += 1
         check(f"{sec_name} entries", n == want_total, f"{n}")
@@ -826,7 +845,7 @@ def main(argv=()):
     cnt = Counter()
     for i in range(len(tdata) - 5):
         if tdata[i] == 0xE8:
-            rel = struct.unpack_from("<i", tdata, i + 1)[0]
+            rel = _unpack_from_strict("<i", tdata, i + 1)[0]
             if tbase + i + 5 + rel == 0x63D9880:
                 j = bisect.bisect_right(starts, tbase + i) - 1
                 if j >= 0 and fdes[j][0] <= tbase + i < fdes[j][1]:
