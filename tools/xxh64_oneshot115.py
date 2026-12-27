@@ -128,6 +128,12 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    # va/size are native address/length words: a negative size
+    # satisfied the containment test and returned an offset for
+    # a range that cannot exist, and bool/float spellings
+    # aliased or crashed raw in the comparisons.
+    if type(va) is not int or type(size) is not int or va < 0 or size < 0:
+        raise ValueError('va/size must be non-negative exact ints')
     for sec in secs.values():
         if not (sec.get('flags', 2) & 2):
             continue
