@@ -41,7 +41,19 @@ def verify_manifest(packet):
             raise ValueError(f'Manifest digest mismatch: {name}')
 
 
+EXPECTED_README_MD_SHA256 = 'f60ad5200095b20283d620b416f59ec5f5f0121e6c048cd609155b799986a676'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def verify(packet=None):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     packet = Path(packet) if packet is not None else Path(__file__).resolve().parent
     verify_manifest(packet)
     with subject.TARGET.open('rb') as stream:
