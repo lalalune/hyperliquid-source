@@ -32,7 +32,10 @@ class QueryWriters(unittest.TestCase):
 
     def test_only_the_two_writers_are_new(self):
         from byte_progress import load_registry
+        from packet_files import as_registered
         data = load_registry(ROOT)
+        # As this packet registered them; later packets only filled in relocation fields.
+        data["windows"] = as_registered(data["windows"], HERE.name)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
         selected = [w for w in data["windows"] if w.get("evidence") == path]
         self.assertEqual(len(selected), 2)

@@ -281,6 +281,6 @@
     "non_relocation_difference_offsets": []
   },
   "relocation_qualified": true,
-  "registered_in_byte_windows": false,
+  "registered_in_byte_windows": true,
   "notes": "Compiled f64 literals are compared with the target .rodata values in addition to the relocation-masked byte comparison. Uses #![forbid(unsafe_code)], zero external crates and the standard ThinLTO release profile with no special compiler flags. The source choices needed to reproduce the bytes are described in README.md."
 }

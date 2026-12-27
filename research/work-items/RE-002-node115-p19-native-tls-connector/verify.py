@@ -66,8 +66,8 @@ class Image:
 def build(out):
     vendor = ROOT / "src/hl-node/vendor"
     remap = " ".join("--remap-path-prefix=%s=/home/ubuntu/hl/code_Mainnet/z_vendor/%s" % (vendor / have, want)
-                     for have, want in (("native-tls-0.2.12", "native-tls"), ("openssl-0.10.73", "openssl"),
-                                        ("openssl-sys-0.9.109", "openssl-sys")))
+                     for have, want in (("native-tls-0.2.12", "native-tls"), ("openssl-0.10.72", "openssl"),
+                                        ("openssl-sys-0.9.107", "openssl-sys")))
     env = dict(os.environ, RUSTFLAGS="-Csave-temps " + remap, CARGO_TARGET_DIR=str(out), CARGO_INCREMENTAL="0")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--quiet",
                     "--target", "x86_64-unknown-linux-gnu", "--manifest-path", str(PROBE / "Cargo.toml")],

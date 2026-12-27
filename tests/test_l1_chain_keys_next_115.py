@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3928-l1-chain-keys-next-115"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -27,8 +29,9 @@ class L1ChainKeysNext(unittest.TestCase):
             self.assertTrue(r["comparison"]["relocation_qualified"])
 
     def test_registry_rows(self):
-        rows = {w["start"]: w for w in byte_progress.load_registry(ROOT)["windows"]
-                if w["id"].startswith(("node115-i3928-l1-chain-keys-next-", "node115-i3928-l1-chain-keys-size-hint-"))}
+        rows = [w for w in byte_progress.load_registry(ROOT)["windows"]
+                if w["id"].startswith(("node115-i3928-l1-chain-keys-next-", "node115-i3928-l1-chain-keys-size-hint-"))]
+        rows = {w["start"]: w for w in packet_rows(ROOT, rows, PACKET.name)}
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual(sorted(rows), sorted(r["start"] for r in recs))
         owners = {0x3D3AF50: "risk", 0x3D3B230: "risk"}

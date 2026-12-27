@@ -10,6 +10,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
+from packet_files import replaced  # noqa: E402
 
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REL = HERE.relative_to(ROOT).as_posix()
@@ -23,10 +24,10 @@ def sha(data):
 def archived(registry):
     """Every row kept below a registered row, at any depth."""
     for window in registry["windows"]:
-        row = window.get("prior_candidate")
+        row = replaced(window)
         while row:
             yield window, row
-            row = row.get("prior_candidate")
+            row = replaced(row)
 
 
 def stale(registry, tables, bodies):

@@ -6,6 +6,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-node115-quote-fee-payer"
 SHARD = ROOT / "research/byte-windows/assets-p02.json"
@@ -36,6 +38,7 @@ class QuoteFeePayerTest(unittest.TestCase):
             w, = [w for w in shard if w["start"] < r["end"] and w["end"] > r["start"]]
             self.assertEqual((w["id"], w["start"], w["end"], w["component"]),
                              ("node115-fp-i3908-p02v-%x" % r["start"], r["start"], r["end"], "assets"))
+            w, = packet_rows(ROOT, [w], PACKET.name)
             self.assertNotIn("comparison_mode", w)
             self.assertNotIn("unmatched", w["label"])
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])

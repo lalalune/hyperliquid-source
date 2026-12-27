@@ -91,6 +91,14 @@ class ExchangeVote(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "validator drop relocation"):
             v.report(self.target, bad, self.control)
 
+    def test_support_calls(self):
+        bad = copy.deepcopy(self.ordered)
+        slots, = [refs for raw, refs in bad["helpers"].values() if len(raw) == 830]
+        left, right = [ref for ref in slots if ref[1] == 4]
+        left[3], right[3] = right[3], left[3]
+        with self.assertRaisesRegex(ValueError, "support role"):
+            v.report(self.target, bad, self.control)
+
     def test_extent_only(self):
         row, = json.loads((PKT / "candidate.json").read_bytes())["windows"]
         self.assertEqual(row["comparison_mode"], "extent-mismatch")

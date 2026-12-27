@@ -56,7 +56,7 @@ relocation fields, equal unwind programs and exception tables.
 `row/hlevm` is taken from [RE-011-node115-evm-block-node-176cc20](../RE-011-node115-evm-block-node-176cc20/). `row/rethp/src/lib.rs` is
 `transactions.rs` of [RE-011-evm-tx-collect-1768fe0](../RE-011-evm-tx-collect-1768fe0/). `row/src/main.rs` is `roots.rs` of
 [RE-011-evm-archive-row-drop-230e6e0](../RE-011-evm-archive-row-drop-230e6e0/) with four of its drop roots removed and the module `sink` added.
-`take/src/l1_map.rs` and `verify.py` come from [RE-001-node115-template-row-collects](../RE-001-node115-template-row-collects/), `take/src/jem.rs` too, with `realloc` added; it restates
+`take/src/l1_map.rs` and `verify.py` come from [RE-001-node115-template-row-collects](../RE-001-node115-template-row-collects/), `take/src/jem.rs` too, unchanged from its `harness/src/jem.rs`; it restates
 the flag logic and calls of tikv-jemallocator 0.6.0 (MIT OR Apache-2.0).
 
 Parts of `row/rethp/src/lib.rs` are adapted from published crates. They were compared with the crate files on 2026-12-26:

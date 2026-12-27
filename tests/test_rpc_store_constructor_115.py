@@ -5,6 +5,8 @@ from pathlib import Path
 import runpy
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3926-rpc-store-constructor"
 V = runpy.run_path(str(PACKET / "verify.py"))
@@ -83,6 +85,7 @@ class StoreConstructor(unittest.TestCase):
             row, = [w for w in registry["windows"]
                     if w["target"] == "node115" and w["start"] < r["end"] and va < w["end"]]
             self.assertEqual((row["start"], row["end"]), (va, r["end"]))
+            row, = packet_rows(ROOT, [row], PACKET.name)
             self.assertEqual(row["source"]["offset"], r["source_offset"])
             self.assertEqual(row["source"]["body_sha256"], LINK.digest(self.body(r)))
             for name in (row["evidence"], row["source"]["path"]):

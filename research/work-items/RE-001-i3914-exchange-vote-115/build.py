@@ -88,6 +88,27 @@ fn key_set<K: Ord + Clone, V>(m: &L1Map<K, V>) -> BTreeSet<K> {
     m.iter().map(|(k, _)| k.clone()).collect()
 }
 """)
+    # Keep indexed borrowing on standalone map insert, but use expect on
+    # the occupied default path, matching the integrated map implementation.
+    lib = base.read_text()
+    original = (items / "RE-001-i3914-global-vote-add-5378220/harness/base/src/lib.rs").read_text()
+    start, end = "    pub fn into_mut(self)", "    pub fn remove_entry(self)"
+    method = span(original, start, end).replace("pub fn into_mut", "fn default_mut")
+    lib = replace(lib, start, method + "    #[inline(always)]\n" + start)
+    lib = replace(lib, "            Self::Vacant(entry) => entry.insert_entry(V::default()).into_mut(),", """            Self::Vacant(entry) => {
+                let v = V::default();
+                let occ = match entry {
+                    VacantEntry::Small { map, idx, key } => {
+                        map.insert(idx, (key, v));
+                        OccupiedEntry::Small { map, idx }
+                    }
+                    VacantEntry::Large(e) => OccupiedEntry::Large(e.insert_entry(v)),
+                };
+                occ.default_mut()
+            }""")
+    original_default = span(lib, "    pub fn or_default(", "    /// Compute a value")
+    lib = replace(lib, original_default, replace(original_default, "entry.into_mut()", "entry.default_mut()"))
+    base.write_text(lib)
 
 
 def clean(name):

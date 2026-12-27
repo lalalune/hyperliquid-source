@@ -38,4 +38,4 @@ Built with `#![forbid(unsafe_code)]`, zero external crates, and standard `rustc 
 
 - All clean-room crate, type, field, and function names (`JsonSerializer`, `Compound`, `LogRef`, `LogBody`, `serialize_log_json`, etc.) are descriptive placeholders grounded in observed layouts, wire bytes (`0x7b`/`0x7d`), `.rodata` string keys (`"topics"`, `"data"`), panic witness (`z_vendor/serde_json/src/ser.rs:678:42`), and call edges — not recovered private identifiers.
 - Caller FDE `0x5084680` and the five registered callees remain outside this packet.
-- `registered_in_byte_windows = false`: no entry is added to `research/byte-windows.json` or `research/byte-windows/*.json`, and no existing or pinned file is modified.
+- This packet added no registry entry itself. The registry has the function as `node115-flat-log-50b4120`, so `registered_in_byte_windows` is now `true`.

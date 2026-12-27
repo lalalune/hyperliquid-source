@@ -177,9 +177,6 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
                 prior = registry["windows"][i] = w["prior_candidate"]
                 for key in ("id", "target", "start", "end", "target_body_sha256"):
                     self.assertEqual(prior[key], w[key])
-        # Owners as the trial was built (RE-001-node115-function-owners moved-windows.tsv).
-        from moved import restore
-        registry["windows"] = restore(registry["windows"])
         peers = {
             "research/work-items/RE-002-node115-deps-wave-serde/comparison.json",
             "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json",
@@ -205,6 +202,9 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
             w.update(prior)
             restored += 1
         self.assertGreaterEqual(restored, 1106)
+        # Owners as the trial was built (RE-001-node115-function-owners moved-windows.tsv), also in the rows just taken back.
+        from moved import restore
+        registry["windows"] = restore(registry["windows"])
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             snapshot = Path(tmp) / "registry.json"

@@ -376,8 +376,10 @@ def check_rows(node, tw, rows, code=None, resume=None, table_shift=0, slot_shift
     # new FDEs whose LSDA pointer was not kept are rows too (they hold no pointer here)
     tables, _ = lsda_tables(node, rebuilt)
     want = {r['start']: r['table'] + table_shift for r in rows if r['table'] is not None}
-    if tables != want:
-        bad = sorted(set(tables.items()) ^ set(want.items()))
+    # Every recorded prediction must come out again. Data windows registered later can settle further tables;
+    # lsda_tables() returns those only where the finished FDE equals the node.
+    bad = sorted(want.items() - tables.items())
+    if bad:
         return f'{len(bad)} LSDA table predictions differ from records.tsv, first {bad[0][0]:#x}'
     return None
 

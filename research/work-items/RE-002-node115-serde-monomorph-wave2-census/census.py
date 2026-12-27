@@ -49,6 +49,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
+from packet_files import own_records  # noqa: E402
 
 DEFAULT_DEPS = ROOT / 'work/target/thinlto-surge/x86_64-unknown-linux-gnu/release/deps'
 
@@ -169,8 +170,10 @@ def _parse_int(v):
     return None
 
 
-def collect_peer_intervals():
+def collect_peer_intervals(*, generating=False):
     intervals = []
+    # Later packets that improved these windows record them again; a new candidate cannot rely on that.
+    again = set() if generating else own_records(WINDOW_PREFIX)
     for pat in ('*/records.json', '*/census.json'):
         for rec_file in sorted((ROOT / 'research/work-items').glob(pat)):
             if rec_file.parent.resolve() == HERE.resolve():
@@ -193,7 +196,7 @@ def collect_peer_intervals():
                     e = _parse_int(r.get('end_va', r.get('end')))
                     if e is not None:
                         sz = e - v
-                if sz is not None and sz > 0:
+                if sz is not None and sz > 0 and (rec_file.relative_to(ROOT).as_posix(), v, v + sz) not in again:
                     intervals.append((v, v + sz))
     return intervals
 
@@ -262,7 +265,7 @@ def generate(deps: Path = DEFAULT_DEPS):
         for w in registry['windows']
         if w['target'] == 'node115' and not w['id'].startswith(WINDOW_PREFIX)
     ]
-    taken.extend(collect_peer_intervals())
+    taken.extend(collect_peer_intervals(generating=True))
     merged, m_starts = _build_merged(taken)
 
     fams = json.loads((HERE / 'family_meta.json').read_text())

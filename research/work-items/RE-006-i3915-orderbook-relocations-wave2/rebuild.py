@@ -263,11 +263,7 @@ def run_once(
         resolved_slots = [slot_map[ro] for ro in sorted(slot_map)]
 
         replacements = []
-        try:
-            chain = list(replaced_rows.chain(win))
-        except AssertionError:
-            chain = [win]
-        for row in chain:
+        for row in replaced_rows.chain(win):
             raw_src = bytearray(read_source_bytes(row, length))
             for ro, _rt, _ra, _tva, _rule in resolved_slots:
                 raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"

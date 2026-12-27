@@ -44,6 +44,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 from replaced_rows import ReplacedRows  # noqa: E402
+from packet_files import replaced  # noqa: E402
 
 OWNER_MOVES = REPO_ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
 
@@ -253,9 +254,15 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
         if live is None:
             raise RuntimeError(f"Window 0x{start:x}..0x{end:x} missing from live registry")
         replacements: list[dict] = []
+        # This packet started from a row below its own; a newer one can hold the same bytes outside the predicted fields.
+        mine, older = f"research/work-items/{PACKET_ID}/comparison.json", live
+        while older is not None and older["evidence"] != mine:
+            older = replaced(older)
+        above = older is not None
         for cand in registered_chain(replaced_rows, live):
-            if cand.get("evidence") == f"research/work-items/{PACKET_ID}/comparison.json":
+            if above:
                 replacements.append(cand)
+                above = cand["evidence"] != mine
                 continue
             b = read_source_bytes(cand, ln)
             if len(b) == ln:

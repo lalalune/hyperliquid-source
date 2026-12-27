@@ -49,9 +49,9 @@ The weak rows hold about 30 cancellation bodies of futures. If they are drop glu
 | --- | ---: | --- |
 | Unwind records ([unwind.tsv](unwind.tsv)) | 168 | 155 equal, 9 equal except for padding, 4 without a verdict (3 are the open functions) |
 | `.rodata` addresses ([data.tsv](data.tsv)) | 310 | 37 in no registered data window, read by 17 functions |
-| `.data.rel.ro` addresses | 194 | 15 in no registered data window, read by 8 functions |
+| `.data.rel.ro` addresses | 194 | 17 in no registered data window, read by 28 functions |
 | `.data` addresses | 6 | none |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 608 | 11 without a window, 2 with one that does not match |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 608 | 10 without a window, 2 with one that does not match |
 | Functions only taken by address | 29 | none |
 | Calls and jumps through a register or a table | 349 | no static target; not resolved |
 
@@ -62,7 +62,10 @@ Padding means that the four bytes at the end of an object file occur on one side
 
 - N, M and C are conventions. A name shows an RPC method, not the crate that holds the function.
 - "In a data window" means that a registered comparison covers the address, not that each reference was compared.
-- Owner, compare state and data windows are those of the checkout at the time of the run.
+- Owner, compare state and unwind verdicts are those of the checkout at the time of the run. Data windows are those of main.
+- Correction: the first version of `data.tsv` named windows for 0x6420058 and 0x64768d8 that were only in uncommitted files of the checkout. They are open.
+- 0x2a4c480, the eth_getCode read that 0x2a2c200 calls, got a window in [RE-011-i3922-code-read-1226](../RE-011-i3922-code-read-1226/README.md) after this list was made. It is registered
+  under evm-rpc but is not one of the 168 functions here; the call table shows its window.
 
 ## Reproduce
 

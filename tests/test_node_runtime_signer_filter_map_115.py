@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-signer-filter-map"
 SHARD = "research/byte-windows/node-runtime-signer-filter-map.json"
@@ -27,7 +29,7 @@ class NodeRuntimeSignerFilterMap(unittest.TestCase):
         registry = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn(SHARD, registry["shards"])
         rec = json.loads((PACKET / "records.json").read_text())["record"]
-        [window] = json.loads((ROOT / SHARD).read_text())["windows"]
+        [window] = packet_rows(ROOT, json.loads((ROOT / SHARD).read_text())["windows"], PACKET.name)
         self.assertEqual((window["start"], window["end"]), (rec["start"], rec["end"]))
         self.assertEqual(window["component"], "node-runtime")
         self.assertEqual(window["source"]["body_sha256"], rec["source_body_sha256"])

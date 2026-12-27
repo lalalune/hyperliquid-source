@@ -138,6 +138,28 @@ def check_drop(image, obj, dests):
     return dict(address=hex(child), bytes=len(body), fields=len(refs))
 
 
+def check_support(image, obj, dests):
+    # Independently audit the two copy calls, the two insertion paths and
+    # the occupied-entry panic edge. Neither PC32 data reference is placed.
+    base = 0x2421da0
+    raw, refs = obj["helpers"][dests[base]]
+    check(len(bytes.fromhex(raw)) == 415 and len(refs) == 7, "support extent")
+    by_offset = {off: (kind, name) for off, kind, _, name in refs}
+    for pos, kind, role, dest in (
+        (143, 9, "memcpy", 0x64df508), (208, 4, "10insert_mut", 0x24ba4d0),
+        (241, 9, "memcpy", 0x64df508), (257, 4, "12insert_entry", 0x26d93a0),
+        (411, 9, "expect_failed", 0x64df770),
+    ):
+        opcode = b"\xe8" if kind == 4 else b"\xff\x15"
+        check(pos in by_offset and by_offset[pos][0] == kind and role in by_offset[pos][1],
+              "support role")
+        call = image.body(base + pos - len(opcode), len(opcode)+4)
+        check(call[:-4] == opcode and base+pos+4+int.from_bytes(call[-4:], "little", signed=True)
+              == dest, "support destination")
+    check(image.slots[0x64df770] == "0x1680bd0" and
+          [p for p, k, _, _ in refs if k == 2] == [393, 400], "support panic")
+
+
 def compare(image, node_calls, obj):
     calls = scan(bytes.fromhex(obj["body"]), obj["fields"])
     rows, names, dests = [], {}, {}
@@ -163,6 +185,7 @@ def compare(image, node_calls, obj):
         diff = sum(x != y and i not in mask for i, (x, y) in enumerate(zip(raw, target)))
         helpers[hex(dst)] = dict(source=len(raw), target=len(target), fields=len(refs),
                                  differing_overlap=diff, matches=len(raw) == len(target) and not diff)
+    check_support(image, obj, dests)
     quorum = 0x28a9b70
     body, refs = obj["helpers"][dests[quorum]]
     check(helpers[hex(quorum)]["matches"], "quorum body")
@@ -187,7 +210,8 @@ def report(image, candidate, control):
     check(len(bytes.fromhex(candidate["body"])) == 6201 and candidate["body"] == control["body"], "caller")
     positive = compare(image, calls, candidate)
     negative = compare(image, calls, control)
-    check(sum(v["matches"] for v in positive["helpers"].values()) == 18, "helper count")
+    check(sum(v["matches"] for v in positive["helpers"].values()) == 19 and
+          positive["helpers"]["0x2421da0"]["matches"], "helper count")
     check(positive["search_comparator"] == dict(source=3696, target=3696, fields=40, differing_overlap=0)
           and negative["search_comparator"]["source"] == 3722, "ordering control")
     for dst in ACTION:
@@ -218,7 +242,7 @@ def main():
     check(bytes.fromhex(cases[0]["body"]) == (HERE/"add.bin").read_bytes(), "body")
     result = report(uc.load_target(), *cases)
     check(result == json.loads((HERE/"records.json").read_bytes()), "report")
-    print("exchange vote: 6201 vs 6137, 65 calls, 18/23 helpers outside relocation fields")
+    print("exchange vote: 6201 vs 6137, 65 calls, 19/23 helpers outside relocation fields")
 
 
 if __name__ == "__main__":

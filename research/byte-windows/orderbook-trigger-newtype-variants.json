@@ -1,0 +1,83 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-orderbook-trigger-newtype-21cded0",
+   "label": "serde newtype_variant_seed for the orderbook Trigger over buffered content, MessagePack: raw form, then the price text through the size parser (0x21cded0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 35446480,
+   "end": 35446915,
+   "target_body_sha256": "95f4055625fde2dc54fa2b7bf98974e6cc0bd63b176ea054009417dbd828a67d",
+   "source": {
+    "path": "research/work-items/RE-001-i3929-trigger-newtype-variant-21cded0/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 435,
+    "body_sha256": "258f322deb4218783ce119f0bb3302ff98bf37bbc52d15146201f4b912c96f5a"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies that models serde private content code, opt-level 3, overflow checks, no LTO, 1 codegen unit; the error enum has invented variants that give it its size",
+   "boundary_basis": "Complete #115 FDE without LSDA. Callees bound by place only, their harness bodies are stand-ins: 0x2104720 (reader of the raw form), 0x3be4ba0 (size text), 0x18bdbb0 and 0x18be120 (error constructors), 0x5c4f380 and 0x2d49fb0 (Display). Component by the type: it fills the fields of Trigger and calls the orderbook reader of that type; probable, a library body with first-party code inlined",
+   "evidence": "research/work-items/RE-001-i3929-trigger-newtype-variant-21cded0/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3929-trigger-newtype-variant-21cded0/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-orderbook-trigger-newtype-579c740",
+   "label": "serde newtype_variant_seed for the orderbook Trigger over buffered content, MessagePack, second copy: raw form, then the price text through the size parser (0x579c740)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 91866944,
+   "end": 91867379,
+   "target_body_sha256": "d5e2bc5713c0d429cb4b69fda0e9f9e031c3db182262f54547c185b01e22dd2f",
+   "source": {
+    "path": "research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 435,
+    "body_sha256": "258f322deb4218783ce119f0bb3302ff98bf37bbc52d15146201f4b912c96f5a"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies that models serde private content code, opt-level 3, overflow checks, no LTO, 1 codegen unit; the error enum has invented variants that give it its size",
+   "boundary_basis": "Complete #115 FDE without LSDA. Callees bound by place only, their harness bodies are stand-ins: 0x56f0e90 (reader of the raw form), 0x3be4ba0 (size text), 0x4891cf0 and 0x4892290 (error constructors), 0x5c4f380 and 0x57a6f70 (Display). Component by the type: it fills the fields of Trigger and calls the orderbook reader of that type; probable, a library body with first-party code inlined",
+   "evidence": "research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-orderbook-trigger-newtype-21cea90",
+   "label": "serde newtype_variant_seed for the orderbook Trigger over buffered content, JSON: raw form, then the price text through the size parser (0x21cea90)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 35449488,
+   "end": 35449834,
+   "target_body_sha256": "5d730c79d6f97b9a90a4aac057b09b614a237a3df13bbe160663809cae9998ff",
+   "source": {
+    "path": "research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 346,
+    "body_sha256": "8221c19c568237c137019e3f4ce7dc75617e27b2c2a4435046b3a67be1ce94ed"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies that models serde private content code, opt-level 3, overflow checks, no LTO, 1 codegen unit; the error enum has invented variants that give it its size",
+   "boundary_basis": "Complete #115 FDE without LSDA. Callees bound by place only, their harness bodies are stand-ins: 0x2068600 (reader of the raw form), 0x3be4ba0 (size text), 0x2e325b0 and 0x5c54bd0 (error constructors). Component by the type: it fills the fields of Trigger and calls the orderbook reader of that type; probable, a library body with first-party code inlined",
+   "evidence": "research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -25,7 +25,7 @@ action definitions. Both produce identical **unrelocated caller bytes**.
 | PartialEq 0x2937a80 | 2691 | 2685 |
 | Ord 0x1d68ec0 | 3504 | 3512 |
 
-Of 23 non-PLT direct helpers, 18 including these three agree over the entire
+Of 23 non-PLT direct helpers, 19 including these three agree over the entire
 extent outside the object's four-byte PC32, PLT32 and GOTPCREL fields.
 The verifier checks zero placeholders and reports differences over the
 common prefix separately from length. This does not establish relocation
@@ -87,3 +87,16 @@ unwind sites and other 22 direct helpers are unchanged. The control
 first obtains the crate identifier from the compiled outer drop symbol.
 This is a controlled compiler experiment. It does not establish the
 original build flags, jump table contents or a new coverage window.
+
+## Map defaults
+
+The default path borrows the occupied slot with get_mut and expect, as in
+the original harness. A vacant slot initializes its value once and returns
+the occupied entry from either the ring or tree insertion. The separate
+map insert operation retains the indexed access used for the address set.
+
+This reproduces the 415-byte support default at 0x2421da0 outside seven
+fields, consistent with RE-001-i3906-a-vote-support. The verifier checks
+both memcpy calls, the ring and tree destinations, and the expect_failed
+slot. It does not claim new coverage for the already registered helper.
+The outer default at 0x2422a40 is 298 bytes against 294 and still differs.

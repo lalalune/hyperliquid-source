@@ -58,7 +58,8 @@ class ReplacedRowControls(unittest.TestCase):
                 self.rejected(dict(row, source=source), oldest)
 
     def test_mask_is_needed(self):
-        row = self.live[0x1F9AD20]
+        # The newest body of this function has every operand in place; an older one still needs its mask.
+        row = next(row for row in self.rows.chain(self.live[0x1F9AD20]) if row.get("relocations"))
         self.assertFalse(self.rows.compare(row)["raw_equal"])
         with self.assertRaisesRegex(AssertionError, "body differs"):
             self.rows.compare(dict(row, relocations=None))

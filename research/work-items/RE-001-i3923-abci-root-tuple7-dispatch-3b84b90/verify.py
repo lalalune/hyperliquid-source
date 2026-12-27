@@ -460,15 +460,15 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Exact 341/341 B extent and 317/317 non-relocation byte match (318/341 = 93.26% raw-equal, "
             "relocation_qualified=True) across all six 4-byte RIP-relative relocation slots "
             "(5 .data.rel.ro vtables 0x6488430, 0x648cbb0, 0x6488548, 0x648cbd8, 0x648cc00 + "
             "1 direct E8 call to registered 0x41ae3e0 node115-fp-elf-root-group-41ae3e0). "
             "Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as "
-            "plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and "
-            "no existing or pinned file is modified."
+            "plain UTF-8 hex (body.hex). The window "
+            "is registered as node115-abci-boxed-seven-3b84b90 by another packet."
         ),
     }
     (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")

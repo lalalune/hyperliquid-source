@@ -109,11 +109,14 @@ class RequestRangeReports(unittest.TestCase):
 
     def test_registered_sections(self):
         from byte_progress import load_registry
+        from packet_files import as_registered
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
         current = HERE.parent / "RE-008-i3926-clocked-counts/expiry.json"
         active = current.relative_to(ROOT).as_posix()
-        windows = [w for w in data["windows"] if w.get("evidence") in (path, active)]
+        # As the two packets registered them; later packets only filled in relocation fields.
+        rows = as_registered(as_registered(data["windows"], HERE.name), current.parent.name)
+        windows = [w for w in rows if w.get("evidence") in (path, active)]
         self.assertEqual([w["start"] for w in windows], [*m.NEW, m.PRUNED])
         for w in windows:
             a, end = w["start"], w["end"]

@@ -69,6 +69,9 @@ def finish_witnesses(blob, reg):
     for w in reg["windows"]:
         if w.get("component") == "vaults" or w.get("relocations") is not None:
             continue
+        # The sysroot's prebuilt rustc_demangle keeps literals of its own.
+        if w["label"].startswith("rustc_demangle ("):
+            continue
         ins = list(md.disasm(blob[w["start"] - TEXT_DELTA:w["end"] - TEXT_DELTA], w["start"]))
         found = {}
         for a, nx in zip(ins, ins[1:]):

@@ -8,6 +8,8 @@ import struct
 import sys
 import unittest
 
+from replaced_rows import ReplacedRows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry
@@ -265,6 +267,7 @@ class RetiredUpperCanonicals(unittest.TestCase):
         registry = load_registry(ROOT)
         live = {w['id']: w for w in registry['windows']}
         active = {r['id']: r for r in json.loads((HERE / 'windows.json').read_bytes())['records']}
+        chain = ReplacedRows(ROOT, registry)
         initial = json.loads((HERE / 'rule-h-audit.json').read_bytes())['sets']['windows.json']
         self.assertEqual(set(initial['canonical_not_registered']), {p['record']['id'] for p in proof['originals']})
         self.assertEqual(len(proof['originals']), 19)
@@ -307,7 +310,7 @@ class RetiredUpperCanonicals(unittest.TestCase):
             self.assertIn(audit['start'], proof['reassigned'])
             row = active[r['id']]
             self.assertEqual(row['canonical'], 'node115-fp-abci-batch-input-vector-drop-22fc7f0')
-            self.assertEqual(live[r['id']].get('prior_candidate', live[r['id']])['source'], source)
+            chain.pinned(live[r['id']], lambda old: old['source'] == source)
             self.assertEqual([d['canonical_va'] for d in row['relocation_destinations']], sibling)
             self.assertEqual(len(lower), 6)
             self.assertTrue(all(d['same_destination'] for d in row['relocation_destinations']))

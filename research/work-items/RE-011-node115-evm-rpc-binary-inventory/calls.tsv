@@ -456,7 +456,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2a3eb60	2	0x2a06710	call	evm-rpc	raw-equal	EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x39d8 (0x2a3eb60)
 0x2a47710	1	0x2a25500	call	evm-rpc	raw-equal	evm-rpc transactionCount read callback (0x2a47710)
 0x2a4bed0	1	0x2a25e50	call	evm-rpc	raw-equal	evm-rpc bigBlockGasPrice read callback (0x2a4bed0)
-0x2a4c480	1	0x2a2c200	call		none	
+0x2a4c480	1	0x2a2c200	call	evm-rpc	raw-equal	evm-rpc eth_getCode read callback (0x2a4c480)
 0x2a53630	1	0x2a2f0d0	call	evm-rpc	raw-equal	evm-rpc gasPrice read callback (0x2a53630)
 0x2a5ec30	1	0x2e3cb60	call	evm-rpc	raw-equal	evm-rpc helper: http::Response<String> into axum::response::Response via into_parts and Response::from_parts(parts, axum_core::body::boxed(body)) (cal
 0x2a940a0	1	0x2b29f80	call	foundation/vendored-crates	relocation-qualified	Tokio blocking Cell drop for eth_estimateGas with modeled job

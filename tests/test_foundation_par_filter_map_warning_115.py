@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from replaced_rows import packet_rows
+
 import hashlib
 import importlib.util
 import json
@@ -69,6 +71,7 @@ class ParFilterMapWarningTests(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/fp-foundation.json").read_text(encoding="utf-8"))
         hits = [w for w in shard["windows"] if w["id"] == FMT_WINDOW_ID]
         self.assertEqual(len(hits), 1)
+        hits = packet_rows(ROOT, hits, PACKET.name)
         self.assertEqual((hits[0]["start"], hits[0]["end"]), (verify.FMT_VA, verify.FMT_END))
         self.assertEqual(hits[0]["source"]["body_sha256"], g["ours_sha256"])
         self.assertEqual(hits[0]["target_body_sha256"], g["node_sha256"])
@@ -77,7 +80,7 @@ class ParFilterMapWarningTests(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/fp-foundation.json").read_text(encoding="utf-8"))
         hits = [w for w in shard["windows"] if w["id"] == WINDOW_ID]
         self.assertEqual(len(hits), 1)
-        w = hits[0]
+        w, = packet_rows(ROOT, hits, PACKET.name)
         self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "foundation"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
         self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())

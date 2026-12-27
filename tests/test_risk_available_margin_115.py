@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-available-margin"
 EXPECTED = ("0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal "
@@ -22,8 +24,8 @@ def run(*args):
 
 def superseded(window, packet="RE-007-node115-margin-folds"):
     """A later packet now backs the window, as a full match."""
-    return (packet + "/" in window["evidence"]
-            and "comparison_mode" not in window)
+    window, = packet_rows(ROOT, [window], packet)
+    return "comparison_mode" not in window
 
 
 def can_rebuild():

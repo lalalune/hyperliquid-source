@@ -32,8 +32,13 @@ class FakeImage:
         return (self.code[off:off + n] + b'\xcc' * n)[:n]
 
 
+def fake_image(mod, code):
+    """A FakeImage that is also the module's own Image, the only type some of them accept."""
+    return type('FakeImage', (FakeImage, getattr(mod, 'Image', object)), {})(code)
+
+
 def run(mod, code, regs=None, cf=False):
-    m = mod.Machine(FakeImage(code + b'\xc3'), {})
+    m = mod.Machine(fake_image(mod, code + b'\xc3'), {})
     for r, v in (regs or {}).items():
         m.regs[r] = v
     m.cf = cf
@@ -99,7 +104,7 @@ class AdcSbb(unittest.TestCase):
     def test_overflow_edge_where_modelled(self):
         for name in TOOLS:
             mod = load(name)
-            if not hasattr(mod.Machine(FakeImage(b'\xc3'), {}), 'of'):
+            if not hasattr(mod.Machine(fake_image(mod, b'\xc3'), {}), 'of'):
                 continue  # re015 keeps only ZF/CF, like its ADD/SUB
             # adc al, 0 (80 d0 00) cf=1: al=0x7f -> 0x80, of=1, cf=0
             m = run(mod, bytes.fromhex('80d000'), {0: 0x7f}, cf=True)

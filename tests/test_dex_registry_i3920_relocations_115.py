@@ -94,12 +94,10 @@ class DexRegistryI3920Relocations115Tests(unittest.TestCase):
                     mod.select_canonical_dex_windows(wins, bad_docs, get_relocs)
 
         bad_wins = copy.deepcopy(wins)
-        outer = next(
-            w
-            for w in bad_wins
-            if (w["start"], w["end"]) in selected_keys and "prior_candidate" not in w
-        )
-        outer["relocations"]["pointer"][-1] = "target_body_sha256"
+        original = next(w for w in bad_wins if (w["start"], w["end"]) in selected_keys)
+        while "prior_candidate" in original:  # later packets keep the census row below their own
+            original = original["prior_candidate"]
+        original["relocations"]["pointer"][-1] = "target_body_sha256"
         with self.assertRaisesRegex(ValueError, "Canonical DEX registry mismatch.*relocations"):
             mod.select_canonical_dex_windows(bad_wins, docs, get_relocs)
 
