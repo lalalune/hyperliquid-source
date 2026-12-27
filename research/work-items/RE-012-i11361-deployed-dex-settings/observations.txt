@@ -1,0 +1,37 @@
+a scale
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"lastFeeScaleChangeTime":"2025-02-01T12:00:00","deployerFeeScale":"0.5"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":7}
+  marginTable 51: error 0x16a
+growth mode
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","growthMode":"enabled","lastFeeScaleChangeTime":"2025-12-31T23:59:59.999999999","deployerFeeScale":"9.75"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":7}
+  marginTable 51: error 0x16a
+two assets, set twice
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"growthMode":"enabled","lastFeeScaleChangeTime":"2025-02-01T12:00:00","deployerFeeScale":"0.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","lastFeeScaleChangeTime":"2024-02-29T01:00:00.500","deployerFeeScale":"1.25"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":7}
+  marginTable 51: error 0x16a
+back to the default
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"lastFeeScaleChangeTime":"2025-12-31T23:59:59.999999999","deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":7}
+  marginTable 51: error 0x16a
+a blocked asset
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"growthMode":"blocked","deployerFeeScale":"0.1"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","growthMode":"blocked","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":7}
+  marginTable 51: error 0x16a
+a scale with many digits
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"lastFeeScaleChangeTime":"2024-02-29T01:00:00.500","deployerFeeScale":"0.3333333333"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","lastFeeScaleChangeTime":"2024-02-29T01:00:00.500","deployerFeeScale":"0.0000001"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":7}
+  marginTable 51: error 0x16a
+one more table
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":20,"marginTableId":51,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}],[51,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":20}]}]],"collateralToken":7}
+  marginTable 51: {"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":20}]}
+  marginTable 52: error 0x16a
+  marginTable 53: error 0x16a
+tables with tiers
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":10,"marginTableId":51,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}],[51,{"description":"tiered 10x","marginTiers":[{"lowerBound":"0.0","maxLeverage":10},{"lowerBound":"3000.0","maxLeverage":5}]}],[52,{"description":"a \"b\"\\","marginTiers":[{"lowerBound":"0.0","maxLeverage":50},{"lowerBound":"0.000001","maxLeverage":49},{"lowerBound":"999999999.9999990463","maxLeverage":1}]}]],"collateralToken":7}
+  marginTable 51: {"description":"tiered 10x","marginTiers":[{"lowerBound":"0.0","maxLeverage":10},{"lowerBound":"3000.0","maxLeverage":5}]}
+  marginTable 52: {"description":"a \"b\"\\","marginTiers":[{"lowerBound":"0.0","maxLeverage":50},{"lowerBound":"0.000001","maxLeverage":49},{"lowerBound":"999999999.9999990463","maxLeverage":1}]}
+  marginTable 53: error 0x16a
+tables and fees
+  meta {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","lastFeeScaleChangeTime":"2025-02-01T12:00:00","deployerFeeScale":"2.5"},{"szDecimals":8,"name":"xyz:C","maxLeverage":7,"marginTableId":51,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}],[51,{"description":"t","marginTiers":[{"lowerBound":"0.0","maxLeverage":7},{"lowerBound":"0.5","maxLeverage":2}]}]],"collateralToken":7}
+  marginTable 51: {"description":"t","marginTiers":[{"lowerBound":"0.0","maxLeverage":7},{"lowerBound":"0.5","maxLeverage":2}]}
+  marginTable 52: error 0x16a
+  marginTable 53: error 0x16a
+control 0x449d8d4=0x0, the growth mode from the scale: rejected
+control 0x449d8e9=0x14, the date from the seconds: rejected
+control 0x449d8fe=0xb6, another scale for an asset without settings: rejected
+control 0x449d8ca=0x5, settings of 32 more bytes: rejected

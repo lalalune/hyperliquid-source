@@ -1,27 +1,26 @@
 //! `/info` replies about the DEXes that a signed `perpDeploy` created. Evidence:
 //! `research/work-items/RE-012-i11361-deployed-dex-replies` and, for `meta` and the margin tables,
-//! `research/work-items/RE-012-i11361-deployed-dex-meta`.
+//! `research/work-items/RE-012-i11361-deployed-dex-meta` and `RE-012-i11361-deployed-dex-settings`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dex_registry::registry::{
-    PerpDexSlot, asset::AssetRecord, deployer_fees::deployer_fees, funding::FundingSetting, tables::MarginTables,
-};
+use chrono::{Datelike, NaiveDate};
+use clearinghouse::margin_table_registration::RawMarginTier;
+use dex_registry::metadata_reader::{GrowthMode, Stamp};
+use dex_registry::registry::{PerpDexSlot, asset::AssetRecord, deployer_fees::deployer_fees, funding::FundingSetting};
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3Schema};
 use dex_registry::sub_deployers::Hip3DeployAction as Action;
 use exchange::{annotation::Annotation, perp_caps::OpenInterest};
 use info_api::handler::{PerpGrowthMode, PerpMarginMode, PerpMetaEntry, PerpMetaSnapshot};
 use info_api::response::extended::{
-    AssetAnnotationSnapshot, Hip3StarSubDeployerVariant as Star, MarginTableSnapshot, MarginTierEntry,
-    PerpDexLimitsSnapshot, PerpDexSnapshot, SubDeployerVariant as Variant,
+    AssetAnnotationSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID, Hip3StarSubDeployerVariant as Star, MarginTableSnapshot,
+    MarginTierEntry, PerpDexLimitsSnapshot, PerpDexSnapshot, SubDeployerVariant as Variant,
 };
-use info_api::response::wire_amount;
+use info_api::response::{WireDateTime, wire_amount};
 
-use crate::perp_deploy::{Deployment, Market};
+use crate::perp_deploy::{Deployment, Market, margin_tables};
 
 const ASSETS_PER_DEX: u64 = 10_000;
-/// The one custom margin table of a new DEX (`0x3c41b70`): the built-in table of the same number.
-const NEW_DEX_TABLE: u32 = 50;
 
 /// The names of the created DEXes. A disabled DEX keeps its row and its name.
 pub(super) fn names(deployment: Option<&Deployment>) -> Vec<String> {
@@ -84,34 +83,47 @@ pub(crate) fn limits(slot: &PerpDexSlot<Market>) -> Option<PerpDexLimitsSnapshot
     })
 }
 
-/// The margin table `id` of a created DEX (`0x297c430`, `0x3c43150`), or `None` for one that the
-/// deployer added.
-pub(crate) fn margin_table(id: u32) -> Option<MarginTableSnapshot> {
-    if id > NEW_DEX_TABLE {
-        return None;
+/// The margin table `id` of a created DEX (`0x297c430`, `0x3c43150`): a built-in one, or one of the
+/// tables that the DEX holds, which start with 50.
+pub(crate) fn margin_table(slot: &PerpDexSlot<Market>, id: u32) -> Option<MarginTableSnapshot> {
+    if id >= FIRST_CUSTOM_MARGIN_TABLE_ID {
+        let mut tables = custom_tables(slot).into_iter();
+        return tables.find_map(|(held, table)| (held == id).then_some(table));
     }
     let tier = |id| MarginTierEntry { lower_bound: "0.0".into(), max_leverage: id };
     let margin_tiers = (id != 0).then(|| tier(id as u8)).into_iter().collect();
     Some(MarginTableSnapshot { description: String::new(), margin_tiers })
 }
 
-/// The payload of `meta` for a created DEX (`0x2f18a60`), or `None` for a table that #115 would not
-/// find either. Also `None` after `setDeployerFees`, a vote on the growth mode or `insertMarginTable`:
-/// the evidence for these replies has only the settings of a new DEX.
-pub(crate) fn meta(slot: &PerpDexSlot<Market>) -> Option<PerpMetaSnapshot> {
-    let tables = match &slot.clearinghouse.house.metadata.tables {
-        MarginTables::Flat(rows) => rows.len(),
-        MarginTables::Tree(rows) => rows.len(),
+fn custom_tables(slot: &PerpDexSlot<Market>) -> Vec<(u32, MarginTableSnapshot)> {
+    let tier = |tier: RawMarginTier| MarginTierEntry {
+        lower_bound: wire_amount(usd(tier.lower_bound)),
+        max_leverage: tier.max_leverage.get(),
     };
-    if tables > 1 || !deployer_fees(&slot.metadata)?.is_empty() {
-        return None;
-    }
-    // No asset has settings of its own (row +0x3c0) here, so `0x449d7f0` gives one of its two defaults. A Star DEX has the word at +0x408.
+    margin_tables::rows(&slot.clearinghouse.house.metadata.tables)
+        .into_iter()
+        .map(|(id, table)| {
+            let margin_tiers = table.tiers().into_iter().map(tier).collect();
+            (id, MarginTableSnapshot { description: table.0.name.clone(), margin_tiers })
+        })
+        .collect()
+}
+
+/// The payload of `meta` for a created DEX (`0x2f18a60`), or `None` for a table that #115 would not
+/// find either.
+pub(crate) fn meta(slot: &PerpDexSlot<Market>) -> Option<PerpMetaSnapshot> {
+    // `0x449d7f0`: a Star DEX (the word at +0x408) has fixed settings. Else an asset has what its deployer
+    // or a vote has set (row +0x3c0), or the default.
     let star = matches!(slot.metadata, DexMetadata::Hip3 { ss: Some(_), .. });
-    let (growth_mode, fee_scale) = if star { (PerpGrowthMode::Enabled, 5.0) } else { (PerpGrowthMode::Disabled, 1.0) };
+    let set = if star { Vec::new() } else { deployer_fees(&slot.metadata)? };
     let market = &slot.clearinghouse;
     let entry = |(id, record): (u64, &AssetRecord)| {
-        let table = margin_table(record.key)?;
+        let table = margin_table(slot, record.key)?;
+        let (growth_mode, fee_scale, changed) = match set.iter().find(|(asset, _)| *asset == id) {
+            Some((_, state)) => (growth_mode(state.gm), state.fs, state.lct),
+            None if star => (PerpGrowthMode::Enabled, 5.0, None),
+            None => (PerpGrowthMode::Disabled, 1.0, None),
+        };
         Some(PerpMetaEntry {
             name: text(&record.name),
             sz_decimals: record.decimals,
@@ -126,14 +138,17 @@ pub(crate) fn meta(slot: &PerpDexSlot<Market>) -> Option<PerpMetaSnapshot> {
                 _ => PerpMarginMode::StrictIsolated,
             },
             growth_mode,
-            last_fee_scale_change_time: None,
+            last_fee_scale_change_time: match changed {
+                Some(at) => Some(wire_time(at)?),
+                None => None,
+            },
             deployer_fee_scale: Some(fee_scale),
         })
     };
     let first = slot.pdi.0 as u64 * ASSETS_PER_DEX;
     Some(PerpMetaSnapshot {
         universe: (first..).zip(&market.house.metadata.assets.records).map(entry).collect::<Option<_>>()?,
-        margin_tables: vec![(NEW_DEX_TABLE, margin_table(NEW_DEX_TABLE)?)],
+        margin_tables: custom_tables(slot),
         collateral_token: market.collateral,
     })
 }
@@ -200,6 +215,21 @@ pub(super) fn annotations(deployment: Option<&Deployment>) -> BTreeMap<String, A
         .flat_map(Deployment::hip3_dexes)
         .flat_map(|slot| by_coin(slot, slot.clearinghouse.annotations.iter().map(|(&asset, a)| (asset, snapshot(a)))))
         .collect()
+}
+
+fn growth_mode(mode: GrowthMode) -> PerpGrowthMode {
+    match mode {
+        GrowthMode::Enabled => PerpGrowthMode::Enabled,
+        GrowthMode::Disabled => PerpGrowthMode::Disabled,
+        GrowthMode::Blocked => PerpGrowthMode::Blocked,
+    }
+}
+
+fn wire_time(at: Stamp) -> Option<WireDateTime> {
+    let date = NaiveDate::from_yo_opt(at.year, at.ordinal.into())?;
+    let [month, day] = [date.month(), date.day()].map(|part| part as u8);
+    let [hour, minute, second] = [at.secs / 3_600, at.secs / 60 % 60, at.secs % 60].map(|part| part as u8);
+    Some(WireDateTime::new(at.year, month, day, hour, minute, second, at.nanos))
 }
 
 fn usd(units: u64) -> f64 {

@@ -723,8 +723,7 @@ pub(crate) fn handle_info_request(
             perp_meta_snapshot_json(&meta)
         }
         InfoRequest::MarginTable { dex, id }
-            if deployed(dex).is_some()
-                && let Some(table) = deployed_dexs::margin_table(*id) =>
+            if let Some(table) = deployed(dex).and_then(|slot| deployed_dexs::margin_table(slot, *id)) =>
         {
             table.to_json()
         }
