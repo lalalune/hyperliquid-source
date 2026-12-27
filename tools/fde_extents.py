@@ -209,6 +209,11 @@ def fde_extents(data):
     # SHT_NOBITS sections have no file contents, so an executable one cannot
     # back FDE extents or gap byte classification (cf. elf_index.unwind_index).
     executable = [s for s in secs if s['type'] != 8 and s['flags'] & 4 and s['size']]
+    # Coverage, gaps and the summary key executable sections by name, so
+    # two executable sections sharing a name would silently merge into
+    # one row (cf. the duplicate .eh_frame/.gcc_except_table checks).
+    if len({s['name'] for s in executable}) != len(executable):
+        raise ValueError('Duplicate executable section name')
     except_tables = [s for s in secs if s['name'] == '.gcc_except_table']
     if len(except_tables) > 1:
         raise ValueError('Duplicate section: .gcc_except_table')
