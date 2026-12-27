@@ -532,6 +532,18 @@ def decode(read, va):
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
+        if two == 0x38 and window[pos] in (0x20, 0x21, 0x22, 0x23, 0x24, 0x25,
+                                          0x30, 0x31, 0x32, 0x33, 0x34, 0x35) and opsize and not rep and not repne:
+            # SSE4.1 PMOVSX/PMOVZX (66 0F 38 20..25 and 30..35): widen the
+            # low lanes of the source, sign- or zero-extending each
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x20: "pmovsxbw", 0x21: "pmovsxbd", 0x22: "pmovsxbq",
+                           0x23: "pmovsxwd", 0x24: "pmovsxwq", 0x25: "pmovsxdq",
+                           0x30: "pmovzxbw", 0x31: "pmovzxbd", 0x32: "pmovzxbq",
+                           0x33: "pmovzxwd", 0x34: "pmovzxwq", 0x35: "pmovzxdq"}[three],
+                          ("x", reg), rm, 16)
         if two == 0xBA:
             reg, rm = modrm()
             if reg & 7 not in (4, 5, 6, 7):
@@ -1791,6 +1803,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op.startswith("pmovsx") or op.startswith("pmovzx"):
+            sizes = {"bw": (1, 2), "bd": (1, 4), "bq": (1, 8),
+                     "wd": (2, 4), "wq": (2, 8), "dq": (4, 8)}
+            small, wide = sizes[op[6:]]
+            signed = op.startswith("pmovsx")
+            source = self.vector(row.b)
+            lanes = 0
+            for index in range(16 // wide):
+                lane = (source >> (8 * small * index)) & MASK[small]
+                if signed and lane & SIGN[small]:
+                    lane = (lane - (1 << (8 * small))) & MASK[wide]
+                lanes |= lane << (8 * wide * index)
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
