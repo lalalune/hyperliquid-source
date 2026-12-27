@@ -425,6 +425,18 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_pp = window[pos] & 3
+        vex_l = (window[pos] >> 2) & 1
+        vex_v = (~(window[pos] >> 3)) & 15
+        if vex_pp == 0 and vex_v == 0 and window[pos + 1] == 0xAE:
+            rex = 0 if window[pos] & 0x80 else 4
+            pos += 2
+            reg, rm = modrm(True)
+            if rm[0] != "m" or (reg & 7) not in (2, 3):
+                raise EvidenceError("vmxcsr operand at %#x" % va)
+            name = "vldmxcsr" if (reg & 7) == 2 else "vstmxcsr"
+            return finish(name, rm, None, 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1240,6 +1252,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vldmxcsr":
+            self.mxcsr = self.memory.read(self.address(row.a), 4) & 0xFFFF
+        elif op == "vstmxcsr":
+            self.memory.write(self.address(row.a), 4,
+                              getattr(self, "mxcsr", 0x1F80))
         else:
             self.step_vector(row, op)
         return row.next
