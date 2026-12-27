@@ -26,6 +26,8 @@ class EvmDbTableHelpersTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-evm-db-table-helpers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'functions.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/rocks-sys/Cargo.toml', 'harness/rocks-sys/build.rs', 'harness/rocks-sys/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             want, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
