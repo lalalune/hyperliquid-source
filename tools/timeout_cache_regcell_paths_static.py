@@ -105,6 +105,14 @@ lookup path.
 
 from __future__ import annotations
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import bisect
 import hashlib
 import json
@@ -529,7 +537,7 @@ def analyze(data):
     pins = {}
     for va_hex, want in BYTE_PINS.items():
         va = int(va_hex, 16)
-        pins[va_hex] = rd(va, len(bytes.fromhex(want))).hex()
+        pins[va_hex] = rd(va, len(strict_fromhex(want))).hex()
     result['byte_pins'] = pins
 
     text_va, text_off, text_size = (
