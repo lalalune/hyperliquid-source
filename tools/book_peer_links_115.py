@@ -329,6 +329,19 @@ def decode(read, va):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0x99:
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
+    if byte in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF):
+        # String ops: RSI/RDI are the implicit pointers and DF picks
+        # the direction. F3 is REP (REPE for cmps/scas), F2 is REPNE
+        # (cmps/scas only); cc carries 0 plain, 1 for F3, 2 for F2.
+        if repne and byte not in (0xA6, 0xA7, 0xAE, 0xAF):
+            raise EvidenceError("repne string op at %#x" % va)
+        name = {0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
+                0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
+                0xAE: "scas", 0xAF: "scas"}[byte]
+        return finish(name, w=1 if byte & 1 == 0 else width,
+                      cc=1 if rep else 2 if repne else 0)
+    if byte in (0xFC, 0xFD):
+        return finish("cld" if byte == 0xFC else "std", w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -769,6 +782,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.df = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -1214,6 +1228,42 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cld", "std"):
+            self.df = op == "std"
+        elif op in ("movs", "cmps", "stos", "lods", "scas"):
+            # One element per iteration. With REP/REPE/REPNE the count
+            # is RCX and a zero count touches nothing, flags included;
+            # REPE stops on the first mismatch, REPNE on the first match.
+            while True:
+                if row.cc and self.regs[RCX] == 0:
+                    break
+                if op == "movs":
+                    self.memory.write(self.regs[RDI], width,
+                                      self.memory.read(self.regs[RSI], width))
+                elif op == "cmps":
+                    self.add_sub(self.memory.read(self.regs[RSI], width),
+                                 self.memory.read(self.regs[RDI], width),
+                                 0, width, True)
+                elif op == "stos":
+                    self.memory.write(self.regs[RDI], width,
+                                      self.regs[RAX] & MASK[width])
+                elif op == "lods":
+                    self.put(("r", RAX), width,
+                             self.memory.read(self.regs[RSI], width))
+                else:  # scas
+                    self.add_sub(self.regs[RAX] & MASK[width],
+                                 self.memory.read(self.regs[RDI], width),
+                                 0, width, True)
+                step = -width if self.df else width
+                if op in ("movs", "cmps", "lods"):
+                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                if op in ("movs", "cmps", "stos", "scas"):
+                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                if not row.cc:
+                    break
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if op in ("cmps", "scas") and self.zf != (row.cc == 1):
+                    break
         else:
             self.step_vector(row, op)
         return row.next
