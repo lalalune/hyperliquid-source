@@ -376,6 +376,74 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x7F == 0x79 and window[pos + 2] == 0x32:
+        # AVX VEX.128 zero-extend of
+        # 2 packed bytes to 2 packed
+        # qwords (VEX.128.66.0F38.WIG
+        # 32 /r vpmovzxbq, 16-bit
+        # source; L=1 is the separate
+        # ymm form with xmm/m32
+        # source, opcode 31 vpmovzxbd
+        # and 33 vpmovzxwd,
+        # pp none/F3/F2, m-mmmm
+        # 0F/0F3A, any legacy prefix
+        # or REX before the VEX
+        # prefix, and the EVEX forms
+        # are all rejected here):
+        # dest xmm in ModRM reg field
+        # (VEX.R inverted), source
+        # xmm/m16 in r/m (VEX.B
+        # inverted, VEX.X for SIB
+        # index).  Two-operand form:
+        # VEX.vvvv must be 1111 (any
+        # other value is #UD), so no
+        # cc is carried.  VEX.W is
+        # ignored (WIG), L must be 0.
+        # Memory disp8/disp32 are
+        # unscaled, RIP-relative
+        # disp32.
+        op = "vpmovzxbq"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,6 +1501,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovzxbq":
+            # AVX VEX.128 zero-extend
+            # 2 bytes to 2 qwords
+            # (VEX.128.66.0F38.WIG 32
+            # /r): dest qword i is byte
+            # i of the low 16 bits of
+            # the source (xmm low bytes
+            # or 2 memory bytes); the
+            # rest of a register
+            # source is ignored.  The
+            # source is read before
+            # dest is written, so dest
+            # may alias the source.
+            # Native-verified incl.
+            # W=1 (WIG), aliasing and
+            # memory source.
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]] & ((1 << 16) - 1)
+            else:
+                source = self.memory.read(self.address(row.b), 2)
+            result = 0
+            for i in range(2):
+                result |= ((source >> (8 * i)) & 0xFF) << (64 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
