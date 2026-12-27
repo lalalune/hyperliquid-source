@@ -425,6 +425,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and rep and not repne and not opsize
+            and window[pos] == 0xe6):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("cvtdq2pd", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1236,6 +1241,17 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "cvtdq2pd":
+            src = (self.xmm[row.b[1]] & MASK[8] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 8))
+            result = 0
+            for index in range(2):
+                lane = (src >> (32 * index)) & MASK[4]
+                if lane & SIGN[4]:
+                    lane -= 1 << 32
+                result |= struct.unpack(
+                    "<Q", struct.pack("<d", float(lane)))[0] << (64 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
