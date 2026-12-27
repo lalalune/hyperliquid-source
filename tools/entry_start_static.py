@@ -78,6 +78,16 @@ LANG_SLOT = 0x64e6c30
 LANG_START_INTERNAL = 0x5c99970
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def _exact_qword(value, field):
     # Native VAs/lengths are exact qwords: bool/int subclasses alias real
     # addresses, and a negative or wrapping length slices the wrong bytes.
@@ -315,7 +325,7 @@ def generate(binary, output):
         snapshot.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
         for a, b in (START, MAIN):
-            rows = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows = [l for l in _evidence_lines(frames) if f'pc={a:016x}..{b:016x}' in l]
             frame_lines.extend(rows)  # MAIN may have no FDE; that is recorded, not required.
             asm = subprocess.check_output(
                 ['objdump', '-d', '-M', 'intel', '--insn-width=16',
@@ -323,7 +333,7 @@ def generate(binary, output):
             (output / f'{a:x}.objdump.txt').write_bytes(
                 asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
         raw = subprocess.check_output(['readelf', '-rW', str(snapshot)], text=True)
-        rows = [l for l in raw.splitlines()
+        rows = [l for l in _evidence_lines(raw)
                 if l.startswith(f'{LIBC_SLOT:016x} ') or l.startswith(f'{LANG_SLOT:016x} ')]
         if len(rows) != 2:
             raise ValueError('native entry relocation disagreement')
