@@ -508,6 +508,14 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x3A and window[pos] in (0x08, 0x09, 0x0A, 0x0B) and opsize and not rep and not repne:
+            # SSE4.1 ROUNDPS/ROUNDPD/ROUNDSS/ROUNDSD (66 0F 3A 08..0B)
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish({0x08: "roundps", 0x09: "roundpd",
+                           0x0A: "roundss", 0x0B: "roundsd"}[three], ("x", reg), rm, 16, target=value)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1791,6 +1799,38 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            size = 4 if op in ("roundps", "roundss") else 8
+            scalar = op in ("roundss", "roundsd")
+            mode = row.target & 3
+            source = self.vector(row.b)
+
+            def snapped(bits):
+                if size == 4:
+                    one = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                else:
+                    one = to_float(bits & MASK[8])
+                if one != one or math.isinf(one):
+                    return bits
+                if mode == 0:
+                    out = float(round(one))
+                elif mode == 1:
+                    out = float(math.floor(one))
+                elif mode == 2:
+                    out = float(math.ceil(one))
+                else:
+                    out = float(math.trunc(one))
+                if size == 4:
+                    return struct.unpack("<I", struct.pack("<f", out))[0]
+                return to_bits(out)
+
+            if scalar:
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[size] & ((1 << 128) - 1)) | snapped(source & MASK[size])
+            else:
+                lanes = 0
+                for at in range(0, 128, 8 * size):
+                    lanes |= snapped((source >> at) & MASK[size]) << at
+                self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
