@@ -113,7 +113,7 @@ EXCERPTS = MappingProxyType({
 })
 
 LINE = re.compile(
-    r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$')
+    '^\\s*([0-9a-f]+):\\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\\s*\\t(.*)\\Z', flags=re.ASCII)
 MEM = re.compile(r'(-?0x[0-9a-f]+)?\((%[a-z0-9]+)\)')
 
 
@@ -226,13 +226,13 @@ def disasm(path, start, end):
 def reg_width(reg):
     if reg.startswith('xmm'):
         return 16
-    if re.fullmatch(r'r\d+', reg):
+    if re.fullmatch('r\\d+', reg, flags=re.ASCII):
         return 8
-    if re.fullmatch(r'r\d+d', reg):
+    if re.fullmatch('r\\d+d', reg, flags=re.ASCII):
         return 4
-    if re.fullmatch(r'r\d+w', reg):
+    if re.fullmatch('r\\d+w', reg, flags=re.ASCII):
         return 2
-    if re.fullmatch(r'r\d+b', reg):
+    if re.fullmatch('r\\d+b', reg, flags=re.ASCII):
         return 1
     return {
         'rax': 8, 'rbx': 8, 'rcx': 8, 'rdx': 8, 'rsi': 8, 'rdi': 8,
@@ -389,7 +389,7 @@ def analyze(data):
     pin(ctor, 0x5ce0201, 'mov %rsi,%r12',
         'driver_ctor keeps the cfg pointer in r12')
     for va, text in ctor:
-        require(not re.match(r'mov\w*\s+%r12\w*,', text),
+        require(not re.match('mov\\w*\\s+%r12\\w*,', text, flags=re.ASCII),
                 'driver_ctor never moves the cfg pointer into '
                 'another register (escape) at %#x' % va)
 
@@ -507,7 +507,7 @@ def analyze(data):
         'unwind tail')
     for va, text in cfg_ctor:
         if va < 0x5cf957f:
-            require(not re.match(r'mov\w*\s+%rbx,', text),
+            require(not re.match('mov\\w*\\s+%rbx,', text, flags=re.ASCII),
                     'cfg_ctor passes bcfg to no callee at %#x' % va)
 
     # --- the other bcfg consumers --------------------------------
