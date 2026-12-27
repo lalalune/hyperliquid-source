@@ -362,6 +362,69 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x25:
+        # VPTERNLOG ternary logic, EVEX.128 unmasked
+        # (EVEX.128.66.0F3A 25 imm8: W0 vpternlogd, W1
+        # vpternlogq): dest in ModRM reg is also the first
+        # source, second source in EVEX.vvvv/V' (cc),
+        # third source in r/m, imm8 truth table in target.
+        # Only aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08) is
+        # accepted; writemask/zeroing/broadcast, 256/512-bit
+        # lengths and registers above xmm15 raise
+        # EvidenceError (no k registers modelled).  Disp8
+        # scaled by 16.
+        op = "vpternlogq" if window[pos + 1] & 0x80 else "vpternlogd"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpternlog register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpternlog register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=src,
+                      target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1470,6 +1533,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpternlogd", "vpternlogq"):
+            # VPTERNLOG ternary logic, EVEX.128 unmasked
+            # (EVEX.128.66.0F3A 25 imm8): the dest register
+            # (row.a) is also the first source, the vvvv
+            # source (row.cc) is the second and r/m (row.b)
+            # the third.  Each result bit is imm8 indexed
+            # by (src1 bit << 2) | (src2 bit << 1) | src3
+            # bit, so imm8 is an 8-entry truth table (0x96
+            # three-input XOR, 0xE8 majority, 0xF0/0xCC/0xAA
+            # pass src1/src2/src3).  All three sources are
+            # snapshotted before the dest write so aliasing
+            # is safe.  The d/q element size only changes
+            # writemask granularity, which is not modelled,
+            # so unmasked execution is bitwise identical.
+            # Native-verified (src1 ff00ff00, src2 ffff0000,
+            # src3 ffffff00: imm8 0x96 gives ff000000,
+            # 0xE8 gives ffffff00, 0x08 gives 00ff0000).
+            _mask = (1 << 128) - 1
+            _a = self.xmm[row.a[1]] & _mask
+            _b = self.xmm[row.cc] & _mask
+            _c = self.vector(row.b) & _mask
+            _out = 0
+            for _i in range(8):
+                if row.target >> _i & 1:
+                    _out |= ((_a if _i & 4 else ~_a)
+                             & (_b if _i & 2 else ~_b)
+                             & (_c if _i & 1 else ~_c))
+            self.xmm[row.a[1]] = _out & _mask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
