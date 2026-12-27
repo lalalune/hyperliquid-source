@@ -363,9 +363,11 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
-        if b2 == 0x5c and mand == 0x66:
+        if b2 in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f) and mand == 0x66:
             reg, rm = modrm(128, True)
-            return done('subpd', (('x', reg | rr << 3), rm), 128)
+            names = {0x58: 'addpd', 0x59: 'mulpd', 0x5c: 'subpd',
+                     0x5d: 'minpd', 0x5e: 'divpd', 0x5f: 'maxpd'}
+            return done(names[b2], (('x', reg | rr << 3), rm), 128)
         if b2 == 0x15 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
@@ -732,10 +734,30 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
-        elif op == 'subpd':
+        elif op in ('addpd', 'mulpd', 'subpd', 'minpd', 'divpd', 'maxpd'):
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
-            self.xmm[ops[0][1]] = [f2b(b2f(d[0]) - b2f(s[0])), f2b(b2f(d[1]) - b2f(s[1]))]
+            lanes = []
+            for lane in range(2):
+                a, b = b2f(d[lane]), b2f(s[lane])
+                if op == 'addpd':
+                    r = a + b
+                elif op == 'mulpd':
+                    r = a * b
+                elif op == 'subpd':
+                    r = a - b
+                elif op == 'divpd':
+                    r = (math.nan if a == 0 or math.isnan(a)
+                         or math.isnan(b)
+                         or (math.isinf(a) and math.isinf(b))
+                         else math.copysign(math.inf, a)
+                         * math.copysign(1.0, b)) if b == 0 else a / b
+                elif op == 'minpd':
+                    r = a if a < b else b
+                else:  # maxpd
+                    r = a if a > b else b
+                lanes.append(f2b(r))
+            self.xmm[ops[0][1]] = lanes
         elif op == 'unpckhpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
