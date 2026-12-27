@@ -28,6 +28,14 @@ Continues the 26th stage, which found four users of the lu.rs sleep helper
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -230,7 +238,7 @@ def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
-        if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
     for va, kind, goal in REFERENCES:
         if target(data, va, kind) != goal:
