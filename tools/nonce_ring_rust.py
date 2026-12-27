@@ -1,6 +1,51 @@
 """Compare only independently compiled Rust with the native nonce-ring relation."""
 from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 import evm_amount_scale as engine
 import nonce_ordering_static as native
 ROOT=Path(__file__).resolve().parents[1]
@@ -108,7 +153,7 @@ def measured_inputs():
     if not source.endswith(ARRAY_EXPORT):
         raise ValueError('Unexpected nonce-ring module boundary')
     scalar = source[:-len(ARRAY_EXPORT)]
-    measured = json.loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
+    measured = _strict_json_loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
     for name, data in (('src/lib.rs',scalar),('Cargo.toml',files['Cargo.toml']),('Cargo.lock',files['Cargo.lock'])):
         if hashlib.sha256(data).hexdigest()!=measured[name]:
             raise ValueError('Changed measured input: '+name)
@@ -157,7 +202,7 @@ def verify(rustc,output,*,live_195=False):
     if live!=build('live-independent',source,full=True).read_bytes():
         raise ValueError('Repeated live objects differ')
     check_live_section(live,body)
-    if hashlib.sha256(body).hexdigest()!=json.loads((PACKET/'migration-validation.json').read_bytes())['own_code_sha256']:
+    if hashlib.sha256(body).hexdigest()!=_strict_json_loads((PACKET/'migration-validation.json').read_bytes())['own_code_sha256']:
         raise ValueError('Changed compiled predicate')
     original,params=bind_native(native.TARGET.read_bytes())
     started=time.monotonic();counts={'exhaustive':0,'layouts':0};max_steps=0
