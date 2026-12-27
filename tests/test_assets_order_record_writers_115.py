@@ -46,6 +46,7 @@ class OrderRecordWriters(unittest.TestCase):
             self.assertEqual(found, [f"node115-re004-orderwr-{w['start']:x}"])
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'harness/u/Cargo.toml', 'harness/u/src/lib.rs', 'offline.log', 'plan.json', 'writers.py'})
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
