@@ -26,6 +26,8 @@ class FirstPartyWave8Consolidation115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
 
     def test_packet_verifies_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-first-party-wave8-consolidation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'consolidate.py'])
         self.mod.verify()
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 4)
