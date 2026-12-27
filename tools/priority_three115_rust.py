@@ -1,4 +1,6 @@
 """Node115 defined three-byte normal projection, not original ABI or decoder."""
+import os
+import sys
 from pathlib import Path
 import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
@@ -178,5 +180,21 @@ def verify(rustc,output):
     return result
 
 if __name__=='__main__':
-    import argparse
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out);print(json.dumps(dict(unique_triples=r['unique_triples'],evaluations=r['evaluations'],mismatches=r['mismatches'],compiled_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls']))))
+    try:
+        import argparse
+        p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out);print(json.dumps(dict(unique_triples=r['unique_triples'],evaluations=r['evaluations'],mismatches=r['mismatches'],compiled_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls']))))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
