@@ -56,6 +56,8 @@ class Risk115Test(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-oracle-scaled-value/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-oracle-scaled-value/README.md', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/bodies.bin', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/comparison.txt', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/packet.json', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/records.json', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/register.py', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-oracle-scaled-value/verify.py', 'src/node115-risk-oracle-scaled-value/Cargo.lock', 'src/node115-risk-oracle-scaled-value/Cargo.toml', 'src/node115-risk-oracle-scaled-value/README.md', 'src/node115-risk-oracle-scaled-value/main.rs', 'src/node115-risk-oracle-scaled-value/opaque/Cargo.toml', 'src/node115-risk-oracle-scaled-value/opaque/lib.rs', 'tests/test_risk_oracle_scaled_value_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
