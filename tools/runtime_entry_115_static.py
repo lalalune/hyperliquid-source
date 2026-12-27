@@ -401,7 +401,7 @@ def export(binary, output):
     llvm = os.environ.get('LLVM_OBJDUMP', 'llvm-objdump')
     exports, commands = {}, []
     # Both providers consume exactly the already authenticated byte snapshot.
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         snapshot = Path(directory) / 'node115'
         snapshot.write_bytes(data)
         for label, exe in [('gnu', gnu), ('llvm', llvm)]:
