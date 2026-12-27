@@ -10,21 +10,16 @@
       "label": "Consensus: gate the latency sample and update both moving average accumulators (0x5a72580)",
       "target_body_sha256": "75832160add7c8dff56a4b0f2eaf1a31679c49646fdab38e8f70c47649715677",
       "source": {
-        "path": "research/work-items/RE-008-i3926-timed-ema/bodies.bin",
+        "path": "research/work-items/RE-008-i3926-ema-observe/linked.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 846,
-        "body_sha256": "02a9b9de3f5e684627e8df158970028e600ddf22d17fe4fa03214e32b99b86dc"
+        "body_sha256": "75832160add7c8dff56a4b0f2eaf1a31679c49646fdab38e8f70c47649715677"
       },
-      "source_kind": "Rust 1.95.0, release, overflow checks, ThinLTO, 16 codegen units, import limit 100, unplaced object",
+      "source_kind": "Rust 1.95.0 object with target-assisted ELF placement checked across two builds",
       "boundary_basis": "Complete #115 FDE and matching unwind. Ten PC32 data references and six GOT calls checked against the object.",
-      "evidence": "research/work-items/RE-008-i3926-timed-ema/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-timed-ema/records.json",
-        "pointer": [
-          "fields"
-        ]
-      },
+      "evidence": "research/work-items/RE-008-i3926-ema-observe/records.json",
+      "relocations": null,
       "unwind": {
         "result": "equal",
         "record": "c832deb9319bab1a",
@@ -33,6 +28,40 @@
         "evidence": "research/work-items/RE-008-i3926-timed-ema/records.json",
         "harness": "research/work-items/RE-008-i3926-timed-ema/Cargo.toml",
         "symbol": "_ZN4cons3ema8TimedEma7observe17h9f67b5aaee262eddE"
+      },
+      "prior_candidate": {
+        "id": "node115-i3926-timed-ema-5a72580",
+        "component": "consensus",
+        "target": "node115",
+        "start": 94840192,
+        "end": 94841038,
+        "label": "Consensus: gate the latency sample and update both moving average accumulators (0x5a72580)",
+        "target_body_sha256": "75832160add7c8dff56a4b0f2eaf1a31679c49646fdab38e8f70c47649715677",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-timed-ema/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 846,
+          "body_sha256": "02a9b9de3f5e684627e8df158970028e600ddf22d17fe4fa03214e32b99b86dc"
+        },
+        "source_kind": "Rust 1.95.0, release, overflow checks, ThinLTO, 16 codegen units, import limit 100, unplaced object",
+        "boundary_basis": "Complete #115 FDE and matching unwind. Ten PC32 data references and six GOT calls checked against the object.",
+        "evidence": "research/work-items/RE-008-i3926-timed-ema/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-timed-ema/records.json",
+          "pointer": [
+            "fields"
+          ]
+        },
+        "unwind": {
+          "result": "equal",
+          "record": "c832deb9319bab1a",
+          "fde_bytes": 80,
+          "lsda_bytes": 0,
+          "evidence": "research/work-items/RE-008-i3926-timed-ema/records.json",
+          "harness": "research/work-items/RE-008-i3926-timed-ema/Cargo.toml",
+          "symbol": "_ZN4cons3ema8TimedEma7observe17h9f67b5aaee262eddE"
+        }
       }
     }
   ]

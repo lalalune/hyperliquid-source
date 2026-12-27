@@ -782,7 +782,9 @@
     "research/data-windows/fp-node-runtime-abci-list-data.json": "1a4efe54b761f2b7a71b18f5fe32b66a32f2eccf14facbaed8f44b60360a8686",
     "research/work-items/RE-009-node115-abci-list-data/data.bin": "7f4497f176dbf457146f09259ade9579ecd51b67fd1421100a465cea230d35ce",
     "research/work-items/RE-009-node115-abci-list-data/records.json": "ee57ff9297b55e8380badabf821e227ba715688976bef6e8de149d9242210232",
-    "research/data-windows/fp-staking-staking-last-texts.json": "01ea256a467bcdd9adcc4df5f44d5a6ae574d08e29f1d29fdfe536f998253878"
+    "research/data-windows/fp-staking-staking-last-texts.json": "01ea256a467bcdd9adcc4df5f44d5a6ae574d08e29f1d29fdfe536f998253878",
+    "research/work-items/RE-008-i3926-ema-observe/assertion.bin": "7367584a1f47baf26f4eb3927361b74d19e431956134a12b7e114142b55b63ea",
+    "research/work-items/RE-008-i3926-timed-ema/records.json": "4d0e65676badcfd5237b1990a1307835e94d03c0a1465e8fb98d17980f7873ff"
   },
   "data_windows": [
     {
@@ -1739,6 +1741,27 @@
       "source_kind": "Rust 1.95.0 post-ThinLTO archive point result drop glue",
       "target": "node115",
       "target_body_sha256": "01e0cc21c97ff21a614cb1fd94f25a3afd00d88bdd3e264bf48fe2d238d2ed26"
+    },
+    {
+      "address": 4615591,
+      "boundary_basis": "PC32 at observer +824, immediate byte count at +836 and compiler object contents",
+      "component": "consensus",
+      "evidence": "research/work-items/RE-008-i3926-timed-ema/records.json",
+      "id": "node115-i3926-ema-assertion-466da7",
+      "label": "Heartbeat EMA decay assertion at base/src/ema_tracker.rs:41:13",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 29,
+      "source": {
+        "body_sha256": "7367584a1f47baf26f4eb3927361b74d19e431956134a12b7e114142b55b63ea",
+        "encoding": "binary",
+        "length": 29,
+        "offset": 0,
+        "path": "research/work-items/RE-008-i3926-ema-observe/assertion.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO assertion text from the timed EMA object",
+      "target": "node115",
+      "target_body_sha256": "7367584a1f47baf26f4eb3927361b74d19e431956134a12b7e114142b55b63ea"
     }
   ],
   "shards": [
