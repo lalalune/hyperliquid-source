@@ -206,6 +206,11 @@ def format_group_report(obj, groups):
                 raise ValueError(
                     "group must be an exact (begin, end) pair")
             begin, end = pair
+            if _u64(end) < _u64(begin):
+                # An inverted range formatted a negative file
+                # count into the report instead of refusing a
+                # group range that cannot exist.
+                raise ValueError("group end precedes its begin")
             cnt64 = _group_element_count(begin, end)
             chunk = "%d " % _c_percent_d(cnt64)
             rem = BUFFER_SIZE - ebp
