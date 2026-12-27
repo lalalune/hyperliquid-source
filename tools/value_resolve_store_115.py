@@ -91,7 +91,8 @@ def resolve_and_store(host_width, out, value=None, first=b"",
     width = _exact(host_width, "host width", 0xFFFFFFFF)
     if width == 0:
         return False, None
-    nbytes = WIDTH_BYTES.get(width)
+    # Pinned widths: a rebound table stored at width 3.
+    nbytes = {1: 1, 2: 2, 4: 4, 8: 8}.get(width)
     if nbytes is not None and (type(out) is not bytearray
                                 or len(out) < 8):
         # The store writes into an existing 8-byte slot; a short
