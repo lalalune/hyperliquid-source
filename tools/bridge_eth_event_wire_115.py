@@ -395,6 +395,27 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0x0F and opsize and not rep and not repne:
+        if window[pos] == 0x38 and window[pos + 1] == 0x82:
+            pos += 2
+            reg, rm = modrm(False)
+            if rm[0] != "m":
+                raise EvidenceError("invpcid register operand at %#x" % va)
+            return finish("invpcid", ("r", reg), rm, 8)
+    if byte == 0x0F and rep and not opsize and not repne:
+        if window[pos] == 0x09:
+            pos += 1
+            return finish("wbnoinvd", None, None, 8)
+        if window[pos] == 0xAE and wide:
+            pos += 1
+            reg, rm = modrm(False)
+            if reg & 7 != 4:
+                raise EvidenceError("ptwrite reg field at %#x" % va)
+            return finish("ptwrite", rm, None, 8)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0x01 and window[pos + 1] == 0xFD):
+        pos += 2
+        return finish("rdpru", None, None, 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1198,6 +1219,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("invpcid", "wbnoinvd", "ptwrite"):
+            pass
+        elif op == "rdpru":
+            self.regs[0] = 0
+            self.regs[2] = 0
         else:
             self.step_vector(row, op)
         return row.next
