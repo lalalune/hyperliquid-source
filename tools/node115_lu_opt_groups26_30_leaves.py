@@ -12,6 +12,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -216,8 +227,8 @@ def prior_ranges():
         dirs = roots.split(":")
     else:
         import glob
-        dirs = glob.glob(os.path.join(ROOT, "research", "work-items", "*"))
-        dirs += glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*")
+        dirs = _sorted_paths(glob.glob(os.path.join(ROOT, "research", "work-items", "*")))
+        dirs += _sorted_paths(glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*"))
     seen_slugs = set()
     priors = []
     for d in dirs:
