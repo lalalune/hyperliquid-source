@@ -166,7 +166,10 @@ def analyze(data, authenticate=True):
     bindings = [{'slot_va': hex(_CONVERTER_SLOT), 'type': 8,
                  'target_va': hex(addend),
                  'record_file_offset': hex(record_off)}]
-    return {'target_sha256': SHA, 'coordinate_system': 'ELF image virtual address',
+    # Attest the image actually analyzed: with authenticate=False
+    # (counterfactual controls) the pinned SHA would falsely name
+    # different bytes as the authenticated target.
+    return {'target_sha256': digest(data), 'coordinate_system': 'ELF image virtual address',
             'start': hex(START), 'end': hex(END), 'bytes': len(body),
             'file_offset': hex(off), 'body_sha256': digest(body), 'fde': frame,
             'cut_start': hex(CUT), 'cut_end': hex(STOP), 'cut_bytes': len(cut),
