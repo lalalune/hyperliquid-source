@@ -17,6 +17,54 @@ import subprocess
 from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -72,7 +120,7 @@ def objdump_version(objdump):
     proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
     banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
     if banner is None:
-        lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
+        lines = [line for line in (proc.stdout or '').splitlines() if _ascii_ws_strip(line)]
         raise ValueError(f'objdump is not GNU binutils (got {lines[0] if lines else "(empty --version)"!r})')
     return banner
 
@@ -140,7 +188,7 @@ class _ObjdumpReader:
 def _instruction_text(raw_text, line):
     if any(ord(ch) < 0x20 and ch != '\t' for ch in raw_text):
         raise ValueError(f'Control character in objdump instruction text: {line!r}')
-    return ' '.join(raw_text.split())
+    return ' '.join(_ascii_ws_split(raw_text))
 
 
 def parse_instructions(text):
@@ -175,7 +223,7 @@ def decode(binary, start, end, objdump='objdump'):
 
 
 def is_fill(text):
-    words = text.split()
+    words = _ascii_ws_split(text)
     while words and words[0] in PREFIXES:
         words.pop(0)
     return bool(words) and (words[0] in FILL_MNEMONICS or words == ['xchg', '%ax,%ax'])
