@@ -14,6 +14,8 @@ import byte_progress  # noqa: E402
 
 class ConsensusNodeSrcLocations115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-consensus-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'locations.py', 'offline.log', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/node/Cargo.toml', 'probe-src/node/src/consensus/config.rs', 'probe-src/node/src/consensus/execution_state.rs', 'probe-src/node/src/consensus/heartbeat_tracker.rs', 'probe-src/node/src/consensus/latency_samplers.rs', 'probe-src/node/src/consensus/liner.rs', 'probe-src/node/src/consensus/mempool.rs', 'probe-src/node/src/consensus/mod.rs', 'probe-src/node/src/consensus/network.rs', 'probe-src/node/src/consensus/node_ips.rs', 'probe-src/node/src/consensus/rpc.rs', 'probe-src/node/src/consensus/server.rs', 'probe-src/node/src/consensus/signature_tracker.rs', 'probe-src/node/src/consensus/signed.rs', 'probe-src/node/src/consensus/state.rs', 'probe-src/node/src/consensus/timer.rs', 'probe-src/node/src/consensus/types.rs', 'probe-src/node/src/consensus/validator_set.rs', 'probe-src/node/src/consensus/validator_stakes.rs', 'probe-src/node/src/lib.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
