@@ -426,6 +426,66 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 1 and window[pos + 1] in (0x7E, 0x7F) and window[pos + 2] == 0x08 and window[pos + 3] == 0x7A:
+        # AVX512DQ/VL unsigned dword convert, 128-bit
+        # unmasked (EVEX.128.0F 7A W=0: pp=F3
+        # vcvtudq2pd, pp=F2 vcvtudq2ps).  P1 exactly
+        # 0x7E/0x7F also fixes EVEX.vvvv=1111 (reserved
+        # for this unary form) and W=0 (W=1 is the
+        # uqq forms).  Only aaa=0, z=0, b=0, L'L=00,
+        # V'=1 (P2 exactly 0x08) accepted; registers
+        # above xmm15 raise EvidenceError (no k regs).
+        # Disp8 scaled by 8 (m64) for pd, 16 (m128)
+        # for ps.
+        op = "vcvtudq2pd" if window[pos + 1] == 0x7E else "vcvtudq2ps"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        disp_scale = 8 if op == "vcvtudq2pd" else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vcvtudq2 register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcvtudq2 register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1498,6 +1558,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtudq2pd", "vcvtudq2ps"):
+            # AVX512DQ/VL unsigned dword convert,
+            # 128-bit unmasked (EVEX.128.0F 7A W=0,
+            # F3 vcvtudq2pd / F2 vcvtudq2ps): pd reads
+            # the low two u32 of the source (m64 from
+            # memory) and writes two f64; ps reads
+            # four u32 (m128) and writes four f32.
+            # Conversion uses round-to-nearest-even
+            # (the modelled MXCSR default): a u32 is
+            # exact in f64, and float(u32) packed to
+            # f32 rounds nearest-even, e.g.
+            # 0xFFFFFFFF -> 4294967296.0 and
+            # 0x80000001 -> 2147483648.0 in f32.
+            # Native-verified against AVX512DQ/VL
+            # execution for [0, 1, 0xFFFFFFFF,
+            # 0x80000001].  Source is read before dest
+            # is written, so dest may alias source.
+            if op == "vcvtudq2pd":
+                if row.b[0] == "m":
+                    src = int.from_bytes(
+                        self.memory.bytes_at(
+                            self.address(row.b), 8), "little")
+                else:
+                    src = self.xmm[row.b[1]] & ((1 << 64) - 1)
+                result = 0
+                for lane in range(2):
+                    value = (src >> (32 * lane)) & 0xFFFFFFFF
+                    result |= struct.unpack(
+                        "<Q", struct.pack("<d", float(value))
+                    )[0] << (64 * lane)
+                self.xmm[row.a[1]] = result
+            else:
+                src = self.vector(row.b)
+                result = 0
+                for lane in range(4):
+                    value = (src >> (32 * lane)) & 0xFFFFFFFF
+                    result |= struct.unpack(
+                        "<I", struct.pack("<f", float(value))
+                    )[0] << (32 * lane)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
