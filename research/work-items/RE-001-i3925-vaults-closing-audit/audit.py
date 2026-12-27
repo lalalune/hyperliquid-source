@@ -123,15 +123,20 @@ def body_of(window):
 
 
 def load():
-    windows = {(w['start'], w['end']): w for w in byte_progress.load_registry(ROOT)['windows']
-               if w.get('target') == 'node115' and w.get('comparison_mode') != 'extent-mismatch'}
+    registered = [w for w in byte_progress.load_registry(ROOT)['windows']
+                  if w.get('target') == 'node115' and w.get('comparison_mode') != 'extent-mismatch']
+    windows = {(w['start'], w['end']): w for w in registered}
+    need(len(windows) == len(registered), 'duplicated window extent')
     index = json.loads((ROOT / 'research/data-windows.json').read_text())
     data = list(index['data_windows'])
     for shard in index['shards']:
         data += json.loads((ROOT / shard).read_text())['data_windows']
     data = sorted((w['address'], w['address'] + w['size'], w['id']) for w in data if w.get('target') == 'node115')
+    need(len({d[2] for d in data}) == len(data), 'duplicated data window id')
     own = [r for r in csv.DictReader(INVENTORY.open(), delimiter='\t') if r['owner'] == 'vaults']
-    return windows, data, [(int(r['start'], 16), int(r['end'], 16)) for r in own]
+    extents = [(int(r['start'], 16), int(r['end'], 16)) for r in own]
+    need(len(set(extents)) == len(extents), 'duplicated audited function')
+    return windows, data, extents
 
 
 def reach(image, starts, to):
@@ -255,8 +260,10 @@ def summary(functions, fields, references, vtables):
 
 def table(name):
     lines = (HERE / name).read_text().splitlines()
-    need(lines[0].split('\t') == HEAD[name].split(), f'{name}: header')
-    return [l.split('\t') for l in lines[1:]]
+    need(lines and lines[0].split('\t') == HEAD[name].split(), f'{name}: header')
+    rows = [l.split('\t') for l in lines[1:]]
+    need(all(len(r) == len(HEAD[name].split()) for r in rows), f'{name}: row width')
+    return rows
 
 
 def check(image, target, live, kept):
