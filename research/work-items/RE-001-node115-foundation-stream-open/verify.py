@@ -66,7 +66,19 @@ def calls(im):
     return {hex(a):[hex(pc) for pc in pcs] for a,pcs in edges.items()}
 
 
+EXPECTED_VALIDATION_TXT_SHA256 = '9f1b8665f81c78dff4a123d60479c84271d3a619a0c45677c08b201f5b2af8bb'
+
+def validation_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_VALIDATION_TXT_SHA256 else 'validation.txt'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt', 'rb').read()):
+        raise AssertionError('validation.txt exact mismatch')
     cadence['context'](im)
     incoming = calls(im)
     index,symbols = worker['release']['inputs'](directory)
