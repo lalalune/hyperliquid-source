@@ -55,6 +55,8 @@ class TestInfoApiI3921RelocationsWave3(unittest.TestCase):
         cls.placed = PLACED_PATH.read_bytes()
 
     def test_manifest_and_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3921-info-api-relocations-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['comparison.json', 'evidence.md', 'placed.bin', 'rebuild.py', 'specs.json'])
         entries = verify_packets.parse_manifest(MANIFEST_PATH)
         self.assertGreaterEqual(len(entries), 5)
         listed = set()
