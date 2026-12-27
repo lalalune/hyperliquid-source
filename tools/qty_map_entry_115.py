@@ -374,6 +374,82 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0xFD and window[pos + 2] & 0xEF == 0x08 and window[pos + 3] == 0x1F:
+        # AVX512F/VL VPABSQ, the unmasked
+        # EVEX.128 form (EVEX.128.66.0F38.W1
+        # 1F /r, pp=66, m-mmmm=0F38, W=1,
+        # EVEX.vvvv must be 1111 and EVEX.V'
+        # must be 1): dest xmm is ModRM reg
+        # (EVEX.R inverted; EVEX.R' must be
+        # 1 so dest stays in xmm0-15, the
+        # registers modelled here), source
+        # is ModRM r/m (xmm, EVEX.B inverted,
+        # or mem128 with EVEX.X/B GPR
+        # extension).  EVEX.b with a memory
+        # source broadcasts the qword from
+        # mem64 to both lanes (cc=1; disp8
+        # is scaled by 8, otherwise by 16
+        # for mem128); EVEX.b with a
+        # register source raises #UD.  Only
+        # the unmasked form is accepted: a
+        # writemask (aaa != 0, no mask
+        # registers modelled), L'L != 00
+        # (ymm/zmm forms), EVEX.R' = 0 (dest
+        # xmm16-31), z with aaa=0, pp other
+        # than 66, m-mmmm other than 0F38,
+        # W=0, EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, another opcode, a
+        # legacy prefix or REX before the
+        # EVEX prefix, and the VEX form are
+        # all rejected (native #UD for
+        # z/aaa=0, b/register, wrong pp,
+        # m-mmmm=0F, W=0, vvvv, V' and the
+        # VEX form; m-mmmm=0F3A is a
+        # different instruction).
+        broadcast = window[pos + 2] >> 4 & 1
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if broadcast:
+                raise EvidenceError("vpabsq broadcast register source at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * (8 if broadcast else 16)
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpabsq", ("x", reg | vex_r), operand, 16, cc=broadcast)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1601,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpabsq":
+            # AVX512F/VL VPABSQ
+            # (EVEX.128.66.0F38.W1 1F /r,
+            # unmasked): dest is row.a,
+            # source is row.b (xmm or
+            # mem128); cc=1 is the EVEX.b
+            # broadcast form, where the
+            # qword at the memory address
+            # is broadcast to both lanes.
+            # Each dest qword lane is the
+            # absolute value of the signed
+            # source lane; INT64_MIN stays
+            # 0x8000000000000000.  The
+            # source is read before dest
+            # is written, so dest may
+            # alias the source.  Native-
+            # verified incl. INT64_MIN,
+            # -1, 0, mem128 and broadcast
+            # sources, disp8 scaling,
+            # high registers, and #UD for
+            # z with aaa=0, EVEX.b with a
+            # register source, wrong pp,
+            # m-mmmm=0F, W=0, EVEX.vvvv
+            # other than 1111 and
+            # EVEX.V' = 0.
+            if row.cc:
+                element = self.memory.read(self.address(row.b), 8)
+                source = element | element << 64
+            else:
+                source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ((-lane) & MASK[8] if lane >> 63 else lane) << (64 * index)
+                for index, lane in enumerate(
+                    (source & MASK[8], source >> 64 & MASK[8])))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
