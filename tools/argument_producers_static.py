@@ -61,6 +61,17 @@ same assembly inside big3 and the three s1 caller giants; the
 only shared code is the memcpy slot and the two predicate bodies
 the 0x118 helpers all call.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -3606,8 +3617,8 @@ def _e8_callers(data, secs, ordered, targets):
             return (ordered[i]['start'], ordered[i]['end'])
         return None
 
-    want = {v: k for k, v in targets.items()}
-    hits = {k: [] for k in targets}
+    want = strict_dict_comp(((v), (k)) for k, v in (targets.items()))
+    hits = strict_dict_comp(((k), ([])) for k in (targets))
     pos = 0
     while True:
         j = tbody.find(b'\xe8', pos)
@@ -3636,8 +3647,8 @@ def _slot_callers(data, secs, ordered, slots):
             return (ordered[i]['start'], ordered[i]['end'])
         return None
 
-    want = {v: k for k, v in slots.items()}
-    hits = {k: [] for k in slots}
+    want = strict_dict_comp(((v), (k)) for k, v in (slots.items()))
+    hits = strict_dict_comp(((k), ([])) for k in (slots))
     pos = 0
     while True:
         j = tbody.find(b'\xff\x15', pos)
@@ -3684,7 +3695,7 @@ def _fmt_stores(stores):
 def analyze(data):
     secs = sections(data)
     summary, ordered, _gaps = fde_extents(data)
-    by_start = {o['start']: o for o in ordered}
+    by_start = strict_dict_comp(((o['start']), (o)) for o in (ordered))
     all_bodies = dict(ANCHORS)
     all_bodies.update(BODIES)
     for name, body in all_bodies.items():
@@ -3731,7 +3742,7 @@ def analyze(data):
     for name in list(ANCHORS) + list(BODIES):
         e8_targets[name] = all_bodies[name]['range'][0]
     e8_hits = _e8_callers(data, secs, ordered,
-                          {k: e8_targets[k] for k in EXPECTED_E8_CALLERS})
+                          strict_dict_comp(((k), (e8_targets[k])) for k in (EXPECTED_E8_CALLERS)))
     e8_record = {}
     for name, want in EXPECTED_E8_CALLERS.items():
         got = sorted((site, fde[0]) for site, fde in e8_hits[name])
