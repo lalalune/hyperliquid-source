@@ -502,11 +502,14 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x2C and repne:
+            # CVTTSD2SI destination is r32, or r64 with REX.W; a 66h
+            # prefix is ignored, there is no 16-bit form.
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
+            # CVTSI2SD source is r/m32, or r/m64 with REX.W; 66h ignored.
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, width)
+            return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
         if two == 0xC4 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
