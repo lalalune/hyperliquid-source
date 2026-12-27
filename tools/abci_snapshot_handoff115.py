@@ -10,6 +10,31 @@ import sys
 
 from elf_index import sections
 from fde_extents import fde_extents, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -394,7 +419,7 @@ def dynamic_copy_anchor(data, secs, rows):
     end = names.find(b'\0', name_offset)
     if end < 0 or names[name_offset:end] != b'memcpy' or info_byte != 0x12 or shndx != 0:
         raise ValueError('unexpected copy anchor symbol')
-    return ('anchor-only', hex(off), hex(info), addend, index, hex(sym_off), raw.hex(),
+    return ('anchor-only', _hex_strict(off), _hex_strict(info), addend, index, _hex_strict(sym_off), raw.hex(),
             names[name_offset:end].decode('ascii'))
 
 
@@ -411,8 +436,8 @@ def check_locations(data, secs, relocs):
         path = read(data, secs, pointer, length)
         if path != b'l1/src/abci/state.rs':
             raise ValueError('source Location path changed')
-        rows.append((label, hex(va), hex(file_range(secs, va, 24)), raw.hex(),
-                     hex(pointer), length, line, column, path.decode('ascii')))
+        rows.append((label, _hex_strict(va), _hex_strict(file_range(secs, va, 24)), raw.hex(),
+                     _hex_strict(pointer), length, line, column, path.decode('ascii')))
     return rows
 
 
@@ -619,10 +644,10 @@ def make_records(data):
     functions = []
     for label, f in choices:
         raw = read(data, secs, f['start'], f['end'] - f['start'])
-        functions.append({'label': label, 'start_va': hex(f['start']), 'end_va_exclusive': hex(f['end']),
-                          'file_offset': hex(file_range(secs, f['start'], len(raw))),
-                          'fde_va': hex(f['fde']), 'cie_va': hex(f['cie']),
-                          'lsda_va': None if f['lsda'] is None else hex(f['lsda']),
+        functions.append({'label': label, 'start_va': _hex_strict(f['start']), 'end_va_exclusive': _hex_strict(f['end']),
+                          'file_offset': _hex_strict(file_range(secs, f['start'], len(raw))),
+                          'fde_va': _hex_strict(f['fde']), 'cie_va': _hex_strict(f['cie']),
+                          'lsda_va': None if f['lsda'] is None else _hex_strict(f['lsda']),
                           'unwind_index': f['index'], 'length': len(raw),
                           'sha256': hashlib.sha256(raw).hexdigest(), 'raw_hex': raw.hex()})
     unwind_rows, by_function = [], {}
@@ -630,13 +655,13 @@ def make_records(data):
         entries = decode_lsda(data, secs, f)
         by_function[label] = (f, entries)
         for offset, start, stop, landing, action in entries:
-            unwind_rows.append((label, hex(offset), hex(start), hex(stop),
-                                '' if landing is None else hex(landing), action))
+            unwind_rows.append((label, _hex_strict(offset), _hex_strict(start), _hex_strict(stop),
+                                '' if landing is None else _hex_strict(landing), action))
     windows = []
     for label, va, expected in WINDOWS:
         raw = read(data, secs, va, len(expected))
         check_window(raw, expected)
-        windows.append((label, hex(va), hex(file_range(secs, va, len(raw))), len(raw), raw.hex()))
+        windows.append((label, _hex_strict(va), _hex_strict(file_range(secs, va, len(raw))), len(raw), raw.hex()))
     sizes = {'call': 5, 'slot': 6, 'lea': 7, 'movrip': 7, 'jcc32': 6, 'jcc8': 2, 'jmp8': 2, 'jmp32': 5}
     transfers = []
     for label, va, kind, destination in TRANSFERS:
@@ -644,7 +669,7 @@ def make_records(data):
         actual = decode_transfer(va, raw, kind)
         if actual != destination:
             raise ValueError('selected transfer target changed')
-        transfers.append((label, hex(va), hex(file_range(secs, va, len(raw))), raw.hex(), kind, hex(actual)))
+        transfers.append((label, _hex_strict(va), _hex_strict(file_range(secs, va, len(raw))), raw.hex(), kind, _hex_strict(actual)))
     unwind_links = []
     for label, va, kind, destination in TRANSFERS:
         if kind not in ('call', 'slot'):
@@ -657,14 +682,14 @@ def make_records(data):
         if len(matching) > 1:
             raise ValueError('ambiguous LSDA call-site')
         landing = matching[0][3] if matching else None
-        unwind_links.append((label, name, hex(va), 'no_lsda' if f['lsda'] is None else ('covered' if matching else 'not_in_table'),
-                             '' if landing is None else hex(landing)))
+        unwind_links.append((label, name, _hex_strict(va), 'no_lsda' if f['lsda'] is None else ('covered' if matching else 'not_in_table'),
+                             '' if landing is None else _hex_strict(landing)))
     operand_rows, vals = [], {}
     for label, va, prefix, width in OPERANDS:
         value = immediate(data, secs, va, prefix, width)
         vals[label] = value
         size = len(bytes.fromhex(prefix)) + width
-        operand_rows.append((label, hex(va), hex(file_range(secs, va, size)), read(data, secs, va, size).hex(), width, hex(value)))
+        operand_rows.append((label, _hex_strict(va), _hex_strict(file_range(secs, va, size)), read(data, secs, va, size).hex(), width, _hex_strict(value)))
     validate_layout(vals)
     rex = read(data, secs, 0x54450c0, 1)[0]
     if not 0x40 <= rex <= 0x4f or not rex & 8:
@@ -677,7 +702,7 @@ def make_records(data):
         off, info, addend = unique_relocation(relocs, slot)
         if label == 'aggregate_helper_slot' and addend != 0x38c2e00:
             raise ValueError('aggregate helper addend changed')
-        relocation_rows.append((label, hex(off), hex(file_range(secs, off, 8)), hex(info), hex(addend)))
+        relocation_rows.append((label, _hex_strict(off), _hex_strict(file_range(secs, off, 8)), _hex_strict(info), _hex_strict(addend)))
     location_rows = check_locations(data, secs, relocs)
     literal_rows = []
     for label, va, size, expected in (('exchange', 0x458fc8, vals['exchange_length'], b'exchange'),
@@ -687,40 +712,40 @@ def make_records(data):
                                         b'called `Result::unwrap()` on an `Err` value')):
         raw = read(data, secs, va, size)
         check_window(raw, expected)
-        literal_rows.append((label, hex(va), hex(file_range(secs, va, size)), size, raw.hex(), raw.decode('ascii')))
-    layout = {name: hex(value) for name, value in sorted(vals.items())}
-    layout.update({'copied_chunk_total': hex(3 * vals['builder_chunk_size_1']),
-                   'owner_state_slot': hex(vals['owner_context_first'] + vals['dispatch_state_slot']),
-                   'top_mode_owner_offset': hex(vals['outer_owner_adjust'] + vals['middle_mode_offset']),
+        literal_rows.append((label, _hex_strict(va), _hex_strict(file_range(secs, va, size)), size, raw.hex(), raw.decode('ascii')))
+    layout = {name: _hex_strict(value) for name, value in sorted(vals.items())}
+    layout.update({'copied_chunk_total': _hex_strict(3 * vals['builder_chunk_size_1']),
+                   'owner_state_slot': _hex_strict(vals['owner_context_first'] + vals['dispatch_state_slot']),
+                   'top_mode_owner_offset': _hex_strict(vals['outer_owner_adjust'] + vals['middle_mode_offset']),
                    'owner_guard_fast_limit_u64': hex((1 << 64) + vals['owner_guard_limit_signed_byte'] - 256),
                    'owner_guard_release_mask_u64': hex((1 << 64) + vals['owner_guard_release_mask_signed_byte'] - 256),
-                   'record_word_width': hex(record_word_width),
-                   'callback_landing_tag': hex(vals['callback_marker'] + vals['callback_landing_tag_increment']),
+                   'record_word_width': _hex_strict(record_word_width),
+                   'callback_landing_tag': _hex_strict(vals['callback_marker'] + vals['callback_landing_tag_increment']),
                    'historical_scope': 'separate node-94 verification is optional; no old addresses are transferred',
                    'conditions': 'selected branches, normal returns, valid objects and no conflicting alias writes'})
     copy_segments = []
     for i in range(1, 4):
         source = vals['builder_chunk_' + str(i)]
         length = vals['builder_chunk_size_' + str(i)]
-        copy_segments.append((i, hex(source), hex(source + length), hex((i - 1) * length),
-                              hex(i * length), hex(length)))
+        copy_segments.append((i, _hex_strict(source), _hex_strict(source + length), _hex_strict((i - 1) * length),
+                              _hex_strict(i * length), _hex_strict(length)))
     base = vals['record_stack_base']
-    width = hex(record_word_width)
+    width = _hex_strict(record_word_width)
     remainder_start = vals['record_blob_stack'] - base + record_word_width
     remainder_end = vals['record_height_stack'] - base
     state_source_start = vals['builder_chunk_1'] + remainder_start
     state_source_end = vals['builder_chunk_1'] + remainder_end
     record_layout = [
-        ('prefix_first', hex(vals['record_prefix_first_stack'] - base), width, 'immediate', '', ''),
-        ('prefix_second', hex(vals['record_prefix_second_stack'] - base), width, 'immediate', '', ''),
-        ('serialized_word_0', hex(vals['record_serialized0_stack'] - base), width, 'aggregate_result', '', ''),
-        ('serialized_word_1', hex(vals['record_serialized1_stack'] - base), width, 'aggregate_result', '', ''),
-        ('serialized_word_2', hex(vals['record_serialized2_stack'] - base), width, 'aggregate_result', '', ''),
-        ('blob_marker', hex(vals['record_marker_stack'] - base), width, 'immediate', '', ''),
-        ('blob_pointer', hex(vals['record_blob_stack'] - base), width, 'allocation_result', '', ''),
-        ('first_copy_remainder', hex(remainder_start), hex(remainder_end - remainder_start),
-         'first_copy_if_unchanged', hex(state_source_start), hex(state_source_end)),
-        ('height_readback', hex(vals['record_height_stack'] - base), width, 'state_word', '', ''),
+        ('prefix_first', _hex_strict(vals['record_prefix_first_stack'] - base), width, 'immediate', '', ''),
+        ('prefix_second', _hex_strict(vals['record_prefix_second_stack'] - base), width, 'immediate', '', ''),
+        ('serialized_word_0', _hex_strict(vals['record_serialized0_stack'] - base), width, 'aggregate_result', '', ''),
+        ('serialized_word_1', _hex_strict(vals['record_serialized1_stack'] - base), width, 'aggregate_result', '', ''),
+        ('serialized_word_2', _hex_strict(vals['record_serialized2_stack'] - base), width, 'aggregate_result', '', ''),
+        ('blob_marker', _hex_strict(vals['record_marker_stack'] - base), width, 'immediate', '', ''),
+        ('blob_pointer', _hex_strict(vals['record_blob_stack'] - base), width, 'allocation_result', '', ''),
+        ('first_copy_remainder', _hex_strict(remainder_start), _hex_strict(remainder_end - remainder_start),
+         'first_copy_if_unchanged', _hex_strict(state_source_start), _hex_strict(state_source_end)),
+        ('height_readback', _hex_strict(vals['record_height_stack'] - base), width, 'state_word', '', ''),
     ]
     summary = {'target_sha256': SHA115, 'selected_fdes': len(functions), 'windows': len(windows),
                'transfers': len(transfers), 'operands': len(operand_rows), 'relocations': len(relocation_rows),
