@@ -27,6 +27,8 @@ class FirstPartySerdeWave3Census115Tests(unittest.TestCase):
 
     def test_packet_verifies_and_manifest(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-first-party-serde-wave3-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'family_meta.json', 'family_meta_aliases.json', 'harness_aliases/Cargo.lock', 'harness_aliases/Cargo.toml', 'harness_aliases/src/main.rs', 'harness_main/Cargo.lock', 'harness_main/Cargo.toml', 'harness_main/src/main.rs'])
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
