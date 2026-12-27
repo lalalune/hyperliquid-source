@@ -667,7 +667,7 @@ class Image:
     def read_relocations(self):
         _require_fields(self, "data", "secs")
         sec = read_unique_section(self.secs, '.rela.dyn')
-        if sec['size'] % 24:
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(self.data):
             raise ValueError('truncated relocation section')
         wanted = ({slot for _, slot, _ in RELATIONS}
                   | {slot for _, _, slot, _ in INDIRECT_CALLS}
@@ -779,8 +779,11 @@ class Image:
         rela = read_unique_section(self.secs, '.rela.dyn')
         dynsym = read_unique_section(self.secs, '.dynsym')
         dynstr = read_unique_section(self.secs, '.dynstr')
-        if rela['type'] != 4 or dynsym['type'] != 11 or dynstr['type'] != 3 or dynsym['size'] % 24:
-            raise ValueError('unexpected dynamic symbol sections')
+        if rela['type'] != 4 or dynsym['type'] != 11 or dynstr['type'] != 3 or dynsym['size'] % 24 \
+                or rela['size'] % 24 or any(
+                    sec['offset'] < 0 or sec['offset'] + sec['size'] > len(self.data)
+                    for sec in (rela, dynsym, dynstr)):
+            raise ValueError('unexpected dynamic symbol sections: truncated')
         wanted = {slot for _, _, slot, _ in EXTERNAL_CALLS}
         found = {}
         for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
@@ -1006,6 +1009,8 @@ class Image:
 
     def forks(self):
         sec = read_unique_section(self.secs, '.rodata')
+        if sec['offset'] < 0 or sec['offset'] + sec['size'] > len(self.data):
+            raise ValueError('truncated .rodata section')
         raw = self.data[sec['offset']:sec['offset'] + sec['size']]
         out = []
         for prefix in FORK_PREFIXES:
