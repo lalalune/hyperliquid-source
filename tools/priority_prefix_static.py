@@ -179,7 +179,7 @@ def generate(binary, output):
                 raise ValueError('priority evidence boundary disagreement')
             (output/f'{start:x}.objdump.txt').write_bytes(asm.replace(str(snap),'<authenticated-node115>').encode('utf-8'))
     (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
@@ -189,4 +189,4 @@ if __name__ == '__main__':
     p.add_argument('--output',type=Path,default=ROOT/'work/priority-prefix115')
     args=p.parse_args()
     result=generate(args.binary,args.output)
-    print(json.dumps({'owners':len(result['owners']), 'certified_input_value_combinations':256**3, 'executed':False}))
+    print(json.dumps({'owners':len(result['owners']), 'certified_input_value_combinations':256**3, 'executed':False}, sort_keys=True))
