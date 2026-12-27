@@ -291,6 +291,25 @@ def _refuse_surrogate_text(value, active=()):
 
 
 def render(result):
+    # Shared acyclic sub-records render in each place they
+    # appear, so a shallow DAG whose every level reuses the
+    # previous one twice expands exponentially (17 tiny lists
+    # become 131072 leaves; 30 become a billion) and hangs or
+    # OOMs the encoder instead of refusing. Bound the total
+    # rendered node count iteratively first; real packets are
+    # a few hundred nodes, and a cycle exceeds the bound too.
+    _stack = [result]
+    _nodes = 0
+    while _stack:
+        _nodes += 1
+        if _nodes > 100000:
+            raise ValueError(
+                'render requires at most 100000 evidence nodes')
+        _value = _stack.pop()
+        if type(_value) is dict:
+            _stack.extend(_value.values())
+        elif type(_value) in (list, tuple):
+            _stack.extend(_value)
     _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
