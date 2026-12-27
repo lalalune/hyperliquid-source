@@ -648,6 +648,19 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSSE3 pshufb; other 66 0F38 forms stay undecodable here.
+            if window[pos] == 0x00:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish("pshufb", ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne:
+            # SSSE3 palignr with its imm8 byte count.
+            if window[pos] == 0x0F:
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("palignr", ("x", reg), rm, 16, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1291,6 +1304,24 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pshufb":
+            # Each destination byte is the index into the source;
+            # an index with the high bit set produces a zero byte.
+            source = self.vector(row.b)
+            result = 0
+            for index in range(16):
+                select = (self.xmm[row.a[1]] >> (8 * index)) & 0xFF
+                byte = 0 if select & 0x80 else \
+                    (source >> (8 * (select & 15))) & 0xFF
+                result |= byte << (8 * index)
+            self.xmm[row.a[1]] = result
+        elif op == "palignr":
+            # Concatenate destination (high) and source (low), shift
+            # right by the imm8 byte count, keep the low 128 bits;
+            # counts of 32 or more produce zero.
+            combined = (self.xmm[row.a[1]] << 128) | self.vector(row.b)
+            self.xmm[row.a[1]] = (combined >> (8 * row.target)) & \
+                ((1 << 128) - 1) if row.target < 32 else 0
         else:
             self.step_vector(row, op)
         return row.next
