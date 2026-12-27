@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Check node #115 tree-route propagation of the replay timer delay pointer."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -210,9 +225,9 @@ def main():
     if args.self_test:
         for va, encoded in ANCHORS.items():
             changed = bytearray(data)
-            changed_va = next(s['offset'] + va - s['address'] for s in sections(data)
+            changed_va = _next_required((s['offset'] + va - s['address'] for s in sections(data)
                               if s['type'] != 8 and s['address'] <= va
-                              and va + len(bytes.fromhex(encoded)) <= s['address'] + s['size'])
+                              and va + len(bytes.fromhex(encoded)) <= s['address'] + s['size']), "s['offset'] + va - s['address'] matching s['type'] != 8 and s['address'] <= va and va + len(bytes.fromhex(e...")
             changed[changed_va] ^= 1
             try:
                 verify(bytes(changed), authenticate=False)
