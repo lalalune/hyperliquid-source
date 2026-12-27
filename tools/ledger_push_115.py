@@ -16,6 +16,17 @@ writes evidence.json, instructions.tsv, vectors.tsv, controls.tsv and measure.js
 used: no objdump, readelf or other external program runs, so the results cannot depend on a binutils version.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -580,7 +591,7 @@ class Arena:
 class Machine:
     def __init__(self, img, insns):
         self.img = img
-        self.code = {i.va: i for i in insns}
+        self.code = strict_dict_comp(((i.va), (i)) for i in (insns))
         self.arenas = []
         self.next_base = 0x7000_0000_0000
         self.regs = [0] * 16
@@ -1821,7 +1832,7 @@ def run_mutants(data, code, extents, ctl, reached):
             killed += 1
             continue
         c2 = {v: i for v, i in code.items() if not lo <= v < hi}
-        c2.update({i.va: i for i in fresh})
+        c2.update(strict_dict_comp(((i.va), (i)) for i in (fresh)))
         tested = ({R_A: {S_PA}, R_B: {S_PB}}.get(fn)
                   if fn in CALLEES else {fn} | {e for e, p in PUSH_OF.items() if p == fn})
         why = detects(img, c2, ctl, tested)
@@ -1958,15 +1969,12 @@ def main():
             f.write(f'wrong model\t{name}\t{res}\t{why}\n')
         for name, ok in crows:
             f.write(f'corrupted input\t{name}\t{"detected" if ok else "MISSED"}\trefused by the tool\n')
-    insn_total = {NAMES[fn]: sum(1 for v in code if extents[fn][0] <= v < extents[fn][1])
-                  for fn in SUBJECTS + CALLEES}
-    insn_reached = {NAMES[fn]: sum(1 for v in reached if extents[fn][0] <= v < extents[fn][1])
-                    for fn in SUBJECTS + CALLEES}
+    insn_total = strict_dict_comp(((NAMES[fn]), (sum(1 for v in code if extents[fn][0] <= v < extents[fn][1]))) for fn in (SUBJECTS + CALLEES))
+    insn_reached = strict_dict_comp(((NAMES[fn]), (sum(1 for v in reached if extents[fn][0] <= v < extents[fn][1]))) for fn in (SUBJECTS + CALLEES))
     unexecuted = sorted(v for v in code if v not in reached)
     evidence = {
         'binary': BINARY, 'sha256': digest,
-        'subjects': {NAMES[fn]: [hex(extents[fn][0]), hex(extents[fn][1])]
-                     for fn in SUBJECTS + CALLEES},
+        'subjects': strict_dict_comp(((NAMES[fn]), ([hex(extents[fn][0]), hex(extents[fn][1])])) for fn in (SUBJECTS + CALLEES)),
         'instructions': insn_total, 'executed_instructions': insn_reached,
         'unexecuted': [hex(v) for v in unexecuted],
         'groups': dict(groups), 'vectors': total, 'rows_sha256': full.hexdigest(),
