@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import os
 import struct
 import sys
@@ -49,7 +50,7 @@ SELF_EVIDENCE = f"research/work-items/{PACKET_ID}/comparison.json"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
 sys.path.insert(0, str(REPO_ROOT / "tests"))
-from replaced_rows import ReplacedRows  # noqa: E402
+from replaced_rows import DEPENDENCY_WAVES, ReplacedRows  # noqa: E402
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -291,7 +292,8 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
             raise RuntimeError(f"Window 0x{start:x}..0x{end:x} missing from live registry")
         replacements: list[dict] = []
         for cand in replaced_rows.chain(live):
-            if cand.get("evidence") == SELF_EVIDENCE:
+            # This packet's own row, or one of a later packet that filled the same fields.
+            if cand.get("evidence") == SELF_EVIDENCE or re.search(DEPENDENCY_WAVES, cand.get("evidence", "")):
                 replacements.append(cand)
                 continue
             b = read_source_bytes(cand, ln)

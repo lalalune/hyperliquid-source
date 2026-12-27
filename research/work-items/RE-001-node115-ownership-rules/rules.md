@@ -28,6 +28,15 @@ typed file readers and writers, may call the serde code of their type.
 
 **R4. Method** → the owner of the type of its receiver, whoever calls it. A step that only such methods call is a lead.
 A proved receiver (field offsets, map key, a published decision) beats the place in the code.
+- *The state `Exchange` and its first field.* `Exchange` begins with `Locus`, and `Locus` with `Context` (0x80 bytes). In the writers of the state all fields of `Locus` lie below `+0xba0`, and the lowest field of `Exchange` itself is `+0xba0` (`0x5480950`).
+  There is a second layout: every field from `+0x7c0` up is 0xb70 higher, so its limit is `+0x1710` (`0x5481900`). A body that uses no field from the limit up may work on `Locus`, and its receiver is "Locus or `Exchange`", not proved.
+  A field between `+0xba0` and `+0x1710` counts only if the first layout is shown.
+- *Reading a field.* The address of a field counts like a read if it is formed from the receiver and then dereferenced or handed on as that field. An address that is only computed does not count. The bare address of the limit is also the end of `Locus`, so it counts only if it is used as the field that stands there.
+- *Receiver proved through callers* (decided on 2026-12-27 by the holders of exchange, of assets and vaults, and of these rules): probable at most, and only if all of this holds.
+  Every direct caller passes a pointer that is itself proved as `Exchange`, unchanged, and the instruction is cited; the address of the callee stands in no table; the callee uses a field from the limit up; R1 to R3 do not apply to it; no first-party line that stays at home contradicts.
+  Chains count in both directions, with the same conditions at every step. Up: a caller may itself be proved by its callers, if every branch ends at a body that is proved by itself, without a circle.
+  Down: a body that hands its receiver, unchanged, to a body that is itself proved as `Exchange` has the same receiver. No type that begins with `Exchange` is known; the holder of the state keeps it behind a pointer (`0x54809c1`).
+  This proves the type of the pointer. The owner of a caller is still no evidence (R6). If a condition fails, R7 holds.
 
 **R5a. Own line.** A function whose first-party lines that stay at home all belong to one component → that component, by the path rule of `research/components.json`.
 Strong if none of its source files travels, else probable. A published reading that puts the function into another module makes it undecided.
@@ -50,21 +59,27 @@ Two bodies that show nothing themselves are not equal if a deeper callee shows a
 
 - **T1** A body of the type stands in the base part of `.text` → foundation.
 - **T2** Its *writers* stand between code of one component on both sides, within 20,000 bytes, in at least two units. Readers do not count: their order says nothing.
-- **T3** Only if T1 and T2 are silent or agree with it: all types that hold it have one owner. The owner of a holder comes from T1 to T4 again, not straight from the table. A generic wrapper is not a holder: the type that holds the wrapper is. An undecided holder gives no owner.
+- **File** Only if T1 and T2 are silent or agree with it: the type's own source file (decided on 2026-12-27). It counts if a method with the type as its receiver, or the type's own reader or writer, holds a line of the file, or if such a method is inlined and its line stands at the exact field of the type.
+  A file name that fits is not enough, and neither is a body that only takes a value of the type: the full field set of `Position` is also read beside a line of `info_server/src/f_types/position.rs`. If two files carry the name, the step is silent unless only one of them has such a method.
+  A file that counts is strong; if T3 contradicts it, the type is probable at most.
+- **T3** Only if T1, T2 and the file are silent or agree with it: all types that hold it have one owner. A named container with a source file of its own (`Books`, `Clearinghouses`, `PerpDexs`) is a holder. The owner of a holder comes from T1 to T4 again, not straight from the table. A generic wrapper is not a holder: the type that holds the wrapper is. An undecided holder gives no owner.
   *Message carriers* do not count as holders: `Action`, `DelayedAction`, `DelayedActionId`, `DelayedActionBroadcaster`, `MultiSigPayload`.
   *State carriers* store values of every component: `Exchange`, `ExchangeMisc`, `Locus`, `AbciStateDe`. If one of them holds the type directly, T3 is silent, whatever the other holders are, and T4 decides.
 - **T4** Only if T1 to T3 are silent, `type-owners.tsv`: basis `reviewed`, `file`, `path`, `payload` is strong, any other basis probable.
 
 **T2 ranks before T3.** T2 looks at where the writers of the type itself stand, T3 only at who uses the type. `SpotMeta` is the check case: its own file `l1/src/spot_meta.rs` is in #115 and agrees with T2, not with T3.
 The ranking holds for every type; three have the contradiction: `SpotMeta` and `GrowthMode` are assets, `OrderTypeWire` is orderbook. A type with a T2 answer and a contradicting T3 is never strong.
-No type with an own source file contradicts its T2 answer: T2 speaks for three of them (`SpotMeta`, `Position`, `VaultTransferAction`) and agrees each time.
+No type with an own source file contradicts its T1 or T2 answer; a check of the 46 types with the basis `file` found no case. T2 seldom speaks for them (`Position`, `VaultTransferAction`, `SpotClearinghouse`), so this supports the ranking only weakly.
+For `SpotMeta` two of the three units have neighbours whose owner rests on our own registrations only; without them its file carries the answer (assets, probable).
 
 **State carriers, applied to every type.** `Hip3CrossMarginTradingMode` and `LiquidationCounters` are risk, `UserAbstraction` is exchange, `TwapTracker` is orderbook, each by its reviewed table row. `ErrDurGuard` loses its owner: the table row names none.
 `ActionDelayer` is undecided: only `Exchange` holds it, and the basis of its table row is that same holder. `DelayedAction`, held by it alone, keeps action-wire by its reviewed row.
 
-**Not settled: T3 against the table.** Two points that no decision covers; the owners stay as they were.
-- *An own source file against T3.* By the letter T3 comes before `file`. For `PerpMeta` (`l1/src/perp_meta.rs`, assets) that is wrong: its only holder `Clearinghouse` is risk. With `PerpMeta` at assets the same happens to `MarginTableSerde` (`l1/src/clearinghouse/margin_table.rs`, risk).
-  These tables keep the owner of the file for both. An own source file should rank before T3; that needs a decision.
+**An own source file against T3: settled on 2026-12-27.** The file ranks before T3, see the step *File*. `Clearinghouse` is risk and `PerpMeta` assets, both probable, because their holders say otherwise.
+`MarginTableSerde` has no such method (its file is a good sign for risk, its holder `PerpMeta` says assets) and is undecided, lead risk. `SignatureTracker` loses the owner consensus: no body on it holds a line of `node/src/consensus/signature_tracker.rs`; undecided, lead l1-shared.
+The rows of `effects.tsv` follow in a later commit; until then a row that rests on one of these four types counts as this paragraph says.
+
+**Not settled: T3 against the table.** One point that no decision covers; the owners stay as they were.
 - *Reviewed rows that T3 contradicts.* `TokenGenesis`, `UsdcNtlScaleSerde` and `UsdcBigSpotNtl` (assets, T3 risk), `Side` (assets, T3 orderbook), `FpDecimal` (l1-shared, T3 exchange), `NRounds` (l1-shared, T3 staking), `Hardfork` (node-runtime by a split, T3 l1-shared), `RawHash` (foundation, T3 abci),
   `Hip3DeployerFee` (dex-registry, T3 risk; no row rests on it), `OutcomeTracker` and `Outcome` (exchange, T3 assets, because `SpotMeta` alone holds `OutcomeTracker`). `DeployerState` follows its only holder `OutcomeTracker`: exchange while the table row counts, assets if T3 does.
   Their holders were walked for the first time now. None of them is changed here: all have the same contradiction, T3 agrees with the reviewed table in only about two of three cases, and it is wrong for `SpotMeta` and `PerpMeta`.
