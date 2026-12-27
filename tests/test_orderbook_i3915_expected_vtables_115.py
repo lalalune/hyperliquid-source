@@ -14,6 +14,8 @@ import byte_progress  # noqa: E402
 
 class OrderbookExpectedVtables115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-orderbook-expected-vtables/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'crate/.cargo/config.toml', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/hash128/Cargo.toml', 'crate/hash128/src/lib.rs', 'crate/src/main.rs', 'leascan.log', 'leascan.py', 'offline.log', 'ours.elf', 'rebuild.log', 'records.json', 'vtables.bin', 'vtables.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
