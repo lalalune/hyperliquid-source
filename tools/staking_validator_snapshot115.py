@@ -345,6 +345,91 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0x7F and window[pos + 2] == 0x08 and window[pos + 3] == 0x70:
+        # AVX512BW/VL VPSHUFLW, the
+        # unmasked EVEX.128.F2.0F 70
+        # /r ib form (pp=F2, m-mmmm=0F,
+        # EVEX.W must be 0 and
+        # EVEX.vvvv/V' reserved
+        # 1111/1, native #UD for
+        # vvvv/V' otherwise): dest xmm
+        # is ModRM reg (EVEX.R
+        # inverted; EVEX.R' must be 1
+        # so dest stays in xmm0-15,
+        # the registers modelled
+        # here), src is ModRM r/m
+        # (xmm, EVEX.B inverted, or
+        # mem128 with EVEX.X/B GPR
+        # extension, disp8 scaled by
+        # 16), imm8 follows in target.
+        # Only the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, with or without
+        # z), L'L != 00 (ymm/zmm),
+        # EVEX.R' = 0 (dest xmm16-31),
+        # EVEX.X = 0 with register src
+        # (src xmm16-31), z with
+        # aaa=0, EVEX.b (native #UD
+        # register and memory; no
+        # broadcast), EVEX.W=1 (executes
+        # natively, separate variant),
+        # EVEX.vvvv != 1111 or V'=0,
+        # pp other than F2 (66/F3 are
+        # vpshufd/vpshufhw, separate),
+        # m-mmmm other than 0F, another
+        # opcode, a legacy prefix or
+        # REX before EVEX, and the VEX
+        # form are all rejected
+        # (native #UD for vvvv/V',
+        # z/aaa=0, EVEX.b, L'L=11,
+        # pp=none, wrong m-mmmm,
+        # opcode 71, legacy prefix
+        # or REX).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpshuflw src xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpshuflw", ("x", reg | vex_r), operand, 16, target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1577,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpshuflw":
+            # AVX512BW/VL VPSHUFLW,
+            # EVEX.128.F2.0F 70 /r ib,
+            # unmasked: dest row.a xmm
+            # low words 0-3 get src row.b
+            # (xmm or mem128) low word
+            # selected by imm8 row.target
+            # bits 2i+1:2i; high words
+            # 4-7 are copied from src
+            # unchanged.  Src is read
+            # before dest is written, so
+            # dest may alias src.
+            # Native-verified incl.
+            # imm8 0x1b low-word reversal
+            # with high words unchanged,
+            # imm8 0xe4 identity, mem128
+            # source, disp8 scaling by
+            # 16, SIB index, high
+            # registers, aliasing, and
+            # #UD for EVEX.vvvv != 1111,
+            # V'=0, EVEX.b (register and
+            # memory), z with aaa=0,
+            # L'L=11, pp=none, wrong
+            # m-mmmm, opcode 71, and a
+            # legacy prefix or REX before
+            # EVEX; EVEX.W=1, aaa != 0,
+            # L'L=01/10, xmm16-31 forms,
+            # pp=66/F3 (vpshufd/vpshufhw)
+            # and the VEX form execute
+            # natively and are rejected
+            # at decode as separate
+            # variants.
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = (source & 0xFFFFFFFFFFFFFFFF0000000000000000) | sum(((source >> (16 * ((row.target >> (2 * i)) & 3))) & 0xFFFF) << (16 * i) for i in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
