@@ -379,6 +379,71 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 2 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] in (0x1C, 0x1D):
+        # AVX512BW/VL masked packed absolute
+        # value, 128-bit (EVEX.128.66.0F38
+        # 1C /r vpabsb, 1D /r vpabsw, W=0,
+        # EVEX.vvvv=1111 unary, pp=66):
+        # dest xmm in ModRM reg (inverted
+        # R/R'), source in r/m (inverted
+        # X/B), writemask k1-k7 in EVEX.aaa
+        # and zeroing z carried in cc (aaa
+        # in bits 8-10, z in bit 16, matching
+        # the masked-op convention).  Only
+        # masked (aaa!=0; aaa=0 unmasked is
+        # separate, aaa=0 with z is #UD),
+        # L'L=00, b=0, V' set.  Dest or
+        # source above xmm15 raises
+        # EvidenceError.  Disp8 scaled by
+        # 16 (m128 source).
+        op = "vpabsw" if window[pos + 3] == 0x1D else "vpabsb"
+        evex_r = (0 if window[pos] & 0x80 else 8) | (0 if window[pos] & 0x10 else 16)
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        cc = ((window[pos + 2] & 7) << 8) | ((window[pos + 2] & 0x80) << 9)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r
+        if dest > 15:
+            raise EvidenceError(op + " register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError(op + " register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1499,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpabsb", "vpabsw"):
+            # AVX512BW/VL masked packed
+            # absolute value, 128-bit
+            # (EVEX.128.66.0F38 1C vpabsb
+            # byte lanes, 1D vpabsw word
+            # lanes): lanes whose writemask
+            # bit (k in cc bits 8-10) is set
+            # take the absolute value of the
+            # source lane (most-negative
+            # 0x80/0x8000 maps to itself);
+            # clear lanes keep the old dest
+            # lane, or zero when z (cc bit
+            # 16) is set.  Machine carries
+            # self.k[0..7] (added if
+            # absent).  Source, old dest and
+            # mask read before dest is
+            # written, so dest may alias
+            # source.  Native-verified.
+            source = self.vector(row.b)
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            lanes = 16 if op == "vpabsb" else 8
+            lane_bits = 8 if op == "vpabsb" else 16
+            lane_mask = (1 << lane_bits) - 1
+            sign = 1 << (lane_bits - 1)
+            mask = self.k[(row.cc >> 8) & 7]
+            old = self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                shift = lane_bits * lane
+                if mask >> lane & 1:
+                    value = source >> shift & lane_mask
+                    if value & sign:
+                        value = -value & lane_mask
+                elif row.cc >> 16 & 1:
+                    value = 0
+                else:
+                    value = old >> shift & lane_mask
+                result |= value << shift
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
