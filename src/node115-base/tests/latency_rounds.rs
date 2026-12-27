@@ -60,6 +60,7 @@ fn bits(value: f64) -> String {
 #[test]
 fn clock_to_projection_matches_the_instruction_model() {
     let mut checks = 0;
+    let mut seen = std::collections::HashSet::new();
     for line in CASES.lines() {
         let [
             name,
@@ -73,6 +74,7 @@ fn clock_to_projection_matches_the_instruction_model() {
             logs,
             projected,
         ]: [&str; 10] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        assert!(seen.insert(name), "duplicate case name: {name}");
         let previous = prev.parse().unwrap();
         let members: BTreeSet<_> = list(members).map(|s| key(s.parse().unwrap())).collect();
         for mode in 0..8 {
