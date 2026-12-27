@@ -67,15 +67,36 @@ def dynsym_name(data, slot):
         raise ValueError('dynsym name requires exact bytes data and int slot')
     secs = sections(data)
     rela = [s for s in secs if s['type'] == 4]
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    _ds = [s for s in secs if s['name'] == '.dynsym' and s['type'] != 8]
+    _dt = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
+    if len(_ds) != 1 or len(_dt) != 1:
+        raise ValueError('expected one .dynsym and one .dynstr section')
+    dynsym, dynstr = _ds[0], _dt[0]
+    if dynsym['offset'] < 0 or dynstr['offset'] < 0 \
+            or dynsym['offset'] + dynsym['size'] > len(data) \
+            or dynstr['offset'] + dynstr['size'] > len(data):
+        raise ValueError('truncated .dynsym/.dynstr section')
+    found = []
     for sec in rela:
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
-                idx = info >> 32
-                name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * idx)[0]
-                end = data.index(b'\0', dynstr['offset'] + name_off)
-                return data[dynstr['offset'] + name_off:end].decode()
+                found.append(info >> 32)
+    if len(found) > 1:
+        raise ValueError(f'duplicate GLOB_DAT relocation at {slot:#x}')
+    if found:
+        idx = found[0]
+        if 24 * (idx + 1) > dynsym['size']:
+            raise ValueError('truncated .dynsym section: symbol outside section')
+        name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * idx)[0]
+        if name_off >= dynstr['size']:
+            raise ValueError('truncated .dynstr section: name outside section')
+        start = dynstr['offset'] + name_off
+        end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+        if end < 0:
+            raise ValueError('truncated .dynstr section: unterminated name')
+        return data[start:end].decode()
     raise ValueError(f'no GLOB_DAT at {slot:#x}')
 
 
