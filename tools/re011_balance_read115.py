@@ -11,6 +11,25 @@ from pathlib import Path
 import struct
 import sys
 import tomllib
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -494,7 +513,7 @@ def selected_relocations(data, sec, wanted):
     require(sec['offset'] + sec['size'] <= len(data), 'truncated RELA section')
     rows = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot in wanted:
             require(slot not in rows, 'duplicate selected relocation')
             require(info == 8 and addend == wanted[slot], 'selected relocation mismatch')
@@ -511,7 +530,7 @@ def dynamic_relocation(data, sec, slot):
     require(sec['offset'] + sec['size'] <= len(data), 'truncated dynamic RELA section')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', data, off)
+        address, info, addend = _unpack_from_strict('<QQq', data, off)
         if address == slot:
             found.append((off, info, addend, data[off:off + 24].hex()))
     require(len(found) == 1, 'missing or duplicate dynamic relocation')
@@ -531,7 +550,7 @@ def dynamic_symbol(image, index):
         _entsize = struct.unpack_from('<H', image.data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(image.secs) or image.secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = image.secs[_sh_link]
@@ -540,7 +559,7 @@ def dynamic_symbol(image, index):
     require(symbols['type'] == 11 and strings['type'] == 3 and index > 0, 'invalid dynamic symbol sections')
     entry_offset = symbols['offset'] + index * 24
     require(entry_offset + 24 <= symbols['offset'] + symbols['size'], 'dynamic symbol index outside table')
-    name_offset = struct.unpack_from('<I', image.data, entry_offset)[0]
+    name_offset = _unpack_from_strict('<I', image.data, entry_offset)[0]
     require(name_offset < strings['size'], 'dynamic symbol name outside table')
     begin = strings['offset'] + name_offset
     end = image.data.find(b'\x00', begin, strings['offset'] + strings['size'])
