@@ -191,7 +191,19 @@ def compare(t, target, frame, directory):
     return body, json.dumps(doc, indent=2).encode()+b'\n'
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '414e473deb45cae9b1c9dc04014699d7ca34b996bdc23e2b22e01c57e07ab5a4'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--control', required=True, type=Path)
