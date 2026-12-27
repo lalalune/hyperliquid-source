@@ -327,15 +327,42 @@ class _Reader:
         if kind == "B":
             self.backref()
             return
+        type_start = self.pos
         self.type()
+        basic = self.text[type_start] if self.pos == type_start + 1 else ""
         start = self.pos
-        if self.peek() == "n":
+        negative = self.peek() == "n"
+        if negative:
             self.pos += 1
         digits = self.pos
         while self.peek() and self.peek() in "0123456789abcdef":
             self.pos += 1
         if self.pos == digits or self.peek() != "_":
             self.fail("expected constant data")
+        # The data is a value of the named basic type: 0x100 is not a
+        # u8, a negated magnitude is not an unsigned/bool/char, and a
+        # bool or char carries only its own values.
+        widths = {"a": (8, True), "s": (16, True), "l": (32, True),
+                  "x": (64, True), "n": (128, True), "i": (64, True),
+                  "h": (8, False), "t": (16, False), "m": (32, False),
+                  "y": (64, False), "o": (128, False), "j": (64, False)}
+        if basic in widths or basic in "bc":
+            value = int(self.text[digits:self.pos], 16)
+            if basic == "b":
+                valid = not negative and value <= 1
+            elif basic == "c":
+                valid = (not negative and value <= 0x10FFFF
+                         and not 0xD800 <= value <= 0xDFFF)
+            else:
+                bits, signed = widths[basic]
+                if negative:
+                    valid = signed and value <= 1 << (bits - 1)
+                elif signed:
+                    valid = value < 1 << (bits - 1)
+                else:
+                    valid = value < 1 << bits
+            if not valid:
+                self.fail("constant data outside its basic type")
         self.pos += 1
         end = self.pos
         self.pos = start
