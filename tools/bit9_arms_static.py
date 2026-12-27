@@ -60,6 +60,54 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -298,15 +346,15 @@ class Insn:
         self.va = va
         self.data = data
         self.text = text
-        parts = text.split(None, 1)
+        parts = _ascii_ws_split(text, 1)
         self.mnemonic = parts[0] if parts else ""
         rest = parts[1] if len(parts) > 1 else ""
         if "#" in rest:
             ops, _, comment = rest.partition("#")
-            self.operands = ops.strip()
-            self.comment = comment.strip()
+            self.operands = _ascii_ws_strip(ops)
+            self.comment = _ascii_ws_strip(comment)
         else:
-            self.operands = rest.strip()
+            self.operands = _ascii_ws_strip(rest)
             self.comment = ""
 
     @property
@@ -333,7 +381,7 @@ def disassemble(snapshot, lo, hi):
             continue
         va = int(m.group(1), 16)
         raw = bytes.fromhex(m.group(2).replace(" ", "")) \
-            if m.group(2).strip() else b""
+            if _ascii_ws_strip(m.group(2)) else b""
         body = m.group(3)
         if body == "":
             if current is not None:
@@ -359,12 +407,12 @@ def split_operands(text):
         elif ch == "]":
             depth -= 1
         if ch == "," and depth == 0:
-            parts.append(current.strip())
+            parts.append(_ascii_ws_strip(current))
             current = ""
         else:
             current += ch
-    if current.strip():
-        parts.append(current.strip())
+    if _ascii_ws_strip(current):
+        parts.append(_ascii_ws_strip(current))
     return parts
 
 
@@ -404,7 +452,7 @@ def parse_memory(operand):
 
 
 def parse_operand(operand):
-    operand = operand.strip()
+    operand = _ascii_ws_strip(operand)
     if operand in REG64:
         return ("reg", REG64[operand], WIDTH[operand], operand)
     mem = parse_memory(operand)
@@ -1410,7 +1458,7 @@ def normalised_stream(insns, fde):
                     if fde[0] <= target < fde[1] \
                     else f"[rip->{target:#x}]"
                 ops = re.sub(r"\[rip[^\]]*\]", rep, ops)
-        seq.append(f"{insn.mnemonic} {ops}".strip())
+        seq.append(_ascii_ws_strip(f"{insn.mnemonic} {ops}"))
     return seq
 
 
@@ -1549,7 +1597,7 @@ def analyse(data):
                 "bytes": fde[1] - fde[0],
                 "sha256": body_sha256(data, secs, fde[0], fde[1]),
                 "insns": len(insns),
-                "entry": [f"{i.mnemonic} {i.operands}".strip()
+                "entry": [_ascii_ws_strip(f"{i.mnemonic} {i.operands}")
                           for i in insns[:8]],
                 "normalised_sha256": hashlib.sha256(
                     ("\n".join(stream) + "\n").encode()).hexdigest(),
