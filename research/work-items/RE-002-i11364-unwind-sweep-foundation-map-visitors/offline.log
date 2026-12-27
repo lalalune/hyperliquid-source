@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Offline locked release build and compiler record comparison
+Finished `release` profile [optimized] target(s) in 1m 43s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fresh objects match the packet.
+0x596c600 1269 bytes, 12 placements, unwind equal, 4 differences, fb97f524146d9666031e00b8295d665aac617a1976125dd5facb3cb08a943d86
+0x5970900 1268 bytes, 12 placements, unwind equal, 0 differences, 19e3cc1dc0b3471ec224ed765cae69d8f8db3e5eb6e92f62fbcfaed59790b93b
+0x5973d20 1349 bytes, 12 placements, unwind equal, 0 differences, 1cd83a1ae0e6ea80c28bdca43854ac9e6ab42c4110dab2555e0e46dc3016e073
+0x59835f0 1369 bytes, 12 placements, unwind equal, 0 differences, 26cc8aa0ebeb7f3baef7cb707d5100e9498d89cd38f2c175891a4bad33d26887
+3 exact functions, 3986 bytes. Vault spill differences excluded.
+Saved record replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match the packet.
+0x596c600 1269 bytes, 12 placements, unwind equal, 4 differences, fb97f524146d9666031e00b8295d665aac617a1976125dd5facb3cb08a943d86
+0x5970900 1268 bytes, 12 placements, unwind equal, 0 differences, 19e3cc1dc0b3471ec224ed765cae69d8f8db3e5eb6e92f62fbcfaed59790b93b
+0x5973d20 1349 bytes, 12 placements, unwind equal, 0 differences, 1cd83a1ae0e6ea80c28bdca43854ac9e6ab42c4110dab2555e0e46dc3016e073
+0x59835f0 1369 bytes, 12 placements, unwind equal, 0 differences, 26cc8aa0ebeb7f3baef7cb707d5100e9498d89cd38f2c175891a4bad33d26887
+3 exact functions, 3986 bytes. Vault spill differences excluded.
+Boundary and corruption controls
+test_direct_control_must_remain_distinct (tests.test_foundation_map_visitors_115.Visitors.test_direct_control_must_remain_distinct) ... ok
+test_field_corruption (tests.test_foundation_map_visitors_115.Visitors.test_field_corruption) ... ok
+test_full_bytes_and_extent (tests.test_foundation_map_visitors_115.Visitors.test_full_bytes_and_extent) ... ok
+test_only_exact_functions_registered (tests.test_foundation_map_visitors_115.Visitors.test_only_exact_functions_registered) ... ok
+test_target_and_order (tests.test_foundation_map_visitors_115.Visitors.test_target_and_order) ... ok
+test_unwind_with_recomputed_digest (tests.test_foundation_map_visitors_115.Visitors.test_unwind_with_recomputed_digest) ... ok
+test_vault_key_spill_pairs (tests.test_foundation_map_visitors_115.Visitors.test_vault_key_spill_pairs) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.370s
+
+OK
