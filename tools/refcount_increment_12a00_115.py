@@ -41,13 +41,16 @@ def _count(value):
     # inputs are still refused.
     if type(value) is not int:
         raise ValueError("count must be an unsigned 32-bit integer")
-    # UINT32_MAX is the addl's dword width: rebound, the count
-    # incremented at the wrong width (UINT32_MAX=0 returned 0
-    # for every count); deleted, it crashed raw.
+    # UINT32_MAX is the addl's dword width and COUNT_OFFSET
+    # the dword's place: rebound, the count incremented at
+    # the wrong width (UINT32_MAX=0 returned 0 for every
+    # count) or named another field; deleted, it crashed raw.
     if type(globals().get("UINT32_MAX")) is not int or \
-            globals().get("UINT32_MAX") != (1 << 32) - 1:
-        raise ValueError("UINT32_MAX constant is not the dword mask")
-    return value & UINT32_MAX
+            globals().get("UINT32_MAX") != (1 << 32) - 1 or \
+            type(globals().get("COUNT_OFFSET")) is not int or \
+            globals().get("COUNT_OFFSET") != 0x40:
+        raise ValueError("refcount constants are not the pinned dword")
+    return value & 0xFFFFFFFF
 
 
 def refcount_increment(count):
@@ -60,4 +63,16 @@ def refcount_increment(count):
     packet's Unicorn differential, which compares the whole
     object page.
     """
-    return (_count(count) + 1) & UINT32_MAX
+    # Inline the masking instead of calling the module-global
+    # _count helper and re-reading UINT32_MAX after it: a
+    # rebound _count returned any count it liked (999 for a
+    # stored 5, so the increment reported 1000), and a rebind
+    # landing after the pin check changed the final mask.
+    if type(count) is not int:
+        raise ValueError("count must be an unsigned 32-bit integer")
+    if type(globals().get("UINT32_MAX")) is not int or \
+            globals().get("UINT32_MAX") != (1 << 32) - 1 or \
+            type(globals().get("COUNT_OFFSET")) is not int or \
+            globals().get("COUNT_OFFSET") != 0x40:
+        raise ValueError("refcount constants are not the pinned dword")
+    return ((count & 0xFFFFFFFF) + 1) & 0xFFFFFFFF
