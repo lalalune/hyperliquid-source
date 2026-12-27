@@ -12,6 +12,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-cache-suffix'
@@ -70,7 +91,7 @@ def matches_selector(constants,key):
     # The native test is exactly 8 prefix bytes + a 2-byte tail, so
     # a length constant above ten must not let a longer key sharing
     # the first ten bytes match (length=11 accepted b'abci_stateX').
-    return len(key)==10 and len(key)==constants['length'] and key[:8]==constants['prefix'] and int.from_bytes(key[8:10],'little')==constants['tail_xor']
+    return len(key)==10 and len(key)==constants['length'] and key[:8]==constants['prefix'] and _int_from_bytes_strict(key[8:10],'little', _expected_width=(2))==constants['tail_xor']
 
 
 def analyze(data):
