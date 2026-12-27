@@ -638,6 +638,13 @@ class Status:
 
 def roundup(x, y):
     """AlignedBuffer::Roundup -- ((x + y - 1) / y) * y."""
+    # x is a byte count and y an alignment: y=0 crashed with
+    # ZeroDivisionError, negative y/x mis-rounded silently, and
+    # bool/float/NaN spellings aliased or crashed raw.
+    if type(x) is not int or x < 0:
+        raise ValueError('roundup size must be a non-negative exact int')
+    if type(y) is not int or y <= 0:
+        raise ValueError('roundup alignment must be a positive exact int')
     return ((x + y - 1) // y) * y
 
 
