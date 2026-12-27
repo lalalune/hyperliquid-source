@@ -30,7 +30,19 @@ def show(insn):
     print(f"{insn.address:#x} {insn.bytes.hex()} {insn.mnemonic} {insn.op_str}".rstrip())
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '3db04b0d0d38813057022ce7a6166378167cb407062ab2f41615b968aa4bda08'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     if not __debug__:
         raise RuntimeError("Replay requires assertions")
     image = Path("artifacts/node/115/hl-node").read_bytes()
