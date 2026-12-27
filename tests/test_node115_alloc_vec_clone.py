@@ -44,6 +44,7 @@ class AllocVecClone(unittest.TestCase):
             mod.compare(target, record["start"], bytes(code), f["relocations"], bytes.fromhex(f["exception_table"]))
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (ITEM / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'names.json', 'offline.log', 'rebuild.py', 'records.json', 'register.py', 'rust-toolchain.toml', 'src/main.rs'])
         for line in (ITEM / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM / name).read_bytes()).hexdigest(), digest, name)
