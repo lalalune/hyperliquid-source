@@ -54,6 +54,54 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -540,7 +588,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if match:
             rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
-                                             match.group(3).strip())
+                                             _ascii_ws_strip(match.group(3)))
     return rows
 
 
@@ -578,9 +626,9 @@ def _stores(rows):
         text = rows[address][1]
         if ',' not in text:
             continue
-        if text.split()[0].rstrip('bwlq') in ('cmp', 'test', 'lea'):
+        if _ascii_ws_split(text)[0].rstrip('bwlq') in ('cmp', 'test', 'lea'):
             continue
-        dest = text[text.rfind(',') + 1:].strip()
+        dest = _ascii_ws_strip(text[text.rfind(',') + 1:])
         if '(%r' in dest:
             out.append((address, text))
     return out
@@ -607,7 +655,7 @@ _EIGHT = {0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98}
 
 def _reg_of(tok):
     _require_fields('_REG64')
-    tok = tok.strip()
+    tok = _ascii_ws_strip(tok)
     if tok.startswith('%'):
         return _REG64.get(tok[1:])
     return None
@@ -615,7 +663,7 @@ def _reg_of(tok):
 
 def _parse_mem(tok):
     _require_fields('_MEMFULL_RE', '_REG64')
-    match = _MEMFULL_RE.match(tok.strip())
+    match = _MEMFULL_RE.match(_ascii_ws_strip(tok))
     if not match:
         return None
     disp = int(match.group(1), 16) if match.group(1) else 0
@@ -626,7 +674,7 @@ def _parse_mem(tok):
 
 
 def _split_ops(text):
-    parts = text.split(None, 1)
+    parts = _ascii_ws_split(text, 1)
     if len(parts) == 1:
         return parts[0], []
     ops, depth, cur = [], 0, ''
@@ -636,12 +684,12 @@ def _split_ops(text):
         elif ch == ')':
             depth -= 1
         if ch == ',' and depth == 0:
-            ops.append(cur.strip())
+            ops.append(_ascii_ws_strip(cur))
             cur = ''
         else:
             cur += ch
-    if cur.strip():
-        ops.append(cur.strip())
+    if _ascii_ws_strip(cur):
+        ops.append(_ascii_ws_strip(cur))
     return parts[0], ops
 
 
@@ -762,7 +810,7 @@ def analyze(data):
     rows = _decode(data, secs, hs, he)
     _check_pins(rows, HELPER_PINS, 'helper')
     for address in sorted(rows):
-        parts = rows[address][1].split()
+        parts = _ascii_ws_split(rows[address][1])
         if parts and parts[0].startswith('j') and len(parts) == 2 \
                 and parts[1].startswith('0x'):
             if not (hs <= int(parts[1], 16) < he):
