@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Recover a bounded #115 read-32 leaf using strict instruction encodings."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -73,7 +88,7 @@ def check_fde(fdes):
     if [f for f in fdes if f['start'] < END and f['end'] > START] != [expected]:
         raise ValueError('Overlapping FDE extent')
     ordered = sorted(fdes, key=lambda f: f['start'])
-    i = next(i for i, f in enumerate(ordered) if f == expected)
+    i = _next_required((i for i, f in enumerate(ordered) if f == expected), 'i matching f == expected')
     if ordered[i-1]['end'] != START - 11 or ordered[i+1]['start'] != END + 13:
         raise ValueError('Neighboring FDE bounds changed')
     return expected
