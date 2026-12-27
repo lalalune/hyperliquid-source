@@ -81,7 +81,7 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
             next(r for r in changed if counted(r))[key] = value
             self.assertNotEqual(totals(changed), self.summary["owned"], key)
 
-    def decider(self, lines, owner="", types=()):
+    def decider(self, lines, owner="", types=(), reviewed=False):
         """A Decider over one invented function at 0x10."""
         import types as t
 
@@ -93,6 +93,7 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
             d = inventory.Decider.__new__(inventory.Decider)
             d.f = t.SimpleNamespace(locations={0x10: tuple((p, n, 1) for p, n in lines)}, types={0x10: types}, names={}, twin={0x10: (1, "x")}, same={(1, "x"): [0x10]})
             d.owners, d.published, d.done = {0x10: owner} if owner else {}, {}, {}
+            d.reviewed = {0x10} if reviewed else set()
             d.type_owner, d.travel = {"Rate": ("node-runtime", "strong"), "Fork": ("exchange", "probable")}, {("node/src/gossip_config.rs", 188)}
             return d.decide(0x10)[:3]
         finally:
@@ -105,6 +106,7 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
         self.assertEqual(self.decider([("node/src/node.rs", 1)]), ("node-runtime", "R5a", "strong"))
         self.assertEqual(self.decider([("node/src/node.rs", 1), ("l1/src/books.rs", 2)]), ("node-runtime", "R5a", "probable"))
         self.assertEqual(self.decider([("node/src/node.rs", 1), ("node/src/consensus/state.rs", 2)]), ("undecided", "R5a", "weak"))
+        self.assertEqual(self.decider([("node/src/node.rs", 1), ("l1/src/abci/state.rs", 2)], reviewed=True), ("undecided", "R7", "weak"))
         self.assertEqual(self.decider([("node/src/gossip_config.rs", 188)]), ("undecided", "R7", "weak"))
         self.assertEqual(self.decider([("base/src/lu.rs", 1)], "consensus"), ("other:consensus", "R7", "weak"))
         self.assertEqual(self.decider([], "node-runtime", ("Rate",)), ("node-runtime", "R1", "strong"))
