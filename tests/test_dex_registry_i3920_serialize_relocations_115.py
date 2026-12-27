@@ -31,6 +31,8 @@ def _load_registry(root):
 
 class DexRegistryI3920SerializeRelocations115Tests(unittest.TestCase):
     def test_manifest_integrity(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3920-dex-registry-serialize-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 5)
         for expected, rel in entries:
