@@ -96,7 +96,19 @@ def destination(target, field):
     return disp if field['kind'] == 22 else ROOT+p+4+disp
 
 
+EXPECTED_VALIDATION_TXT_SHA256 = '1411523521d103d76eeb6a546f9877ea27dc226f2c5d6d1b40e7e527db3c2bec'
+
+def validation_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_VALIDATION_TXT_SHA256 else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt', 'rb').read()):
+        raise AssertionError('validation.txt exact mismatch')
     checks = context(im)
     index, symbols = release['inputs'](directory)
     end = im.exact_fde(ROOT)[1]
