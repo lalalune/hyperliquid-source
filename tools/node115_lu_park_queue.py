@@ -54,6 +54,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-park-queue")
@@ -981,7 +1006,7 @@ def va2off(va):
         return va - 0x2000
     if 0x64DF458 <= va < 0x64DF458 + 0xED00:
         return va - 0x2000
-    fail(f"VA out of mapped sections: {hex(va)}")
+    fail(f"VA out of mapped sections: {_hex_strict(va)}")
 
 
 
@@ -1669,7 +1694,7 @@ def _check_packet(packet):
                  "%s objdump count is not exact" % name)
         calls, jumps, rets = _parse_body(lines, claimed, start, end)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(calls == list(CALL_SITES[name]),
                  "%s exhibited call sites are not exact" % name)
         for site, target in DIRECT_CALLS[name]:
@@ -1734,12 +1759,12 @@ def main():
         for site, tgt in DIRECT_CALLS["park"]:
             off = va2off(site)
             if data[off] != 0xE8:
-                raise ValueError("no E8 at %s" % hex(site))
+                raise ValueError("no E8 at %s" % _hex_strict(site))
             disp = struct.unpack_from("<i", data, off + 1)[0]
             if site + 5 + disp != tgt:
                 raise ValueError(
                     "E8 at %s targets %s, not %s"
-                    % (hex(site), hex(site + 5 + disp), hex(tgt)))
+                    % (_hex_strict(site), _hex_strict(site + 5 + disp), _hex_strict(tgt)))
         msg = data[va2off(0x94A2C1):va2off(0x94A2C1) + 40]
         if msg != b"overflow when adding duration to instant":
             raise ValueError("panic message mismatch: %r" % msg)
@@ -1773,7 +1798,7 @@ def main():
             pos = text.find(b"\xe8", pos + 1)
         if e8:
             raise ValueError("direct E8 callers found: %s"
-                             % [hex(x) for x in e8])
+                             % [_hex_strict(x) for x in e8])
         ind = []
         pos = text.find(b"\xff\x15")
         while pos >= 0:
@@ -1784,8 +1809,8 @@ def main():
             pos = text.find(b"\xff\x15", pos + 1)
         if tuple(ind) != CENSUS_GOT_SITES:
             raise ValueError("GOT sites mismatch: %s"
-                             % [hex(x) for x in ind])
-        if records["census"]["got_park"] != [hex(x) for x in ind]:
+                             % [_hex_strict(x) for x in ind])
+        if records["census"]["got_park"] != [_hex_strict(x) for x in ind]:
             raise ValueError("records census mismatch")
         if records["census"]["e8_park"] != []:
             raise ValueError("records census mismatch")
