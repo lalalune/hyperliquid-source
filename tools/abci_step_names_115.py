@@ -13,6 +13,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -110,7 +129,7 @@ def rip_target(body, start, offset, prefix, length):
         raise ValueError(f'instruction at {start + offset:#x} changed')
     if body[offset:offset + len(prefix)] != prefix:
         raise ValueError(f'instruction at {start + offset:#x} changed')
-    return start + offset + length + struct.unpack_from('<i', body, offset + len(prefix))[0]
+    return start + offset + length + _unpack_from_strict('<i', body, offset + len(prefix))[0]
 
 
 def relocations(data):
@@ -158,7 +177,7 @@ def text_slot_loads(data, slot):
             length = 6 + extra
             if index + length > len(raw):
                 continue
-            disp = struct.unpack_from('<i', raw, index + 2 + extra)[0]
+            disp = _unpack_from_strict('<i', raw, index + 2 + extra)[0]
             site = text['address'] + index
             if site + length + disp == slot:
                 hits.append(site)
@@ -198,7 +217,7 @@ def bind_writer(data, fdes):
         name_va = rip_target(body, START, offset, b'\x48\x8d\x35', 7)
         if body[offset + 7] != 0xba:
             raise ValueError('name length immediate changed')
-        length = struct.unpack_from('<I', body, offset + 8)[0]
+        length = _unpack_from_strict('<I', body, offset + 8)[0]
         if body[offset + 12:offset + 15] != b'\x48\x89\xc7':
             raise ValueError('writer argument move changed')
         if rip_target(body, START, offset + 15, b'\xff\x25', 6) != WRITER_SLOT:
@@ -209,7 +228,7 @@ def bind_writer(data, fdes):
     _, table_bytes = read_va(data, TABLE, 8 * 4)
     tags = []
     for tag, (expect_va, expect_name) in enumerate(NAMES):
-        dest = TABLE + struct.unpack_from('<i', table_bytes, tag * 4)[0]
+        dest = TABLE + _unpack_from_strict('<i', table_bytes, tag * 4)[0]
         if dest not in arms:
             raise ValueError(f'tag {tag} misses the six arms')
         name_va, length = arms[dest]
@@ -221,7 +240,7 @@ def bind_writer(data, fdes):
                      'length': length, 'name': expect_name.decode('ascii')})
     outside = []
     for tag in (6, 7):
-        dest = TABLE + struct.unpack_from('<i', table_bytes, tag * 4)[0]
+        dest = TABLE + _unpack_from_strict('<i', table_bytes, tag * 4)[0]
         if START <= dest < END:
             raise ValueError(f'table entry {tag} lands inside the FDE')
         outside.append(hex(dest))
@@ -264,7 +283,7 @@ def bind_host(data, fdes):
     if rip_target(win, HOST_DISPATCH, 7, b'\x48\x8d\x0d', 7) != HOST_TABLE:
         raise ValueError('host jump table changed')
     _, table_bytes = read_va(data, HOST_TABLE, 8 * 4)
-    dests = [HOST_TABLE + struct.unpack_from('<i', table_bytes, 4 * t)[0] for t in range(8)]
+    dests = [HOST_TABLE + _unpack_from_strict('<i', table_bytes, 4 * t)[0] for t in range(8)]
     if dests[0] != TAG0_ARM:
         raise ValueError('host tag 0 arm changed')
     constants = {}
