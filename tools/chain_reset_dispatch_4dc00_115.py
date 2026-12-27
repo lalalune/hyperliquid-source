@@ -226,4 +226,4 @@ def run(first_object, second_object, third_value, fourth_struct,
                      third_value, fourth_struct)
     trace.append(("dispatch", produced.field8d8, lookup_result,
                   third_value, fourth_struct))
-    return value, trace
+    return _exact(value, "dispatch return", 0xFFFFFFFF), trace
