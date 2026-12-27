@@ -15,6 +15,31 @@ import mmap
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2480,7 +2505,7 @@ def pick_world_input(world, rng, number, operation):
         # or the low 32-bit value alone, as a successful probe.
         world.oid_map[first] = world.index_len
         world.probe_overrides[(first, 0)] = (status, 0)
-        world.fault = "first-probe-status-" + hex(status)
+        world.fault = "first-probe-status-" + _hex_strict(status)
     return key, first
 
 
@@ -2531,7 +2556,7 @@ def render_events(events):
         if isinstance(value, bytes):
             return value.hex()
         if isinstance(value, int):
-            return hex(value)
+            return _hex_strict(value)
         return str(value)
     return "|".join(",".join(part(item) for item in event) for event in events) or "-"
 
@@ -2605,8 +2630,8 @@ def execute_case(harness, body_index, number, mutation=None, capture=False):
             "writes_expected_actual": render_writes(spec.writes, after),
             "expected_panic": render_panic(spec.panic),
             "actual_panic": render_panic(panic),
-            "expected_pointer": "-" if expected_ptr is None else hex(expected_ptr),
-            "actual_rax": "-" if ret is None else hex(ret),
+            "expected_pointer": "-" if expected_ptr is None else _hex_strict(expected_ptr),
+            "actual_rax": "-" if ret is None else _hex_strict(ret),
             "expected_tag": "-" if expected_tag is None else expected_tag,
             "actual_tag": "-" if body["op"] != LOOKUP or panic is not None else tag,
         }
@@ -2698,7 +2723,7 @@ def witness_labels(row):
     if row["fault"] != "none":
         labels.append("fault-" + row["fault"])
     if row["order_id"] in (0, 1 << 63, MASK[8]):
-        labels.append("id-" + hex(row["order_id"]))
+        labels.append("id-" + _hex_strict(row["order_id"]))
     return labels
 
 
@@ -2726,10 +2751,10 @@ def run_cases(image, count, sample_writer=None, witness_writer=None, test_contro
             ok, row = execute_case(harness, body_index, number, capture=capture)
             if not ok:
                 raise EvidenceError("comparison mismatch: %s case %d" %
-                                    (hex(body["entry"]), number))
+                                    (_hex_strict(body["entry"]), number))
             case_count += 1
             if row["order_id"] in boundary_ids:
-                boundary_counts["order_id"][hex(row["order_id"])] += 1
+                boundary_counts["order_id"][_hex_strict(row["order_id"])] += 1
             if row["key"] in boundary_keys:
                 boundary_counts["user_key"][row["key"]] += 1
             hits = coverage[body["entry"]]
@@ -2742,13 +2767,13 @@ def run_cases(image, count, sample_writer=None, witness_writer=None, test_contro
             tally[outcome] += 1
             if capture:
                 proof = row["comparison"]
-                sample_writer.writerow((body_index, hex(body["entry"]), number,
+                sample_writer.writerow((body_index, _hex_strict(body["entry"]), number,
                                         row["seed"], row["key"], row["order_id"],
                                         row["users_mode"], row["orders_mode"],
                                         row["probe"], row["fault"], row["calls"], row["writes"],
                                         int(row["panic"]), row["steps"],
-                                        "-" if row["first_tag"] is None else hex(row["first_tag"]),
-                                        "-" if row["first_peer"] is None else hex(row["first_peer"]),
+                                        "-" if row["first_tag"] is None else _hex_strict(row["first_tag"]),
+                                        "-" if row["first_peer"] is None else _hex_strict(row["first_peer"]),
                                         proof["expected_tag"], proof["actual_tag"],
                                         proof["expected_pointer"], proof["actual_rax"],
                                         proof["expected_panic"], proof["actual_panic"],
@@ -2760,7 +2785,7 @@ def run_cases(image, count, sample_writer=None, witness_writer=None, test_contro
                     for label in witness_labels(row):
                         if label not in seen_labels:
                             seen_labels.add(label)
-                            witness_writer.writerow((label, body_index, hex(body["entry"]), number))
+                            witness_writer.writerow((label, body_index, _hex_strict(body["entry"]), number))
             for control in grouped[body_index]:
                 if control["detected"]:
                     continue
@@ -2865,7 +2890,7 @@ def checked_call_sites(image):
                     any(row.op in ("jcc", "jmp", "jmpi", "ret") for row in rows)):
                 raise EvidenceError("caller prefix is not straight-line fallthrough")
             count = len(rows)
-        yield (hex(site), hex(start), hex(end), hex(target),
+        yield (_hex_strict(site), _hex_strict(start), _hex_strict(end), _hex_strict(target),
                bytes_at(image, site, 5).hex(), actual_prefix.hex() if prefix else "-",
                actual_saved.hex() if saved else "-", count)
 
@@ -2935,19 +2960,19 @@ def integrity_controls(image):
     record("negative-byte-range", lambda: bytes_at(image, BODIES[0]["entry"], -1))
     for body in BODIES:
         start, end = body["entry"], body["end"]
-        record("interior-" + hex(start), lambda start=start: image.exact_fde(start + 1))
+        record("interior-" + _hex_strict(start), lambda start=start: image.exact_fde(start + 1))
         raw = bytes_at(image, start, end - start)
         changed = bytearray(raw)
         changed[len(changed) // 2] ^= 1
         original_hash = hashlib.sha256(raw).hexdigest()
-        record("body-byte-" + hex(start),
+        record("body-byte-" + _hex_strict(start),
                lambda changed=changed, original_hash=original_hash:
                require_digest(hashlib.sha256(changed).hexdigest(), original_hash))
     for site, prefix in ARGUMENT_PREFIXES.items():
         actual = bytes_at(image, site - len(prefix), len(prefix))
         changed = bytearray(actual)
         changed[0] ^= 1
-        record("caller-prefix-byte-" + hex(site),
+        record("caller-prefix-byte-" + _hex_strict(site),
                lambda changed=changed, prefix=prefix:
                require_equal_bytes(changed, prefix))
         expected_save = ARGUMENT_SAVES[site]
@@ -2955,11 +2980,11 @@ def integrity_controls(image):
         actual_save = bytes_at(image, caller + 0x1e, len(expected_save))
         changed_save = bytearray(actual_save)
         changed_save[0] ^= 1
-        record("caller-save-byte-" + hex(site),
+        record("caller-save-byte-" + _hex_strict(site),
                lambda changed_save=changed_save, expected_save=expected_save:
                require_equal_bytes(changed_save, expected_save))
     for slot, kind, index, addend, symbol in checked_relocations(image):
-        record("relocation-type-bit-" + hex(slot),
+        record("relocation-type-bit-" + _hex_strict(slot),
                lambda slot=slot, kind=kind, index=index, addend=addend, symbol=symbol:
                require_relocation(slot, kind ^ 1, index, addend, symbol))
     for body in BODIES:
@@ -2969,7 +2994,7 @@ def integrity_controls(image):
             altered = list(rows)
             altered[position] = copy.copy(rows[position])
             altered[position].target += 1
-            record("cfg-" + kind + "-" + hex(body["entry"]),
+            record("cfg-" + kind + "-" + _hex_strict(body["entry"]),
                    lambda body=body, altered=altered: check_cfg(body, altered))
     return results
 
@@ -2988,11 +3013,11 @@ def instruction_rows(decoded, coverage):
         hit = coverage[body["entry"]]
         for ins in decoded[body["entry"]]:
             arms = labels[hit["edges"].get(ins.va, 0)] if ins.op == "jcc" else "-"
-            yield (body_index, hex(body["entry"]), hex(ins.va),
-                   hex(ins.va - body["entry"]), ins.data.hex(), ins.op,
+            yield (body_index, _hex_strict(body["entry"]), _hex_strict(ins.va),
+                   _hex_strict(ins.va - body["entry"]), ins.data.hex(), ins.op,
                    ins.width, "-" if ins.cc is None else ins.cc,
                    repr(ins.a), repr(ins.b),
-                   "-" if ins.target is None else hex(ins.target),
+                   "-" if ins.target is None else _hex_strict(ins.target),
                    int(ins.va in hit["instructions"]), arms)
 
 
@@ -3000,14 +3025,14 @@ def scope_rows(image, decoded):
     for body in BODIES:
         start, end = image.exact_fde(body["entry"])
         raw = bytes_at(image, start, end - start)
-        yield (body["op"], hex(start), hex(end), hex(image.offset(start)),
+        yield (body["op"], _hex_strict(start), _hex_strict(end), _hex_strict(image.offset(start)),
                len(raw), len(decoded[start]), hashlib.sha256(raw).hexdigest())
 
 
 def cfg_rows(decoded):
     for body in BODIES:
         rows = decoded[body["entry"]]
-        yield (hex(body["entry"]), len(rows),
+        yield (_hex_strict(body["entry"]), len(rows),
                sum(row.op == "jcc" for row in rows),
                sum(row.op == "jmp" for row in rows),
                sum(row.op == "call" for row in rows),
@@ -3025,8 +3050,8 @@ def outcome_rows(tally):
 
 def control_rows(controls, checks):
     for item in controls:
-        yield (item["kind"], hex(BODIES[item["body"]]["entry"]),
-               "-" if item["va"] == 0 else hex(item["va"]),
+        yield (item["kind"], _hex_strict(BODIES[item["body"]]["entry"]),
+               "-" if item["va"] == 0 else _hex_strict(item["va"]),
                item["detail"], int(item["detected"]),
                "-" if item["witness"] is None else item["witness"],
                item["attempted"], item["traps"])
@@ -3052,7 +3077,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
                 checked_call_sites(image))
     write_table(folder / "relocations.tsv",
                 ("slot", "type", "symbol_index", "addend", "symbol"),
-                ((hex(slot), kind, index, hex(addend), symbol or "-")
+                ((_hex_strict(slot), kind, index, _hex_strict(addend), symbol or "-")
                  for slot, kind, index, addend, symbol in checked_relocations(image)))
     with ((folder / "cases.tsv").open("w", encoding="utf-8", newline="") as handle,
           (folder / "witnesses.tsv").open("w", encoding="utf-8", newline="") as witness_file):
@@ -3091,7 +3116,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
         hits = coverage[body["entry"]]
         branches = [ins for ins in instructions if ins.op == "jcc"]
         coverage_stats.append({
-            "entry": hex(body["entry"]),
+            "entry": _hex_strict(body["entry"]),
             "instructions": len(instructions),
             "instructions_reached": sum(ins.va in hits["instructions"] for ins in instructions),
             "conditional_branches": len(branches),
