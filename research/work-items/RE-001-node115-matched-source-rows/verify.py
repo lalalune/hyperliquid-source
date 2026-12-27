@@ -10,6 +10,18 @@ import struct
 import sys
 from pathlib import Path
 
+EXPECTED_OFFLINE_LOG_EXACT = ['0x3671530 489 bytes, 458 raw equal, 32 relocation bytes, 0 other', '0x298a000 322 bytes, 278 raw equal, 44 relocation bytes, 0 other', '811 controls rejected']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 ROOT = ITEMS.parent.parent
