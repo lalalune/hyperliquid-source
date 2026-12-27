@@ -28,6 +28,8 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
 
     def test_packet_verifies_against_node115_and_manifest(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-thinlto-std-vendor-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'sv1/Cargo.lock', 'sv1/Cargo.toml', 'sv1/src/main.rs', 'sv2/Cargo.lock', 'sv2/Cargo.toml', 'sv2/src/main.rs'])
         manifest_lines = [
             line.strip()
             for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()
