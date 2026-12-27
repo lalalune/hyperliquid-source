@@ -65,11 +65,13 @@ def main():
         if n not in same:
             print('note  %s changed since; its rows are not compared' % n)
     saved = [list(r.values()) for r in load(I.HERE / 'conflicts.tsv')]
-    if [r for r in saved if r[4] in same] != [r for r in found if r[4] in same]:
+    saved_same = [r for r in saved if r[4] in same]
+    found_same = [r for r in found if r[4] in same]
+    if saved_same != found_same:
         raise SystemExit('FAIL  conflicts.tsv is not what the inventories give')
     if {r['start'] for r in I.read('weak-state.tsv')} != {r['start'] for r in I.read('weak.tsv')}:
         raise SystemExit('FAIL  weak-state.tsv and weak.tsv list different functions')
-    if [r for r in saved if r[4] in same][1:] == [r for r in found if r[4] in same]:
+    if saved_same and saved_same[1:] == found_same:
         raise SystemExit('FAIL  control: a dropped row is not noticed')
     print('ok    %d answers of other inventories differ, on %d functions; %d of %d inventories unchanged' % (len(saved), len({r[0] for r in saved}), len(same), len(old)))
 
