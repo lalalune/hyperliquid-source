@@ -113,6 +113,14 @@ IOOptions it builds, its delegation to 0x604c7b0). Its full body
 reconstruction is an open unknown and a natural follow-up.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import random
@@ -473,8 +481,8 @@ def _status_param(code, subcode=0, b2=0, b3=0, b4=0, b5=0, b67=0,
 
 def _build_payload(p):
     if "payload_hex" in p:
-        return bytes.fromhex(p["payload_hex"])
-    pattern = bytes.fromhex(p["payload_pattern"])
+        return strict_fromhex(p["payload_hex"])
+    pattern = strict_fromhex(p["payload_pattern"])
     n = p["payload_len"]
     return (pattern * ((n // len(pattern)) + 1))[:n]
 
@@ -511,7 +519,7 @@ def _run_scenario(p):
         "append_calls": calls,
         "block_offset_after": writer.block_offset,
         "header": header_ev,
-        "header_size": len(bytes.fromhex(header_ev)),
+        "header_size": len(strict_fromhex(header_ev)),
         "recyclable": is_recyclable(p["type"]),
         "crc_seed": [e for e in events if e[0] == "type_crc"][0][1],
         "payload_crc": [e for e in events
@@ -657,7 +665,7 @@ def _check_binding(p):
         return {"start": hex(start), "end": hex(fdes[start]),
                 "size": fdes[start] - start}
     if check == "combine_identity":
-        payload = bytes.fromhex(p["payload_hex"])
+        payload = strict_fromhex(p["payload_hex"])
         seed = type_crc_seeds()[p["type"]]
         if is_recyclable(p["type"]):
             seed = crc32c_extend(
