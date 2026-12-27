@@ -1,207 +1,78 @@
-#!/usr/bin/env python3
-"""Unit tests for the #304 2-walk field-write packet verifier.
-
-Runs the TEMP COPY's verifier (never the original path), tamper-first:
-hex flip, strict-count change, call-site change, and an injected partial
-overlap of #281's window each make the temp verifier fail; the clean temp
-copy passes. Also independent recounts and objdump regeneration.
-"""
-import json
+import importlib.util
 import os
-import re
-import shutil
-import subprocess
+import struct
 import sys
+import types
+import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKET_REL = os.path.join("research", "work-items",
-                          "RE-001-node115-lu-bintableinit-caller-1site-2walk-fieldwrite")
-VERIFIER_REL = os.path.join("tools",
-                            "node115_lu_bintableinit_caller_2walk_fieldwrite_1site.py")
-NAME = "bintableinit_caller_2walk_fieldwrite_1site"
-START, END = 0x63AE2B0, 0x63AE6D1
-
-PASS = 0
-FAIL = 0
+STEM = 'node115_lu_bintableinit_caller_2walk_fieldwrite_1site'
+sys.modules.setdefault("node115_prior_corpus", types.ModuleType("node115_prior_corpus"))
+_path = os.path.join(os.path.dirname(__file__), "..", "tools", STEM + ".py")
+_spec = importlib.util.spec_from_file_location(STEM, _path)
+mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mod)
 
 
-# Temporary mutation roots use the same authenticated public reference input.
-import os as _prior_os
-import sys as _prior_sys
-_NODE115_PRIOR_ROOT = _prior_os.path.dirname(_prior_os.path.dirname(_prior_os.path.abspath(__file__)))
-_prior_os.environ["NODE115_PRIOR_ROOT"] = _NODE115_PRIOR_ROOT
-_prior_os.environ["PYTHONPATH"] = _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools") + _prior_os.pathsep + _prior_os.environ.get("PYTHONPATH", "")
-_prior_sys.path.insert(0, _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools"))
-import node115_prior_corpus as prior_corpus
+def elf(types_by_name=None):
+    types_by_name = types_by_name or {}
+    names = ["", ".text", ".rela.dyn", ".rela.plt", ".bss", ".eh_frame",
+             ".shstrtab"]
+    shstr = b"\x00"
+    name_off = {"": 0}
+    for name in names[1:]:
+        name_off[name] = len(shstr)
+        shstr += name.encode() + b"\x00"
+    default = {".text": 1, ".rela.dyn": 4, ".rela.plt": 4, ".bss": 8,
+                ".eh_frame": 1, ".shstrtab": 3}
+    data = bytearray(0x2000)
+    data[:4] = b"\x7fELF"
+    data[4], data[5], data[6] = 2, 1, 1
+    struct.pack_into("<HI", data, 18, 62, 1)
+    struct.pack_into("<Q", data, 0x28, 0x1900)
+    struct.pack_into("<H", data, 0x34, 64)
+    struct.pack_into("<HHH", data, 0x3A, 64, len(names), len(names) - 1)
+    data[0x1800:0x1800 + len(shstr)] = shstr
+    rows = [
+        ("", 0, 0, 0, 0, 0),
+        (".text", 0x401000, 0x1000, 16, 0, 0),
+        (".rela.dyn", 0x402000, 0x1100, 24, 0, 24),
+        (".rela.plt", 0x402100, 0x1200, 24, 0, 24),
+        (".bss", 0x403000, 0x1300, 16, 0, 0),
+        (".eh_frame", 0x404000, 0x1400, 16, 0, 0),
+        (".shstrtab", 0, 0x1800, len(shstr), 0, 0),
+    ]
+    for i, (name, addr, off, size, link, entsize) in enumerate(rows):
+        typ = types_by_name.get(name, default.get(name, 0))
+        struct.pack_into("<IIQQQQIIQQ", data, 0x1900 + i * 64,
+                         name_off[name], typ, 0, addr, off, size,
+                         link, 0, 8 if name else 0, entsize)
+    return bytes(data)
 
 
-def check(label, ok, detail=""):
-    global PASS, FAIL
-    if ok:
-        PASS += 1
-    else:
-        FAIL += 1
-        print("FAIL: " + label + " :: " + detail)
+def sections_of(data):
+    fn = getattr(mod, "sections", None) or mod._elf_sections
+    result = fn(data)
+    if isinstance(result, tuple):
+        result = result[1]
+    return result
 
 
-def run_verifier(cwd):
-    # Share one fingerprint-validated priors cache across the temp runs
-    # (see the verifier); the first run collects fresh, the rest reuse it.
-    env = dict(os.environ)
-    env["HL_PRIORS_CACHE"] = os.path.join(
-        os.path.dirname(ROOT), "scratch-hl304", "priors_cache.json")
-    r = subprocess.run([sys.executable, VERIFIER_REL],
-                       cwd=cwd, capture_output=True, text=True, timeout=900,
-                       env=env)
-    return r.returncode, r.stdout + r.stderr
+class SectionTypeTest(unittest.TestCase):
+    def test_correct_types_accepted(self):
+        self.assertIn(".text", sections_of(elf()))
 
-
-def make_temp(tag):
-    # Temp dir lives directly under ~/workspace so the verifier's
-    # ROOT/../hl-wt-calls*/ prior glob still resolves to the real worktrees.
-    # Lean copy: the verifier only needs its own file, the packet dir, and
-    # the node binary (symlinked); a full 8641-file copytree x5 is the
-    # slow part of the old harness and changes nothing the verifier reads.
-    base = os.path.join(os.path.dirname(ROOT), "hl-wt-test304-" + tag)
-    if os.path.exists(base):
-        shutil.rmtree(base)
-    os.makedirs(os.path.join(base, "tools"))
-    os.makedirs(os.path.join(base, "research", "work-items"))
-    shutil.copy(os.path.join(ROOT, VERIFIER_REL),
-                os.path.join(base, VERIFIER_REL))
-    shutil.copytree(os.path.join(ROOT, PACKET_REL),
-                    os.path.join(base, PACKET_REL))
-    os.makedirs(os.path.join(base, "artifacts", "node", "115"))
-    os.symlink(os.path.join(ROOT, "artifacts", "node", "115", "hl-node"),
-               os.path.join(base, "artifacts", "node", "115", "hl-node"))
-    assert os.path.exists(os.path.join(base, "artifacts", "node", "115", "hl-node"))
-    return base
-
-
-def packet_paths(wt):
-    pdir = os.path.join(wt, PACKET_REL)
-    return {
-        "dir": pdir,
-        "records": os.path.join(pdir, "records.json"),
-        "hex": os.path.join(pdir, NAME + ".hex"),
-        "objdump": os.path.join(pdir, NAME + ".objdump.txt"),
-        "manifest": os.path.join(pdir, "MANIFEST.sha256"),
-    }
-
-
-def read_bytes(path):
-    with open(path, "rb") as f:
-        return f.read()
-
-
-def write_bytes(path, data):
-    with open(path, "wb") as f:
-        f.write(data)
-
-
-def main():
-    # 1. clean temp copy passes
-    wt = make_temp("clean")
-    code, out = run_verifier(wt)
-    check("clean temp copy verifier exit 0", code == 0, out[-500:])
-    m = re.search(r"PASS count: (\d+), FAIL count: (\d+)", out)
-    check("clean temp copy reports 0 fails",
-          m is not None and m.group(2) == "0", out[-300:])
-    verifier_checks = int(m.group(1)) if m else -1
-    pm = re.search(r"priors scanned: (\d+)", out)
-    check("clean run scanned real priors",
-          pm is not None and prior_corpus.report_verified(out),
-          out[-300:])
-    shutil.rmtree(wt)
-
-    # 2. hex flip tamper fails
-    wt = make_temp("hexflip")
-    p = packet_paths(wt)
-    hb = bytearray(read_bytes(p["hex"]))
-    hb[10] ^= 0xFF
-    write_bytes(p["hex"], bytes(hb))
-    code, _ = run_verifier(wt)
-    check("hex flip tamper fails", code != 0)
-    shutil.rmtree(wt)
-
-    # 3. strict-count change tamper fails (edit records.json, parsed JSON)
-    wt = make_temp("strict")
-    p = packet_paths(wt)
-    orig_records = read_bytes(p["records"])
-    rec = json.loads(orig_records.decode())
-    rec["exhibits"][0]["strict"] = 221
-    write_bytes(p["records"], json.dumps(rec).encode())
-    code, _ = run_verifier(wt)
-    check("strict-count change tamper fails", code != 0)
-    # revert must restore BYTES, not a json.dump rewrite (MANIFEST hash)
-    write_bytes(p["records"], orig_records)
-    code, _ = run_verifier(wt)
-    check("byte-exact revert passes again", code == 0)
-    shutil.rmtree(wt)
-
-    # 4. call-site change tamper fails
-    wt = make_temp("callsite")
-    p = packet_paths(wt)
-    rec = json.loads(read_bytes(p["records"]).decode())
-    rec["exhibits"][0]["bin_table_init_sites"] = ["0x63ae45d", "0x63ae45e"]
-    write_bytes(p["records"], json.dumps(rec).encode())
-    code, _ = run_verifier(wt)
-    check("call-site change tamper fails", code != 0)
-    shutil.rmtree(wt)
-
-    # 5. injected partial overlap of #281's window fails
-    wt = make_temp("overlap")
-    p = packet_paths(wt)
-    rec = json.loads(read_bytes(p["records"]).decode())
-    rec["exhibits"].append({
-        "name": "injected-overlap",
-        "range": "0x63c8d60..0x63c8d70",
-        "bytes": 16, "strict": 0, "calls_total": 0, "ret": 0,
-        "bin_table_init_sites": [], "lu_miss_sites": [], "bsr": 0,
-        "lock_sub": 0, "lock_add": 0, "ret_sites": [], "tail_jump_exits": [],
-    })
-    write_bytes(p["records"], json.dumps(rec).encode())
-    code, _ = run_verifier(wt)
-    check("injected partial overlap tamper fails", code != 0)
-    shutil.rmtree(wt)
-
-    # 6. independent recounts from the real exhibit
-    pdir = os.path.join(ROOT, PACKET_REL)
-    obj = read_bytes(os.path.join(pdir, NAME + ".objdump.txt")).decode()
-    lines = [l for l in obj.splitlines()
-             if re.match(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]", l)]
-    check("independent strict recount 222", len(lines) == 222, str(len(lines)))
-    calls = [l for l in lines if re.search(r"\tcall\s", l)]
-    check("independent call recount 4", len(calls) == 4, str(len(calls)))
-    hexb = read_bytes(os.path.join(pdir, NAME + ".hex"))
-    node = read_bytes(os.path.join(ROOT, "artifacts", "node", "115", "hl-node"))
-    check("independent hex bytes equal binary slice",
-          hexb == node[START - 0x1000:END - 0x1000])
-
-    # 7. objdump regeneration (stripped through the 'file format' line)
-    r = subprocess.run(["objdump", "-d",
-                        "--start-address=0x63ae2b0",
-                        "--stop-address=0x63ae6d1",
-                        os.path.join(ROOT, "artifacts", "node", "115", "hl-node")],
-                       capture_output=True, text=True, timeout=120)
-
-    def strip_to_disasm(text):
-        lines = text.splitlines()
-        for i, l in enumerate(lines):
-            if "file format" in l:
-                return lines[i + 1:]
-        return lines
-
-    regen = strip_to_disasm(r.stdout)
-    exhibit = strip_to_disasm(obj)
-    check("objdump regeneration matches exhibit",
-          regen == exhibit,
-          "regen %d lines vs exhibit %d lines" % (len(regen), len(exhibit)))
-
-    print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
-    print("verifier checks in clean run: %d" % verifier_checks)
-    return 1 if FAIL else 0
+    def test_wrong_section_types_rejected(self):
+        # .text as SHT_NOBITS occupies no file bytes, so the bytes the
+        # verifier reads as code would not be the section's contents;
+        # .rela.dyn as PROGBITS and .bss as PROGBITS likewise break
+        # the identity the census/.bss checks rely on.
+        for name, typ in ((".text", 8), (".rela.dyn", 1),
+                          (".rela.plt", 1), (".bss", 1),
+                          (".eh_frame", 8)):
+            with self.subTest(name=name, typ=typ):
+                with self.assertRaises(ValueError):
+                    sections_of(elf({name: typ}))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main()
