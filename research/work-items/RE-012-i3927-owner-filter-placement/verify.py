@@ -5,6 +5,7 @@ from hashlib import sha256
 import importlib.util
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -31,7 +32,9 @@ def inputs():
     model, = [m for m in json.loads((SOURCE / "records.json").read_bytes())["models"]
               if m["address"] == hex(START)]
     pos = model["source_offset"]
-    body = (SOURCE / "bodies.bin").read_bytes()[pos:pos+END-START]
+    bodies = (SOURCE / "bodies.bin").read_bytes()
+    check(type(pos) is int and 0 <= pos <= len(bodies) - (END-START), "compiler slice offset")
+    body = bodies[pos:pos+END-START]
     check(model["end"] == hex(END) and digest(body) == model["body_sha256"], "compiler slice")
     # Do not import target addresses or slots from the old comparison.
     fields = [{k: f[k] for k in ("offset", "kind", "addend", "symbol")} for f in model["fields"]]
@@ -67,13 +70,18 @@ def place(base, body, fields, destinations):
     end = 0
     for field, dest in zip(fields, destinations, strict=True):
         p = field["offset"]
-        check(p >= end and body[p:p+4] == bytes(4) and field["addend"] == -4, "placeholder")
-        struct.pack_into("<i", out, p, dest - (base+p+4))
+        check(type(p) is int and type(field["kind"]) is int and field["kind"] in (4, 9)
+              and type(field["addend"]) is int and field["addend"] == -4
+              and p >= end and body[p:p+4] == bytes(4), "placeholder")
+        value = dest - (base+p+4) if type(dest) is int else None
+        check(value is not None and -2**31 <= value < 2**31, "destination")
+        struct.pack_into("<i", out, p, value)
         end = p+4
     return bytes(out)
 
 
 def matching_searches(image, search, slot):
+    check(isinstance(search["body"], str) and re.fullmatch(r"[0-9a-f]+", search["body"]) and len(search["body"]) % 2 == 0, "map search body")
     body = bytes.fromhex(search["body"])
     fields = search["fields"]
     check(len(body) == 492 and len(fields) == 5 and
@@ -96,7 +104,10 @@ def registered(image, shard, name, nearest=False):
     rows = json.loads((ROOT / "research/byte-windows" / shard).read_bytes())["windows"]
     matches = [w for w in rows if w["target"] == "node115" and name in w["label"]]
     if nearest:
+        check(matches, "registered row")
         row = min(matches, key=lambda w: abs(w["start"]-START))
+        check(sum(abs(w["start"]-START) == abs(row["start"]-START) for w in matches) == 1,
+              "ambiguous nearest registered row")
     else:
         row, = matches
     addr = row["start"]
