@@ -650,6 +650,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 dword/qword multiply and qword compare-equal;
+            # other 66 0F38 forms stay undecodable here.
+            three = window[pos]
+            if three in (0x28, 0x29, 0x40):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({0x28: "pmuldq", 0x29: "pcmpeqq",
+                               0x40: "pmulld"}[three], ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1236,6 +1245,37 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmuldq", "pcmpeqq", "pmulld"):
+            source, result = self.vector(row.b), 0
+            if op == "pcmpeqq":
+                for index in range(2):
+                    shift = 64 * index
+                    if (self.xmm[row.a[1]] >> shift) & MASK[8] == \
+                            (source >> shift) & MASK[8]:
+                        result |= MASK[8] << shift
+            elif op == "pmulld":
+                for index in range(4):
+                    shift = 32 * index
+                    left = (self.xmm[row.a[1]] >> shift) & MASK[4]
+                    right = (source >> shift) & MASK[4]
+                    if left & SIGN[4]:
+                        left -= 1 << 32
+                    if right & SIGN[4]:
+                        right -= 1 << 32
+                    result |= (left * right & MASK[4]) << shift
+            else:
+                # pmuldq multiplies the signed dwords in lanes 0 and 2
+                # of each operand into full signed qword results.
+                for index in (0, 2):
+                    shift = 32 * index
+                    left = (self.xmm[row.a[1]] >> shift) & MASK[4]
+                    right = (source >> shift) & MASK[4]
+                    if left & SIGN[4]:
+                        left -= 1 << 32
+                    if right & SIGN[4]:
+                        right -= 1 << 32
+                    result |= (left * right & MASK[8]) << (32 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
