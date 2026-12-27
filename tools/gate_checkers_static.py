@@ -326,8 +326,10 @@ def read(va, data, size=None):
         start = section['address']
         if start <= va < start + section['size']:
             offset = section['offset'] + (va - start)
-            end = (len(data) if size is None else
-                   min(len(data), offset + size))
+            if size is not None and (va + size > start + section['size']
+                                     or offset + size > len(data)):
+                raise ValueError('read extends past the truncated section')
+            end = (len(data) if size is None else offset + size)
             return offset, bytes(data[offset:end])
     raise ValueError(hex(va))
 
