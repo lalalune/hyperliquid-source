@@ -111,7 +111,25 @@ def shard(c):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '', '$ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '', '$ bash research/work-items/RE-001-node115-foundation-small-map-drop-strides/build.sh $TMPDIR/sd ; bash research/work-items/RE-001-node115-foundation-small-map-drop-strides/build.sh $TMPDIR/sd2   (two clean --offline --locked builds)', "$ (cd sd; sha256sum value/objects/json_small_map-*.o reference/objects/json_small_map-*.o | awk '{print }' | sha256sum)", '4e7e4883ac9dc5d5f282690e6c4b6c3da06e16c3cb438b92c5398b0dcc27258b  -', "$ (cd sd2; sha256sum value/objects/json_small_map-*.o reference/objects/json_small_map-*.o | awk '{print }' | sha256sum)", '4e7e4883ac9dc5d5f282690e6c4b6c3da06e16c3cb438b92c5398b0dcc27258b  -', '', '$ python3 research/work-items/RE-001-node115-foundation-small-map-drop-strides/verify.py --write $TMPDIR/sd/value/objects $TMPDIR/sd/reference/objects', 'RE-001-node115-foundation-small-map-drop-strides a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 2 bytes 392 raw equal 340 controls rejected 2', '', '$ python3 research/work-items/RE-001-node115-foundation-small-map-drop-strides/verify.py $TMPDIR/sd2/value/objects $TMPDIR/sd2/reference/objects   (rebuild check)', 'RE-001-node115-foundation-small-map-drop-strides a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 2 bytes 392 raw equal 340 controls rejected 2', '', '$ census windows: start length callees_equal raw_equal', '0x2deb630 196 2 170', '0x2deb700 196 2 170', '', '$ negative result: (String, Owner<String, 20>) model, earlier build of this packet: drop body equal, VecDeque::drop 278 B vs 307 B at 0x24fc8f0, BTreeMap::drop 261 B vs 252 B at 0x246e490 (callee check rejects); 0x2de2430 calls VecDeque::drop 0x24fe6e0 with out-of-line row drop 0x24b51a0: not modelled, no window', '', '$ python3 -m unittest tests.test_foundation_small_map_drop_strides_115', 'Ran 2 tests in 0.148s', '', 'OK', '', '$ overlaps.py']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+EXPECTED_MODELS_RS_EXACT = ['models! {', '    m_0: u64, u64;', '    m_1: u64, Words<2>;', '    m_2: u64, Words<4>;', '    m_3: u64, Words<5>;', '    m_4: u64, Words<6>;', '    m_5: u64, Words<7>;', '    m_6: u64, Words<8>;', '    m_7: u64, Words<9>;', '    m_8: u64, Words<11>;', '    m_9: u64, Words<12>;', '    m_10: u64, Words<13>;', '    m_11: u64, Words<22>;', '    m_12: u64, bool;', '    m_13: u64, Vec<u64>;', '    m_14: u64, Owner<String, 22>;', '    m_15: u64, Owner<String, 30>;', '    m_16: u64, Owner<String, 34>;', '    m_17: u64, BTreeMap<u64, u64>;', '    m_18: u32, Halves<2>;', '    m_19: u32, Halves<4>;', '    m_20: u32, Owner<String, 1>;', '    m_21: Bytes<20>, u64;', '    m_22: Bytes<20>, String;', '    m_23: Bytes<20>, BTreeMap<u64, u64>;', '    m_24: String, u8;', '    m_25: String, String;', '    m_26: String, VecDeque<u64>;', '    m_27: String, Owner<String, 2>;', '    m_28: String, Owner<String, 3>;', '    m_29: String, Owner<String, 4>;', '    m_30: String, Owner<String, 6>;', '    m_31: String, Owner<String, 7>;', '    m_32: String, Owner<String, 8>;', '    m_33: String, Owner<String, 9>;', '    m_34: String, Owner<String, 14>;', '    m_35: String, Owner<String, 22>;', '    m_36: String, Words<3>;', '    m_37: u64, Row<11>;', '}']
+
+def models_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MODELS_RS_EXACT else 'models.rs'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
+    if models_rs_exact_mismatch(open(_exact_dir / 'models.rs').read().splitlines()):
+        raise AssertionError('models.rs exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('objdirs', nargs='*')
     ap.add_argument('--write', action='store_true')
