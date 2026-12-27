@@ -584,22 +584,26 @@ def _decode_psadbw(read, va):
     closed on them.
     """
     window = bytes(read(va, 16))
+    # Legacy prefixes may repeat and appear in any order (66 66, 3E 66,
+    # 66 2E, 64 66 ...); a REX byte not immediately before the opcode is
+    # ignored (48 66 0F F6 is plain PSADBW).  F0/F2/F3 anywhere make the
+    # encoding #UD, so those are left to the shared decoder to reject.
     pos = 0
-    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+    while window[pos] in (0x66, 0x67, 0x2E, 0x36, 0x3E, 0x26, 0x64, 0x65) \
+            or 0x40 <= window[pos] <= 0x4F:
         pos += 1
-    if window[pos] != 0x66:
+    prefixes = window[:pos]
+    if 0x66 not in prefixes:
         return None
-    pos += 1
-    rex = 0
-    if 0x40 <= window[pos] <= 0x4F:
-        rex = window[pos]
-        pos += 1
+    rex = prefixes[-1] if prefixes and 0x40 <= prefixes[-1] <= 0x4F else 0
     if window[pos] != 0x0F or window[pos + 1] != 0xF6:
         return None
     pos += 2
     modrm = window[pos]
     pos += 1
     mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod != 3 and any(b in (0x67, 0x64, 0x65) for b in prefixes):
+        return None
     if mod == 3:
         src = ("x", rm | ((rex & 1) << 3))
     else:
