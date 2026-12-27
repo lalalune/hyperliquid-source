@@ -3,6 +3,17 @@
 from pathlib import Path
 import shutil
 import tempfile
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 
 def _exact_path(name, value):
@@ -51,7 +62,7 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         shutil.copytree(packet, base / packet_rel)
         # Keep every local overlay seen by prior_corpus.paths, including
         # unregistered records. Only the packet under test is mutated.
-        for record in packet.parent.glob("*/records.json"):
+        for record in _sorted_paths(packet.parent.glob("*/records.json")):
             if record.parent != packet:
                 # The overlay symlink lives inside the isolated
                 # base, so a relative root spelling would make
