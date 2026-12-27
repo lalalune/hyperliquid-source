@@ -3,8 +3,10 @@
 //! 0x54df490 in RE-010-i3919-set-global.
 use super::*;
 use super::begin_block_active::{market, number, state, target, user};
+use crate::global_prices::PriceLedger;
 use crate::l1_validators::{Profile, ValidatorStore};
 use action_wire::user::nested::{GlobalPxs, NestedAction, PricePair, ScalarUpdates};
+use exchange::clock::ExchangeTime;
 use node115_staking::snapshot_publication::{Member, Moment, Snapshot};
 
 const VECTORS: &str = include_str!("../../../../exchange/tests/data/set_global_115.tsv");
@@ -205,6 +207,48 @@ fn an_old_update_is_repeated_once_in_each_period() {
     assert_eq!(block(36), (36, bucket(36)));
     assert_eq!(block(39), (36, bucket(36)));
     assert_eq!(block(41), (41, bucket(40)));
+}
+
+/// The gate `0x54b0cca..0x54b0d4e` before the age of the update: the state and what `gate.py` observed.
+#[test]
+fn an_old_update_is_not_repeated_while_the_target_is_closed() {
+    let rows = include_str!("../../../../exchange/tests/data/refresh_gate_115.tsv").lines().filter(|l| !l.starts_with('#'));
+    let mut seen = [0; 2];
+    for row in rows {
+        let f: Vec<_> = row.split('\t').collect();
+        let clock = |text: &str| -> [u32; 3] {
+            text.split('/').map(|v| v.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap()
+        };
+        let mut prices = PriceLedger::default();
+        prices.stale_after = Some(10.0);
+        prices.refresh_guard = BucketGuard::new(1_000);
+        prices.post_only_until = Some((clock(f[1]), number(f[3])));
+        let is_due = prices.refresh_is_due(ExchangeTime::from_words(clock(f[0])).unwrap(), number(f[2]), number(f[4]));
+        assert_eq!(is_due, f[5] == "open", "{row}");
+        assert_eq!(prices.refresh_guard.last_bucket != 0, is_due, "{row}");
+        seen[usize::from(is_due)] += 1;
+    }
+    assert_eq!(seen, [204, 264]);
+}
+
+/// A block asks the gate with its own time and height, and the state keeps the two words.
+#[test]
+fn blocks_repeat_an_old_update_once_trading_is_open() {
+    let mut ledgers = world(7);
+    ledgers.begin_block.bucket_millis = 1_000;
+    let row = (user("A"), DAY + 26_000, step(&["5/5", "-", "-", "-"]));
+    at(&mut ledgers, DAY + 26_000, vec![row]);
+    ledgers.perps.prices.refresh_guard = BucketGuard::new(1_000);
+    ledgers.perps.prices.post_only_until = Some((time(50), 9));
+    let mut block = |second: u64, height: u64| {
+        ledgers = stored(&ledgers);
+        let plan = Plan { chain: ChainName::Testnet, time_ms: DAY + 1_000 * second, sub_ms_ns: 0, actions: vec![] };
+        plan.run(&mut ledgers, height).unwrap();
+        ledgers.perps.prices.refresh_guard.last_bucket != 0
+    };
+    assert!(!block(49, 9));
+    assert!(!block(50, 8));
+    assert!(block(51, 9));
 }
 
 /// What the target does with trigger orders and with accounts below their margin is not done here.

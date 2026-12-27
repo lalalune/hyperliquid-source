@@ -883,7 +883,7 @@ impl Plan {
         let block_time = perp_ledger::exchange_time(now_ms).ok_or("block time out of range")?;
         let refresh_prices = (new_bucket || ledgers.begin_block.bucket_millis == 0)
             && !ledgers.perps.markets.is_empty()
-            && ledgers.perps.prices.refresh_is_due(block_time, now_ms);
+            && ledgers.perps.prices.refresh_is_due(block_time, height, ledgers.hardfork.height);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
             if let Some(deployment) = &mut ledgers.deployment {

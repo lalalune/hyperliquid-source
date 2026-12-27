@@ -649,6 +649,7 @@ impl Ledgers {
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
         let halted = self.perps.encode_halted();
         let epoch_histories = self.epochs.encode_histories();
+        let post_only = self.perps.prices.encode_post_only();
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -657,7 +658,7 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -665,6 +666,7 @@ impl Ledgers {
             sections.push(u16::from(self.coverage.rows).to_le_bytes().into());
             sections.push(halted);
             sections.push(epoch_histories);
+            sections.push(post_only);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -925,6 +927,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.epochs.decode_histories(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.prices.decode_post_only(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1242,9 +1247,16 @@ mod tests {
         ledgers
     }
 
+    /// The state before the end of post-only trading was stored.
+    fn without_post_only() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.prices.post_only_until = None;
+        ledgers
+    }
+
     /// The state before per-epoch validator and jailed-signer histories were stored.
     fn without_epoch_histories() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_post_only();
         ledgers.epochs.row_validators.clear();
         ledgers.epochs.jailed_history.clear();
         ledgers.epochs.jailed_period = 0;
@@ -1563,6 +1575,7 @@ mod tests {
             without_rows(),
             without_halts(),
             without_epoch_histories(),
+            without_post_only(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
