@@ -189,10 +189,10 @@ impl World {
                 return None;
             }
             "order" | "exit" => {
-                let batch = perp_ledger::batch(&[self.order(fields)], Grouping::Na, false).unwrap();
+                let batch = perp_ledger::batch(&[self.order(fields)], Grouping::Na, None).unwrap();
                 let (user, now) = (self.who(fields[1]), self.now);
                 let place = |venue: &mut Venue, perps: &PerpLedger, _: &mut Books<u32>| {
-                    perp_ledger::place(venue, perps, user, now, &batch)
+                    perp_ledger::place(venue, perps, user, now, &batch, &perp_ledger::BuilderTerms::of(user))
                 };
                 let reply = self.perps.with_exchange(&mut self.books, place).unwrap().unwrap().remove(0);
                 return Some(if reply.is_ok() { "ok" } else { "refused" }.into());
