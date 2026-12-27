@@ -1,0 +1,31 @@
+{
+ "shard": "seven-exchange-04-1226",
+ "source_kind": "Independent Rust 1.95.0 probe",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "kept_rows",
+   "units": 16
+  }
+ },
+ "cases": [
+  {
+   "address": "0x5b95910",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_yEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6filter6FilterINtCs[0-9A-Za-z]+_9kept_rows8IntoIterB12_yENCNvB2C_4kept0EE9from_iterB2C_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Vec::from_iter of the rows (20-byte address, u64) of a consumed L1Map whose address is in a set (0x5b95910)",
+   "bindings": {
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_yE10dying_nextCs[0-9A-Za-z]+_9kept_rows(\\.llvm\\.\\d+)?$": "0x51dcbd0",
+    "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9kept_rows(\\.llvm\\.\\d+)?$": "0x5963a10",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters6filter6FilterINtCs[0-9A-Za-z]+_9kept_rows8IntoIterAhj14_yENCNvB1n_4kept0EEB1n_(\\.llvm\\.\\d+)?$": "0x5b1a9a0",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}
