@@ -70,6 +70,8 @@ def read(data, va, n):
     if len(matches) != 1:
         raise ValueError('expected unique file-backed mapping')
     off = matches[0]
+    if off < 0 or off + n > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return off, bytes(data[off:off + n])
 
 
@@ -159,6 +161,8 @@ def analyze(data):
         if raw[0] != 0xe8 or site + 5 + struct.unpack_from('<i', raw, 1)[0] != target:
             raise ValueError('rejection direct call changed')
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if sec['offset'] < 0 or sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated .rela.dyn section')
     rels = {a: (i, v) for a, i, v in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])}
     if any(rels.get(a) != (8, v) for a, v in RELATIVE.items()):
         raise ValueError('rejection type/format relocation changed')
