@@ -113,7 +113,18 @@ def shard(census):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '', '$ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '', '$ bash research/work-items/RE-001-node115-foundation-seqmap-json-visitors/build.sh $TMPDIR/pk1 ; bash research/work-items/RE-001-node115-foundation-seqmap-json-visitors/build.sh $TMPDIR/pk2   (two clean --offline --locked builds, 16 codegen units)', '$ (cd $TMPDIR/pk1/objects; sha256sum *alt_state_decode* *serde_json* | sha256sum); same for pk2', '08d6313cf5ccf13d9614e30b33bca5434965043d653f250749d8df2052ab6668  -', '08d6313cf5ccf13d9614e30b33bca5434965043d653f250749d8df2052ab6668  -', '', '$ python3 research/work-items/RE-001-node115-foundation-seqmap-json-visitors/verify.py --rebuild $TMPDIR/pk1/objects --self-test', 'RE-001-node115-foundation-seqmap-json-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 7 bytes 7153 raw equal 6396 ambiguous 0 controls rejected 6', '', '$ python3 research/work-items/RE-001-node115-foundation-seqmap-json-visitors/verify.py --rebuild $TMPDIR/pk2/objects --self-test', 'RE-001-node115-foundation-seqmap-json-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows 7 bytes 7153 raw equal 6396 ambiguous 0 controls rejected 6', '', '$ python3 research/work-items/RE-010-alt-trading-state-json-decoders/census.py --packet research/work-items/RE-001-node115-foundation-json-harness-neighbours --write $TMPDIR/pk1/objects', "('foundation', '') 37 35591", "('foundation', 'rust-alloc') 22 28515", "('foundation', 'rust-core') 39 14704", "('foundation', 'vendored-crates') 30 93907", "windows 128 bytes 172717 {'already registered': 46610, 'operand or attribution check': 18}", '', '$ python3 research/work-items/RE-010-alt-trading-state-json-decoders/census.py --packet research/work-items/RE-001-node115-foundation-json-harness-neighbours --verify --rebuild $TMPDIR/pk2/objects', 'verified 128 windows 172717 bytes 161180 raw-equal', '', '$ overlaps.py', '']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", type=Path, help="objects directory written by build.sh")
     ap.add_argument("--write", action="store_true")
