@@ -106,10 +106,8 @@ STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 # the file-format banner, the section banner, the symbol label, and
 # byte-continuation lines for instructions wider than the byte column.
 _OBJDUMP_BANNER_RE = re.compile(
-    r"^\S.*: +file format elf64-x86-64$"
-    r"|^Disassembly of section \.text:$"
-    r"|^[0-9a-f]+ <.+>:$")
-_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+    '^\\S.*: +file format elf64-x86-64\\Z|^Disassembly of section \\.text:\\Z|^[0-9a-f]+ <.+>:\\Z', flags=re.ASCII)
+_OBJDUMP_CONT_RE = re.compile('^\\s*[0-9a-f]+:\\t(?:[0-9a-f]{2} )+\\s*\\Z', flags=re.ASCII)
 
 
 def strict_lines(text):
@@ -426,7 +424,7 @@ def canon(op):
         return "rbx"
     if base in PLAIN_REGS:
         return base
-    if re.match(r"r\d+[dwb]$", base):
+    if re.match('r\\d+[dwb]\\Z', base, flags=re.ASCII):
         return base[:-1]
     return None
 
