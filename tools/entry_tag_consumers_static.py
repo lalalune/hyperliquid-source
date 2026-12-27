@@ -51,6 +51,17 @@ unwrap-fails on); the wrapper stores the returned word at its own
 out object +0x50.  Static evidence only; no captured code is
 executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -474,7 +485,7 @@ def err_facts(data):
 
 
 def direct_call_census(data, targets):
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for s in sections(data):
         if not (s['flags'] & 4) or s['type'] == 8 or not s['size']:
             continue
@@ -488,7 +499,7 @@ def direct_call_census(data, targets):
                     if tgt in out:
                         out[tgt].append(base + i)
                 i = raw.find(opcode, i + 1)
-    return {hex(t): [hex(x) for x in sorted(v)] for t, v in out.items()}
+    return strict_dict_comp(((hex(t)), ([hex(x) for x in sorted(v)])) for t, v in (out.items()))
 
 
 def body_slot_calls(data, start, end):
@@ -508,8 +519,7 @@ def wrapper_census(data):
     calls = body_slot_calls(data, w[0], w[1])
     if calls != WRAPPER_SLOT_CALLS:
         raise ValueError('wrapper slot-call census changed')
-    return {'slot_calls': {hex(k): hex(v) for k, v in
-                           sorted(calls.items())}}
+    return {'slot_calls': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (sorted(calls.items())))}
 
 
 def dest_slot_census(data):
@@ -566,7 +576,7 @@ def analyze(data):
     wrap = wrapper_census(data)
     dest = dest_slot_census(data)
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
