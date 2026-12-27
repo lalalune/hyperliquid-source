@@ -154,6 +154,8 @@ SORT_LIMIT, SMALL_LIMIT = 0x15, 0x40
 
 
 def read_va(data, va, size):
+    if type(size) is not int or size < 0:
+        raise ValueError('read_va requires a non-negative size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
