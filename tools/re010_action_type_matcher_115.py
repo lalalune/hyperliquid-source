@@ -293,6 +293,10 @@ def decode(img, va):
         elif op2 == 0x7e and rep:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'movq', reg, rm
+        elif op2 == 0x7e and opsz == 16:
+            # 66 0F 7E movd r/m32, xmm; with REX.W movq r/m64, xmm.
+            reg, rm = modrm()
+            ins.op, ins.a, ins.b, ins.w = 'movd_store', rm, reg, 64 if W else 32
         elif op2 == 0x74 and opsz == 16:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'pcmpeqb', reg, rm
@@ -301,10 +305,14 @@ def decode(img, va):
             ins.op, ins.a, ins.b = 'pand', reg, rm
         elif op2 == 0xd7 and opsz == 16:
             reg, rm = modrm()
+            if rm[0] != 'r':
+                # PMOVMSKB source is an xmm register; memory form is #UD.
+                raise Fault(f'pmovmskb memory form at {va:#x}')
             ins.op, ins.a, ins.b = 'pmovmskb', reg, rm
         elif op2 == 0x6e and opsz == 16:
+            # 66 0F 6E movd xmm, r/m32; with REX.W movq xmm, r/m64.
             reg, rm = modrm()
-            ins.op, ins.a, ins.b = 'movd', reg, rm
+            ins.op, ins.a, ins.b, ins.w = 'movd', reg, rm, 64 if W else 32
         else:
             raise Fault(f'unsupported 0f {op2:02x} at {va:#x}')
     else:
@@ -497,7 +505,9 @@ class Machine:
         elif op == 'movq':
             self.x[ins.a] = self.xget(ins.b, nxt, 8) + bytes(8)
         elif op == 'movd':
-            self.x[ins.a] = (self.get(ins.b, 32, nxt)).to_bytes(4, 'little') + bytes(12)
+            self.x[ins.a] = (self.get(ins.b, w, nxt)).to_bytes(w // 8, 'little') + bytes(16 - w // 8)
+        elif op == 'movd_store':
+            self.put(ins.a, w, int.from_bytes(self.x[ins.b][:w // 8], 'little'), nxt)
         elif op in ('pcmpeqb', 'pand'):
             if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
                 raise Fault(f'unaligned {op} m128 at {ins.va:#x}')
