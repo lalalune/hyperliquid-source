@@ -84,10 +84,25 @@ GAPS = [(0x04, 0x08), (0x19, 0x28), (0x39, 0x48), (0x64, 0x68),
 
 def established_offsets():
     """Every byte offset the routine writes, in ascending order."""
+    # init() re-reads the write tables exactly before any byte
+    # lands, but this reader trusted them raw: a mutated entry
+    # (bool/negative offset, negative or float width, a foreign
+    # zero-block base) spelled established bytes the routine
+    # never writes, or crashed raw in range(). Validate the
+    # same shape here; values stay unread, as before.
+    if type(SCALAR_WRITES) is not list or type(ZERO_BLOCKS) is not list:
+        raise ValueError("write tables must be exact lists")
     offsets = set()
-    for offset, width, _value in SCALAR_WRITES:
+    for entry in SCALAR_WRITES:
+        if type(entry) is not tuple or len(entry) != 3:
+            raise ValueError("scalar write is not an exact triple")
+        offset, width, _value = entry
+        offset = _offset(offset, "write offset")
+        if type(width) is not int or width <= 0:
+            raise ValueError("write width must be an exact positive integer")
         offsets.update(range(offset, offset + width))
     for base in ZERO_BLOCKS:
+        base = _offset(base, "zero block")
         offsets.update(range(base, base + 16))
     return sorted(offsets)
 
