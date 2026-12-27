@@ -8,6 +8,17 @@ bytes only. It never executes the captured program or calls external tools.
 """
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import csv
@@ -1153,7 +1164,7 @@ def build(data):
                            hex(dst), hex(start)])
     slots = [relative_record(data, secs, relocations, label, slot)
              for label, slot in SLOTS]
-    slot_index = {row['label']: row for row in slots}
+    slot_index = strict_dict_comp(((row['label']), (row)) for row in (slots))
     comparator = slot_index['key_comparator']
     if (comparator['relocation_type'] != 6 or 'symbol' not in comparator
             or comparator['symbol']['name'] != 'bcmp'):
