@@ -1,0 +1,115 @@
+python3 -I -B research/work-items/RE-006-i3915-compiled-23d0600-115/replay.py
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bytes sha256 instructions calls 8586 474b529d63960b7e1a07a68047b2451b51582989ca4731dbbc2ac520ccfacca3 1709 88
+0x23d14d4 498b442410 mov rax, qword ptr [r12 + 0x10]
+0x23d14d9 4885c0 test rax, rax
+0x23d14dc 0f84f0040000 je 0x23d19d2
+0x23d14e2 4883f801 cmp rax, 1
+0x23d14e6 0f8562010000 jne 0x23d164e
+0x23d14ec 498b442408 mov rax, qword ptr [r12 + 8]
+0x23d14f1 483b5808 cmp rbx, qword ptr [rax + 8]
+0x23d14f5 0f85d7040000 jne 0x23d19d2
+0x23d14fb 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+0x23d1503 4c89e6 mov rsi, r12
+0x23d1506 e8054b3200 call 0x26f6010
+0x23d150b 83bc24a000000001 cmp dword ptr [rsp + 0xa0], 1
+0x23d1513 0f85b9040000 jne 0x23d19d2
+0x23d1519 488bac24b0000000 mov rbp, qword ptr [rsp + 0xb0]
+0x23d1521 488b442408 mov rax, qword ptr [rsp + 8]
+0x23d1526 e968010000 jmp 0x23d1693
+0x23d164e 48bac5a9622eea7a35f1 movabs rdx, 0xf1357aea2e62a9c5
+0x23d1658 480fafd3 imul rdx, rbx
+0x23d165c 48c1c214 rol rdx, 0x14
+0x23d1660 488dbc24d0010000 lea rdi, [rsp + 0x1d0]
+0x23d1668 488d8c2490000000 lea rcx, [rsp + 0x90]
+0x23d1670 4c89e6 mov rsi, r12
+0x23d1673 e898463200 call 0x26f5d10
+0x23d1678 83bc24d001000001 cmp dword ptr [rsp + 0x1d0], 1
+0x23d1680 488b442408 mov rax, qword ptr [rsp + 8]
+0x23d1685 0f8547030000 jne 0x23d19d2
+0x23d168b 488bac24e8010000 mov rbp, qword ptr [rsp + 0x1e8]
+0x23d19d2 31c0 xor eax, eax
+0x23d1693 488d7838 lea rdi, [rax + 0x38]
+rejected inverted singleton branch
+rejected wrong pop target
+rejected wrong full payload displacement
+Rust inputs 56 115d4af030483aae830a3e6ad445b77612062da40ede901e8dece701a65fef81
+rustc 1.95.0 (59807616e 2026-04-14)
+stage 0
+lib.rs 9d57696e5466d774773cd5698a99b87dc10cc3b2b1babd4ebe97065cdddde69f
+PLT32 0x773 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x77b -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+slot PLT32 0x7c7 -4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11swap_remove17h4ab908f6544040c3E
+PLT32 0x1a98 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x1ba6 -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hce4ffd468d5b38cdE
+PLT32 0x1c7b -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h05f5218107aa7751E
+RELA 98
+bytes sha256 instructions calls 8547 4df136988f15683272b4b811ce4f1415eb6fe6d9798fcbc834e2565b6f283386 1702 85
+raw equal/overlap 536 8547 outside RELA 477 8155 length delta -39
+stage 1
+lib.rs bfa252fd23e7934434c2d6acbaa0a15ad80006fee8ed0c9665969819e0823bb0
+PLT32 0xe9c -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0xea4 -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+slot PLT32 0xeeb -4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11swap_remove17h4ab908f6544040c3E
+PLT32 0x1a84 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x1b8d -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hce4ffd468d5b38cdE
+PLT32 0x1c62 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h05f5218107aa7751E
+RELA 98
+bytes sha256 instructions calls 8551 b49aa08443ca0f178d4f2d04be47f1e7ab6ae58767b0413f1a3c9bda9cb6cc7a 1727 85
+raw equal/overlap 713 8551 outside RELA 660 8159 length delta -35
+stage 2
+lib.rs b78633287c72a9afb8398fea1a21cd70e15d862e83ca8e864da4e241d4af907b
+PLT32 0xe98 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0xea0 -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+slot PLT32 0xeef -4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$16swap_remove_full17h89380fcb06cb8420E
+PLT32 0x1a96 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x1b9f -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hce4ffd468d5b38cdE
+PLT32 0x1c74 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h05f5218107aa7751E
+RELA 98
+bytes sha256 instructions calls 8567 a8eee29e3a8455d04d765fd9b5b0c934d423a9394e1c36784e4ad84bbcf61a1a 1729 85
+raw equal/overlap 679 8567 outside RELA 626 8175 length delta -19
+stage 3
+lib.rs b78633287c72a9afb8398fea1a21cd70e15d862e83ca8e864da4e241d4af907b
+PLT32 0x6cd -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x6d5 -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+slot PLT32 0x73e -4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$3pop17h4bab64d41a36ed11E
+slot PLT32 0x87a -4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17hae4e657cdccba60cE
+PLT32 0x1ac5 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x1bce -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hce4ffd468d5b38cdE
+PLT32 0x1ca3 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h05f5218107aa7751E
+RELA 98
+bytes sha256 instructions calls 8598 81cc57937e8647eab06f1b178970c26680976430d1ea8301a8cdbfca9ebff17d 1739 86
+raw equal/overlap 536 8586 outside RELA 481 8202 length delta 12
+core helper bytes _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$3pop17h4bab64d41a36ed11E 271
+core helper bytes _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17hae4e657cdccba60cE 610
+0x708 498b4610 mov rax, qword ptr [r14 + 0x10]
+0x70c 4885c0 test rax, rax
+0x70f 0f84370e0000 je 0x154c
+0x715 4883f801 cmp rax, 1
+0x719 0f8533010000 jne 0x852
+0x71f 498b4608 mov rax, qword ptr [r14 + 8]
+0x723 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+0x728 483b4808 cmp rcx, qword ptr [rax + 8]
+0x72c 0f851a0e0000 jne 0x154c
+0x732 488dbc24b0000000 lea rdi, [rsp + 0xb0]
+0x73a 4c89f6 mov rsi, r14
+0x73d e800000000 call 0x742
+0x742 83bc24b000000001 cmp dword ptr [rsp + 0xb0], 1
+0x74a 0f85fc0d0000 jne 0x154c
+0x750 488b9c24c0000000 mov rbx, qword ptr [rsp + 0xc0]
+0x758 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x75d e937010000 jmp 0x899
+0x852 48bac5a9622eea7a35f1 movabs rdx, 0xf1357aea2e62a9c5
+0x85c 480faf542420 imul rdx, qword ptr [rsp + 0x20]
+0x862 48c1c214 rol rdx, 0x14
+0x866 488dbc2440020000 lea rdi, [rsp + 0x240]
+0x86e 488d8c24a0000000 lea rcx, [rsp + 0xa0]
+0x876 4c89f6 mov rsi, r14
+0x879 e800000000 call 0x87e
+0x87e 83bc244002000001 cmp dword ptr [rsp + 0x240], 1
+0x886 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x88b 0f85bb0c0000 jne 0x154c
+0x891 488b9c2458020000 mov rbx, qword ptr [rsp + 0x258]
+0x154c 31c0 xor eax, eax
+0x899 488d7838 lea rdi, [rax + 0x38]
+common unmasked offsets 7317 equal by stage [423, 605, 585, 436]

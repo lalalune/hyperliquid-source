@@ -3,11 +3,10 @@
 //! #115 leaves in them.
 //!
 //! Not kept here: the ledger event of each genesis balance, the tokens that a
-//! user was ever credited with (exchange `+0x610`), the empty row of a pair at
-//! `+0x3fc8`, the zero at `+0x0` of a token row, and the events of the
-//! outcomes.
+//! user was ever credited with (exchange `+0x610`), the zero at `+0x0` of a
+//! token row, and the events of the outcomes.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use action_dispatch::l1_vote::OutcomeKey;
 use action_dispatch::outcome::{Alert, Decimal, Exchange, NewToken, OutcomeEvent, Registry, State};
@@ -63,6 +62,8 @@ pub(crate) struct Spot<'a> {
     pub perps: &'a PerpLedger,
     pub vaults: &'a Vaults,
     pub native: Option<usize>,
+    /// The pairs with a row at `+0x3fc8`.
+    pub open_pairs: &'a mut BTreeSet<u64>,
     /// Exchange `+0xb9a`.
     pub chain: u8,
     pub now: ExchangeTime,
@@ -199,7 +200,8 @@ impl Exchange for Ledger<'_, '_> {
     }
 
     /// `0x38bc000` places no order here, and the cost is zero.
-    fn register_liquidity(&mut self, _pair: usize, _start: &str, _size: &str) -> Result<(), DispatchError> {
+    fn register_liquidity(&mut self, pair: usize, _start: &str, _size: &str) -> Result<(), DispatchError> {
+        self.parts.open_pairs.insert(pair as u64);
         Ok(())
     }
 
@@ -313,6 +315,7 @@ mod tests {
         validators: L1Validators,
         perps: PerpLedger,
         vaults: Vaults,
+        open_pairs: BTreeSet<u64>,
         native: Option<usize>,
         chain: u8,
         now: ExchangeTime,
@@ -363,6 +366,7 @@ mod tests {
                 validators: L1Validators::sample(),
                 perps: PerpLedger::default(),
                 vaults: Vaults::default(),
+                open_pairs: BTreeSet::new(),
                 chain: number(&case["chain"]) as u8,
                 now: ExchangeTime::from_words(words.try_into().unwrap()).unwrap(),
             }
@@ -380,6 +384,7 @@ mod tests {
                 perps: &self.perps,
                 vaults: &self.vaults,
                 native: self.native,
+                open_pairs: &mut self.open_pairs,
                 chain: self.chain,
                 now: self.now,
             }
@@ -448,6 +453,7 @@ mod tests {
             let name = case["name"].as_str().unwrap();
             let mut node = Node::new(&case);
             let old = node.spot.tokens.len();
+            let old_pairs = node.market.pairs.pairs.len() as u64;
             let mut outcomes = Outcomes::new(false, [].into(), [].into(), vec![]).with_counters(Counters {
                 next_outcome: number(&case["next_outcome"]),
                 next_question: number(&case["next_question"]),
@@ -477,6 +483,8 @@ mod tests {
                 votes += 1;
             }
             assert_eq!(node.ledger(old), expected(&case["ledger"], old), "{name}");
+            // Each new pair has a row at +0x3fc8.
+            assert_eq!(node.open_pairs, (old_pairs..node.market.pairs.pairs.len() as u64).collect(), "{name}");
             let after = &case["after"];
             let ids = |rows: &BTreeMap<usize, usize>| json!(rows.iter().collect::<Vec<_>>());
             assert_eq!(ids(&node.market.outcome_links), after["owned"], "{name}");
