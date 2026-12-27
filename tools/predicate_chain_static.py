@@ -42,6 +42,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -435,7 +454,7 @@ def rela_entries(data):
         blob = data[section['offset']:
                     section['offset'] + section['size']]
         for i in range(0, len(blob) - 23, 24):
-            off, info, addend = struct.unpack_from('<QQq', blob, i)
+            off, info, addend = _unpack_from_strict('<QQq', blob, i)
             entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
     return entries
 
@@ -450,12 +469,12 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     dynstr = secs[sh_link]
     off = dynsym['offset'] + index * 24
-    name_off = struct.unpack_from('<I', data, off)[0]
+    name_off = _unpack_from_strict('<I', data, off)[0]
     if name_off >= dynstr['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = dynstr['offset'] + name_off
