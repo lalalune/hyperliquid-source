@@ -24,6 +24,8 @@ class HomeNodeGate(unittest.TestCase):
         cls.records = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-home-node-gate/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'comparison.json', 'compiled.json', 'experiments.sh', 'model.bin', 'model/Cargo.lock', 'model/Cargo.toml', 'model/hl/Cargo.toml', 'model/hl/src/main.rs', 'model/l1/Cargo.toml', 'model/l1/src/lib.rs', 'model/node/Cargo.toml', 'model/node/src/lib.rs', 'model/node/src/node.rs', 'offline.log', 'rebuild.py', 'rebuilt.bin', 'records.json', 'variant.py', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip('*')).read_bytes()
