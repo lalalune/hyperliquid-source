@@ -4,6 +4,21 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The two caller FDEs are context exports, not whole-function reconstructions.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -147,7 +162,7 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
-    sec = next(s for s in im.secs if s['name'] == '.eh_frame')
+    sec = _next_required((s for s in im.secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
     need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
@@ -255,7 +270,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
                 need(len(names) == 1, 'helper call closure')
                 observed.append(names[0]);helper_calls.append({'va': hex(i.address), 'slot': hex(slot), 'symbol': names[0]})
         need(observed == ['setsockopt'] * 3 + ['__errno_location'], 'helper import order')
-    rela = next(s for s in im.secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in im.secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     relocation_rows = []
     needed_slots = set(IMPORTS.values()) | set(LOCATIONS) | set(METADATA)
     for slot, (record, _, _, _) in METADATA.items():
