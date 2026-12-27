@@ -3,6 +3,31 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -187,8 +212,8 @@ def native_record(data,listing=None):
         start,end=frame['start'],frame['end'];body=im.read(start,end-start);raw_frames={}
         for kind in ('fde','cie'):
             va=frame[kind];length=int.from_bytes(im.read(va,4),'little')+4
-            raw_frames[kind]=dict(va=hex(va),bytes_hex=im.read(va,length).hex())
-        owners.append(dict(start=hex(start),end=hex(end),bytes=end-start,
+            raw_frames[kind]=dict(va=_hex_strict(va),bytes_hex=im.read(va,length).hex())
+        owners.append(dict(start=_hex_strict(start),end=_hex_strict(end),bytes=end-start,
                            sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames))
     if listing is not None:
         from capstone import Cs,CS_ARCH_X86,CS_MODE_64
@@ -230,7 +255,7 @@ def native_record(data,listing=None):
                       avalanche_shape=oracle.shifts==[15,13,16])
     if not all(certificates.values()):raise ValueError('Native algebraic correspondence changed')
     return oracle,dict(target_sha256=SHA256,owners=owners,parameters=parameters,certificates=certificates,selected_raw_tag=2,
-                       selected_tail_site='0x616bcd6',selected_tail_target=hex(oracle.START),selected_seed=0,
+                       selected_tail_site='0x616bcd6',selected_tail_target=_hex_strict(oracle.START),selected_seed=0,
                        scope='Complete leaf value contract; wrapper context proves selected tag2 forwarding. Other selectors, source provenance and indirect/caller reachability remain unclosed.')
 
 def fixtures():
@@ -316,7 +341,7 @@ def verify(rustc,output):
         try:NativeFormula(changed)
         except ValueError:pass
         else:raise ValueError('Changed capture passed the original digest gate')
-        counterexamples.append(dict(control=name,va=hex(va),expected=expected,changed=actual,rejected=True))
+        counterexamples.append(dict(control=name,va=_hex_strict(va),expected=expected,changed=actual,rejected=True))
     # Original load helpers, standard library and shared evaluator stay pinned.
     import fde_extents,elf_index
     record=dict(target_sha256=SHA256,native=original,
