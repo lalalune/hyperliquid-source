@@ -418,13 +418,28 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
     out.begin_block.last_bucket = guard.last_bucket;
     out.restricted = locus.qus.iter().map(|user| user.0).collect();
 
-    // Of these, the allowed actions ask only if the account is there.
+    // Keep both identities and the relationship. The limited set of
+    // actions on a named start still needs only account membership.
+    use node115_abci::state::state_vaults::VaultRelationship;
     out.vaults.rows = locus
         .vlt
         .0
         .iter()
         .map(|(address, vault)| {
-            let row = Vault { address: address.0, leader: vault.leader.0, name: vault.name.clone(), ..Default::default() };
+            let (mode, children) = match &vault.relationship {
+                VaultRelationship::Normal => (0, BTreeSet::new()),
+                VaultRelationship::Child => (1, BTreeSet::new()),
+                VaultRelationship::Parent { child_addresses } => (2, child_addresses.iter().map(|key| key.0).collect()),
+            };
+            let row = Vault {
+                address: vault.vault_user.0,
+                leader: vault.leader.0,
+                name: vault.name.clone(),
+                closed: vault.is_closed,
+                mode,
+                children,
+                ..Default::default()
+            };
             (address.0, row)
         })
         .collect();
@@ -722,6 +737,22 @@ impl NodeEngine {
 #[cfg(test)]
 mod clock_tests {
     use super::*;
+
+    #[test]
+    fn named_vault_relationships_and_stored_addresses_survive_the_local_checkpoint() {
+        let bytes = include_bytes!("../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp");
+        let state = decode_named_checkpoint(bytes).unwrap();
+        let before = ledgers(&state, blake3_hash(bytes)).unwrap();
+        let packed = before.encode();
+        let after = Ledgers::decode(chain(state.locus.chn.name()).unwrap(), &packed).unwrap();
+        assert_eq!(after.vaults, before.vaults);
+        assert_eq!(after.encode(), packed);
+        let parent = after.vaults.get(&[0xda; 20]).unwrap();
+        assert_eq!(parent.address, [0x33; 20]);
+        assert_eq!(parent.mode, 2);
+        assert_eq!(parent.children, [[3; 20], [9; 20]].into());
+        assert_eq!(after.vaults.get(&[4; 20]).unwrap().mode, 1);
+    }
 
     #[test]
     fn precise_start_refuses_a_legacy_ledger_that_lost_the_initial_fraction() {
