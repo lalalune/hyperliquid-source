@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 4/4 | 100% | 111,507 | 130 |
 | [Network transport](COMPONENTS.md#transport) | 4/4 | 100% | 148,917 | 238 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 365,182 | 747 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 662,156 | 849 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 664,509 | 850 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,090,472 | 2,386 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,024,647 | 5,898 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 728,021 | 727 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 7/23 | 30.43% |
-| Target .text bytes compared | 78,725,886/83,719,936 | 94.03481% |
-| Target .text bytes raw-equal | 77,318,625/83,719,936 | 92.35390% |
-| Target .text bytes relocation-qualified | 78,689,999/83,719,936 | 93.99195% |
+| Target .text bytes compared | 78,728,239/83,719,936 | 94.03762% |
+| Target .text bytes raw-equal | 77,320,978/83,719,936 | 92.35671% |
+| Target .text bytes relocation-qualified | 78,692,352/83,719,936 | 93.99476% |
 | Non-.text file-backed bytes compared | 20,444,786/22,176,096 | 92.19290% |
 | Non-.text file-backed bytes raw-equal | 20,444,786/22,176,096 | 92.19290% |
-| Whole-ELF bytes compared | 99,170,672/105,896,032 | 93.64909% |
-| Whole-ELF bytes raw-equal | 97,763,411/105,896,032 | 92.32018% |
-| First-party .text bytes compared | 30,453,406/83,719,936 | 36.37533% |
-| Indexed unwind starts with a comparison window at the same address | 134,275/135,313 | 99.23289% |
+| Whole-ELF bytes compared | 99,173,025/105,896,032 | 93.65131% |
+| Whole-ELF bytes raw-equal | 97,765,764/105,896,032 | 92.32241% |
+| First-party .text bytes compared | 30,455,759/83,719,936 | 36.37814% |
+| Indexed unwind starts with a comparison window at the same address | 134,276/135,313 | 99.23363% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,378/17,480 | 99.42% |
@@ -116,11 +116,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,725,886/83,719,936 bytes (94.03481%). Raw-equal positions: 77,318,625/83,719,936 (92.35390%). Whole ELF reproduced: no.
+Compared .text: 78,728,239/83,719,936 bytes (94.03762%). Raw-equal positions: 77,320,978/83,719,936 (92.35671%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,444,786/22,176,096 bytes (92.19290%). Raw-equal positions: 20,444,786/22,176,096 (92.19290%).
 
-Of 135,313 node #115 unwind-index entries, 134,275 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,276 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -129195,6 +129195,7 @@ Of 135,313 node #115 unwind-index entries, 134,275 start at the address of a com
 | [Deserialize for GasAuctionChange from serde_json StrRead (GasAuctionChangeParams). Four compiled callees have different lengths.](../research/work-items/RE-010-i3912-gas-auction-json-115/comparison.json) | `0x46c6460..0x46c6747` | first-party clean-room rebuild | 743/743 (100.00%) |
 | [Exchange reduce-only queue: keep the resting order ids that still reduce the position, move the others to the cancellation list (0x2346ea0)](../research/work-items/RE-010-node115-exchange-reduce-queue-filter-2346ea0/census.json) | `0x2346ea0..0x2347326` | Independent Rust 1.95.0 harness; the crate of the function has 6 codegen units | 1,102/1,158 (95.16%) |
 | [Order book: take the next user level from a peekable walk and record the user's own orders as (asset, oid) (0x22e6180)](../research/work-items/RE-006-node115-orderbook-level-step-22e6180/census.json) | `0x22e6180..0x22e638f` | Independent Rust 1.95.0 harness | 509/527 (96.58%) |
+| [node/src/group_and_seq_sampler.rs step-key latency sample, daily minimum and cadence gate (0x5b2a130)](../research/work-items/RE-012-i3927-step-sampler/records.json) | `0x5b2a130..0x5b2aa61` | Rust 1.95.0 ThinLTO, one IR address calculation rescheduled, LLVM 23.1.5, 30 observed placements | 2,353/2,353 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 517/517 (100.00%) |

@@ -37,3 +37,17 @@ It wraps the earlier entry as prior_candidate, and it is idempotent.
 - Flipping bit 0 of the first placed displacement fails byte_progress.compare.
 - Unique-literal binding uses only target .rodata bytes. The finish-literal binding uses only non-vaults raw-equal windows.
   No vaults .text displacement is read before the predictions are fixed.
+
+## RE-001 #3925 · Recheck on b14743e9c16
+
+Reproducing Ownership +176 and +197 stopped at `len(pairs) == 1`.
+Four additional raw-equal windows load the two-byte suffix alone.
+All four load 0x46e92e. Treating a missing second load as a different
+address pair prevented placement. Now only full pairs count toward
+the minimum of 28, and every spaced suffix must still agree with them.
+
+[Offline controls](suffix.log) take the complete pair in 0x167f7c0
+and the four partial witnesses. For each listed instruction, replace
+its RIP displacement in memory with 0x639300 minus the next PC.
+That address also contains hex 20 7d. In all four cases the disagreement
+rejects the binding. The frozen placements and comparison are unchanged.

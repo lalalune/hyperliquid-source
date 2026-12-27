@@ -23,6 +23,10 @@ at 0x5a49fd0 is now counted. The current registry no longer lists
 from a caller with a registered window. Registration alone does not show
 that a callee matches. [Both corruption controls](offline.log) were detected.
 
+Registering the [step sampler](../RE-012-i3927-step-sampler/README.md)
+changes the compared-caller counts of eleven targets. It was already in
+the counted set, so its outgoing edges are unchanged.
+
 The old table used 889 callers and reported 2,392 targets. Removing
 callers reassigned by the ownership review changes the set of outgoing
 edges. The difference in target counts is not a count of new matches.
