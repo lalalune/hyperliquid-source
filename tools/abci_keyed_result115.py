@@ -12,6 +12,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -499,7 +518,7 @@ def relocations(data, sec_rows):
     if end > len(data):
         raise ValueError('relocation table outside input')
     for off in range(sec['offset'], end, 24):
-        dest, info, addend = struct.unpack_from('<QQq', data, off)
+        dest, info, addend = _unpack_from_strict('<QQq', data, off)
         if dest in result:
             raise ValueError('duplicate relocation destination')
         result[dest] = (info & 0xffffffff, info >> 32, addend, off)
@@ -514,7 +533,7 @@ def descriptor_rows(data, sec_rows, relocs):
         values, reloc_offsets = [], []
         for i in range(5):
             va = base + 8 * i
-            value = struct.unpack_from('<Q', raw, 8 * i)[0]
+            value = _unpack_from_strict('<Q', raw, 8 * i)[0]
             rel = relocs.get(va)
             if rel:
                 typ, symbol, addend, off = rel
