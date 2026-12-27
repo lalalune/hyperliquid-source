@@ -381,6 +381,84 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x83 == 0x01 and window[pos + 2] == 0x99:
+        # AVX/FMA VEX.NDS.LIG.66.0F38.W0
+        # 99 /r vfmadd132ss: scalar
+        # single-precision fused
+        # multiply-add, dest low32 =
+        # dest low32 * src3 low32 +
+        # src2 low32 with a single
+        # rounding, dest bits 127:32
+        # preserved.  Only the 3-byte
+        # VEX (C4) form exists
+        # (m-mmmm=0F38); the 2-byte VEX
+        # form raises #UD natively.
+        # pp must be 66 and W must be 0
+        # (pp none/F3/F2 raise #UD
+        # natively; W=1 is vfmadd132sd,
+        # a separate instruction), L is
+        # ignored by the CPU (LIG,
+        # verified natively: L=1
+        # executes as the scalar form),
+        # m-mmmm other than 0F38 raises
+        # #UD, opcode 98 is vfmadd132ps
+        # and A9/B9 are the 213/231
+        # forms, and any legacy prefix
+        # or REX before the VEX prefix
+        # raises #UD.  Dest xmm is
+        # ModRM reg (VEX.R inverted),
+        # the addend src2 xmm index is
+        # VEX.vvvv inverted, stored in
+        # cc, and src3 is the r/m
+        # operand (xmm low32 or mem32,
+        # VEX.B inverted, VEX.X for SIB
+        # index).  Memory disp8/disp32
+        # are unscaled, RIP-relative
+        # disp32; the memory source is
+        # 4 bytes.
+        op = "vfmadd132ss"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src2 = (~(window[pos + 1] >> 3)) & 0xF
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 4, cc=src2)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1574,113 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfmadd132ss":
+            # FMA VEX.NDS.LIG.66.0F38.W0 99
+            # /r: dest row.a low32 =
+            # dest low32 * src3 low32 +
+            # src2 (xmm row.cc) low32,
+            # fused with a single rounding
+            # (native: (1+2^-23)^2 -
+            # (1+2^-22) gives exactly
+            # 2^-46, 0x28800000, not the
+            # zero an unfused mul+add
+            # would give); dest bits
+            # 127:32 are preserved and
+            # src3 is row.b (xmm low32 or
+            # mem32).  Rounding is per
+            # MXCSR.RC; these modules
+            # model no MXCSR state, so
+            # the architectural default
+            # round-to-nearest-even
+            # applies, as with the legacy
+            # scalar SSE ops here.  The
+            # exact product-plus-addend
+            # is formed with integer
+            # fractions and rounded once
+            # to single precision,
+            # including denormal results
+            # and overflow to infinity.
+            # A NaN input is quieted with
+            # its payload preserved, in
+            # native precedence dest,
+            # then src3, then src2;
+            # inf*0 and inf plus opposite
+            # inf give the indefinite
+            # qNaN 0xffc00000 (all
+            # native-verified).  Sources
+            # are read before dest is
+            # written, so dest may alias
+            # src2 or src3.
+            from fractions import Fraction
+            dest_old = self.xmm[row.a[1]]
+            d = dest_old & 0xFFFFFFFF
+            add = self.xmm[row.cc] & 0xFFFFFFFF
+            src = (self.xmm[row.b[1]] & 0xFFFFFFFF
+                   if row.b[0] == "x" else
+                   self.memory.read(self.address(row.b), 4))
+            def kind(bits):
+                exp = (bits >> 23) & 0xFF
+                if exp == 0xFF:
+                    return "nan" if bits & 0x7FFFFF else "inf"
+                return "zero" if not bits & 0x7FFFFFFF else "fin"
+            result = None
+            for bits in (d, src, add):
+                if kind(bits) == "nan":
+                    result = bits | (1 << 22)
+                    break
+            if result is None:
+                d_inf, s_inf, a_inf = (kind(d) == "inf", kind(src) == "inf",
+                                       kind(add) == "inf")
+                if (d_inf and kind(src) == "zero") or (s_inf and kind(d) == "zero"):
+                    result = 0xFFC00000
+                elif d_inf or s_inf:
+                    prod_sign = (d ^ src) >> 31
+                    if a_inf and (add >> 31) != prod_sign:
+                        result = 0xFFC00000
+                    else:
+                        result = (prod_sign << 31) | 0x7F800000
+                elif a_inf:
+                    result = add
+            if result is None:
+                def value(bits):
+                    exp = (bits >> 23) & 0xFF
+                    frac = bits & 0x7FFFFF
+                    if exp:
+                        mant, e = frac | (1 << 23), exp - 150
+                    else:
+                        mant, e = frac, -149
+                    val = Fraction(mant << e, 1) if e >= 0 else Fraction(mant, 1 << -e)
+                    return -val if bits >> 31 else val
+                exact = value(d) * value(src) + value(add)
+                if not exact:
+                    both_zero = kind(d) == "zero" or kind(src) == "zero"
+                    zero_sign = ((d ^ src) >> 31) & (add >> 31) if both_zero and kind(add) == "zero" else 0
+                    result = zero_sign << 31
+                else:
+                    sign = 1 if exact < 0 else 0
+                    mag = -exact if sign else exact
+                    # exponent e with 2^e <= mag < 2^(e+1)
+                    e = mag.numerator.bit_length() - mag.denominator.bit_length()
+                    if Fraction(2) ** e > mag:
+                        e -= 1
+                    quantum_exp = max(e, -126) - 23
+                    scaled = mag / Fraction(2) ** quantum_exp
+                    n, rem = divmod(scaled.numerator, scaled.denominator)
+                    twice = rem * 2
+                    if twice > scaled.denominator or (twice == scaled.denominator and n & 1):
+                        n += 1
+                    if n == 1 << 24:
+                        n >>= 1
+                        e += 1
+                    if e > 127:
+                        result = (sign << 31) | 0x7F800000
+                    elif e >= -126:
+                        result = (sign << 31) | ((e + 127) << 23) | (n & 0x7FFFFF)
+                    elif n >= 1 << 23:
+                        result = (sign << 31) | (1 << 23)
+                    else:
+                        result = (sign << 31) | n
+            self.xmm[row.a[1]] = (dest_old & ~0xFFFFFFFF) | result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
