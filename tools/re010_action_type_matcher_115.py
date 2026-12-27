@@ -228,7 +228,7 @@ def decode(img, va):
             raise Fault(f'unsupported group op at {va:#x}')
         ins.op = grp[reg & 7]
         if op == 0x80:
-            if (reg & 7) in (2, 3) and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+            if not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
                 raise Fault(f'high byte register at {va:#x}')
             ins.w = 8
             ins.b = ('i', imm(1))
@@ -282,6 +282,8 @@ def decode(img, va):
             ins.op, ins.a, ins.b = 'j', op2 & 15, sx(imm(4), 32)
         elif op2 in (0xb6, 0xb7):
             reg, rm = modrm()
+            if op2 == 0xb6 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+                raise Fault(f'high byte register at {va:#x}')
             ins.op, ins.a, ins.b = 'movzx', ('r', reg), (rm, width)
             ins.w = 8 if op2 == 0xb6 else 16
         elif op2 == 0x6f and rep:
