@@ -7,15 +7,13 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
-from moved import restore  # noqa: E402  two windows went to exchange after this packet (moved-windows.tsv)
-
 PKT = ROOT / "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
 class AgyDexRegistryRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'placed.bin', 'pre_promotion.json', 'prior_exact_copy_inputs.json', 'records.json', 'verify.py'])
         lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
@@ -65,8 +63,6 @@ class AgyDexRegistryRelocationFields115Tests(unittest.TestCase):
         placed = (PKT / "placed.bin").read_bytes()
         for wid, rec in rec_by_id.items():
             w = found[wid]
-            if w["component"] != "dex-registry":  # a recorded owner move
-                w, = restore([w])
             self.assertEqual(w["component"], "dex-registry")
             self.assertEqual(w["start"], rec["start"])
             self.assertEqual(w["end"], rec["end"])
