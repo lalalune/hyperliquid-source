@@ -36,7 +36,13 @@ def asked():
 
 
 def compiled():
-    return {r['start']: r for r in map(json.loads, (HERE / 'compiled.jsonl').read_text().splitlines())}
+    rows = [json.loads(line) for line in (HERE / 'compiled.jsonl').read_text().splitlines() if line.strip()]
+    out = {}
+    for r in rows:
+        if r['start'] in out:
+            raise SystemExit('compiled.jsonl lists %#x twice' % r['start'])
+        out[r['start']] = r
+    return out
 
 
 def verdict(target, start, row):
