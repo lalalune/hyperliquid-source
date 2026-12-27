@@ -1,0 +1,12 @@
+"""RE-001 #3914. Replay same-time deposit quotes against the pinned node."""
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+class BoleQuote(unittest.TestCase):
+    def test_deposit_vectors_and_corruptions(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / "research/work-items/RE-001-i3914-bole-quote-115/verify.py"
+        subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)

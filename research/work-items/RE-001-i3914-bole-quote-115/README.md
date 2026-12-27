@@ -1,0 +1,90 @@
+# RE-001 · #3914 · Explicit deposits at 0x2c62820
+
+Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The FDE is [0x2c62820, 0x2c64862). The question was whether an explicit
+supply or repayment from 0x2c619b0 takes only one attempt, and which
+amount the caller should credit. The independent implementation is in
+`src/l1-shared/src/bole_quote.rs`, with the export in `lib.rs`, a Rust
+comparison in `tests/bole_quote_115.rs` in that crate and a repository
+test in `tests/test_l1_shared_bole_quote_115.py`.
+
+## Observed
+
+The registry miss exits with tag 2. Both tags 1 and 2 in the request
+take the loop at 0x2c629f0. Each trial starts with the original inputs.
+The cap result in RBX at 0x2c632e2 precedes the scale. R10 at 0x2c639c5
+is the quantity after scaling. A refused trial advances through the
+unscaled integer, 0.99 and 0.90, each applied to a freshly capped base.
+With cash at u64::MAX minus 95, a 100 supply tried 100, 99 and 90. The
+third attempt moved 90. With an insolvent reserve, 1 could retry at 0
+and finish with tag 2. This differs from the single explicit attempt
+at 0x2bb52a0.
+
+At 0x2c62e37 the comparison uses the **floor** of the requested shares.
+Only when this is below the holding does 0x2c62e6a add the remainder
+bit for the residual balance calculation. With index 100000000000001,
+100 shares, request 100 and minimum 20, the floor is 99 and the ceiling
+is 100. Testing the ceiling for full coverage gave 100 in the original
+Rust trial (initial-failure.log). The node caps to 80. It burns 79 shares
+at 0x2bbf970 and returns 21 shares with carried value 22 from 109.
+Conversely a request of 199 at index 100000000000000 against 100 shares
+reaches the update as 199 and returns 100 at output +0xf0.
+
+The projection interprets the two sides as borrow and supply, and the
+three balance fields as cash, realized fees and pending fees. It accepts
+an already rounded minimum and a resolved reserve. At equal clocks the
+0x36a0237 path still transfers pending fees. The caller checks the
+absolute change of cash plus realized fees and checks the request bound.
+
+## Replay
+
+Run from the repository root.
+
+```sh
+q=research/work-items/RE-001-i3914-bole-quote-115
+python3 -B "$q/verify.py"
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml
+python3 tools/run_tests.py tests --only tests/test_l1_shared_bole_quote_115.py
+```
+
+The static interpreter follows the node's map lookups, price conversion,
+128-bit division, clone and entry helpers, equity, reserve update, minimum,
+direction and equal-time accrual. Only allocation of the single 40-byte
+position row, deallocation, memcpy and the overflow notification are
+modeled. The interpreter checks input preservation and clone ownership.
+No node process or chain access. Metadata uses equal decimal counts. The
+other side has unit index. Trials include deliberately inconsistent totals,
+saturation, zero index and missing registry. The raw vectors contain
+384 returns (325 applied, 24 no-op, 35 refused), cap and quantity traces,
+pre-update equity call counts and alert counts. The final tuple records
+movement, user shares, carried value, total shares and the three balances.
+Rust compares the first cap, tag and returned tuple. Only the interpreter
+records the intermediate calls and alerts. Eight isolated byte changes
+must each affect a returned result. See offline.log for counts and versions.
+
+## Full-function probe remains partial
+
+The earlier RE-004-i3908-bole-quote-2c62820 probe also compared the
+ceiling before testing full coverage. To reproduce comparison.log, apply
+the change to a disposable copy in a fresh work directory.
+
+```sh
+base=research/work-items/RE-004-i3908-bole-quote-2c62820
+d=$(mktemp -d work/quote.XXXXXX)
+mkdir "$d/try1"
+cp -a "$base/harness" "$d/try1/harness"
+patch -d "$d/try1/harness" -p1 < "$q/repayment.patch"
+CARGO_TARGET_DIR="$PWD/$d/build" CARGO_INCREMENTAL=0 RUSTFLAGS='-C save-temps' \
+  cargo +1.95.0 build -j 4 --manifest-path "$d/try1/harness/Cargo.toml" \
+  --release --target x86_64-unknown-linux-gnu --offline --locked
+python3 -B "$base/compare.py" --deps "$d/build/x86_64-unknown-linux-gnu/release/deps"
+```
+
+The probe is 8286 bytes against 8258. The frame is 0x5e8 against 0x9c8.
+The earlier comparator abstracts registers, stack offsets, RIP displacements
+and transfers for diagnostics. It leaves 72 rebuilt call relocations versus
+76 target calls. Neither that alignment nor the Rust replay establishes
+byte identity. Borrow, withdrawal, elapsed-time accrual, other container
+layouts, diagnostic side effects, helper identity, unwind and whole-ELF
+closure remain outside this result. No window, ownership or gate change.
