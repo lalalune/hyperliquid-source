@@ -17,6 +17,37 @@ import subprocess
 from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -72,7 +103,7 @@ def objdump_version(objdump):
     proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
     banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
     if banner is None:
-        lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
+        lines = [line for line in _split_ascii_lines(proc.stdout or '') if line.strip()]
         raise ValueError(f'objdump is not GNU binutils (got {lines[0] if lines else "(empty --version)"!r})')
     return banner
 
@@ -147,7 +178,7 @@ def parse_instructions(text):
     """Parse `objdump -d -z --insn-width=15` lines into address, raw bytes and decoded text."""
     reader = _ObjdumpReader()
     rows = []
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         kind, match = reader.feed(line)
         if kind != 'insn':
             continue
