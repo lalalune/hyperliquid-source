@@ -130,7 +130,25 @@ def context(im,config,roots):
                 probe_initializer=n,node_initializer=0x1568b20)
 
 
+EXPECTED_CONFIG_RS_EXACT = ['use std::{collections::BTreeMap, net::Ipv4Addr, sync::LazyLock};', '#[repr(C)]', 'pub struct Settings {', '    before: [u64; 50],', '    pub hosts: BTreeMap<String, Ipv4Addr>,', '    after: [u64; 3],', '}', 'pub static SETTINGS: LazyLock<Settings> = LazyLock::new(|| {', '    std::hint::black_box(Settings {', '        before: [0; 50],', '        hosts: BTreeMap::new(),', '        after: [0; 3],', '    })', '});']
+
+def config_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CONFIG_RS_EXACT else 'config.rs'
+
+EXPECTED_DRIVER_RS_EXACT = ['#![allow(dead_code)]', '#[path = "../../../src/node115-base/src/api_url.rs"]', 'mod api_url;', 'use api_url::ApiUrl;', 'use config::SETTINGS;', 'pub fn url(which: &ApiUrl) -> String {', '    which.base_url(|| &SETTINGS.hosts)', '}', 'pub fn argument(mode: u8) -> String {', '    let which = ApiUrl::from_chain_tag(mode);', '    format!("--api-url {which}")', '}', 'fn main() {', '    std::hint::black_box(<ApiUrl as std::fmt::Display>::fmt as *const ());', '    std::hint::black_box(url as *const ());', '    std::hint::black_box(argument as *const ());', '}', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;']
+
+def driver_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_DRIVER_RS_EXACT else 'driver.rs'
+
+
 def verify(im,b,config):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if config_rs_exact_mismatch(open(_exact_dir / 'config.rs').read().splitlines()):
+        raise AssertionError('config.rs exact mismatch')
+    if driver_rs_exact_mismatch(open(_exact_dir / 'driver.rs').read().splitlines()):
+        raise AssertionError('driver.rs exact mismatch')
     roots,sections = {},{}
     for a,(part,_,_) in METHODS.items():
         size = im.exact_fde(a)[1]-a
