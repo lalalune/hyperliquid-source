@@ -15,6 +15,7 @@ use bridge::{
     EthEventId, Node115BridgeEvent, ValidatorSetSnapshot, ValidatorSetUpdate, ValidatorStake,
 };
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
+use exchange::hard_policy::HardPolicy;
 use exchange::orchestrator::PerpDexClearinghouse;
 use global_constants::ChainName;
 use node115_staking::{EpochSnapshot, ValidatorEntry};
@@ -291,6 +292,45 @@ pub(crate) fn vote(
     if outcome != (DepositOutcome::Finished { credited: true }) {
         return Ok(());
     }
+    credit(validators, house, spot, moves, user, usd);
+    Ok(())
+}
+
+/// `XX` for the tracker `d`: the share of the members that a deposit needs.
+/// `0x2beecd0` then finishes the open deposits that have enough votes now, and
+/// credits each one like the vote that decides it. The evidence is in
+/// `RE-009-i3923-deposit-recheck-credit-115`.
+pub(crate) fn set_member_fraction(
+    validators: &mut L1Validators,
+    bridge: &mut Bridge2State,
+    house: &mut PerpDexClearinghouse,
+    spot: &SpotClearinghouse,
+    moves: &mut Moves,
+    now: BlockClock,
+    policy: HardPolicy,
+) -> Result<(), String> {
+    let set = validators.electorate().map_err(|tag| format!("no validators: {tag:#x}"))?;
+    let electorate = DepositElectorate { validators: &set, members: &validators.members };
+    let now = BridgeTime::new(now.date, now.seconds, now.nanos);
+    let decided = bridge.set_deposit_member_fraction(policy.fraction, now, electorate);
+    bridge.eth_id_to_deposit_votes.hsc_i = policy.second;
+    for (_, DepositVotePayload { user, usd }, credited) in decided {
+        if credited {
+            credit(validators, house, spot, moves, user, usd);
+        }
+    }
+    Ok(())
+}
+
+/// `0x2c00e90`
+fn credit(
+    validators: &mut L1Validators,
+    house: &mut PerpDexClearinghouse,
+    spot: &SpotClearinghouse,
+    moves: &mut Moves,
+    user: Address,
+    usd: u64,
+) {
     let accounts = &mut house.funding.accounts;
     if !accounts.contains_key(&user) && !spot.user_states.contains_key(&user) {
         validators.unpaid.insert(user);
@@ -301,7 +341,6 @@ pub(crate) fn vote(
     *balance = balance.saturating_add(usd);
     // `0x2c0129b`
     moves.push(Move::Usd(user, usd));
-    Ok(())
 }
 
 #[cfg(test)]
@@ -375,5 +414,105 @@ mod begin_block_round {
         assert_eq!(validators.begin_block(3, ChainName::Testnet, clock(day, 110)), Some(192));
         // Without a store nothing is published.
         assert_eq!(L1Validators::default().begin_block(4, ChainName::Testnet, clock(day, 0)), None);
+    }
+}
+
+/// `RE-009-i3923-deposit-recheck-credit-115`: the votes, the changes of stake and
+/// the set steps of the interpreted node, with who is credited after each.
+#[cfg(test)]
+mod member_fraction {
+    use super::*;
+    use action_wire::user::nested::EthId;
+    use action_wire::user::nested::global::XxName;
+
+    const ORACLE: &str =
+        include_str!("../../../research/work-items/RE-009-i3923-deposit-recheck-credit-115/oracle.tsv");
+
+    fn address(index: &str) -> Address {
+        [index.parse().unwrap(); 20]
+    }
+
+    fn bits(text: &str) -> f64 {
+        f64::from_bits(u64::from_str_radix(text, 16).unwrap())
+    }
+
+    fn store(powers: &str) -> ValidatorStore {
+        let row = |(at, power): (u8, &str)| {
+            let stakes = [([0xee; 20], power.parse().unwrap())].into();
+            ([at; 32], Member { signer: [at; 20], other: Profile { cold: [0; 20], stakes } })
+        };
+        let members: Members<Profile> = (1..).zip(powers.split(',').filter(|power| *power != "-")).map(row).collect();
+        let mut store = L1Validators::sample().store.unwrap();
+        let moment = store.moment;
+        (store.selected_epoch, store.history) = (7, [(7, Snapshot { members, moment })].into());
+        store
+    }
+
+    #[test]
+    fn a_new_fraction_credits_the_users_of_the_interpreted_node() {
+        let mut scenario = "";
+        let mut validators = L1Validators::default();
+        let mut bridge = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+        let (mut house, mut spot) = (PerpDexClearinghouse::default(), SpotClearinghouse::default());
+        let (mut sets, mut credits) = (0, 0);
+        for line in ORACLE.lines().skip(1) {
+            let cells: [&str; 14] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+            let [name, powers, members, fraction, balance, places, step, argument, at, _, log, balance_after, ..] = cells;
+            if name != scenario {
+                scenario = name;
+                validators = L1Validators { store: Some(store(powers)), ..Default::default() };
+                validators.members =
+                    members.split(',').filter(|member| *member != "-").map(address).collect();
+                bridge = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+                bridge.bal = balance.parse().unwrap();
+                bridge.eth_id_to_deposit_votes.member_fraction = bits(fraction);
+                (house, spot) = (PerpDexClearinghouse::default(), SpotClearinghouse::default());
+                let (perp, held) = places.split_once(',').unwrap();
+                if perp != "-" {
+                    house.funding.accounts.insert(address(perp), Default::default());
+                }
+                if held != "-" {
+                    spot.user_states.insert(address(held), Default::default());
+                }
+            }
+            let at: Vec<i64> = if at == "-" { vec![0; 3] } else { at.split('/').map(|part| part.parse().unwrap()).collect() };
+            let now = BlockClock { date: at[0] as i32, seconds: at[1] as u32, nanos: at[2] as u32 };
+            let mut moves = Moves::new();
+            match step {
+                "P" => validators.store = Some(store(argument)),
+                "F" => {
+                    let policy = HardPolicy { tracker: XxName::D, fraction: bits(argument), second: 1.0 };
+                    let known = validators.unpaid.clone();
+                    set_member_fraction(&mut validators, &mut bridge, &mut house, &spot, &mut moves, now, policy).unwrap();
+                    let expected: Vec<_> = log
+                        .split(';')
+                        .filter_map(|entry| entry.strip_prefix("credit,0,"))
+                        .map(|entry| entry.split_once(',').unwrap())
+                        .map(|(user, usd)| Move::Usd(address(user), usd.parse().unwrap()))
+                        .collect();
+                    assert_eq!(moves, expected, "{line}");
+                    // The interpreted run keeps no account that it opens, so it opens one twice.
+                    let opened = log.split(';').filter_map(|entry| entry.strip_prefix("activate,0,")).map(address);
+                    let opened: BTreeSet<_> = opened.collect();
+                    assert!(validators.unpaid.iter().all(|user| known.contains(user) || opened.contains(user)), "{line}");
+                    assert!(opened.is_subset(&validators.unpaid), "{line}");
+                    assert_eq!(bridge.eth_id_to_deposit_votes.hsc_i, 1.0);
+                    sets += 1;
+                    credits += expected.len();
+                }
+                voter => {
+                    let (id, paid) = argument.split_once('/').unwrap();
+                    let id: Vec<u64> = id.split('.').map(|part| part.parse().unwrap()).collect();
+                    let (usd, user) = paid.split_once(':').unwrap();
+                    let eth_id = EthId { b: id[0], t: id[1], event: EthEvent::Deposit, i: id[2], hash: [id[3] as u8; 32] };
+                    let vote = DepositVote { user: address(user), usd: usd.parse().unwrap(), eth_id };
+                    let request = Request { vote, by_member: voter.starts_with('M') };
+                    let signer = address(&voter[1..]);
+                    let _ = super::vote(&mut validators, &mut bridge, &mut house, &spot, &mut moves, now, signer, request);
+                }
+            }
+            assert_eq!(bridge.bal.to_string(), balance_after, "{line}");
+        }
+        assert_eq!((sets, credits), (249, 55));
     }
 }

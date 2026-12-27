@@ -110,7 +110,7 @@ use crate::perp_ledger::PerpLedger;
 use crate::{staking_rewards, usd, usdc_check};
 
 #[cfg(test)]
-mod deployment_tests;
+pub(crate) mod deployment_tests;
 
 #[cfg(test)]
 mod user_role_tests;

@@ -26,6 +26,7 @@ use action_wire::replay::{
 };
 use action_wire::user::orders::{OrderAction, OrderId};
 use action_wire::user::nested::NestedAction;
+use action_wire::user::nested::global::XxName;
 use action_wire::user::{
     ContainerMode, DecodedMultiSig, L1Action, MultiSigAccount, MultiSigState, NamedAction, SignedAction,
     SignedActionError, UserAction,
@@ -33,6 +34,7 @@ use action_wire::user::{
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
 use exchange::global_actions::markets_at_cap;
+use exchange::hard_policy::HardPolicy;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
@@ -1185,6 +1187,56 @@ struct State<'a> {
     staking: Staking<'a>,
 }
 
+impl State<'_> {
+    /// The tracker of `validatorL1Vote`, who votes, and what a decided vote changes.
+    fn l1_votes(&mut self) -> Result<(&mut L1Votes, l1_votes::Voters<'_>, l1_votes::Targets<'_>), String> {
+        let Staking { validators, delegations, epochs, chain, now, spot, native_token, .. } = &mut self.staking;
+        let voters = l1_votes::Voters {
+            validators,
+            delegations,
+            limit: epochs.limit,
+            members: &self.l1_validators.members,
+            chain: *chain,
+            now: *now,
+        };
+        let targets = l1_votes::Targets {
+            restricted: self.restricted,
+            deployment: self.deployment.as_mut(),
+            outcomes: self.outcomes.as_mut(),
+            perps: self.perps,
+            spot,
+            ids: self.token_ids,
+            books: self.books,
+            quotes: self.quote_tokens.as_ref(),
+            validators: self.l1_validators,
+            vaults: self.vaults,
+            native: *native_token,
+            chain: self.chain,
+            venue: self.venue,
+            unnamed_orders: self.has_twaps || !self.triggers.is_empty(),
+            now: perp_ledger::exchange_time(self.time_ms).ok_or("invalid vote clock")?,
+        };
+        Ok((self.l1_votes.as_mut().ok_or("unknown votes of the L1")?, voters, targets))
+    }
+
+    /// The setter `0x2bf2a60`, for the trackers `d` and `v`.
+    fn set_hard_policy(&mut self, policy: HardPolicy, clock: BlockClock, moves: &mut Moves) -> Result<(), String> {
+        match policy.tracker {
+            XxName::D => {
+                let dex = self.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let (validators, bridge) = (&mut *self.l1_validators, &mut *self.bridge);
+                let house = &mut dex.clearinghouse;
+                l1_validators::set_member_fraction(validators, bridge, house, self.staking.spot, moves, clock, policy)
+            }
+            XxName::V => {
+                let (votes, voters, targets) = self.l1_votes()?;
+                votes.set_signer_fraction(policy.fraction, voters.members, voters.now, targets)
+            }
+            XxName::L | XxName::A => Err("the trackers of hash signatures are not known".into()),
+        }
+    }
+}
+
 /// Whether `0x3bf61d0` can find a price for a token: only the base of a spot pair has one.
 fn in_pair<'a>(deployment: Option<&'a perp_deploy::Deployment>, books: &'a Books<u32>) -> impl Fn(usize) -> bool + 'a {
     let market = deployment.and_then(|deployment| deployment.spot_market.as_ref());
@@ -1600,39 +1652,21 @@ impl Planned {
                         .map_err(|error| error.status().expect("a refusal has a tag"))?;
                     Ok(())
                 };
-                state
+                let decided = state
                     .freeze
-                    .vote(state.disabled_nodes, state.l1_validators, state.bridge, state.chain, state.height, signer, &choice, set_at_cap)
-                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+                    .vote(state.disabled_nodes, state.l1_validators, state.bridge, state.chain, state.height, signer, &choice, set_at_cap);
+                match decided {
+                    Err(tag) => ActionResult::Rejected(tag),
+                    Ok(policy) => {
+                        if let Some(policy) = policy {
+                            state.set_hard_policy(policy, clock, &mut moves)?;
+                        }
+                        ActionResult::Applied
+                    }
+                }
             }
             Step::L1Vote(request) => {
-                let Staking { validators, delegations, epochs, chain, now, spot, native_token, .. } = &mut state.staking;
-                let voters = l1_votes::Voters {
-                    validators,
-                    delegations,
-                    limit: epochs.limit,
-                    members: &state.l1_validators.members,
-                    chain: *chain,
-                    now: *now,
-                };
-                let targets = l1_votes::Targets {
-                    restricted: state.restricted,
-                    deployment: state.deployment.as_mut(),
-                    outcomes: state.outcomes.as_mut(),
-                    perps: state.perps,
-                    spot,
-                    ids: state.token_ids,
-                    books: state.books,
-                    quotes: state.quote_tokens.as_ref(),
-                    validators: state.l1_validators,
-                    vaults: state.vaults,
-                    native: *native_token,
-                    chain: state.chain,
-                    venue: state.venue,
-                    unnamed_orders: state.has_twaps || !state.triggers.is_empty(),
-                    now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid vote clock")?,
-                };
-                let votes = state.l1_votes.as_mut().ok_or("unknown votes of the L1")?;
+                let (votes, voters, targets) = state.l1_votes()?;
                 votes.run(&request, signer, voters, targets)?.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::SetGlobal(request) => {
@@ -2096,6 +2130,7 @@ mod tests {
     mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
+    mod hard_policy;
     mod halt_market;
     mod link_staking;
     mod linked_trades;

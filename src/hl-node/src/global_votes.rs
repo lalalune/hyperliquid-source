@@ -1,8 +1,9 @@
 //! `VoteGlobalAction` (action arm 20) for its choices `G`, the last height of
 //! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
 //! same for the IP of a node, `l`, the markets of the main DEX at their open
-//! interest cap (`0x28cf7b7`), and the bridge choices `ccc`, `fff`, `BB(L)`
-//! and `BB(o)`. Every other choice still refuses the block.
+//! interest cap (`0x28cf7b7`), the bridge choices `ccc`, `fff`, `BB(L)` and
+//! `BB(o)`, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`. Every other
+//! choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
 //! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. All but
@@ -12,8 +13,8 @@
 //! then refuses it, or the member of the set (`0x28cea5c`, `0x28cebcf`). The
 //! evidence is in `research/work-items/RE-010-node115-exchange-global-vote`,
 //! `RE-012-i11360-scheduled-freeze`, `RE-012-i3927-node-disabler-votes`,
-//! `RE-011-i3917-bridge-switch-votes`, `RE-011-i3917-bridge-reserve-vote`
-//! and `RE-010-i3919-cap-markets-vote`.
+//! `RE-011-i3917-bridge-switch-votes`, `RE-011-i3917-bridge-reserve-vote`,
+//! `RE-010-i3919-cap-markets-vote` and `RE-009-i3923-hard-policy-vote-115`.
 
 use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
@@ -21,11 +22,12 @@ use std::net::Ipv4Addr;
 use action_wire::Address;
 #[cfg(test)]
 use action_wire::user::ContainerMode;
-use action_wire::user::nested::global::{FffC, GlobalVote, UpperBb, VoteBbb, VoteFff};
+use action_wire::user::nested::global::{FffC, GlobalVote, UpperBb, UpperXx, VoteBbb, VoteFff, XxName};
 use bridge::Bridge2State;
 use bridge::state_rmp::StateR;
 use exchange::global_actions::{BridgeSwitches, GlobalActionError, membership, schedule_freeze};
 use exchange::global_vote::{GlobalVotes, Support, VoteError};
+use exchange::hard_policy::{HardPolicy, hard_policy};
 use global_constants::ChainName;
 use node115_staking::SnapshotStore;
 
@@ -51,6 +53,8 @@ pub(crate) enum Choice {
     DisableNodeIp(Ipv4Addr, bool),
     /// Asset IDs of the wire. A set also in #115.
     MarketsAtCap(BTreeSet<u32>),
+    /// `XX`: the share of the signers that votes in the tracker `n` need.
+    HardPolicy { n: XxName, q: String, i: String },
 }
 
 impl Choice {
@@ -66,6 +70,10 @@ impl Choice {
             GlobalVote::BB(UpperBb::O(ignore)) => Self::IgnoreStop(ignore),
             GlobalVote::Z((validator, disabled)) => Self::DisableValidator(validator, disabled),
             GlobalVote::aa((ip, disabled)) => Self::DisableNodeIp(ip, disabled),
+            // hl-node does not have the trackers of hash signatures, `l` and `a`.
+            GlobalVote::XX(UpperXx { n: n @ (XxName::D | XxName::V), q, i }) => {
+                Self::HardPolicy { n, q: q.to_owned(), i: i.to_owned() }
+            }
             _ => return None,
         })
     }
@@ -81,6 +89,7 @@ impl Choice {
             Self::IgnoreStop(ignore) => GlobalVote::BB(UpperBb::O(*ignore)),
             Self::DisableValidator(validator, disabled) => GlobalVote::Z((*validator, *disabled)),
             Self::DisableNodeIp(ip, disabled) => GlobalVote::aa((*ip, *disabled)),
+            Self::HardPolicy { n, q, i } => GlobalVote::XX(UpperXx { n: *n, q, i }),
         }
     }
 }
@@ -160,7 +169,8 @@ impl Freeze {
         Self { votes, height: Some(92), withdrawals_stopped: true }
     }
 
-    /// `Err` is a #115 tag. A success does not say whether the vote decided.
+    /// `Err` is a #115 tag. A success does not say whether the vote decided,
+    /// except for `XX`: the caller has to set the policy that it returns.
     /// `height` is that of the block with the vote. `set_at_cap` stores the
     /// markets of `l`.
     #[allow(clippy::too_many_arguments)]
@@ -174,7 +184,7 @@ impl Freeze {
         signer: Address,
         choice: &Choice,
         set_at_cap: impl FnOnce(&BTreeSet<u32>) -> Result<(), u16>,
-    ) -> Result<(), u16> {
+    ) -> Result<Option<HardPolicy>, u16> {
         let epoch = validators.epoch();
         let mut snapshots = SnapshotStore::new(epoch.as_ref().map_or(0, |epoch| epoch.epoch));
         epoch.into_iter().for_each(|epoch| snapshots.insert_snapshot(epoch));
@@ -182,10 +192,13 @@ impl Freeze {
         let decided = self.votes.select(chain as u8, &snapshots, signer, &vote);
         let tag = |error: VoteError| error.status().expect("a decoded vote encodes");
         if !decided.map_err(tag)? {
-            return Ok(());
+            return Ok(None);
         }
         let applied = match *choice {
-            Choice::MarketsAtCap(ref assets) => return set_at_cap(assets),
+            Choice::MarketsAtCap(ref assets) => return set_at_cap(assets).map(|()| None),
+            Choice::HardPolicy { n, ref q, ref i } => {
+                return hard_policy(&UpperXx { n, q, i }).map(Some).map_err(|error| error.status());
+            }
             Choice::Freeze(freeze) => schedule_freeze(&mut self.height, height, freeze),
             Choice::DisableValidator(validator, on) => Ok(membership(&mut disabled.validators, validator, on)),
             Choice::DisableNodeIp(ip, on) => Ok(membership(&mut disabled.ips, ip, on)),
@@ -199,7 +212,7 @@ impl Freeze {
                 applied
             }
         };
-        applied.map_err(|error: GlobalActionError| error.status().expect("a refusal has a tag"))
+        applied.map(|()| None).map_err(|error: GlobalActionError| error.status().expect("a refusal has a tag"))
     }
 }
 
@@ -236,7 +249,9 @@ mod tests {
         let action = choice.as_vote().encode(ContainerMode::Map).unwrap();
         assert_eq!(Choice::decode(&action).as_ref(), Some(&choice));
         let mut bridge = Bridge2State::new(CHAIN, [0; 20]);
-        state.0.vote(&mut state.1, &validators(), &mut bridge, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"))
+        let policy =
+            state.0.vote(&mut state.1, &validators(), &mut bridge, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"));
+        policy.map(|policy| assert_eq!(policy, None))
     }
 
     #[test]
