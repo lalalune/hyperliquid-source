@@ -4,6 +4,14 @@
 Only the Python standard library and the repository ELF/unwind readers are used.
 Addresses identify fixed instruction windows; this is not a general x86 decoder.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -500,7 +508,7 @@ def select_edges(data, secs):
 def select_fields(data, secs):
     out, values = [], {}
     for label, site, expected_hex, offset, width in FIELDS:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         raw = read_va(data, secs, site, len(expected), True)
         require(raw == expected, 'selected operand instruction changed: ' + label)
         require(0 <= offset and width > 0 and offset + width <= len(raw), 'bad field range')
@@ -621,7 +629,7 @@ def exception_links(edges, exceptions, functions):
         require(len(hits) <= 1, 'overlapping LSDA intervals')
         if hits:
             row = hits[0]
-            require(site + len(bytes.fromhex(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
+            require(site + len(strict_fromhex(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
                     'call crosses LSDA interval')
             status, landing, action = 'matched', row['landing_va'], row['action']
         else:
