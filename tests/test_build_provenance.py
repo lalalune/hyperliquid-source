@@ -167,6 +167,44 @@ class DeriveTests(unittest.TestCase):
             self.assertEqual([(i['label'], i['value']) for i in by_key(facts, key)], [('unknown', None)], key)
         self.assertEqual(by_key(facts, 'linker')[0]['label'], 'inferred')
 
+    def test_ambiguous_stamps_do_not_collapse_to_the_first(self):
+        # Two distinct jemalloc version strings / toolchain stamps are
+        # conflicting evidence; interpret() must not name the first one
+        # as the allocator/linker/build host.
+        exact = [
+            {'key': 'jemalloc.version_string', 'label': 'exact',
+             'value': '5.3.0-0-g' + 'a' * 40, 'evidence': {}},
+            {'key': 'jemalloc.version_string', 'label': 'exact',
+             'value': '5.2.1-0-g' + 'b' * 40, 'evidence': {}},
+            {'key': 'comment', 'label': 'exact',
+             'value': 'rustc version 1.94.1 (e408947bf 2026-03-25)', 'evidence': {}},
+            {'key': 'comment', 'label': 'exact',
+             'value': 'rustc version 1.95.0 (59807616e 2026-04-14)', 'evidence': {}},
+            {'key': 'comment', 'label': 'exact',
+             'value': 'Linker: LLD 21.1.8 (/checkout/src/llvm-project/llvm x)',
+             'evidence': {}},
+            {'key': 'comment', 'label': 'exact',
+             'value': 'GCC: (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0', 'evidence': {}},
+            {'key': 'comment', 'label': 'exact',
+             'value': 'GCC: (Debian 12.2.0-14) 12.2.0', 'evidence': {}},
+            {'key': 'dynamic.max_symbol_versions', 'label': 'exact',
+             'value': {'GLIBC': '2.39'}, 'evidence': {}},
+        ]
+        facts = interpret(exact)
+        self.assertEqual([(i['label'], i['value']) for i in by_key(facts, 'global_allocator')],
+                         [('unknown', None)])
+        self.assertEqual(by_key(facts, 'linker'), [])
+        self.assertEqual(by_key(facts, 'build_host'), [])
+        single = [i for i in exact if i['value'] not in (
+            '5.2.1-0-g' + 'b' * 40,
+            'rustc version 1.95.0 (59807616e 2026-04-14)',
+            'GCC: (Debian 12.2.0-14) 12.2.0')]
+        facts = interpret(single)
+        self.assertEqual(by_key(facts, 'global_allocator')[0]['value'],
+                         'jemalloc 5.3.0-0-g' + 'a' * 40)
+        self.assertEqual(by_key(facts, 'linker')[0]['label'], 'inferred')
+        self.assertEqual(by_key(facts, 'build_host')[0]['label'], 'inferred')
+
     def test_diff_ignores_offsets_and_reports_changed_values(self):
         old = {'facts': [{'key': 'k', 'label': 'exact', 'value': 1, 'evidence': {'file_offset': '0x1'}},
                          {'key': 'same', 'label': 'exact', 'value': 2, 'evidence': {'file_offset': '0x2'}}]}
