@@ -154,23 +154,43 @@ def copy_record(out, src):
     # Validate the whole source record into a plan before
     # writing any destination field.
     plan = {"+0x00": _exact(src["+0x00"], "record offset", 0xFFFFFFFF)}
-    for member in ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88"):
+    # Each std::function member is 0x20 bytes: functor qwords at
+    # base/base+8, manager at base+0x10, invoker at base+0x18 -- the
+    # flat layout build_record writes (e.g. manager +0x18 / invoker
+    # +0x20 for the first member). Accept that flat layout as well as
+    # a member dict at base, and write both views back consistently;
+    # previously the first member's flat manager/invoker were neither
+    # read nor written, so copying a built record dropped them and
+    # left whatever stale pair the destination already held.
+    for base in (0x08, 0x28, 0x48, 0x68, 0x88):
+        member = "+0x%02x" % base
+        manager_key = "+0x%02x" % (base + 0x10)
+        invoker_key = "+0x%02x" % (base + 0x18)
         src_member = src.get(member, 0)
-        if isinstance(src_member, dict) \
-                and not _is_null_qword(src_member.get("manager")):
-            plan[member] = {
-                "functor": (None if src_member.get("functor") is None
-                            else _exact(src_member["functor"], "functor")),
-                "manager": _exact(src_member["manager"], "manager"),
-                "invoker": _exact(src_member["invoker"], "invoker")}
-        elif _is_null_qword(src_member) or isinstance(src_member, dict):
-            plan[member] = {"functor": None, "manager": None,
-                            "invoker": None}
+        if isinstance(src_member, dict):
+            functor = src_member.get("functor")
+            manager_v = src_member.get("manager")
+            invoker_v = src_member.get("invoker")
+        elif type(src_member) is int:
+            functor = src_member
+            manager_v = src.get(manager_key, 0)
+            invoker_v = src.get(invoker_key, 0)
         else:
             raise ValueError("record member must be a function record")
-    for field in ("+0x10", "+0x30", "+0x38", "+0x40", "+0x50", "+0x58",
-                  "+0x60", "+0x70", "+0x78", "+0x80", "+0x90", "+0x98",
-                  "+0xa0"):
+        if _is_null_qword(manager_v):
+            plan[member] = {"functor": None, "manager": None,
+                            "invoker": None}
+            plan[manager_key] = 0
+            plan[invoker_key] = 0
+        else:
+            plan[member] = {
+                "functor": (None if functor is None
+                            else _exact(functor, "functor")),
+                "manager": _exact(manager_v, "manager"),
+                "invoker": _exact(invoker_v, "invoker")}
+            plan[manager_key] = plan[member]["manager"]
+            plan[invoker_key] = plan[member]["invoker"]
+    for field in ("+0x10", "+0x30", "+0x50", "+0x70", "+0x90"):
         plan[field] = _exact(src.get(field, 0), "record field")
     plan["+0xa8"] = _exact(src["+0xa8"], "record type", 0xFFFFFFFF)
     plan["+0xac"] = _exact(src["+0xac"], "verification", 0xFFFFFFFF)
