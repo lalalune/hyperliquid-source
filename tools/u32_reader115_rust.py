@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 '''Compare the independently compiled u32 probe with static Node #115 evidence.'''
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 from pathlib import Path
 import argparse
 import hashlib
@@ -190,7 +198,7 @@ def verify(capture, rustc):
         machine, body, instructions = own_machine(obj)
         for index, case in enumerate(cases()):
             corpus.update((json.dumps(case, sort_keys=True) + '\n').encode())
-            data = bytes.fromhex(case['input_hex'])
+            data = strict_fromhex(case['input_hex'])
             for alignment in range(8):
                 actual = evaluate(machine, data, case['mode'], case['limit'], case['count'], alignment)
                 if actual != case['expected']:
