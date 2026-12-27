@@ -17,6 +17,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class TestCoreInfoReplies115(unittest.TestCase):
     def test_manifest_hashes(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i11361-core-info-replies/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'observations.txt', 'vectors.tsv', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
         self.assertEqual(len(lines), 4)
