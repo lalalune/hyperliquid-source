@@ -11,6 +11,17 @@ controls. The binary is never executed; only its ELF bytes are read. Standard li
     python3 tools/book_slab_link_115.py --out research/work-items/RE-006-book-slab-link-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import pathlib
 import struct
@@ -74,7 +85,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -115,7 +126,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -925,7 +936,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2150,7 +2161,7 @@ class Rig:
             hooks[slot] = fake
         for row in static_rows(self.image, self.va)[2]:
             pass
-        sites = {s[0]: s for s in site_table(self.image, self.va)}
+        sites = strict_dict_comp(((s[0]), (s)) for s in (site_table(self.image, self.va)))
         reports = sorted(v for v, s in sites.items() if s[2] == REPORT_SLOT)
         locs = sorted(v for v, s in sites.items() if s[2] == PANIC_LOC_SLOT)
         fmts = sorted(v for v, s in sites.items() if s[2] in PANIC_FMT_SLOTS)
@@ -2214,7 +2225,7 @@ class Rig:
             if hook_kind:
                 self.slots[hooks[slot]] = grow_for(ENT if hook_kind == "slab" else self.jelem, hook_kind)
         m.slots = self.slots
-        m.calls = {t: self.tree_stub for t in BTREE_CALLEES}
+        m.calls = strict_dict_comp(((t), (self.tree_stub)) for t in (BTREE_CALLEES))
 
     def grow_kind(self, slot, rows):
         """The slab grow call is the one whose rdi is loaded from the slab argument; classify by the mov that feeds rdi."""
@@ -2665,7 +2676,7 @@ def write_outputs(image, results, out):
     unreached = [(n, l, "%#x" % v) for n, l, v, vd, f in results["mutants"] if vd == "unreached"]
     tsv("unreached-mutants.tsv", ("copy", "kind", "va"), unreached)
     survived = [c for c in controls if c[4] == "SURVIVED"]
-    entry_of = {name: va for name, va, kind in COPIES}
+    entry_of = strict_dict_comp(((name), (va)) for name, va, kind in (COPIES))
     eq_rows = []
     for c in survived:
         reason = equivalence_reason(image, entry_of[c[0]], c[1][len("byte-"):], int(c[2], 16)) if c[1].startswith("byte-") else None
@@ -2690,7 +2701,7 @@ def write_outputs(image, results, out):
 def equivalence_reason(image, va, label, mva):
     """Static proof that a surviving byte mutation cannot change any compared byte, or None when the shape is not recognised."""
     start, end, rows = static_rows(image, va)
-    at = {r.va: i for i, r in enumerate(rows)}[mva]
+    at = strict_dict_comp(((r.va), (i)) for i, r in (enumerate(rows)))[mva]
     row = rows[at]
     if label == "imm-bit0" and row.op == "mov" and row.a == ("r", RDX) and any(r.op == "calli" for r in rows[at + 1:at + 6]):
         return "copy length one byte longer: the extra byte lands in frame scratch, in the slot after the compared record, or is overwritten by the next store"
