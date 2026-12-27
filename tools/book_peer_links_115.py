@@ -598,6 +598,14 @@ def decode(read, va):
                 return finish("crc32", ("r", reg), rm,
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
+            if three == 0xF6 and not repne and bool(opsize) != bool(rep):
+                # ADCX (66 0F38 F6) / ADOX (F3 0F38 F6): the mandatory
+                # prefix selects the carry chain (CF for ADCX, OF for
+                # ADOX); operand is 32-bit, or 64-bit with REX.W --
+                # the 66h of ADCX is not an operand-size prefix here.
+                reg, rm = modrm()
+                return finish("adcx" if opsize else "adox",
+                              ("r", reg), rm, 8 if wide else 4)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
@@ -916,6 +924,17 @@ class Machine:
                 self.regs[row.a[1]] = (self.regs[row.a[1]] & ~MASK[2]) | value
             else:
                 self.regs[row.a[1]] = self.pop()
+        elif op in ("adcx", "adox"):
+            # Only the selected carry flag is read and written; the
+            # other carry chain and SF/ZF/AF/PF are preserved, unlike
+            # ADC which rewrites every status flag via add_sub.
+            carry = int(self.cf) if op == "adcx" else int(self.of)
+            total = self.get(row.a, width) + self.get(row.b, width) + carry
+            self.put(row.a, width, total)
+            if op == "adcx":
+                self.cf = total > MASK[width]
+            else:
+                self.of = total > MASK[width]
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
