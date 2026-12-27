@@ -1,27 +1,7 @@
 start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
-0x1df1b70	378	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultRelationship: child normal parent
-0x22a79f0	242	action-wire/vendored-crates	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x27690d0	426	vaults	action-wire	peer	R1	strong	writer of the record {childVaultAddresses, assets}; the serializer of an action is its only caller and the third instance 0x46d80d0 is registered under action-wire
-0x2861210	341	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x2861370	245	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x28656c0	187	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x2865780	64	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x28bb280	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x28bb360	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x28bb440	322	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4440270	341	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x4440530	245	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x4446840	187	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4446900	64	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x44a7c10	322	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x44a7d60	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4515ea0	242	action-wire/vendored-crates	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d43240	242	action-wire/vendored-crates	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d60f00	341	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x4d63350	187	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d63410	64	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d7fdb0	322	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d7ff00	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d7ffe0	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x53cde80	426	vaults	action-wire	peer	R1	strong	writer of the record {childVaultAddresses, assets}; the serializer of an action is its only caller and the third instance 0x46d80d0 is registered under action-wire
-0x5597a60	1498	vaults	bridge	peer	R1	probable	withdraw3 on Exchange: names no vault, its other compiled instances 0x2c3edb0 and 0x559e320 are registered under bridge, and it calls the Bridge2 function 0x44d83f0
+0x2940610	415	vaults	library	now	R2	strong	one-key field writer: it writes the 11 letters user_states and hands an iterator over the map on; it writes no struct header and no field of a follower (RE-001-i3925-vaults-clone-receivers runs every instruction of the three)
+0x44fad20	415	vaults	library	now	R2	strong	one-key field writer: it writes the 11 letters user_states and hands an iterator over the map on; it writes no struct header and no field of a follower (RE-001-i3925-vaults-clone-receivers runs every instruction of the three)
+0x4e0c820	415	vaults	library	now	R2	strong	one-key field writer: it writes the 11 letters user_states and hands an iterator over the map on; it writes no struct header and no field of a follower (RE-001-i3925-vaults-clone-receivers runs every instruction of the three)
+0x50f8a80	1282	foundation/rust-core	vaults	now	R2b	probable	the inlined Clone of a row (User, Vault) of 208 bytes makes up the body of the closure or loop; the same 13 fields as 0x51d10d0 (RE-001-i3925-vaults-clone-receivers)
+0x51d10d0	818	foundation/rust-core	vaults	now	R4	strong	Clone of the whole 184-byte Vault value: the source pointer is its first argument and all 13 fields are copied (RE-001-i3925-vaults-clone-receivers)
+0x561de40	955	foundation/rust-core	vaults	now	R2b	probable	the inlined Clone of a row (User, Vault) of 208 bytes makes up the body of the closure or loop; the same 13 fields as 0x51d10d0 (RE-001-i3925-vaults-clone-receivers)

@@ -1,28 +1,31 @@
 # RE-001 #3925: function list of vaults, decided from the binary
 
-- Component: `vaults` (part of #3925). 86 windows change their owner. No gate changes, and nothing is matched here.
+- Component: `vaults` (part of #3925). No gate changes, no window moves with this version, and nothing is matched here.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
 - Question: which functions make up vaults, if the list is not taken from the registry, and what does the identity bar of
   [RE-015 constants](../RE-015-node115-constants-denominator/README.md) still miss for them?
-- Second version of 2026-12-25. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7) and an independent review.
+- Third version, 2026-12-26: three clones of the Vault record in, three one-key writers out, three sub-account handlers decided. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7) and an independent review.
 
 ## Result
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| **Owned** | **272** | **404,655** |
-| of these, proved by a type, key set, Location or receiver (strong) | 261 | 385,897 |
-| probable (the three copies of a list writer, R2b) | 3 | 11,083 |
-| weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 8 | 7,675 |
-| Registered under vaults, after the moves below | 252 | 401,584 |
+| **Owned** | **272** | **406,465** |
+| of these, proved by a type, key set, Location or receiver (strong) | 262 | 386,715 |
+| probable (three copies of a list writer and two inlined clones, R2b) | 5 | 13,320 |
+| weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 5 | 6,430 |
+| Registered under vaults on main | 272 | 404,655 |
 
-Every owned function has a window: on main 268 are raw-equal and 4 (`0x1df1b70`, `0x22a79f0`, `0x4515ea0`, `0x4d43240`) are equal outside relocation fields. Raw-equal is not proof of
-operand content: 256 of the 268 had masked relocation fields in an earlier registry row and got their field values from a later relocation packet, 88 of them on 2026-12-25 from packets of
+The two totals of 272 are not the same set. `0x2940610`, `0x44fad20` and `0x4e0c820` are registered under vaults and are library code; `0x51d10d0`, `0x561de40` and `0x50f8a80`
+are owned and registered under `foundation/rust-core`. **A statement about "272 of 272" that uses the registered set does not speak for this list.**
+
+Every owned function has a window: 269 are raw-equal and 3 (the clones) are equal outside relocation fields. Raw-equal is not proof of
+operand content ([what the operands name](../RE-001-node115-vaults-operand-content/README.md)): 256 of the 268 of the second version had masked relocation fields in an earlier registry row and got their field values from a later relocation packet, 88 of them on 2026-12-25 from packets of
 audited field placement (such as [this one](../RE-001-node115-agy-vaults-relocation-fields/README.md)) that fill in the values of #115. Only 12 never had a mask. [open.tsv](open.tsv), the list of
 owned functions without such a window, is empty. That is a statement about code bytes, not about the parts listed under "The other parts".
-[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 2,314 functions examined.
+[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 2,324 functions examined.
 
 `VoteGlobalVaultModification` is not a type of vaults. The review and an earlier table of the rules gave its 27 functions (99,352 B) to vaults. Since then
 [type-owners.tsv](../RE-001-node115-function-owners/type-owners.tsv) gives the type to action-wire, because #115 reads it only inside `VoteGlobalAction`. This table
@@ -34,9 +37,8 @@ dex-registry 6, info-api 4, orderbook 3, foundation 1). They are also in [moved-
 (`0x41ca680`) got the sentence about the move in its label. [vaults_moves.py](vaults_moves.py) gives earlier packets and tests the owners they were built with; three
 replays and seven test files call it, and the record of `0x41ca680` in RE-001-node115-exact-copy-registration follows the move.
 
-[moves.tsv](moves.tsv) lists the 26 changes still to make. 25 (`peer`) touch action-wire or bridge and wait for a yes: 22 readers of VaultSpotMode in, two rows to action-wire and one
-to bridge. One (`now`), `0x1df1b70` (378 B, reader of VaultRelationship, now `foundation/vendored-crates`), stands in the registry index itself and not in a shard, where this packet could not
-change it. A weak row never changes an owner.
+[moves.tsv](moves.tsv) lists the 6 changes still to make: the three clones in (3,055 B, from `foundation/rust-core`) and the three writers of `user_states` out (1,245 B, to
+`foundation/vendored-crates`). The other 26 of the second version are done. A weak row never changes an owner.
 
 ## What the review found, and the cause of each miss
 
@@ -49,20 +51,22 @@ change it. A weak row never changes an owner.
 | Library code of one-key field writers counted | a key alone was taken as proof | `foundation/vendored-crates` (R2) |
 | One list writer tagged library, its two copies vaults | each address decided alone | the three copies `0x2248b10`, `0x413fd30`, `0x52962f0` get one answer (R2b, probable) |
 | Weak rows looked like proof | no strength column | columns rule and strength; weak.tsv |
+| Clones of the Vault record `0x51d10d0`, `0x561de40`, `0x50f8a80` (found after the second version) | a clone holds no text, key or Location | read by hand; [the packet that shows it](../RE-001-i3925-vaults-clone-receivers/README.md) |
 
-[differences.tsv](differences.tsv) lists the 4 functions on which this table does not follow `effects.tsv` of the rules (third round), with the reason. The second round
+[differences.tsv](differences.tsv) lists the 10 functions on which this table does not follow `effects.tsv` of the rules (third round), with the reason. The second round
 differed on 54 more; the third agrees with this table on all of them. Among them were 21 of the 24 functions once called equal to `0x2861470` (a visit_enum of VaultSpotMode): the bodies and their
 callees are equal, but one call deeper the variant names differ. Only `0x2861470`, `0x44403d0` and `0x4d61060` reach `D` and `U`.
 
 ## Undecided
 
-- Counted and weak, because main has them under vaults: the three createVault handlers `0x2bdd3b0`, `0x54a45a0`, `0x54a4cb0`, the address
-  function `0x46dba10` that only they call, the price lookup `0x3694920`, and the three writers of the one key `user_states` `0x2940610`, `0x44fad20`, `0x4e0c820`.
-- Not counted, without a window: creation of a sub account from an action (`0x285c7e0`, `0x5342e30`, `0x5343700`; 7,358 B) and vault
-  distribution from an action (`0x2bddac0`, `0x54a53c0`, `0x54a6000`; 8,649 B). They call functions of vaults, hold no own Location, and arms
-  of the action dispatcher call them. If they are vaults, the count is 278 and six functions lack a window.
+- Counted and weak, because main has them under vaults: the three createVault handlers `0x2bdd3b0`, `0x54a45a0`, `0x54a4cb0`, the address function `0x46dba10` that only they
+  call, and the price lookup `0x3694920`.
+- Not counted, without a window: vault distribution from an action (`0x2bddac0`, `0x54a53c0`, `0x54a6000`; 8,649 B).
+- The createVault and distribution handlers take the Exchange state: they use its vault map and its DEX list at the offsets of Exchange. By R4 that speaks for exchange, but the
+  ownership rules keep them as they are (Single decisions). One ruling should settle all six; `0x46dba10` goes with them.
+- The three sub-account handlers `0x285c7e0`, `0x5342e30`, `0x5343700` are no longer open: a dispatch switch selects each by the action, so they are action-dispatch.
 
-`summary.json` lists all 25 functions without a window that use an owned one; each has a decision. Four windows registered as
+`summary.json` lists all 24 functions without a window that use an owned one; each has a decision. Four windows registered as
 `vaults/vendored-crates` or `vaults/rust-alloc` (`0x21f9730`, `0x2263f50`, `0x3dda220`, `0x415d040`) are library code and not counted.
 
 ## The other parts of the identity bar
@@ -73,15 +77,15 @@ callees are equal, but one call deeper the variant names differ. Only `0x2861470
 | --- | ---: | --- |
 | Unwind records ([unwind.tsv](unwind.tsv)) | 272 | all equal |
 | `.rodata` addresses ([data.tsv](data.tsv)) | 449 | all in a registered data window |
-| `.data.rel.ro` addresses | 200 | all in a registered data window |
+| `.data.rel.ro` addresses | 203 | all in a registered data window |
 | `.data` addresses | 6 | all in a registered data window |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 927 | all have a raw-equal or relocation-qualified window; the same limit on placed operand fields holds for them |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 930 | all have a raw-equal or relocation-qualified window; the same limit on placed operand fields holds for them |
 | Functions only taken by address | 12 | all have such a window |
 | Imported functions | 4 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy` |
 | Calls and jumps through a register or a table | 211 | no static target; not resolved |
 
-**Not measured here:** the content of masked or placed operands. Which of the 256 later placed windows have proof of what each operand
-names, and which were only filled from the target, was not checked here; the second kind counts as open, and so do the masked fields of the other 4. No total for that is given.
+**Not measured here:** the content of masked or placed operands. [RE-001-node115-vaults-operand-content](../RE-001-node115-vaults-operand-content/README.md) does that for the
+272 functions of the second version: of 7,585 operands 4,708 are equal by content, 248 by name, and 2,629 are not shown to be right.
 
 ## How a function is decided
 
@@ -104,11 +108,12 @@ function whose users are all in vaults at any depth, and every window registered
 - Observed: extents, call edges, texts, Locations, field names, references, and the verdicts of the committed comparisons.
 - Inferred: ownership; that the enum with the variants `D` and `U` is VaultSpotMode (three functions pass that name with both variants); that the
   functions in keys.tsv are of the type named there (the readers of the same types accept the one-letter keys and hold the long ones).
-- Not searched: comparison, clone and other derived code of the types of vaults that holds no text, key or Location.
+- Not searched as a class: comparison, clone and other derived code of the types of vaults that holds no text, key or Location. Three clones of Vault are in; the clones of lists
+  of SubAccount (`0x4e019f0`, `0x5ab77a0`, `0x5b4a120`, `0x5b52f70`, now rust-alloc and vendored-crates) are leads.
 - A function reached only through a register, without a name, would be missed.
 - Data: only the objects that code refers to directly are listed, not what their pointers lead to. "In a data window" means that a registered,
   authenticated comparison covers the address, not that the whole object of the source is known.
-- Recorded owner, compare state and data windows are those of main on 2026-12-25. `--check` does not need the byte index.
+- Recorded owner, compare state and data windows are those of main on 2026-12-26. `--check` does not need the byte index.
 
 ## Reproduce
 
