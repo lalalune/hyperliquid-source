@@ -92,7 +92,7 @@ def _checked_bytes(value):
     if type(value) in (bytes, bytearray):
         return bytes(value)
     if type(value) is memoryview and value.ndim == 1 \
-            and value.c_contiguous:
+            and value.c_contiguous and value.itemsize == 1:
         return value.tobytes()
     raise ValueError("message must be a contiguous byte buffer")
 
