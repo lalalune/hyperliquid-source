@@ -377,6 +377,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex and window[pos + (2 if byte == 0xC4 else 1)] == 0xD7 and (byte == 0xC5 or window[pos] & 0x1F == 0x01) and window[pos + (1 if byte == 0xC4 else 0)] & 0x07 == 0x01 and window[pos + (1 if byte == 0xC4 else 0)] & 0x78 == 0x78:
+        # AVX VEX.128 move byte sign mask
+        # to GPR (VEX.128.66.0F.W0/W1 D7 /r
+        # vpmovmskb; L=1 is the separate
+        # ymm form, pp none/F3/F2 and
+        # m-mmmm 0F38/0F3A are rejected,
+        # VEX.vvvv must be 1111 (native
+        # #UD otherwise), any legacy
+        # prefix or REX before the VEX
+        # prefix is rejected, and there
+        # is no EVEX form): dest GPR in
+        # ModRM reg field (VEX.R
+        # inverted, in the 2-byte VEX
+        # second byte or 3-byte first
+        # payload byte), source xmm in
+        # r/m (VEX.B inverted, 3-byte
+        # form only; mod must be 3, a
+        # memory source is #UD).  The
+        # 2-byte VEX form (which the
+        # assembler emits for r32) has
+        # no W bit and is r32; in the
+        # 3-byte form VEX.W selects
+        # r64 (W=1) versus r32 (W=0).
+        # L must be 0.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        if byte == 0xC4:
+            vex_b = 0 if window[pos] & 0x20 else 8
+            wide_gpr = bool(window[pos + 1] & 0x80)
+            pos += 3
+        else:
+            vex_b = 0
+            wide_gpr = False
+            pos += 2
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmovmskb memory operand at %#x" % va)
+        return finish("vpmovmskb", ("r", reg | vex_r), ("x", rm | vex_b), 8 if wide_gpr else 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1491,22 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovmskb":
+            # AVX VEX.128 move byte sign
+            # mask to GPR (VEX.128.66.0F
+            # D7 /r): dest bit i is the
+            # sign bit of byte i of the
+            # source xmm (row.b), bits
+            # 16-31/63 are zero, and the
+            # write zero-extends into the
+            # full GPR for both the r32
+            # (W=0 / 2-byte VEX) and r64
+            # (W=1) forms (put with width
+            # >= 4).  Source is unchanged.
+            # Native-verified incl. W=1
+            # and zero-extension.
+            data = self.xmm[row.b[1]].to_bytes(16, "little")
+            self.put(row.a, row.width, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
