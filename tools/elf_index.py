@@ -222,8 +222,15 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
         writer.writerow(['index', 'start_va', 'fde_va', 'section', 'next_index_upper_bound_va'])
         for row in entries:
             writer.writerow([row['index'], hex(row['start']), hex(row['fde']), row['section'], hex(row['next_index_upper_bound'])])
+    # The summary's executable sections are the loaded executable image
+    # unwind_index measured: a non-alloc or NOBITS section carrying the
+    # exec flag holds no file bytes an unwind start could name, so
+    # listing it attested to executable bytes that are not there.
     summary = {'binary_sha256': hashlib.sha256(data).hexdigest(), 'unwind_entries': len(entries),
-               'unique_starts': len({e['start'] for e in entries}), 'executable_sections': [s for s in secs if s['flags'] & _SHF_EXECINSTR],
+               'unique_starts': len({e['start'] for e in entries}), 'executable_sections': [s for s in secs
+                                        if s['type'] != _SHT_NOBITS
+                                        and s['flags'] & _SHF_ALLOC
+                                        and s['flags'] & _SHF_EXECINSTR],
                'limitations': 'Unwind index entries are not a complete function census. The next-index upper bound is not a decoded FDE function extent. No component ownership or equivalence is established.'}
     summary_path.write_bytes((json.dumps(summary, indent=2) + '\n').encode())
     return summary
