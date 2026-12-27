@@ -134,6 +134,27 @@ class Layout:
         self.mem.write(leaf + 0x2F6, 2, len(keys))
         self.words(at, NICHE, leaf if keys else 0, 0, len(keys))
 
+    def spot(self, at, state):
+        """The count of tokens, and the balances (total, hold, entry notional) of each user by token."""
+        for count, in state.rows("tokens"):
+            self.mem.write(at + 0x38, 8, int(count))
+        users = {}
+        for who, *row in state.rows("balance"):
+            users.setdefault(bytes.fromhex(who), []).append(struct.pack("<4Q", *map(int, row)))
+        rows = [struct.pack("<4Q", len(r), self.block(b"".join(sorted(r))), 0, len(r)).ljust(0x58, b"\0") + who for who, r in users.items()]
+        self.index(at + 0x370, rows, 0x70, 0x58)
+
+    def free_stake(self, at, state):
+        """What a user has left to stake, and its withdrawals on the way (wei, count)."""
+        for place, kind, keys_at, len_at, values_at in ((0x228, "free", 0x110, 0x1EE, 8), (0x268, "pending", 0xB8, 0x196, 0)):
+            rows = state.rows(kind)
+            node = self.block(b"", 0x400)
+            W.tree(self.mem, at + place, node, len(rows))
+            if rows:
+                size = 3 if kind == "free" else 2
+                values = [struct.pack("<%dQ" % size, *(list(map(int, r[1:])) + [0, 0])[:size]) for r in rows]
+                W.leaf(self.mem, node, [bytes.fromhex(r[0]) for r in rows], keys_at, len_at, values, values_at)
+
     def stakes(self, at, state):
         users = {}
         for user, validator, wei, day, second, nano in state.rows("stake"):
@@ -247,7 +268,7 @@ CREATED = ["dex", asset(b"abc:FOO", 3, 1, 2, 10_500_000, 10_400_000), asset(b"ab
            "table 50 0:50:0", "table 51 0:7:0,500000:3:9",
            "dex", asset(b"q:Z", 21, 1), "table 50 0:50:0"]
 HELD = [account(USER, -1_234_567), position(USER, 0, 3, 7, entry=2_900), position(USER, 1, -2, 3, isolated=1, raw=20 * USD, entry=13 * USD, table=0),
-        position(USER, 2, 0, 9, isolated=1, table=50), position(USER, 5, 0, 12, table=49),
+        position(USER, 2, 0, 9, isolated=1, table=50), position(USER, 5, 0, 12, raw=77, table=49),
         account(OTHER, 50 * USD), position(OTHER, 0, -40, 40, isolated=1, raw=-5, entry=M64, table=40), account(THIRD, 0)]
 STAKES = [stake(USER, 9, 40), stake(USER, 3, 2, EPOCH - 1, 86_399, 999_000_000), stake(OTHER, 1, M64, EPOCH, 0, 999_999)]
 

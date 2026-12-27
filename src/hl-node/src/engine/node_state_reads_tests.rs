@@ -1,5 +1,6 @@
 //! The read precompiles on the states of `RE-011-i3918-node-state-reads/vectors.txt`, where the callbacks of #115 ran
 //! on the same states in the interpreter of that packet.
+//! `chains.txt` there has blocks of the EVM whose contracts call them.
 
 use std::collections::BTreeMap;
 
@@ -12,6 +13,11 @@ use evm::{ReadPrecompileOutput, dispatch_read_precompile};
 use node115_staking::JailingTime;
 use node115_staking::delegation::UserDelegation;
 
+use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+use evm::system_transactions::{Erc20Transfer, TransferData};
+use evm::{EvmAccountRecord, U256, keccak256};
+use node115_staking::withdrawal_queue::PendingWithdrawalSummary;
+
 use super::read_precompiles::ReadPrecompiles;
 use super::*;
 use crate::leverage::Choice;
@@ -19,6 +25,7 @@ use crate::perp_deploy::{Deployment, margin_tables};
 use crate::perp_ledger::PerpMarket;
 use crate::trades::{Held, TradeTerms, Trading};
 
+const CHAINS: &str = include_str!("../../../../research/work-items/RE-011-i3918-node-state-reads/chains.txt");
 const VECTORS: &str = include_str!("../../../../research/work-items/RE-011-i3918-node-state-reads/vectors.txt");
 
 pub(super) fn bytes(text: &str) -> Vec<u8> {
@@ -68,6 +75,21 @@ fn change(engine: &mut NodeEngine, dexes: usize, f: &[&str]) {
         // A move of 0 cents leaves a row (`Coverage::has_row`).
         "user" => {
             ledgers.claims.values.insert(address(f[1]), 0);
+        }
+        "tokens" => {
+            let token = SpotTokenSpec { name: "T".into(), sz_decimals: 0, wei_decimals: 8 };
+            ledgers.spot.tokens = vec![token; number(f[1])];
+        }
+        "balance" => {
+            let row = SpotBalance { total: number(f[3]), hold: number(f[4]), entry_ntl: number(f[5]) };
+            ledgers.spot.user_states.entry(address(f[1])).or_default().insert(number(f[2]), row);
+        }
+        "free" => {
+            ledgers.withdrawals.user_balances.insert(address(f[1]), number(f[2]));
+        }
+        "pending" => {
+            let row = PendingWithdrawalSummary { pending_wei: number(f[2]), pending_count: number(f[3]) };
+            ledgers.withdrawals.pending_by_user.insert(address(f[1]), row);
         }
         "dex" if dexes > 1 => {
             let deployment = ledgers.deployment.get_or_insert_with(|| Deployment::new(deployment_tests::inputs(), None));
@@ -125,7 +147,7 @@ fn change(engine: &mut NodeEngine, dexes: usize, f: &[&str]) {
                 entry_value: number(f[10]),
             };
             // A leverage that was only chosen has no row in the state of trades.
-            if held.size != 0 || held.entry_value != 0 {
+            if [held.size, held.isolated_balance, held.entry_value as i64] != [0; 3] {
                 ledgers.perps.trading.get_or_insert_with(trading).hold(user, asset, held);
             }
         }
@@ -291,4 +313,168 @@ fn with_child(child: [u8; 20]) -> crate::sub_accounts::SubAccounts {
     let mut rows = Vec::new();
     crate::ledgers::put(&mut rows, vec![([0x99u8; 20], vec![(child, ("child".to_string(), 150u64))])]);
     crate::sub_accounts::SubAccounts::decode(&mut rows.as_slice()).unwrap()
+}
+
+fn wide(text: &str) -> [u8; 32] {
+    bytes(&format!("{text:0>64}")).try_into().unwrap()
+}
+
+/// A queued transfer with data, whose gas limit is that of the row.
+fn transfer(f: &[&str]) -> Erc20Transfer {
+    Erc20Transfer {
+        wei: U256::from_be_bytes(wide(f[1])),
+        token: number(f[2]),
+        system_address: address(f[3]),
+        contract: address(f[4]),
+        user: address(f[5]),
+        data: Some(TransferData {
+            recipient: wide(f[6]),
+            gas_limit: number(f[7]),
+            nonce: number(f[8]),
+            chain: number(f[9]),
+            data: bytes(f[10]),
+        }),
+    }
+}
+
+/// The next L1 block without actions, at a time in seconds. Its end builds the block of one lane, or none.
+fn l1_block(node: &mut NodeEngine, seconds: u64, big: Option<bool>, erc20: Vec<Erc20Transfer>) -> Result<(), EngineError> {
+    let guard = |lane| BucketGuard { bucket_millis: 1_000, last_bucket: seconds - u64::from(big == Some(lane)) };
+    let (small_guard, big_guard) = (guard(false), guard(true));
+    node.set_l1_to_evm(Some(L1ToEvm { enabled: true, erc20, small_guard, big_guard, ..Default::default() }));
+    let height = node.latest_height() + 1;
+    let tx_payload = block_actions::encode_payload(seconds * 1_000, &[]).unwrap();
+    node.apply_block(NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).map(drop)
+}
+
+fn hex(data: &[u8]) -> String {
+    data.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// The end of the L1 block builds each block from the queued rows, and the contract finds what it finds in #115:
+/// replies, gas, warm addresses and, for `0x0809`, the height of that L1 block.
+#[test]
+fn contracts_in_a_block_read_the_state_of_the_l1() {
+    let (mut node, mut name, mut dexes, mut height) = (engine("chains"), "", 0, 0);
+    let (mut queue, mut systems, mut slots) = (Vec::new(), Vec::new().into_iter(), BTreeMap::new());
+    let mut compared = [0; 4];
+    let stored = |node: &NodeEngine| -> BTreeMap<_, _> {
+        node.evm_state().storage().filter(|(_, value)| **value != [0; 32]).map(|(key, value)| (*key, *value)).collect()
+    };
+    for line in CHAINS.lines() {
+        let f: Vec<_> = line.split(' ').collect();
+        match f[0] {
+            "chain" => {
+                assert_eq!(stored(&node), slots, "{name}");
+                (name, dexes, height) = (f[1], 0, 0);
+                slots.clear();
+                // The chain ID of the target's blocks is 999.
+                node = engine(name);
+                node.chain = ChainName::Mainnet;
+                node.install_evm_system_contracts();
+                compared[0] += 1;
+            }
+            "core" => {
+                dexes += usize::from(f[1] == "dex");
+                change(&mut node, dexes, &f[1..]);
+            }
+            "a" => {
+                let who = address(f[1]);
+                let mut state = node.evm_state_mut();
+                // The code of a system contract is not in the chains.
+                let code_hash = if f[4] == "system" {
+                    state.account(&who).unwrap().code_hash
+                } else {
+                    let code = bytes(f[4]);
+                    state.insert_code(keccak256(&code), code.clone());
+                    keccak256(&code)
+                };
+                state.set_account(who, EvmAccountRecord { nonce: number(f[2]), balance: number(f[3]), code_hash });
+            }
+            "erc20" => queue.push(transfer(&f)),
+            "height" => height = number(f[1]),
+            "block" => {
+                let seconds = number(f[2]);
+                while node.latest_height() + 1 < height {
+                    l1_block(&mut node, seconds - 1, None, Vec::new()).unwrap();
+                }
+                if node.evm_head() == 0 {
+                    // The parent is the empty header that the target's state begins with.
+                    node.evm_state_mut().record_block_hash(0, wide(f[6]));
+                }
+                l1_block(&mut node, seconds, Some(f[1] == "1"), std::mem::take(&mut queue)).unwrap();
+                assert_eq!(node.latest_height(), height, "{name}");
+                let block = node.evm_block_at(node.evm_head()).unwrap();
+                let got = format!(
+                    "{} {} {} {} {} {}",
+                    f[2], block.number, block.base_fee_per_gas, block.gas_used, hex(&block.parent_hash), hex(&block.hash)
+                );
+                assert_eq!(got, f[2..].join(" "), "{name}");
+                systems = block.system_transactions.clone().into_iter();
+                compared[1] += 1;
+            }
+            // Success and gas are not stored. The contract stores what depends on them.
+            "system" => {
+                let tx = systems.next().unwrap();
+                let got = [hex(&tx.from), hex(&tx.to.unwrap()), tx.nonce.to_string(), tx.gas.to_string()];
+                assert_eq!((&got[..], hex(&tx.input)), (&f[1..5].iter().map(|x| x.to_string()).collect::<Vec<_>>()[..], f[6].into()));
+                assert_eq!(f[7], "1", "{name}");
+                compared[2] += 1;
+            }
+            "S" => {
+                let (key, value) = ((address(f[1]), wide(f[2])), wide(f[3]));
+                if height == 0 {
+                    node.evm_state_mut().sstore(key.0, key.1, value);
+                } else {
+                    assert_eq!(hex(&node.evm_state().storage_peek(&key.0, &key.1)), hex(&value), "{name}: {line}");
+                    compared[3] += 1;
+                }
+                if value == [0; 32] { slots.remove(&key) } else { slots.insert(key, value) };
+            }
+            "A" => {
+                let account = node.evm_state().account(&address(f[1])).unwrap();
+                assert_eq!((account.nonce, account.balance), (number(f[2]), number(f[3])), "{name}: {line}");
+            }
+            "count" => {}
+            other => panic!("{other}"),
+        }
+    }
+    assert_eq!(stored(&node), slots, "{name}");
+    // Chains, blocks, system transactions, and slots after a block.
+    assert_eq!(compared, [6, 8, 8, 151]);
+}
+
+/// #115 has the state for every read. This node refuses the L1 block instead of going on with a wrong one.
+#[test]
+fn a_block_with_a_read_without_an_answer_is_refused() {
+    const CONTRACT: [u8; 20] = [0xc2; 20];
+    let mut node = engine("unanswered");
+    node.install_evm_system_contracts();
+    node.ledgers.perps.markets.push(market("BTC"));
+    let on_evm = [0x31; 20];
+    node.evm_state_mut().set_account(on_evm, EvmAccountRecord { nonce: 1, ..Default::default() });
+    // STATICCALL with the address as its one word. `end` is the code behind it.
+    let asks = |suffix: u16, who: &[u8; 20], end: &str| {
+        bytes(&format!("73{}5f525f5f60205f61{suffix:04x}5afa{end}", hex(who)))
+    };
+    let row = transfer(&["", "1", "5", &"05".repeat(20), &hex(&CONTRACT), &"06".repeat(20), "0", "100000", "0", "0", "-"]);
+    let mut seconds = 1_775_000_000;
+    let mut run = |node: &mut NodeEngine, code: Vec<u8>| {
+        seconds += 1;
+        node.evm_state_mut().set_contract(CONTRACT, keccak256(&code), code);
+        let before = (node.evm_state().clone(), node.evm_head(), node.latest_height());
+        let result = l1_block(node, seconds, Some(false), vec![row.clone()]).map_err(|error| error.to_string());
+        let after = (node.evm_state().clone(), node.evm_head(), node.latest_height());
+        assert_eq!(result.is_err(), before == after);
+        result.err()
+    };
+    let refused = "block refused: a block of the EVM uses a read precompile without an answer here";
+    // A token record, also if the transaction is undone, and a user that only the EVM knows.
+    for code in [asks(0x080c, &[0; 20], "00"), asks(0x080c, &[0; 20], "5f5ffd"), asks(0x0810, &on_evm, "00")] {
+        assert_eq!(run(&mut node, code).as_deref(), Some(refused));
+    }
+    // The input is wrong before any state is looked at, and nobody knows the last user.
+    for code in [asks(0x080c, &[1; 20], "00"), asks(0x0810, &[0x32; 20], "00")] {
+        assert_eq!(run(&mut node, code), None);
+    }
 }

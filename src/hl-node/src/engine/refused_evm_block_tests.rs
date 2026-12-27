@@ -93,6 +93,21 @@ fn state(due: [bool; 2], fails: bool) -> L1ToEvm {
     }
 }
 
+const READER: [u8; 20] = [0xcc; 20];
+
+/// A token whose contract asks `0x080c` for a token record, which hl-node does not have.
+fn state_with_read(due: [bool; 2]) -> L1ToEvm {
+    let row = evm::system_transactions::Erc20Transfer {
+        wei: evm::U256::from_u64(1),
+        token: 5,
+        system_address: [5; 20],
+        contract: READER,
+        user: [8; 20],
+        data: None,
+    };
+    L1ToEvm { erc20: vec![row], ..state(due, false) }
+}
+
 struct Failing;
 
 impl ShardKvStore for Failing {
@@ -118,6 +133,9 @@ fn a_block_refused_by_the_evm_changes_nothing() {
     engine.evm_state_mut().set_account(FULL, supply.clone());
     supply.balance = 1_000;
     engine.evm_state_mut().set_account([0x22; 20], supply);
+    // STATICCALL with one word of zeros.
+    let code = vec![0x5f, 0x5f, 0x60, 0x20, 0x5f, 0x61, 0x08, 0x0c, 0x5a, 0xfa, 0x00];
+    engine.evm_state_mut().set_contract(READER, evm::keccak256(&code), code);
     engine.apply_block(block(1, 0)).unwrap();
 
     let (small, big) = (Some(EvmBlockKind::Small), Some(EvmBlockKind::Big));
@@ -127,6 +145,8 @@ fn a_block_refused_by_the_evm_changes_nothing() {
         ("an action, small block", state([true, false], false), small, "is not implemented"),
         ("an action, big block", state([false, true], false), big, "is not implemented"),
         ("only the second block fails", state([true, true], false), big, "is not implemented"),
+        ("a read without an answer, small block", state_with_read([true, false]), None, "without an answer"),
+        ("a read without an answer, big block", state_with_read([false, true]), None, "without an answer"),
         ("the store fails", state([true, true], false), None, "no room"),
     ];
     let mut changed = Vec::new();

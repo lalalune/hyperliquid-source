@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""RE-011 #3918: what the read precompiles of node #115 give for a state.
+"""RE-011 #3918: what the read precompiles of node #115 give for a state, and that the blocks of the EVM use them.
 
-Runs the callbacks (reads.py) in the interpreter, compares their replies with vectors.txt and changes one byte of the
-target at a time. The pinned ELF is read as data and never executed. Prints observations.txt. `--write` replaces
-vectors.txt.
+Runs the callbacks (reads.py) and chains of blocks whose token contracts call them (blocks.py) in the interpreter,
+compares the results with vectors.txt and chains.txt, and changes one byte of the target at a time. The pinned ELF is
+read as data and never executed. Prints observations.txt. `--write` replaces vectors.txt and chains.txt.
 """
 import collections
 import importlib.util
@@ -12,6 +12,7 @@ import struct
 import sys
 
 import reads as R
+import blocks as B
 
 HERE, X, require = R.HERE, R.X, R.require
 READS = (
@@ -101,6 +102,7 @@ def main():
             changed = "stopped: %s" % str(stop)[:50]
         require(changed, "control " + name)
         print("%#x %s: %s" % (va, name, "replies differ" if changed is True else changed))
+    B.main(img, compare)
 
 
 if __name__ == "__main__":

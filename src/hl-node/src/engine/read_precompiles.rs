@@ -1,16 +1,16 @@
-//! What the HyperEVM read precompiles find during `eth_call` and `eth_estimateGas`: the state of the
-//! node, as in #115 (`0x433dc40`, `RE-012-i11361-simulation-reads`). `0x0800` (`0x38e1060`), `0x0801`
-//! (`0x38e4880`), `0x0803` (`0x38df640`), `0x0804` (`0x38e1760`), `0x0805` (`0x38e7c90`), `0x0806`
-//! (`0x38e76f0`), `0x0807` (`0x38e8e40`), `0x0809` (`0x38e3b40`), `0x080a` (`0x38e5070`), `0x080f`
-//! (`0x38e2e10`), `0x0810` (`0x38e3cf0`) and `0x0813` (`0x38e41f0`) are answered here
-//! (`RE-011-i3918-node-state-reads`).
+//! What the HyperEVM read precompiles find during `eth_call` and `eth_estimateGas` and in the blocks of
+//! the EVM: the state of the node, as in #115 (`0x433dc40`, `RE-012-i11361-simulation-reads`). `0x0800`
+//! (`0x38e1060`), `0x0801` (`0x38e4880`), `0x0803` (`0x38df640`), `0x0804` (`0x38e1760`), `0x0805`
+//! (`0x38e7c90`), `0x0806` (`0x38e76f0`), `0x0807` (`0x38e8e40`), `0x0809` (`0x38e3b40`), `0x080a`
+//! (`0x38e5070`), `0x080f` (`0x38e2e10`), `0x0810` (`0x38e3cf0`) and `0x0813` (`0x38e41f0`) are
+//! answered here (`RE-011-i3918-node-state-reads`).
 
 use std::cell::Cell;
 
 use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
 use dex_registry::registry::PerpDexSlot;
-use evm::ReadPrecompileProvider;
 use evm::system::IntegerReadInput;
+use evm::{EvmStateAdapter, ReadPrecompileProvider};
 
 use super::NodeEngine;
 use crate::leverage::MAX_WITHOUT_TIERS;
@@ -88,13 +88,23 @@ impl<'a> Dex<'a> {
 
 pub(crate) struct ReadPrecompiles<'a> {
     engine: &'a NodeEngine,
+    /// Of the last block, or of the one whose end builds a block of the EVM.
+    height: u64,
+    /// The accounts of the EVM, which the engine is without while it builds a block.
+    evm: &'a EvmStateAdapter,
     /// A read that this node has no answer to, which #115 would have answered.
     missing: Cell<bool>,
 }
 
 impl<'a> ReadPrecompiles<'a> {
     pub(crate) fn new(engine: &'a NodeEngine) -> Self {
-        Self { engine, missing: Cell::new(false) }
+        Self::in_block(engine, engine.latest_height(), engine.evm_state())
+    }
+
+    /// For a block of the EVM at the end of the L1 block `height`. #115 has written that height at the start of
+    /// the L1 block (`0x2bdf270`). `evm` is the state of the EVM before the L1 block.
+    pub(super) fn in_block(engine: &'a NodeEngine, height: u64, evm: &'a EvmStateAdapter) -> Self {
+        Self { engine, height, evm, missing: Cell::new(false) }
     }
 
     pub(crate) fn missing(&self) -> bool {
@@ -218,13 +228,13 @@ impl<'a> ReadPrecompiles<'a> {
             (0x0805, _) => Some(words(engine.delegator_wei(&user()))),
             (0x0806, Some(IntegerReadInput::Index(asset))) => self.asset(asset.into())?.map(|(_, a)| words([a.mark_px])),
             (0x0807, Some(IntegerReadInput::Index(asset))) => self.asset(asset.into())?.map(|(_, a)| words([a.oracle_px])),
-            (0x0809, _) => Some(words([engine.latest_height()])),
+            (0x0809, _) => Some(words([self.height])),
             (0x080a, Some(IntegerReadInput::Index(asset))) => self.asset_info(asset.into())?,
             (0x080f, _) => {
                 let dex = u32::from_be_bytes(input[28..32].try_into().expect("a word"));
                 self.margin_summary(dex.into(), &user_in(1))?
             }
-            (0x0810, _) => engine.has_user_row(&user()).map(|exists| words([exists.into()])),
+            (0x0810, _) => engine.has_user_row(&user(), self.evm).map(|exists| words([exists.into()])),
             _ => None,
         })
     }

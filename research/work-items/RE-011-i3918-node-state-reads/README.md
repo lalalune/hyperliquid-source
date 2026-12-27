@@ -5,14 +5,15 @@
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
 - Source commit / reference commit: based on `origin/main` `33e378f808`. No external code is used.
-- Claim status: observation for `observations.txt` and `vectors.txt`; inference where labelled.
-- Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`, and the same
-  in `hl-node` for `eth_call` and `eth_estimateGas`.
+- Claim status: observation for `observations.txt`, `vectors.txt` and `chains.txt`; inference where labelled.
+- Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`; the read
+  context of the blocks of the EVM; the same in `hl-node` for `eth_call`, `eth_estimateGas` and the blocks that it builds.
 - Scope excluded: the reads that `hl-node` does not answer (below), and every progress gate. No byte window is registered.
 
 ## Question
 
-Which state do these reads need, and when can `hl-node` answer them from its own?
+Which state do these reads need, when can `hl-node` answer them from its own, and what do contracts find that a block of the EVM
+calls? `hl-node` built its blocks without any read precompile, so a contract that used one got an empty reply and no error.
 
 ## Method
 
@@ -20,6 +21,11 @@ Which state do these reads need, and when can `hl-node` answer them from its own
 `0x646e4e0` on them. The machine and the read context are those of
 [RE-012-i11361-simulation-reads](../RE-012-i11361-simulation-reads/README.md). Nothing is executed natively. `vectors.txt` has the
 states as text and 866 calls with the replies of #115. The unit test in `hl-node` builds its ledgers from the same text.
+
+`blocks.py` fills the L1 state of the chains of
+[RE-011-i3918-system-transactions](../RE-011-i3918-system-transactions/README.md), where the block builder `0x29a6b90` runs whole. The
+contract of a token asks the precompiles while it receives a transfer, and stores the replies and the gas of each call.
+`chains.txt` has six such chains with eight blocks.
 
 ## Observations
 
@@ -46,11 +52,34 @@ DEX or an asset fails with `Asset N is out of range.`, in 0x080f a missing DEX w
 
 Gas is 1,000 and 33 for each byte of input and output. It is asked for the input before the state is read, and again with the output.
 
+**Blocks.** `0x2c71250`, which the end of an L1 block calls for each block of the EVM, gives the builder the addresses of its own live
+state (`0x2c712c0..0x2c71310`): the parameters of `eth_call`, in the layout of the exchange. So a contract sees the state after the actions
+of the L1 block.
+
+- A system transaction reaches the read precompiles, with CALL, STATICCALL and DELEGATECALL. `0x0809` gives the word at +0x28, whatever
+  the number of the EVM block is.
+- `0x0800`, `0x0801`, `0x0809` and `0x0814` are warm from the start: BALANCE costs 100 at the first use, as at the second. `0x0815` and `0x07ff`
+  are accounts like others. The first use costs 2,600, and a call of `0x0815` succeeds with an empty reply.
+- A read that fails, or has too little gas, takes all the gas of the call and returns nothing.
+
+Static reading: the height at +0x28 is that of the L1 block being applied. The start of the block adds one to it
+([`0x2bdf270`](../RE-010-node115-begin-block-identity/README.md)), the actions follow, then the end
+([order](../RE-009-i3923-apply-block-pair-115/README.md)). The worker that calls the end `0x2c71eb0` prints `applied block` with that word
+[right after it](../RE-009-node115-abci-applied-height/README.md).
+
 ## Implementation
 
 `src/hl-node/src/engine/read_precompiles.rs` answers twelve of the 21 reads: `0x0800`, `0x0801` (not for outcome assets), `0x0803` to `0x0807`,
 `0x0809`, `0x080a`, `0x080f`, `0x0810` and `0x0813`. The first DEX is in the perp ledger, created ones are in the deployment ledger. Before,
 `0x0806` and `0x0807` failed for every asset of a created DEX with the text for a missing one.
+
+`NodeEngine::build_due_evm_blocks` gives the builder the same reads, with the height of the L1 block that it ends. `latest_height()` still
+is one less there. If a contract uses a read without an answer, also in a call that is undone, the node refuses the L1 block and puts everything
+back. #115 never does that. It is the rule of `hl-node` for state that it lacks, and the alternative would be a wrong state.
+
+The unit test `contracts_in_a_block_read_the_state_of_the_l1` applies an L1 block for each block of `chains.txt`. The hash, the system
+transactions, the nonces and all 151 slots are those of #115, and so is the gas, which the contract stored. A test in
+`tests/class_transfer.rs` does it with a signed `spotSend`, whose contract reads the balance that the transfer has left.
 
 `NodeEngine::has_user_row` decides about `0x0810` with the rule that `userRole` already had
 ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)): a recorded row, the mark of an unpaid account or a sub-account
@@ -67,26 +96,32 @@ Python 3 with capstone 5.0.7, the pinned binary in `artifacts/node/115/hl-node`,
 ```sh
 p=research/work-items/RE-011-i3918-node-state-reads
 python3 -B $p/verify.py | diff -u $p/observations.txt -      # one to three minutes, one core
-CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib node_state_reads
-CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context --test activation_fee
+CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- node_state_reads refused_evm_block
+CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context --test activation_fee --test class_transfer
+bash $p/controls.sh                                          # 27 builds of hl-node
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py` changes one byte of the target in 14 places. `offline.log` has the results.
+`verify.py` changes one byte of the target in 18 places, and `controls.sh` puts 27 faults into the Rust source, one at a time.
+`offline.log` has the results.
 
 ## Limitations
 
-- Not answered, so the request ends with -32000: `0x0802` (vault equity), `0x0808`, `0x080b`, `0x080c`, `0x080d` and `0x080e` (spot prices, pairs, token
-  records and supply, best prices), `0x0811` and `0x0812` (lending), `0x0814` (not understood), and `0x0801` for outcome assets.
+- Not answered, so a request ends with -32000 and a block is refused: `0x0802` (vault equity), `0x0808`, `0x080b`, `0x080c`, `0x080d` and `0x080e` (spot
+  prices, pairs, token records and supply, best prices), `0x0811` and `0x0812` (lending), `0x0814` (not understood), and `0x0801` for outcome
+  assets.
 - Assumption of `hl-node`, not seen in #115: no market of the first DEX has a margin mode but the normal one. `PerpMarket` has no field for it, so
   the last word of `0x080a` and of a default position is 0 there.
 - `hl-node` keeps no account on a created DEX, so positions there are the default and summaries are zero. Its block actions still reject an
-  `updateLeverage` or an order for such an asset with the tag of a missing market (`0x64`), where the resolver of #115 (`0x46aac00`) finds the market. After such
-  an action the state differs from that of #115, and so do these two reads.
+  `updateLeverage` for such an asset with the tag of a missing market (`0x64`), where the resolver of #115 (`0x46aac00`) finds the market.
+  After such an action the state differs from that of #115, and so can these reads.
 - `hl-node` does not say whether a vault, an agent, a staker, a validator or an account of the EVM without a recorded row has one.
   It does not know what their creation did to the table, so `0x0810` has no answer for them.
 - An answer 1 is wrong if #115 removes rows. No removal is known, but none was ruled out.
 - `hl-node` does not keep the set of disabled precompiles. It takes none as disabled.
 - `0x080f` was compared on 28 accounts with up to four positions. A value beyond 64 bits was not tried.
 - A margin table that the DEX does not have stops `0x080a` and the default of `0x0813` with a panic. `hl-node` gives no answer.
+- `hl-node` builds blocks only with a filled `L1ToEvm`, which neither a genesis nor a state file gives yet. Its pools are empty, so the only
+  transactions are those of queued transfers.
+- The order of the calls at the start and the end of an L1 block is static reading. The chains set the height themselves.
 - The states, contracts and tokens are small and made up.
