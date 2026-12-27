@@ -11,6 +11,18 @@ sys.path.insert(0, str(ROOT / "tools"))
 from bole_rate115 import SHA256, load_image
 from byte_progress import require
 
+EXPECTED_BEFORE_VERIFIER_TXT_EXACT = ['7f6aead7b6e6c81935e4661874e0cfb78dcf1e76950173873192a509aa968d54  work/clock-builder-copy/cxx.txt', '7f6aead7b6e6c81935e4661874e0cfb78dcf1e76950173873192a509aa968d54  work/clock-builder-copy/rust-0.txt', '7f6aead7b6e6c81935e4661874e0cfb78dcf1e76950173873192a509aa968d54  work/clock-builder-copy/rust-3.txt', '7f6aead7b6e6c81935e4661874e0cfb78dcf1e76950173873192a509aa968d54  work/clock-builder-copy/model.txt', '231 tests passed, 0 failed', 'gate spots checked: 0x5fcdfad, 0x5fd4895, 0x5fd4c99', 'FAIL: model build_record mismatch']
+
+def before_verifier_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BEFORE_VERIFIER_TXT_EXACT else 'before-verifier.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if before_verifier_txt_exact_mismatch(open(_exact_dir / 'before-verifier.txt').read().splitlines()):
+    raise AssertionError('before-verifier.txt exact mismatch')
+
+
 image = load_image()
 print("node #115", SHA256)
 decoder = Cs(CS_ARCH_X86, CS_MODE_64)
