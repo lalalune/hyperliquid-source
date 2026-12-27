@@ -1269,7 +1269,8 @@ impl NodeEngine {
         if self.ledgers.l1_validators.unpaid.contains(address) {
             return Some(true);
         }
-        // `0x285d0bd` adds one for a new sub-account. Those of a state file were made elsewhere.
+        // `0x285d0bd` adds one for a new sub-account. An older ledger file has the sub-account without it.
+        // Those of a state file were made elsewhere.
         if self.ledgers.started.is_none() && self.ledgers.sub_accounts.owner(address).is_some() {
             return Some(true);
         }
@@ -1281,13 +1282,16 @@ impl NodeEngine {
 
     /// Whether this node knows `address` from something that it can have got without a recorded row: a
     /// genesis payout, a fee share, stake, the work of a validator, a vault, an agent, or a credit from the EVM.
+    /// A volume of trades is a word of the perp or spot account in #115 (+0x50, +0x40). Here it can be without one.
     fn is_mentioned(&self, address: &[u8; 20], evm: &EvmStateAdapter) -> bool {
-        let Ledgers { perps, spot, validators, .. } = &self.ledgers;
+        let Ledgers { perps, spot, spot_trades, validators, .. } = &self.ledgers;
         let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
         perps.balances.contains_key(address)
             || spot.user_states.contains_key(address)
             || perps.leverages.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
             || perps.reserved_margin(address) != 0
+            || perps.trading.as_ref().is_some_and(|trading| trading.volume(address) != 0)
+            || spot_trades.volumes.contains_key(address)
             || self.delegator_wei(address) != [0; 4]
             || self.ledgers.l1_validators.mentions(address)
             || validators.validators.iter().any(signs)

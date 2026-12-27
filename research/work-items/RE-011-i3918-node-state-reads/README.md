@@ -4,10 +4,12 @@
   [#11361](https://github.com/lalalune/hyperliquid-source/issues/11361)).
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-- Source commit / reference commit: based on `origin/main` `33e378f808`. No external code is used.
-- Claim status: observation for `observations.txt`, `vectors.txt` and `chains.txt`; inference where labelled.
-- Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`; the read
-  context of the blocks of the EVM; the same in `hl-node` for `eth_call`, `eth_estimateGas` and the blocks that it builds.
+- Source commit / reference commit: written on `origin/main` `33e378f808`, then merged with `7b14c9361d` and checked again there. No
+  external code is used.
+- Claim status: observation for `observations.txt`, `vectors.txt`, `chains.txt` and `orders.txt`; inference where labelled.
+- Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`; the replies of
+  `0x0800`, `0x0801`, `0x0803`, `0x080f` and `0x0813` after orders; the read context of the blocks of the EVM; the same in `hl-node`
+  for `eth_call`, `eth_estimateGas` and the blocks that it builds.
 - Scope excluded: the reads that `hl-node` does not answer (below), and every progress gate. No byte window is registered.
 
 ## Question
@@ -26,6 +28,12 @@ states as text and 866 calls with the replies of #115. The unit test in `hl-node
 [RE-011-i3918-system-transactions](../RE-011-i3918-system-transactions/README.md), where the block builder `0x29a6b90` runs whole. The
 contract of a token asks the precompiles while it receives a transfer, and stores the replies and the gas of each call.
 `chains.txt` has six such chains with eight blocks.
+
+`orders.py` takes the rigs of [RE-010-i3919-spot-orders-in-blocks](../RE-010-i3919-spot-orders-in-blocks/README.md) and
+[RE-010-i3919-builder-fees-in-blocks](../RE-010-i3919-builder-fees-in-blocks/README.md), which run whole order actions one after
+another on one exchange in memory. After each one the callbacks run on that same exchange, with the context of a block of the EVM.
+`orders.txt` has 15 of their scenarios with 196 operations and each reply that an operation changed. The rigs leave the largest
+leverage for a withdrawal (DEX +0x509) at 0, where `0x0803` would divide by it, so `orders.py` writes 10 there. Orders do not read it.
 
 ## Observations
 
@@ -62,6 +70,15 @@ of the L1 block.
   are accounts like others. The first use costs 2,600, and a call of `0x0815` succeeds with an empty reply.
 - A read that fails, or has too little gas, takes all the gas of the call and returns nothing.
 
+**After orders.** The reads find what an order has left at once, without a further step.
+
+- A resting bid adds price times lots of the quote token to the hold that `0x0801` returns, a resting ask its lots of the base token. The
+  total stays. A cancel or a fill takes the hold back. A fill moves the totals of both sides, less the fees, and the entry notional of
+  the base token. So a contract that wants the free balance has to subtract the second word from the first.
+- `0x0800` and `0x0813` give the size and entry value after each fill. The raw USD of an isolated position includes its fees, also that of a
+  builder. A resting order changes neither, and no word of `0x080f`. Only `0x0803` goes down, by the margin that the order holds.
+- A fee leaves the value and the raw USD of `0x080f` of the account that pays it. The replies for a builder do not change with its credit.
+
 Static reading: the height at +0x28 is that of the L1 block being applied. The start of the block adds one to it
 ([`0x2bdf270`](../RE-010-node115-begin-block-identity/README.md)), the actions follow, then the end
 ([order](../RE-009-i3923-apply-block-pair-115/README.md)). The worker that calls the end `0x2c71eb0` prints `applied block` with that word
@@ -81,13 +98,20 @@ The unit test `contracts_in_a_block_read_the_state_of_the_l1` applies an L1 bloc
 transactions, the nonces and all 151 slots are those of #115, and so is the gas, which the contract stored. A test in
 `tests/class_transfer.rs` does it with a signed `spotSend`, whose contract reads the balance that the transfer has left.
 
-`NodeEngine::has_user_row` decides about `0x0810` with the rule that `userRole` already had
-([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)): a recorded row, the mark of an unpaid account or a sub-account
-that this node created give 1. The answer is 0 only if every row since the first block was recorded and nothing in the ledgers names the
-address. Otherwise there is no answer.
+The unit test `reads_find_what_orders_have_left` runs the operations of `orders.txt` in blocks of `hl-node`, with the code that `main` has for
+spot orders and builder fees. After each one it asks for every user again: 3,288 replies are those of #115, so the holds, positions
+and totals that these blocks leave are what the reads expect.
 
-A node that started from a #115 state file has no balances, stakes or prices in its ledgers. It used to answer `0x0801`, `0x0803` and
-`0x0805` from the empty ones. Now only `0x0809`, and `0x0810` for a user of the file, get an answer there.
+`NodeEngine::has_user_row` decides about `0x0810` with the rule that `userRole` already had
+([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)): a recorded row or the mark of an unpaid account give 1.
+A new sub-account has a recorded row since [RE-010-i11358-sub-account-ust](../RE-010-i11358-sub-account-ust/README.md). One that this node
+created before, whose ledger file has no such row, gives 1 as well. The answer is 0 only if every row since the first block was recorded and
+nothing in the ledgers names the address. Otherwise there is no answer. The volume of trades names one too: `hl-node` keeps it apart from the
+accounts, and `spot_trades_mut` can give it to a node, but in #115 it is a word of the account (perp +0x50, spot +0x40).
+
+A node that started from a #115 state file has no balances, stakes or prices in its ledgers. It knows which accounts there are, their orders,
+the post-only period and their classes, but no amount. It used to answer `0x0801`, `0x0803` and `0x0805` from the empty ledgers. Now only
+`0x0809`, and `0x0810` for a user of the file, get an answer there.
 
 ## Reproduce
 
@@ -95,14 +119,14 @@ Python 3 with capstone 5.0.7, the pinned binary in `artifacts/node/115/hl-node`,
 
 ```sh
 p=research/work-items/RE-011-i3918-node-state-reads
-python3 -B $p/verify.py | diff -u $p/observations.txt -      # one to three minutes, one core
+python3 -B $p/verify.py | diff -u $p/observations.txt -      # one to four minutes, one core
 CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- node_state_reads refused_evm_block
 CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context --test activation_fee --test class_transfer
-bash $p/controls.sh                                          # 27 builds of hl-node
+bash $p/controls.sh                                          # 31 builds of hl-node
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py` changes one byte of the target in 18 places, and `controls.sh` puts 27 faults into the Rust source, one at a time.
+`verify.py` changes one byte of the target in 20 places, and `controls.sh` puts 31 faults into the Rust source, one at a time.
 `offline.log` has the results.
 
 ## Limitations
@@ -119,7 +143,9 @@ bash $p/controls.sh                                          # 27 builds of hl-n
   It does not know what their creation did to the table, so `0x0810` has no answer for them.
 - An answer 1 is wrong if #115 removes rows. No removal is known, but none was ruled out.
 - `hl-node` does not keep the set of disabled precompiles. It takes none as disabled.
-- `0x080f` was compared on 28 accounts with up to four positions. A value beyond 64 bits was not tried.
+- `0x080f` was compared on 28 accounts with up to four positions, and after orders in one market. A value beyond 64 bits was not tried.
+- `orders.txt` has limit orders on pairs against USDC and on one market of the first DEX. The spot orders that `hl-node` refuses, triggers,
+  liquidations and funding are not in it. The rigs run the action functions, not signed blocks.
 - A margin table that the DEX does not have stops `0x080a` and the default of `0x0813` with a panic. `hl-node` gives no answer.
 - `hl-node` builds blocks only with a filled `L1ToEvm`, which neither a genesis nor a state file gives yet. Its pools are empty, so the only
   transactions are those of queued transfers.

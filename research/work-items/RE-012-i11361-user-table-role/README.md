@@ -31,10 +31,10 @@ replies and three one-byte controls. `sites.tsv` is written by hand; `verify.py`
 of tokens without a known price now leave an entry of 0 cents.
 
 `missing` is answered only if every accrual was recorded since the first block, and nothing in the ledgers names
-the address: balances, leverages, resting orders, stake, validators, builder fees, EVM accounts and system
-addresses. Such an address may have a row from a call that `sites.tsv` lists as not recorded, so the request
-stays unanswered (500), as before. A new last section of the ledger file says whether accruals of 0 are in it.
-Older files are read as before and never give `missing`.
+the address: balances, leverages, resting orders, volumes of trades, stake, validators, vaults, agents, builder
+fees, EVM accounts and system addresses. Such an address may have a row from a call that `sites.tsv` lists as not
+recorded, so the request stays unanswered (500), as before. A new last section of the ledger file says whether
+accruals of 0 are in it. Older files are read as before and never give `missing`.
 
 ## Limits
 

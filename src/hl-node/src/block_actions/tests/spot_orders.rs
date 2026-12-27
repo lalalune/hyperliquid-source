@@ -13,11 +13,11 @@ use exchange::action_dispatch::{set_referrer, sub_accounts};
 use node115_fees::selection::StakeRow;
 
 const VECTORS: &str = include_str!("../../../../../research/work-items/RE-010-i3919-spot-orders-in-blocks/vectors.tsv");
-const NOW: u64 = 1_704_067_225_000;
+pub(crate) const NOW: u64 = 1_704_067_225_000;
 const USERS: &str = "ABCDEFKLMNOZ";
 const PRICES: [u64; 2] = [50_000, 200_000_000];
 
-fn user(name: &str) -> Address {
+pub(crate) fn user(name: &str) -> Address {
     let bytes = [0x91, 0x23, 0x57, 0x42, 0x05, 0xe7, 0x60, 0x61, 0x62, 0x63, 0x64, 0xfe];
     [bytes[USERS.find(name).unwrap()]; 20]
 }
@@ -86,7 +86,7 @@ fn deployment() -> Deployment {
 }
 
 /// The state of the rig: PURR (2 and 8 decimals) and JEFF (0 and 5) against USDC.
-fn opened(users: &str, usdc: u64) -> Ledgers {
+pub(crate) fn opened(users: &str, usdc: u64) -> Ledgers {
     let mut ledgers = market("A", 0);
     ledgers.perps.balances = users.chars().map(|who| (user(&who.to_string()), 0)).collect();
     ledgers.replay.time_ms = NOW - 1;
@@ -106,10 +106,10 @@ fn opened(users: &str, usdc: u64) -> Ledgers {
     ledgers
 }
 
-struct Run {
-    chain: ChainName,
-    height: u64,
-    ledgers: Ledgers,
+pub(crate) struct Run {
+    pub(crate) chain: ChainName,
+    pub(crate) height: u64,
+    pub(crate) ledgers: Ledgers,
 }
 
 impl Run {
@@ -133,7 +133,7 @@ impl Run {
     }
 
     /// The reply of one operation, without what a block does not tell: whether an accepted order rests.
-    fn reply(&mut self, time: u64, op: &str) -> String {
+    pub(crate) fn reply(&mut self, time: u64, op: &str) -> String {
         let f: Vec<_> = op.split(' ').collect();
         let float = |text: &str| text.parse::<f64>().unwrap();
         match f[0] {

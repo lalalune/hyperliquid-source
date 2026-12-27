@@ -1,6 +1,6 @@
 //! The read precompiles on the states of `RE-011-i3918-node-state-reads/vectors.txt`, where the callbacks of #115 ran
 //! on the same states in the interpreter of that packet.
-//! `chains.txt` there has blocks of the EVM whose contracts call them.
+//! `chains.txt` there has blocks of the EVM whose contracts call them, and `orders.txt` their replies after orders.
 
 use std::collections::BTreeMap;
 
@@ -20,12 +20,14 @@ use node115_staking::withdrawal_queue::PendingWithdrawalSummary;
 
 use super::read_precompiles::ReadPrecompiles;
 use super::*;
+use crate::block_actions::tests::{builder_fees, spot_orders};
 use crate::leverage::Choice;
 use crate::perp_deploy::{Deployment, margin_tables};
 use crate::perp_ledger::PerpMarket;
 use crate::trades::{Held, TradeTerms, Trading};
 
 const CHAINS: &str = include_str!("../../../../research/work-items/RE-011-i3918-node-state-reads/chains.txt");
+const ORDERS: &str = include_str!("../../../../research/work-items/RE-011-i3918-node-state-reads/orders.txt");
 const VECTORS: &str = include_str!("../../../../research/work-items/RE-011-i3918-node-state-reads/vectors.txt");
 
 pub(super) fn bytes(text: &str) -> Vec<u8> {
@@ -239,7 +241,8 @@ fn an_address_without_a_known_row_is_not_answered() {
         }
     };
     let mut node = engine("rows");
-    let [user, child, vault, agent, staker, unpaid, on_evm] = std::array::from_fn(|n| [n as u8 + 1; 20]);
+    let [user, child, vault, agent, staker, unpaid, on_evm, spot_trader, new_child] = std::array::from_fn(|n| [n as u8 + 1; 20]);
+    let trader = [93; 20];
     // Without a market the state is not taken as complete.
     assert_eq!(ask(&node, user), None);
     node.ledgers.perps.markets.push(market("BTC"));
@@ -251,18 +254,24 @@ fn an_address_without_a_known_row_is_not_answered() {
     node.ledgers.withdrawals.user_balances.insert(staker, 5);
     node.ledgers.l1_validators.unpaid.insert(unpaid);
     node.ledgers.evm.set_account(on_evm, Default::default());
-    // 0x285d0bd adds a row for a new sub-account. The rest may have one that was not recorded.
-    let want = [(user, Some(0)), (child, Some(1)), (vault, None), (agent, None), (staker, None), (unpaid, Some(1)), (on_evm, None)];
-    for (who, want) in want {
+    // Volumes that were given to the node, without an account.
+    node.ledgers.spot_trades.volumes.insert(spot_trader, (7, 8));
+    node.ledgers.perps.trading = Some(Trading::sample());
+    // 0x285d0bd adds a row for a new sub-account, which only an older file does not have. The rest may have
+    // one that was not recorded.
+    node.ledgers.replay.ensure_ust_row(new_child);
+    let known = [(user, Some(0)), (child, Some(1)), (new_child, Some(1)), (unpaid, Some(1))];
+    let unknown = [vault, agent, staker, on_evm, spot_trader, trader];
+    for (who, want) in known.into_iter().chain(unknown.map(|who| (who, None))) {
         assert_eq!(ask(&node, who), want, "{}", who[0]);
     }
-    for who in [vault, agent, staker, on_evm] {
+    for who in unknown {
         node.ledgers.claims.values.insert(who, 0);
         assert_eq!(ask(&node, who), Some(1), "{}", who[0]);
     }
     // Some moves of an older ledger file were not recorded.
     node.ledgers.coverage.rows = false;
-    assert_eq!([user, child, vault].map(|who| ask(&node, who)), [None, Some(1), Some(1)]);
+    assert_eq!([user, child, new_child, vault].map(|who| ask(&node, who)), [None, Some(1), Some(1), Some(1)]);
 }
 
 /// #115 panics for a margin table that a DEX does not have. A position without a leverage is no state of it.
@@ -285,6 +294,48 @@ fn an_impossible_perp_state_is_not_answered() {
     assert_eq!(ask(0x080f, 0), (false, true));
 }
 
+/// Orders and cancels in blocks of this node, and what 0x0801, or 0x0800, 0x0803, 0x080f and 0x0813, give for each user
+/// after each of them. In `orders.txt` the callbacks ran on the exchange that the actions of #115 had left: with the holds
+/// of resting spot orders, and with positions, margins and fees of builders.
+#[test]
+fn reads_find_what_orders_have_left() {
+    let mut node = engine("orders");
+    let mut compared = BTreeMap::new();
+    for scenario in ORDERS.split("scenario ").skip(1) {
+        let mut ops = scenario.split("\n> ");
+        let [kind, name, users, amount] = ops.next().unwrap().split(' ').collect::<Vec<_>>().try_into().unwrap();
+        let spot = kind == "spot";
+        let ledgers = if spot { spot_orders::opened(users, number(amount)) } else { builder_fees::opened(users, number(amount)) };
+        let mut run = spot_orders::Run { chain: ChainName::Mainnet, height: 1, ledgers };
+        let mut replies = BTreeMap::new();
+        for (time, op) in (spot_orders::NOW..).zip(ops) {
+            let mut lines = op.lines();
+            let op = lines.next().unwrap();
+            let _ = if spot { run.reply(time, op) } else { builder_fees::reply(run.chain, &mut run.ledgers, time, op) };
+            for line in lines {
+                let [suffix, user, n, reply] = line.splitn(4, ' ').collect::<Vec<_>>().try_into().unwrap();
+                replies.insert((suffix, user, n), reply);
+            }
+            std::mem::swap(&mut node.ledgers, &mut run.ledgers);
+            for (&(suffix, user, n), &want) in &replies {
+                let (who, n) = ([&[0; 12][..], &spot_orders::user(user)].concat(), wide(&format!("{:x}", number::<u64>(n))));
+                let input = match suffix {
+                    "0803" => who,
+                    "080f" => [&n[..], &who].concat(),
+                    _ => [&who[..], &n].concat(),
+                };
+                let reads = ReadPrecompiles::new(&node);
+                let got = dispatch_read_precompile(u16::from_str_radix(suffix, 16).unwrap(), &input, 1_000_000, &reads);
+                assert_eq!(reply(got), want, "{kind} {name}: {op}: {suffix} {user}");
+                assert!(!reads.missing());
+                *compared.entry(suffix).or_insert(0) += 1;
+            }
+            std::mem::swap(&mut node.ledgers, &mut run.ledgers);
+        }
+    }
+    assert_eq!(compared, [("0800", 525), ("0801", 1188), ("0803", 525), ("080f", 525), ("0813", 525)].into());
+}
+
 /// The balances, stakes and prices of a state file are not in the ledgers. Its users are.
 #[test]
 fn a_start_from_a_state_file_answers_the_height_and_its_users() {
@@ -292,6 +343,11 @@ fn a_start_from_a_state_file_answers_the_height_and_its_users() {
     let state = node115_abci::state::named_checkpoint_typed::decode_named_checkpoint(bytes).unwrap();
     let mut node = engine("started");
     node.ledgers = crate::state_start::ledgers(&state, [42; 32]).unwrap();
+    // It has the accounts without any amount, which no read may take for an empty account.
+    let Ledgers { perps, spot, delegations, .. } = &node.ledgers;
+    assert!(!perps.balances.is_empty() && perps.balances.values().all(|cash| *cash == 0) && perps.markets.is_empty());
+    assert!(!spot.user_states.is_empty() && spot.user_states.values().all(BTreeMap::is_empty) && spot.tokens.is_empty());
+    assert!(perps.trading.is_none() && delegations.user_delegations.is_empty());
     let ask = |node: &NodeEngine, suffix, input: &[u8]| {
         let reads = ReadPrecompiles::new(node);
         let got = dispatch_read_precompile(suffix, input, 1_000_000, &reads);
