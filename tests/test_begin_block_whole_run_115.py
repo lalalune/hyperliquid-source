@@ -16,6 +16,7 @@ class BeginBlockWholeRun(unittest.TestCase):
         self.assertEqual(run.stdout.count("control 0x"), 5)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'offline.log', 'README.md', 'target.txt', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
