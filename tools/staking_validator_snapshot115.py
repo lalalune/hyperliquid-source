@@ -602,6 +602,17 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x60, 0x61, 0x62, 0x63):
+            # SSE4.2 packed string compare: the third byte picks
+            # pcmpestrm/pcmpestri/pcmpistrm/pcmpistri, imm8 controls
+            # element format, aggregation, polarity and output.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x60: "pcmpestrm", 0x61: "pcmpestri",
+                    0x62: "pcmpistrm", 0x63: "pcmpistri"}[third]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1174,6 +1185,80 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
+        elif op in ("pcmpestrm", "pcmpestri",
+                    "pcmpistrm", "pcmpistri"):
+            imm = row.target
+            size = 2 if imm & 1 else 1
+            count = 16 // size
+            def elems(value):
+                out = []
+                for i in range(count):
+                    elem = (value >> (8 * size * i)) & MASK[size]
+                    if imm & 2 and elem & SIGN[size]:
+                        elem -= 1 << (8 * size)
+                    out.append(elem)
+                return out
+            first = elems(self.xmm[row.a[1]])
+            second = elems(self.vector(row.b))
+            if op in ("pcmpestrm", "pcmpestri"):
+                def length(reg):
+                    raw = self.regs[reg] & MASK[4]
+                    if raw & SIGN[4]:
+                        raw -= 1 << 32
+                    return min(abs(raw), count)
+                len_first, len_second = length(RAX), length(RDX)
+            else:
+                len_first = next((i for i, e in enumerate(first)
+                                  if e == 0), count)
+                len_second = next((i for i, e in enumerate(second)
+                                   if e == 0), count)
+            valid_first = [i < len_first for i in range(count)]
+            valid_second = [i < len_second for i in range(count)]
+            aggregation = imm >> 2 & 3
+            result = []
+            for i in range(count):
+                if aggregation == 0:
+                    hit = valid_second[i] and any(
+                        valid_first[j] and first[j] == second[i]
+                        for j in range(count))
+                elif aggregation == 1:
+                    hit = valid_second[i] and any(
+                        valid_first[j] and valid_first[j + 1]
+                        and first[j] <= second[i] <= first[j + 1]
+                        for j in range(0, count, 2))
+                elif aggregation == 2:
+                    hit = valid_first[i] == valid_second[i] and (
+                        not valid_first[i]
+                        or first[i] == second[i])
+                else:
+                    hit = bool(len_first) and i + len_first <= len_second \
+                        and second[i:i + len_first] == first[:len_first]
+                result.append(hit)
+            polarity = imm >> 4 & 3
+            if polarity == 1:
+                result = [not hit for hit in result]
+            elif polarity == 2:
+                result = [hit and valid_second[i]
+                          for i, hit in enumerate(result)]
+            elif polarity == 3:
+                result = [not hit and valid_second[i]
+                          for i, hit in enumerate(result)]
+            self.cf = any(result)
+            self.zf = len_second < count
+            self.sf = len_first < count
+            self.of = self.pf = False
+            if op in ("pcmpestrm", "pcmpistrm"):
+                if imm & 0x40:
+                    self.xmm[0] = sum(
+                        MASK[size] << (8 * size * i)
+                        for i, hit in enumerate(result) if hit)
+                else:
+                    self.xmm[0] = sum(1 << i for i, hit
+                                       in enumerate(result) if hit)
+            else:
+                hits = [i for i, hit in enumerate(result) if hit]
+                self.regs[RCX] = (max(hits) if imm & 0x40
+                                  else min(hits)) if hits else 16
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
