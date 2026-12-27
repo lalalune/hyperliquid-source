@@ -99,6 +99,8 @@ class TestGiveback(unittest.TestCase):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as fh:
             lines = [ln.strip() for ln in fh if ln.strip()]
         self.assertEqual(len(lines), 18)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-giveback/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_giveback.py', '../../../tests/test_node115_lu_giveback_identity.py', '../../../tools/node115_lu_giveback.py', 'EVIDENCE.md', 'README.md', 'gb_call.hex', 'gb_call.objdump.txt', 'gb_entry.hex', 'gb_entry.objdump.txt', 'gb_size.hex', 'gb_size.objdump.txt', 'gb_slot.hex', 'gb_slot.objdump.txt', 'gb_tail.hex', 'gb_tail.objdump.txt', 'gb_zero.hex', 'gb_zero.objdump.txt', 'records.json'])
         self.assertFalse(any("MANIFEST.sha256" in ln for ln in lines))
 
     def test_hex_parse(self):
