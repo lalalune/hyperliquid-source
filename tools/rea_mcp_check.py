@@ -77,8 +77,7 @@ def validate_initialize(result):
         raise RuntimeError('REA initialize result is not an object')
     if result.get('protocolVersion') != PROTOCOL_VERSION:
         raise RuntimeError(
-            'REA server negotiated an unexpected protocol version: '
-            f"{result.get('protocolVersion')!r}")
+            'REA server negotiated an unexpected protocol version')
     return result['protocolVersion']
 
 
