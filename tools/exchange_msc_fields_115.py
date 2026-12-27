@@ -27,6 +27,14 @@ box +0x3908..+0x3a00) and the Locus map (open PR #6097). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -128,7 +136,7 @@ def bind(data, fdes):
         if JUMP_TABLE + entry != case:
             raise ValueError(f'jump table entry {index} changed')
         fixed(data, jcc, jcc_bytes)
-        if jcc + 6 + struct.unpack('<i', bytes.fromhex(jcc_bytes)[2:])[0] != block:
+        if jcc + 6 + struct.unpack('<i', strict_fromhex(jcc_bytes)[2:])[0] != block:
             raise ValueError(f'field {index} duplicate branch changed')
         if rip_target(data, block, b'\x48\x8d\x05', 7) != name_va:
             raise ValueError(f'field {index} name pointer changed')
