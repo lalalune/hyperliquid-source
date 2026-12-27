@@ -584,7 +584,11 @@ class Machine:
                     self.flags(r, size, cf, of)
                 else:
                     r = a
-                self.put(ins.a, r, size)
+                if cnt:
+                    # A masked count of 0 is a no-op: the destination
+                    # (including bits 63:32 of a 32-bit register) and
+                    # the flags are unchanged, so do not rewrite it.
+                    self.put(ins.a, r, size)
             elif mn == 'bswap':
                 self.put(ins.a, int.from_bytes(self.get(ins.a, size).to_bytes(size, 'little'), 'big'), size)
             elif mn == 'tzcnt':
