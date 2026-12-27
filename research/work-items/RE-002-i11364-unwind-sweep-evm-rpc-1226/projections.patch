@@ -1,0 +1,11 @@
+--- a/mylib/src/lib.rs
++++ b/mylib/src/lib.rs
+@@ -59,7 +59,7 @@
+ pub fn conv_err(e: StoreErr) -> RpcErr {
+     let m = match e {
+         StoreErr::StringPayload(s) => s,
+-        _ => String::new(),
++        _ => format!("store error {}", std::mem::size_of::<StoreErr>()),
+     };
+     RpcErr {
+         code: -32000,
