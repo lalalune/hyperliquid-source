@@ -587,6 +587,9 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
+        if two == 0x2A and rep:
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, 8 if wide else 4)
         if two == 0xC4 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -1363,6 +1366,34 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op == "cvtsi2ss":
+            # Signed integer to single precision (F3 0F 2A), the
+            # counterpart of cvtsi2sd: round-to-nearest-even into
+            # the low lane only, upper 96 bits preserved. The
+            # rounding is done on the integer itself so a 64-bit
+            # source is not rounded twice through double.
+            value = self.get(row.b, row.width)
+            if value & SIGN[row.width]:
+                value -= 1 << (8 * row.width)
+            sign = 1 << 31 if value < 0 else 0
+            value = abs(value)
+            if value:
+                exp = value.bit_length() - 1
+                if exp <= 23:
+                    mant = value << (23 - exp)
+                else:
+                    shift = exp - 23
+                    mant = value >> shift
+                    rest = value & ((1 << shift) - 1)
+                    if rest > (1 << (shift - 1)) or (rest == (1 << (shift - 1)) and mant & 1):
+                        mant += 1
+                        if mant >> 24:
+                            mant >>= 1
+                            exp += 1
+                bits = sign | (exp + 127) << 23 | (mant & ((1 << 23) - 1))
+            else:
+                bits = 0
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise

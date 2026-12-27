@@ -340,6 +340,12 @@ def decode_one(code, i, va):
             bits = 64 if w else 32
             reg, rm = modrm(bits)
             return done('cvtsi2sd', (('x', reg | rr << 3), rm), bits)
+        if b2 == 0x2a and rep == 'f3':
+            # CVTSI2SS source is a signed doubleword, or a quadword
+            # with REX.W; a 66 prefix does not make it a word.
+            bits = 64 if w else 32
+            reg, rm = modrm(bits)
+            return done('cvtsi2ss', (('x', reg | rr << 3), rm), bits)
         if b2 == 0x2c and rep == 'f2':
             bits = 64 if w else 32
             reg, rm = modrm(64, True)
@@ -712,6 +718,32 @@ class Machine:
             self.xmm[ops[0][1]] = [0, 0]
         elif op == 'cvtsi2sd':
             self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), ins.width)))
+        elif op == 'cvtsi2ss':
+            # Signed integer to single precision (F3 0F 2A), the
+            # counterpart of cvtsi2sd: round-to-nearest-even into
+            # the low lane only, upper 96 bits preserved. The
+            # rounding is done on the integer itself so a 64-bit
+            # source is not rounded twice through double.
+            value = signed(self.rd(ops[1]), ins.width)
+            sign = 1 << 31 if value < 0 else 0
+            value = abs(value)
+            if value:
+                exp = value.bit_length() - 1
+                if exp <= 23:
+                    mant = value << (23 - exp)
+                else:
+                    shift = exp - 23
+                    mant = value >> shift
+                    rest = value & ((1 << shift) - 1)
+                    if rest > (1 << (shift - 1)) or (rest == (1 << (shift - 1)) and mant & 1):
+                        mant += 1
+                        if mant >> 24:
+                            mant >>= 1
+                            exp += 1
+                bits = sign | (exp + 127) << 23 | (mant & ((1 << 23) - 1))
+            else:
+                bits = 0
+            self.xmm[ops[0][1]][0] = (self.xmm[ops[0][1]][0] & ~0xffffffff) | bits
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
