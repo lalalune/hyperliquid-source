@@ -257,7 +257,7 @@ def table(name):
     return [l.split('\t') for l in lines[1:]]
 
 
-def check(live, kept):
+def check(image, target, live, kept):
     """kept: the committed tables. Facts from the binary are identical; comparisons may only have been added."""
     (f1, d1, r1, v1), (f0, d0, r0, v0) = live, kept
     need([r[:2] + r[6:] for r in f1] == [r[:2] + r[6:] for r in f0], 'functions differ')
@@ -266,8 +266,22 @@ def check(live, kept):
         need(not (old[5] == 'equal' and new[5] != 'equal'), f'{old[0]}: unwind verdict lost')
     kept_fields = {tuple(r) for r in d0}
     need({tuple(r) for r in d1} <= kept_fields, 'a masked field that the table does not list')
+    # Placement removes masks from the live registry, not the operands from
+    # #115. Verify archived fields that the masked comparison no longer sees.
+    placed = kept_fields - {tuple(r) for r in d1}
     gone = {r[0] for r in d0} - {r[0] for r in d1}
     need(all(r[2] == 'raw-equal' for r in f1 if r[0] in gone), 'fields vanished without raw equality')
+    sizes = {r[0]: int(r[1]) for r in f1}
+    decoded = {}
+    for address, offset, kind, op, cls, final in sorted(placed):
+        start, size = int(address, 16), sizes[address]
+        if address not in decoded:
+            decoded[address] = operands(image.read(start, size), start)
+        found = decoded[address].get(int(offset))
+        need(found and found[1] in KINDS[int(kind)], f'{address}+{offset}: archived operand')
+        insn, _, to = found
+        dest = ('self', hex(to)) if start <= to < start + size else reach(image, target.fdes, to)
+        need(insn.mnemonic == op and dest == (cls, final), f'{address}+{offset}: archived field differs')
     need([r[:6] for r in r1] == [r[:6] for r in r0], 'references differ')
     need(all(new[6] or not old[6] for new, old in zip(r1, r0)), 'a comparison of a destination was lost')
     need([r[:5] + r[6:] for r in v1] == [r[:5] + r[6:] for r in v0], 'vtables differ')
@@ -304,15 +318,15 @@ def controls(image, windows, data, own, target, verdicts, kept):
     def edited(i, j, value):
         out = [[list(r) for r in t] for t in kept]
         out[i][0][j] = value
-        return lambda: check(live, out)
+        return lambda: check(image, target, live, out)
 
-    rejected('a function dropped from the table', lambda: check(live, (kept[0][1:], *kept[1:])))
+    rejected('a function dropped from the table', lambda: check(image, target, live, (kept[0][1:], *kept[1:])))
     rejected('a call or data destination changed', edited(2, 1, '0x1'))
     rejected('a vtable size changed', edited(3, 1, '9999'))
     rejected('a field destination changed', edited(1, 5, '0x1'))
-    rejected('an unwind verdict lost', lambda: check(
+    rejected('an unwind verdict lost', lambda: check(image, target,
         derive(image, windows, data, own, target, {}), kept))
-    rejected('all data windows lost', lambda: check(derive(image, windows, [], own, target, verdicts), kept))
+    rejected('all data windows lost', lambda: check(image, target, derive(image, windows, [], own, target, verdicts), kept))
 
 
 def main():
@@ -327,7 +341,7 @@ def main():
         (HERE / 'summary.json').write_text(json.dumps(summary(*live), indent=1) + '\n')
     kept = tuple(table(n) for n in names)
     need(json.loads((HERE / 'summary.json').read_text()) == json.loads(json.dumps(summary(*kept))), 'summary.json does not follow')
-    check(live, kept)
+    check(image, target, live, kept)
     print(json.dumps(summary(*live), indent=1))
     controls(image, windows, data, own, target, verdicts, kept)
     print('AUDIT PASS')
