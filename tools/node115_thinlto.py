@@ -1,5 +1,6 @@
 """Build the live Debug formatters for the recorded Linux target with whole-program ThinLTO."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -25,6 +26,16 @@ def build_objects(source, flags):
     if crate_index >= len(flags) or not flags[crate_index]:
         raise ValueError("--crate-name requires a non-empty value")
     crate_name = flags[crate_index]
+    # crate_name is used verbatim as the -o output path inside the temp
+    # dir and as a glob pattern for the rcgu objects: a separator or ".."
+    # writes outside the temp dir, a glob spelling such as "*" returns a
+    # foreign object as the primary one, and a second --crate-name would
+    # reach rustc unchecked while validation/glob use the first. Require
+    # exactly one plain crate identifier.
+    if flags.count("--crate-name") != 1 or re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_-]*", crate_name
+    ) is None:
+        raise ValueError("--crate-name requires exactly one plain crate identifier")
     args = [*RUSTC, *flags, "--target", TARGET]
     linker = os.environ.get("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER")
     if linker:
