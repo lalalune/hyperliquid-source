@@ -582,7 +582,7 @@ def _objdump_text(data, secs, start, end):
         raise ValueError('objdump text requires exact bytes data, dict secs and an exact start <= end extent')
     off = file_offset(secs, start, end - start)
     body = data[off:off + (end - start)]
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         raw = Path(tmp) / 'body.bin'
         raw.write_bytes(body)
         out = subprocess.run(
