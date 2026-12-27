@@ -182,9 +182,12 @@ def decode_leaf(body, start=START):
                                           'scale': scale, 'displacement': displacement}}
 
         nop = next((raw for raw in NOP_ENCODINGS if body.startswith(raw, pos)), None)
+        prefixes = []
         if nop is not None:
             take(len(nop)); row['op'] = 'nop'
         else:
+            while pos < len(body) and body[pos] in (0x66, 0xf2, 0xf3, 0x2e, 0x3e):
+                prefixes.append(take(1)[0])
             rex = 0
             if 0x40 <= body[pos] <= 0x4f:
                 rex = take(1)[0]
@@ -214,12 +217,30 @@ def decode_leaf(body, start=START):
                 require(not rex, 'unexpected RET prefix'); row['op'] = 'ret'
             elif opcode == 0x0f:
                 second = take(1)[0]
-                if second in (0x10, 0x11, 0x28, 0x29):
-                    require(not rex & 8, 'unexpected vector REX.W')
+                if second in (0x10, 0x11, 0x28, 0x29, 0x57):
+                    # Mandatory SSE prefix: last F2/F3 wins over 66.
+                    # 0F 10/11: movups/movupd/movss/movsd; 0F 28/29:
+                    # movaps/movapd; 0F 57: xorps/xorpd.  F2/F3 on
+                    # 28/29/57 is #UD; REX.W is ignored on these forms
+                    # and register operands are valid throughout.
+                    mandatory = 0
+                    for pre in prefixes:
+                        if pre in (0xf2, 0xf3):
+                            mandatory = pre
+                    if not mandatory and 0x66 in prefixes:
+                        mandatory = 0x66
+                    require(second in (0x10, 0x11) or mandatory not in (0xf2, 0xf3),
+                            'F2/F3 prefix on movaps/xorps form')
                     _, dest, rm = modrm(rex, True)
-                    require('memory' in rm, 'expected vector memory operand')
-                    row.update(op='movups' if second in (0x10, 0x11) else 'movaps', width=16,
-                               operands=[dest, rm] if second in (0x10, 0x28) else [rm, dest])
+                    row.update(op={(0x10, 0): 'movups', (0x11, 0): 'movups',
+                                   (0x10, 0x66): 'movupd', (0x11, 0x66): 'movupd',
+                                   (0x10, 0xf3): 'movss', (0x11, 0xf3): 'movss',
+                                   (0x10, 0xf2): 'movsd', (0x11, 0xf2): 'movsd',
+                                   (0x28, 0): 'movaps', (0x29, 0): 'movaps',
+                                   (0x28, 0x66): 'movapd', (0x29, 0x66): 'movapd',
+                                   (0x57, 0): 'xorps', (0x57, 0x66): 'xorpd'}[(second, mandatory)],
+                               width=4 if mandatory == 0xf3 else 8 if mandatory == 0xf2 else 16,
+                               operands=[dest, rm] if second in (0x10, 0x28, 0x57) else [rm, dest])
                 elif second == 0x83:
                     require(not rex, 'unexpected branch prefix')
                     displacement = integer(4)
@@ -230,6 +251,10 @@ def decode_leaf(body, start=START):
                     raise ValueError('unsupported two-byte opcode')
             else:
                 raise ValueError('unsupported opcode or prefix')
+        require(not prefixes or row.get('op') in ('movups', 'movupd', 'movss', 'movsd',
+                                                  'movaps', 'movapd', 'xorps', 'xorpd'),
+                'unsupported instruction prefixes')
+        require(pos - begin <= 15, 'instruction exceeds x86 length limit')
         row.update(size=pos - begin, bytes=body[begin:pos].hex())
         rows.append(row)
     boundaries = {r['va'] for r in rows}
