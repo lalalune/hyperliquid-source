@@ -74,6 +74,10 @@ def aggregate_sum(obj):
     """
     # Read count at its native signed 32-bit width, as the binary does:
     # a raw dword with the sign bit set is a non-positive count.
+    # MASK64 is the accumulation wrap: rebound, the sum
+    # wrapped at a foreign width.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     _exact_shape(obj, dict, "aggregate object", {"count", "groups"})
     count = _s32(obj["count"])
     if count <= 0:
