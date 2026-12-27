@@ -11,6 +11,17 @@ concrete x86-64 evaluator (no external programs, the binary is never executed), 
 compares every case with an independent pure-Python reconstruction.  Negative controls
 show that wrong reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1361,8 +1372,8 @@ def generate(out):
     mutants = mutant_rows(image, consts)
     seen = result["seen"]
     names = ("ctor", "payer", "cost")
-    totals = {n: sum(1 for x, _, _ in listing if x == n) for n in names}
-    covered = {n: sum(1 for x, va, _ in listing if x == n and va in seen) for n in names}
+    totals = strict_dict_comp(((n), (sum(1 for x, _, _ in listing if x == n))) for n in (names))
+    covered = strict_dict_comp(((n), (sum(1 for x, va, _ in listing if x == n and va in seen))) for n in (names))
     classes = class_rows()
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
