@@ -73,6 +73,25 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -469,7 +488,7 @@ def _relocations(secs, data):
     rela = secs['.rela.dyn']
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
+        r_offset, r_info, r_addend = _unpack_from_strict('<QQq', data, offset)
         out[r_offset] = (r_info & 0xffffffff, r_addend, r_info >> 32)
     return out
 
@@ -482,7 +501,7 @@ def _dynsym_names(secs, data):
     dynsym = all_secs[ds_idx]
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     dynstr = all_secs[sh_link]
@@ -490,7 +509,7 @@ def _dynsym_names(secs, data):
     names = []
     for index in range(dynsym['size'] // 24):
         st_name, _info, _other, _shndx, _value, _size = \
-            struct.unpack_from('<IBBHQQ', data,
+            _unpack_from_strict('<IBBHQQ', data,
                                dynsym['offset'] + index * 24)
         if st_name >= dynstr['size']:
             raise ValueError(f'dynsym name offset {st_name} outside string table')
@@ -531,17 +550,17 @@ def _branch_scan(body, start, targets):
         if opcode in (0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77,
                       0x78, 0x79, 0x7a, 0x7b, 0x7c, 0x7d, 0x7e, 0x7f,
                       0xeb):
-            disp = struct.unpack_from('<b', body, i + 1)[0]
+            disp = _unpack_from_strict('<b', body, i + 1)[0]
             target = va + 2 + disp
         elif opcode == 0x0f and i + 5 < len(body) and \
                 0x80 <= body[i + 1] <= 0x8f:
-            disp = struct.unpack_from('<i', body, i + 2)[0]
+            disp = _unpack_from_strict('<i', body, i + 2)[0]
             target = va + 6 + disp
             if target in targets:
                 found[va] = target
             continue
         elif opcode == 0xe9 and i + 4 < len(body):
-            disp = struct.unpack_from('<i', body, i + 1)[0]
+            disp = _unpack_from_strict('<i', body, i + 1)[0]
             target = va + 5 + disp
         if target in targets:
             found[va] = target
@@ -629,7 +648,7 @@ def _rip_refs(text_bytes, text_va, targets):
     while i != -1:
         if i + 5 < len(text_bytes) and text_bytes[i + 1] in (0x15, 0x25):
             site = text_va + i
-            disp = struct.unpack_from('<i', text_bytes, i + 2)[0]
+            disp = _unpack_from_strict('<i', text_bytes, i + 2)[0]
             target = site + 6 + disp
             if target in targets:
                 found[site] = target
@@ -641,7 +660,7 @@ def _rip_refs(text_bytes, text_va, targets):
                     (0x8d, 0x8b, 0x3b, 0x39) and \
                     (text_bytes[i + 2] & 0xc7) == 0x05:
                 site = text_va + i
-                disp = struct.unpack_from('<i', text_bytes, i + 3)[0]
+                disp = _unpack_from_strict('<i', text_bytes, i + 3)[0]
                 target = site + 7 + disp
                 if target in targets:
                     found[site] = target
@@ -655,7 +674,7 @@ def _direct_calls(text_bytes, text_va, targets):
     while i != -1:
         if i + 4 < len(text_bytes):
             site = text_va + i
-            disp = struct.unpack_from('<i', text_bytes, i + 1)[0]
+            disp = _unpack_from_strict('<i', text_bytes, i + 1)[0]
             target = site + 5 + disp
             if target in targets:
                 found.setdefault(target, []).append(site)
@@ -772,7 +791,7 @@ def analyze(data=None):
     # The variant's direct calls to FDE starts.
     v_direct = {}
     for site in _iter_pattern(v_body, v_start, 0xe8):
-        disp = struct.unpack_from('<i', v_body, site - v_start + 1)[0]
+        disp = _unpack_from_strict('<i', v_body, site - v_start + 1)[0]
         target = site + 5 + disp
         if target in frames:
             v_direct[site] = target
@@ -790,7 +809,7 @@ def analyze(data=None):
             i = site - text_va
             if i + 6 < len(text_bytes) and text_bytes[i + 1] == 0x8d and \
                     (text_bytes[i + 2] & 0xc7) == 0x05:
-                disp = struct.unpack_from('<i', text_bytes, i + 3)[0]
+                disp = _unpack_from_strict('<i', text_bytes, i + 3)[0]
                 if site + 7 + disp == PANIC_MESSAGE_VA:
                     lea_sites[site] = PANIC_MESSAGE_VA
     cluster_sites = sorted(s for s in lea_sites
@@ -846,7 +865,7 @@ def analyze(data=None):
         # only legal qword occurrence of the body address.
         rela = secs['.rela.dyn']
         index = (slot and [i for i in range(rela['size'] // 24)
-                           if struct.unpack_from(
+                           if _unpack_from_strict(
                                '<Q', data, rela['offset'] + i * 24)[0]
                            == slot])
         require(len(index) == 1, 'home relocation not unique')
@@ -904,7 +923,7 @@ def analyze(data=None):
         _off, blob = read(start, end - start)
         calls = [hex(s) for s in _iter_pattern(blob, start, 0xe8)
                  if start <= s and
-                 s + 5 + struct.unpack_from('<i', blob, s - start + 1)[0]
+                 s + 5 + _unpack_from_strict('<i', blob, s - start + 1)[0]
                  in FAMILY_BODIES]
         slots = [hex(s) for s, t in
                  _rip_refs(blob, start, set(HOME_SLOTS)).items()]
