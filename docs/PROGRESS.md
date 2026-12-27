@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17700 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17701 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
-| Target .text bytes compared | 78,993,534/83,719,936 | 94.35451% |
-| Target .text bytes raw-equal | 77,936,329/83,719,936 | 93.09172% |
-| Target .text bytes relocation-qualified | 78,954,455/83,719,936 | 94.30783% |
+| Target .text bytes compared | 78,995,537/83,719,936 | 94.35690% |
+| Target .text bytes raw-equal | 77,938,144/83,719,936 | 93.09389% |
+| Target .text bytes relocation-qualified | 78,956,458/83,719,936 | 94.31022% |
 | Non-.text file-backed bytes compared | 20,453,045/22,176,096 | 92.23014% |
 | Non-.text file-backed bytes raw-equal | 20,453,045/22,176,096 | 92.23014% |
-| Whole-ELF bytes compared | 99,446,579/105,896,032 | 93.90964% |
-| Whole-ELF bytes raw-equal | 98,389,374/105,896,032 | 92.91129% |
+| Whole-ELF bytes compared | 99,448,582/105,896,032 | 93.91153% |
+| Whole-ELF bytes raw-equal | 98,391,189/105,896,032 | 92.91301% |
 | First-party .text bytes compared | 30,732,591/83,719,936 | 36.70881% |
-| Indexed unwind starts with a comparison window at the same address | 134,481/135,313 | 99.38513% |
+| Indexed unwind starts with a comparison window at the same address | 134,482/135,313 | 99.38587% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,598/17,700 | 99.42% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,599/17,701 | 99.42% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,943,000/7,945,169 (99.97%) | 21,208/21,282 (99.65%) | 21,281/21,282 (100.00%) |
 | node115 | rust-std | 535,321/535,329 (100.00%) | 1,262/1,263 (99.92%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,096,012/25,132,519 (95.88%) | 37,359/60,894 (61.35%) | 60,886/60,894 (99.99%) |
+| node115 | vendored-crates | 24,097,827/25,134,522 (95.88%) | 37,359/60,895 (61.35%) | 60,887/60,895 (99.99%) |
 
 ### Unmatched candidates with different extents
 
@@ -113,7 +113,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: trailing-stop handler (recording) with unmatched Rust extent | action-dispatch | 3,015 | 3,097 | Unmatched; no aligned-byte comparison |
 | node115: liquidation handler (timed) with unmatched Rust extent | action-dispatch | 4,188 | 4,176 | Unmatched; no aligned-byte comparison |
 | node115: liquidation handler (recording) with unmatched Rust extent | action-dispatch | 4,188 | 4,176 | Unmatched; no aligned-byte comparison |
-| node115: serde ContentSerializer::serialize_newtype_struct for a collection of HIP-3 SetSubDeployerInput records (MessagePack candidate, unequal length) | vendored-crates | 2,003 | 1,955 | Unmatched; no aligned-byte comparison |
 | node115: Spot waiting and resting unlink, large context (unmatched caller projection) | orderbook | 2,868 | 3,175 | Unmatched; no aligned-byte comparison |
 | node115: Spot waiting and resting unlink, small context (unmatched caller projection) | orderbook | 2,868 | 3,175 | Unmatched; no aligned-byte comparison |
 | node115: Apply block catchup state layout (0x2d23610) | abci | 8,204 | 8,551 | Unmatched; no aligned-byte comparison |
@@ -126,11 +125,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,993,534/83,719,936 bytes (94.35451%). Raw-equal positions: 77,936,329/83,719,936 (93.09172%). Whole ELF reproduced: no.
+Compared .text: 78,995,537/83,719,936 bytes (94.35690%). Raw-equal positions: 77,938,144/83,719,936 (93.09389%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,453,045/22,176,096 bytes (92.23014%). Raw-equal positions: 20,453,045/22,176,096 (92.23014%).
 
-Of 135,313 node #115 unwind-index entries, 134,481 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,482 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -126579,6 +126578,7 @@ Of 135,313 node #115 unwind-index entries, 134,481 start at the address of a com
 | [action-wire SignedAction signer recovery (0x36ac200..0x36ac41c)](../research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json) | `0x36ac200..0x36ac41c` | Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked | 540/540 (100.00%) |
 | [Deserialize for GasAuctionChange from serde_json StrRead (GasAuctionChangeParams). Four compiled callees have different lengths.](../research/work-items/RE-010-i3912-gas-auction-json-115/comparison.json) | `0x46c6460..0x46c6747` | first-party clean-room rebuild | 743/743 (100.00%) |
 | [serde ContentSerializer::serialize_newtype_struct for a collection of HIP-3 SetSubDeployerInput records](../research/work-items/RE-010-i3912-hip3-sub-deployer-content-115/record.json) | `0x459ec70..0x459f3a1` | published-crate rebuild | 1,668/1,841 (90.60%) |
+| [serde ContentSerializer::serialize_newtype_struct for a collection of HIP-3 SetSubDeployerInput records (MessagePack)](../research/work-items/RE-010-i3912-hip3-sub-deployer-rmp-45a09f0/record.json) | `0x45a09f0..0x45a11c3` | published-crate rebuild | 1,815/2,003 (90.61%) |
 | [OrderWireSerde pretty JSON writer via Order::serialize. Both nested map entries differ in length.](../research/work-items/RE-010-i3912-order-pretty-115/comparison.json) | `0x2893980..0x2893c79` | first-party clean-room rebuild | 761/761 (100.00%) |
 | [serde_core Serializer::collect_seq (default body) into serde's buffered Content over L1Map<ReferenceOracleScalar, UnvalidatedReferenceOracleConfigChange>, the `s` map of VoteGlobalAction TT; keys written as the unit variants usdtUsdcPx / nativePx (0x2541380)](../research/work-items/RE-010-i3912-tt-scalar-map-writers-115/records.json) | `0x2541380..0x2541923` | published-crate rebuild | 1,320/1,443 (91.48%) |
 | [serde_core Serializer::collect_seq (default body) into serde's buffered Content over L1Map<ReferenceOracleScalar, UnvalidatedReferenceOracleConfigChange>, the `s` map of VoteGlobalAction TT; keys written as the unit variants usdtUsdcPx / nativePx (0x461d2a0)](../research/work-items/RE-010-i3912-tt-scalar-map-writers-115/records.json) | `0x461d2a0..0x461d843` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 1,320/1,443 (91.48%) |
