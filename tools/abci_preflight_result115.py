@@ -424,6 +424,8 @@ def _data(value, what='data', exact=False):
 def _image(value):
     # A truncated view of the pinned image has to reach the digest check.
     if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
+            raise ValueError('image view must be contiguous')
         return value.tobytes()
     return _data(value, 'image')
 
