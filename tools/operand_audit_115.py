@@ -5,6 +5,17 @@ OBJ_DIR (cargo with RUSTFLAGS=-C save-temps) that equals the target outside its 
 constants, strings, panic locations and pointer tables with what #115 loads. Run from the repository root.
 A window passes when any byte-equal compiled function also has equal operand content.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import sys, os, importlib.util, collections, struct
 sys.path.insert(0, "tools")
 import byte_progress
@@ -21,7 +32,7 @@ PATH = re.compile(rb"[A-Za-z0-9_./-]+[.]rs")
 
 def same_data(T, O, shn, off, va, depth=0):
     """Like build.same_data, but a source path that differs only before its crate directory is recorded, not failed."""
-    d, rel = O.data(shn), dict((r[0], r) for r in O.rel.get(shn, []))
+    d, rel = O.data(shn), strict_dict(((r[0], r) for r in O.rel.get(shn, [])))
     flags, entry = O.H[shn][2], O.H[shn][9]
     end = d.index(b"\0", off) + 1 if flags & 0x20 else off + entry if flags & 0x10 else len(d)
     out, i, skip, line = [], off, set(), set()
