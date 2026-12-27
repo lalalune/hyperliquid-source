@@ -75,6 +75,11 @@ def aggregate_sum(obj):
     # Read count at its native signed 32-bit width, as the binary does:
     # a raw dword with the sign bit set is a non-positive count.
     _exact_shape(obj, dict, "aggregate object", {"count", "groups"})
+    # The shape gate allowed a subset, so a missing count (or
+    # groups, read below) crashed with a raw KeyError instead
+    # of the refusal every other malformed shape gets here.
+    if not {"count", "groups"} <= set(obj):
+        raise ValueError("aggregate object is missing count/groups")
     count = _s32(obj["count"])
     if count <= 0:
         return 0
@@ -96,6 +101,8 @@ def forwarding_stub(member):
     aggregate's result unchanged.
     """
     _exact_shape(member, dict, "member object", {"field30"})
+    if "field30" not in member:
+        raise ValueError("member object is missing field30")
     return aggregate_sum(member["field30"])
 
 
@@ -108,6 +115,8 @@ def aggregate_sum_getter(outer, out):
     behavior; a missing field raises KeyError, mirroring a fault.
     """
     _exact_shape(outer, dict, "outer object", {"field788"})
+    if "field788" not in outer:
+        raise ValueError("outer object is missing field788")
     member = outer["field788"]
     result = forwarding_stub(member)
     # Validate the store target before mutating it: ``out`` is the
