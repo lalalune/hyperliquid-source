@@ -25,6 +25,8 @@ def _sha256(path: Path) -> str:
 class ConsensusBoundRelocationsTest(unittest.TestCase):
     def test_manifest_and_disjointness(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-consensus-bound-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'inputs.json', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         self.assertTrue(manifest.is_file())
         rows = verify_packets.parse_manifest(manifest)
         self.assertEqual(len(rows), 6)
