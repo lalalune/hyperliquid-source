@@ -55,7 +55,7 @@ class TransportFunctionInventory(unittest.TestCase):
         total = json.loads((ROOT / 'research/work-items/RE-012-i3911-transport-binary-inventory/summary.json').read_text())['total_function_windows']
         self.assertEqual(row['total_function_windows'], total)
         self.assertLessEqual(row['raw_equal_bodies'] + row['normalized_only_bodies'], total)
-        self.assertTrue(row['gates']['identity'])
+        self.assertFalse(row['gates']['identity'])  # open again: RE-001-node115-identity-gate-scopes
         self.assertIn('research/work-items/RE-012-node115-transport-function-inventory/README.md', row['evidence'])
 
     def test_readme_states_the_total(self):
