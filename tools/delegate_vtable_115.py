@@ -447,7 +447,8 @@ def configure_option(value_flags, delegate, this_name, delegate_name,
 
 
 def set_option(kind_byte, changeable, option_name):
-    if type(kind_byte) is not int or type(option_name) is not str:
+    if type(kind_byte) is not int or type(option_name) is not str \
+            or type(changeable) not in (bool, int):
         raise ValueError('set_option requires exact int kind_byte and str option name')
     """SetOption (slot 0x50) dispatch on the value kind byte (+0x04)
     and the changeable flag (bit 0 of the byte at +0xb1; a bool
@@ -554,7 +555,8 @@ def posix_clock_now(tv_sec, tv_usec):
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
-    if type(wrapped_now) is not int or type(offset) is not int:
+    if type(wrapped_now) is not int or type(offset) is not int \
+            or type(flag_set) not in (bool, int):
         raise ValueError('emulated_clock_now requires exact int wrapped_now and offset')
     """EmulatedSystemClock slot 0x98 (0x60259e0): when the flag byte
     at +0x48 is clear, call the wrapped clock's (at +0x20) slot
