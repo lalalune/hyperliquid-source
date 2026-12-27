@@ -29,6 +29,17 @@ out-of-range inputs must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -596,7 +607,7 @@ def body_roles(rows):
             keys.append(call_key(r))
     if len(keys) != len(ROLE_ORDER):
         raise Reject('body has %d distinct callees, expected %d' % (len(keys), len(ROLE_ORDER)))
-    return dict(zip(ROLE_ORDER, keys))
+    return strict_dict(zip(ROLE_ORDER, keys))
 
 
 def visitor_callees(rows, form):
