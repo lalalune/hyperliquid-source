@@ -24,6 +24,10 @@ class StakingRelocations(unittest.TestCase):
         cls.previous = json.loads((PACKET / "previous.json").read_text())["windows"]
 
     def test_manifests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3928-staking-relocations-final/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'witnesses.json'])
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-relocation-engine/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'engine.py', 'offline.log'])
         for packet in (PACKET, ENGINE):
             lines = [line.split("  ") for line in (packet / "MANIFEST.sha256").read_text().splitlines()]
             for digest, name in lines:
