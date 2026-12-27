@@ -151,6 +151,31 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -330,14 +355,14 @@ def slot_bindings(data):
         entry = rel[slot]
         kind, want = EXPECTED_BINDINGS[name]
         if kind == 'rela':
-            got = hex(entry['addend'])
-            out[name] = {'slot': hex(slot), 'type': entry['type'],
+            got = _hex_strict(entry['addend'])
+            out[name] = {'slot': _hex_strict(slot), 'type': entry['type'],
                          'addend': got}
             if got != want:
                 raise ValueError(f'slot binding {name} changed')
         else:
             got = names[entry['symbol']]
-            out[name] = {'slot': hex(slot), 'type': entry['type'],
+            out[name] = {'slot': _hex_strict(slot), 'type': entry['type'],
                          'symbol': entry['symbol'], 'name': got}
             if got != want:
                 raise ValueError(f'slot binding {name} changed')
@@ -379,8 +404,8 @@ def direct_call_census(data, targets):
             disp = struct.unpack_from('<i', raw, i + 1)[0]
             tgt = base + i + 5 + disp
             if tgt in found:
-                found[tgt].append([hex(base + i), hex(op)])
-    return {hex(k): v for k, v in found.items()}
+                found[tgt].append([_hex_strict(base + i), _hex_strict(op)])
+    return {_hex_strict(k): v for k, v in found.items()}
 
 
 def slot_call_census(data, slot):
@@ -393,7 +418,7 @@ def slot_call_census(data, slot):
         disp = struct.unpack_from('<i', raw, i + 2)[0]
         if base + i + 6 + disp == slot:
             hits.append(base + i)
-    return [hex(x) for x in hits]
+    return [_hex_strict(x) for x in hits]
 
 
 RIP_MODRM = {0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d}
@@ -433,7 +458,7 @@ def riprel_census(data, targets):
         tgt = base + i + 6 + disp
         if tgt in hits:
             hits[tgt].add(base + i)
-    return {hex(k): [hex(x) for x in sorted(v)]
+    return {_hex_strict(k): [_hex_strict(x) for x in sorted(v)]
             for k, v in hits.items()}
 
 
@@ -446,7 +471,7 @@ def fnv_bodies(data, starts, by_start):
         f = _body_of(starts, by_start, base + m.start())
         if f is not None:
             bodies.add(f['start'])
-    return [hex(x) for x in sorted(bodies)]
+    return [_hex_strict(x) for x in sorted(bodies)]
 
 
 def byte_imm_stores(raw, val):
@@ -516,7 +541,7 @@ def tied_erase_candidates(data, fs):
                 calls_drop = True
         if _has_imul58(raw) or FNV_BASIS in raw or body_slots \
                 or calls_drop:
-            out.append(hex(f['start']))
+            out.append(_hex_strict(f['start']))
     return out
 
 
@@ -536,7 +561,7 @@ def tzcnt_bsr_bodies(data, fs):
                 rb'|[\x88\x44\x88\x43\x88\x41\x88]\x44'
                 rb'|[\x88\x44\x88]\x84', raw):
             continue
-        out.append(hex(f['start']))
+        out.append(_hex_strict(f['start']))
     return out
 
 
@@ -548,7 +573,7 @@ def mov80_imul58_bodies(data, fs):
         raw = read(data, f['start'], f['end'] - f['start'])[1]
         if re.search(rb'[\xb0-\xb7]\x80|[\x40\x41][\xb0-\xb7]\x80',
                      raw) and _has_imul58(raw):
-            out.append(hex(f['start']))
+            out.append(_hex_strict(f['start']))
     return out
 
 
@@ -560,12 +585,12 @@ def cluster_imm_stores(data, fs):
         if not (CLUSTER_LO <= f['start'] < CLUSTER_HI):
             continue
         raw = read(data, f['start'], f['end'] - f['start'])[1]
-        s80 = [hex(f['start'] + i)
+        s80 = [_hex_strict(f['start'] + i)
                for i in byte_imm_stores(raw, 0x80)]
-        sff = [hex(f['start'] + i)
+        sff = [_hex_strict(f['start'] + i)
                for i in byte_imm_stores(raw, 0xff)]
         if s80 or sff:
-            out[hex(f['start'])] = {'imm80': s80, 'immff': sff}
+            out[_hex_strict(f['start'])] = {'imm80': s80, 'immff': sff}
     return out
 
 
@@ -573,7 +598,7 @@ def rela_addend_census(data, target):
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
         rel = _relocations(data, name)
-        out[name] = [{'slot': hex(slot), 'type': e['type']}
+        out[name] = [{'slot': _hex_strict(slot), 'type': e['type']}
                      for slot, e in sorted(rel.items())
                      if e['addend'] == target]
     return out
@@ -593,7 +618,7 @@ def absolute_word_census(data, value):
                     s['offset'] + s['size']:
                 name = s['name']
                 break
-        hits.append({'file_offset': hex(i), 'section': name})
+        hits.append({'file_offset': _hex_strict(i), 'section': name})
         i = data.find(pat, i + 1)
     return hits
 
@@ -647,14 +672,14 @@ def analyze(data):
     if callers['0x4742130'] != [['0x4740368', '0xe8'],
                                 ['0x4740745', '0xe8']]:
         raise ValueError('lookup caller census changed')
-    if callers[hex(GROW_BODY)] != []:
+    if callers[_hex_strict(GROW_BODY)] != []:
         raise ValueError('grow direct-call census changed')
     slot_census = slot_call_census(data, GROW_SLOT)
     if slot_census != ['0x474ba06']:
         raise ValueError('grow slot census changed')
     riprel = riprel_census(data, (GROW_BODY, GROW_SLOT))
-    if riprel[hex(GROW_BODY)] != [] or \
-            riprel[hex(GROW_SLOT)] != ['0x474ba06']:
+    if riprel[_hex_strict(GROW_BODY)] != [] or \
+            riprel[_hex_strict(GROW_SLOT)] != ['0x474ba06']:
         raise ValueError('grow rip-relative census changed')
     rela = rela_addend_census(data, GROW_BODY)
     if rela['.rela.dyn'] != [{'slot': '0x64eaf78', 'type': 8}] \
@@ -684,10 +709,10 @@ def analyze(data):
         for kind in ['fde', 'cie']:
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
-        return {'role': role, 'start': hex(a), 'end': hex(b),
-                'file_offset': hex(offset), 'bytes': b - a,
+        return {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+                'file_offset': _hex_strict(offset), 'bytes': b - a,
                 'sha256': digest, 'frames': records}
 
     owners = [frame_records(a, b, sha, role)
@@ -705,7 +730,7 @@ def analyze(data):
             'map_lookup': callers['0x4742130'],
         },
         'grow_reference_census': {
-            'direct_e8_e9': callers[hex(GROW_BODY)],
+            'direct_e8_e9': callers[_hex_strict(GROW_BODY)],
             'slot_ff15_ff25': slot_census,
             'riprel_all_forms': riprel,
             'rela_addend': rela,
