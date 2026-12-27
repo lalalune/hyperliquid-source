@@ -1015,7 +1015,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     elif op == "shr":
                         self.of = bool(value & SIGN[width])
-            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
+            if count:  # count 0 is a no-op: destination and flags unchanged
+                self.put(row.a, width, result)
         elif op in ("movx", "movaps"):
             if op == "movaps":
                 mem = row.b if row.a[0] == "x" else row.a
@@ -1080,8 +1081,6 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
         elif op == "bsf":
             # BSF defines ZF (set iff the source is zero); a zero source
             # leaves the destination unchanged, mirroring BSR in these tools.
