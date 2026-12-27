@@ -8,6 +8,17 @@ variant rule that extends the payload, the tag rule that selects the
 one-byte result string, and the constants of the result record it
 returns, without executing the captured code.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -196,7 +207,7 @@ def analyze(data):
     if len(data) != TARGET_SIZE:
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
-    by_start = {e['start']: e for e in extents}
+    by_start = strict_dict_comp(((e['start']), (e)) for e in (extents))
     owners = {}
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     for role, (start, end) in OWNERS.items():
@@ -298,7 +309,7 @@ def direct_callers(data):
     base = text['address']
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
     import bisect
     sites = []
     idx = blob.find(b'\xe8')
