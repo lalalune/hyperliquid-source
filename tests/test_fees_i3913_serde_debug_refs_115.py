@@ -34,6 +34,7 @@ import verify_packets  # noqa: E402
 
 class TestFeesSerdeDebugRefs115(unittest.TestCase):
     def test_manifest_and_deterministic_rebuild(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 5)
