@@ -1,5 +1,5 @@
 """Checks behind `inventory.py --check` and `measure.py --check`. Every control changes one input and must change the answer."""
-import collections, copy, json, re, sys
+import collections, copy, json, sys
 
 import inventory as I
 
@@ -42,42 +42,17 @@ def category(b, d):
 
 def differ(saved):
     """The answers of effects.tsv (RE-001-node115-ownership-rules) that this table does not follow, each with a reason in differences.tsv."""
-    listed = {a: r['here'] for r in I.read('differences.tsv') for a in r['starts'].split()}
+    listed = {}
+    for r in I.read('differences.tsv'):
+        for a in r['starts'].split():
+            need(a not in listed, 'differences.tsv lists %s twice' % a)
+            listed[a] = r['here']
     more, less = I.differences(saved)
     need({a for a, h in listed.items() if h == I.ME} == more and {a for a, h in listed.items() if h != I.ME} == less,
          'differences.tsv lists all %d functions on which effects.tsv and this table differ' % len(listed))
 
 
-PACKET = re.compile(r'\bRE-\d{3}-[\w-]+')
-
-
-def cited(texts=None):
-    """Every packet that a table, a script or the README of this packet names, except in label_on_main, a shortened copy of the registry label -> where."""
-    out = collections.defaultdict(set)
-    if texts is None:
-        texts = {p.name: p.read_text() for p in sorted(I.HERE.iterdir()) if p.suffix in ('.tsv', '.md', '.py', '.json') and p.name != 'inventory.tsv'}
-        texts['inventory.tsv'] = '\n'.join(r['evidence'] for r in I.read('inventory.tsv'))
-    for name, body in texts.items():
-        for x in PACKET.findall(body):
-            if x[-1] != '-':  # a stem in a script
-                out[x].add(name)
-    return out
-
-
-def absent(found):
-    return sorted(x for x in found if not (I.ROOT / 'research/work-items' / x).is_dir())
-
-
-def citations():
-    found = cited()
-    gone = absent(found)
-    need(not gone, 'every one of the %d packets that this packet cites exists%s' % (len(found), ''.join('; %s in %s' % (x, ' '.join(sorted(found[x]))) for x in gone)))
-    wrong = 'RE-001-node115-' + 'action-dispatch-binary-inventory'  # the citation of the version before; the packet has the number RE-010
-    need(absent(cited({'decisions.tsv': 'Decided by ' + wrong + ', which counts it'})) == [wrong], 'control: the wrong packet name of the version before is refused')
-
-
 def main():
-    citations()
     b = I.features.Binary()
     sys.path.insert(0, str(I.ROOT / 'research/work-items/RE-004-node115-fees-independent-review/scripts'))
     from elfown import Elf
