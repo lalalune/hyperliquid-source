@@ -32,18 +32,15 @@ _SHF_ALLOC = 0x2
 _SHF_EXECINSTR = 0x4
 # GNU objdump pads the byte column to seven bytes of "xx ", so a row with exactly
 # seven bytes has one space before the tab.
-_ROW = re.compile(r'^( *)([0-9a-f]+):(\t| )((?:[0-9a-f]{2} )*[0-9a-f]{2})'
-                  r'(?:(?: {2,}[ \t]*| ?\t[ \t]*)(\S.*))?[ \t]*$')
-_MNEMONIC = re.compile(r'^\.?[a-z][a-z0-9]*(?:\.[a-z0-9]+)*$')
+_ROW = re.compile('^( *)([0-9a-f]+):(\\t| )((?:[0-9a-f]{2} )*[0-9a-f]{2})(?:(?: {2,}[ \\t]*| ?\\t[ \\t]*)(\\S.*))?[ \\t]*\\Z', flags=re.ASCII)
+_MNEMONIC = re.compile('^\\.?[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*\\Z', flags=re.ASCII)
 _PREFIXES = frozenset(('lock', 'rep', 'repz', 'repne', 'repnz', 'data16',
                        'rex', 'rex.W', 'rex.R', 'rex.X', 'rex.B'))
-_LABEL = re.compile(r'^([0-9a-f]{16}) <([^<>\s]+)>:$')
-_HEX_ID = re.compile(r'^0x(?:0|[1-9a-f][0-9a-f]*)$')
+_LABEL = re.compile('^([0-9a-f]{16}) <([^<>\\s]+)>:\\Z', flags=re.ASCII)
+_HEX_ID = re.compile('^0x(?:0|[1-9a-f][0-9a-f]*)\\Z', flags=re.ASCII)
 _OBJDUMP_VERSION = re.compile(
-    r'^(?:GNU objdump \(GNU Binutils[^)]*\) \d+\.\d+(?:\.\d+)?'
-    r'|Apple LLVM version \d+\.\d+\.\d+'
-    r'|LLVM version \d+\.\d+\.\d+)$')
-_PYTHON_VERSION = re.compile(r'^3\.\d+\.\d+$')
+    '^(?:GNU objdump \\(GNU Binutils[^)]*\\) \\d+\\.\\d+(?:\\.\\d+)?|Apple LLVM version \\d+\\.\\d+\\.\\d+|LLVM version \\d+\\.\\d+\\.\\d+)\\Z', flags=re.ASCII)
+_PYTHON_VERSION = re.compile('^3\\.\\d+\\.\\d+\\Z', flags=re.ASCII)
 _TOOLS_INVOCATION = 'objdump -d --start-address=<FDE start> --stop-address=<FDE end>'
 _TOOLS_PARSER = 'tools/elf_index.py + tools/fde_extents.py'
 
@@ -221,8 +218,8 @@ def _read_objdump_output(text, start, end, display_path=None, text_address=None)
     if index < len(lines) and lines[index] == '':
         index += 1
     if index >= len(lines) or (banners and lines[index] not in banners) or (
-            not banners and not re.match(r'^\S+:(?:\t|     )file format elf64-x86-64$',
-                                         lines[index])):
+            not banners and not re.match('^\\S+:(?:\\t|     )file format elf64-x86-64\\Z',
+                                         lines[index], flags=re.ASCII)):
         raise AssertionError('objdump banner does not name the target')
     index += 1
     while index < len(lines) and lines[index] == '':
