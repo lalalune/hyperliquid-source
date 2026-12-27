@@ -51,9 +51,12 @@ class TestDwEhPeEncSize(unittest.TestCase):
 
     def test_parse_eh_frame_handles_uleb128_and_sleb128_personality(self):
         for p_enc, payload in ((0x01, b"\x80\x80\x01"), (0x11, b"\x81\x01"), (0x09, b"\x80\x7f"), (0x19, b"\x7f")):
-            eh = _make_eh_with_personality(p_enc, payload, fde_target=0x4000, fde_rng=0x20)
-            elf = _build_elf_with_eh_frame(eh)
-            self.assertEqual(m.parse_eh_frame(elf), [(0x4000, 0x4020)])
+            # subTest per encoding: without it the first failing
+            # encoding aborts the loop and masks the remaining cases.
+            with self.subTest(p_enc=p_enc):
+                eh = _make_eh_with_personality(p_enc, payload, fde_target=0x4000, fde_rng=0x20)
+                elf = _build_elf_with_eh_frame(eh)
+                self.assertEqual(m.parse_eh_frame(elf), [(0x4000, 0x4020)])
 
     def test_parse_eh_frame_rejects_reserved_personality_encoding(self):
         eh = _make_eh_with_personality(0x05, b"\x00" * 8)
