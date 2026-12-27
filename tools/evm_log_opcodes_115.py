@@ -26,6 +26,19 @@ import pathlib
 import struct
 import sys
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1994,7 +2007,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise ToolError("main requires an exact argv list of strings")
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap = argparse.ArgumentParser(description=_evidence_lines(__doc__)[1])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     args = ap.parse_args(argv)
     try:
