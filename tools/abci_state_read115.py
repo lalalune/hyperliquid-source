@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Recover a selected node-115 state read, outer decode, and failure path."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -512,7 +520,7 @@ def selected_fdes(data, rows):
 def pinned_windows(data, rows):
     result = []
     for name, va, expected_hex, ownership in WINDOWS:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         actual = read_va(data, rows, va, len(expected), True)
         if actual != expected:
             raise ValueError('instruction window mismatch: ' + name)
@@ -524,7 +532,7 @@ def pinned_windows(data, rows):
 
 
 def transfer(data, rows, va, prefix):
-    op = bytes.fromhex(prefix)
+    op = strict_fromhex(prefix)
     if len(op) == 1 and op[0] in (0xe8, 0xe9):
         size, fmt = 5, '<i'
     elif len(op) == 1 and (0x70 <= op[0] <= 0x7f or op[0] == 0xeb):
@@ -557,7 +565,7 @@ def selected_references(data, rows):
     out = []
     for name, va, prefix, expected in RIP_REFS:
         raw = read_va(data, rows, va, 7, True)
-        if raw[:3] != bytes.fromhex(prefix):
+        if raw[:3] != strict_fromhex(prefix):
             raise ValueError('changed RIP-relative opcode: ' + name)
         target = va + 7 + struct.unpack_from('<i', raw, 3)[0]
         if target != expected:
@@ -607,7 +615,7 @@ def trace_height_offsets(data, rows):
     values = {}
     instructions = []
     for name, va, prefix, width, expected in HEIGHT_OPERANDS:
-        opcode = bytes.fromhex(prefix)
+        opcode = strict_fromhex(prefix)
         raw = read_va(data, rows, va, len(opcode) + width, True)
         value = int.from_bytes(raw[len(opcode):], 'little')
         if raw[:len(opcode)] != opcode or value != expected:
@@ -1132,7 +1140,7 @@ def analyse(data):
             unwind.append(item)
     witnesses = selected_unwind_witnesses(unwind)
     field = next(item for item in constants['literals'] if item['role'] == 'exchange')
-    models = synthetic_models(int(constants['whitespace_mask'], 16), bytes.fromhex(field['bytes']),
+    models = synthetic_models(int(constants['whitespace_mask'], 16), strict_fromhex(field['bytes']),
                               constants['decimal_threshold'])
     summary = {'target': 'linux-x86_64-node-115', 'target_sha256': TARGET_SHA256,
                'selected_fdes': len(fdes), 'selected_windows': len(windows),
