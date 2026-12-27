@@ -635,6 +635,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x10, 0x14, 0x15):
+            # SSE4.1 variable blends, mask in xmm0.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x10: "pblendvb", 0x14: "blendvps",
+                    0x15: "blendvpd"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1248,6 +1256,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pblendvb", "blendvps", "blendvpd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            mask_vec = self.xmm[0]
+            size = {"pblendvb": 1, "blendvps": 4, "blendvpd": 8}[op]
+            bits = 8 * size
+            lane_mask = (1 << bits) - 1
+            lanes_out = []
+            for lane in range(16 // size):
+                pick = right if mask_vec >> (bits * lane + bits - 1) & 1 else left
+                lanes_out.append((pick >> (bits * lane)) & lane_mask)
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index) for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
