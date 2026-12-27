@@ -17,6 +17,24 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-cli-config-115'
@@ -198,7 +216,7 @@ def exception_sites(image, frame, starts):
 
 
 def spec():
-    value = json.loads((PACKET / 'spec.json').read_text(), object_pairs_hook=unique)
+    value = _strict_json_loads((PACKET / 'spec.json').read_text(), object_pairs_hook=unique)
     require(value['schema'] == 1 and value['target_sha256'] == SHA256
             and value['target_bytes'] == 105896032, 'spec identity changed')
     return value
@@ -454,7 +472,7 @@ def main():
     args = parser.parse_args()
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     if args.check:
-        expected = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=unique)
+        expected = _strict_json_loads((PACKET / 'records.json').read_text(), object_pairs_hook=unique)
         require(report == expected, 'committed static evidence differs')
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'bodies': len(report['bodies']),
         'validator_tables': len(report['vtables']),
