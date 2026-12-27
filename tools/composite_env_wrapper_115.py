@@ -271,6 +271,10 @@ class OptionsVector:
         # 0x6099d5f: cmp $0xf,%r12 on the std::string byte length.
         heap = len(name.encode("utf-8", "surrogateescape")) \
             > self.SSO_LIMIT
+        if type(ptr1) is int:
+            ptr1 &= MASK64
+        if type(ptr2) is int:
+            ptr2 &= MASK64
         self.records.append({"name": name, "ptr1": ptr1, "ptr2": ptr2,
                              "heap": heap})
         return self.records[-1]
