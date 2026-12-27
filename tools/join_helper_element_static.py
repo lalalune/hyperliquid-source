@@ -479,7 +479,7 @@ STORES8 = [(43426704, 43428392, 64, 'rbx', 'movups %xmm0,0x40(%rbx)'),
  (90221984, 90223965, 64, 'rbx', 'movaps %xmm0,0x40(%rbx)')]
 
 
-_LINE_RE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
+_LINE_RE = re.compile('^\\s+([0-9a-f]+):\\t([0-9a-f ]+)\\t(.*)\\Z', flags=re.ASCII)
 _MODRM_RE = re.compile(rb'(?=[\x05\x0d\x15\x1d\x25\x2d\x35\x3d])')
 _MEM_RE = re.compile(r'(0x[0-9a-f]+)\(%r(di|bx)\)')
 
@@ -601,7 +601,7 @@ for _i in range(8, 16):
         _REG64[f'r{_i}{_suf}'] = f'r{_i}'
 
 _MEMFULL_RE = re.compile(
-    r'^(-?0x[0-9a-f]+)?\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\)$')
+    '^(-?0x[0-9a-f]+)?\\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\\)\\Z', flags=re.ASCII)
 _EIGHT = {0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98}
 
 
