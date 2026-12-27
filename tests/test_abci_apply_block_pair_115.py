@@ -324,10 +324,19 @@ class ApplyBlockPair(unittest.TestCase):
         for name, rec in self.doc["layouts"].items():
             row, = [w for w in windows if w["target"] == "node115"
                     and w["start"] < rec["end"] and w["end"] > rec["start"]]
-            if name != "catchup":  # the two live layouts have a full match since
-                self.assertEqual(row["evidence"], "research/work-items/RE-009-node115-apply-block/records.json")
-                self.assertEqual((row["start"], row["end"], row["target_body_sha256"]), (rec["start"], rec["end"], rec["target"]["sha256"]))
-                continue
+            if name in ("compact", "expanded"):
+                # The current compiler objects supersede only these two layouts.
+                self.assertEqual(row["target_body_sha256"], rec["target"]["sha256"])
+                self.assertEqual((row["start"], row["end"]), (rec["start"], rec["end"]))
+                self.assertEqual(row["source"]["length"], rec["end"] - rec["start"])
+                self.assertNotEqual(row.get("comparison_mode"), "extent-mismatch")
+                # The first prior candidate is the unplaced full-length build.
+                self.assertEqual(row["prior_candidate"]["evidence"],
+                                 "research/work-items/RE-009-node115-apply-block/records.json")
+                self.assertEqual(row["target_body_sha256"], rec["target"]["sha256"])
+                self.assertTrue(row["prior_candidate"]["relocations"])
+                self.assertEqual(row["prior_candidate"]["source"]["length"], rec["end"] - rec["start"])
+                row = row["prior_candidate"]["prior_candidate"]
             self.assertEqual(row["comparison_mode"], "extent-mismatch")
             self.assertEqual(row["source"]["length"], rec["compiler"]["size"])
             self.assertEqual(row["source"]["body_sha256"], rec["compiler"]["sha256"])

@@ -27,7 +27,7 @@ class CurlOptionsTests(unittest.TestCase):
 
     def mutate(self,va,value=None):
         b=bytearray(self.data);o=self.offset(va);b[o]=b[o]^1 if value is None else value
-        return b
+        return bytes(b)
 
     def test_native_regeneration_and_scoped_denominator(self):
         self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text()))
@@ -78,7 +78,7 @@ class CurlOptionsTests(unittest.TestCase):
         for slot in [0x64df6f0,0x64df6e8,0x64e0a98,0x64df720,0x63fd790,0x649db18,0x63fd778,0x649dab8]:
             changed=bytearray(self.data);changed[offsets[slot]+16]^=1
             with self.assertRaisesRegex(ValueError,'relocation'):
-                subject.analyze(changed)
+                subject.analyze(bytes(changed))
         for va in [0x63fd768,0x649daa8]:
             with self.assertRaisesRegex(ValueError,'formatter object'):
                 subject.analyze(self.mutate(va))
