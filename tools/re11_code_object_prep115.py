@@ -27,6 +27,25 @@ import json
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -211,7 +230,7 @@ def model_hot_lookup(s, c, mut):
     idx, h = entry_find(t, c["hash"], c["seed"], mut)
     cap = t["cap"]
     if idx is not None:
-        arc = struct.unpack_from("<Q", t["buckets"], cap * BUCKET - BUCKET * (idx + 1) + 32)[0]
+        arc = _unpack_from_strict("<Q", t["buckets"], cap * BUCKET - BUCKET * (idx + 1) + 32)[0]
         slot = c["slot_of"][arc]
         old = s["counts"][slot]
         s["counts"][slot] = (old + 1) & M64
@@ -488,8 +507,8 @@ def stub_vdrop(m):
 
 def snapshot(m, outcome):
     c = m.case
-    acc70 = struct.unpack_from("<Q", m.acc, A_SLOT)[0]
-    counts = tuple(struct.unpack_from("<Q", m.arcs, 0x40 * k)[0] for k in range(8))
+    acc70 = _unpack_from_strict("<Q", m.acc, A_SLOT)[0]
+    counts = tuple(_unpack_from_strict("<Q", m.arcs, 0x40 * k)[0] for k in range(8))
     lazy = struct.unpack_from("<I", m.lazy, 8)[0]
     tab = None
     if m.tbl:
@@ -497,7 +516,7 @@ def snapshot(m, outcome):
         cap = c["table"]["cap"]
         lay = table_layout(cap)
         tab = (bytes(mem[lay:lay + cap + 16]), bytes(mem[lay - cap * BUCKET:lay]),
-               struct.unpack_from("<Q", hdr, H_MAP_A + 0x10)[0], struct.unpack_from("<Q", hdr, H_MAP_A + 0x18)[0])
+               _unpack_from_strict("<Q", hdr, H_MAP_A + 0x10)[0], _unpack_from_strict("<Q", hdr, H_MAP_A + 0x18)[0])
     saved = all(m.regs[r] == SAVED[r] for r in (3, 5, 12, 13, 14, 15)) and m.regs[4] == STK_RET
     return (outcome, acc70, counts, lazy, tab, tuple(m.log), saved if outcome == "ok" else None)
 
