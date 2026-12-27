@@ -172,6 +172,14 @@ def destroy_object(obj):
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.
     """
+    # NODE_SIZE/MASK64/TREE_OFFSETS spell the delete size,
+    # qword width and tree fields: rebound, nodes freed
+    # foreign and foreign trees walked.
+    if globals().get("NODE_SIZE") != 0x60 or \
+            globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("TREE_OFFSETS") != (0x318, 0x2E8) or \
+            globals().get("STRINGS_BEFORE_TREES") != (0x3B8, 0x398, 0x368):
+        raise ValueError("destructor constants are not pinned")
     if (type(obj) is not dict or any(type(key) is not str for key in obj)
             or set(obj) != {"trees", "strings"}):
         raise ValueError("object must carry 'trees' and 'strings'")
