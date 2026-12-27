@@ -23,6 +23,31 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -532,7 +557,7 @@ def show_op(o):
     if o[0] == 'x':
         return f'xmm{o[1]}'
     if o[0] in ('i', 't'):
-        return hex(o[1]) if o[1] >= 0 else f'-{-o[1]:#x}'
+        return _hex_strict(o[1]) if o[1] >= 0 else f'-{-o[1]:#x}'
     _, base, index, scale, disp, _, bits = o
     terms = []
     if base is not None:
@@ -1766,13 +1791,13 @@ def main():
     unexecuted = sorted(v for v in code if v not in reached and any(lo <= v < hi for f, (lo, hi) in extents.items()
                                                                       if f in SUBJECTS))
     evidence = {
-        'binary': BINARY, 'sha256': digest, 'subjects': {NAMES[fn]: [hex(extents[fn][0]), hex(extents[fn][1])]
+        'binary': BINARY, 'sha256': digest, 'subjects': {NAMES[fn]: [_hex_strict(extents[fn][0]), _hex_strict(extents[fn][1])]
                                                          for fn in SUBJECTS},
-        'instructions': insn_total, 'unexecuted': [hex(v) for v in unexecuted], 'callee_not_claimed': {NAMES[S_WRITE]: [hex(extents[S_WRITE][0]), hex(extents[S_WRITE][1])]},
+        'instructions': insn_total, 'unexecuted': [_hex_strict(v) for v in unexecuted], 'callee_not_claimed': {NAMES[S_WRITE]: [_hex_strict(extents[S_WRITE][0]), _hex_strict(extents[S_WRITE][1])]},
         'groups': dict(groups), 'vectors': total, 'rows_sha256': full.hexdigest(),
         'mutants': {'listed': len(mrows), 'detected': killed, 'survivors': equiv},
         'wrong_models': len(wrows), 'corrupted_inputs': len(crows),
-        'sip_constants': [hex(c) for c in SIP_CONST], 'panic_locations': [hex(LOC_BOUNDS_FIND), hex(LOC_BOUNDS_ENTRY)],
+        'sip_constants': [_hex_strict(c) for c in SIP_CONST], 'panic_locations': [_hex_strict(LOC_BOUNDS_FIND), _hex_strict(LOC_BOUNDS_ENTRY)],
     }
     (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n')
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': n_neg,
