@@ -16,6 +16,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -65,10 +90,10 @@ def strict_lines(path):
 
 
 def objdump_lines(start, end):
-    out = subprocess.run(
+    out = _split_ascii_lines(subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % start,
          "--stop-address=%#x" % end, BINARY],
-        capture_output=True, text=True, check=True).stdout.splitlines()
+        capture_output=True, text=True, check=True).stdout)
     # Strip the 2 path-embedding header lines: blank line + file-format line.
     return [l for l in out if l.strip() and "file format" not in l]
 
@@ -275,7 +300,7 @@ def main():
         ok(got_strict == e["strict_instructions"],
            "%s strict %d != records %d" % (name, got_strict, e["strict_instructions"]))
         regen = objdump_lines(s, en)
-        stored = [l for l in open(os.path.join(PACKET, e["objdump"])).read().splitlines()
+        stored = [l for l in _split_ascii_lines(open(os.path.join(PACKET, e["objdump"])).read())
                   if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regen mismatch" % name)
         ok(fde_starts.get(s) == en, "%s FDE bounds %s != %s" %
@@ -369,7 +394,7 @@ def main():
             ok(not (a < q and p < b), "self-overlap %#x..%#x" % (a, b))
 
     # MANIFEST hashes
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = _split_ascii_lines(open(os.path.join(PACKET, "MANIFEST.sha256")).read())
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for line in man:
         h, path = line.split("  ", 1)
