@@ -15,6 +15,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -522,7 +541,7 @@ def select_relocations(data, secs):
     require(len(wanted) == len(RELOCATIONS), 'duplicate relocation selection')
     found = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, add = struct.unpack_from('<QQq', data, off)
+        slot, info, add = _unpack_from_strict('<QQq', data, off)
         if slot not in wanted:
             continue
         require(slot not in found, 'duplicate selected relocation')
@@ -846,7 +865,7 @@ def verify_historical(data):
     rel = named_section(secs, '.rela.dyn')
     wanted, found = {0x57755a8: 0x3273810, 0x56dfbf8: 0x1dd8eb}, {}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, add = struct.unpack_from('<QQq', data, off)
+        slot, info, add = _unpack_from_strict('<QQq', data, off)
         if slot in wanted:
             require(slot not in found and info == 8 and add == wanted[slot], 'historical relocation changed')
             found[slot] = add
