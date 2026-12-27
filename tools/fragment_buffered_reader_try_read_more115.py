@@ -683,7 +683,8 @@ def generate_cases(seed=115):
             kw["end_of_buffer_offset"] = rng.choice(
                 (0, 100, 0x8000, 2 ** 33))
         rp(rp_base(data, **kw))
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 2: eof_unmark (600) ---
     n = [0]
@@ -784,7 +785,8 @@ def generate_cases(seed=115):
             kw["buffer_offset"] = rng.choice(
                 (None, 0, max(0, eof_offset - tail)))
         eu(eu_base(buf, eof_offset, growth, **kw))
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 3: drain (600) ---
     n = [0]
@@ -835,11 +837,13 @@ def generate_cases(seed=115):
             kw["vtable_unmark_eof"] = "foreign"
             kw["foreign_script"] = [{"mode": "set_read_error"}]
         dr(dr_base(buf, **kw))
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -1049,7 +1053,8 @@ def _bindings_rows():
         add(f"bind-byte-{off:04d}", "byte_value",
             {"start": "0x5f02980", "offset": off},
             {"byte": bodies["try_read_more"][off]})
-    assert len(rows) == 600, len(rows)
+    if not (len(rows) == 600):
+        raise AssertionError(len(rows))
     return rows
 
 
