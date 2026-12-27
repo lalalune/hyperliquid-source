@@ -391,13 +391,13 @@ class PatternEntry:
             gap = query[pos:found]
             body = gap[1:] if gap.startswith("-") else gap
             if mode == 3:
-                if not body or not body.isascii() or not body.isdigit():
+                if not body or not body.isascii() or not (body.isascii() and body.isdigit()):
                     return -1
             else:  # mode 4
                 if not body or body.count(".") > 1:
                     return -1
                 digits = body.replace(".", "", 1)
-                if not digits or not digits.isascii() or not digits.isdigit():
+                if not digits or not digits.isascii() or not (digits.isascii() and digits.isdigit()):
                     return -1
         return found + elen
 
