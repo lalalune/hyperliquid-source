@@ -48,6 +48,9 @@ def extract(path):
     rows = json.loads((READER / "records.json").read_bytes())["relocations"]
     rels = obj.relocations(sec)
     need(len(rels) == len(rows) == 79, "relocation count")
+    need(all(type(r["offset"]) is int and type(r["kind"]) is int
+             and type(r["addend"]) is int for r in rows)
+         and {r["offset"] for r in rows} == set(rels), "relocation census")
     keys = names(SOURCE.read_bytes())
     by_key, targets = {}, {}
     for rec in rows:
@@ -77,6 +80,9 @@ def compare(image, blob, objects):
     need(record["target"] == uc.SHA256 and image.fdes[START]["end"] == END
          and digest(node) == record["target_body_sha256"] and digest(raw) == record["source_sha256"]
          and len(raw) == len(node), "reader identity")
+    need(all(type(r[k]) is int for r in record["placements"] for k in ("offset", "address"))
+         and all(type(r[k]) is int for r in record["relocations"]
+                 for k in ("offset", "kind", "addend", "width")), "field types")
     placements = {r["offset"]: r["address"] for r in record["placements"]}
     slots = {r["offset"]: (r["kind"], r["addend"], r["width"]) for r in record["relocations"]}
     need(len(placements) == len(slots) == 79 and placements.keys() == slots.keys(), "field census")
