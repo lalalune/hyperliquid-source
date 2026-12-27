@@ -37,7 +37,7 @@ def _contained_file(root, relative, what):
     rewrite a file the reader would refuse to read.
     """
     if not isinstance(relative, (str, Path)) or not str(relative):
-        raise ValueError("%s is not a registry path: %r" % (what, relative))
+        raise ValueError("%s is not a registry path" % what)
     candidate = (root / relative).resolve()
     if candidate == root or not candidate.is_relative_to(root):
         raise ValueError("%s outside the repository: %s" % (what, relative))
@@ -65,7 +65,7 @@ def _window_rows(registry, what, required):
         if type(row) is not dict or type(row.get("id")) is not str \
                 or not row["id"]:
             raise ValueError(
-                "%s window record has no string id: %r" % (what, row))
+                "%s window record has no string id" % what)
     return rows
 
 
