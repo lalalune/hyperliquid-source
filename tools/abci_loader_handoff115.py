@@ -3,6 +3,17 @@
 
 This is a static evidence extractor, not an x86 decoder or node emulator.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -536,9 +547,9 @@ def selected_fdes(data, secs):
     if index_secs != secs:
         raise ValueError('section mismatch between readers')
     _, records = eh_frame_records(data, secs)
-    by_fde = {f['fde']: f for f in records}
-    by_start = {f['start']: f for f in records}
-    by_header = {row['start']: row for row in index}
+    by_fde = strict_dict_comp(((f['fde']), (f)) for f in (records))
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (records))
+    by_header = strict_dict_comp(((row['start']), (row)) for row in (index))
     if len(by_fde) != len(records) or len(by_start) != len(records):
         raise ValueError('duplicate FDE address or start')
     out = []
