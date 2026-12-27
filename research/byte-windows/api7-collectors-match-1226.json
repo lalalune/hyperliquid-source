@@ -135,6 +135,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3908-deployed-tokens-2a918f0",
+   "target": "node115",
+   "component": "assets",
+   "label": "Closure of a Vec collector: one row for a token that an address deployed (names, first balances, markets, fee, gas, totals) (0x2a918f0)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 44636400,
+   "end": 44640601,
+   "target_body_sha256": "4b858d7e2687993cf369c5518ab73844e8528600ed1c5425bb2e2cb2ba724c03",
+   "evidence": "research/work-items/RE-004-node115-deployed-token-closure/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-deployed-token-closure/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 4201,
+    "body_sha256": "54d8b8c66c905973cf9daabb327c118e919dd16d39802a7380e89839a0c6c46e"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-deployed-token-closure/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

@@ -1,0 +1,58 @@
+$ python3 -B research/work-items/RE-004-node115-deployed-token-closure/verify.py
+tests deployed_tokens test result: ok. 3 passed
+1 builds, each made twice: 26 identical objects
+0x2a918f0 deployed_tokens: 4201 bytes, raw-equal 3990, outside fields 3989/3989, 53 operands, exception table 104 bytes equal, 3989 bit flips rejected
+  +0x124 -> 0x24cc980 callee 311/311 bytes, equal outside fields
+  +0x1d9 -> 0x604f50 constant, 16 bytes equal
+  +0x1e1 -> 0x24c65e0 callee 459/459 bytes, equal outside fields
+  +0x22e -> 0x451210 constant, 16 bytes equal
+  +0x236 -> 0x450170 constant, 16 bytes equal
+  +0x2a9 -> 0x64dfb50 GOT slot, imported
+  +0x2f1 -> 0x604f50 constant, 16 bytes equal
+  +0x4ac -> 0x2380b20 callee 1506/1066 bytes, different
+  +0x5a5 -> 0x235e980 callee 1421/984 bytes, different
+  +0x5e1 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x5fc -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x6a4 -> 0x2387b20 callee 502/534 bytes, different
+  +0x726 -> 0x64e71c8 GOT slot, RELATIVE 0x3bf9d10
+  +0x768 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x785 -> 0x64df508 GOT slot, imported
+  +0x7f3 -> 0x35bd800 callee 146/146 bytes, equal outside fields
+  +0x817 -> 0x455be80 callee 284/284 bytes, equal outside fields
+  +0x83b -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x85a -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x882 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x89d -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x8eb -> 0x64e5050 GOT slot, RELATIVE 0x421b2e0
+  +0x94a -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x96f -> 0x64df508 GOT slot, imported
+  +0xa63 -> 0x24c5280 callee 289/289 bytes, equal outside fields
+  +0xaca -> 0x451210 constant, 16 bytes equal
+  +0xad2 -> 0x450170 constant, 16 bytes equal
+  +0xaf2 -> 0x7cab68 constant, 2048 bytes equal
+  +0xb3c -> 0x46ea12 data operand of another crate, not compared
+  +0xbf9 -> 0x7cab68 constant, 2048 bytes equal
+  +0xc4e -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0xc71 -> 0x64df508 GOT slot, imported
+  +0xd84 -> 0x451210 constant, 16 bytes equal
+  +0xd8c -> 0x450170 constant, 16 bytes equal
+  +0xdb0 -> 0x459510 constant, 8 bytes equal
+  +0xdf8 -> 0x64768d8 record with pointers, not compared
+  +0xdfe -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0xe07 -> 0x64768d8 record with pointers, not compared
+  +0xe0d -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0xe1b -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0xe2b -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0xe3b -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0xee7 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0xf19 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0xf3d -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0xf57 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0xf93 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0xfd2 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0xfff -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x1034 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x1049 -> 0x63f0a50 external callee, not compared
+  +0x105d -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x1065 -> 0x63f0a50 external callee, not compared
+packet reproduced
