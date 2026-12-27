@@ -13,6 +13,8 @@ ITEM = BASE / "research/work-items/RE-011-i3922-simulation-transaction"
 
 class SimulationTransaction(unittest.TestCase):
     def test_contents(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-simulation-transaction/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'authorize.rs', 'bodies.bin', 'check.py', 'environment.rs', 'offline.log', 'records.json', 'retain.rs', 'transaction.rs'])
         for line in (ITEM / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ITEM / name).read_bytes()).hexdigest(), digest)
