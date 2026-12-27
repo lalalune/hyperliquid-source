@@ -178,9 +178,22 @@ def model(data, cursor, end):
     if n == 1:
         value = b
     else:
+        if b < 0xc2 or b > 0xf4:
+            # Overlong leads (0xc0/0xc1) and leads past 0xf4
+            # spell no scalar an encoder emits.
+            raise ValueError('invalid scalar lead byte')
         value = b & (7 if n == 4 else 31)
         for c in data[cursor + 1:cursor + n]:
+            if not 0x80 <= c <= 0xbf:
+                # Masking any byte with & 63 accepted e.g.
+                # b'\\xc3(' as a scalar: only continuation
+                # bytes carry the low six bits.
+                raise ValueError('invalid scalar continuation byte')
             value = (value << 6) | (c & 63)
+        floor = (0x80, 0x800, 0x10000)[n - 2]
+        if value < floor or value > 0x10ffff \
+                or 0xd800 <= value <= 0xdfff:
+            raise ValueError('overlong or non-scalar value')
     return 1, value, cursor + n
 
 
