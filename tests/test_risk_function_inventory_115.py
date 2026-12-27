@@ -10,6 +10,8 @@ PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-007-node1
 
 class RiskFunctionInventory115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-function-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'calltargets.py', 'calltargets.tsv', 'inventory.tsv', 'inventory_v2.py', 'inventory_v2.tsv', 'offline.log', 'recount.py', 'recount.tsv', 'unwind_gap.py', 'unwind_gap.tsv', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
