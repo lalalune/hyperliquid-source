@@ -644,6 +644,13 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x40, 0x41, 0x42, 0x44):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x40: "dpps", 0x41: "dppd", 0x42: "mpsadbw", 0x44: "pclmulqdq"}[three]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1327,6 +1334,54 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("dpps", "dppd", "mpsadbw", "pclmulqdq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op in ("dpps", "dppd"):
+                double = op == "dppd"
+                size = 8 if double else 4
+                total = 0.0
+                for lane in range(16 // size):
+                    if row.target >> (4 + lane) & 1:
+                        a_raw = (left >> (8 * size * lane)) & MASK[size]
+                        b_raw = (right >> (8 * size * lane)) & MASK[size]
+                        if double:
+                            total += to_float(a_raw) * to_float(b_raw)
+                        else:
+                            total += (struct.unpack("<f", struct.pack("<I", a_raw))[0]
+                                      * struct.unpack("<f", struct.pack("<I", b_raw))[0])
+                out = 0
+                for lane in range(16 // size):
+                    if row.target >> lane & 1:
+                        if double:
+                            value = to_bits(total)
+                        else:
+                            try:
+                                value = struct.unpack("<I", struct.pack("<f", total))[0]
+                            except OverflowError:
+                                value = 0xFF800000 if total < 0 else 0x7F800000
+                        out |= value << (8 * size * lane)
+                self.xmm[row.a[1]] = out
+            elif op == "mpsadbw":
+                out = []
+                for group in range(4):
+                    base = ((row.target >> 2) & 1) * 8 + group * 2
+                    offset = (row.target & 3) * 4
+                    total = 0
+                    for lane in range(4):
+                        a = (left >> (8 * (base + lane))) & 0xFF
+                        b = (right >> (8 * (offset + lane))) & 0xFF
+                        total += abs(a - b)
+                    out.append(total)
+                self.xmm[row.a[1]] = sum(
+                    value << (16 * index) for index, value in enumerate(out))
+            else:
+                a = (left >> (64 if row.target & 0x01 else 0)) & MASK[8]
+                b = (right >> (64 if row.target & 0x10 else 0)) & MASK[8]
+                product = 0
+                for bit in range(64):
+                    if b >> bit & 1:
+                        product ^= a << bit
+                self.xmm[row.a[1]] = product
         else:
             self.step_vector(row, op)
         return row.next
