@@ -313,9 +313,14 @@ def decode(code, base, va):
             return done("push", a=rm, width=2 if width == 2 else 8)
         raise EvidenceError("ff form not in subset")
     if opcode == 0xE8:
+        # 66h without REX.W makes this callw rel16, not rel32.
+        if opsize and not rex & 8:
+            raise EvidenceError("opsize16 near branch not in subset")
         rel = imm(4)
         return done("call", target=va + pos + rel)
     if opcode == 0xE9:
+        if opsize and not rex & 8:
+            raise EvidenceError("opsize16 near branch not in subset")
         rel = imm(4)
         return done("jmp", target=va + pos + rel)
     if opcode == 0xEB:
@@ -359,6 +364,10 @@ def decode(code, base, va):
             reg, rm = modrm()
             return done("cmov", a=("r", reg), b=rm, width=width, cc=CC[second & 15])
         if 0x80 <= second <= 0x8F:
+            # 66h without REX.W makes this Jcc rel16 (objdump:
+            # 66 0f 84 01 00 is a 5-byte je), not rel32.
+            if opsize and not rex & 8:
+                raise EvidenceError("opsize16 near branch not in subset")
             rel = imm(4)
             return done("jcc", cc=CC[second & 15], target=va + pos + rel)
         if 0x90 <= second <= 0x9F:
