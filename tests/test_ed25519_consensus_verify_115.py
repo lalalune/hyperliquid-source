@@ -12,6 +12,8 @@ EXTENTS = [(0x169BB20, 0x169BD46), (0x169BD50, 0x169BF23)]
 
 class TestEd25519ConsensusVerify115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-ed25519-consensus-verify/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'build.sh', 'controls.py', 'match.json', 'match.py', 'offline.log', 'rebuilt.bin', 'src/main.rs'])
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
