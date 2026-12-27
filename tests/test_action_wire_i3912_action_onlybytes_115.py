@@ -15,6 +15,7 @@ TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
 
 class TestActionWireI3912ActionOnlyBytes115(unittest.TestCase):
     def test_manifest(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'check.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'harness/src/separate.rs', 'offline.log', 'records.json'])
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 9)
         for line in lines:
