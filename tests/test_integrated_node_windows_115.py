@@ -20,9 +20,19 @@ class IntegratedNodeWindows(unittest.TestCase):
         cls.target = windows.linked.Elf(windows.linked.TARGET)
 
     def test_manifest(self):
+        entries = []
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+            if not line.strip():
+                continue
             want, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
+            entries.append(name)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'windows.py'],
+        )
+        self.assertEqual(len(entries), 5)
 
     def test_records_match_target(self):
         self.assertEqual(windows.check(self.doc, self.blob, self.target), (32, 12779))
