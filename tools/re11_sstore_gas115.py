@@ -16,6 +16,21 @@ with a small concrete x86-64 evaluator (no external programs, the binary is neve
 compares every case with one pure-Python reconstruction.  Negative controls show that wrong
 reconstructions and corrupted code bytes are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -80,7 +95,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -89,7 +104,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         _require_fields(self, "data", "secs", "imports")
@@ -1186,12 +1201,12 @@ def run_case(m, c):
     m.reset()
     events = setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (HOST_AT, PARAMS_AT, STK_AT)}
-    before = bytes(next(buf for lo, hi, buf in m.regions if lo == INTERP_AT))
+    before = bytes(_next_required((buf for lo, hi, buf in m.regions if lo == INTERP_AT), 'buf matching lo == INTERP_AT'))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = INTERP_AT, HOST_AT
     got = {"events": events}
-    it = next(buf for lo, hi, buf in m.regions if lo == INTERP_AT)
+    it = _next_required((buf for lo, hi, buf in m.regions if lo == INTERP_AT), 'buf matching lo == INTERP_AT')
     try:
         m.run(c["entry"], limit=20000)
     except Boundary as b:
