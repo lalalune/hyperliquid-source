@@ -182,6 +182,25 @@ owed upstream.
 
 import hashlib
 import json
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 import random
 import struct
 import subprocess
@@ -1058,8 +1077,8 @@ def replay_case(case):
     (ok, detail)."""
     _require_fields('_replay_binding', '_run_scenario', 'json')
     group = case["group"]
-    param = json.loads(case["param"])
-    expected = json.loads(case["expected"])
+    param = _strict_json_loads(case["param"])
+    expected = _strict_json_loads(case["expected"])
     if group in ("read_path", "eof_unmark", "drain"):
         actual = _run_scenario(param)
         if actual != expected:
