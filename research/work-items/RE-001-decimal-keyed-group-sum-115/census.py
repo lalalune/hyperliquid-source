@@ -19,6 +19,7 @@ records.json.
 
 import json
 import struct
+import sys
 from pathlib import Path
 
 PACKET_DIR = Path(__file__).resolve().parent
@@ -31,6 +32,9 @@ TARGETS = (0x5EEE310, 0x61D0DF0)
 
 
 def scan_branch(text, opcode, target):
+    if not (type(text) is bytes and type(opcode) is int and 0 <= opcode <= 255
+            and type(target) is int and 0 <= target < 2**64):
+        raise ValueError("scan_branch arguments")
     hits = []
     start = 0
     while True:
@@ -45,7 +49,11 @@ def scan_branch(text, opcode, target):
 
 
 def main():
+    if sys.argv[1:]:
+        raise ValueError("usage: census.py")
     data = BINARY.read_bytes()
+    if len(data) < max(TEXT_OFF + TEXT_SIZE, 0x16A8B0 + 0x1A10):
+        raise ValueError("truncated binary")
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     result = {}
     for target in TARGETS:
