@@ -50,6 +50,11 @@ def list_teardown(holder):
     # fractional or wider than a qword.
     if type(nodes) is not int or not 0 <= nodes <= MASK64:
         raise ValueError("nodes must be an unsigned 64-bit integer")
+    # One op is materialised per node: an unbounded chain
+    # length hung/OOMed building the op list instead of
+    # refusing like other oversized evidence.
+    if nodes > 1_000_000:
+        raise ValueError("nodes exceeds the modelled chain bound")
     buffer_inline = holder["buffer_inline"]
     if type(buffer_inline) is not bool:
         raise ValueError("buffer_inline must be a bool")
