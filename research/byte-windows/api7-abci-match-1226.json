@@ -10,22 +10,55 @@
    "end": 94397944,
    "target_body_sha256": "0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388",
    "source": {
-    "path": "research/work-items/RE-009-node115-apply-block/bodies.bin",
+    "path": "research/work-items/RE-009-i3923-class-value-placement/blocks.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 6072,
-    "body_sha256": "8c1cbf8a5520d9e66f329c28a4c815cd7da1b3a739bc833a7b54389d11f8c4fe"
+    "body_sha256": "0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388"
    },
-   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 16 codegen units",
+   "source_kind": "Rust 1.95.0 apply_block with sibling operands and target-assisted call map",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-009-node115-apply-block/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-node115-apply-block/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-009-i3923-class-value-placement/blocks.json",
+   "relocations": null,
+   "prior_candidate": {
+    "source": {
+     "path": "research/work-items/RE-009-node115-apply-block/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 6072,
+     "body_sha256": "8c1cbf8a5520d9e66f329c28a4c815cd7da1b3a739bc833a7b54389d11f8c4fe"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-009-node115-apply-block/records.json",
+     "pointer": [
+      "models",
+      0,
+      "fields"
+     ]
+    },
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-009-node115-apply-block/records.json",
+    "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 16 codegen units",
+    "prior_candidate": {
+     "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+     "comparison_mode": "extent-mismatch",
+     "component": "abci",
+     "end": 94397944,
+     "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+     "id": "node115-i3923-apply-block-compact-5a04e40",
+     "label": "Apply block compact state layout (0x5a04e40)",
+     "source": {
+      "body_sha256": "c7c331ca8b15cad819861bf1c6a4ec96a58211165b75f51c4fa73cc677d48c4b",
+      "encoding": "binary",
+      "length": 6470,
+      "offset": 0,
+      "path": "research/work-items/RE-009-i3923-apply-block-pair-115/compact.bin"
+     },
+     "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+     "start": 94391872,
+     "target": "node115",
+     "target_body_sha256": "0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388"
+    }
    }
   },
   {
@@ -37,22 +70,55 @@
    "end": 94404278,
    "target_body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc",
    "source": {
-    "path": "research/work-items/RE-009-node115-apply-block/bodies.bin",
+    "path": "research/work-items/RE-009-i3923-class-value-placement/blocks.bin",
     "encoding": "binary",
     "offset": 6072,
     "length": 6326,
-    "body_sha256": "6326d86f7ea920191457278cd23261809c64284ab9bfa55d778ef94b5c32070b"
+    "body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc"
    },
-   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 16 codegen units",
+   "source_kind": "Rust 1.95.0 apply_block with sibling operands and target-assisted call map",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-009-node115-apply-block/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-node115-apply-block/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-009-i3923-class-value-placement/blocks.json",
+   "relocations": null,
+   "prior_candidate": {
+    "source": {
+     "path": "research/work-items/RE-009-node115-apply-block/bodies.bin",
+     "encoding": "binary",
+     "offset": 6072,
+     "length": 6326,
+     "body_sha256": "6326d86f7ea920191457278cd23261809c64284ab9bfa55d778ef94b5c32070b"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-009-node115-apply-block/records.json",
+     "pointer": [
+      "models",
+      1,
+      "fields"
+     ]
+    },
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-009-node115-apply-block/records.json",
+    "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 16 codegen units",
+    "prior_candidate": {
+     "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+     "comparison_mode": "extent-mismatch",
+     "component": "abci",
+     "end": 94404278,
+     "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+     "id": "node115-i3923-apply-block-expanded-5a06600",
+     "label": "Apply block expanded state layout (0x5a06600)",
+     "source": {
+      "body_sha256": "2af5907226fd17760323a223364f3c6f0bea898e5153e8af0adc2493c3097af3",
+      "encoding": "binary",
+      "length": 6653,
+      "offset": 0,
+      "path": "research/work-items/RE-009-i3923-apply-block-pair-115/expanded.bin"
+     },
+     "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+     "start": 94397952,
+     "target": "node115",
+     "target_body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc"
+    }
    }
   },
   {
@@ -64,22 +130,35 @@
    "end": 89612125,
    "target_body_sha256": "552341d2551eefcfbd97f9faf833d2e318fcc907fc62c70f68056128da25fb62",
    "source": {
-    "path": "research/work-items/RE-009-node115-class-value/bodies.bin",
+    "path": "research/work-items/RE-009-i3923-class-value-placement/linked.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 2269,
-    "body_sha256": "42100e639af38c8c7087edc38eceb77a605667719806f210c408cba4a846960a"
+    "body_sha256": "552341d2551eefcfbd97f9faf833d2e318fcc907fc62c70f68056128da25fb62"
    },
-   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units",
+   "source_kind": "Rust 1.95.0 class value with target-assisted sibling placement and unique jump-table search",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-009-node115-class-value/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-node115-class-value/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-009-i3923-class-value-placement/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "source": {
+     "path": "research/work-items/RE-009-node115-class-value/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 2269,
+     "body_sha256": "42100e639af38c8c7087edc38eceb77a605667719806f210c408cba4a846960a"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-009-node115-class-value/records.json",
+     "pointer": [
+      "models",
+      0,
+      "fields"
+     ]
+    },
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-009-node115-class-value/records.json",
+    "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units"
    }
   },
   {
@@ -91,22 +170,35 @@
    "end": 89614397,
    "target_body_sha256": "4fabdd5ddb9c9b99992a35c8569c9edb69b1693da4391fad568bd8e41d4fb6e9",
    "source": {
-    "path": "research/work-items/RE-009-node115-class-value/bodies.bin",
+    "path": "research/work-items/RE-009-i3923-class-value-placement/linked.bin",
     "encoding": "binary",
     "offset": 2269,
     "length": 2269,
-    "body_sha256": "5d22d413f81564d41688153a3e0dbf7a9bfa2e136ed8702358e4dfdf50bc3c56"
+    "body_sha256": "4fabdd5ddb9c9b99992a35c8569c9edb69b1693da4391fad568bd8e41d4fb6e9"
    },
-   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units",
+   "source_kind": "Rust 1.95.0 class value with target-assisted sibling placement and unique jump-table search",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-009-node115-class-value/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-node115-class-value/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-009-i3923-class-value-placement/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "source": {
+     "path": "research/work-items/RE-009-node115-class-value/bodies.bin",
+     "encoding": "binary",
+     "offset": 2269,
+     "length": 2269,
+     "body_sha256": "5d22d413f81564d41688153a3e0dbf7a9bfa2e136ed8702358e4dfdf50bc3c56"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-009-node115-class-value/records.json",
+     "pointer": [
+      "models",
+      1,
+      "fields"
+     ]
+    },
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-009-node115-class-value/records.json",
+    "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units"
    }
   }
  ]
