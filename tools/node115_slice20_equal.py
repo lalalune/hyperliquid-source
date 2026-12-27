@@ -15,6 +15,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET_REL = 'research/work-items/RE-001-node115-slice20-equal'
@@ -317,7 +336,7 @@ def caller_census(image, frames):
                 break
             count += 1
             site = text['address'] + pos - begin
-            target = site + 5 + struct.unpack_from('<i', image.data, pos + 1)[0]
+            target = site + 5 + _unpack_from_strict('<i', image.data, pos + 1)[0]
             if target == START:
                 index = bisect_right(starts, site) - 1
                 owner = ordered[index] if index >= 0 else None
@@ -372,7 +391,7 @@ def inspect(data):
     require(len(rela) == 1 and rela[0]['size'] % 24 == 0, 'invalid relocation section')
     relocations = []
     for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot == LOCATION:
             relocations.append({'file_offset': off, 'slot': slot, 'info': info, 'addend': addend,
                                 'bytes_hex': data[off:off + 24].hex()})
