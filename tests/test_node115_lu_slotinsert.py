@@ -99,6 +99,8 @@ class SlotInsertTests(unittest.TestCase):
 
     def test_manifest_coverage(self):
         n = 0
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-slotinsert/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../tests/test_node115_lu_slotinsert.py', '../../../tests/test_node115_lu_slotinsert_identity.py', '../../../tools/node115_lu_slotinsert.py', 'EVIDENCE.md', 'README.md', 'records.json', 'si_before.hex', 'si_before.objdump.txt', 'si_cmp.hex', 'si_cmp.objdump.txt', 'si_entry.hex', 'si_entry.objdump.txt', 'si_merge.hex', 'si_merge.objdump.txt', 'si_splice.hex', 'si_splice.objdump.txt'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             for line in f:
                 line = line.strip()
