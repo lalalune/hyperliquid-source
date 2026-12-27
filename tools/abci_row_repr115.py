@@ -4,6 +4,14 @@ This is static evidence extraction, not an x86 disassembler or a node emulator.
 Selected instruction starts were inspected separately. Their complete containing
 FDE bytes are pinned; branch and operand values below come from ELF bytes.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -519,7 +527,7 @@ def _exact_hex_bytes(value):
     if type(value) is not str or not value or len(value) % 2 \
             or any(c not in '0123456789abcdef' for c in value):
         raise ValueError('invalid hex field')
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _exact_ascii(raw):
@@ -902,13 +910,13 @@ def extract(data):
         length, target = branch_bytes(raw, va, form, expected)
         _, off = mapping(secs, va, length, True)
         owners = [x[0] for x in BODIES if x[1] <= va and va + length <= x[2]]
-        context = any(v <= va and va + length <= v + len(bytes.fromhex(h)) for _, v, h in CONTEXT)
+        context = any(v <= va and va + length <= v + len(strict_fromhex(h)) for _, v, h in CONTEXT)
         require(len(owners) == 1 or (not owners and context), 'transfer outside selected evidence')
         transfers.append((label, owners[0] if owners else 'context', hex(va), hex(off),
                           form, raw[:length].hex(), hex(target)))
     operands, operand_values = [], {}
     for label, va, prefix, fmt, expected in OPERANDS:
-        size = len(bytes.fromhex(prefix)) + struct.calcsize('<' + fmt)
+        size = len(strict_fromhex(prefix)) + struct.calcsize('<' + fmt)
         raw = read_va(data, secs, va, size, True)
         value, _ = operand_bytes(raw, prefix, fmt, expected)
         require(label not in operand_values, 'duplicate operand label')
@@ -955,7 +963,7 @@ def extract(data):
     for label, owner, site, off, form, raw_hex, target in transfers:
         if owner == 'context' or form not in ('call', 'slotcall', 'slotjump'):
             continue
-        address, length = int(site, 16), len(bytes.fromhex(raw_hex))
+        address, length = int(site, 16), len(strict_fromhex(raw_hex))
         matches = [r for r in unwind_by_owner.get(owner, [])
                    if r['start'] <= address and address + length <= r['end']]
         require(len(matches) <= 1, 'overlapping LSDA call-site matches')
