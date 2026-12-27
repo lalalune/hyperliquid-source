@@ -568,6 +568,11 @@ def decode(read, va):
         if two == 0x7E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0xF8, 0xFB) and opsize and not rep and not repne:
+            # SSE2 packed integer subtracts by lane size.
+            reg, rm = modrm(True)
+            return finish({0xF8: "psubb", 0xFB: "psubq"}[two],
+                          ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1238,6 +1243,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("psubb", "psubq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = {"b": 1, "w": 2, "d": 4, "q": 8}[op[-1]]
+            bits = 8 * size
+            mask = (1 << bits) - 1
+            self.xmm[row.a[1]] = sum(
+                (((left >> (bits * lane)) & mask)
+                 - ((right >> (bits * lane)) & mask)) & mask
+                << (bits * lane) for lane in range(16 // size))
         else:
             self.step_vector(row, op)
         return row.next
