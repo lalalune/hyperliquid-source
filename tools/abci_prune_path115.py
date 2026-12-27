@@ -8,6 +8,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -471,7 +490,7 @@ def selected_relocations(data, secs, specs=None):
     require(sec['size'] % 24 == 0, 'invalid RELA section size')
     found = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot not in wanted:
             continue
         require(slot not in found, 'duplicate selected relocation')
@@ -496,7 +515,7 @@ def dynamic_symbol(data, secs, index):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = secs[_sh_link]
@@ -505,7 +524,7 @@ def dynamic_symbol(data, secs, index):
     require(sym['size'] % 24 == 0 and 0 <= index < sym['size'] // 24,
             'invalid dynamic symbol index')
     off = sym['offset'] + index * 24
-    nameoff = struct.unpack_from('<I', data, off)[0]
+    nameoff = _unpack_from_strict('<I', data, off)[0]
     require(nameoff < strings['size'], 'dynamic symbol name is outside table')
     begin = strings['offset'] + nameoff
     end = data.find(b'\0', begin, strings['offset'] + strings['size'])
@@ -639,7 +658,7 @@ def verify_historical(data):
     want = {0x57755a8: 0x3273810, 0x56dfbf8: 0x1dd8eb}
     seen = {}
     for off in range(relsec['offset'], relsec['offset'] + relsec['size'], 24):
-        slot, info, add = struct.unpack_from('<QQq', data, off)
+        slot, info, add = _unpack_from_strict('<QQq', data, off)
         if slot in want:
             require(slot not in seen and info == 8 and add == want[slot],
                     'historical relocation changed')
