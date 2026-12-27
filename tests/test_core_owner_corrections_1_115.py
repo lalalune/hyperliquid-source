@@ -10,6 +10,8 @@ PKG = ROOT / "research/work-items/RE-002-node115-core-owner-corrections-1"
 
 class TestCoreOwnerCorrections1(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-core-owner-corrections-1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'correct.py', 'offline.log', 'owners.json', 'scan.tsv'])
         for line in (PKG / "MANIFEST.sha256").read_text().splitlines():
             if line.strip():
                 digest, rel = line.split("  ", 1)
