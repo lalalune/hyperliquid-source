@@ -13,6 +13,31 @@ import re
 import struct
 import sys
 from bisect import bisect_right
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-2sites-walk-20rsp"
@@ -901,10 +926,10 @@ def main(argv=()):
           raw == blob[toff(WINDOW[0]):toff(WINDOW[1])]
           and len(raw) == 1214, str(len(raw)))
 
-    txt = _decode_text(
+    txt = _split_ascii_lines(_decode_text(
         _read_file(os.path.join(PACKET_DIR, NAME + ".objdump.txt"),
                    "objdump exhibit"),
-        "objdump exhibit").splitlines()
+        "objdump exhibit"))
     strict = _strict_tuples(txt)
     by_addr = {a: (mn, op) for a, _b, mn, op in strict}
 
