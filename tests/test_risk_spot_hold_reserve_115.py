@@ -66,7 +66,7 @@ class SpotHoldReserve115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
-        self.assertGreaterEqual(len(rows), 10)
+        self.assertEqual({name.strip().lstrip('*') for _, name in rows}, {'research/work-items/RE-007-node115-risk-spot-hold-reserve/bodies.bin', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/comparison.txt', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/packet.json', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/README.md', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/records.json', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/register.py', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-spot-hold-reserve/verify.py', 'src/node115-risk-spot-hold-reserve/Cargo.lock', 'src/node115-risk-spot-hold-reserve/Cargo.toml', 'src/node115-risk-spot-hold-reserve/main.rs', 'src/node115-risk-spot-hold-reserve/README.md', 'tests/test_risk_spot_hold_reserve_115.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
