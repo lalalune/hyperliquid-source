@@ -991,8 +991,10 @@ class Machine:
             count = masked % bits
             value = self.get(row.a, width)
             result = (value >> count | value << (bits - count)) & MASK[width]
-            self.put(row.a, width, result)
-            if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+            if masked:
+                # Masked count 0 is a no-op: destination (including
+                # bits 63:32 of a 32-bit register) and flags unchanged.
+                self.put(row.a, width, result)  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & SIGN[width])
                 self.of = self.cf != bool(result >> (bits - 2) & 1)
         elif op == "rol":
@@ -1001,8 +1003,10 @@ class Machine:
             count = masked % bits
             value = self.get(row.a, width)
             result = (value << count | value >> (bits - count)) & MASK[width]
-            self.put(row.a, width, result)
-            if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+            if masked:
+                # Masked count 0 is a no-op: destination (including
+                # bits 63:32 of a 32-bit register) and flags unchanged.
+                self.put(row.a, width, result)  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
                 self.of = bool(result & SIGN[width]) != self.cf
         elif op == "bt":
@@ -1104,7 +1108,8 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
-            self.put(row.a, width, result)
+                # Masked count 0 is a no-op: destination and flags unchanged.
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1172,9 +1177,7 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:
-                # A zero count still writes a dword, which clears bits 63..32.
-                self.put(row.a, width, self.get(row.a, width))
+            # Masked count 0 is a no-op: destination and flags unchanged.
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
