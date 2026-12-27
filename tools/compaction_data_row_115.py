@@ -363,7 +363,8 @@ def format_row_bytes(label, metrics):
             out.append(spec.encode("ascii") % value.encode("utf-8"))
         else:
             out.append(spec.encode("ascii") % value)
-    assert vi == len(values), (vi, len(values))
+    if not (vi == len(values)):
+        raise AssertionError((vi, len(values)))
     return b"".join(out)[:MAXLEN - 1]
 
 
