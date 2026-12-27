@@ -879,7 +879,7 @@ def build(out_dir):
 
 
 def tsv(path, header, rows):
-    with open(path, "w", newline="\n") as fh:
+    with open(path, "w", newline="\n", encoding='utf-8') as fh:
         fh.write("\t".join(header) + "\n")
         for row in rows:
             fh.write("\t".join(str(c) for c in row) + "\n")
@@ -901,7 +901,7 @@ def write_outputs(out, img, tab, stats, samples, control_rows, cases, controls, 
     tsv(out / "controls.tsv", ("control", "group", "kind", "detected"), control_rows)
     (out / "measure.json").write_text(json.dumps(
         {"cases": cases, "negative_controls": controls, "negative_detected": detected,
-         "binary_sha256": DIGEST}, indent=1, sort_keys=True) + "\n")
+         "binary_sha256": DIGEST}, indent=1, sort_keys=True) + "\n", encoding='utf-8')
 
 
 def main(argv=None):
