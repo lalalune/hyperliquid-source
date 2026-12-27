@@ -1227,16 +1227,11 @@ class Machine:
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
+            if op in ("addsd", "divsd", "subsd", "mulsd"):
+                self.set_low(row.a[1], sse_arith(op[:3], self.low(row.a), self.low(row.b)))
+                return
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            if op == "addsd":
-                result = left + right
-            elif op == "divsd":
-                result = fdiv(left, right)
-            elif op == "subsd":
-                result = left - right
-            elif op == "mulsd":
-                result = left * right
-            elif op == "minsd":
+            if op == "minsd":
                 result = left if left < right else right
             else:
                 result = left if left > right else right
@@ -1553,6 +1548,24 @@ class Machine:
         if operand[0] == "x":
             return self.xmm[operand[1]]
         return int.from_bytes(self.memory.bytes_at(self.address(operand), 16), "little")
+
+
+def sse_arith(op, a, b):
+    """Scalar double add/sub/mul/div on raw bits with the x86 NaN rules: the first NaN operand wins and is quieted, a new NaN is the indefinite value."""
+    quiet = 1 << 51
+    for bits in (a, b):
+        if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | quiet
+    x, y = to_float(a), to_float(b)
+    if op == "add":
+        r = x + y
+    elif op == "sub":
+        r = x - y
+    elif op == "mul":
+        r = x * y
+    else:
+        r = fdiv(x, y)
+    return 0xFFF8000000000000 if r != r else to_bits(r)
 
 
 def fdiv(left, right):

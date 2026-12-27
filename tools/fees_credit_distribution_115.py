@@ -531,6 +531,27 @@ def f2b(x):
     return struct.unpack('<Q', struct.pack('<d', x))[0]
 
 
+def scalar_sd(op, a_bits, b_bits):
+    """Scalar double add/sub/mul/div on raw bits with the x86 NaN rules: the first NaN operand wins and is quieted, a new NaN is the indefinite value."""
+    for bits in (a_bits, b_bits):
+        if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | (1 << 51)
+    a, b = b2f(a_bits), b2f(b_bits)
+    if op == 'addsd':
+        r = a + b
+    elif op == 'subsd':
+        r = a - b
+    elif op == 'mulsd':
+        r = a * b
+    elif b == 0:
+        if a == 0:
+            return 0xFFF8000000000000
+        r = math.copysign(math.inf, a) * math.copysign(1.0, b)
+    else:
+        r = a / b
+    return 0xFFF8000000000000 if r != r else f2b(r)
+
+
 def b2f(x):
     if type(x) is not int:
         raise ValueError('b2f requires exact int operand')
@@ -730,13 +751,7 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[1], s[1]]
         elif op in ('addsd', 'subsd', 'divsd', 'mulsd'):
-            a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
-            if op == 'divsd':
-                r = (math.nan if a == 0 or math.isnan(a) or math.isnan(b) or (math.isinf(a) and math.isinf(b)) else
-                     math.copysign(math.inf, a) * (math.copysign(1.0, b))) if b == 0 else a / b
-            else:
-                r = {'addsd': lambda: a + b, 'subsd': lambda: a - b, 'mulsd': lambda: a * b}[op]()
-            self.xmm[ops[0][1]][0] = f2b(r)
+            self.xmm[ops[0][1]][0] = scalar_sd(op, self.xmm[ops[0][1]][0], self.xrd64(ops[1]))
         elif op in ('maxsd', 'minsd'):
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             keep = a > b if op == 'maxsd' else a < b
