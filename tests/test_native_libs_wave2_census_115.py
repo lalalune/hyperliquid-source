@@ -29,6 +29,8 @@ class NativeLibsWave2Census115Tests(unittest.TestCase):
         cls.licenses = json.loads((PACKET / 'licenses.json').read_text())
 
     def test_packet_verifies_against_node115_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-native-libs-wave2-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'blake3-185/Cargo.lock', 'blake3-185/Cargo.toml', 'blake3-185/src/lib.rs', 'blst0317-portable/Cargo.lock', 'blst0317-portable/Cargo.toml', 'blst0317-portable/src/lib.rs', 'bodies.bin', 'census.json', 'census.py', 'jemalloc061-stats-prof/Cargo.lock', 'jemalloc061-stats-prof/Cargo.toml', 'jemalloc061-stats-prof/src/lib.rs', 'keccak-asm019/Cargo.lock', 'keccak-asm019/Cargo.toml', 'keccak-asm019/src/lib.rs', 'licenses.json', 'lz4-194/Cargo.lock', 'lz4-194/Cargo.toml', 'lz4-194/src/lib.rs', 'rocksdb0210/Cargo.lock', 'rocksdb0210/Cargo.toml', 'rocksdb0210/src/lib.rs', 'secp256k1sys0100-rec/Cargo.lock', 'secp256k1sys0100-rec/Cargo.toml', 'secp256k1sys0100-rec/src/lib.rs', 'secp256k1sys0110-rec/Cargo.lock', 'secp256k1sys0110-rec/Cargo.toml', 'secp256k1sys0110-rec/src/lib.rs', 'zstd2013-156/Cargo.lock', 'zstd2013-156/Cargo.toml', 'zstd2013-156/src/lib.rs'])
         self.mod.verify()
         manifest_path = PACKET / 'MANIFEST.sha256'
         parsed = verify_packets.parse_manifest(manifest_path)
