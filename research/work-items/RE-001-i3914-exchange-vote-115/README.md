@@ -35,9 +35,9 @@ In records.json each call row gives node offset and form, object offset
 and form, node destination (slot for indirect calls), and object symbol.
 Pairing by instruction order gives 65 calls and 32 distinct destinations
 with consistent repeated pairs. The memcpy slot is sometimes loaded into
-r12 or r15. The verifier tracks preceding loads and register writes in
-linear order only. This is a structural comparison, not a control-flow
-proof. The four caller PC32 data references remain unplaced.
+r12 or r15. The original comparison tracks register writes in linear
+order. The cleanup comparison below checks reaching definitions and
+the contents of the four PC32 data references.
 
 The roster and quorum implementation is a stand-in. Among the mismatches
 are the digest insert at 0x2dc4330 (1,002 vs 996) and two iterator jumps. No gate changes or dependency promotions are proposed.
@@ -100,3 +100,52 @@ fields, consistent with RE-001-i3906-a-vote-support. The verifier checks
 both memcpy calls, the ring and tree destinations, and the expect_failed
 slot. It does not claim new coverage for the already registered helper.
 The outer default at 0x2422a40 is 298 bytes against 294 and still differs.
+
+## Replacement cleanup and source locations
+
+RE-001 #3914, l1-shared. Linux x86-64 node #115, artifacts/node/115/hl-node,
+SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Base 3a2ab957b18. Static analysis. No additional window or gate credit.
+
+The call at +0x1583 drops the previous result at RSP+0x230 after
+saving its replacement at RSP+0x660. The node's exception table routes
+this call to +0x1774, then +0x17c5, where a test of R13 against 0x86
+can skip the drop at +0x17d6. In the compiled caller the corresponding
+landing pad goes straight to that drop.
+
+[cleanup.py](cleanup.py) follows all predecessors from +0x1583 back to
++0x14ea, including landing pads as possible entries. This path requires
+the fallthrough of the equality branch at +0x14f1. RBX cannot be 0x86.
+The node stores RBX at RSP+0x660 and copies it into R13 at +0x1578.
+Under the x86-64 SysV callee-save and unwind conventions, R13 keeps
+that value on entry to +0x1774. The test cannot skip the drop here.
+This deduction applies only to this incoming edge.
+
+Of the 65 static calls, 64 have matching cleanup call sequences before
+this deduction. Call 48 agrees after it. Each sequence records the LSDA
+action and call ordinals, following both arms of each conditional jump
+until resume or panic. [cleanup.json](cleanup.json) preserves both
+sequences. The normalized CIE, personality and types agree. The range,
+CFA program and LSDA differ. Full cleanup state and callee behavior
+remain open.
+
+The [reaching-definition walk](../RE-001-i3914-l1-indirect-115/) checks
+the register calls on both sides. The node calls memcpy eight times via
+the load at +0x12af. The probe uses two loads for five calls and three
+direct GOT calls. Register rows give target call and load offsets, probe
+call and load offsets, then the slot. For a direct GOT call the call
+itself reads the slot. All 66 compiler fields are checked at instruction
+boundaries, including four PC32 references.
+
+[metadata.json](metadata.json) holds the ordered object's frame and three
+compiled Location records. The records match path, length, line and column.
+The node contains 27 matching accum.rs records, eight map.rs records and
+five filter.rs records. Both adjacent digest trackers select the same
+four addresses in the same order as this caller. This corroborates the
+observed addresses. The records alone leave multiple possible placements.
+
+From the repository root, run the commands in [cleanup.log](cleanup.log).
+Omit --rebuild to replay saved data. The controls perturb all 66 field
+offsets separately, both memcpy loads, a repeated call destination, the
+source locations, the replacement tag checks, the register transfer and
+an exception-table landing pad.

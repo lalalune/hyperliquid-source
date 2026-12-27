@@ -41,11 +41,13 @@ ELF virtual addresses; .text file offset is VA - 0x1000.
   `0x8000000000000001` at `[rdi+8]` and zero at `[rdi]`, then returns `rdi`.
 - Value: `mov rax,[rsi+0x30]; mov rbp,[rax+0x28]`, a `bswap` into the low word of a
   32-byte big-endian ABI word allocated with `_rjem_malloc(0x20)`.
-- Output: the word is copied into a second 32-byte allocation that becomes a
-  `bytes::Bytes` (promotable odd or even vtable chosen by pointer parity, dropped through
-  promotable_odd_drop or promotable_even_drop), then gas `1000 + 33 * (len + 32)` is
-  compared with the limit again; exceeding it drops the bytes and returns the same
-  out-of-gas word.
+- The output points to the first allocation. The second holds the offset
+  word 32 and is freed at \`0x38e3bf9\`. The [success path and allocation
+  probe](../RE-002-node115-local23-derive-more-proof/README.md) correct the
+  earlier description of a copy into that second buffer. The pointer parity
+  selects the odd or even promotable vtable. If the gas charge
+  \`1000 + 33 * (len + 32)\` exceeds the limit, the function drops the bytes
+  and returns the same out-of-gas word.
 - Relocations (all GOTPCREL unless noted), body offset -> GOT slot -> addend:
   +0x6c and +0x83 -> 0x64df480 -> 0x6355830 _rjem_malloc;
   +0xbb and +0x1a1 -> 0x64df4a0 -> 0x635de30 _rjem_sdallocx;
