@@ -23,6 +23,17 @@ through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1123,7 +1134,7 @@ def build(data):
     build_guard(data)
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows, callee_rows = [], [], []
     bodies = {}
     for fi, fam in enumerate(FAMILIES):
@@ -1154,10 +1165,10 @@ def build(data):
         callee_rows.append((fi + 1, '0x%x' % fam[2], 'slot:0x%x' % HANDLE_ERROR_SLOT))
 
     covered = set()
-    totals = {k: [0, 0] for k in KINDS}
+    totals = strict_dict_comp(((k), ([0, 0])) for k in (KINDS))
     sample_rows = []
-    stored = {k: [] for k in KINDS}
-    abort_count = {k: 0 for k in KINDS}
+    stored = strict_dict_comp(((k), ([])) for k in (KINDS))
+    abort_count = strict_dict_comp(((k), (0)) for k in (KINDS))
     for kind, (gen, run, recon) in KINDS.items():
         for fi, fam in enumerate(FAMILIES):
             for i, p in enumerate(gen()):
