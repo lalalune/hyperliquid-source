@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Extract selected node-115 result-container and delivery evidence, without execution."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import csv
 import hashlib
@@ -719,7 +734,7 @@ def collect(data):
             raise ValueError('overlapping call-site records')
         if matches and address + len(bytes.fromhex(rawhex)) > matches[0][1]:
             raise ValueError('call instruction crosses LSDA record')
-        fde = next(selected[start] for name, start, _ in FUNCTIONS if name == role)
+        fde = _next_required((selected[start] for name, start, _ in FUNCTIONS if name == role), 'selected[start] matching name == role')
         status = 'listed' if matches else ('no_lsda' if fde['lsda'] is None else 'not_listed')
         landing = hex(matches[0][2]) if matches and matches[0][2] is not None else '-'
         action = matches[0][3] if matches else '-'
