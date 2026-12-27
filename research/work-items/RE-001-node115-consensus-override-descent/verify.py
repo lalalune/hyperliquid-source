@@ -282,7 +282,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_HISTORY_AUDIT_JSON_EXACT = {'base': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'paths': ['research', 'tools', 'tests', 'docs', 'src'], 'method': 'All unique reachable Git blob versions under selected contribution/evidence paths, via rev-list --objects and cat-file; lowercase exact address/literal substring search. Imported artifacts and reference trees excluded. Complements all-state PR patch audit.', 'blob_count': 27456, 'bytes': 648843620, 'hits': [{'blob': '6dc9c6b637054bb6b6421cf1869e2b3d0a0dffb3', 'path': 'research/imported/can1357-literal-classes.json', 'matches': ['liner_flush_period']}, {'blob': '813da85e2e5f2289b2b6278c9d0a4c2db331b755', 'path': 'research/imported/visor.strings.txt', 'matches': ['liner_flush_period']}, {'blob': '602a33d9591b1cc70d7cb7951c8f67b982223e46', 'path': 'research/work-items/RE-014-action-dispatch-drift/action-dispatch-drift.json', 'matches': ['0x54ccef0']}]}
+
+def history_audit_json_exact_mismatch(value):
+    return None if value == EXPECTED_HISTORY_AUDIT_JSON_EXACT else 'history-audit.json'
+
+EXPECTED_RELATIONS_JSON_EXACT = {'counterfactuals': [{'mutated': [True, True, True], 'new_byte': 0, 'original': [False, False, False], 'va': '0x5a795b2'}, {'mutated': [True, True, True], 'new_byte': 130, 'original': [False, False, False], 'va': '0x5a795de'}, {'mutated': [True, False, False], 'new_byte': 0, 'original': [True, False, True], 'va': '0x5a7968b'}], 'limits': 'Safe live state, supplied query result and threshold, normally returning helpers. Default table index validity, queue internals and scheduling are not modeled. Closed delivery still commits an accepted new threshold. No target execution or emulation.', 'native_operands': {'abs_mask': 9223372036854775807, 'admit': 1, 'commit': 1, 'delay_bits': 4617315517961601024, 'finite_limit': 9218868437227405312, 'skip_branch': 134}, 'projection_cases': 46592}
+
+def relations_json_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_JSON_EXACT else 'relations.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if history_audit_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'history-audit.json'))):
+        raise AssertionError('history-audit.json exact mismatch')
+    if relations_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
