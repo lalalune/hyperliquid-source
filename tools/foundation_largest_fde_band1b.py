@@ -89,7 +89,7 @@ _SECTION_IDENTITY = {
 _RAW_SIZES = {0x02: 2, 0x0A: 2, 0x03: 4, 0x0B: 4, 0x00: 8, 0x04: 8, 0x0C: 8}
 _RAW_CODES = {0x02: '<H', 0x0A: '<h', 0x03: '<I', 0x0B: '<i',
               0x00: '<Q', 0x04: '<Q', 0x0C: '<q'}
-_AUGMENTATION = re.compile(r'^(?:|z[PLRS]+)$')
+_AUGMENTATION = re.compile('^(?:|z[PLRS]+)\\Z', flags=re.ASCII)
 
 
 def _exact_bytes(data, what):
