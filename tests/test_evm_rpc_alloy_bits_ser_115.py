@@ -33,6 +33,8 @@ class EvmRpcAlloyBitsSer115Tests(unittest.TestCase):
     def test_manifest_and_licenses(self):
         self.assertEqual(_sha(self.node), TARGET_SHA256)
         self.assertEqual(self.doc["target_sha256"], TARGET_SHA256)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-alloy-bits-ser-298d2f0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'const-hex-LICENSE-APACHE', 'const-hex-LICENSE-MIT', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'records.json', 'register.py', 'verify.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         names = {rel for _, rel in entries}
         for req in (
