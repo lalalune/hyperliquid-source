@@ -34,6 +34,7 @@ class AgentApprovePartial115Tests(unittest.TestCase):
         self.assertEqual(records["distinct_callee_pairs"], 10)
 
     def test_manifest_binds_packet(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'body.bin', 'call-sites/approval_links.py', 'call-sites/check_fresh.py', 'call-sites/linked_calls.py', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/found/Cargo.toml', 'probe/found/src/lib.rs', 'probe/src/main.rs', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
