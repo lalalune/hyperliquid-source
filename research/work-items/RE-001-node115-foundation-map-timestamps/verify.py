@@ -72,7 +72,18 @@ def context(im):
     return dict(calls=CALLS, capstone=capstone.__version__, traces=traces)
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['Compiler replay c', '0x2422570 Entry::or_default for counted time 315/332 raw', '0x4da6390 Entry::or_default for counted time 314/332 raw', '0x3f18790 Entry::or_default for relative difference 318/337 raw', 'Checked 19 context changes, 3 opcodes, 15 redirects.', 'Compiler replay d', '0x2422570 Entry::or_default for counted time 315/332 raw', '0x4da6390 Entry::or_default for counted time 314/332 raw', '0x3f18790 Entry::or_default for relative difference 318/337 raw', 'Checked 19 context changes, 3 opcodes, 15 redirects.', '     Running tests/timed_entries.rs (work/foundation-wave20-integrated/test-liner/debug/deps/timed_entries-2f1ab908ebaf625c)', '', 'running 3 tests', 'test relative_difference_earlier_time_keeps_decay_and_saturates_count ... ok', 'test relative_difference_defaults_reset_only_above_the_period ... ok', 'test vacant_and_occupied_timestamp_rows_survive_both_representation_changes ... ok', '', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     sites = context(im)
     build = base['Build']((directory/'temporal.o').read_bytes())
     thin, _ = base['inputs'](directory)
