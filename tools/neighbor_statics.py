@@ -78,6 +78,21 @@ reference to any of the three: no load, store, compare or
 branch use, no relocation addend naming any of them, no raw
 pointer stored in any allocated data section, no movabs.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -440,8 +455,8 @@ def message_census(data, rel):
     no '/'), grouped by string. Each string must map to exactly
     one dword; the twelve known pairs must all be present."""
     secs = sections(data)
-    dr = next(s for s in secs if s['name'] == '.data.rel.ro')
-    ro = next(s for s in secs if s['name'] == '.rodata')
+    dr = _next_required((s for s in secs if s['name'] == '.data.rel.ro'), "s matching s['name'] == '.data.rel.ro'")
+    ro = _next_required((s for s in secs if s['name'] == '.rodata'), "s matching s['name'] == '.rodata'")
     found = {}
     for off, entry in rel['map'].items():
         if entry['type'] != 8:
@@ -578,7 +593,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
 
 def text_census(data, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
@@ -671,8 +686,8 @@ def analyze(data):
     rel = relocations(data)
     fdes = body_map(data)
     census = text_census(data, fdes)
-    thunk = next(b for b in bodies(data, fdes)
-                 if b['role'] == 'panic_msg_thunk')
+    thunk = _next_required((b for b in bodies(data, fdes)
+                 if b['role'] == 'panic_msg_thunk'), "b matching b['role'] == 'panic_msg_thunk'")
     require(thunk['sha256'] == PR3000_PANIC_MSG_THUNK_SHA256,
             'panic_msg_thunk hash differs from PR #3000')
     return {
