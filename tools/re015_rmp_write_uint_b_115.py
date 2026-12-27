@@ -18,6 +18,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1190,7 +1215,7 @@ def facts(image, ext):
         helpers = {r: info[r] for r in ("u8", "u16", "u32", "u64") if info[r] is not None}
         want = set(helpers.values()) | {info["grow"], info["reserve"]}
         if set(wu_calls) != want:
-            fail(f"{fam} write_uint calls {sorted(hex(x) for x in set(wu_calls))}, expected {sorted(hex(x) for x in want)}")
+            fail(f"{fam} write_uint calls {sorted(_hex_strict(x) for x in set(wu_calls))}, expected {sorted(_hex_strict(x) for x in want)}")
         for role, va in helpers.items():
             if set(call_targets(image, ext, va)) != {info["grow"], info["reserve"]}:
                 fail(f"{fam} helper {role} {va:#x} does not call exactly grow and reserve")
@@ -1201,7 +1226,7 @@ def facts(image, ext):
         if call_targets(image, ext, info["grow"]):
             fail(f"{fam} finish_grow {info['grow']:#x} has direct calls")
         if got_slots(image, ext, info["grow"]) != sorted(ALLOC_GOTS.values()):
-            fail(f"{fam} finish_grow GOT slots {[hex(g) for g in got_slots(image, ext, info['grow'])]}")
+            fail(f"{fam} finish_grow GOT slots {[_hex_strict(g) for g in got_slots(image, ext, info['grow'])]}")
         if got_slots(image, ext, info["reserve"]) != [ALLOC_ERROR_GOT]:
             fail(f"{fam} reserve GOT slots differ")
         inline = tag_immediates(image, ext, info["wu"])
