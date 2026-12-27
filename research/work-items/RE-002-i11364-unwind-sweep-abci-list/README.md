@@ -4,7 +4,7 @@
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never run.
 - Question: the [abci list](../RE-009-node115-abci-binary-inventory/README.md) counted 176 functions and the
-  [action-dispatch list](../RE-010-node115-action-dispatch-binary-inventory/README.md) 30 for which no shared ledger held an unwind verdict.
+  [action-dispatch list](../RE-010-node115-action-dispatch-binary-inventory/README.md) 30 (wrong, see below) for which no shared ledger held an unwind verdict.
   Do the objects that matched their code also have the node's frame program, common record and exception table?
 
 ## Result
@@ -12,10 +12,13 @@
 | List | Without a verdict | Equal here | Equal but for end padding | Left |
 | --- | ---: | ---: | ---: | --- |
 | abci | 176 | 144 | 27 | 5: no equal code exists yet |
-| action-dispatch | 30 | 3 | 0 | 27: no equal code exists yet |
+| action-dispatch | 30 (too few) | 3 | 0 | 125 on main |
 
-Each function that has a matched window now has a verdict. The rest is `0x2d23610`, `0x2d25620`, `0x452aab0`, `0x5a04e40`, `0x5a06600` (abci) and the 27
-open functions of action-dispatch. A record can only be compared after the code is equal.
+**Correction.** The 30 of action-dispatch was measured with uncommitted verdicts of another packet in the checkout. On main at `9fcde3dbc9`, with the three
+verdicts of this packet, 125 of its functions have none; 118 of them have a window and were not compared here.
+
+Of abci, each function that had a matched window when this was measured has a verdict. The rest was `0x2d23610`, `0x2d25620`, `0x452aab0`, `0x5a04e40`, `0x5a06600`.
+A record can only be compared after the code is equal.
 
 *Padding* means four zero bytes (`DW_CFA_nop`) after the frame program. An assembler rounds the last record of an object; the linker's output does
 not keep them. All other fields of the 27 records are equal.

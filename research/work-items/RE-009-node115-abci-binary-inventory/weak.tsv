@@ -12,7 +12,6 @@ start	bytes	users	label_on_main
 0x15ea310	575	0x153d7a0 0x15eae30	ABCI state diagnostic quoted duration, identical copy (0x15ea310)
 0x1867480	519	0x18ae870	HashHardQuorum field visitor visit_bytes_rmp (0x1867480)
 0x1867de0	554	0x18b3b60	HashSignatureTracker field visitor visit_bytes_rmp (0x1867de0)
-0x2200060	2093	0x293e190	map quote token to status, sequence of (token, enabled or disabled) (0x2200060)
 0x221a5c0	1445	0x2d56750	map of users to ordered sets, sequence of (user, set) (0x221a5c0)
 0x2221cf0	1887	0x2926290	tokens by id, sequence of (id, token) (0x2221cf0)
 0x22283f0	1955	0x2ce7b40	same compiled body as node115-fp-abci-priority-paid-sequence-4171970 (0x4171970), but 6 of 26 callee/data referents differ: +0x1d1 0x41cf6c0->0x2297f4
@@ -73,7 +72,6 @@ start	bytes	users	label_on_main
 0x28b54a0	607	0x2ce5100	exact copy of node115-validator-rate-writer-4d7d650 (0x4d7d650); every callee and data referent is equivalent. Source window: ABCI validator_l1_stream
 0x28b5780	323	0x25f19b0	abci struct serialize AbciDigestHash (0x28b5780)
 0x28b5950	281	0x25f4be0	Catch-up digest quorum, compact JSON (0x28b5950)
-0x2925930	516	0x220a3f0	ABCI spot_infos tokens and deploy_time MessagePack writer (0x2925930)
 0x29329b0	779	0x289be20 0x28b02b0 0x28cd7a0 0x292f7f0 and 2 more	same compiled body as node115-alt-action-deserialize-18a3bd0 (0x18a3bd0), but 2 of 32 callee/data referents differ: +0xfb 0x18a5c80->0x29330f0, +0x232
 0x29a67c0	844	0x2ce8fe0	abci Struct15 rmp_serde SerializeStruct standalone (0x29a67c0)
 0x2a1d030	431	0x29a67c0	abci Compound::serialize_field<ChainMempool> dyn-key (copy 1) (0x2a1d030)
@@ -148,7 +146,6 @@ start	bytes	users	label_on_main
 0x3c2e860	3067	0x3c13610	fam_a_decode::restore::restore (0x3c2e860)
 0x3c2fec0	767	0x417ad70	ABCI user_to_evm_state row g t b T MessagePack writer (0x3c2fec0)
 0x3c301c0	984	0x417ad70	ABCI user_to_evm_state row g t b T MessagePack writer (0x3c301c0)
-0x3c438d0	516	0x4158dc0	ABCI spot_infos tokens and deploy_time MessagePack writer (0x3c438d0)
 0x3c46f60	475	0x418c390	rmp-serde 1.3.0 derived Serialize of the ABCI Aqav2 h-map row {s, r, i, a} (harness DayHistory: s, i u64 newtypes, r f64, a bool) (0x3c46f60)
 0x3cdba10	1279	0x420b9c0	same compiled body as node115-fp-abci-history-insert-frame-2dbe650 (0x2dbe650), but 9 of 21 callee/data referents differ: +0xaf 0x2373100->0x3db01e0, 
 0x3cfcd00	204	0x3c57e90	same compiled body as node115-i3917-bridge-release-signature-entry-36d5a80 (0x36d5a80), but 2 of 5 callee/data referents differ: +0x5b 0x458cd30->0x45
@@ -173,7 +170,6 @@ start	bytes	users	label_on_main
 0x4147640	3663	0x3c13960	second copy of the user_to_pending_agent_removals sequence writer (0x4147640)
 0x41496a0	1955	0x3c13960	same compiled body as node115-fp-abci-priority-paid-sequence-4171970 (0x4171970), but 2 of 26 callee/data referents differ: +0x290 0x3bef6d0->0x3be8ff
 0x4152840	1270	0x3c13960	ABCI agent_to_user sequence (0x4152840)
-0x4153a80	2093	0x3d339a0	map quote token to status, sequence of (token, enabled or disabled) (0x4153a80)
 0x415c1d0	3687	0x3c13960	second copy of the user_to_extra_agents sequence writer (0x415c1d0)
 0x41646f0	1733	0x3d36a40	deployers by token name, sequence of (name, user) (0x41646f0)
 0x4171970	1955	0x3d35550	ABCI priority tracker pgp sequence (0x4171970)
@@ -210,7 +206,6 @@ start	bytes	users	label_on_main
 0x4545400	293	0x457cf60	l1_hash_fmt_4545400
 0x457cf60	1295	0x452aab0	Linked L1 hash: BLAKE3 over BLAKE3(state) and the app hash, timed and logged (0x457cf60)
 0x46dd3a0	575	0x41ca380	ABCI state diagnostic quoted duration, identical copy (0x46dd3a0)
-0x475b9e0	296	0x475b530 0x475bee0	same compiled body as node115-fp-w4-53d55c0 (0x53d55c0), but 3 of 8 callee/data referents differ: +0x26 0x924efc->0x7e03bf, +0x71 0x57d1260->0x475b740
 0x483bdc0	519	0x4888260	HashHardQuorum field visitor visit_bytes_rmp (0x483bdc0)
 0x483c8a0	554	0x488a7e0	HashSignatureTracker field visitor visit_bytes_rmp (0x483c8a0)
 0x4d74f40	1133	0x5675fc0	abci DelayedActions rmp_serde SerializeStruct (CGU-2, 0x4d74f40)
@@ -281,6 +276,8 @@ start	bytes	users	label_on_main
 0x54a8da0	1810	0x52b2230	Ust MessagePack buffered row, constant a key (0x54a8da0)
 0x54ca6b0	1990	0x5397b50 0x54cf3c0	Vote tracker step, recording copy (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply what became ready (0x54ca6
 0x54cae80	1990	0x538cd30 0x54cf1b0	Vote tracker step (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply what became ready (0x54cae80)
+0x5575680	2269	0x5b36e50	Value of an account in one class of holdings: perps, spot, staked, account, vaults (0x5575680)
+0x5575f60	2269	0x5b36980	Value of an account in one class of holdings: perps, spot, staked, account, vaults; second layout (0x5575f60)
 0x55e7ed0	537	0x52845b0	ABCI Exchange direct version and time (0x55e7ed0)
 0x55e83b0	603	0x52845b0	ABCI Exchange buffered version and time (0x55e83b0)
 0x55fd910	767	0x5287460	same compiled body as node115-residual-user-evm-rows-3c2fec0 (0x3c2fec0), but 9 of 18 callee/data referents differ: +0x63 0x3d4f6d0->0x57ce100, +0x9a 

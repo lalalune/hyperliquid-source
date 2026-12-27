@@ -1,2 +1,3 @@
 starts	decision	rule	strength	reason
 0x5649680	undecided	R7	weak	registered under abci; its only line that does not travel is net_utils/src/rw_lock.rs:110, and the list of transport does not count it; it builds the slow ABCI engine with that lock. The type of its result decides it
+0x475b9e0	other:foundation/vendored-crates	R1	probable	the body prints the type name ErrorStack of the openssl crate, a library type; the matched window is a copy with another text

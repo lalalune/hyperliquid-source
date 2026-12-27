@@ -5,6 +5,7 @@ start	bytes	users	label_on_main
 0x231d1c0	287	0x2c2c470 0x2c2f7d0	central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size check before all
 0x2399250	129	0x2c04350	Action dispatch evm_guard handler at 0x2399250
 0x25d5bb0	372	0x2948700	SpotDeploy token specification guard 0x25d5bb0
+0x2bef7b0	1643	0x285c300	validatorL1Vote owned handler (central)
 0x2befe20	712	0x285e110 0x2c1df30	action-dispatch Exchange<NoopAux>::set_rate (0x2befe20, 712 B)
 0x2c00d20	368	0x23989e0 0x2399630 0x23997d0 0x2399a10 and 3 more	Action dispatch sub_account_owner handler at 0x2c00d20
 0x2c00e90	1256	0x283cc50 0x285eb90 0x2beecd0	Credit after a decided bridge deposit vote, direct state layout (0x2c00e90) (0x2c00e90)
@@ -35,10 +36,11 @@ start	bytes	users	label_on_main
 0x2cf9c20	602	0x2bf1e90	L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x2cf9c20) [stand-i
 0x2d55bf0	314	0x2bed270	ReassessFees central for 48-byte rows 0x2d55bf0
 0x36c30f0	133	0x2c12690 0x551cb40 0x5536770	action-dispatch typed reduction flag
+0x3becda0	2805	0x2c69220 0x55f4760 0x55f4d60	Action dispatch empty-context timing and queue preflight at 0x3becda0
 0x3bee3a0	237	0x2c70160 0x55ffc90 0x5600b00	L1Map values-fold entry, 40-byte rows (0x3bee3a0)
 0x3c122f0	1292	0x2befe20 0x54cc950 0x54ccc20	Validator rate vote: range check (error 0x155) and L1Map store of rate and time by user (0x3c122f0)
-0x3c48920	529	0x2c202b0 0x5551140	action-dispatch spot pair token freeze helper
 0x3d4f490	239	0x44b7020	unix milliseconds to NaiveDateTime for the ApproveAgent valid_until parser: Ok(base::time::from_unix_millis(ms)?) into Result<NaiveDateTime, Error>, t
+0x3ddbe40	1854	0x262aa00 0x523d6b0 0x523e710	Liquidate arm 10 plan transposition (0x3ddbe40)
 0x3fbb2a0	384	0x28b5120 0x2a80930 0x2a89500 0x2bddac0 and 46 more	Action dispatch record vote event (log copy) at 0x3fbb2a0
 0x41d5c40	100	0x36c3030	Action dispatch order-batch weight (called through GOT 0x64e8e18 from the action weight switch at 0x36c30bb): more than 10,000 orders -> error tag 0x1
 0x41d5cb0	91	0x36c30f0	Action dispatch batch_reduction_flag handler at 0x41d5cb0
@@ -48,7 +50,7 @@ start	bytes	users	label_on_main
 0x4200d90	249	0x283ca00 0x2bfad60 0x2bfd360 0x4200710 and 6 more	Special address family range predicate 0x4200d90
 0x420cba0	153	0x2c28f20 0x5561980 0x55650b0	vec![error] for the shared 0x70-byte Error: never-inlined helper from another crate, called through the GOT slot 0x64e7b10 by the action-dispatch func
 0x420e150	789	0x3c09c90	action-dispatch OutcomeTracker::find_active_venue (0x420e150, 789 B)
-0x4210fa0	1329	0x2a1dd50 0x4fb7b60 0x4fb8990	evm_raw_tx pending transaction expiry, duplicate and replacement guard (0x4210fa0, extent mismatch)
+0x4210fa0	1329	0x2a1dd50 0x4fb7b60 0x4fb8990	Raw EVM transaction check against the pending transactions of the sender at 0x4210fa0
 0x421e240	669	0x2398cc0 0x285d440 0x2948700 0x2c0b030 and 8 more	action-dispatch ApproveBuilderFee maxFeeRate reader: strip the trailing percent sign, parse the Decimal (0x43099f0), checked_mul by Decimal::new(1000,
 0x44b6f90	130	0x44b7020	ApproveAgent name helper: str::trim, empty to None, else Some(owned String); called by the name parser 0x44b7020 (0x44b6f90)
 0x44b7020	1720	0x2cf0c40 0x532ef40 0x532f3a0	ApproveAgent explicit nonempty name and expiry parser (0x44b7020)
@@ -63,6 +65,8 @@ start	bytes	users	label_on_main
 0x51a60b0	607	0x523d6b0	action-dispatch check_users<LiveAux> (0x51a60b0, 607 B)
 0x51fcd30	917	0x55f4760 0x5601e50 0x5866cb0	record an action (user, u64 id, hash, Action clone) in the open action journal: direct write, buffer push, or timed write with block height and time (
 0x54834d0	281	0x502d0d0	action-dispatch struct serialize ActionDispatchResult (0x54834d0)
+0x54cbc70	1643	0x50a4f80	validatorL1Vote owned handler (timed)
+0x54cc2e0	1643	0x50a53b0	validatorL1Vote owned handler (recording)
 0x54cc950	712	0x514b920 0x54fd170	action-dispatch Exchange<LiveAux>::set_rate (0x54cc950, 712 B)
 0x54ccc20	712	0x514b820 0x55214d0	action-dispatch Exchange<SimAux>::set_rate (0x54ccc20, 712 B)
 0x54edd90	368	0x5344df0 0x5509b90 0x550ce10 0x554a140 and 3 more	Action dispatch sub_account_owner recording (recording copy) at 0x54edd90
