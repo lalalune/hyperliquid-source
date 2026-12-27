@@ -313,7 +313,7 @@ def _json_value(value, seen=()):
 
 
 def _render_json(value):
-    return json.dumps(_json_value(value), indent=2) + "\n"
+    return json.dumps(_json_value(value), indent=2, sort_keys=True) + "\n"
 
 
 def _write_atomic(path, text):
