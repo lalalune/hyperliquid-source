@@ -379,6 +379,70 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x07 == 0x01 and window[pos + 2] == 0x0E:
+        # AVX word blend by imm8, 128
+        # (VEX.128.66.0F3A.WIG 0E /r ib
+        # vpblendw; L=1 is the separate
+        # 256-bit ymm form, EVEX has no
+        # vpblendw (vpblendmw is the
+        # separate masked form), wrong
+        # pp and wrong m-mmmm raise #UD,
+        # all rejected; VEX.W ignored):
+        # dest in ModRM reg field (R
+        # inverted extends to xmm8-15),
+        # first source in VEX.vvvv
+        # (inverted, xmm0-15), second
+        # source in r/m (B/X inverted
+        # extend rm/SIB), imm8 in cc
+        # bits 8-15 (each bit selects
+        # one word lane), first source
+        # in cc low bits.  Disp8
+        # unscaled, RIP-relative disp32
+        # (relative to end incl. imm8).
+        op = "vpblendw"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        cc = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        cc |= (immediate(1) & 0xFF) << 8
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1498,27 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpblendw":
+            # AVX word blend by imm8, 128
+            # (VEX.128.66.0F3A.WIG 0E /r
+            # ib): per word lane, imm8 bit
+            # (cc bits 8-15) set takes the
+            # second-source word (row.b),
+            # clear takes the first-source
+            # word (xmm in cc low bits).
+            # Both sources read before
+            # dest is written, so dest may
+            # alias either source.
+            # Native-verified incl. W=1
+            # (WIG) and imm8 0x00/0xFF.
+            source1 = self.xmm[row.cc & 15]
+            source2 = self.vector(row.b)
+            imm8 = row.cc >> 8 & 0xFF
+            result = 0
+            for lane in range(8):
+                source = source2 if imm8 >> lane & 1 else source1
+                result |= (source >> (16 * lane) & 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
