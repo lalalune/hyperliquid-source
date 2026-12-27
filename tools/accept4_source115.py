@@ -15,6 +15,31 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -177,11 +202,11 @@ def inspect(data, authenticate=True):
         rows = decoded(im, start, end); all_rows.update({i.address: i for i in rows})
         matched = [f for f in frames if f['start'] == start and f['end'] == end]
         need(len(matched) == 1, 'unique FDE'); frame = matched[0]
-        body_records.append({'start': hex(start), 'end': hex(end), 'role': role,
+        body_records.append({'start': _hex_strict(start), 'end': _hex_strict(end), 'role': role,
             'bytes': len(raw), 'sha256': sha(raw), 'instructions': len(rows), 'fde': frame,
             'fde_raw_hex': frame_bytes(im, frame['fde']).hex(),
             'cie_raw_hex': frame_bytes(im, frame['cie']).hex(),
-            'rows': [{'va': hex(i.address), 'bytes': i.bytes.hex(), 'mnemonic': i.mnemonic,
+            'rows': [{'va': _hex_strict(i.address), 'bytes': i.bytes.hex(), 'mnemonic': i.mnemonic,
                       'operands': i.op_str} for i in rows]})
     calls = direct_calls(im, [0x475b050])
     need(calls[0x475b050] == CALLS, 'four complete caller instruction contexts')
@@ -200,7 +225,7 @@ def inspect(data, authenticate=True):
         need(len(writers) == 1 and writers[0]['where'] == slot, 'one whole import-slot writer')
         writer = writers[0]
         need(writer['info'] & 0xffffffff == 6 and writer['addend'] == 0, 'GLOB_DAT import')
-        imports.append(dict(name=name, slot=hex(slot), raw_hex=im.read(slot, 8).hex(), relocation=writer))
+        imports.append(dict(name=name, slot=_hex_strict(slot), raw_hex=im.read(slot, 8).hex(), relocation=writer))
     primary_calls = []
     for i in decoded(im, 0x475b050, 0x475b154):
         if i.mnemonic == 'call':
@@ -208,7 +233,7 @@ def inspect(data, authenticate=True):
             slot = im.rel32_slot(i.address)
             name = next((n for n, v in IMPORTS.items() if v == slot), None)
             need(name is not None, 'primary named call')
-            primary_calls.append({'va': hex(i.address), 'slot': hex(slot), 'name': name})
+            primary_calls.append({'va': _hex_strict(i.address), 'slot': _hex_strict(slot), 'name': name})
     need([r['name'] for r in primary_calls] == ['accept4', '__errno_location', 'close'], 'three import calls')
     tables = []
     for start, count in TABLES.items():
@@ -217,7 +242,7 @@ def inspect(data, authenticate=True):
              'relative-offset table has no relocation byte overlap')
         targets = [start + struct.unpack_from('<i', raw, 4 * n)[0] for n in range(count)]
         need(all(t in all_rows for t in targets), 'all jump-table targets are decoded instruction starts')
-        tables.append({'start': hex(start), 'entries': count, 'raw_hex': raw.hex(),
+        tables.append({'start': _hex_strict(start), 'entries': count, 'raw_hex': raw.hex(),
                        'sha256': sha(raw), 'targets': list(map(hex, targets))})
     errno_targets = next(t['targets'] for t in tables if t['start'] == '0x94c7b4')
     would_block = [n + 1 for n, va in enumerate(errno_targets) if va == '0x5cdf243']
@@ -259,7 +284,7 @@ def export(args):
     commands = []
     for start, (end, _, _) in BODIES.items():
         for name, exe in [('gnu', args.objdump), ('llvm', args.llvm_objdump)]:
-            argv = [str(exe), '-d', '--start-address=' + hex(start), '--stop-address=' + hex(end), str(args.target)]
+            argv = [str(exe), '-d', '--start-address=' + _hex_strict(start), '--stop-address=' + _hex_strict(end), str(args.target)]
             p = subprocess.run(argv, capture_output=True)
             need(p.returncode == 0, name + ' disassembler failed')
             stdout = p.stdout.replace(str(args.target).encode(), b'<authenticated-node115>')
