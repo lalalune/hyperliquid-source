@@ -202,10 +202,17 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<d", result) + self.xmm[reg][8:]
             return
         if len(key) == 2 and key[1] == 0x11 and insn.rep == 0xf2:
+            # F2 0F 11 movsd xmm1/m64, xmm2: the register form merges
+            # the low quadword into the destination, keeping its
+            # upper half; an unknown source/destination stays unknown.
             operand = self.operand(insn)
-            if operand[0] != "m":
-                raise cpu.ToolError("movsd register store")
-            self.store(self.address(operand), 8, struct.unpack("<Q", self.xmm[reg][:8])[0])
+            src = self.xmm[reg]
+            if operand[0] == "r":
+                dest = self.xmm[operand[1]]
+                self.xmm[operand[1]] = None if src is None or dest is None else src[:8] + dest[8:]
+            else:
+                self.store(self.address(operand), 8,
+                           None if src is None else struct.unpack("<Q", src[:8])[0])
             return
         super().two_byte(insn, key, bits, rexr, here)
 
@@ -920,16 +927,26 @@ class FloatMachine(Machine):
             self.xmm[reg] = struct.pack("<d", res) + self.xmm[reg][8:]
             return
         if two == 0x10 and insn.rep == 0xf2:
+            # F2 0F 10 movsd xmm1, xmm2/m64: register form merges
+            # (upper half of dest kept), memory form zeroes it.
             operand = self.operand(insn)
-            if operand[0] != "m":
-                raise cpu.ToolError("movsd register form")
-            self.xmm[reg] = struct.pack("<Q", self.load(self.address(operand), 8)) + bytes(8)
+            if operand[0] == "r":
+                src, dest = self.xmm[operand[1]], self.xmm[reg]
+                self.xmm[reg] = None if src is None or dest is None else src[:8] + dest[8:]
+            else:
+                value = self.load(self.address(operand), 8)
+                self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
-        if two == 0x7e and insn.wide16 and insn.rex & 8:
+        if two == 0x7e and insn.wide16:
+            # 66 0F 7E movd r/m32, xmm; with REX.W movq r/m64, xmm.
             operand = self.operand(insn)
-            if operand[0] != "r":
-                raise cpu.ToolError("movq to memory")
-            self.put(operand[1], 64, struct.unpack("<Q", self.xmm[reg][:8])[0])
+            width = 64 if insn.rex & 8 else 32
+            src = self.xmm[reg]
+            value = None if src is None else struct.unpack("<Q", src[:8])[0] & ((1 << width) - 1)
+            if operand[0] == "r":
+                self.put(operand[1], width, value)
+            else:
+                self.store(self.address(operand), width // 8, value)
             return
         if two == 0x2e and insn.wide16:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
