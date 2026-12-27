@@ -52,6 +52,12 @@ def _native(value, mask, label):
     # on the taken arm, or skips the null arm's increment).
     if type(value) is not int:
         raise ValueError("%s is not an integer value" % label)
+    # MASK32/MASK64 are the dword wrap and the lookup qword
+    # test: rebound, a nonzero lookup masked to zero and the
+    # null arm incremented on the taken path.
+    if globals().get("MASK32") != (1 << 32) - 1 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("incrementer masks are not pinned")
     return value & mask
 
 
