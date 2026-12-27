@@ -113,5 +113,40 @@ class PacketFiles(unittest.TestCase):
         self.assertFalse(packet_files.unchanged(PACKET + "/bodies.bin", bodies[:-1] + b"x"))
 
 
+    def test_a_malformed_shard_is_not_unchanged(self):
+        generated = compact({"schema_version": 1, "windows": [self.old]})
+        malformed = (b'{"windows": []}', b'{"schema_version": 1}', b'[]',
+                     b'{"schema_version": 1, "windows": {}}',
+                     b'{"schema_version": 1, "windows": [{"x": 1}]}',
+                     b'{"schema_version": 1, "windows": [{"id": ["a"]}]}',
+                     b'{"schema_version": 1, "windows": ["a"]}')
+        real = Path.read_bytes
+        for live in malformed:
+            with self.subTest(live=live):
+                Path.read_bytes = lambda path, live=live: live
+                try:
+                    self.assertFalse(packet_files.unchanged(SHARD, generated))
+                finally:
+                    Path.read_bytes = real
+        # A malformed generated shard is not unchanged either.
+        self.assertFalse(packet_files.unchanged(SHARD, b'{"schema_version": 1}'))
+        self.assertFalse(packet_files.unchanged(SHARD, b'[]'))
+
+    def test_as_registered_ends_at_a_prior_that_is_not_a_row(self):
+        name = PACKET.rsplit("/", 1)[1]
+        later = {**self.new, "evidence": "research/work-items/later/records.json"}
+        for prior in ("evidence", ["evidence"], {"id": self.old["id"]}, None):
+            with self.subTest(prior=prior):
+                row = {**later, "prior_candidate": prior}
+                self.assertEqual(packet_files.as_registered([row], name), [row])
+        # The intact history still resolves to the row this packet registered.
+        self.assertEqual(packet_files.as_registered([later], name), [self.old])
+        # A history that claims this packet but lost its interval is refused.
+        broken = {"id": self.old["id"],
+                  "prior_candidate": {**self.old, "evidence": PACKET + "/records.json"}}
+        with self.assertRaisesRegex(ValueError, "differs from the older comparison"):
+            packet_files.as_registered([broken], name)
+
+
 if __name__ == "__main__":
     unittest.main()

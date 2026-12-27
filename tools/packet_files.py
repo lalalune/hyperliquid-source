@@ -78,12 +78,13 @@ def previous(row, live=None):
     A row between the two can have been worse than an older one for a while.
     """
     live = live or row
-    prior = row.get('prior_candidate')
+    prior = row.get('prior_candidate') if isinstance(row, dict) else None
     if not isinstance(prior, dict):
-        raise ValueError(f"{row['id']}: the older comparison is gone")
+        name = row.get('id') if isinstance(row, dict) else None
+        raise ValueError(f"{name}: the older comparison is gone")
     for key in INTERVAL:
-        if row[key] != prior[key]:
-            raise ValueError(f"{row['id']}: {key} differs from the older comparison")
+        if key not in row or key not in prior or row[key] != prior[key]:
+            raise ValueError(f"{row.get('id')}: {key} differs from the older comparison")
     if 'comparison_mode' in prior:
         # A partial candidate gives way only to a complete comparison.
         if not measure(live)['relocation_qualified']:
@@ -96,10 +97,15 @@ def previous(row, live=None):
     return prior
 
 
+def _in_packet(row, prefix):
+    evidence = row.get('evidence') if isinstance(row, dict) else None
+    return isinstance(evidence, str) and evidence.startswith(prefix)
+
+
 def packet_row(row, packet):
     """The row whose evidence lies in the folder `packet` of research/work-items."""
     live = row
-    while not row['evidence'].startswith(f'research/work-items/{packet}/'):
+    while not _in_packet(row, f'research/work-items/{packet}/'):
         row = previous(row, live)
     return row
 
@@ -117,10 +123,13 @@ def as_registered(rows, packet):
     for row in rows:
         older = row
         # A row with another id is another packet's own window, not a new version of this one.
-        while (not older['evidence'].startswith(prefix) and 'evidence' in older.get('prior_candidate', {})
-               and older['prior_candidate'].get('id') == row['id']):
-            older = older['prior_candidate']
-        result.append(packet_row(row, packet) if older['evidence'].startswith(prefix) else row)
+        # A prior_candidate that is not a row ends the history, as in previous().
+        while not _in_packet(older, prefix):
+            prior = older.get('prior_candidate') if isinstance(older, dict) else None
+            if not isinstance(prior, dict) or 'evidence' not in prior or prior.get('id') != row.get('id'):
+                break
+            older = prior
+        result.append(packet_row(row, packet) if _in_packet(older, prefix) else row)
     return result
 
 
@@ -138,6 +147,13 @@ def kept(live, expected):
     return True
 
 
+def _shard(value):
+    return (isinstance(value, dict) and 'schema_version' in value
+            and isinstance(value.get('windows'), list)
+            and all(isinstance(row, dict) and isinstance(row.get('id'), str)
+                    for row in value['windows']))
+
+
 def unchanged(file, data):
     """True if `file` still holds what the packet generated as `data`."""
     name, live = Path(file).as_posix(), Path(file).read_bytes()
@@ -148,6 +164,9 @@ def unchanged(file, data):
     live, expected = loads_evidence(live), json.loads(data)
     if name == INDEX:
         return live == expected
+    if not _shard(live) or not _shard(expected):
+        # A shard without its schema, windows or row ids is not what was generated.
+        return False
     rows = {row['id']: row for row in live['windows']}
     if len(rows) != len(live['windows']) or live['schema_version'] != expected['schema_version']:
         return False
