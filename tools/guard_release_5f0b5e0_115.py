@@ -93,6 +93,17 @@ def guard_release(slot, mem):
     # __getitem__ about the owns byte (releasing a guard that
     # is not held) and drop the owns store through
     # __setitem__ after the lock byte is already cleared.
+    # Layout constants are the window's own: a rebound
+    # offset tested/stored a byte the window never touches.
+    if (type(globals().get("SLOT_SIZE")) is not int
+            or globals().get("SLOT_SIZE") != 16
+            or type(globals().get("DEVICE_OFFSET")) is not int
+            or globals().get("DEVICE_OFFSET") != 0
+            or type(globals().get("OWNS_OFFSET")) is not int
+            or globals().get("OWNS_OFFSET") != 8
+            or type(globals().get("THROW_CODE")) is not int
+            or globals().get("THROW_CODE") != 1):
+        raise ValueError("guard slot layout is not pinned")
     if type(slot) is not bytearray or len(slot) < SLOT_SIZE:
         # No repr of the rejected slot (exploding __repr__ on a
         # subclass would replace this refusal).
