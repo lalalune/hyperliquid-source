@@ -191,15 +191,26 @@ def sections_by_name(data: bytes) -> dict:
     raw = sections(data)
     if isinstance(raw, dict):
         return raw
-    return {s["name"]: s for s in raw}
+    result = {}
+    for sec in raw:
+        if sec["name"] in result:
+            raise ValueError(f"duplicate section name: {sec['name']}")
+        result[sec["name"]] = sec
+    return result
 
 
 def find_rela_dyn_map(data: bytes, secs: dict) -> dict:
     rela = secs[".rela.dyn"]
+    if rela["size"] % 24:
+        raise ValueError("partial .rela.dyn entry")
     rel_map = {}
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
         if (r_info & 0xFFFFFFFF) == 8:
+            if r_info >> 32:
+                raise ValueError("RELATIVE relocation with a symbol")
+            if r_offset in rel_map:
+                raise ValueError(f"duplicate RELATIVE relocation slot: {hex(r_offset)}")
             rel_map[r_offset] = r_addend
     return rel_map
 
