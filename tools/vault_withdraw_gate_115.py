@@ -13,6 +13,27 @@ displacement of the subject code is edited. No objdump or readelf output is pars
     python3 tools/vault_withdraw_gate_115.py --out <dir>
 """
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import bisect
 import collections
 import fractions
@@ -2664,7 +2685,7 @@ EQUIVALENT_REASONS = {}
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
-    parser.add_argument("--cases", type=int, default=12000)
+    parser.add_argument("--cases", type=_positive_int, default=12000)
     parser.add_argument("--no-mutants", action="store_true")
     args = parser.parse_args(argv)
     result = analyse(args.cases, not args.no_mutants)
