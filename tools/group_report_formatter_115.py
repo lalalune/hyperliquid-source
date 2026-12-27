@@ -159,7 +159,11 @@ def format_group_report(obj, groups):
     # test is ucomisd against +0.0 with jp/jne to the special branch,
     # so NaN also takes it (NaN != 0.0 in Python too) and -0.0 does
     # not (it compares equal to +0.0).
-    af8 = _double(_field(obj, "af8"), "af8")
+    # af8 gates only the special branch: a set flag or a count
+    # of at most 1 never reaches the ucomisd, so a missing or
+    # malformed af8 stays unread on those arms.
+    af8 = _double(_field(obj, "af8"), "af8") \
+        if flag == 0 and count > 1 else 0.0
     special = flag == 0 and count > 1 and af8 != 0.0
     out = ""
     ebp = 0

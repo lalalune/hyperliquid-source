@@ -24,8 +24,10 @@ WINDOWS = {
 # Gate instructions: (address, expected raw bytes) checked against fresh objdump AND raw binary.
 GATE = {
     0x5F6C338: bytes.fromhex("80bf900a000000"),  # cmpb $0x0,0xa90(%rdi), special gate flag
+    0x5F6C33F: bytes.fromhex("7522"),  # nonzero flag skips the multiplier load
     0x5F6C341: bytes.fromhex("837f1001"),  # cmpl $0x1,0x10(%rdi), count gate
     0x5F6C345: bytes.fromhex("7e1c"),  # signed count <= 1 skips the prefix
+    0x5F6C347: bytes.fromhex("f20f1087f80a0000"),  # movsd 0xaf8(%rdi),%xmm0
     0x5F6C380: bytes.fromhex("418b4610"),  # mov 0x10(%r14),%eax
     0x5F6C386: bytes.fromhex("7e62"),  # signed count <= 0 skips the loop
     0x5F6C3E0: bytes.fromhex("41395e10"),  # cmp %ebx,0x10(%r14)
@@ -69,7 +71,7 @@ def main():
         # Raw binary: .text file offset = vaddr - 0x1000.
         check(f"gate raw bytes {hex(addr)}", data[addr - 0x1000:addr - 0x1000 + len(raw)] == raw)
         fresh = subprocess.check_output(
-            ["objdump", "-d", f"--start-address={hex(addr)}",
+            ["objdump", "-w", "-d", f"--start-address={hex(addr)}",
              f"--stop-address={hex(addr + 16)}", str(BIN)], text=True)
         line = [ln for ln in fresh.splitlines() if ln.strip().startswith(f"{addr:x}:")]
         check(f"gate objdump {hex(addr)}",
