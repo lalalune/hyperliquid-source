@@ -49,7 +49,8 @@ def rbx_load(data, va):
     """mov r64,[rbx+disp] (disp8/disp32); returns disp."""
     b = _exact_code(data, va, 7)
     require(b[0] in (0x48, 0x4c) and b[1] == 0x8b and b[2] & 7 == 3 and b[2] >> 6 in (1, 2), f'expected [rbx+d] load at {va:#x}')
-    return b[3] if b[2] >> 6 == 1 else struct.unpack_from('<i', b, 3)[0]
+    # disp8 is sign-extended by the CPU: [rbx-8] must read -8, not 248.
+    return struct.unpack('<b', b[3:4])[0] if b[2] >> 6 == 1 else struct.unpack_from('<i', b, 3)[0]
 
 
 def movabs(data, va):
