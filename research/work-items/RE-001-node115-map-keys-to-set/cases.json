@@ -1,0 +1,24 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "cases": [
+  {
+   "address": "0x3dcffa0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecAhj14_EINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtCs[0-9A-Za-z]+_8indexmap3map4iter4KeysBU_Ayjf_EEE9from_iterCs[0-9A-Za-z]+_8key_sets(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "Vec::from_iter over the copied keys of an indexmap map with 20-byte keys and 152-byte buckets, as the first step of a BTreeSet",
+   "bindings": {
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_8key_sets(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}
