@@ -189,6 +189,14 @@ make verify/test/catalogue-check in a tooled environment is still
 owed upstream.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import ctypes
 import ctypes.util
 import hashlib
@@ -572,7 +580,7 @@ def make_try_read_more(script):
         entry = script[pos[0]]
         pos[0] += 1
         if "refill" in entry:
-            reader.buffer = bytes.fromhex(entry["refill"])
+            reader.buffer = strict_fromhex(entry["refill"])
             reader.end_of_buffer_offset = entry["end_offset"]
             return True
         if "noop" in entry:
@@ -599,7 +607,7 @@ def make_uncompress(script):
             return 0, b""
         entry = script[pos[0]]
         pos[0] += 1
-        return entry["remaining"], bytes.fromhex(entry["produced"])
+        return entry["remaining"], strict_fromhex(entry["produced"])
 
     return uncompress
 
@@ -653,7 +661,7 @@ def _run_scenario(p):
     output dict (the same shape replay_case recomputes)."""
     _require_fields('FragmentBufferedReader', '_jsonable', 'make_try_read_more', 'make_uncompress', 'try_read_fragment')
     reader = FragmentBufferedReader(
-        buffer=bytes.fromhex(p["buffer"]),
+        buffer=strict_fromhex(p["buffer"]),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
         log_number=p.get("log_number", 0),
         recycled=p.get("recycled", False),
