@@ -441,6 +441,11 @@ class Emu:
             end = p + n
             self.ip = end
             if op == 0x8d:
+                if rm[0] == 'r':
+                    # LEA r, r/m with mod=3 is #UD natively; the source
+                    # must be a memory operand, and ea() cannot resolve
+                    # a register operand.
+                    raise Unsupported('lea with a register operand at %#x' % at)
                 self.setr(reg, w, rex, self.ea(rm, end))
             elif op in (0x88, 0x89):
                 v = self.getr(reg, size, rex)
