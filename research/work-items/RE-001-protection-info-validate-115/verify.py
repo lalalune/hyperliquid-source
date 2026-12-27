@@ -48,7 +48,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['(none): the window reads no GOT or RELATIVE slot. Its only', 'rip-relative references are lea instructions computing .rodata', 'message addresses directly (0x4376fd, 0x4361a9, 0x43314b, 0x95cfd0,', '0x44a2e4, 0x43e6ad, 0x44df06, 0x44a302). Its only external calls are', 'the direct varint callee 0x61bd4f0 (two sites), the direct hash', 'callee 0x61c3530 (four sites), the direct report callee 0x61cf670', '(two sites) and __stack_chk_fail (canary failure only, PLT', '0x63f0d70). The caller census likewise finds no RELATIVE slot whose', 'addend is 0x5f09b10.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
