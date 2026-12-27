@@ -306,6 +306,10 @@ def _section_identity(sections, name):
          "%s alignment %d is not a power of two" % (name, align))
     need(section["addr"] % align == 0 and section["offset"] % align == 0,
          "%s address/offset is not aligned to %d" % (name, align))
+    # An aligned span can still wrap the 64-bit address space;
+    # elf_index.sections() refuses that span, this reader did not.
+    need(section["addr"] + section["size"] <= 1 << 64,
+         "%s span wraps the address space" % name)
     return section
 
 
