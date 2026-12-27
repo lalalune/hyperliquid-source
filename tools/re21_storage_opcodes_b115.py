@@ -1695,7 +1695,7 @@ def generate(out):
                 fh.write(case_line(i, c, got, ok) + "\n")
         n, bad, m = evaluate(image, sink=sink)
     consts, decoded = static_evidence(image)
-    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding='utf-8')
     covered = {}
     with (out / "decoded-instructions.tsv").open("w") as fh:
         fh.write("function\taddress\tlength\tbytes\topcode\texecuted\n")
@@ -1712,14 +1712,14 @@ def generate(out):
             covered[f"{start:#x}"] = [hit, total]
     ctl = controls(image, all_cases)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding='utf-8')
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding='utf-8')
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "cases_by_kind": kinds, "covered_instructions": covered,
                "outcome_classes": classes, "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding='utf-8')
     (out / "measure.json").write_text(json.dumps(
-        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, indent=2, sort_keys=True) + "\n")
+        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, indent=2, sort_keys=True) + "\n", encoding='utf-8')
     return summary
 
 
