@@ -21,6 +21,7 @@ class ColdQuorumClosure(unittest.TestCase):
         cls.records = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'build.sh', 'verify.py', 'experiments.py', 'model-install-closure.bin', 'model-in-worker.bin', 'records.json', 'offline.log', 'model/Cargo.toml', 'model/Cargo.lock', 'model/l1/Cargo.toml', 'model/l1/src/lib.rs', 'model/node/Cargo.toml', 'model/node/src/lib.rs', 'model/hl/Cargo.toml', 'model/hl/src/main.rs'})
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip('*')).read_bytes()
