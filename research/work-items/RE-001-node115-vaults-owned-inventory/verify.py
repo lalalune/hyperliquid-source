@@ -87,8 +87,8 @@ def reconcile(image):
     counted = keyed([r for r in binary if r["decision"] == "vaults" or
                      (r["decision"] == "undecided" and r["owner_on_main"] == "vaults")], "start")
     audit = keyed(rows("RE-001-node115-agy-vaults-identity-closure", "pinned_functions.tsv"), "start")
-    require(counted.keys() == audit.keys() and len(counted) == 272, "audit scope")
-    require(sum(r["strength"] == "weak" for r in counted.values()) == 5, "weak decisions")
+    require(counted.keys() == audit.keys() and len(counted) == 269, "audit scope")
+    require(sum(r["strength"] == "weak" for r in counted.values()) == 2, "weak decisions")
     result = ["start_va\tend_va\tsize\tclass\trule\tin_old_map\twindow_id"]
     for va, r in sorted(counted.items()):
         _, end = image.exact_fde(va)
@@ -96,28 +96,29 @@ def reconcile(image):
         require(end - va == int(r["bytes"]) == int(audit[va]["bytes"]), "size")
         result.append(f"{va:#x}\t{end:#x}\t{end-va}\t{r['strength']}\t{r['rule']}\t{int(va in old)}\t{audit[va]['id']}")
     other = keyed(rows(HERE.name, "registered-elsewhere.tsv"), "start")
-    require(len(other) == 136 and not (other.keys() & counted.keys()), "other windows")
+    require(len(other) == 139 and not (other.keys() & counted.keys()), "other windows")
     require(old.keys() - counted.keys() == other.keys() | EXTERNAL.keys(), "unaccounted map entry")
     for va, end in old.items():
         require(image.exact_fde(va) == (va, end), hex(va))
         if va in other:
             require(int(other[va]["end"], 16) == end and other[va]["component"] != "vaults", "registration")
-    # R4 evidence in RE-001-i3925-vaults-router-receivers. These remain
-    # uncovered until whole functions are rebuilt. They receive no byte credit.
-    leads = {0x2bddac0: 2403, 0x54a53c0: 3123, 0x54a6000: 3123}
+    # Vault distribution from an action works on the Exchange state (R4,
+    # RE-001-i3925-vaults-handler-owners), so it is no longer a lead here.
+    decided = keyed(binary, "start")
+    distribution = {0x2bddac0: 2403, 0x54a53c0: 3123, 0x54a6000: 3123}
     decisions = keyed(rows("RE-010-node115-action-dispatch-binary-inventory"), "start")
-    for va, size in leads.items():
+    for va, size in distribution.items():
         require(va not in counted and va not in old, "distribution already counted")
         require(image.exact_fde(va) == (va, va+size), "distribution bounds")
         require(decisions[va]["decision"] == "not dispatch", "contradictory dispatch ownership")
-        result.append(f"{va:#x}\t{va+size:#x}\t{size}\tlead\tR4\t0\t-")
+        require(decided[va]["decision"] == "other:exchange", "distribution owner")
     result[1:] = sorted(result[1:], key=lambda line: int(line.split()[0], 16))
     doc = dict(target_sha256=SHA, replaces_scope_of=[MAPPED], mapped=len(old),
                retained=len(old.keys() & counted.keys()), registered_elsewhere=len(other),
                other_unmatched_bytes=sum(old[k] - k for k in EXTERNAL),
-               witnesses=verify_locations(image, old), audited=len(counted), counted=len(counted)+len(leads),
-               unaudited_bytes=sum(leads.values()),
-               bytes=sum(int(r["bytes"]) for r in counted.values()) + sum(leads.values()))
+               witnesses=verify_locations(image, old), audited=len(counted), counted=len(counted),
+               unaudited_bytes=0,
+               bytes=sum(int(r["bytes"]) for r in counted.values()))
     return "\n".join(result) + "\n", json.dumps(doc, indent=2) + "\n"
 
 
@@ -133,7 +134,7 @@ def check_other_windows():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
-    parser.add_argument("--live", action="store_true", help="also check the 136 registrations at submission")
+    parser.add_argument("--live", action="store_true", help="also check the 139 registrations at submission")
     args = parser.parse_args()
     if args.live:
         check_other_windows()
@@ -146,7 +147,7 @@ if __name__ == "__main__":
         require(path.read_text() == body, name)
     old = extents(MAPPED)
     doc = json.loads(outputs[1])
-    require((doc["counted"], doc["bytes"]) == (275, 415114), "expanded scope")
+    require((doc["counted"], doc["bytes"]) == (269, 401083), "scope")
     for witness in doc["witnesses"]:
         pc = int(witness[1], 16)
         try:
@@ -155,9 +156,9 @@ if __name__ == "__main__":
             continue
         raise ValueError(f"accepted modified displacement at {pc:#x}")
     print(SHA)
-    print("238 mapped = 98 retained + 136 registered elsewhere + 4 external callers")
-    print("272 audited FDEs, 406465 bytes, 5 weak assignments retained")
-    print("275 tracked FDEs, 415114 bytes including 3 unmatched distribution callers, 8649 bytes")
+    print("238 mapped = 95 retained + 139 registered elsewhere + 4 external callers")
+    print("269 audited FDEs, 401083 bytes, 2 weak assignments retained")
+    print("3 unmatched distribution callers, 8649 bytes, belong to exchange and are not counted")
     print("7 source locations and 2 order placement calls verified, 9 mutations rejected")
     if args.live:
-        print("136 external registered extents and owners checked against the registry")
+        print("139 external registered extents and owners checked against the registry")

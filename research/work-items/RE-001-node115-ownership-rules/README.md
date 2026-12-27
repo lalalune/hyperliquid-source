@@ -4,7 +4,7 @@ Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39
 Issues: #11362 (owners), #3906, #3908, #3925, #3914, #3928.
 
 **This moves no window, matches no bytes and changes no gate.** The five components counted the same kind of function in different ways. The [rules](rules.md) give one answer per kind, and
-[effects.tsv](effects.tsv) applies them to 13,561 functions. The rules were first applied at registry commit `619f74b4b6`; the owners on main are those of `0d0047e594`. An owner here is a filing decision. It is not proof that a body matches or that an operand is right.
+[effects.tsv](effects.tsv) applies them to 13,563 functions. The rules were first applied at registry commit `619f74b4b6`; the owners on main are those of `0d0047e594`. On 2026-12-26 eight single decisions followed: the createVault and distribution handlers and two account wrappers go to exchange (see [rules.md](rules.md)). An owner here is a filing decision. It is not proof that a body matches or that an operand is right.
 
 | File | Content |
 | --- | --- |
@@ -25,14 +25,14 @@ Functions / bytes of rows that change owner. **These are reassignments, almost a
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | foundation | 230 / 188,754 | 14 / 77,715 | 1,144 / 383,279 | 76 / 52,263 | 15 / 27,854 | 2,039 / 1,837,127 | 213 / 163,010 |
 | assets | 187 / 100,065 | 4 / 11,234 | 100 / 138,926 | 17 / 7,586 | 50 / 63,853 | 422 / 297,538 | 75 / 79,998 |
-| vaults | 2 / 612 | 0 / 0 | 0 / 0 | 22 / 5,043 | 3 / 2,350 | 43 / 31,725 | 0 / 0 |
+| vaults | 2 / 612 | 0 / 0 | 3 / 5,382 | 22 / 5,043 | 3 / 2,350 | 40 / 26,343 | 0 / 0 |
 | l1-shared | 300 / 557,054 | 13 / 75,231 | 14 / 14,866 | 28 / 29,272 | 1 / 25 | 123 / 122,323 | 22 / 43,295 |
 | staking | 165 / 310,554 | 3 / 4,662 | 69 / 38,448 | 40 / 22,057 | 30 / 11,734 | 143 / 83,632 | 0 / 0 |
 
 "In" and "out" count untagged rows of the component; most of what leaves foundation goes to `foundation/rust-core` as drop glue. "Peer" is transport, bridge, fees or action-wire: another session
 owns them, and 576 rows (645,038 B) wait for its yes or are already agreed with it. The table counts what is still to move: 230 rows were settled on main since the first version, as the rules say.
 
-1,091 rows (4,056,556 B) have no window today; at `619f74b4b6` it was 1,292 functions. 192 (1,371,313 B) get an owner, 195 (671,153 B) a lead, 704 (2,014,090 B) nothing.
+1,091 rows (4,056,556 B) have no window today; at `619f74b4b6` it was 1,292 functions. 195 (1,379,962 B) get an owner, 195 (671,153 B) a lead, 701 (2,005,441 B) nothing.
 The rows of round three are in this table only if the function was in `effects.tsv` already (328 of 1,108). The other 780 are in `answers-round-3.tsv` alone.
 
 ## What the review found, and the answer

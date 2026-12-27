@@ -7,6 +7,9 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  two windows went to exchange after this packet (moved-windows.tsv)
+
 PKT = ROOT / "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -62,6 +65,8 @@ class AgyDexRegistryRelocationFields115Tests(unittest.TestCase):
         placed = (PKT / "placed.bin").read_bytes()
         for wid, rec in rec_by_id.items():
             w = found[wid]
+            if w["component"] != "dex-registry":  # a recorded owner move
+                w, = restore([w])
             self.assertEqual(w["component"], "dex-registry")
             self.assertEqual(w["start"], rec["start"])
             self.assertEqual(w["end"], rec["end"])

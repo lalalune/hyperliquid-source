@@ -42,7 +42,7 @@ class OwnershipRules(unittest.TestCase):
 
     def test_tables_follow_the_rules(self):
         self.assertEqual(self.errors(), [])
-        self.assertEqual(len(self.rows), 13561)
+        self.assertEqual(len(self.rows), 13563)
 
     def test_corrupted_rows_are_found(self):
         self.assertIn('0x2bb7270: a weak row changes an owner', self.errors({'strength': 'weak'}, '0x2bb7270'))
@@ -136,6 +136,8 @@ class OwnershipRules(unittest.TestCase):
         self.assertEqual({o for o, _ in owner('0x2db3010', '0x3cc73d0', '0x4dcd720', '0x3877970', '0x4fea6a0')}, {'foundation'})
         self.assertEqual(owner('0x1885960', '0x2a9f350', '0x2c8c360', '0x18a2700', '0x5637af0'), {('foundation/rust-core', 'R2')})
         self.assertEqual(owner('0x2bef4a0', '0x54cb650', '0x54cb960'), {('vaults', 'R4')})
+        self.assertEqual(owner('0x2bdd3b0', '0x54a45a0', '0x54a4cb0', '0x2bddac0', '0x54a53c0', '0x54a6000', '0x5591200', '0x558f9e0'), {('exchange', 'R4')})
+        self.assertEqual(owner('0x46dba10', '0x3694920'), {('vaults', 'R7')})
         self.assertEqual(owner('0x2bb52a0', '0x2bb7270', '0x2bb98a0', '0x548ebd0', '0x5491190', '0x2c62820', '0x55defd0', '0x55e16d0'), {('l1-shared', 'R5a')})
         self.assertEqual({r['strength'] for r in self.rows if r['rule'] in ('R5', 'R6', 'R7')}, {'weak'})
 

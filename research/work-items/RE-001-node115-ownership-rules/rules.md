@@ -76,13 +76,16 @@ Decisions that differ from the table of before: [types.tsv](types.tsv).
 
 | functions | owner | rule |
 |---|---|---|
-| `0x2bef4a0` `0x54cb650` `0x54cb960` | vaults, strong | R4: decided in RE-007-i3920-ownership-decisions; the place says exchange and yields |
+| `0x2bef4a0` `0x54cb650` `0x54cb960` (tag-52 lookups) | vaults, strong | R4: decided in RE-007-i3920-ownership-decisions; the place says exchange and yields. The selected Vault goes as receiver to `0x44ad030`, and the lookup does nothing more with the state after that call. A distribution handler (below) goes on using the state after its vault call, so it is not a tag-52 case |
 | `0x2c68bb0` `0x55f3d50` `0x55f4020` `0x2c68e80` (TokenDelegate) | staking, probable | R4: they work on the staking state; the place says exchange and yields |
 | eight bodies with `bole/user_state.rs:239`: `0x2bb52a0` `0x2bb7270` `0x2bb98a0` `0x548ebd0` `0x5491190` `0x2c62820` `0x55defd0` `0x55e16d0` | l1-shared, probable | R5a, one path rule for all eight |
 | `0x2bb68e0` `0x2bba100` `0x548f430` `0x5490660` | l1-shared, probable | P |
 | `0x2c61630` `0x2c61b30` `0x2c62590` | undecided | leads exchange and l1-shared |
 | `0x2c619b0` `0x2c622f0` `0x55debb0` `0x55ded30` | assets as on main, weak | R7 |
-| createVault and the other vault handlers, `0x46dba10`, `0x3694920`, admission `0x4d907c0` `0x4d909b0` `0x2bdb230` | as on main, weak, or undecided without a window | R7 |
+| createVault handlers `0x2bdd3b0` `0x54a45a0` `0x54a4cb0` | exchange, probable | R4: the receiver is the state `Exchange`, and the record they build is the capture of a closure whose body (`0x2c3d6a0` `0x559ac10` `0x559e900`) holds `l1/src/exchange/impl_vault.rs:154:63`; RE-001-i3925-vaults-handler-owners. Decided on 2026-12-26 with the holder of exchange, who confirmed the calls and the line. That the record is the argument rests on that packet and its reviewer |
+| vault distribution from an action `0x2bddac0` `0x54a53c0` `0x54a6000`, no window | exchange, probable | R4: the same state, used at 9, 14 and 14 offsets after `Vault::distribute` has returned; same packet. Their own first-party lines are only `qtys/impl_ntl.rs` and `dex_registry/clearinghouses.rs`, which travel and prove nothing |
+| account wrappers `0x5591200` `0x558f9e0` | exchange, probable | R4: the same step on the same state as `0x2c3c800`, between a createVault handler and its closure body. Not by equal bodies: 1,072 bytes against 891, and only `0x2c3c800` holds `exchange/impl_abstraction.rs:279`. Their only first-party line is `dex_registry/clearinghouses.rs:11:29`, an inlined guard that the tag-52 ruling sets aside too |
+| `0x46dba10`, `0x3694920`, admission `0x4d907c0` `0x4d909b0` `0x2bdb230` | as on main, weak, or undecided without a window | R7 |
 | `0x2248b10` `0x413fd30` `0x52962f0` | vaults, probable | R2b |
 | `0x529bdc0` | l1-shared as on main, weak | R7: it writes `usdtUsdcPx` and `nativePx`, so it is not library, but the element type is not known |
 | `0x4773b90` | transport, strong | R1: writes `bucket_limit_mult_threshold` |

@@ -51,6 +51,8 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
             data = json.loads((ROOT / shard_rel).read_text())
             ws = data["windows"] if isinstance(data, dict) else data
             found = {w["id"]: w for w in restore(ws, LATER) if w.get("id") in wanted}
+            # The three createVault handlers went to exchange on 2026-12-26 (moved-windows.tsv).
+            found = {i: w if w["component"] == "vaults" else restore([w])[0] for i, w in found.items()}
             self.assertEqual(set(found), set(wanted), shard_rel)
             for wid, r in wanted.items():
                 # A row that a later packet compiled again keeps this packet's row; the later body must pass the comparison itself.
