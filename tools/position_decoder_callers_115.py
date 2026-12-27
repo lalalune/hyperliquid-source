@@ -32,6 +32,14 @@ targets, function starts from .eh_frame_hdr, a count of direct `call rel32`
 instructions in .text, and strings. The captured binary is not executed.
 objdump and readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -132,10 +140,10 @@ def rel_target(data, va, length):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
-    raw = bytes.fromhex(MATCHER_BYTES)
+    raw = strict_fromhex(MATCHER_BYTES)
     if len(raw) != P_MATCHER_END - P_MATCHER or read_va(data, P_MATCHER, len(raw)) != raw:
         raise ValueError(f'instruction bytes changed at {P_MATCHER:#x} (p key matcher)')
 
@@ -169,7 +177,7 @@ def matcher_keys(data):
 def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
-        if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+        if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
         out[hex(site)] = hex(target)
     return out
