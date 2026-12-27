@@ -293,7 +293,8 @@ class NameCache:
         for _addr, frag, off in BLOCKS["u64ts"]["fragments"]:
             out[off:off + len(frag)] = frag
         self.value = bytes(out)
-        assert self.value == BLOCKS["u64ts"]["name"].encode()
+        if not (self.value == BLOCKS["u64ts"]["name"].encode()):
+            raise AssertionError('self.value == BLOCKS["u64ts"]["name"].encode()')
         self.atexit = True  # __cxa_atexit(string, __dso_handle)
         self.guard = 1  # __cxa_guard_release
         self.builds += 1
@@ -312,7 +313,8 @@ def build_literal_name(family):
         out[off:off + len(frag)] = frag
     if "tail_byte" in spec:
         out[spec["tail_off"]] = spec["tail_byte"]
-    assert bytes(out).decode() == spec["name"], family
+    if not (bytes(out).decode() == spec["name"]):
+        raise AssertionError(family)
     return bytes(out)
 
 
@@ -374,18 +376,23 @@ def register_builtin_comparators(registry, name_cache):
             name = name_cache.u64ts_name()
         else:
             name = build_literal_name(family)
-        assert name.decode() == spec["name"]
+        if not (name.decode() == spec["name"]):
+            raise AssertionError('name.decode() == spec["name"]')
         _storage, _copied, heap = copy_string(name)
         func = FunctionObject(family)
-        assert func.manager() == spec["manager"]
-        assert func.stub() == spec["stub"]
+        if not (func.manager() == spec["manager"]):
+            raise AssertionError('func.manager() == spec["manager"]')
+        if not (func.stub() == spec["stub"]):
+            raise AssertionError('func.stub() == spec["stub"]')
         entry, _inserted = registry.add_factory(name.decode(), func)
-        assert entry == (spec["manager"], spec["stub"])
+        if not (entry == (spec["manager"], spec["stub"])):
+            raise AssertionError('entry == (spec["manager"], spec["stub"])')
         # Destroy the local function object: manager op 3, a no-op
         # for a function-pointer target (returns 0, writes nothing).
         written, ret = manager_dispatch(family, None, None,
                                         MANAGER_DESTROY_OP)
-        assert written is None and ret == 0
+        if not (written is None and ret == 0):
+            raise AssertionError('written is None and ret == 0')
         registered.append((spec["name"], spec["manager"], spec["stub"]))
     return registered
 
@@ -455,7 +462,8 @@ def generate_cases(seed=115):
     rng.shuffle(cases)
     for i, c in enumerate(cases):
         c["id"] = f"case-{i:04d}"
-    assert len(cases) == 2400
+    if not (len(cases) == 2400):
+        raise AssertionError('len(cases) == 2400')
     return cases
 
 
@@ -504,11 +512,15 @@ def replay_case(case):
         reg = Registry()
         cache = NameCache(pre_built=(kind == "full-warm"))
         out = register_builtin_comparators(reg, cache)
-        assert [n for n, _m, _s in out] == [
-            BLOCKS[f]["name"] for f in BLOCK_ORDER]
-        assert reg.names() == [BLOCKS[f]["name"] for f in BLOCK_ORDER]
-        assert reg.add_calls == 3 and reg.duplicates == 0
-        assert cache.guard == 1 and cache.atexit is True
+        if not ([n for n, _m, _s in out] == [
+            BLOCKS[f]["name"] for f in BLOCK_ORDER]):
+            raise AssertionError('[n for n, _m, _s in out] == [ BLOCKS[f]["name"] for f in BLOCK_ORDER]')
+        if not (reg.names() == [BLOCKS[f]["name"] for f in BLOCK_ORDER]):
+            raise AssertionError('reg.names() == [BLOCKS[f]["name"] for f in BLOCK_ORDER]')
+        if not (reg.add_calls == 3 and reg.duplicates == 0):
+            raise AssertionError('reg.add_calls == 3 and reg.duplicates == 0')
+        if not (cache.guard == 1 and cache.atexit is True):
+            raise AssertionError('cache.guard == 1 and cache.atexit is True')
         return [("register", "three-in-order")], "three-registered-in-order"
     if kind == "full-duplicate":
         reg = Registry()
@@ -516,8 +528,10 @@ def replay_case(case):
         register_builtin_comparators(reg, cache)
         before = dict(reg.entries)
         out = register_builtin_comparators(reg, cache)
-        assert reg.entries == before and reg.duplicates == 3
-        assert reg.add_calls == 6
+        if not (reg.entries == before and reg.duplicates == 3):
+            raise AssertionError('reg.entries == before and reg.duplicates == 3')
+        if not (reg.add_calls == 6):
+            raise AssertionError('reg.add_calls == 6')
         return [("duplicate", "kept")], "existing-entry-kept"
     if kind == "full-second-run":
         reg = Registry()
@@ -525,7 +539,8 @@ def replay_case(case):
         register_builtin_comparators(reg, cache)
         n_before = len(reg.entries)
         register_builtin_comparators(reg, cache)
-        assert len(reg.entries) == n_before == 3
+        if not (len(reg.entries) == n_before == 3):
+            raise AssertionError('len(reg.entries) == n_before == 3')
         return [("second-run", "no-new")], "no-new-entries"
     if kind.startswith("frag-"):
         family = {"block1": "bytewise", "block2": "reverse",
@@ -535,25 +550,30 @@ def replay_case(case):
             name = cache.u64ts_name()
         else:
             name = build_literal_name(family)
-        assert name.decode() == BLOCKS[family]["name"]
+        if not (name.decode() == BLOCKS[family]["name"]):
+            raise AssertionError('name.decode() == BLOCKS[family]["name"]')
         return [("frag", name.decode())], name.decode()
     if kind == "copy-sso":
         for n in (1, 2, 15):
             storage, _b, heap = copy_string(b"x" * n)
-            assert storage == "sso" and heap is False
+            if not (storage == "sso" and heap is False):
+                raise AssertionError('storage == "sso" and heap is False')
         return [("copy", "sso")], "sso-inline"
     if kind == "copy-heap":
         for n in (16, 26, 32, 33):
             storage, _b, heap = copy_string(b"x" * n)
-            assert storage == "heap" and heap is True
+            if not (storage == "heap" and heap is True):
+                raise AssertionError('storage == "heap" and heap is True')
         return [("copy", "heap")], "heap-alloc"
     if kind == "copy-len1":
         storage, data, heap = copy_string(b"r")
-        assert storage == "sso" and data == b"r" and heap is False
+        if not (storage == "sso" and data == b"r" and heap is False):
+            raise AssertionError('storage == "sso" and data == b"r" and heap is False')
         return [("copy", "len1")], "single-byte-store"
     if kind == "copy-empty":
         storage, data, heap = copy_string(b"")
-        assert storage == "sso" and data == b"" and heap is False
+        if not (storage == "sso" and data == b"" and heap is False):
+            raise AssertionError('storage == "sso" and data == b"" and heap is False')
         return [("copy", "empty")], "empty-sso"
     if kind.startswith("mgr-op"):
         op = {"mgr-op0": 0, "mgr-op1": 1, "mgr-op2": 2, "mgr-op3": 3,
@@ -561,26 +581,36 @@ def replay_case(case):
         for family in BLOCK_ORDER:
             written, ret = manager_dispatch(family, 0xDEAD, 0xBEEF, op)
             if op == 0:
-                assert written == BLOCKS[family]["manager_slot"]
+                if not (written == BLOCKS[family]["manager_slot"]):
+                    raise AssertionError('written == BLOCKS[family]["manager_slot"]')
             elif op == 1:
-                assert written == 0xBEEF
+                if not (written == 0xBEEF):
+                    raise AssertionError('written == 0xBEEF')
             else:
-                assert written is None
-            assert ret == 0
+                if not (written is None):
+                    raise AssertionError('written is None')
+            if not (ret == 0):
+                raise AssertionError('ret == 0')
         return [("mgr", f"op{op}")], expected_outcome(case)
     if kind == "cache-cold":
         cache = NameCache()
-        assert cache.guard == 0 and cache.value is None
+        if not (cache.guard == 0 and cache.value is None):
+            raise AssertionError('cache.guard == 0 and cache.value is None')
         name = cache.u64ts_name()
-        assert name.decode() == BLOCKS["u64ts"]["name"]
-        assert cache.guard == 1 and cache.atexit is True
-        assert cache.builds == 1
+        if not (name.decode() == BLOCKS["u64ts"]["name"]):
+            raise AssertionError('name.decode() == BLOCKS["u64ts"]["name"]')
+        if not (cache.guard == 1 and cache.atexit is True):
+            raise AssertionError('cache.guard == 1 and cache.atexit is True')
+        if not (cache.builds == 1):
+            raise AssertionError('cache.builds == 1')
         return [("cache", "cold-built")], "built-via-ostringstream"
     if kind == "cache-warm":
         cache = NameCache(pre_built=True)
         name = cache.u64ts_name()
-        assert name.decode() == BLOCKS["u64ts"]["name"]
-        assert cache.acquires == 0 and cache.builds == 1
+        if not (name.decode() == BLOCKS["u64ts"]["name"]):
+            raise AssertionError('name.decode() == BLOCKS["u64ts"]["name"]')
+        if not (cache.acquires == 0 and cache.builds == 1):
+            raise AssertionError('cache.acquires == 0 and cache.builds == 1')
         return [("cache", "warm")], "cached-string"
     if kind == "cache-acquire-zero":
         cache = NameCache()
@@ -588,14 +618,17 @@ def replay_case(case):
         cache.value = BLOCKS["u64ts"]["name"].encode()
         cache.guard = 1
         name = cache.u64ts_name()
-        assert name.decode() == BLOCKS["u64ts"]["name"]
-        assert cache.builds == 0
+        if not (name.decode() == BLOCKS["u64ts"]["name"]):
+            raise AssertionError('name.decode() == BLOCKS["u64ts"]["name"]')
+        if not (cache.builds == 0):
+            raise AssertionError('cache.builds == 0')
         return [("cache", "acquire-zero")], "other-thread-value"
     if kind == "cache-len-boundary":
         for n, want in ((0, "sso"), (1, "sso"), (15, "sso"),
                         (16, "heap"), (32, "heap")):
             storage, _b, _h = copy_string(b"x" * n)
-            assert storage == want, (n, storage)
+            if not (storage == want):
+                raise AssertionError((n, storage))
         return [("cache", "boundaries")], "boundary-rules"
     raise ValueError(case)
 
