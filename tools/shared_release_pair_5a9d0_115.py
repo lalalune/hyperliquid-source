@@ -44,6 +44,21 @@ def _exact(value, name, mask):
     return value & mask
 
 
+def _pinned(name, expected):
+    # SENTINEL/MASK64/MASK32/DESTROY_HELPER are the routine's
+    # pinned sentinel, field widths and destroy-helper address:
+    # rebound, a count of 1 can be spelled as the sentinel (or
+    # the sentinel as a plain count), the qword/dword reads
+    # compute at the wrong width -- an int-subclass mask can
+    # even launder the count through __rand__ -- and the
+    # reported destroy helper is whatever was stored. Checked
+    # only where each is read (a null control, the sentinel
+    # arm and an empty vector read none of the later ones).
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def _flag_byte(flag_nonzero):
     """Read the 0x64ed290 flag byte.
 
@@ -80,6 +95,8 @@ def release_control(count, flag_nonzero):
     # (mov 0x8(%rbx),%rax; cmp %r12,%rax), so mask to 64 bits
     # before comparing or reporting the old count. A bool count
     # must not alias 1 (the destroy-helper arm).
+    _pinned("MASK64", (1 << 64) - 1)
+    _pinned("SENTINEL", 0x100000001)
     count = _exact(count, "count", MASK64)
     if count == SENTINEL:
         return [("zero_count",), ("call_vtable_slot_0x10",),
@@ -90,7 +107,9 @@ def release_control(count, flag_nonzero):
     # The decrement itself is dword-wide (mov 0x8(%rbx),%eax /
     # lock xadd %eax, then cmp $0x1,%eax): the destroy helper
     # fires on a low dword of 1 whatever the high dword holds.
+    _pinned("MASK32", (1 << 32) - 1)
     if count & MASK32 == 1:
+        _pinned("DESTROY_HELPER", 0x5D35070)
         ops.append(("call_destroy_helper", DESTROY_HELPER))
     return ops
 
@@ -105,6 +124,7 @@ def release_counted_array(count, controls, flag_nonzero):
     ops = []
     # holder+0x00 is a qword count (mov (%rdi),%rax;
     # sub $0x1,%rax), so read it at 64-bit width.
+    _pinned("MASK64", (1 << 64) - 1)
     remaining = _exact(count, "holder count", MASK64)
     if remaining > 0:
         # Refuse a short/lying array before any release is
@@ -141,6 +161,7 @@ def release_holder(count, array_controls, vector_controls, flag_nonzero):
     # Validate both shapes before either phase reports a
     # release, so a lying vector cannot let the counted
     # array drain first and only then refuse.
+    _pinned("MASK64", (1 << 64) - 1)
     remaining = _exact(count, "holder count", MASK64)
     if remaining > 0:
         _exact_controls(array_controls, "counted-array controls")
