@@ -27,6 +27,8 @@ class SerdeCoreVisitorLayoutsCensus115Tests(unittest.TestCase):
 
     def test_packet_verifies_manifest_and_forbid_unsafe(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-serde-core-visitor-layouts-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/err.rs', 'harness/src/main.rs', 'licenses.json'])
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 9)
         for line in lines:
