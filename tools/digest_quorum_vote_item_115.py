@@ -225,10 +225,43 @@ def bind(data, fdes):
     }
 
 
+
+def _exact_evidence(value, active=()):
+    # Evidence is the plain JSON shape bind() returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (float/NaN/Infinity, tuple, int key, bytes, subclass)
+    # would be silently rewritten by json.dumps or emitted as invalid
+    # JSON, as the hardened sibling digest_quorum_store_115 render notes.
+    if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text') from None
+        return
+    if type(value) is list:
+        if id(value) in active:
+            raise ValueError('render requires exact evidence values')
+        for item in value:
+            _exact_evidence(item, active + (id(value),))
+        return
+    if type(value) is dict:
+        if id(value) in active:
+            raise ValueError('render requires exact evidence values')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact evidence values')
+            _exact_evidence(key, active)
+            _exact_evidence(item, active + (id(value),))
+        return
+    raise ValueError('render requires exact evidence values')
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    _exact_evidence(result)
+    return (json.dumps(result, indent=2, sort_keys=True,
+                       allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
