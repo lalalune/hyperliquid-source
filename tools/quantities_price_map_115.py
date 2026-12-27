@@ -381,6 +381,51 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] in (0x7B, 0x7C):
+        # AVX512BW/F/VL VPBROADCASTW/D/Q,
+        # the unmasked EVEX.128 GP-register
+        # forms (EVEX.128.66.0F38.W0 7B /r
+        # vpbroadcastw from r32, W0 7C /r
+        # vpbroadcastd from r32, W1 7C /r
+        # vpbroadcastq from r64; pp=66,
+        # m-mmmm=0F38, EVEX.vvvv must be
+        # 1111 and EVEX.V' must be 1): the
+        # low 16/32/64 bits of the GP source
+        # in the ModRM r/m field (mod=3 only,
+        # EVEX.B inverted; EVEX.X is ignored
+        # for a GP source, verified natively)
+        # are broadcast to every lane of the
+        # dest xmm in the ModRM reg field
+        # (EVEX.R inverted).  EVEX.R' must
+        # be 1 so the dest stays in xmm0-15,
+        # the registers modelled here.
+        # Only the unmasked 128-bit form is
+        # accepted: a writemask (aaa != 0),
+        # L'L != 00 (ymm/zmm), EVEX.R' = 0
+        # (dest xmm16-31), the xmm/memory
+        # source forms (opcodes 79/58/59)
+        # and the VEX form are valid but
+        # unmodelled, while z with aaa=0,
+        # EVEX.b, pp other than 66, m-mmmm
+        # 0F3A/00, EVEX.W = 1 with opcode
+        # 7B, EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, L'L = 11, mod != 3,
+        # or a legacy prefix or REX before
+        # the EVEX prefix are rejected (all
+        # native #UD; m-mmmm=0F and opcode
+        # 7A are different instructions).
+        if window[pos + 3] == 0x7B and window[pos + 1] & 0x80:
+            raise EvidenceError("vpbroadcastw EVEX.W at %#x" % va)
+        op = "vpbroadcastw" if window[pos + 3] == 0x7B else "vpbroadcastq" if window[pos + 1] & 0x80 else "vpbroadcastd"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpbroadcast non-register source at %#x" % va)
+        return finish(op, ("x", reg | vex_r), ("r", rm | vex_b), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1541,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpbroadcastw", "vpbroadcastd", "vpbroadcastq"):
+            # AVX512BW/F/VL VPBROADCASTW/D/Q
+            # (unmasked EVEX.128.66.0F38
+            # 7B/7C /r): the low 16/32/64
+            # bits of the GP source row.b
+            # are broadcast to every lane
+            # of the dest xmm row.a, fully
+            # overwriting it.  Native-
+            # verified incl. source upper
+            # bits ignored, high dest/source
+            # registers, EVEX.X ignored for
+            # a GP source, and #UD for z
+            # with aaa=0, EVEX.b, pp other
+            # than 66, m-mmmm 0F3A/00,
+            # EVEX.W = 1 with opcode 7B,
+            # EVEX.vvvv other than 1111,
+            # EVEX.V' = 0, L'L = 11 and
+            # mod != 3 (writemasked, ymm/
+            # zmm, dest xmm16-31 and the
+            # xmm/memory-source and VEX
+            # forms are valid but
+            # unmodelled).
+            size = {"vpbroadcastw": 2, "vpbroadcastd": 4, "vpbroadcastq": 8}[op]
+            value = self.get(row.b, size)
+            result = 0
+            for lane in range(16 // size):
+                result |= value << (8 * size * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
