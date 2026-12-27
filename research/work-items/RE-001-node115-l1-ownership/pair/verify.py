@@ -218,7 +218,18 @@ def controls(doc, im, fdes):
         doc['roots'][hex(a)] = pcs
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 one CGU 326', '0x23209b0 336 raw 302 unmasked 300 CFI matched', '0x25eacf0 47 raw 40 unmasked 39 CFI matched', '0x1686bd0 630 raw 626 unmasked 626 CFI matched', '0x1686b70 95 raw 91 unmasked 91 CFI matched', '0x168aa10 19 raw 11 unmasked 11 CFI matched']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     im = own.Image(own.TARGET.read_bytes())
     fdes = {r['start']: r for r in own.fde_extents(im.data)[1]}
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as x, tempfile.TemporaryDirectory(dir=ROOT/'work') as y:
