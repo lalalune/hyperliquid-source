@@ -189,9 +189,12 @@ def relation(source, limited, charged, limit, params):
     return (error if error else result)+f'|{position}|{charged}'
 
 def forms(value, width):
-    _exact_int(value, U64, 'value')
     need(type(width) is int and width in (32, 64),
          'width is not an exact 32/64')
+    # A value past the field width has no spelling at that width;
+    # returning an empty form list let a caller building a u32 field
+    # silently drop a value the field cannot carry.
+    _exact_int(value, (1 << width) - 1, 'value')
     result = []
     if value < 251:
         result.append(bytes([value]))
