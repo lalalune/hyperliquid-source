@@ -602,6 +602,18 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 packed min/max; other 66 0F38 forms stay
+            # undecodable here. cc carries the third byte.
+            three = window[pos]
+            if 0x38 <= three <= 0x3F:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({0x38: "pminsb", 0x39: "pminsd",
+                               0x3A: "pminuw", 0x3B: "pminud",
+                               0x3C: "pmaxsb", 0x3D: "pmaxsd",
+                               0x3E: "pmaxuw", 0x3F: "pmaxud"}[three],
+                              ("x", reg), rm, 16, cc=three)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1232,6 +1244,24 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            # Lane-wise min/max; sb/sd compare signed, uw/ud unsigned.
+            size = {0x38: 1, 0x39: 4, 0x3A: 2, 0x3B: 4,
+                    0x3C: 1, 0x3D: 4, 0x3E: 2, 0x3F: 4}[row.cc]
+            signed = row.cc in (0x38, 0x39, 0x3C, 0x3D)
+            source, result = self.vector(row.b), 0
+            for index in range(16 // size):
+                shift = 8 * size * index
+                dest = (self.xmm[row.a[1]] >> shift) & MASK[size]
+                src = (source >> shift) & MASK[size]
+                pair = []
+                for lane in (dest, src):
+                    pair.append(lane - (1 << (8 * size))
+                                if signed and lane & SIGN[size] else lane)
+                pick = min(pair) if op.startswith("pmin") else max(pair)
+                result |= (pick & MASK[size]) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
