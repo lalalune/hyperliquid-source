@@ -28,6 +28,8 @@ class TestUnwindSweepSlice2Bsh(unittest.TestCase):
         cls.known = cls.mod.others(cls.target)
 
     def test_manifest_intact(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-unwind-sweep-slice2-bsh/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harnesses.tsv', 'offline.log', 'records.jsonl', 'results.tsv', 'summary.json', 'verify.py'])
         for ln in (PKT / "MANIFEST.sha256").read_text().splitlines():
             if not ln.strip():
                 continue
