@@ -541,6 +541,10 @@ class Machine:
                 self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
+        elif op == 0x90 and f["rex"] & 1:  # xchg r8, rax: REX.B extends the opcode+reg field, so 41/49 90 is not a nop
+            a, b = self.reg(0, size, f), self.reg(8, size, f)
+            self.set_reg(0, size, b, f)
+            self.set_reg(8, size, a, f)
         elif op == 0x90 or op == 0x0f1f:
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
