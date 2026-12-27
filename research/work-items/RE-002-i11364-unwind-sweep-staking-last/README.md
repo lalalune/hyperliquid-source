@@ -32,7 +32,8 @@ The two rows of the batch are here because the staking list cited a ledger for t
 All 136 bytes are equal and get a data window. The object of `0x245b570` comes from the third harness: it compiles the same 247 bytes as the packet that registered the function.
 
 **Six of the ten addresses stay without a window.** All six are texts. The harnesses that match the code spell them, and they were spelled from the node, so equal bytes show nothing more than the
-spelling. They are not registered here:
+spelling. They are not registered here. The first two texts were registered later, with that limit stated, in
+[RE-001-i3928-staking-last-texts](../RE-001-i3928-staking-last-texts/README.md):
 
 | Address | Text | Read by | State |
 | --- | --- | --- | --- |

@@ -9,8 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-staking-link-confirm'
 SHARD = ROOT / 'research/byte-windows/api7-assets-staking-match-1226.json'
 ELF = ROOT / 'artifacts/node/115/hl-node'
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 from byte_progress import compare  # noqa: E402
+from replaced_rows import unfilled  # noqa: E402
 
 
 def sha(data):
@@ -32,7 +33,7 @@ class StakingLinkConfirm(unittest.TestCase):
         self.assertEqual(names, files - {'MANIFEST.sha256'})
 
     def test_windows_name_the_records(self):
-        windows = {w['start']: w for w in json.loads(SHARD.read_text())['windows'] if str(PACKET.relative_to(ROOT)) in w['evidence']}
+        windows = {w['start']: w for w in map(unfilled, json.loads(SHARD.read_text())['windows']) if str(PACKET.relative_to(ROOT)) in w['evidence']}
         self.assertEqual(set(windows), {r['start'] for r in self.records})
         for i, r in enumerate(self.records):
             w = windows[r['start']]
