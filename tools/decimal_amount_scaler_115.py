@@ -452,7 +452,14 @@ MUTANTS = ("digits_20", "digits_18", "no_mul_reduce", "mode1_as_2", "mode_ge2_no
 
 
 def program_extents(image, data):
-    ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
+    # A second extent for a modelled body would silently overwrite
+    # the first in this dict, so the instruction stream would be
+    # walked to whichever end came last; refuse the duplicate.
+    ends = {}
+    for row in fe.fde_extents(data)[1]:
+        if row["start"] in FUNCTIONS and row["start"] in ends:
+            raise cpu.ToolError("duplicate FDE extent for modelled body")
+        ends[row["start"]] = row["end"]
     out = {}
     for start in FUNCTIONS:
         va, rows = start, []
