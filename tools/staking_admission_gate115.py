@@ -603,6 +603,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x01, 0x02, 0x03, 0x05, 0x06, 0x07):
+            # SSSE3 horizontal add/subtract family.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x01: "phaddw", 0x02: "phaddd", 0x03: "phaddsw",
+                    0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1162,6 +1170,28 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("phaddw", "phaddd", "phaddsw",
+                    "phsubw", "phsubd", "phsubsw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = 4 if op in ("phaddd", "phsubd") else 2
+            bits = 8 * size
+            def signed(value):
+                return value - (1 << bits) if value >> (bits - 1) & 1 else value
+            def lane_list(value):
+                return [signed((value >> (bits * lane)) & ((1 << bits) - 1))
+                        for lane in range(16 // size)]
+            out = []
+            for lanes_in in (lane_list(left), lane_list(right)):
+                for at in range(0, len(lanes_in), 2):
+                    if op.startswith("phadd"):
+                        total = lanes_in[at] + lanes_in[at + 1]
+                    else:
+                        total = lanes_in[at] - lanes_in[at + 1]
+                    if op.endswith("sw"):
+                        total = max(-32768, min(32767, total))
+                    out.append(total & ((1 << bits) - 1))
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index) for index, lane in enumerate(out))
         else:
             self.step_vector(row, op)
         return row.next
