@@ -280,6 +280,13 @@ class Histogram:
         bucket returns its lower boundary; past the last bucket
         returns (double)max; an empty histogram returns 0.0."""
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        # A percentage lives in [0, 100]: past 100 the threshold
+        # outran every bucket and returned max, below 0 it
+        # interpolated under the first bucket and clamped to min,
+        # and NaN/inf fell through the comparisons to max.
+        if type(pct) not in (int, float) or not math.isfinite(pct) \
+                or pct < 0 or pct > 100:
+            raise ValueError("percentile must be a finite percentage in [0, 100]")
         threshold = float(self.count) * (float(pct) / 100.0)
         if len(self.buckets) == 0:
             return float(self.max)
