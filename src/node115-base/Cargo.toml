@@ -10,6 +10,8 @@ description = "Integrated node #115 foundation (`base`) library crate"
 
 [features]
 tokio-supervision = ["dep:tokio", "dep:futures-util", "dep:parking_lot", "dep:rustc-hash", "dep:tracing"]
+# The program's global allocator, which node #115 defines in this crate (RE-002 #3929). Only hl-node enables it.
+global-allocator = ["dep:tikv-jemallocator"]
 
 [dependencies]
 futures-util = { version = "=0.3.31", default-features = false, features = ["alloc"], optional = true }
@@ -59,10 +61,16 @@ node115-u128-binary64 = { path = "../node115-u128-binary64" }
 node115-utf8-admission = { path = "../node115-utf8-admission" }
 node115-wide-byte-select = { path = "../node115-wide-byte-select" }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Node #115 routes __rust_alloc to the _rjem_ copy of jemalloc 5.3.0 that this version builds with these two features.
+tikv-jemallocator = { version = "=0.6.0", features = ["profiling", "stats"], optional = true }
+
 [patch.crates-io]
 autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
 bitflags = { path = "../node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+cc = { path = "../node115-db/vendor/cc-1.13.0" }
 cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+find-msvc-tools = { path = "../node115-db/vendor/find-msvc-tools-0.1.17" }
 futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
 futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
 futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
@@ -76,7 +84,10 @@ pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
 pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
 rustc-hash = { path = "vendor/rustc-hash-2.1.1" }
 scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
+shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
 tracing = { path = "vendor/tracing-0.1.41" }
 tracing-core = { path = "../node115-db/vendor/tracing-core-0.1.36" }
