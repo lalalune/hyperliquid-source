@@ -22,6 +22,25 @@ import json
 import os
 import re
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET_REL = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -157,7 +176,7 @@ def _read_raw(data, pos, fmt):
     width = FORMAT_SIZE[fmt]
     if type(data) is not bytes or not 0 <= pos or pos + width > len(data):
         raise ValueError("truncated encoded pointer")
-    return struct.unpack_from(_RAW_CODES[fmt], data, pos)[0], pos + width
+    return _unpack_from_strict(_RAW_CODES[fmt], data, pos)[0], pos + width
 
 
 def read_encoded(data, pos, encoding, field_va):
@@ -256,7 +275,7 @@ def elf_sections(data):
         base = shoff + index * 64
         if base + 64 > len(data):
             raise ValueError("section table past end of file")
-        return struct.unpack_from("<IIQQQQIIQQ", data, base)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, base)
 
     first = raw_entry(0)
     if shnum == 0:
@@ -453,7 +472,7 @@ def parse_eh_frame(data, eh_off, eh_addr, eh_size):
             raise ValueError("trailing bytes in .eh_frame")
         if (pos - eh_off) % 4 != 0:
             raise ValueError(".eh_frame record is not 4-byte aligned")
-        length32, = struct.unpack_from("<I", data, pos)
+        length32, = _unpack_from_strict("<I", data, pos)
         if length32 == 0:
             if any(data[pos:end]):
                 raise ValueError("non-zero bytes after the .eh_frame terminator")
@@ -468,7 +487,7 @@ def parse_eh_frame(data, eh_off, eh_addr, eh_size):
         record_end = id_pos + length32
         if record_end > end:
             raise ValueError("truncated .eh_frame record at 0x%x" % pos)
-        ident, = struct.unpack_from("<I", data, id_pos)
+        ident, = _unpack_from_strict("<I", data, id_pos)
         if ident == 0:
             if pos in cies:
                 raise ValueError("duplicate CIE record")
