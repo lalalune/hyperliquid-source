@@ -654,6 +654,10 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f) and opsize and not rep and not repne:
+                # SSE4.1 packed min/max; the crc32 arm below is F2-only.
+                reg, rm = modrm(True)
+                return finish({56: "pminsb", 57: "pminsd", 58: "pminuw", 59: "pminud", 60: "pmaxsb", 61: "pmaxsd", 62: "pmaxuw", 63: "pmaxud"}[three], ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and repne and not rep:
                 # CRC32 (F2 0F38 F0/F1): the destination is always
                 # r32, or r64 with REX.W; cc carries the source width
@@ -1244,6 +1248,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            size = 1 if op.endswith("sb") else 2 if op.endswith("uw") else 4
+            signed = op[4] == "s"
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in range(0, 128, 8 * size):
+                pair = []
+                for value in (left, right):
+                    lane = (value >> shift) & MASK[size]
+                    if signed and lane & SIGN[size]:
+                        lane -= 1 << (8 * size)
+                    pair.append(lane)
+                lanes.append(min(pair) if op.startswith("pmin") else max(pair))
+            self.xmm[row.a[1]] = sum((lane & MASK[size]) << shift
+                                     for lane, shift in
+                                     zip(lanes, range(0, 128, 8 * size)))
         else:
             self.step_vector(row, op)
         return row.next
