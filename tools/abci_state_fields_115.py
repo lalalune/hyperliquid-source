@@ -28,6 +28,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, rip_target, text
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -160,7 +179,7 @@ def builder(data, fdes):
         if body[m.start() + 2] & 7 == 7:  # rm = r15 with REX.B
             if m.start() + 7 > len(body):
                 raise ValueError('builder lea is truncated')
-            disps.append(struct.unpack_from('<i', body, m.start() + 3)[0])
+            disps.append(_unpack_from_strict('<i', body, m.start() + 3)[0])
     if len(disps) != GROUP_COUNT + SLOT_COUNT:
         raise ValueError('builder field-address census changed')
     return disps[:GROUP_COUNT], disps[GROUP_COUNT:]
