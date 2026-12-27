@@ -66,7 +66,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 2.6 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 2.5 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -78,11 +78,11 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **98%** | 272 of 275 | 413 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **98%** | 272 of 275 | 415 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,898 of 5,914 | 9,233 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,510 of 6,549 | 4,927 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,029 of 1,046 | 1,201 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,030 of 1,047 | 1,202 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,386 of 2,399 | 1,208 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 192 of 195 | 303 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **89%** | 725 of 729 | 1,280 KB |
@@ -168,7 +168,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [eight ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | Vault and subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). Nested vaults and some trigger links remain unsupported. |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement (406,465 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [five ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | Vault and subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). Nested vaults and some trigger links remain unsupported. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |

@@ -56,11 +56,11 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         p = live["pillars"]
         self.assertEqual(p["denominator"]["total_function_windows"], 272)
         self.assertEqual(p["denominator"]["first_party_raw_equal"], 272)
-        self.assertEqual(p["denominator"]["first_party_bytes"], 404655)
+        self.assertEqual(p["denominator"]["first_party_bytes"], 406465)
         self.assertEqual(p["code_identity"]["global_code_overlaps"], 0)
         self.assertEqual(p["call_and_got_closure"]["direct_targets_unregistered"], 0)
         self.assertEqual(p["call_and_got_closure"]["got_text_targets_unregistered"], 0)
-        self.assertEqual(p["data_and_vtable_closure"]["data_refs_total"], 655)
+        self.assertEqual(p["data_and_vtable_closure"]["data_refs_total"], 658)
         self.assertEqual(p["data_and_vtable_closure"]["data_refs_uncovered"], 0)
         self.assertEqual(p["data_and_vtable_closure"]["vtable_text_slots_unregistered"], 0)
         self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 272)

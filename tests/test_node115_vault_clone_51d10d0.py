@@ -52,6 +52,10 @@ class VaultClone51d10d0(unittest.TestCase):
         rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
+            self.assertEqual(row["component"], "vaults")
+            self.assertNotIn("relocations", row)
+            self.assertEqual(row["target_body_sha256"], record["target_body_sha256"])
+            row = row["prior_candidate"]
             self.assertEqual(row['end'], record['end'])
             self.assertEqual(row['source']['path'], str((PACKET/'bodies.bin').relative_to(ROOT)))
             self.assertEqual(row['source']['offset'], record['source_offset'])
