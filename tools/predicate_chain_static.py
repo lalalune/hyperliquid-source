@@ -434,6 +434,8 @@ def rela_entries(data):
             continue
         blob = data[section['offset']:
                     section['offset'] + section['size']]
+        if section['size'] % 24 or len(blob) != section['size']:
+            raise ValueError('.rela.dyn section is truncated')
         for i in range(0, len(blob) - 23, 24):
             off, info, addend = struct.unpack_from('<QQq', blob, i)
             entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
