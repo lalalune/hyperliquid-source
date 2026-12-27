@@ -368,6 +368,8 @@ def relocations(data, secs, required):
     if len(matches) != 1 or matches[0]['size'] % 24:
         raise ValueError('invalid dynamic relocation section')
     sec = matches[0]
+    if sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     wanted = set(required)
     result = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
