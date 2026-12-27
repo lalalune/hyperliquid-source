@@ -1061,7 +1061,7 @@ def analyse(data):
     if body_sha256(data, secs, BODY[0], BODY[1]) != BODY_SHA256:
         raise ValueError("traced body hash mismatch")
 
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snapshot = Path(td) / "hl-node"
         snapshot.write_bytes(data)
         ranges, frame_lines = readelf_frames(snapshot)
