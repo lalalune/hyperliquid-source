@@ -14,6 +14,14 @@ slot are recording contract stubs.  Every comparison is machine bytes against th
     python3 tools/ripemd160_precompile_115.py --out <dir>
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import bisect
 import hashlib
 import math
@@ -2340,7 +2348,7 @@ def check_vectors(image):
         if ripemd160_digest(data).hex() != hexdigest:
             raise ToolError("model disagrees with published vector " + hexdigest)
         got, _, _ = rig.run_wrapper(data)
-        if got != bytes(12) + bytes.fromhex(hexdigest):
+        if got != bytes(12) + strict_fromhex(hexdigest):
             raise ToolError("machine bytes disagree with published vector " + hexdigest)
         rows.append((len(data), hexdigest))
     return rows
