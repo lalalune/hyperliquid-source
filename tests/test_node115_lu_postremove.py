@@ -95,6 +95,8 @@ class TestPostremove(unittest.TestCase):
                          0x63d84e0)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-postremove/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_postremove.py', '../../../tests/test_node115_lu_postremove_identity.py', '../../../tools/node115_lu_postremove.py', 'EVIDENCE.md', 'README.md', 'records.json', 'tj_bitmap.hex', 'tj_bitmap.objdump.txt', 'tj_entry.hex', 'tj_entry.objdump.txt', 'tj_head.hex', 'tj_head.objdump.txt', 'tj_size.hex', 'tj_size.objdump.txt', 'tj_unlink.hex', 'tj_unlink.objdump.txt', 'tj_zero.hex', 'tj_zero.objdump.txt'])
         import hashlib
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
