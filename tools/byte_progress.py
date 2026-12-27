@@ -228,7 +228,12 @@ def compare_data(source, target, relocations, dynamic_relocations, address):
                 'Only zero-filled R_X86_64_RELATIVE data fields are supported')
         masks |= field
         recorded.add(offset)
-    expected = {slot - address for slot in dynamic_relocations if address <= slot < address + len(target)}
+    # An eight-byte slot starting up to seven bytes before the window still
+    # overlaps its first bytes; probing only slots starting inside the window
+    # let such a slot pass unrecorded, unmasked and unvalidated while its
+    # bytes counted as comparable non-relocation bytes.
+    expected = {slot - address for slot in dynamic_relocations
+                if address - 7 <= slot < address + len(target)}
     require(recorded == expected, 'Data window must record every dynamic relocation in its extent')
     differences = {i for i, (a, b) in enumerate(zip(source, target)) if a != b}
     require(len(masks) < len(target), 'No comparable non-relocation data bytes')
