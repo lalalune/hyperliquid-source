@@ -103,10 +103,12 @@ def model(value,count):
  # and stored 8 bytes wide), so only their low 64 bits participate:
  # a wide or negative spelling is its low qword, never a wider int.
  if type(value) is not int or type(count) is not int:raise ValueError('domain')
- value&=cpu.U64;count&=cpu.U64
+ # Pinned qword width: a rebound cpu.U64 collapsed the
+ # counter and flipped the overflow projection.
+ value&=(1<<64)-1;count&=(1<<64)-1
  length=1 if value<251 else 3 if value<65536 else 5 if value<1<<32 else 9
- if count==cpu.U64:return f'P\t{count}'
- if count>cpu.U64-length:return f'P\t{count+1}'
+ if count==(1<<64)-1:return f'P\t{count}'
+ if count>(1<<64)-1-length:return f'P\t{count+1}'
  return f'O\t{count+length}'
 if __name__=='__main__':
  data=TARGET.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA;image=cpu.Image(data)
