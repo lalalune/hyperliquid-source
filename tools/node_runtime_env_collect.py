@@ -298,9 +298,13 @@ def decode(image, va):
     cur = Cursor(image, va)
     rex = 0
     lock = False
+    opsz66 = False
     while True:
         b = cur.take(1)
-        if b in (0x66, 0x2e):
+        if b == 0x66:
+            opsz66 = True
+            continue
+        if b == 0x2e:
             continue
         if b == 0xf0:
             lock = True
@@ -393,6 +397,8 @@ def decode(image, va):
             return mk('call', lambda nxt: call_fn(operand(rm, nxt), nxt))
         raise EmuError('unsupported ff form')
     if b == 0xc3:
+        if opsz66:
+            raise EmuError('retw (66 c3) unsupported')
         def f(cpu):
             cpu.pc = cpu.mem.u(cpu.r[4], 8)
             cpu.r[4] = (cpu.r[4] + 8) & M64
@@ -428,7 +434,8 @@ def decode(image, va):
             _, reg, rm = read_modrm(cur, rex)
             if rm[0] != 'm':
                 raise EmuError('register movups unsupported')
-            return mk('movups', lambda nxt: movups_fn(b2, reg & 7 if True else reg, operand(rm, nxt)))
+            return mk('movupd' if opsz66 else 'movups',
+                      lambda nxt: movups_fn(b2, reg & 7 if True else reg, operand(rm, nxt), opsz66))
         if b2 == 0xb6:
             _, reg, rm = read_modrm(cur, rex)
             return mk('movzbl', lambda nxt: movzb_fn(reg, operand(rm, nxt)))
@@ -551,11 +558,13 @@ def jump_fn(cc, target):
     return f
 
 
-def movups_fn(opc, reg, opnd):
+def movups_fn(opc, reg, opnd, aligned=False):
     get, put, ea = opnd
 
     def f(cpu):
         a = ea(cpu)
+        if aligned and a % 16:
+            raise EmuError('unaligned movupd operand')
         if opc == 0x10:
             cpu.x[reg] = cpu.mem.u(a, 16)
         else:
