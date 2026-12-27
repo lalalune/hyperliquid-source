@@ -148,6 +148,7 @@ def validate_overlap(data):
                 or any(type(entry) is not str for entry in net_new)):
             raise ValueError(
                 "overlap packet %s \"net_new\" is not a list of ranges" % work_item)
+        net_new_ranges = []
         for entry in net_new or []:
             bounds = entry.split("..")
             if len(bounds) != 2:
@@ -160,7 +161,9 @@ def validate_overlap(data):
                 raise ValueError(
                     "overlap packet %s net_new range is empty"
                     % work_item)
+            net_new_ranges.append((start, end))
         total_bytes = registered = registered_bytes = 0
+        unregistered_ranges = []
         for row in packet_rows:
             if type(row) is not dict:
                 raise ValueError(
@@ -197,6 +200,8 @@ def validate_overlap(data):
             if exact:
                 registered += 1
                 registered_bytes += size
+            else:
+                unregistered_ranges.append((start, end))
             rows.append((work_item, start, end, exact))
         # A recorded summary that disagrees with its own rows would move
         # the corroboration counts without any row changing.
@@ -218,6 +223,13 @@ def validate_overlap(data):
                 "overlap packet %s lists %d net_new ranges for %d "
                 "unregistered rows"
                 % (work_item, len(net_new), expected["net_new_windows"]))
+        # Count alone is not the accounting: net_new ranges naming other
+        # extents than the unregistered rows passed while claiming those
+        # other bytes were the packet's net-new contribution.
+        if net_new is not None and sorted(net_new_ranges) != sorted(unregistered_ranges):
+            raise ValueError(
+                "overlap packet %s net_new ranges do not match its "
+                "unregistered rows" % work_item)
         sha_equal = packet.get(
             "already_registered_source_sha_equal_target_windows")
         if sha_equal is not None and sha_equal > registered:
