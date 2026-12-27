@@ -592,12 +592,18 @@ def run_operation(op, factory, cf_obj, ts_slice, key1, extra=None,
     ts_size = _ts_size(factory.default_ts_size)
     batch = WriteBatch(ts_size=ts_size,
                        protector=getattr(cf_obj, "protector", None))
-    status, _record = middle(op, batch, cf_obj, key1, ts_slice, extra)
-    if not status.ok():
-        out = status.copy()
+    try:
+        status, _record = middle(op, batch, cf_obj, key1, ts_slice, extra)
+        if not status.ok():
+            out = status.copy()
+            batch.destroy()
+            return out, batch, db
+        # 0x5e94736 (call *0xe0(%rax)): slot 0xe0 writes directly into sret out (%rbp).
+        out = db.write(out, batch, op)
+    except BaseException:
+        # The batch is a local: its destructor runs on the
+        # unwind as on scope exit, not only on normal returns.
         batch.destroy()
-        return out, batch, db
-    # 0x5e94736 (call *0xe0(%rax)): slot 0xe0 writes directly into sret out (%rbp).
-    out = db.write(out, batch, op)
+        raise
     batch.destroy()
     return out, batch, db
