@@ -223,7 +223,7 @@ def release(cell, events, fail=None):
     else:
         raise ValueError("fail must be a name or a set of names")
     if not fails <= {"first", "destructor", "callback"}:
-        raise ValueError("unknown fail name: %r" % (fails,))
+        raise ValueError("unknown fail name")
     # State is the +0x00 dword. The released arm touches nothing
     # else; on the live arm validate refcount/callback fields
     # before the first callee event or any decrement.
