@@ -14,7 +14,19 @@ def binding_check(im):
    c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
 
+EXPECTED_F_1628BC0_GNU_TXT_SHA256 = '9ec765ea3bd44532700ecdd2fc6f6f3ecfc8a633f0f39c456ee1274078f02b50'
+
+def f_1628bc0_gnu_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_F_1628BC0_GNU_TXT_SHA256 else '1628bc0.gnu.txt'
+
+
 def verify():
+ from pathlib import Path as _ExactPath
+ import json as _exact_json
+ _exact_dir = _ExactPath(__file__).resolve().parent
+ if f_1628bc0_gnu_txt_exact_mismatch(open(_exact_dir / '1628bc0.gnu.txt', 'rb').read()):
+     raise AssertionError('1628bc0.gnu.txt exact mismatch')
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
