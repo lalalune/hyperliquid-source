@@ -17,6 +17,8 @@ from verify_packets import parse_manifest, resolved
 class TestEvmRpcI3922ResultAndPairDrops115(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'comparison.json', 'placed.bin', 'src/main.rs', 'unlinked.bin', 'verify.py'])
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 8)
         for expected_digest, rel in rows:
