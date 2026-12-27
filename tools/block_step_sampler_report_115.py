@@ -35,6 +35,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -241,8 +266,8 @@ def bind(data, fdes):
         found = call_census(data, fdes, lo, hi)
         if found != expect:
             raise ValueError(f'call census of {fn:#x} changed')
-        census[hex(fn)] = {'fde': [hex(lo), hex(hi)],
-                           'calls': [[hex(v), SLOT_NAMES.get(t, hex(t))] for v, t in found]}
+        census[_hex_strict(fn)] = {'fde': [_hex_strict(lo), _hex_strict(hi)],
+                           'calls': [[_hex_strict(v), SLOT_NAMES.get(t, _hex_strict(t))] for v, t in found]}
     collect_callers = direct_calls(data, COLLECT)
     next_callers = direct_calls(data, BTREE_NEXT)
     if collect_callers != [0x5b2a51a, 0x5b2a662]:
@@ -256,16 +281,16 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'collect': {
-            'fn': hex(COLLECT),
-            'direct_callers': [hex(v) for v in collect_callers],
+            'fn': _hex_strict(COLLECT),
+            'direct_callers': [_hex_strict(v) for v in collect_callers],
             'input_modes': {
                 'tag 2': 'two contiguous runs of 0x20-byte elements (+0x8..+0x20 begin/end pairs)',
                 'other': 'B-tree next %s: remaining length +0x40, node length u16 +0x13e, parent index '
-                         'u16 +0x13c, edges +0x140/+0x148' % hex(BTREE_NEXT),
+                         'u16 +0x13c, edges +0x140/+0x148' % _hex_strict(BTREE_NEXT),
             },
             'output': '8-byte pointers; first capacity max(4, hint + 1); growth via %s (size 8, align 8); '
-                      'empty input -> (cap 0, ptr 8, len 0)' % hex(GROW),
-            'btree_next_direct_callers': [hex(v) for v in next_callers],
+                      'empty input -> (cap 0, ptr 8, len 0)' % _hex_strict(GROW),
+            'btree_next_direct_callers': [_hex_strict(v) for v in next_callers],
             'call_census': census,
         },
         'sampler_results': {
@@ -276,10 +301,10 @@ def bind(data, fdes):
         'observer_fields': {
             '+0x240': 'dword compared with the first dword of the wall-clock call (slot %s -> %s) at %s; '
                       'on change: zero +0x200..+0x218, store dword at +0x240 and next qword at +0x244'
-                      % (hex(CLOCK_SLOT), hex(CLOCK), hex(0x1547562)),
+                      % (_hex_strict(CLOCK_SLOT), _hex_strict(CLOCK), hex(0x1547562)),
             '+0x200': 'qword: += count argument (r14 = rsi), saturating (%s)' % hex(0x1547729),
             '+0x208': 'qword: += 1, saturating (%s)' % hex(0x154773e),
-            'constructor': '%s stores r13d at +0x240 and zero at +0x200..+0x210' % hex(CONSTRUCTOR),
+            'constructor': '%s stores r13d at +0x240 and zero at +0x200..+0x210' % _hex_strict(CONSTRUCTOR),
         },
         'gates_changed': False,
     }
