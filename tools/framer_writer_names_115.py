@@ -26,6 +26,17 @@ The other 28 framers are reached from functions in the block-and-transaction
 handler and peer code. Their writers are not traced here. The captured
 binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -59,7 +70,7 @@ FIELDS = {
     0x28b5780: [(0x5ff124, b'height'), (0x5ff768, b'abci_digest'), (0x5ff773, b'exchange_abci_hash')],
     0x28b5950: [(0x5ff124, b'height'), (0x5fec4d, b'd')],
 }
-FIELD_LENGTHS = {va: len(name) for fields in FIELDS.values() for va, name in fields}
+FIELD_LENGTHS = strict_dict_comp(((va), (len(name))) for fields in (FIELDS.values()) for va, name in (fields))
 NAMES = {0x25f19b0: 'abci_hashes', 0x25f4be0: 'abci_digest_quorum'}
 CALLER_EDGES = {0x25f19b0: (0x2d4ca40, 0x2bb38e9, 0x2bb37c0), 0x25f4be0: (0x2d23610, 0x2d24b1a, 0x2d23610)}
 
@@ -282,8 +293,7 @@ def bind(data, fdes):
             raise ValueError(f'caller {call:#x} not in {owner:#x}')
         edges[hex(x)] = {'wrapper': hex(wrapper), 'call': hex(call), 'in': hex(owner)}
 
-    clusters = {hex(w): {'framers': sorted(hex(f) for f in fs), 'first_string': first_string(data, frame, w)}
-                for w, fs in sorted(callers.items())}
+    clusters = strict_dict_comp(((hex(w)), ({'framers': sorted(hex(f) for f in fs), 'first_string': first_string(data, frame, w)})) for w, fs in (sorted(callers.items())))
     return {
         'target': RELATIVE, 'sha256': SHA256, 'task': 'RE-008', 'component': 'abci',
         'block': [hex(v) for v in BLOCK],
@@ -291,7 +301,7 @@ def bind(data, fdes):
         'counts': {'framers': len(rows), 'time_writer': timed, 'bare': len(rows) - timed,
                    'tied': sum(r['writer'] != 'untied' for r in rows)},
         'twins': twins,
-        'record_fields': {hex(s): [[hex(v), n.decode()] for v, n in fs] for s, fs in FIELDS.items()},
+        'record_fields': strict_dict_comp(((hex(s)), ([[hex(v), n.decode()] for v, n in fs])) for s, fs in (FIELDS.items())),
         'tied_edges': edges,
         'wrapper_caller_clusters': clusters,
         'gates_changed': False,
