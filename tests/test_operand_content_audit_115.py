@@ -23,6 +23,8 @@ def run(*args):
 
 class OperandContentAudit(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-operand-content-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'audit.py', 'builds.tsv', 'builds/consts.py', 'builds/cross/cargo', 'builds/cross/env.sh', 'builds/cross/fakear', 'builds/cross/fakecc', 'builds/cross/fakeld', 'builds/cross/linux.toml', 'builds/cross/nm', 'builds/cross/rustc', 'builds/cross/sed', 'builds/hb.sh', 'builds/hlm.sh', 'builds/links.py', 'builds/lt.sh', 'builds/py/sitecustomize.py', 'builds/pycall.py', 'builds/step.sh', 'capture.py', 'comparison.json', 'counts.json', 'evidence.json.xz', 'expecting.o.xz', 'expecting.rs', 'findings.tsv.xz', 'lib.py', 'locations.py', 'locations.tsv', 'names.o.xz', 'names.tsv', 'names/Cargo.lock', 'names/Cargo.toml', 'names/src/lib.rs', 'names/src/main.rs', 'node.py', 'notable.tsv', 'offline.log', 'origin.py', 'placed.bin', 'records.py', 'redirect.py', 'repair.py', 'reuse.py', 'reuse.tsv', 'tags.json', 'texts.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
