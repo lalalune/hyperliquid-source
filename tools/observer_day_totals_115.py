@@ -28,6 +28,17 @@ Continues #5940, which found that observer +0x200 sums the count argument and
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -252,7 +263,7 @@ def bind(data, fdes):
     if epsilon != -1e-15:
         raise ValueError('epsilon changed')
 
-    refs = {hex(d): [hex(v) for v in field_refs(data, *RECORD, d)] for d in (0x200, 0x208, 0x210, 0x218)}
+    refs = strict_dict_comp(((hex(d)), ([hex(v) for v in field_refs(data, *RECORD, d)])) for d in ((0x200, 0x208, 0x210, 0x218)))
     collect_b_callers = direct_calls(data, COLLECT_B)
     btree_callers = direct_calls(data, BTREE_NEXT)
     collect_a_callers = direct_calls(data, COLLECT_A)
@@ -286,8 +297,7 @@ def bind(data, fdes):
                           'mean': '0x1548004 rsp+0x58 -> 0x15487ee rsp+0x130 = record +0x58',
                           'record': '0x15489b0 lea rdx, [rsp+0xd8]; 0x15489bb call %s' % hex(LINE_WRITE)},
         },
-        'json_fields': {name.decode(): {'record_offset': hex(off), 'name_at': hex(va)}
-                        for va, name, off in FIELDS},
+        'json_fields': strict_dict_comp(((name.decode()), ({'record_offset': hex(off), 'name_at': hex(va)})) for va, name, off in (FIELDS)),
         'first_sampler_collect': {
             'collect': hex(COLLECT_B),
             'callers': [hex(v) for v in collect_b_callers],
