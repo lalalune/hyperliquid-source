@@ -17,6 +17,19 @@ import subprocess
 import sys
 import tempfile
 
+EXPECTED_OFFLINE_LOG_SHA256 = '0149002d06d47e6967c043a256a0155fe8f001a1b95e986ae5890db84ffbf166'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location(
