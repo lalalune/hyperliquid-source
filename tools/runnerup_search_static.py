@@ -30,6 +30,37 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1056,7 +1087,7 @@ def _decode(sections_, data, start, end):
         Path(path).unlink()
     _foundation_decode(out, start, end, body)
     rows = {}
-    for line in out.splitlines():
+    for line in _split_ascii_lines(out):
         m = _LINE.match(line)
         if m:
             rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip())
@@ -1436,7 +1467,7 @@ def _frames(data):
         Path(path).unlink()
     ranges = [(RUNNERUP_START, RUNNERUP_END)] + [v[0] for v in BOUNDARIES.values()]
     kept = []
-    for line in out.splitlines():
+    for line in _split_ascii_lines(out):
         m = re.match(r'^([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+FDE\s+cie=[0-9a-f]+\s+pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
             pc = (int(m.group(4), 16), int(m.group(5), 16))
