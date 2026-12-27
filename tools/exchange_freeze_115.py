@@ -31,7 +31,7 @@ class Machine(cpu.Machine):
   self.flags=[bool(result>>63),self.flags[1],self.flags[2],None,self.flags[4]]  # ror leaves PF unchanged
   return result
  def two_byte(self,insn,key,bits,rexr,here):
-  if len(key)==2 and key[1]==0xf4 and insn.wide16 and not insn.rep:
+  if len(key)==2 and key[1]==0xf4 and insn.wide16 and not insn.rep and insn.size<=15 and not any(b in (0xf0,0x67) for b in self.image.data[insn.off:insn.modrm-2]):
    # pmuludq xmm,xmm/m128: each qword lane multiplies the unsigned
    # low dwords of destination and source into a full 64-bit
    # product; high dwords are ignored and no flags are touched.
