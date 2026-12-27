@@ -27,6 +27,14 @@ ignored.
 Usage: python3 tools/node115_lu_dblinsert.py   (exit 0 = all pass)
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import os
@@ -957,7 +965,7 @@ def _hex_bytes(raw, what="hex exhibit"):
     text = _decode_text(raw, what)
     if not re.fullmatch(r"[0-9a-f]+\n", text) or len(text) % 2 == 0:
         raise ValueError("%s is not exact lowercase hex" % what)
-    return bytes.fromhex(text[:-1])
+    return strict_fromhex(text[:-1])
 
 
 def _excerpt(name):
@@ -1027,7 +1035,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
@@ -1171,7 +1179,7 @@ def check_key_bytes(data=None):
         data = _read_file(BIN, "binary")
     data = _data(data, "ELF image")
     for va, hx in KEY_BYTES:
-        check(va, bytes.fromhex(hx), "key bytes", data)
+        check(va, strict_fromhex(hx), "key bytes", data)
     for site, opcode, target, label in KEY_CALLS:
         b = _read_va_from(data, site, 5)
         _require(b[0] == opcode,
