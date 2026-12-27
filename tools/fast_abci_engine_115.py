@@ -24,6 +24,14 @@ multiple of 10000. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import re
@@ -230,7 +238,7 @@ FUNCTIONS = {DRIVER: 0x5a07eb6, STEP: 0x5a08f7c, TAG0_FN: 0x548660e}
 def bind(data):
     _exact_bytes(data)
     for va, expect in FIXED.items():
-        if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
     for va, prefix, length, target in REFERENCES:
         if rip_target(data, va, prefix, length) != target:
@@ -238,11 +246,11 @@ def bind(data):
     for va, text in (FREEZE, PERIODIC, ASSERTION, EXCHANGE_SOURCE):
         if read_va(data, va, len(text)) != text:
             raise ValueError(f'string at {va:#x} changed')
-    if struct.unpack('<d', bytes.fromhex(FIXED[0x51d0874])[2:])[0] != FIFTEEN:
+    if struct.unpack('<d', strict_fromhex(FIXED[0x51d0874])[2:])[0] != FIFTEEN:
         raise ValueError('15.0 constant changed')
-    if struct.unpack('<Q', bytes.fromhex(FIXED[0x5486523])[2:])[0] != SAMPLER_NONE:
+    if struct.unpack('<Q', strict_fromhex(FIXED[0x5486523])[2:])[0] != SAMPLER_NONE:
         raise ValueError('sampler None niche changed')
-    if struct.unpack('<Q', bytes.fromhex(FIXED[0x51cfde6])[2:])[0] + 1 != SAMPLER_NONE:
+    if struct.unpack('<Q', strict_fromhex(FIXED[0x51cfde6])[2:])[0] + 1 != SAMPLER_NONE:
         raise ValueError('setter None niche changed')
 
     rel = relative_relocations(data)
