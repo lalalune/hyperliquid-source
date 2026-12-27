@@ -342,11 +342,14 @@ def extent_of(extents, va):
                    or type(e[0]) is not int or type(e[1]) is not int
                    for e in extents)):
         raise ValueError('exact extent entries and int va required')
-    import bisect
-    starts = [e[0] for e in extents]
-    i = bisect.bisect_right(starts, va) - 1
-    if i >= 0 and extents[i][0] <= va < extents[i][1]:
-        return extents[i]
+    # FDE extents may nest or share a start (duplicate starts are a
+    # counted reality of the unwind table), so the last extent whose
+    # start is <= va need not be one that contains va, and need not
+    # be the body va belongs to. Take the most specific (smallest)
+    # extent that actually contains va.
+    containing = [e for e in extents if e[0] <= va < e[1]]
+    if containing:
+        return min(containing, key=lambda e: (e[1] - e[0], e[0], e[1]))
     raise ValueError(f'no FDE extent contains {va:#x}')
 
 
