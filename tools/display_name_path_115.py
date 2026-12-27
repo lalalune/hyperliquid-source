@@ -6,6 +6,17 @@ checks pinned instruction windows and decodes only specified rel32/rel8 branch
 forms, RIP-relative operands and ELF records used by this path.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -390,7 +401,7 @@ def frames(image):
     by_start = {}
     for row in records:
         by_start.setdefault(row['start'], []).append(row)
-    by_index = {row['start']: row for row in index}
+    by_index = strict_dict_comp(((row['start']), (row)) for row in (index))
     result = {}
     for role, va in FUNCTIONS:
         found = by_start.get(va, [])
