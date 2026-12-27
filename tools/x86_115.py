@@ -559,6 +559,10 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x28, 0x40) and opsize and not rep and not repne:
+                # SSE4.1 PMULDQ (66 0F 38 28) and PMULLD (66 0F 38 40)
+                reg, rm = modrm(True)
+                return finish("pmuldq" if three == 0x28 else "pmulld", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1795,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pmulld", "pmuldq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            if op == "pmulld":
+                for at in range(0, 128, 32):
+                    one, two = (left >> at) & MASK[4], (right >> at) & MASK[4]
+                    one = one - (1 << 32) if one & SIGN[4] else one
+                    two = two - (1 << 32) if two & SIGN[4] else two
+                    lanes |= (one * two & MASK[4]) << at
+            else:
+                for at in (0, 64):
+                    one, two = (left >> at) & MASK[4], (right >> at) & MASK[4]
+                    one = one - (1 << 32) if one & SIGN[4] else one
+                    two = two - (1 << 32) if two & SIGN[4] else two
+                    lanes |= (one * two & MASK[8]) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
