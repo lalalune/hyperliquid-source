@@ -119,6 +119,18 @@ class VerifyWorkflowSelection(unittest.TestCase):
             workflow,
         )
 
+    def test_untracked_generated_catalogue_files_are_listed(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        # The integrity job lists a stale generated catalogue instead of
+        # failing on it; git diff --stat alone never lists an untracked
+        # generated file (a new data-coverage shard), so list those too.
+        self.assertIn("git diff --stat -- README.md docs research/catalogue", workflow)
+        self.assertIn(
+            "git ls-files --others --exclude-standard -- "
+            "README.md docs research/catalogue",
+            workflow,
+        )
+
     def test_helpers_exist_to_be_selected(self):
         helpers = [
             path
