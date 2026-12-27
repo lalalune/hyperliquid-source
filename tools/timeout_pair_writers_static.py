@@ -171,8 +171,7 @@ def disasm_rows(start, end):
          '--stop-address', hex(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     rows = []
-    pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*'
-                     r'\t(.*)$')
+    pat = re.compile('^\\s+([0-9a-f]+):\\t((?:[0-9a-f]{2} )+)\\s*\\t(.*)\\Z', flags=re.ASCII)
     for line in text.splitlines():
         m = pat.match(line)
         if m:
