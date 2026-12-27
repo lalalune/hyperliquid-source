@@ -1,0 +1,76 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "rustc +1.95.0 --edition=2024 --crate-type=rlib --crate-name=base -Copt-level=3 -Coverflow-checks=true -Ccodegen-units=1 -Csymbol-mangling-version=v0 harness/base/src/lib.rs && rustc +1.95.0 --edition=2024 --crate-type=bin --crate-name=signers -Copt-level=3 -Coverflow-checks=true -Clto=off -Ccodegen-units=2 -Csymbol-mangling-version=v0 -Csave-temps -Clinker=true --extern base=libbase.rlib harness/src/main.rs",
+ "tests": "test result: ok. 4 passed",
+ "records": [
+  {
+   "role": "gossip-signer-set-fold",
+   "start": 88330528,
+   "end": 88330915,
+   "frame": {
+    "start": 88330528,
+    "end": 88330915,
+    "fde": 16248644,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevNtCsfc7Fqag0fJG_7signers9LocalIterEENCNvB1x_22gossip_signer_set_fold0ENtNtNtBa_6traits8iterator8Iterator4folduNCB27_s_0EB1x_",
+   "source_offset": 0,
+   "source_body_sha256": "07eac540a8585ec43cc3ac73409b9019cdf1b380be0f44455f46fcc3794d241e",
+   "target_body_sha256": "e7e3f22ba0a393de5466bbd55e29ef2f48325f95c5d615dfd7c52745bddc1b63",
+   "lsda_bytes": 0,
+   "unwind_instructions": "410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f0386020367010e38410e30420e28420e20420e18420e10410e08",
+   "callers": [
+    {
+     "call_site": "0x5b2ac16",
+     "caller_fde": "0x5b2aa70..0x5b2b150",
+     "call_hex": "e8052591ff",
+     "callee": "0x543d120"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 91,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvCs26GiaAPYswP_4base7weights",
+     "target_destination": 105811208,
+     "check": "GOT 0x64e8d08 -> FDE 0x4224b30 (validator_weights_by_signer, node115-staking-weight-boost-4224b30)"
+    },
+    {
+     "offset": 182,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsfc7Fqag0fJG_7signers12helpers_fold17inner_fold_opaque",
+     "target_destination": 88330928,
+     "check": "direct call -> FDE 0x543d2b0 (Map::fold over owned L1Map<Address, u64> (s1226-node-runtime-01-543d2b0))"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvNtCsfc7Fqag0fJG_7signers10helpers_bt15bt_next_back_cp",
+     "target_destination": 85255808,
+     "check": "direct call -> FDE 0x514e680 (btree_map::Iter::next_back (node115-w20-sysroot-mono-514e680))"
+    }
+   ],
+   "comparison": {
+    "bytes": 387,
+    "raw_equal_bytes": 378,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 375,
+    "equal_non_relocation_bytes": 375,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "base/src/lib.rs": "387711ad42f21d9cc34b12119f18c65da14338f5338fc7671e3706b4e70e6517",
+  "src/main.rs": "e641e0ba9a1eb9e938fd40d903bf2bfb1a93296175599cb8ee4e3f1188729d59"
+ }
+}
