@@ -84,22 +84,42 @@
    "end": 46924493,
    "target_body_sha256": "d6268b7f3e3763758723685e97fabe800e3cf4f502049ea5695b2673e1f36a43",
    "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/bodies.bin",
+    "path": "research/work-items/RE-008-i3926-consensus-placement/linked.bin",
     "encoding": "binary",
-    "offset": 1141,
+    "offset": 3551,
     "length": 525,
-    "body_sha256": "0330ae848a0da2dd6199fcb88b948e178a1c7a7194631fae06f7e502127c7477"
+    "body_sha256": "d6268b7f3e3763758723685e97fabe800e3cf4f502049ea5695b2673e1f36a43"
    },
-   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+   "source_kind": "Rust object with target-assisted placement from recorded roles, ELF imports and data references",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
-    "pointer": [
-     "models",
-     2,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-008-i3926-consensus-placement/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "s1226-node-runtime-01-2cc00c0",
+    "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision [stand-in callees: vote count, prune, drop of the decision, the lazy static's initializer] (0x2cc00c0)",
+    "component": "consensus",
+    "target": "node115",
+    "start": 46923968,
+    "end": 46924493,
+    "target_body_sha256": "d6268b7f3e3763758723685e97fabe800e3cf4f502049ea5695b2673e1f36a43",
+    "source": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/bodies.bin",
+     "encoding": "binary",
+     "offset": 1141,
+     "length": 525,
+     "body_sha256": "0330ae848a0da2dd6199fcb88b948e178a1c7a7194631fae06f7e502127c7477"
+    },
+    "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+    "evidence": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
+     "pointer": [
+      "models",
+      2,
+      "fields"
+     ]
+    }
    }
   },
   {
