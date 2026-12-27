@@ -227,6 +227,51 @@ in a tooled environment is still owed upstream.
 
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 import os
 import random
 import re
@@ -1331,7 +1376,7 @@ def _canonical_json(text, what):
 
     try:
         value = json.loads(text, object_pairs_hook=no_dup,
-                           parse_constant=no_constant)
+                           parse_constant=no_constant, parse_float=_strict_json_finite_float)
     except ValueError as err:
         raise ValueError(what + ' is not canonical JSON: ' + str(err))
     _exact_json_value(value)
@@ -1591,7 +1636,7 @@ def _fde_hashes(data, secs):
         "RE-002-node115-vendor-census" / "census.json"
     census = _canonical_json(
         census_path.read_bytes().decode('utf-8'), 'vendor census') \
-        if False else json.loads(census_path.read_text())
+        if False else _strict_json_loads(census_path.read_text())
     recs = census if type(census) is list else \
         census.get("records") if type(census) is dict else None
     if type(recs) is not list or not recs:
