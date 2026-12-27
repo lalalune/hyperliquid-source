@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-wire-qty-normal-form'
@@ -340,14 +365,14 @@ def generate(binary,output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
-        rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
+        rows=[l for l in _split_ascii_lines(frames) if f'pc={START:016x}..{END:016x}' in l]
         frame_len=len(bytes.fromhex(report['frames']['fde']['bytes_hex']))-4
         if len(rows)!=1 or re.fullmatch(
                 rf'[0-9a-f]{{8}} {frame_len:016x} [0-9a-f]{{8}} FDE '
                 rf'cie=[0-9a-f]{{8}} pc={START:016x}\.\.{END:016x}',rows[0]) is None:
             raise ValueError('native WireQty FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
-        if f'{snapshot}:     file format elf64-x86-64' not in asm.splitlines():
+        if f'{snapshot}:     file format elf64-x86-64' not in _split_ascii_lines(asm):
             raise ValueError('native disassembly does not name the snapshot')
         ins=decode_export(asm,START,END,read(data,START,END-START)[1])
         required={a for a,_,s,_,_ in HIGH}|{s for a,_,s,_,_ in HIGH}|set(FLAGS)|set(TEST_BRANCHES)|{0x41c584f,0x41c585f,0x41c5870,0x41c5a92,0x41c5a96,0x41c5a9e,0x41c5aa2,0x41c5aeb,0x41c5b4a}
