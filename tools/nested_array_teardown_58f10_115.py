@@ -71,7 +71,12 @@ def nested_array_teardown(holder):
     # answers between the elements/begin_nonnull reads and the
     # buffer_bytes reload, spelling a holder the routine never
     # held (e.g. begin_nonnull flipping on the second read).
-    if type(holder) is not dict:
+    if type(holder) is not dict or any(
+            type(key) is not str for key in holder):
+        # A str-subclass key hash-equals the documented field
+        # name, so plain indexing spelled elements/begin_nonnull/
+        # buffer_bytes from keys that are not those fields (the
+        # element maps below already refuse such keys).
         raise ValueError("holder is not a map")
     try:
         elements = holder["elements"]
