@@ -1,0 +1,45 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
+  Default target: x86_64-pc-linux-gnu
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] Capstone 5.0.7
+$ python3 -B research/work-items/RE-012-i3927-artifact-start/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4ec71b0 2119 bytes
+before profile 72 fixed differences, first 0x90
+profiled 1837 raw equal, 1827 fixed equal, 73 relocation fields
+2 callers, 4 Locations, updater vtable, strings, dynamic imports and unwind checked
+placed 2119 bytes, SHA-256 6834b58c26cb93063b2479b9de38156700f7ae266cb8efab0e244a956812324f
+$ python3 -B research/work-items/RE-012-i3927-artifact-start/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4ec71b0 2119 bytes
+before profile 72 fixed differences, first 0x90
+profiled 1837 raw equal, 1827 fixed equal, 73 relocation fields
+2 callers, 4 Locations, updater vtable, strings, dynamic imports and unwind checked
+placed 2119 bytes, SHA-256 6834b58c26cb93063b2479b9de38156700f7ae266cb8efab0e244a956812324f
+$ python3 -B tools/run_tests.py --only test_node_runtime_artifact_start_115.py
+usage: run_tests.py [-h] [--shard I/N] [--only [FILE ...]] [start_directory]
+run_tests.py: error: not in the test inventory: test_node_runtime_artifact_start_115.py
+The first test discovery preceded creation of the test file. Rerunning with the file present.
+$ python3 -B tools/run_tests.py --only test_node_runtime_artifact_start_115.py
+
+[1/1] test_node_runtime_artifact_start_115.py
+test_cache_and_updater (test_node_runtime_artifact_start_115.ArtifactStartup.test_cache_and_updater) ... ok
+test_compile_without_hint (test_node_runtime_artifact_start_115.ArtifactStartup.test_compile_without_hint) ... ok
+test_complete_frame_and_placements (test_node_runtime_artifact_start_115.ArtifactStartup.test_complete_frame_and_placements) ... ok
+test_corruption_controls (test_node_runtime_artifact_start_115.ArtifactStartup.test_corruption_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.463s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

@@ -34,15 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 853 | 672,206 | 850 (850 raw-equal), 664,509 B |
+| A registered | 854 | 674,325 | 851 (851 raw-equal), 666,628 B |
 | B own-location | 14 | 137,934 | 0 |
-| B own-location-majority | 15 | 228,510 | 0 |
+| B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **886** | **1,061,462** | **850** |
+| **Counted** | **886** | **1,061,462** | **851** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
+
+The [artifact startup](../RE-012-i3927-artifact-start/README.md)
+at 0x4ec71b0 moves from B to A. Its 2,119 bytes agree after one synthetic
+branch weight and 73 placements. The comparison includes both callers,
+the updater table and four source Locations. See [the checks](refresh.log).
 
 The [step sampler](../RE-012-i3927-step-sampler/README.md) at 0x5b2a130
 moves from B to A. Its 2,353 bytes agree after scheduling one IR address
@@ -62,9 +67,9 @@ listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
 from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
-Three registered functions have different rebuilt extents. The 32 B rows
-and the one private callee have no window. Together these 36 functions span
-396,953 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+Three registered functions have different rebuilt extents. The 31 B rows
+and the one private callee have no window. Together these 35 functions span
+394,834 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories
