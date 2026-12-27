@@ -5,6 +5,21 @@ The deliberately restricted x86 decoder supports only the observed leaf and
 its caller, plus named semantic counterfacts. Unsupported encodings fail closed.
 No captured instruction is executed. No native disassembler is required.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -324,7 +339,7 @@ def scan_rel32(data, text, target):
 
 
 def source_location(data, secs, owner_rows):
-    lea = next(r for r in owner_rows if r['va'] == 0x4353eb7)
+    lea = _next_required((r for r in owner_rows if r['va'] == 0x4353eb7), "r matching r['va'] == 0x4353eb7")
     demand(lea['op'] == 'lea' and lea['operands'][0] == 'rdi'
            and lea['operands'][1].get('target') == 0x64768d8, 'source Location LEA changed')
     loc = lea['operands'][1]['target']
