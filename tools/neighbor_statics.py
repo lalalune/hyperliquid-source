@@ -88,6 +88,37 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -728,7 +759,7 @@ def analyze(data):
 def decode_export(asm, start, end, blob):
     import re
     starts, total = set(), 0
-    for line in asm.splitlines():
+    for line in _split_ascii_lines(asm):
         m = re.match(r'\s*([0-9a-f]+):\t([0-9a-f ]+?)\t', line)
         if m:
             starts.add(int(m.group(1), 16))
@@ -777,7 +808,7 @@ def generate(binary, output):
             start = BODIES[role]
             end = fdes[start]['end']
             needle = f'pc={start:016x}..{end:016x}'
-            wanted += [ln for ln in native.splitlines() if needle in ln]
+            wanted += [ln for ln in _split_ascii_lines(native) if needle in ln]
         require(len(wanted) == len(BODIES), 'body frame lines missing')
         (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
         exps = exports(data)
