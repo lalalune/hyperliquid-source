@@ -10,6 +10,21 @@ against a separately written specification.
     python3 tools/order_price_shape_115.py --out research/work-items/RE-006-order-price-shape-115
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import bisect
 import hashlib
 import math
@@ -2609,7 +2624,7 @@ def rejected_inputs(image):
     attempt("unknown case field", lambda: Case(bogus=1))
     attempt("address outside every section", lambda: image.offset(0x1))
     attempt("function start plus one", lambda: image.exact_fde(COPIES[0]["start"] + 1))
-    nobits = next(s for s in image.sections if s["type"] == 8 and s["size"] and s["name"] == ".bss")
+    nobits = _next_required((s for s in image.sections if s["type"] == 8 and s["size"] and s["name"] == ".bss"), 's matching s["type"] == 8 and s["size"] and s["name"] == ".bss"')
     attempt("NOBITS address", lambda: image.offset(nobits["address"] + 8))
     return rows
 
@@ -2680,7 +2695,7 @@ def analyse(image, full=True):
 
 
 def EQUIVALENT_CONSTANTS_NAME(va):
-    return next(name for a, size, name in CONSTANTS if a == va)
+    return _next_required((name for a, size, name in CONSTANTS if a == va), 'name matching a == va')
 
 
 def tsv(rows):
