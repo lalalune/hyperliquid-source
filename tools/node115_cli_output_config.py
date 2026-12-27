@@ -15,6 +15,31 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
@@ -73,8 +98,8 @@ class Image:
         for key in ['fde', 'cie']:
             va = f[key]
             size = struct.unpack('<I', self.read(va, 4))[0] + 4
-            records[key] = {'va': hex(va), 'bytes': self.read(va, size).hex()}
-        return {**{k: hex(v) if v is not None else None for k, v in f.items()},
+            records[key] = {'va': _hex_strict(va), 'bytes': self.read(va, size).hex()}
+        return {**{k: _hex_strict(v) if v is not None else None for k, v in f.items()},
                 'file_offset': self.offset(start, end - start),
                 'length': end - start, 'sha256': sha(self.read(start, end - start)),
                 'unwind_records': records}
@@ -127,7 +152,7 @@ def instructions(image, start, end):
 
 
 def row(i):
-    return {'va': hex(i.address), 'bytes': bytes(i.bytes).hex(),
+    return {'va': _hex_strict(i.address), 'bytes': bytes(i.bytes).hex(),
             'mnemonic': i.mnemonic, 'operands': i.op_str}
 
 
@@ -156,14 +181,14 @@ def lsda(image, function, address):
         b, pos = uleb(data, pos, end)
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
-        rows.append({'start': hex(function + a), 'end': hex(function + a + b),
-                     'landing': hex(function + landing) if landing else None,
+        rows.append({'start': _hex_strict(function + a), 'end': _hex_strict(function + a + b),
+                     'landing': _hex_strict(function + landing) if landing else None,
                      'action_offset': action})
     section = next(s for s in image.sections if s['name'] == '.gcc_except_table')
     need(pos == end and end <= section['offset'] + section['size']
          and (type_base is None or end <= type_base <= section['offset'] + section['size']),
          'Invalid LSDA bounds')
-    return {'va': hex(address), 'header_and_call_sites': data[lo:end].hex(),
+    return {'va': _hex_strict(address), 'header_and_call_sites': data[lo:end].hex(),
             'call_sites': rows, 'type_table_file_offset': type_base,
             'limits': 'Action chains, types and transitive unwinding are not decoded.'}
 
@@ -218,9 +243,9 @@ def observe(image):
         length = next(x.operands[1].imm for x in prefix
                       if x.mnemonic == 'mov' and x.op_str.startswith('edx,'))
         va = lea.address + lea.size + lea.operands[1].mem.disp
-        queries.append({'call': hex(i.address), 'target': hex(target),
+        queries.append({'call': _hex_strict(i.address), 'target': _hex_strict(target),
                         'kind': 'presence' if target == 0x4e4c8e0 else 'value',
-                        'literal_va': hex(va), 'length': length,
+                        'literal_va': _hex_strict(va), 'length': length,
                         'name': image.read(va, length).decode('ascii'),
                         'saved_result': row(primary[index + 1])})
     need(len(queries) == 14 and sum(q['kind'] == 'presence' for q in queries) == 12,
@@ -244,10 +269,10 @@ def observe(image):
             op = i.operands[0]
             value = {'instruction': row(i)}
             if op.type == X86_OP_IMM:
-                value['target'] = hex(op.imm)
+                value['target'] = _hex_strict(op.imm)
                 value['inside_primary'] = PRIMARY <= op.imm < RANGES[0][1]
             elif op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
-                value['slot'] = hex(i.address + i.size + op.mem.disp)
+                value['slot'] = _hex_strict(i.address + i.size + op.mem.disp)
             else:
                 value['unresolved'] = True
             edges.append(value)
@@ -257,7 +282,7 @@ def observe(image):
         if i.mnemonic == 'call' and i.operands[0].type == X86_OP_MEM:
             op = i.operands[0].mem
             if op.base == X86_REG_RIP and i.address + i.size + op.disp == 0x64ebcb8:
-                callers.append({'call': hex(i.address),
+                callers.append({'call': _hex_strict(i.address),
                                 'context': [row(x) for x in caller[index - 4:index + 4]]})
     need(len(callers) == 2, 'Changed run-command boundary count')
     return {'queries_in_execution_order': queries, 'presence_destinations': destinations,
@@ -294,9 +319,9 @@ def collect(data):
     all_relocs = image.relocations()
     for r in all_relocs:
         if r['slot'] in slots or r['addend'] == PRIMARY:
-            relocs.append({**r, 'slot': hex(r['slot']), 'addend': hex(r['addend']),
+            relocs.append({**r, 'slot': _hex_strict(r['slot']), 'addend': _hex_strict(r['addend']),
                            'symbol': image.symbol(r['symbol_index']) if r['symbol_index'] else None})
-    need(len([r for r in relocs if r['slot'] == '0x64ebcb8' and r['addend'] == hex(PRIMARY)]) == 1,
+    need(len([r for r in relocs if r['slot'] == '0x64ebcb8' and r['addend'] == _hex_strict(PRIMARY)]) == 1,
          'Missing or ambiguous constructor relocation')
     f = next(f for f in image.fdes if f['start'] == PRIMARY)
     return {'schema': 1, 'target': {'release': 115, 'artifact': ARTIFACT.as_posix(),
@@ -318,8 +343,8 @@ def native_crosscheck(image, records, executable, cwd, artifact):
     outputs = {}
     commands = []
     for start, end, label in RANGES:
-        args = [str(executable), '-d', '-w', '-Mintel', '--start-address='+hex(start),
-                '--stop-address='+hex(end), str(artifact)]
+        args = [str(executable), '-d', '-w', '-Mintel', '--start-address='+_hex_strict(start),
+                '--stop-address='+_hex_strict(end), str(artifact)]
         p = subprocess.run(args, cwd=cwd, check=True, capture_output=True, timeout=30)
         text = p.stdout.decode('utf8')
         found = []
