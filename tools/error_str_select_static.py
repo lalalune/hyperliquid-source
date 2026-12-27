@@ -9,6 +9,14 @@ RIP-relative LEAs. Its address is taken exactly once, as a RELATIVE relocation
 into a .data.rel.ro dispatch table, so this is an observed method-slot leaf;
 no original Rust type, trait or error enum identity is claimed here.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -85,7 +93,7 @@ def analyze(data):
 
     # 2. The arithmetic/select opcodes that carry the semantics.
     for site, raw in spec['opcodes'].items():
-        expect = bytes.fromhex(raw)
+        expect = strict_fromhex(raw)
         if read(data, int(site), len(expect))[1] != expect:
             raise ValueError(f'error-str-select opcode changed at {int(site):#x}')
 
