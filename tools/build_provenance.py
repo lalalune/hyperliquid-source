@@ -438,9 +438,13 @@ def record(release):
 def diff(old, new):
     """Facts whose (key, label, value) appear in only one record; evidence offsets are ignored."""
     def keyed(rec):
-        return {(i['key'], i['label'], json.dumps(i['value'], sort_keys=True)) for i in rec['facts']}
+        # Counter, not set: a fact recorded twice (two identical .comment
+        # stamps) dropping to once is a real difference a set erased.
+        return collections.Counter(
+            (i['key'], i['label'], json.dumps(i['value'], sort_keys=True))
+            for i in rec['facts'])
     a, b = keyed(old), keyed(new)
-    return sorted(a - b), sorted(b - a)
+    return sorted((a - b).elements()), sorted((b - a).elements())
 
 
 def main():
