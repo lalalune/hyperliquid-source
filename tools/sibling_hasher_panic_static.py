@@ -59,6 +59,17 @@ that do exist sit one frame up at every call site in the binary,
 each dropping that caller's own state, exactly as in the cluster
 pattern the grow-panic packet established for the grow/insert pair.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -473,7 +484,7 @@ def analyze(data):
     relocations = _relocations(secs, data)
     _cies, fde_list = eh_frame_records(data)
     cies = _cies
-    fdes = {(f['start'], f['end']): f for f in fde_list}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fde_list))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
@@ -663,8 +674,7 @@ def analyze(data):
             'absorb': {
                 'instructions': absorb_census['instructions'],
                 'calls': [],
-                'branches': {hex(k): hex(v) for k, v in
-                             sorted(absorb_census['branches'].items())},
+                'branches': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (sorted(absorb_census['branches'].items()))),
                 'divisions': [],
                 'traps': []}},
         'direct_call_census': {
