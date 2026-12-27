@@ -50,6 +50,7 @@ class BoleSettleLegTest(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             listed[name] = digest
+        self.assertEqual(set(listed), {'README.md', 'body.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/l1_map/entry.rs', 'harness/base/src/l1_map/mod.rs', 'harness/base/src/lib.rs', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/lib.rs', 'harness/l1/src/settle.rs', 'offline.log', 'records.json', 'verify.py'})
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         for name in ('body.bin', 'records.json', 'verify.py', 'harness/l1/src/settle.rs'):
