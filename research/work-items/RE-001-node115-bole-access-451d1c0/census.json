@@ -1,0 +1,76 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": "RUSTFLAGS=\"-Cllvm-args=-import-instr-limit=50\" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu",
+ "records": [
+  {
+   "role": "bole-access",
+   "start": 72470976,
+   "end": 72471294,
+   "frame": {
+    "start": 72470976,
+    "end": 72471294,
+    "fde": 15510680,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "symbol": "_ZN5hl_l14bole6access7allowed17h2dfff2f2cd6ca177E",
+   "source_offset": 0,
+   "source_body_sha256": "e838026cf72a69447a0750707e9062476749dab0f9ff72d26ae2a1e15725b960",
+   "target_body_sha256": "483c8bd6b9d6aea9a7ec39c82f170c63b77664d1456b5a153312ab325a43becc",
+   "lsda_bytes": 0,
+   "unwind_instructions": "02920e10410e18440e4083038e0202990e18410e10420e08c3ce410e4083038e02460e18410e10420e08c3ce",
+   "relocations": [
+    {
+     "offset": 11,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata._ZN5hl_l14bole6access7allowed17h2dfff2f2cd6ca177E",
+     "target_destination": 8206072,
+     "check": "4-entry PC32 jump table equal: 0x18, 0x51, 0x2a, 0x38"
+    },
+    {
+     "offset": 193,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17had92f61e8b79b0a5E",
+     "target_destination": 56357984,
+     "check": "callee 146/146 bytes, equal outside fields"
+    },
+    {
+     "offset": 231,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h298ec09327cf7b1fE",
+     "target_destination": 72705040,
+     "check": "callee 308/308 bytes, equal outside fields"
+    }
+   ],
+   "comparison": {
+    "bytes": 318,
+    "raw_equal_bytes": 307,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 306,
+    "equal_non_relocation_bytes": 306,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "Cargo.lock": "5fc7a010153fcb142b5b24ec50e297841bd7402de5c81b34a96f00028fadd13d",
+  "Cargo.toml": "cdd9361e5e12e52996c3efadf46c8f6499d2d3866a97ff997fbfdda35c8c9be4",
+  "base/Cargo.toml": "f8526cb50baca3c8e602f4f9fc6c9e8f546a8def724cefb314a04da3fbcefc18",
+  "base/src/l1_map.rs": "f897b015f9203a226267d6a7d99e94b9a12d95e1f70a3b67fda5451446d81ff1",
+  "base/src/lib.rs": "4a83a548a9677480a5a92259dcf0fa1d5fbdf42c22dcbc95db8049e07c2a449e",
+  "bin/Cargo.toml": "d6582f015f8993fccb3424faa88720cad63e09f679a0b61370ad167d8202f011",
+  "bin/src/main.rs": "f8cbaa4db17c1dfbccc5fe21175e5bfe39c64f131cf03664aac586e3495e974c",
+  "collect-objects.sh": "d022523444cbce45529a376be62dc5ba59e2d044fc85e1fb68e1bd898581438e",
+  "l1/Cargo.toml": "a8a8b2dddd12c8b2e13c8f42ef5a8f3a7526e4d61b1fdab69466f9d0c37ef945",
+  "l1/src/bole/access.rs": "de92680335155f64ee8d25ac4007417dec60e79a2132726cb4a6016abb504760",
+  "l1/src/bole/mod.rs": "82ab0b9d47181eb94f66c8c122bf9cc79a30290eb0dcb4ed175d319373cc377b",
+  "l1/src/lib.rs": "383a145e05e06a50ab2ca2ca38981821117d2e9f7f12180038f70b7e836d4d84"
+ }
+}
