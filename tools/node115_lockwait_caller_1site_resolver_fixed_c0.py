@@ -121,10 +121,8 @@ STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 # the file-format banner, the section banner, the symbol label, and
 # byte-continuation lines for instructions wider than the byte column.
 _OBJDUMP_BANNER_RE = re.compile(
-    r"^\S.*: +file format elf64-x86-64$"
-    r"|^Disassembly of section \.text:$"
-    r"|^[0-9a-f]+ <.+>:$")
-_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+    '^\\S.*: +file format elf64-x86-64\\Z|^Disassembly of section \\.text:\\Z|^[0-9a-f]+ <.+>:\\Z', flags=re.ASCII)
+_OBJDUMP_CONT_RE = re.compile('^\\s*[0-9a-f]+:\\t(?:[0-9a-f]{2} )+\\s*\\Z', flags=re.ASCII)
 
 
 def strict_lines(text):
@@ -195,7 +193,7 @@ def canon(reg):
     r = reg.lstrip("%").lower()
     if r in _REG_CANON:
         return _REG_CANON[r]
-    m = re.match(r"^(r\d+)[dwb]?$", r)
+    m = re.match('^(r\\d+)[dwb]?\\Z', r, flags=re.ASCII)
     if m:
         return m.group(1)
     return r
@@ -221,7 +219,7 @@ def dst_reg(line):
     if not parts:
         return None
     last = parts[-1]
-    m = re.match(r"^%([A-Za-z0-9]+)$", last)
+    m = re.match('^%([A-Za-z0-9]+)\\Z', last, flags=re.ASCII)
     if m:
         return "%" + m.group(1)
     return None
