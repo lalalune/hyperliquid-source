@@ -771,6 +771,9 @@ def rela_entries(data):
     for section in sections(data):
         if section['name'] != '.rela.dyn':
             continue
+        if section['size'] % 24 or section['offset'] < 0 \
+                or section['offset'] + section['size'] > len(data):
+            raise ValueError('.rela.dyn section is truncated')
         for i in range(section['offset'],
                        section['offset'] + section['size'], 24):
             off, info, addend = struct.unpack_from('<QQq', data, i)
@@ -786,6 +789,8 @@ def rip_references(data, target):
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
+    if len(body) != size:
+        raise ValueError('.text section is truncated')
     refs = set()
     for idx in range(size - 6):
         word = body[idx]
@@ -864,6 +869,8 @@ def gate_call_census(data):
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
+    if len(body) != size:
+        raise ValueError('.text section is truncated')
     records = {}
     for role, target in (('gate_c', int(OWNERS['gate_c'][0], 16)),
                          ('gate_a', int(OWNERS['gate_a'][0], 16))):
