@@ -251,7 +251,7 @@ class Emu(Machine):
             self.pc += insn.size
             return
         if isinstance(insn.key, tuple) and insn.key == (0x0f, 0x70):
-            # PSHUFD/PSHUFHW/PSHUFLW (66/F2/F3 0F 70 /r imm8): the
+            # PSHUFD/PSHUFLW/PSHUFHW (66/F2/F3 0F 70 /r imm8): the
             # shared decoder lengths the form (modrm + imm8) but
             # two_byte has no arm, so every shuffle fell through to
             # "not modelled". F2/F3 wins over 66 in either order;
@@ -276,17 +276,17 @@ class Emu(Machine):
                 low, high = self.load(at, 8), self.load(at + 8, 8)
                 src = None if low is None or high is None else struct.pack("<QQ", low, high)
             imm = self.image.data[insn.off + insn.size - 1]
-            if src is None:
+            if src is None or (mand in (0xf2, 0xf3) and self.xmm[reg] is None):
                 result = None
             elif mand == 0x66:
                 lanes = struct.unpack("<4I", src)
                 result = struct.pack("<4I", *(lanes[(imm >> (2 * i)) & 3] for i in range(4)))
             elif mand == 0xf2:
-                words = struct.unpack("<4H", src[8:])
-                result = src[:8] + struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4)))
-            else:
                 words = struct.unpack("<4H", src[:8])
-                result = struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4))) + src[8:]
+                result = struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4))) + self.xmm[reg][8:]
+            else:
+                words = struct.unpack("<4H", src[8:])
+                result = self.xmm[reg][:8] + struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4)))
             self.seen.add(self.pc)
             self.xmm[reg] = result
             self.pc += insn.size
@@ -524,7 +524,7 @@ def expect_close(tab, case, var=NORMAL):
     ref = ref_close(indent, cur, has, var)
     if ref is None:
         return "panic", None, None
-    return "ret", prefix + ref[0], (ref[1], has)
+    return "ret", prefix + ref[0], (ref[1], has & 0xFF)
 
 
 def run_begin(img, tab, case):
