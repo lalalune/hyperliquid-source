@@ -367,6 +367,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and repne and not opsize and window[pos] == 0x01 and window[pos + 1] in (0xE8, 0xE9):
+        two = window[pos + 1]; pos += 2
+        return finish("xresldtrk" if two == 0xE8 else "xsusldtrk", w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1048,6 +1051,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("xresldtrk", "xsusldtrk"):
+            pass
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
