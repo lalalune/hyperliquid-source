@@ -25,6 +25,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -412,7 +431,7 @@ def relative_relocations(data):
         if section['name'] == '.rela.dyn':
             blob = data[section['offset']:section['offset'] + section['size']]
             for cursor in range(0, len(blob), 24):
-                offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+                offset, info, addend = _unpack_from_strict('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
                     result[offset] = addend
     return result
@@ -486,7 +505,7 @@ def resolve(body, base, offset, length):
     """Resolve a rip-relative or E8 target; every pinned site of those
     kinds carries its disp32 in the last four instruction bytes."""
     ins = body[offset:offset + length]
-    disp = struct.unpack_from('<i', ins, length - 4)[0]
+    disp = _unpack_from_strict('<i', ins, length - 4)[0]
     return base + offset + length + disp
 
 
@@ -534,9 +553,9 @@ def owner_trace(body, base, name, spec, relas):
         length = disp_at + size
         ins = body[offset:offset + length]
         if size == 1:
-            disp = struct.unpack_from('<b', ins, disp_at)[0]
+            disp = _unpack_from_strict('<b', ins, disp_at)[0]
         else:
-            disp = struct.unpack_from('<i', ins, disp_at)[0]
+            disp = _unpack_from_strict('<i', ins, disp_at)[0]
         require(base + offset + length + disp == base + target_offset,
                 f'Branch target changed at {hx(base + offset)}')
     return {
@@ -601,7 +620,7 @@ def analyze(data):
     cursor = text_body.find(b'\xe8')
     while cursor != -1:
         site = text['address'] + cursor
-        target = site + 5 + struct.unpack_from('<i', text_body, cursor + 1)[0]
+        target = site + 5 + _unpack_from_strict('<i', text_body, cursor + 1)[0]
         if target in census:
             census[target].append(site)
         cursor = text_body.find(b'\xe8', cursor + 1)
