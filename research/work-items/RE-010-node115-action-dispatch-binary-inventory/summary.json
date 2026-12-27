@@ -1,0 +1,118 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions_examined": 1416,
+  "decisions": {
+    "action-dispatch": 634,
+    "library": 251,
+    "not dispatch": 92,
+    "other:abci": 7,
+    "other:action-wire": 20,
+    "other:assets": 40,
+    "other:bridge": 8,
+    "other:dex-registry": 38,
+    "other:evm": 7,
+    "other:exchange": 58,
+    "other:fees": 15,
+    "other:foundation": 32,
+    "other:foundation/rust-core": 24,
+    "other:l1-shared": 10,
+    "other:node-runtime": 1,
+    "other:orderbook": 16,
+    "other:risk": 10,
+    "other:staking": 21,
+    "other:vaults": 6,
+    "undecided": 126
+  },
+  "owned": {
+    "functions": 751,
+    "bytes": 820759,
+    "states": {
+      "none": 26,
+      "raw-equal": 724,
+      "unmatched": 1
+    },
+    "strength": {
+      "strong": {
+        "functions": 535,
+        "bytes": 706801
+      },
+      "probable": {
+        "functions": 99,
+        "bytes": 43693
+      },
+      "weak": {
+        "functions": 117,
+        "bytes": 70265
+      }
+    },
+    "rules": {
+      "D1": 13,
+      "D2": 608,
+      "D3": 6,
+      "D4": 7,
+      "R7": 117
+    }
+  },
+  "registered_under_action_dispatch": {
+    "functions": 732,
+    "bytes": 732753,
+    "states": {
+      "raw-equal": 731,
+      "unmatched": 1
+    }
+  },
+  "registered_with_a_library_tag_not_counted": 78,
+  "registered_under_action_dispatch_not_owned": {
+    "functions": 16,
+    "bytes": 3559,
+    "decisions": {
+      "other:foundation/rust-core": 14,
+      "other:staking": 2
+    }
+  },
+  "owned_but_registered_elsewhere": {
+    "functions": 35,
+    "bytes": 91565,
+    "owners": {
+      "assets": 2,
+      "dex-registry": 1,
+      "evm": 3,
+      "exchange": 1,
+      "fees": 2,
+      "none": 26
+    }
+  },
+  "owned_without_a_matching_window": [
+    "0x262aa00",
+    "0x262bc00",
+    "0x273f660",
+    "0x2830710",
+    "0x285c7e0",
+    "0x285d440",
+    "0x29467e0",
+    "0x2947ff0",
+    "0x2bed270",
+    "0x2c33880",
+    "0x4210fa0",
+    "0x514a080",
+    "0x514ac50",
+    "0x523d6b0",
+    "0x523e710",
+    "0x523f7f0",
+    "0x523ff20",
+    "0x52564e0",
+    "0x5256bd0",
+    "0x5343700",
+    "0x5349ff0",
+    "0x534a630",
+    "0x5434da0",
+    "0x54358a0",
+    "0x55774c0",
+    "0x5577ed0",
+    "0x5866cb0"
+  ],
+  "undecided_and_not_counted": {
+    "functions": 9,
+    "bytes": 55967
+  }
+}
