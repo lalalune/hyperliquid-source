@@ -29,8 +29,9 @@ def sha(data):
 
 
 def disasm(body):
+    require(body, "empty body")
     code = list(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64).disasm(body, 0))
-    require(code[-1].address + code[-1].size == len(body), "decode")
+    require(code and code[-1].address + code[-1].size == len(body), "decode")
     return code
 
 
@@ -42,6 +43,7 @@ def calls(native, body, fields):
     a, b = disasm(native), disasm(body)
     require(len(native) == 5216 and len(a) == 1062 and len(body) == 5250, "extent")
     left, right = ([i for i in ops if i.mnemonic == "call"] for ops in (a, b))
+    require(len({r[0] for r in fields}) == len(fields), "duplicate field offset")
     refs = {r[0]: r for r in fields if r[1] in (4, 9)}
     require(len(left) == len(right) == len(refs) == 39, "call count")
     edges = {}
