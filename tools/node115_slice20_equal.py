@@ -5,6 +5,8 @@ The deliberately finite x86-64 decoder accepts only the encodings used in the
 bound leaf and the selected caller slices. It is not a general disassembler.
 New code is independently authored under the repository MIT license.
 """
+import os
+import sys
 import argparse
 from bisect import bisect_right
 import hashlib
@@ -540,4 +542,17 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
