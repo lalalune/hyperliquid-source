@@ -28,6 +28,17 @@ reconstructions run through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -861,7 +872,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -996,7 +1007,7 @@ def build(data):
                'alphabetical_tags': wrong_alphabetical, 'first4_only': wrong_first4, 'last16_only': wrong_last16,
                'length_only': wrong_length_only, 'first_byte_only': wrong_first_byte,
                'table_25_rows': wrong_short_table}
-    neg_counts = {k: 0 for k in neg_vis}
+    neg_counts = strict_dict_comp(((k), (0)) for k in (neg_vis))
     neg_counts['raw_error_text'] = 0
     lossy_inputs = owned_frees = 0
     path_counts = {}
@@ -1039,9 +1050,9 @@ def build(data):
         length_table_miss_rows=sum(1 for r in len_rows if r[7] == 'miss'),
         visitor_inputs=len(inputs), accepted_inputs=accepted, invalid_utf8_inputs=lossy_inputs,
         visitor_cases=vis_total, visitor_matches=vis_ok, owned_copy_frees=owned_frees,
-        callees={a: b for a, b in callee_rows},
+        callees=strict_dict_comp(((a), (b)) for a, b in (callee_rows)),
         distinct_paths=len(paths),
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(vis_ok == vis_total),
     )
