@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-caller'
@@ -199,27 +224,27 @@ def caller_trace(data,key,spec):
     if qword!=ERROR_QWORD:
         raise ValueError(f'{key} caller trace error record changed')
     return {'caller':key,'fde':f'{start:#x}..{end:#x}','entry':spec['entry'],
-            'jump_table':hex(table),
-            'landings':{mhex:hex(start+WINDOWS[g][0]) for mhex,g in ROUTE_GUARD.items()},
+            'jump_table':_hex_strict(table),
+            'landings':{mhex:_hex_strict(start+WINDOWS[g][0]) for mhex,g in ROUTE_GUARD.items()},
             'header_bytes':headers,
-            'routes':{'bin8':{'guard':hex(start+OFF['bin8_block']),'short':hex(start+0xc77),
-                              'join':hex(start+OFF['join'])},
-                      'bin16':{'guard':hex(start+OFF['bin16_guard']),'window':hex(start+OFF['u16_window']),
-                               'short':hex(start+OFF['short_block'])},
-                      'bin32':{'guard':hex(start+OFF['bin32_guard']),'join':hex(start+OFF['join']),
-                               'short':hex(start+OFF['short_block'])}},
-            'tail':{'join':hex(start+OFF['tail']),'length_sub':hex(start+OFF['tail']+2),
-                    'error_branch':hex(start+OFF['tail']+5),'dl_test':hex(start+0xe67),
-                    'alt_branch':hex(start+0xe69)},
+            'routes':{'bin8':{'guard':_hex_strict(start+OFF['bin8_block']),'short':_hex_strict(start+0xc77),
+                              'join':_hex_strict(start+OFF['join'])},
+                      'bin16':{'guard':_hex_strict(start+OFF['bin16_guard']),'window':_hex_strict(start+OFF['u16_window']),
+                               'short':_hex_strict(start+OFF['short_block'])},
+                      'bin32':{'guard':_hex_strict(start+OFF['bin32_guard']),'join':_hex_strict(start+OFF['join']),
+                               'short':_hex_strict(start+OFF['short_block'])}},
+            'tail':{'join':_hex_strict(start+OFF['tail']),'length_sub':_hex_strict(start+OFF['tail']+2),
+                    'error_branch':_hex_strict(start+OFF['tail']+5),'dl_test':_hex_strict(start+0xe67),
+                    'alt_branch':_hex_strict(start+0xe69)},
             'state':{'base':'rsp+0x20','fields':['payload','payload_end','0'],
-                     'build':hex(start+OFF['state']),'call_site':hex(start+OFF['call']),
-                     'call_target':hex(ENTRIES[spec['entry']][0]),
-                     'post_call_jump':hex(start+OFF['post_jmp'])},
-            'error':{'block':hex(start+OFF['error_block']),'tag_byte':1,
-                     'record_qword':hex(qword),'common_tail':hex(start+OFF['error_tail']),
+                     'build':_hex_strict(start+OFF['state']),'call_site':_hex_strict(start+OFF['call']),
+                     'call_target':_hex_strict(ENTRIES[spec['entry']][0]),
+                     'post_call_jump':_hex_strict(start+OFF['post_jmp'])},
+            'error':{'block':_hex_strict(start+OFF['error_block']),'tag_byte':1,
+                     'record_qword':_hex_strict(qword),'common_tail':_hex_strict(start+OFF['error_tail']),
                      'common_tail_qword':2},
-            'alternate':{'block':hex(start+OFF['alt']),'call_target':hex(spec['alt_target'])},
-            'epilogue':hex(start+OFF['epilogue'])}
+            'alternate':{'block':_hex_strict(start+OFF['alt']),'call_target':_hex_strict(spec['alt_target'])},
+            'epilogue':_hex_strict(start+OFF['epilogue'])}
 
 
 def parent_wiring(data,key,spec):
@@ -239,7 +264,7 @@ def parent_wiring(data,key,spec):
         if body[off-5:off]!=bytes.fromhex('4c89f631d2') or body[off]!=0xe8:
             raise ValueError(f'{key} parent call site changed')
     return {'parent':key,'fde':f'{start:#x}..{end:#x}','caller':spec['caller'],
-            'call_sites':[hex(s) for s in spec['sites']],'rdx_at_call':0,
+            'call_sites':[_hex_strict(s) for s in spec['sites']],'rdx_at_call':0,
             'rsi_from':'r14','pre_call_bytes':'4c89f631d2'}
 
 
@@ -252,8 +277,8 @@ def owner_records(data,fdes,role,a,b,sha):
     records={}
     for kind in ['fde','cie']:
         va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-        records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-    return {'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),
+        records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+    return {'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),
             'bytes':b-a,'sha256':sha,'frames':records}
 
 
@@ -278,7 +303,7 @@ def analyze(data):
     for k in ('caller_a','caller_b','caller_c'):
         if census[CALLERS[k]['fde'][0]]!=PARENTS['parent_'+k[-1]]['sites']:
             raise ValueError(f'priority supply {k} parent census changed')
-    raw={hex(s):data.count(struct.pack('<Q',s)) for s in starts}
+    raw={_hex_strict(s):data.count(struct.pack('<Q',s)) for s in starts}
     if any(raw.values()):
         raise ValueError('priority supply address-as-data reference appeared')
     owners=[]
@@ -294,7 +319,7 @@ def analyze(data):
                       'relocation_references':0,'address_as_data':0},
             'entry_citation':{'packet':'RE-003-node115-priority-prefix',
                               'body_sha256':{k:ENTRIES[k][2] for k in ENTRIES}},
-            'supply_model':{'header_bytes':MARKERS,'error_qword':hex(ERROR_QWORD),
+            'supply_model':{'header_bytes':MARKERS,'error_qword':_hex_strict(ERROR_QWORD),
                             'routes':['short_header','error_record','entry','nested']},
             'captured_code_executed':False,'limits':LIMITS}
 
