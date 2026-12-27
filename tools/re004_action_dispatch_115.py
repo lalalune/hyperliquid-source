@@ -652,6 +652,12 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x12, 0x16) and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("movsldup" if two == 0x12 else "movshdup", ("x", reg), rm, 16)
+        if two == 0x12 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("movddup", ("x", reg), rm, 16 if rm[0] == "x" else 8)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1247,6 +1253,23 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("movsldup", "movshdup", "movddup"):
+            if op == "movddup" and row.b[0] != "x":
+                low = self.low(row.b)
+                self.xmm[row.a[1]] = low | low << 64
+            else:
+                source = self.vector(row.b)
+                out = 0
+                if op == "movddup":
+                    for lane in range(2):
+                        value = (source >> (64 * lane)) & MASK[4]
+                        out |= value << (64 * lane) | value << (64 * lane + 32)
+                else:
+                    offset = 0 if op == "movsldup" else 32
+                    for lane in range(2):
+                        value = (source >> (64 * lane + offset)) & MASK[4]
+                        out |= value << (64 * lane) | value << (64 * lane + 32)
+                self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
