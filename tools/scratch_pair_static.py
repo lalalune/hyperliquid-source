@@ -63,13 +63,16 @@ def read(data,va,n):
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
     s=matches[0];o=s['offset']+va-s['address']
+    if o<0 or o+n>len(data):raise ValueError('truncated section: read window escapes image')
     return o,bytes(data[o:o+n])
 
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if sec['offset']<0 or sec['size']%24 or sec['offset']+sec['size']>len(data):raise ValueError('truncated .rela.dyn section')
     by_offset={}
     accessor_hits=[]
+    if sec['offset']<0 or sec['size']%24 or sec['offset']+sec['size']>len(data):raise ValueError('truncated .rela.dyn section')
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i,v))
         if v==ACCESSOR:
@@ -201,9 +204,10 @@ def descriptor_entries(data,by_offset):
 
 def direct_callers(data):
     text=next(s for s in sections(data) if s['name']=='.text')
+    if text['offset']<0 or text['size']<0 or text['offset']+text['size']>len(data):raise ValueError('truncated .text section')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(b'\xe8')
-    while index!=-1:
+    while index!=-1 and index+5<=len(body):
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==ACCESSOR:
             count+=1
         index=body.find(b'\xe8',index+1)
