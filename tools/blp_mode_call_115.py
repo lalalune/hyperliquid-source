@@ -38,6 +38,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-blp-mode-call-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -192,15 +217,15 @@ def bind(data, fdes):
         'caller_0x55817e0': {
             'mode_3_call': hex(0x5581946) + ' r8d=3 r9d=0',
             'predicate_call': hex(0x55819ed) + ' slot %s -> %s, rdi=box+0x670 (Locus blp), ecx=0'
-                              % (hex(PREDICATE_SLOT), hex(PREDICATE)),
+                              % (_hex_strict(PREDICATE_SLOT), _hex_strict(PREDICATE)),
             'mode_0_call': hex(0x5581a37) + ' r8d=0 r9d=0, only when the predicate returns true',
         },
         'mode_call_0x5609fb0': {
             'direct_calls': len(mode_calls),
-            'mode_to_switch': hex(0x5609ff5) + ' edi=r8d -> %s (jump table %s)' % (hex(MODE_SWITCH), hex(MODE_TABLE)),
-            'switch_arms': {str(k): hex(v) for k, v in arms.items()},
+            'mode_to_switch': hex(0x5609ff5) + ' edi=r8d -> %s (jump table %s)' % (_hex_strict(MODE_SWITCH), _hex_strict(MODE_TABLE)),
+            'switch_arms': {str(k): _hex_strict(v) for k, v in arms.items()},
             'modes_0_and_3': 'return at once with eax = mode (0x57cbfeb / 0x57cbfe6 -> 0x57cc0e3)',
-            'mode_to_inner': hex(0x560a11b) + ' ecx=bpl -> %s -> %s at %s' % (hex(INNER), hex(SIDE_USER), hex(0x55a0504)),
+            'mode_to_inner': hex(0x560a11b) + ' ecx=bpl -> %s -> %s at %s' % (_hex_strict(INNER), _hex_strict(SIDE_USER), hex(0x55a0504)),
             'result': 'inner returns 0x11 -> tag 0x1a2, else tag 0xf1 byte 0xc',
         },
         'side_select_0x55a07e0': {
@@ -217,8 +242,8 @@ def bind(data, fdes):
             'ctr': hex(0x5580d32) + ' Locus ctr +0xab0 += 1 (saturating) on entry',
             'early_exit': 'r8 == stack arg 0 and (r8 == 0 or r9 == stack arg 1) -> tag 0x1a2, value 0',
             'legs': {
-                'first': hex(0x55812c0) + ' %s r8d=1, failure -> %s %r' % (hex(MOVE_LEG), hex(TO_SPOT[0]), TO_SPOT[1][1:].decode()),
-                'second': hex(0x5581350) + ' %s r8d=0, failure -> %s %r' % (hex(MOVE_LEG), hex(FROM_SPOT[0]), FROM_SPOT[1][1:].decode()),
+                'first': hex(0x55812c0) + ' %s r8d=1, failure -> %s %r' % (_hex_strict(MOVE_LEG), _hex_strict(TO_SPOT[0]), TO_SPOT[1][1:].decode()),
+                'second': hex(0x5581350) + ' %s r8d=0, failure -> %s %r' % (_hex_strict(MOVE_LEG), _hex_strict(FROM_SPOT[0]), FROM_SPOT[1][1:].decode()),
             },
         },
         'gates_changed': False,
