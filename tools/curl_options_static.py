@@ -76,8 +76,17 @@ def default_fragment(body):
 def analyze(data):
     data=_data(data)
     spec=load_spec();_,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs}
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    _rela=[s for s in sections(data) if s['name']=='.rela.dyn' and s['type']!=8]
+    if len(_rela)!=1:
+        raise ValueError('expected one .rela.dyn section')
+    sec=_rela[0]
+    if sec['size']%24 or sec['offset']<0 or sec['offset']+sec['size']>len(data):
+        raise ValueError('truncated .rela.dyn section')
+    rels={}
+    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+        if a in rels:
+            raise ValueError('duplicate relocation slot')
+        rels[a]=(i,v)
     for slot,row in spec['bindings'].items():
         if rels.get(int(slot,16))!=(row['info'],int(row['addend'],16)):
             raise ValueError('curl code/source/format relocation changed')
