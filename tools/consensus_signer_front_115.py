@@ -360,6 +360,78 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] & 0x7F == 0x7F and window[pos + 2] == 0x08 and window[pos + 3] == 0x78:
+        # AVX512F VCVTTSD2USI, the unmasked EVEX forms
+        # (EVEX.LIG.F2.0F.W0/W1 78 /r, pp=F2,
+        # m-mmmm=0F, EVEX.vvvv must be 1111 and
+        # EVEX.V' must be 1): the destination is the
+        # ModRM reg field, a 32-bit GPR for W=0 (upper
+        # bits zeroed) or a 64-bit GPR for W=1, EVEX.R
+        # inverted; the source is the ModRM r/m field,
+        # an xmm register (EVEX.B inverted) or mem64,
+        # disp8 scaled by 8. EVEX.R' must be 1 (R'=0
+        # is native #UD for a GPR destination). EVEX.X
+        # extends a SIB index; with mod=3 EVEX.X = 0
+        # would put the source in xmm16-31, unmodelled
+        # here, so that form is rejected. Only P2 = 08
+        # is accepted: a writemask or z (native #UD,
+        # there is no mask for a GPR destination), L'L
+        # != 00 and EVEX.b (the SAE form, native-valid
+        # but unmodelled), pp other than F2, m-mmmm
+        # other than 0F, EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, another opcode, a legacy prefix
+        # or REX before the EVEX prefix, and the VEX
+        # form are all rejected (native #UD for aaa !=
+        # 0, z, m-mmmm 00/0F38/0F3A, EVEX.vvvv,
+        # EVEX.V', EVEX.R' = 0 and a prefix before
+        # EVEX; pp=none/66/F3 with opcode 78 are the
+        # packed VCVTTPS2UDQ/VCVTTPD2UDQ/VCVTTSS2USI
+        # forms and opcode 79 is the rounding
+        # VCVTSD2USI, different instructions).
+        wide = bool(window[pos + 1] & 0x80)
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vcvttsd2usi source xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vcvttsd2usi", ("r", reg | vex_r), operand, 8 if wide else 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1478,6 +1550,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvttsd2usi":
+            # AVX512F VCVTTSD2USI (EVEX.LIG.F2.0F.W0/W1 78
+            # /r, unmasked): row.a is the GPR destination
+            # (32-bit for W=0, upper bits zeroed by put at
+            # width 4; 64-bit for W=1) and row.b the
+            # scalar double source (low 64 bits of an xmm
+            # or mem64). The double is truncated toward
+            # zero to an unsigned integer; NaN, infinity,
+            # a value at or above 2**32 (W=0) or 2**64
+            # (W=1), and a value at or below -1 all give
+            # the native indefinite result, all ones at
+            # the destination width (verified natively:
+            # -0.9 gives 0, -1.0 and NaN and 2**32 give
+            # 0xFFFFFFFF for W=0, 2**64 gives all ones for
+            # W=1). The source is read before the
+            # destination is written.
+            value = to_float(self.low(row.b))
+            if value != value or value >= float(1 << (8 * row.width)) or value <= -1.0:
+                result = MASK[row.width]
+            else:
+                result = int(value)
+            self.put(row.a, row.width, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
