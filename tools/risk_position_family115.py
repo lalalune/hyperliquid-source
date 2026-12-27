@@ -376,6 +376,36 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 7 == 1
+            and not window[pos + 1] & 4 and window[pos + 2] in (0x92, 0x93)
+            and window[pos + 3] >> 6 != 3 and window[pos + 3] & 7 == 4):
+        gather_w = window[pos + 1] >> 7
+        gather_mask = (~(window[pos + 1] >> 3)) & 15
+        gather_op = window[pos + 2]
+        gather_dest = ((window[pos + 3] >> 3) & 7) | (0 if window[pos] & 0x80 else 8)
+        gather_mod = window[pos + 3] >> 6
+        gather_sib = window[pos + 4]
+        gather_scale = 1 << (gather_sib >> 6)
+        gather_index = ((gather_sib >> 3) & 7) | (0 if window[pos] & 0x40 else 8)
+        gather_base = (gather_sib & 7) | (0 if window[pos] & 0x20 else 8)
+        pos += 5
+        if gather_mod == 0 and (gather_sib & 7) == 5:
+            gather_base = None
+            gather_disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        elif gather_mod == 1:
+            gather_disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif gather_mod == 2:
+            gather_disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        else:
+            gather_disp = 0
+        gather_name = {(0x92, 0): "vgatherdps", (0x92, 1): "vgatherdpd", (0x93, 0): "vgatherqps", (0x93, 1): "vgatherqpd"}[(gather_op, gather_w)]
+        return finish(gather_name, ("x", gather_dest),
+                      ("m", gather_base, gather_index, gather_scale,
+                       gather_disp, False), 16, cc=gather_mask)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1176,6 +1206,24 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vgatherdps", "vgatherdpd", "vgatherqps", "vgatherqpd"):
+            index_size, data_size = {"vgatherdps": (4, 4), "vgatherdpd": (4, 8), "vgatherqps": (8, 4), "vgatherqpd": (8, 8)}[op]
+            lanes = 2 if data_size == 8 or index_size == 8 else 4
+            mask = self.xmm[row.cc]
+            indices = self.xmm[row.b[2]]
+            base = self.regs[row.b[1]] if row.b[1] is not None else 0
+            result = self.xmm[row.a[1]] & ((1 << (8 * data_size * lanes)) - 1)
+            for lane in range(lanes):
+                if mask >> (8 * data_size * lane + 8 * data_size - 1) & 1:
+                    index = indices >> (8 * index_size * lane) & MASK[index_size]
+                    if index & SIGN[index_size]:
+                        index -= 1 << (8 * index_size)
+                    address = (base + index * row.b[3] + row.b[4]) & MASK[8]
+                    value = self.memory.read(address, data_size)
+                    result = (result & ~(MASK[data_size] << (8 * data_size * lane))
+                              | value << (8 * data_size * lane))
+            self.xmm[row.a[1]] = result
+            self.xmm[row.cc] = 0
         else:
             self.step_vector(row, op)
         return row.next
