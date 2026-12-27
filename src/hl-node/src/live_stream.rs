@@ -320,6 +320,23 @@ impl NvForwardIo<Admission> for Dialer {
     }
 }
 
+/// Ask one peer for its peers under one deadline for the whole exchange.
+/// A socket timeout alone applies per read/write syscall, so a peer that
+/// trickles its reply a byte at a time would reset it on every byte and
+/// stall discovery (and with it the dialer) far past `deadline`.
+fn discover_peers(stream: TcpStream, deadline: Instant) -> Result<Vec<PeerEntry>, NodeError> {
+    let request = GossipRpcRequest::Peers;
+    let size = request.response_limit();
+    let mut stream = FramedTcpStream::new(stream, size, size).map_err(gossip_error)?;
+    match stream
+        .exchange_until(request, size, deadline)
+        .map_err(gossip_error)?
+    {
+        GossipRpcResponse::Peers(peers) => Ok(peers),
+        _ => Err(gossip_error("unexpected reply to Peers")),
+    }
+}
+
 impl NvPeerIo<Admission> for Dialer {
     type Stream = TcpStream;
 
@@ -348,17 +365,13 @@ impl NvPeerIo<Admission> for Dialer {
     }
 
     async fn discover(&mut self, ip: Ipv4Addr) -> Result<Vec<PeerEntry>, NodeError> {
-        let limit = Duration::from_secs(5);
-        let request = GossipRpcRequest::Peers;
-        let size = request.response_limit();
+        // #115 RE-012. Peers at 0x5a85a2c enters the same request as
+        // bootstrap. It starts a ten-second timer at 0x5a6a6e5..0x5a6a7f4.
+        // The five seconds at 0x5a86a00 are a separate wait after failure.
+        let limit = Duration::from_secs(10);
+        let deadline = Instant::now() + limit;
         let stream = dial(self.address, ip, NodePort::GossipRpc, limit).map_err(gossip_error)?;
-        stream.set_read_timeout(Some(limit)).map_err(gossip_error)?;
-        let mut stream = FramedTcpStream::new(stream, size, size).map_err(gossip_error)?;
-        stream.send_bincode(request).map_err(gossip_error)?;
-        match stream.recv_limited_bincode(size).map_err(gossip_error)? {
-            GossipRpcResponse::Peers(peers) => Ok(peers),
-            _ => Err(gossip_error("unexpected reply to Peers")),
-        }
+        discover_peers(stream, deadline)
     }
 
     fn start_reader(&mut self, ip: Ipv4Addr, peer: TcpStream, sender: NvSender) {
@@ -558,5 +571,57 @@ mod tests {
         };
         assert_eq!(text, "192.0.2.2 is not a loopback address");
         assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
+    #[test]
+    fn discovery_accepts_a_complete_peers_reply() {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let address = listener.local_addr().unwrap();
+        let entry = PeerEntry { ip: Ipv4Addr::LOCALHOST, is_validator: true, value: 7 };
+        let peer = thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            let size = GossipRpcRequest::Peers.response_limit();
+            let mut server = FramedTcpStream::new(stream, size, size).unwrap();
+            let request: GossipRpcRequest = server.recv_limited_bincode(size).unwrap();
+            assert_eq!(request, GossipRpcRequest::Peers);
+            server.send_bincode(GossipRpcResponse::Peers(vec![entry])).unwrap();
+        });
+        let stream = TcpStream::connect(address).unwrap();
+        let reply = discover_peers(stream, Instant::now() + Duration::from_secs(2));
+        peer.join().unwrap();
+        assert_eq!(reply.unwrap(), vec![entry]);
+    }
+
+    #[test]
+    fn discovery_deadline_bounds_a_trickling_reply() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let address = listener.local_addr().unwrap();
+        let peer = thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            let mut request = [0; 64];
+            let _ = socket.read(&mut request);
+            // One byte every 150 ms: each read succeeds well inside a
+            // per-syscall timeout, but the reply never completes.
+            for byte in 0..20u8 {
+                if socket.write_all(&[byte]).is_err() {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(150));
+            }
+        });
+        let stream = TcpStream::connect(address).unwrap();
+        let started = Instant::now();
+        let result = discover_peers(stream, started + Duration::from_millis(400));
+        assert!(result.is_err(), "trickling reply must hit the deadline");
+        assert!(
+            started.elapsed() < Duration::from_secs(1),
+            "discovery took {:?}",
+            started.elapsed()
+        );
+        peer.join().unwrap();
     }
 }

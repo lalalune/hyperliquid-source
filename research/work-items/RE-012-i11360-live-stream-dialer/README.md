@@ -41,6 +41,20 @@ A node with `--loopback-listen` and `--loopback-peers` and a stake history follo
 | Missing blocks | from 4002 of the same peer, before the block that needs them | [bootstrap](../RE-012-node115-gossip-nv-bootstrap/README.md) |
 | Relay | a verified block goes out before it is applied (`0x5a6e1e0`) | [replay worker](../RE-012-node115-gossip-replay-worker/README.md) |
 
+## Which timer covers discovery
+
+The [worker](../RE-012-node115-gossip-nv-worker/) sets request word 1 at
+`0x5a859fd` and clears the poll state at `0x5a85a0f`. Its call at `0x5a85a2c`
+enters `0x5a6a640`, the [same RPC poll as bootstrap](../RE-012-node115-gossip-nv-bootstrap/).
+The first entry of the table at `0x939680` leads to `0x5a6a684`. Before the dial,
+`0x5a6a6e5` loads 10.0 from `0x4593e8` for the duration conversion at `0x5a6a7f4`.
+The failed-attempt wait at `0x5a86a00` has its own constant, 5.0 at `0x4593d0`.
+
+The loopback adapter uses one deadline across dial, write and each partial read.
+It still makes a single dial for discovery. This test covers the exchange on a
+connected socket. It does not establish retry, scheduling or wakeup equivalence.
+[Local test output](discovery.log) includes a complete reply and a slow reply.
+
 ## Tests between sockets
 
 `src/hl-node/tests/live_stream_processes.rs`, against real `hl-node` processes:
