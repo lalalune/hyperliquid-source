@@ -151,7 +151,7 @@ def generate(target, output):
     report = analyze(data)
     _, read = mapping(data)
     # Only GNU tools inspect a byte-identical private copy; no captured code is run.
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         copy = Path(directory) / 'node115'
         copy.write_bytes(data)
         exports = {}
