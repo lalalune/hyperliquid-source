@@ -13,6 +13,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -795,7 +820,7 @@ def flow_rows(read, windows):
         _name(dst_space, 'flow destination space')
         _int(src, 'flow source offset', 0, _U64)
         _int(dst, 'flow destination offset', 0, _U64)
-        rows.append((name, hex(site), src_space, hex(src), dst_space, hex(dst), '0x8', hex(src), hex(dst), '0x8'))
+        rows.append((name, _hex_strict(site), src_space, _hex_strict(src), dst_space, _hex_strict(dst), '0x8', _hex_strict(src), _hex_strict(dst), '0x8'))
         return dst
 
     def cp(name, site, src_space, src, dst_space, dst, size, pos, width=8):
@@ -804,7 +829,7 @@ def flow_rows(read, windows):
         _name(src_space, 'flow source space')
         _name(dst_space, 'flow destination space')
         out = map_copy(pos, src, dst, size, width)
-        rows.append((name, hex(site), src_space, hex(src), dst_space, hex(dst), hex(size), hex(pos), hex(out), hex(width)))
+        rows.append((name, _hex_strict(site), src_space, _hex_strict(src), dst_space, _hex_strict(dst), _hex_strict(size), _hex_strict(pos), _hex_strict(out), _hex_strict(width)))
         return out
 
     # The previously studied constructor's first argument is captured in its
@@ -836,8 +861,8 @@ def flow_rows(read, windows):
     previous_snapshot_field = field(0x4fc243c) + field(0x5444fc9)
     if p != builder_field or p != previous_snapshot_field:
         raise ValueError('owner body field join failed')
-    rows.append(('owner_body', hex(0x2ace981), 'owner_allocation', hex(p + field(0x2ace984, 1)),
-                 'owner_body', hex(p), '0x8', hex(p + field(0x2ace984, 1)), hex(p), '0x8'))
+    rows.append(('owner_body', hex(0x2ace981), 'owner_allocation', _hex_strict(p + field(0x2ace984, 1)),
+                 'owner_body', _hex_strict(p), '0x8', _hex_strict(p + field(0x2ace984, 1)), _hex_strict(p), '0x8'))
 
     # Constructor return RDX was saved in the parent; RAX comes from a separate
     # allocation request. The two returned pointer values are not equated.
@@ -1086,8 +1111,8 @@ def build_reports(data):
         sec, off = mapping(secs, start, f['end'] - start, executable=True)
         selected[start] = f
         body = data[off:off + f['end'] - start]
-        function_rows.append((label, hex(start), hex(f['end']), sec['name'], hex(off),
-                              hex(f['fde']), hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']),
+        function_rows.append((label, _hex_strict(start), _hex_strict(f['end']), sec['name'], _hex_strict(off),
+                              _hex_strict(f['fde']), _hex_strict(f['cie']), '' if f['lsda'] is None else _hex_strict(f['lsda']),
                               hashlib.sha256(body).hexdigest()))
 
     window_rows = []
@@ -1095,7 +1120,7 @@ def build_reports(data):
         raw = windows[label][1]
         sec, off = mapping(secs, start, len(raw), executable=True)
         scope = 'context' if label.startswith(('constructor_', 'parent_', 'context_')) else 'selected'
-        window_rows.append((label, scope, hex(start), hex(start + len(raw)), sec['name'], hex(off), raw.hex()))
+        window_rows.append((label, scope, _hex_strict(start), _hex_strict(start + len(raw)), sec['name'], _hex_strict(off), raw.hex()))
 
     transfer_rows = []
     direct_calls = []
@@ -1105,7 +1130,7 @@ def build_reports(data):
             raise ValueError('direct transfer target differs: ' + label)
         sec, off = mapping(secs, site, len(raw), executable=True)
         scope = 'context' if label.startswith('context_') else 'selected'
-        transfer_rows.append((label, scope, hex(site), sec['name'], hex(off), kind, raw.hex(), hex(target)))
+        transfer_rows.append((label, scope, _hex_strict(site), sec['name'], _hex_strict(off), kind, raw.hex(), _hex_strict(target)))
         if scope == 'selected' and kind == 'call':
             direct_calls.append((label, site, target, len(raw)))
 
@@ -1115,9 +1140,9 @@ def build_reports(data):
         entries = parse_lsda(data, secs, selected[start])
         by_function[start] = entries
         for e in entries:
-            unwind_rows.append((label, hex(e['lsda']), hex(e['file_offset']),
-                                hex(e['start']), hex(e['end']),
-                                '' if e['landing'] is None else hex(e['landing']),
+            unwind_rows.append((label, _hex_strict(e['lsda']), _hex_strict(e['file_offset']),
+                                _hex_strict(e['start']), _hex_strict(e['end']),
+                                '' if e['landing'] is None else _hex_strict(e['landing']),
                                 e['action'], e['raw'].hex()))
     unwind_links = []
     for label, site, target, length in direct_calls:
@@ -1127,8 +1152,8 @@ def build_reports(data):
         owner = owners[0]
         e = callsite_witness(by_function[owner['start']], site, length)
         state = 'covered' if e is not None else ('no_lsda' if owner['lsda'] is None else 'no_row')
-        unwind_links.append((label, hex(site), hex(target), hex(owner['start']), state,
-                             '' if not e or e['landing'] is None else hex(e['landing']),
+        unwind_links.append((label, _hex_strict(site), _hex_strict(target), _hex_strict(owner['start']), state,
+                             '' if not e or e['landing'] is None else _hex_strict(e['landing']),
                              '' if not e else e['action']))
 
     table_rows = []
@@ -1136,11 +1161,11 @@ def build_reports(data):
         f = selected[start]
         values = decode_rel_table(read, address, count, f['start'], f['end'])
         for ordinal, (delta, target) in enumerate(values):
-            table_rows.append((label, hex(address), ordinal, hex(address + ordinal * 4),
-                               str(delta), hex(target)))
+            table_rows.append((label, _hex_strict(address), ordinal, _hex_strict(address + ordinal * 4),
+                               str(delta), _hex_strict(target)))
 
     rels = find_relocations(data, secs)
-    rel_rows = [(label, scope, hex(slot), 'R_X86_64_RELATIVE', hex(rels[slot]))
+    rel_rows = [(label, scope, _hex_strict(slot), 'R_X86_64_RELATIVE', _hex_strict(rels[slot]))
                 for label, slot, _, scope in RELOCS]
     raw_indirect = read(0x5a6c619, 6)
     if raw_indirect[:2] != b'\xff\x15' or 0x5a6c61f + struct.unpack_from('<i', raw_indirect, 2)[0] != 0x64ebc98:
@@ -1160,7 +1185,7 @@ def build_reports(data):
                 'coordinate_system': 'ELF link-time virtual address',
                 'location_va': hex(0x64767a8), 'raw_hex': loc.hex(),
                 'file_pointer_relocation_va': hex(0x64767a8),
-                'file_name_va': hex(rels[0x64767a8]), 'file_name': name.decode('ascii'),
+                'file_name_va': _hex_strict(rels[0x64767a8]), 'file_name': name.decode('ascii'),
                 'line': line, 'column': column,
                 'reference_va': hex(0x3c1352f), 'reference_hex': loc_reference.hex(),
                 'comparison_va': hex(0x3c1353b), 'comparison_hex': loc_comparison.hex(),
@@ -1172,10 +1197,10 @@ def build_reports(data):
         if raw != expected:
             raise ValueError('literal differs: ' + label)
         sec, off = mapping(secs, addr, len(raw))
-        literal_rows.append((label, hex(addr), sec['name'], hex(off), len(raw), raw.hex(), raw.decode('ascii')))
+        literal_rows.append((label, _hex_strict(addr), sec['name'], _hex_strict(off), len(raw), raw.hex(), raw.decode('ascii')))
 
     small, wide, shift, tags, marker_sites, markers, divisor, bucket, maximum = derive_constants(read)
-    marker_rows = [(i, hex(marker_sites[i]), markers[i]) for i in range(len(markers))]
+    marker_rows = [(i, _hex_strict(marker_sites[i]), markers[i]) for i in range(len(markers))]
     boundary_values = [0, small - 1, small, wide - 1, wide,
                        (1 << shift) - 1, 1 << shift, (1 << 64) - 1]
     vector_rows = [(str(n), unsigned_model(n, small, wide, shift, tags).hex()) for n in boundary_values]
