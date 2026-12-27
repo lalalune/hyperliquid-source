@@ -377,6 +377,8 @@ def verify_reloc_shape(relocs: list) -> None:
         raise ValueError(f"Relocation count mismatch: {len(relocs)} != {len(RELOC_SPECS)}")
     for rel, spec in zip(relocs, RELOC_SPECS):
         exp_off, exp_kind, exp_w, exp_add, role, _slot, _dst = spec
+        if set(rel) != {"offset", "kind", "width", "addend", "symbol"} or not isinstance(rel["symbol"], str):
+            raise ValueError(f"Reloc keys mismatch at {role}: got {sorted(rel)}")
         if (rel["offset"], rel["kind"], rel["width"], rel["addend"]) != (exp_off, exp_kind, exp_w, exp_add):
             raise ValueError(f"Reloc field mismatch at {role}: got {rel}, want {spec[:4]}")
 
@@ -393,9 +395,17 @@ def verify_offline_core(src: bytes, relocs: list, lsda_hex: str, rodata_cap_hex:
         raise ValueError(f"RODATA capacity assert mismatch: got {rodata_cap_hex}")
     if rodata_fmt_hex != TARGET_RODATA_FMT_HEX:
         raise ValueError(f"RODATA fmt template mismatch: got {rodata_fmt_hex}")
-    if (not cmp_res.get("relocation_qualified")
-            or cmp_res.get("non_relocation_bytes") != 382
-            or cmp_res.get("equal_non_relocation_bytes") != 382
+    ranges = {o for off, _k, w, *_ in RELOC_SPECS for o in range(off, off + w)}
+    offsets = cmp_res.get("raw_difference_offsets")
+    if (set(cmp_res) != {"bytes", "raw_equal_bytes", "relocation_bytes", "non_relocation_bytes",
+                         "equal_non_relocation_bytes", "raw_equal", "relocation_qualified",
+                         "raw_difference_offsets", "non_relocation_difference_offsets"}
+            or (cmp_res.get("bytes"), cmp_res.get("raw_equal_bytes"), cmp_res.get("relocation_bytes"),
+                cmp_res.get("non_relocation_bytes"), cmp_res.get("equal_non_relocation_bytes"),
+                cmp_res.get("raw_equal"), cmp_res.get("relocation_qualified")) !=
+               (TARGET_SIZE, 394, 64, 382, 382, False, True)
+            or not isinstance(offsets, list) or len(offsets) != 52
+            or offsets != sorted(set(offsets)) or not set(offsets) <= ranges
             or cmp_res.get("non_relocation_difference_offsets") != []):
         raise ValueError(f"Offline comparison witness mismatch: {cmp_res}")
     return cmp_res
