@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-l1-debug-relro-643b520",
+      "target": "node115",
+      "component": "foundation",
+      "label": "Debug vtable for base::Time in L1 Context (0x643b520)",
+      "section": ".data.rel.ro",
+      "address": 105100576,
+      "size": 32,
+      "target_body_sha256": "5818d56a0aa317e978c74f5354de1ba9bf0690a7c08f06656b5b7747b0f0a8ac",
+      "source": {
+        "path": "research/work-items/RE-001-i3914-l1-relro-115/probe.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "5818d56a0aa317e978c74f5354de1ba9bf0690a7c08f06656b5b7747b0f0a8ac"
+      },
+      "source_kind": "Rust 1.95.0 release trait object from probe.o. R_X86_64_RELATIVE destinations from #115 .rela.dyn.",
+      "boundary_basis": "Complete 32-byte object section referenced by a conversion to &dyn Debug. L1 lea sites, size and alignment, drop and fmt FDEs checked separately.",
+      "evidence": "research/work-items/RE-001-i3914-l1-relro-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3914-l1-relro-115/records.json",
+        "pointer": [
+          "tables",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-l1-debug-relro-646eb38",
+      "target": "node115",
+      "component": "foundation",
+      "label": "Debug vtable for rmp_serde::encode::Error in l1/src/utils.rs (0x646eb38)",
+      "section": ".data.rel.ro",
+      "address": 105311032,
+      "size": 32,
+      "target_body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+      "source": {
+        "path": "research/work-items/RE-001-i3914-l1-relro-115/probe.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 32,
+        "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
+      },
+      "source_kind": "Rust 1.95.0 release trait object from probe.o. R_X86_64_RELATIVE destinations from #115 .rela.dyn.",
+      "boundary_basis": "Complete 32-byte object section referenced by a conversion to &dyn Debug. L1 lea sites, size and alignment, drop and fmt FDEs checked separately.",
+      "evidence": "research/work-items/RE-001-i3914-l1-relro-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3914-l1-relro-115/records.json",
+        "pointer": [
+          "tables",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-l1-debug-relro-649dbb8",
+      "target": "node115",
+      "component": "foundation",
+      "label": "Debug vtable for rmp_serde::encode::Error in l1/src/utils.rs (0x649dbb8)",
+      "section": ".data.rel.ro",
+      "address": 105503672,
+      "size": 32,
+      "target_body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+      "source": {
+        "path": "research/work-items/RE-001-i3914-l1-relro-115/probe.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 32,
+        "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
+      },
+      "source_kind": "Rust 1.95.0 release trait object from probe.o. R_X86_64_RELATIVE destinations from #115 .rela.dyn.",
+      "boundary_basis": "Complete 32-byte object section referenced by a conversion to &dyn Debug. L1 lea sites, size and alignment, drop and fmt FDEs checked separately.",
+      "evidence": "research/work-items/RE-001-i3914-l1-relro-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3914-l1-relro-115/records.json",
+        "pointer": [
+          "tables",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
