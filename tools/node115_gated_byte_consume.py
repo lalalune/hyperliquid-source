@@ -121,6 +121,8 @@ def decode_fde(data, frame):
 def scan_calls(data, text):
     hits = []
     start, end = text['offset'], text['offset']+text['size']
+    if start < 0 or end < start or end > len(data):
+        raise ValueError('.text section is truncated')
     for op in (0xe8, 0xe9):
         pos = start
         while True:
