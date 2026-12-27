@@ -3,6 +3,46 @@ from pathlib import Path
 import hashlib,json,struct
 from evm_amount_scale import Image
 from fde_extents import eh_frame_records
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -82,4 +122,4 @@ def analyze(data,strict=True):
     f=found[0];raw_frames={}
     for kind in ('fde','cie'):
         va=f[kind];length=int.from_bytes(im.read(va,4),'little')+4;raw_frames[kind]=dict(va=hex(va),bytes_hex=im.read(va,length).hex())
-    return dict(target_sha256=SHA256,owner=dict(start=hex(START),end=hex(END),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rips=rips,tables=tables,locations=locations,panic_boundaries=panics,original_instruction_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Raw i32-to-packed-u32 constructor only. Vendored path is observed, source version not established. Panic helpers, callers, typed ABI and full node remain unclosed. No captured execution.')
+    return dict(target_sha256=SHA256,owner=dict(start=hex(START),end=hex(END),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rips=rips,tables=tables,locations=locations,panic_boundaries=panics,original_instruction_export=[_ascii_ws_strip(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in instructions],limits='Raw i32-to-packed-u32 constructor only. Vendored path is observed, source version not established. Panic helpers, callers, typed ABI and full node remain unclosed. No captured execution.')
