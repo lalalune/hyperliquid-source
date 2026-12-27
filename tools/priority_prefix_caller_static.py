@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-003: digest-bound node115 bin supply of the priority-prefix byte-fed entries."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -92,7 +107,7 @@ def read(data,va,n):
 
 
 def relocation_hits(data,targets):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     hits={t:[] for t in targets}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v in hits:
@@ -102,7 +117,7 @@ def relocation_hits(data,targets):
 
 def e8_census(data,targets):
     """One .text pass: {target: [call-site VAs]} for E8 rel32 calls."""
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_next_required((s for s in sections(data) if s['name']=='.text'), "s matching s['name']=='.text'")
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     found={t:[] for t in targets}
     index=body.find(b'\xe8')
