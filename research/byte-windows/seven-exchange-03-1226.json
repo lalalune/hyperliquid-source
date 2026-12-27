@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "s1226-exchange-03-2c21ec0",
+   "component": "exchange",
+   "target": "node115",
+   "label": "Add an outcome to a question, pay the holders and publish the update, event append inlined (0x2c21ec0)",
+   "start": 46276288,
+   "end": 46278533,
+   "target_body_sha256": "4a67fbf61b41970287a34cdf5f6f515cd3ad734d488d867e3c6923b0dfabcef7",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-question-events-inline/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2245,
+    "body_sha256": "4a67fbf61b41970287a34cdf5f6f515cd3ad734d488d867e3c6923b0dfabcef7"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 16 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-i3919-question-events-inline/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-2c5d0f0",
+   "component": "exchange",
+   "target": "node115",
+   "label": "Register a question and publish it with its id (0x2c5d0f0)",
+   "start": 46518512,
+   "end": 46519470,
+   "target_body_sha256": "9f5aae844050302d493e05d30e4e7938eebb3c604d463c026f6c9411b48a409c",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-question-events-inline/placed.bin",
+    "encoding": "binary",
+    "offset": 2245,
+    "length": 958,
+    "body_sha256": "9f5aae844050302d493e05d30e4e7938eebb3c604d463c026f6c9411b48a409c"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 16 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-i3919-question-events-inline/records.json",
+   "relocations": null
+  }
+ ]
+}
