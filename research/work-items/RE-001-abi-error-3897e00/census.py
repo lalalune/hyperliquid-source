@@ -37,7 +37,10 @@ LOCATIONS = {
 
 
 def location(image, addr, suffix, line, col):
+    require(type(addr) is int and isinstance(suffix, str) and suffix
+            and type(line) is int and type(col) is int, 'panic location')
     length, ln, column = struct.unpack('<QII', image.read(addr+8, 16))
+    require(0 < length <= 8192, 'panic location')
     path = image.read(image.relative[addr], length)
     require(path.endswith(('/src/'+suffix).encode()) and (ln, column) == (line, col), 'panic location')
     return dict(path_length=length, path_digest=digest(path), filename=suffix, line=ln, column=column)
@@ -45,7 +48,10 @@ def location(image, addr, suffix, line, col):
 
 def entry(image, size):
     table = image.elf.get_section_by_name('.symtab')
-    funcs = {s['st_value']: s for s in table.iter_symbols() if s['st_info']['type'] == 'STT_FUNC'}
+    require(type(size) is int and size > 0, 'extent')
+    symbols = [s for s in table.iter_symbols() if s['st_info']['type'] == 'STT_FUNC']
+    funcs = {s['st_value']: s for s in symbols}
+    require(len(funcs) == len(symbols), 'duplicate function value')
     caller, = [v for v, f in funcs.items() if '9d_38d349017' in f.name]
     start, = [v for v, f in funcs.items() if '13invalid_tuple17' in f.name]
     for v, length in ((caller, 1007), (start, size)):
@@ -128,7 +134,9 @@ def run(n, folder):
 def build_delta(records, bodies_sha, census_sha):
     row, = records
     require(row['start'] == START and row['end'] == START+SIZE and len(row['relocations']) == 33 and
-            row['comparison']['relocation_qualified'] and row['source_body_sha256'] == bodies_sha, 'error')
+            row['comparison']['relocation_qualified'] is True and row['source_body_sha256'] == bodies_sha
+            and all(isinstance(h, str) and len(h) == 64 and all(c in '0123456789abcdef' for c in h)
+                    for h in (bodies_sha, census_sha)), 'error')
     base = HERE.relative_to(ROOT).as_posix()
     binary, evidence = base+'/bodies.bin', base+'/census.json'
     window = dict(id=WINDOW_PREFIX+'3897e00', component='foundation', dependency='vendored-crates',
