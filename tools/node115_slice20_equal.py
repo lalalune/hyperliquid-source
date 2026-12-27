@@ -5,6 +5,14 @@ The deliberately finite x86-64 decoder accepts only the encodings used in the
 bound leaf and the selected caller slices. It is not a general disassembler.
 New code is independently authored under the repository MIT license.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 from bisect import bisect_right
 import hashlib
@@ -69,7 +77,7 @@ FIXED = {
     '31c0': ('xor', ['eax', 'eax']),
     'c3': ('ret', []),
 }
-FIXED = [(bytes.fromhex(k), op, args) for k, (op, args) in FIXED.items()]
+FIXED = [(strict_fromhex(k), op, args) for k, (op, args) in FIXED.items()]
 
 
 def decode(code, start):
@@ -344,15 +352,15 @@ def inspect(data):
                         'cie': 0x103d604, 'lsda': 0x3a48c8}], 'caller FDE changed')
     require(min(f['start'] for f in fs if f['start'] > START) == 0x54368c0, 'next FDE start changed')
     body = image.region(START, END)
-    walk, rule = leaf(bytes.fromhex(body['bytes_hex']))
+    walk, rule = leaf(strict_fromhex(body['bytes_hex']))
     padding = image.region(END, 0x54368c0)
-    require(bytes.fromhex(padding['bytes_hex']) == b'\xcc' * padding['size'], 'padding changed')
+    require(strict_fromhex(padding['bytes_hex']) == b'\xcc' * padding['size'], 'padding changed')
     function_frame = image.frame(selected[0])
     require(function_frame['fde_record']['bytes_hex'] == '1000000030712d0054884b045600000000000000'
             and function_frame['cie_record']['bytes_hex'] == '1400000000000000017a5200017810011b0c070890010000',
             'leaf unwind bytes changed')
     context = image.region(0x537919f, 0x53791da)
-    context['instructions'] = decode(bytes.fromhex(context['bytes_hex']), context['start'])
+    context['instructions'] = decode(strict_fromhex(context['bytes_hex']), context['start'])
     calls = [r for r in context['instructions'] if r['mnemonic'] == 'call']
     require([(r['address'], r['target']) for r in calls] == [(s, START) for s in CALL_SITES],
             'caller target changed')
@@ -360,13 +368,13 @@ def inspect(data):
     require(context['bytes_hex'] == '498b7d10498b7518488b542418488b4c2420e8aad60b0084c00f84a20b0000498b7d28498b7530488b542430488b4c2438e88bd60b00e9790b0000',
             'caller slice changed')
     consumer = image.region(0x5379d53, 0x5379d5b)
-    consumer['instructions'] = decode(bytes.fromhex(consumer['bytes_hex']), consumer['start'])
+    consumer['instructions'] = decode(strict_fromhex(consumer['bytes_hex']), consumer['start'])
     require(consumer['bytes_hex'] == '84c00f8565e9ffff', 'second consumer changed')
     census = caller_census(image, fs)
     require([(h['site'], h['opcode'], h['owner_start']) for h in census['hits']]
             == [(s, '0xe8', CALLER_START) for s in CALL_SITES], 'direct caller census changed')
     source_instruction = image.region(SOURCE_SITE, SOURCE_SITE + 7)
-    source_instruction['instructions'] = decode(bytes.fromhex(source_instruction['bytes_hex']), SOURCE_SITE)
+    source_instruction['instructions'] = decode(strict_fromhex(source_instruction['bytes_hex']), SOURCE_SITE)
     require(source_instruction['instructions'][0]['target'] == LOCATION, 'source LEA changed')
     rela = [s for s in image.sections if s['name'] == '.rela.dyn']
     require(len(rela) == 1 and rela[0]['size'] % 24 == 0, 'invalid relocation section')
@@ -379,10 +387,10 @@ def inspect(data):
     require(len(relocations) == 1 and relocations[0]['info'] == 8
             and relocations[0]['addend'] == 0x44e7fd, 'source relocation changed')
     loc = image.region(LOCATION, LOCATION + 24)
-    require(bytes.fromhex(loc['bytes_hex']) == struct.pack('<QQII', 0, len(SOURCE_PATH), 231, 9),
+    require(strict_fromhex(loc['bytes_hex']) == struct.pack('<QQII', 0, len(SOURCE_PATH), 231, 9),
             'source Location changed')
     source = image.region(0x44e7fd, 0x44e7fd + len(SOURCE_PATH))
-    require(bytes.fromhex(source['bytes_hex']) == SOURCE_PATH, 'source path changed')
+    require(strict_fromhex(source['bytes_hex']) == SOURCE_PATH, 'source path changed')
     cases = vectors()
     return {
         'task': 'RE-001', 'target_release': 115, 'target_sha256': SHA,
