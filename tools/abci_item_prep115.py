@@ -12,6 +12,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -505,7 +524,7 @@ def read_relocations(data, secs, wanted):
         raise ValueError('partial relocation entry')
     found = {slot: [] for slot in wanted}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot in found:
             found[slot].append((off, info & 0xffffffff, info >> 32, addend))
     if any(len(rows) != 1 for rows in found.values()):
@@ -523,7 +542,7 @@ def dynamic_symbol(data, secs, index):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = secs[_sh_link]
@@ -531,7 +550,7 @@ def dynamic_symbol(data, secs, index):
         strings = section_named(secs, '.dynstr')
     if index < 1 or (index + 1) * 24 > sym['size']:
         raise ValueError('invalid dynamic symbol index')
-    nameoff = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
+    nameoff = _unpack_from_strict('<I', data, sym['offset'] + 24 * index)[0]
     if nameoff >= strings['size']:
         raise ValueError('dynamic symbol string outside table')
     start = strings['offset'] + nameoff
