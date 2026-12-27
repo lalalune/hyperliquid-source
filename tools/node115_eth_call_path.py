@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 eth_call adapter evidence from authenticated ELF bytes."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -612,7 +620,7 @@ def fixed_immediate(data, sec, va, prefix, fmt):
 
 def trace_gas_copies(data, sec, field_word_offset):
     def imm(va, prefix):
-        return fixed_immediate(data, sec, va, bytes.fromhex(prefix), '<I')
+        return fixed_immediate(data, sec, va, strict_fromhex(prefix), '<I')
 
     prepare_copy_base = imm(0x2a047f8, '488dbc24')
     prepare_tag = imm(0x2a04912, '4c8b9424')
