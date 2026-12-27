@@ -405,6 +405,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and 0x38 <= window[pos] <= 0x3F:
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            names = ["pminsb", "pminsd", "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"]
+            return finish(names[three - 0x38], ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1220,6 +1226,19 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = 1 if op.endswith("b") else 2 if op.endswith("w") else 4
+            signed = op[4] == "s"
+            out = 0
+            for index in range(16 // size):
+                a = (left >> (8 * size * index)) & MASK[size]
+                b = (right >> (8 * size * index)) & MASK[size]
+                ka = a - (1 << (8 * size)) if signed and a & SIGN[size] else a
+                kb = b - (1 << (8 * size)) if signed and b & SIGN[size] else b
+                pick = a if (ka <= kb) == op.startswith("pmin") else b
+                out |= pick << (8 * size * index)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
