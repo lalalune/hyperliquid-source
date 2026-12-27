@@ -370,6 +370,93 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x11, 0x21):
+        # AVX512F/VL VPMOVUSDB/VPMOVSDB,
+        # the unmasked EVEX.128 forms
+        # (EVEX.128.F3.0F38.W0 11/21
+        # /r, pp=F3, m-mmmm=0F38,
+        # EVEX.vvvv must be 1111,
+        # EVEX.W must be 0 and EVEX.V'
+        # must be 1): this is a store
+        # form, so the destination is
+        # the ModRM r/m field (the low
+        # 4 bytes of an xmm register,
+        # EVEX.B inverted, or mem32,
+        # disp8 scaled by the stored
+        # size 4) and the source xmm
+        # is the ModRM reg field
+        # (EVEX.R inverted; EVEX.R'
+        # must be 1 so the source
+        # stays in xmm0-15, the
+        # registers modelled here).
+        # EVEX.X extends a SIB index;
+        # with mod=3 EVEX.X = 0 would
+        # put the destination in
+        # xmm16-31, also unmodelled,
+        # so that form is rejected.
+        # Only the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, no mask registers
+        # modelled), L'L != 00 (the
+        # ymm/zmm forms), EVEX.b
+        # (there is no broadcast for
+        # this store form), z with
+        # aaa=0, pp other than F3,
+        # m-mmmm other than 0F38,
+        # EVEX.W = 1, EVEX.vvvv other
+        # than 1111, EVEX.V' = 0,
+        # another opcode, a legacy
+        # prefix or REX before the
+        # EVEX prefix, and the VEX
+        # form are all rejected
+        # (native #UD for EVEX.b, z
+        # with aaa=0, wrong pp,
+        # m-mmmm=0F3A, EVEX.W = 1,
+        # vvvv, V' and the VEX form).
+        op = "vpmovsdb" if window[pos + 3] == 0x21 else "vpmovusdb"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpmovusdb destination xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, operand, ("x", reg | vex_r), 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1541,53 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovusdb", "vpmovsdb"):
+            # AVX512F/VL VPMOVUSDB/
+            # VPMOVSDB (EVEX.128.F3.
+            # 0F38.W0 11/21 /r,
+            # unmasked): dest is row.a
+            # (low 4 bytes of an xmm,
+            # upper bits zeroed, or
+            # mem32), source xmm is
+            # row.b.  Each of the four
+            # source dwords saturates
+            # to one byte: unsigned
+            # saturation treats the
+            # dword as unsigned and
+            # clamps it to at most 255
+            # (so a negative bit pattern
+            # saturates to 255), signed
+            # saturation clamps the
+            # signed dword to
+            # -128..127.  The source is
+            # read before dest is
+            # written, so dest may alias
+            # the source.  Native-
+            # verified incl. saturation
+            # edges, mem32 store leaving
+            # following bytes untouched,
+            # disp8 scaling by 4, high
+            # registers, destination
+            # upper zeroing, and #UD for
+            # EVEX.b, z with aaa=0, wrong
+            # pp, m-mmmm=0F3A, EVEX.W=1,
+            # EVEX.vvvv other than 1111
+            # and EVEX.V' = 0.
+            source = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(4):
+                value = source >> (32 * lane) & MASK[4]
+                if op == "vpmovusdb":
+                    byte = min(value, 255)
+                else:
+                    if value & 0x80000000:
+                        value -= 0x100000000
+                    byte = max(-128, min(127, value)) & 0xFF
+                result |= byte << (8 * lane)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.put(row.a, 4, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
