@@ -20,6 +20,7 @@ detected.
 import argparse
 import hashlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -220,7 +221,7 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     elif op in (0xc3, 0x90, 0x98, 0x99, 0x0f0b, 0xcc):
         pass
-    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
+    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0feb, 0x0f50) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
@@ -740,6 +741,49 @@ class Machine:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)
         elif op == 0x38:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
+        elif op in (0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f):
+            # packed add/mul/sub/min/div/max: bare = ps (4xf32), 66 = pd (2xf64)
+            if f["f2"] or f["rep"]:  # scalar F2/F3 forms are a different family
+                fail(f"packed SSE arithmetic with an F2/F3 prefix at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:  # packed m128 must be 16-byte aligned
+                    fail(f"packed SSE from unaligned {at:#x} at {va:#x}")
+                other = self.load(at, 16)
+            lanes = []
+            if f["p66"]:
+                pairs = [(self.xmm[f["reg"]] >> (64 * i) & ((1 << 64) - 1),
+                          other >> (64 * i) & ((1 << 64) - 1))
+                         for i in range(2)]
+                fmt, width = "<d", 64
+            else:
+                pairs = [(self.xmm[f["reg"]] >> (32 * i) & 0xFFFFFFFF,
+                          other >> (32 * i) & 0xFFFFFFFF) for i in range(4)]
+                fmt, width = "<f", 32
+            for a_bits, b_bits in pairs:
+                a = struct.unpack(fmt, a_bits.to_bytes(width // 8, "little"))[0]
+                b = struct.unpack(fmt, b_bits.to_bytes(width // 8, "little"))[0]
+                if op == 0x0f58:
+                    r = a + b
+                elif op == 0x0f59:
+                    r = a * b
+                elif op == 0x0f5c:
+                    r = a - b
+                elif op == 0x0f5e:
+                    r = (math.nan if a == 0 or math.isnan(a) or math.isnan(b)
+                         or (math.isinf(a) and math.isinf(b))
+                         else math.copysign(math.inf, a)
+                         * math.copysign(1.0, b)) if b == 0 else a / b
+                elif op == 0x0f5d:  # min: false comparison takes the source
+                    r = a if a < b else b
+                else:  # max
+                    r = a if a > b else b
+                lanes.append(int.from_bytes(struct.pack(fmt, r), "little"))
+            self.xmm[f["reg"]] = sum(
+                lane << (width * i) for i, lane in enumerate(lanes))
         elif op == 0x0f57:
             rm = f["rm"]
             other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
