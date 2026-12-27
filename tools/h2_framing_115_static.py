@@ -3,6 +3,7 @@
 
 Static decoding only. No captured instructions or system-call models are executed.
 """
+import sys
 import argparse
 import bisect
 import hashlib
@@ -306,4 +307,21 @@ def main():
     report=export(args.export,args.gnu,args.llvm) if args.export else analyze(TARGET.read_bytes())
     print(json.dumps(dict(bodies=len(report['bodies']),bytes=report['complete_bytes'],instructions=report['instructions'],writers=len(report['bindings']))))
 
-if __name__=='__main__':main()
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
