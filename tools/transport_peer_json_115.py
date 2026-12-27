@@ -414,6 +414,25 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        opcode = window[pos + 2]
+        if vex2 & 31 == 2 and not vex3 & 4 and opcode in (0xF2, 0xF3, 0xF5, 0xF7):
+            pp = vex3 & 3
+            name = {(0xF2, 0): "andn", (0xF7, 0): "bextr", (0xF5, 0): "bzhi",
+                    (0xF5, 3): "pdep", (0xF5, 2): "pext"}.get((opcode, pp))
+            if name or (opcode == 0xF3 and pp == 0):
+                pos += 3
+                vvvv = (~vex3 >> 3) & 15
+                rex = (4 if not vex2 & 0x80 else 0) | (2 if not vex2 & 0x40 else 0) | (1 if not vex2 & 0x20 else 0)
+                reg, rm = modrm()
+                size = 8 if vex3 & 0x80 else 4
+                if opcode == 0xF3:
+                    name = {1: "blsr", 2: "blsmsk", 3: "blsi"}.get(reg & 7)
+                    if name is None:
+                        raise EvidenceError("unsupported BMI group at %#x" % va)
+                    return finish(name, ("r", vvvv), rm, size)
+                return finish(name, ("r", reg), rm, size, cc=vvvv)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1240,6 +1259,50 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("andn", "bextr", "blsi", "blsmsk", "blsr", "bzhi", "pdep", "pext"):
+            mask = MASK[width]
+            src = self.get(row.b, width)
+            if op == "andn":
+                result = ~self.regs[row.cc] & src & mask
+                self.set_logic(result, width)
+            elif op == "bextr":
+                control = self.regs[row.cc]
+                start, length = control & 0xFF, (control >> 8) & 0xFF
+                result = (src >> start) & ((1 << length) - 1) if length else 0
+                result &= mask
+                self.set_logic(result, width)
+            elif op in ("blsi", "blsmsk", "blsr"):
+                if op == "blsi":
+                    result = src & -src & mask
+                    carry = src != 0
+                elif op == "blsmsk":
+                    result = (src ^ (src - 1)) & mask
+                    carry = src == 0
+                else:
+                    result = src & (src - 1) & mask
+                    carry = src == 0
+                self.set_logic(result, width)
+                self.cf = carry
+            elif op == "bzhi":
+                count = self.regs[row.cc] & 0xFF
+                result = src if count >= 8 * width else src & ((1 << count) - 1)
+                self.set_logic(result, width)
+                self.cf = count >= 8 * width
+            elif op == "pdep":
+                value, bits, result = self.regs[row.cc] & mask, src, 0
+                for bit in range(8 * width):
+                    if bits >> bit & 1:
+                        if value & 1:
+                            result |= 1 << bit
+                        value >>= 1
+            else:
+                bits, result, out_bit = src, 0, 0
+                for bit in range(8 * width):
+                    if bits >> bit & 1:
+                        if self.regs[row.cc] >> bit & 1:
+                            result |= 1 << out_bit
+                        out_bit += 1
+            self.put(row.a, width, result)
         else:
             self.step_vector(row, op)
         return row.next
