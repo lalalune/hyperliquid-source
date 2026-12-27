@@ -1,0 +1,23 @@
+9a06d0fdb086379d31f397f3a9f48c911e0a22cb8e658007f789f50880a7b77d  src/l1-shared/src/bole_quote.rs
+864b235730e1869cb3f8c7e9d21d1c44cff2863be91bb95cbd7fca5a2fdadf1c  src/l1-shared/tests/bole_quote_115.rs
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+pairs 504 by nonzero legs [((False, False), 128), ((True, False), 342), ((True, True), 34)]
+allocations released by size [(40, 410), (736, 376)]
+disabled, blocked and absent returned zeros without allocations
+0x55dedc6 detected operation order
+0x55dede6 detected combined return
+0x55def88 detected combined return
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling l1-shared v0.1.0 (/home/shaw/Work/hl-3914-81ba/src/l1-shared)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.02s
+     Running tests/bole_quote_115.rs (src/l1-shared/target/debug/deps/bole_quote_115-1c0a0b9f1af3c383)
+
+running 2 tests
+test single_token_outflows_match_quotes_and_in_place_simulation ... ok
+test compare_deposit_quotes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+End of offline comparison
