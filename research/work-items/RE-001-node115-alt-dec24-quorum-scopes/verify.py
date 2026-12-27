@@ -321,7 +321,18 @@ def controls(node):
     return n
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['two clean offline builds agree; 2 bodies equal to bodies.bin', '0x4fb98f0 2333 bytes 2010 raw equal 80 fields 148 lsda', '0x4fba2f0 2375 bytes 2066 raw equal 78 fields 148 lsda', 'verified 2 functions 4708 bytes', 'controls rejected: 16']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built, models, blob = rebuild(), [], b''
