@@ -91,6 +91,25 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -315,7 +334,7 @@ def raw_section_headers(data):
     entsize, count = struct.unpack_from('<HH', data, 58)
     rows = []
     for i in range(count):
-        vals = struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * entsize)
+        vals = _unpack_from_strict('<IIQQQQIIQQ', data, shoff + i * entsize)
         rows.append({'type': vals[1], 'address': vals[3],
                      'offset': vals[4], 'size': vals[5],
                      'link': vals[6], 'entsize': vals[9]})
@@ -343,7 +362,7 @@ def relocations(data):
         dynsym = headers[s['link']]
         strtab = headers[dynsym['link']]
         for j in range(s['size'] // s['entsize']):
-            r_off, r_info, r_add = struct.unpack_from(
+            r_off, r_info, r_add = _unpack_from_strict(
                 '<QQq', data, s['offset'] + j * s['entsize'])
             rtype = r_info & 0xffffffff
             counts['total'] += 1
@@ -365,7 +384,7 @@ def relocations(data):
                 sym_off = sym * dynsym['entsize']
                 if dynsym['entsize'] < 4 or sym_off + 4 > dynsym['size']:
                     raise ValueError(f'dynsym index {sym} out of range')
-                st_name = struct.unpack_from(
+                st_name = _unpack_from_strict(
                     '<I', data, dynsym['offset'] + sym_off)[0]
                 if st_name >= strtab['size']:
                     raise ValueError(f'symbol name offset {st_name} outside strtab')
@@ -482,7 +501,7 @@ def relro_record(data):
     phoff = struct.unpack_from('<Q', data, 32)[0]
     phentsize, phnum = struct.unpack_from('<HH', data, 54)
     for i in range(phnum):
-        p_type, _, _, p_va, _, _, p_memsz, _ = struct.unpack_from(
+        p_type, _, _, p_va, _, _, p_memsz, _ = _unpack_from_strict(
             '<IIQQQQQQ', data, phoff + i * phentsize)
         if p_type == 0x6474e552:  # PT_GNU_RELRO
             require(p_va <= TABLE_LO and TABLE_HI <= p_va + p_memsz,
@@ -555,7 +574,7 @@ def text_census(data, fdes):
                         rb'\x0f[\x80-\x8f]....', re.S)
     for m in branch.finditer(raw):
         n = 6 if raw[m.start()] == 0x0f else 5
-        disp = struct.unpack_from('<i', raw, m.start() + n - 4)[0]
+        disp = _unpack_from_strict('<i', raw, m.start() + n - 4)[0]
         if tb + m.start() + n + disp == DISPATCHER:
             direct.append(hex(tb + m.start()))
     require(direct == [], 'a direct rel32 branch reaches the dispatcher')
@@ -567,7 +586,7 @@ def text_census(data, fdes):
                      rb'\x01|\x03|\x2b|\x31|\x33|\xff)'
                      rb'(\x05|\x0d|\x15|\x1d|\x25|\x2d|\x35|\x3d)')
     for m in pat.finditer(raw):
-        disp = struct.unpack_from('<i', raw, m.start() + 3)[0]
+        disp = _unpack_from_strict('<i', raw, m.start() + 3)[0]
         target = tb + m.start() + 7 + disp
         if WINDOW_LO <= target < WINDOW_HI:
             refs.append({'site': hex(tb + m.start()),
@@ -590,7 +609,7 @@ def text_census(data, fdes):
         j = raw.find(b'\xff\x15', pos)
         if j < 0:
             break
-        disp = struct.unpack_from('<i', raw, j + 2)[0]
+        disp = _unpack_from_strict('<i', raw, j + 2)[0]
         target = tb + j + 6 + disp
         if target in wanted:
             site_lists.setdefault(target, []).append(tb + j)
@@ -610,15 +629,15 @@ def text_census(data, fdes):
     drain_sources = []
     for m in branch.finditer(blob):
         n = 6 if blob[m.start()] == 0x0f else 5
-        disp = struct.unpack_from('<i', blob, m.start() + n - 4)[0]
+        disp = _unpack_from_strict('<i', blob, m.start() + n - 4)[0]
         if body_start + m.start() + n + disp == DRAIN_BLOCK:
             drain_sources.append(hex(body_start + m.start()))
     for m in re.finditer(rb'[\x70-\x7f].', blob):
-        disp = struct.unpack_from('<b', blob, m.start() + 1)[0]
+        disp = _unpack_from_strict('<b', blob, m.start() + 1)[0]
         if body_start + m.start() + 2 + disp == DRAIN_BLOCK:
             drain_sources.append(hex(body_start + m.start()))
     for m in re.finditer(rb'\xeb.', blob):
-        disp = struct.unpack_from('<b', blob, m.start() + 1)[0]
+        disp = _unpack_from_strict('<b', blob, m.start() + 1)[0]
         if body_start + m.start() + 2 + disp == DRAIN_BLOCK:
             drain_sources.append(hex(body_start + m.start()))
     require(sorted(set(drain_sources)) == ['0x15b91b7'],
