@@ -54,6 +54,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-s1226-orderbook-01-2cfddf0",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 47177200,
+   "end": 47177980,
+   "label": "L1Map::from_iter over references to the key and value of 24-byte rows: collect, stable sort by key, dedup, ring of at most 64 rows or bulk-built tree (0x2cfddf0)",
+   "target_body_sha256": "ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 780,
+    "body_sha256": "8010e1590dccb310fec66eb1b3044f7e1b63891f293e9d61b8017cf49377b28e"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, library crate with two codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
