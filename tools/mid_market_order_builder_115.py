@@ -402,6 +402,15 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x3A
+            and 0x60 <= window[pos + 1] <= 0x63):
+        name = {0x60: "pcmpestrm", 0x61: "pcmpestri",
+                0x62: "pcmpistrm", 0x63: "pcmpistri"}[window[pos + 1]]
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish(name, ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1220,6 +1229,64 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pcmpestrm", "pcmpestri", "pcmpistrm", "pcmpistri"):
+            src2 = (self.xmm[row.b[1]] if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 16))
+            src1 = self.xmm[row.a[1]]
+            imm = row.target
+            size = 2 if imm & 0x04 else 1
+            signed = bool(imm & 0x08)
+            count = 16 // size
+            def elements(value):
+                out = []
+                for index in range(count):
+                    lane = (value >> (8 * size * index)) & ((1 << (8 * size)) - 1)
+                    if signed and lane >> (8 * size - 1):
+                        lane -= 1 << (8 * size)
+                    out.append(lane)
+                return out
+            first, second = elements(src1), elements(src2)
+            if op.startswith("pcmpest"):
+                len1 = min(max(self.regs[RAX] & 0xFFFFFFFF
+                               if self.regs[RAX] < 0x80000000 else 0, 0), count)
+                len2 = min(max(self.regs[RDX] & 0xFFFFFFFF
+                               if self.regs[RDX] < 0x80000000 else 0, 0), count)
+            else:
+                len1 = next((i for i, v in enumerate(first) if v == 0), count)
+                len2 = next((i for i, v in enumerate(second) if v == 0), count)
+            aggregation = imm & 3
+            result = [0] * count
+            for i in range(len1):
+                if aggregation == 0:
+                    result[i] = int(any(first[i] == second[j]
+                                        for j in range(len2)))
+                elif aggregation == 1:
+                    result[i] = int(any(second[2 * j] <= first[i] <= second[2 * j + 1]
+                                        for j in range(len2 // 2)))
+                elif aggregation == 2:
+                    result[i] = int(i < len2 and first[i] == second[i])
+                else:
+                    result[i] = int(len2 > 0 and i + len2 <= len1
+                                    and first[i:i + len2] == second[:len2])
+            if imm & 0x10:
+                result = [1 - bit if i < len1 else 0
+                          for i, bit in enumerate(result)]
+            if op.endswith("m"):
+                if imm & 0x40:
+                    mask = (1 << (8 * size)) - 1
+                    self.xmm[0] = sum((mask if bit else 0) << (8 * size * i)
+                                      for i, bit in enumerate(result))
+                else:
+                    self.xmm[0] = sum(bit << i for i, bit in enumerate(result))
+            else:
+                hits = [i for i, bit in enumerate(result) if bit]
+                index = (hits[-1] if imm & 0x40 else hits[0]) if hits else count
+                self.put(("r", RCX), 4, index)
+                self.cf = bool(hits)
+                self.zf = len2 < count
+                self.sf = len1 < count
+                self.of = bool(result and result[0])
+                self.pf = False
         else:
             self.step_vector(row, op)
         return row.next
