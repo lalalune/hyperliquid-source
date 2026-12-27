@@ -8,6 +8,17 @@ operand order, branch condition codes, entry thresholds, failure targets and
 literal bounds are decoded, never asserted from a narrative. No captured code
 is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -352,7 +363,7 @@ def _analyze(data):
     """Obligation checks below the identity gate (used by corruption controls)."""
     cert = certificate(data)
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     secs = sections(data)
     rs = next(s for s in secs if s['name'] == '.rela.dyn')
     rels = {}
