@@ -1446,6 +1446,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3924-liquidation-selector-523f7f0",
+      "label": "Liquidation group selector (timed) with four differing reload bytes",
+      "start": 86243312,
+      "end": 86245141,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "3459e2d57bbf1adec03896acce5f43c20d4179f007f94f25ff24c558af533252",
+      "source_kind": "Rust 1.95.0 object, four non-relocation differences",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-group-reloads/objects.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1829,
+        "body_sha256": "4662d47c4974aa3158cc8283098cc6be0c3f75c52cb94907b2fa85af0797cd31"
+      },
+      "evidence": "research/work-items/RE-010-i3924-group-reloads/records.json",
+      "boundary_basis": "Complete node #115 FDE and Rust function with equal unwind record and exception table",
+      "relocations": {
+        "path": "research/work-items/RE-010-i3924-group-reloads/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3924-liquidation-selector-523ff20",
+      "label": "Liquidation group selector (recording) with four differing reload bytes",
+      "start": 86245152,
+      "end": 86246981,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "b76623352b06f12e8bb4d5425528fb43ea8bd88b7a4148f79c574efc75c24709",
+      "source_kind": "Rust 1.95.0 object, four non-relocation differences",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-group-reloads/objects.bin",
+        "encoding": "binary",
+        "offset": 3658,
+        "length": 1829,
+        "body_sha256": "d09e389133fcd1b6c67eec8b247142c0ee46993a12b1f567f98637f17f05d029"
+      },
+      "evidence": "research/work-items/RE-010-i3924-group-reloads/records.json",
+      "boundary_basis": "Complete node #115 FDE and Rust function with equal unwind record and exception table",
+      "relocations": {
+        "path": "research/work-items/RE-010-i3924-group-reloads/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
