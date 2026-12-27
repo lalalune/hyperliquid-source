@@ -29,6 +29,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame,
                                  read_va, relative_relocations, render, rip_target, text)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-position-l-field-115'
 
@@ -156,7 +181,7 @@ def lea_census(data, fdes, targets):
         tgt = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
         if tgt in out:
             out[tgt].append(base + i)
-    return {t: sorted({hex(frame(fdes, va)) for va in v}) for t, v in out.items()}
+    return {t: sorted({_hex_strict(frame(fdes, va)) for va in v}) for t, v in out.items()}
 
 
 def name_list(data, rel, va, count):
@@ -229,13 +254,13 @@ def bind(data, fdes):
     if lists != NAME_LISTS:
         raise ValueError('name lists changed')
 
-    callers = {w: [(hex(c), hex(frame(fdes, c))) for c in direct_calls(data, w)]
+    callers = {w: [(_hex_strict(c), _hex_strict(frame(fdes, c))) for c in direct_calls(data, w)]
                for w in (JSON_WRITER, PACK_WRITER)}
-    if callers != {JSON_WRITER: [('0x448afdc', hex(JSON_ITEM))], PACK_WRITER: [('0x448ab8f', hex(PACK_ITEM))]}:
+    if callers != {JSON_WRITER: [('0x448afdc', _hex_strict(JSON_ITEM))], PACK_WRITER: [('0x448ab8f', _hex_strict(PACK_ITEM))]}:
         raise ValueError('writer call census changed')
     refs = lea_census(data, fdes, tuple(KEY_STRINGS.values()))
     census = {name: refs[va] for name, va in KEY_STRINGS.items()}
-    writers = [hex(PACK_WRITER), hex(JSON_WRITER)]
+    writers = [_hex_strict(PACK_WRITER), _hex_strict(JSON_WRITER)]
     if census['I'] != writers or census['u'] != writers:
         raise ValueError('key reference census changed')
     if census['enum Leverage'] != ['0x25eb590', '0x4229220', '0x5b097d0']:
@@ -247,25 +272,25 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'field': 'p.p value field l (+0x0, from #6224)',
-        'callers': {hex(w): [{'call': c, 'function': f} for c, f in v] for w, v in callers.items()},
+        'callers': {_hex_strict(w): [{'call': c, 'function': f} for c, f in v] for w, v in callers.items()},
         'layout': {
             '+0x0': 'u32 tag (cmp dword [rdi], 1)',
             '+0x4': 'u32 (both variants)',
             '+0x8': 'i64 (tag 1 only)',
         },
         'json_writer': {
-            'function': hex(JSON_WRITER),
-            'tag_1': '{"I": {"l": u32 +0x4 via %s, "u": i64 +0x8 via %s}}' % (hex(U32_JSON), hex(I64_JSON)),
-            'other_tag': '{"C": u32 +0x4 via %s}' % hex(U32_FMT),
-            'variant_writer': hex(VARIANT_JSON),
+            'function': _hex_strict(JSON_WRITER),
+            'tag_1': '{"I": {"l": u32 +0x4 via %s, "u": i64 +0x8 via %s}}' % (_hex_strict(U32_JSON), _hex_strict(I64_JSON)),
+            'other_tag': '{"C": u32 +0x4 via %s}' % _hex_strict(U32_FMT),
+            'variant_writer': _hex_strict(VARIANT_JSON),
         },
         'msgpack_writer': {
-            'function': hex(PACK_WRITER),
-            'key_writer': hex(KEY_PACK),
-            'tag_1': '"I" {"l": u32 +0x4 via %s, "u": +0x8 via %s}' % (hex(U32_PACK), hex(I64_PACK)),
-            'other_tag': '"C" u32 +0x4 via %s' % hex(U32_PACK),
+            'function': _hex_strict(PACK_WRITER),
+            'key_writer': _hex_strict(KEY_PACK),
+            'tag_1': '"I" {"l": u32 +0x4 via %s, "u": +0x8 via %s}' % (_hex_strict(U32_PACK), _hex_strict(I64_PACK)),
+            'other_tag': '"C" u32 +0x4 via %s' % _hex_strict(U32_PACK),
         },
-        'name_lists': {hex(va): list(v) for va, v in lists.items()},
+        'name_lists': {_hex_strict(va): list(v) for va, v in lists.items()},
         'reference_census': census,
         'default_skip': 'tag 0 and payload 0x14 (#6224) = {"C": 20}',
         'gates_changed': False,
