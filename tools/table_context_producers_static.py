@@ -190,10 +190,10 @@ def _store450_census(data, secs, fdes, starts, rows_of):
         row = rows_of(fde).get(va)
         if row is None:
             continue
-        m = re.match(r"mov\w*\s+%?(\w+),0x450\(%(\w+)\)$", row[1].strip())
+        m = re.match('mov\\w*\\s+%?(\\w+),0x450\\(%(\\w+)\\)\\Z', row[1].strip(), flags=re.ASCII)
         if not m:
             # AT&T store form: mov <src>,0x450(%base)
-            m2 = re.match(r"mov\w*\s+(.+),0x450\(%(\w+)\)$", row[1].strip())
+            m2 = re.match('mov\\w*\\s+(.+),0x450\\(%(\\w+)\\)\\Z', row[1].strip(), flags=re.ASCII)
             if not m2:
                 continue
             src, base = m2.group(1), m2.group(2)
