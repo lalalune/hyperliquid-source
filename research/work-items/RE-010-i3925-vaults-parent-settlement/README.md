@@ -120,3 +120,36 @@ python3 -B "$p/commission.py" >work/commission.log
 cmp "$p/commission.log" work/commission.log
 cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test handler_admission --test vault_lifecycle_115
 ```
+
+## Saturation in the counter and the leader delta
+
+The [limit probes](limits.py) exercise two checked additions in 0x44a97b0
+with the same map and lookup paths as the commission replay. They supply
+a vault equity of 10,000,000,000 and an explicit debit of 10,000,001.
+These are arithmetic stress cases. Neither the commission of 2 nor weights
+of 1e14 are claims about normally admitted state.
+
+With two weights of 0.5 and commission 2, the two rounded gross amounts
+sum to 10,000,000. Negative follower deltas are recorded but transfer no
+cash. A one-unit residual returns to the vault. The final addition reaches
+0x44aabdb only with 9,999,999 units left below i64::MAX at entry. Starting
+with 10,000,000 free ends exactly at i64::MAX without overflow. Another
+unit of initial room produces i64::MAX minus one.
+
+With three huge weights and one-eighth commission, the leader delta
+saturates at 0x44aa74f before the shortfall debit. Its final value is
+10,000,001. The leader's stored net goes to i64::MIN at 0x44aaba8.
+The probe supplies i64::MAX at the availability check. The Rust handler
+starts the leader at zero and reaches that balance through actual credits.
+Inverting the two CMOVNO conditions separately selects the wrapped sum.
+One changes the final counter, the other the leader delta.
+
+[Target results](limits.log) and [filtered Rust results](limits-rust.log)
+can be reproduced from the root.
+
+```sh
+p=research/work-items/RE-010-i3925-vaults-parent-settlement
+python3 -B "$p/limits.py" >work/vault-limits.log
+cmp "$p/limits.log" work/vault-limits.log
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test handler_admission --test vault_lifecycle_115
+```

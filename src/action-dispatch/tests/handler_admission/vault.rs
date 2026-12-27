@@ -937,5 +937,62 @@ fn distribution_settles_the_leader_after_commission_at_map_promotion() {
     }
 }
 
+#[test]
+fn distribution_saturates_before_the_last_credit_and_debit() {
+    // RE-010-i3925-vaults-parent-settlement/limits.log uses deliberately
+    // oversized commission or weights to isolate the checked additions.
+    for headroom in [Some(10_000_001), Some(10_000_000), Some(9_999_999), None] {
+        let (mut state, mut accounts, ctx) = setup();
+        let mut gate = gate!(state, accounts);
+        let key = create(&mut gate, &ctx, "ABC", "vault test", 200_000_000, Some(FEE)).unwrap();
+        let row = gate.accounts.vaults.rows.get_mut(&key).unwrap();
+        let mut first = [0; 20];
+        first[19] = 1;
+        let mut second = [0; 20];
+        second[19] = 2;
+        row.entries.clear();
+        if let Some(space) = headroom {
+            row.commission = 2.0;
+            row.entries.insert(first, holder(0.5, 0));
+            row.entries.insert(USER, holder(0.5, 0));
+            gate.accounts.vaults.aggregate = i64::MAX - space;
+        } else {
+            row.commission = 0.125;
+            for user in [first, second, USER] {
+                row.entries.insert(user, holder(1e14, 0));
+            }
+        }
+        let ledger = &mut gate.accounts.weight_ledger.as_mut().unwrap().accounts;
+        ledger.get_mut(&key).unwrap().base = 10_000_000_000;
+        ledger.get_mut(&USER).unwrap().base = 0;
+        gate.state.secondary_value.clear();
+        distribute(&mut gate, &ctx, key, 10_000_001).unwrap();
+        let ledger = &gate.accounts.weight_ledger.as_ref().unwrap().accounts;
+        let entries = &gate.accounts.vaults.rows[&key].entries;
+        if let Some(space) = headroom {
+            assert_eq!(
+                gate.accounts.vaults.aggregate,
+                i64::MAX - (space - 10_000_000).max(0)
+            );
+            assert_eq!(ledger[&key].base, 9_990_000_000);
+            // Signed changes are recorded even when a negative payout
+            // transfers no cash. Price is 1.5 and totals are divided by 10,000.
+            assert_eq!(gate.state.secondary_value[&first], -750);
+            assert_eq!(gate.state.secondary_value[&USER], 2_250);
+            assert!(entries.values().all(|entry| entry.net_i64 == 5_000_000));
+        } else {
+            assert_eq!(gate.accounts.vaults.aggregate, 10_000_001);
+            assert_eq!(ledger[&key].base, 9_989_999_999);
+            assert_eq!(ledger[&USER].base, 10_000_001);
+            assert_eq!(gate.state.secondary_value[&USER], 1_500);
+            assert_eq!(entries[&USER].net_i64, i64::MIN);
+            for user in [first, second] {
+                assert_eq!(ledger[&user].base, 8_070_450_532_247_928_831);
+                assert_eq!(entries[&user].net_i64, -ledger[&user].base);
+            }
+        }
+    }
+}
+
 #[path = "vault/netting.rs"]
 mod netting;
