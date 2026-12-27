@@ -29,6 +29,7 @@ class UsdcNtlFieldTests(unittest.TestCase):
 
     def test_records_and_manifest(self):
         self.census.verify()
+        self.assertEqual({rel for _, rel in verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")}, {'README.md', 'bodies.bin', 'census.json', 'census.py', 'controls.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/filler.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'harness/src/scale.rs', 'harness/src/state.rs', 'licenses.json', 'offline.log'})
         for digest, rel in verify_packets.parse_manifest(PACKET / "MANIFEST.sha256"):
             self.assertEqual(self.census.sha((PACKET / rel).read_bytes()), digest, rel)
 
