@@ -18,7 +18,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 class TestActionWireI3912Eip712StructHashFields115(unittest.TestCase):
     def test_manifest(self) -> None:
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
-        self.assertEqual(len(lines), 10)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'build.sh', 'controls.py', 'driver.rs', 'fields.rs', 'offline.log', 'rebuilt.bin', 'records.json', 'typed.rs', 'verify.py'})
         for line in lines:
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
