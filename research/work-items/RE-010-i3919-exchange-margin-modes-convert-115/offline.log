@@ -1,0 +1,6 @@
+0x2c4e550..0x2c4eec4 [SimAux, perp_dexs+0x7c0, hip3_no_cross+0x42ae]: 2420 B, raw_equal=2287/2420, non_reloc=2284/2284 (0 diffs), relocs=34/34 bound, caller=0x2c48b98 in 0x2c47660, unwind=equal (a630781eec0de62f, FDE=84B, LSDA=93B)
+0x55ba650..0x55bafc4 [SimAux, perp_dexs+0x7c0, hip3_no_cross+0x42ae]: 2420 B, raw_equal=2303/2420, non_reloc=2284/2284 (0 diffs), relocs=34/34 bound, caller=0x55b3c58 in 0x55b2720, unwind=equal (a630781eec0de62f, FDE=84B, LSDA=93B)
+0x55bafd0..0x55bb944 [LiveAux, perp_dexs+0x1330, hip3_no_cross+0x4e1e]: 2420 B, raw_equal=2303/2420, non_reloc=2284/2284 (0 diffs), relocs=34/34 bound, caller=0x55adf58 in 0x55aca20, unwind=padding (7cd6b453a71d6e33, FDE=84B, LSDA=93B)
+rebuild: PASS (2/2 clean offline builds byte-identical, bodies.bin=cc812e306d97a4ec.., unwind_compare_115=[0x2c4e550:equal, 0x55ba650:equal, 0x55bafd0:padding], object .eh_frame/LSDA mutations rejected)
+controls: PASS (6852 exhaustive non-reloc single-byte flips rejected; extent, reloc-count, cross-twin-swap, rodata, panic-location, GOT, unwind, LFS, SHA controls all rejected)
+source-controls: PASS (2/2 compiled source mutations rejected)
