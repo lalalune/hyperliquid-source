@@ -34,6 +34,21 @@ callees are contract stubs that check or record their arguments).  It compares e
 the pure-Python reconstructions, and negative controls show that wrong reconstructions and
 corrupted code bytes are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -95,7 +110,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -104,7 +119,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         _require_fields(self, 'secs', 'data', 'imports')
@@ -1190,7 +1205,7 @@ def bh_insert_slot(nb, ctrl, h, mut=frozenset()):
         stride += 16
         pos = (pos + stride) & mask
     if not full[slot] & 0x80 and "no_small_fixup" not in mut:
-        slot = next(k for k in range(16) if full[k] & 0x80)
+        slot = _next_required((k for k in range(16) if full[k] & 0x80), 'k matching full[k] & 0x80')
     return slot
 
 
@@ -1315,17 +1330,17 @@ def bh_run_case(m, c):
     m.reset()
     events = bh_setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (BH_HOST_AT, m.image.word(BH_SEED_GOT))}
-    before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT))
-    stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_STK_AT))
-    cache_before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT))
+    before = bytes(_next_required((buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT), 'buf matching lo == BH_INTERP_AT'))
+    stk_before = bytes(_next_required((buf for lo, hi, buf in m.regions if lo == BH_STK_AT), 'buf matching lo == BH_STK_AT'))
+    cache_before = bytes(_next_required((buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT), 'buf matching lo == BH_CACHE_AT'))
     for k, v in zip((3, 12, 13, 14, 15, 5), BH_SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = BH_INTERP_AT, BH_HOST_AT
     got = {"events": events}
-    it = next(buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT)
-    stk = next(buf for lo, hi, buf in m.regions if lo == BH_STK_AT)
-    cache = next(buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT)
-    table = next(buf for lo, hi, buf in m.regions if lo == BH_TABLE_AT)
+    it = _next_required((buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT), 'buf matching lo == BH_INTERP_AT')
+    stk = _next_required((buf for lo, hi, buf in m.regions if lo == BH_STK_AT), 'buf matching lo == BH_STK_AT')
+    cache = _next_required((buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT), 'buf matching lo == BH_CACHE_AT')
+    table = _next_required((buf for lo, hi, buf in m.regions if lo == BH_TABLE_AT), 'buf matching lo == BH_TABLE_AT')
     try:
         m.run(c["entry"], limit=20000)
     except Boundary as b:
