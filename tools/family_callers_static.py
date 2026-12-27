@@ -23,6 +23,17 @@ reproduce the #2598 result exactly.  Every string or file offset
 resolves through the section table (.rodata identity-mapped,
 .text delta 0x1000, .data.rel.ro delta 0x2000).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import hashlib
 import json
@@ -84,8 +95,8 @@ def _raw_ref_scan(data, secs, targets, slots):
     va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
     blob = data[fo0:fo0 + size]
     wanted = set(targets)
-    out = {t: {'call': [], 'jmp': [], 'lea': [], 'load': [],
-               'slot_call': [], 'slot_jmp': []} for t in targets}
+    out = strict_dict_comp(((t), ({'call': [], 'jmp': [], 'lea': [], 'load': [],
+               'slot_call': [], 'slot_jmp': []})) for t in (targets))
     for match in re.finditer(rb'\xe8', blob):
         i = match.start()
         va = va0 + i
@@ -169,11 +180,10 @@ def analyze(data):
             slot_of[r_offset] = addend
     if slot_of:
         raise PacketError(f'relocation addends name family bodies: '
-                          f'{ { _hx(k): _hx(v) for k, v in slot_of.items()} }')
+                          f'{ strict_dict_comp(((_hx(k)), (_hx(v))) for k, v in (slot_of.items())) }')
 
     raw = _raw_ref_scan(data, secs, body_starts, slot_of)
-    raw_counts = {name: {kind: len(raw[start][kind])
-                         for kind in raw[start]}
+    raw_counts = {name: strict_dict_comp(((kind), (len(raw[start][kind]))) for kind in (raw[start]))
                   for name, (start, _e) in BODIES.items()}
 
     decoded = {}
@@ -214,15 +224,13 @@ def analyze(data):
                     f'{[_hx(v) for v in raw[start][kind]]}')
         censuses[name] = {
             'sites': sites,
-            'by_caller': {_hx(s): len(v)
-                          for s, v in sorted(by_caller.items())},
+            'by_caller': strict_dict_comp(((_hx(s)), (len(v))) for s, v in (sorted(by_caller.items()))),
             'raw_candidates': raw_counts[name],
         }
         total_sites += len(sites)
 
     for name, known in KNOWN_CALLERS.items():
-        got = {int(s, 16): n for s, n in
-               censuses[name]['by_caller'].items()}
+        got = strict_dict_comp(((int(s, 16)), (n)) for s, n in (censuses[name]['by_caller'].items()))
         if got != known:
             raise PacketError(
                 f'control census for {name} drifted from #2598: '
@@ -329,9 +337,8 @@ def generate(data, out_dir):
 def _verify():
     with tempfile.TemporaryDirectory() as tmp:
         generate((ROOT / 'artifacts/node/115/hl-node').read_bytes(), tmp)
-        generated = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
-    committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
-                 if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
+        generated = strict_dict_comp(((p.name), (p.read_bytes())) for p in (Path(tmp).iterdir()))
+    committed = strict_dict_comp(((p.name), (p.read_bytes())) for p in (PACKET_DIR.iterdir()) if (p.name != 'README.md' and p.name != 'MANIFEST.sha256'))
     ok = generated == committed
     print(json.dumps({'matches': ok,
                       'packet': 'RE-006-node115-family-callers'}))
