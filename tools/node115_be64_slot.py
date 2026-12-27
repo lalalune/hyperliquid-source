@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Reproduce a bounded, static node #115 instruction and caller record."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -120,7 +135,7 @@ def collect(data):
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     if (text['address'], text['size'], text['offset']) != (TEXT_START, TEXT_END-TEXT_START, TEXT_START-0x1000):
         raise ValueError('unexpected text mapping')
     cies, fdes = eh_frame_records(data, secs)
