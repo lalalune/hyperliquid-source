@@ -14,6 +14,31 @@ import struct
 
 import elf_index
 import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -510,7 +535,7 @@ def _canonical_hex(value):
         number = int(value, 16)
     except ValueError:
         raise ValueError('invalid hex field')
-    if number < 0 or value != hex(number):
+    if number < 0 or value != _hex_strict(number):
         raise ValueError('invalid hex field')
     return number
 
@@ -606,8 +631,8 @@ def key_flow(values):
         before_key, before_flag = key, flag
         key = project_span(src, dst, count, key, width)
         flag = project_span(src, dst, count, flag, 1)
-        result.append((label, source_space, destination_space, hex(src), hex(dst),
-                       count, hex(before_key), hex(key), hex(before_flag), hex(flag)))
+        result.append((label, source_space, destination_space, _hex_strict(src), _hex_strict(dst),
+                       count, _hex_strict(before_key), _hex_strict(key), _hex_strict(before_flag), _hex_strict(flag)))
 
     add('parent_to_frame', 'parent_object', 'parent_frame', get('copy_1_src'), get('copy_1_dst'), get('copy_1_len'))
     add('frame_repack', 'parent_frame', 'parent_frame', get('copy_2_src'), get('copy_2_dst'), get('copy_2_len'))
@@ -643,7 +668,7 @@ def check_context(data, sections, specs=CONTEXT):
         raw = read_va(data, sections, va, len(expected), executable=True)
         require(raw == expected, 'context bytes mismatch: ' + label)
         _, offset = mapping(sections, va, len(raw), executable=True)
-        rows.append((label, 'context', hex(va), hex(va + len(raw)), hex(offset), raw.hex()))
+        rows.append((label, 'context', _hex_strict(va), _hex_strict(va + len(raw)), _hex_strict(offset), raw.hex()))
     return rows
 
 
@@ -802,9 +827,9 @@ def relocations(data, sections, wanted):
         else:
             raise ValueError('unsupported selected relocation')
         _, slot_off = mapping(sections, slot, 8)
-        found[slot] = {'slot': hex(slot), 'slot_file_offset': hex(slot_off),
-                       'rela_file_offset': hex(off), 'type': typ, 'symbol_index': symbol,
-                       'symbol_name': symbol_name, 'addend': hex(addend)}
+        found[slot] = {'slot': _hex_strict(slot), 'slot_file_offset': _hex_strict(slot_off),
+                       'rela_file_offset': _hex_strict(off), 'type': typ, 'symbol_index': symbol,
+                       'symbol_name': symbol_name, 'addend': _hex_strict(addend)}
     require(set(found) == set(wanted), 'missing selected relocation')
     return found
 
@@ -824,8 +849,8 @@ def location(data, sections, relocs, va, line, column):
     require(path.endswith(suffix), 'unexpected Location source suffix')
     _, file_offset = mapping(sections, va, 24)
     _, string_offset = mapping(sections, target, length)
-    return {'record_va': hex(va), 'record_file_offset': hex(file_offset),
-            'path_va': hex(target), 'path_file_offset': hex(string_offset),
+    return {'record_va': _hex_strict(va), 'record_file_offset': _hex_strict(file_offset),
+            'path_va': _hex_strict(target), 'path_file_offset': _hex_strict(string_offset),
             'full_path_bytes': length, 'source_suffix': suffix.decode('ascii'),
             'line': actual_line, 'column': actual_column}
 
@@ -881,8 +906,8 @@ def extract(data):
         checked_body(raw, digest)
         section, off = mapping(secs, start, len(raw), True)
         require(section['name'] == '.text', 'selected body outside text')
-        body_rows.append((label, hex(start), hex(end), hex(off), len(raw),
-                          hex(fde['fde']), hex(fde['cie']), '-' if fde['lsda'] is None else hex(fde['lsda']),
+        body_rows.append((label, _hex_strict(start), _hex_strict(end), _hex_strict(off), len(raw),
+                          _hex_strict(fde['fde']), _hex_strict(fde['cie']), '-' if fde['lsda'] is None else _hex_strict(fde['lsda']),
                           hashlib.sha256(raw).hexdigest(), raw.hex()))
         body_bytes[label] = raw
         extents.append((start, end))
@@ -895,7 +920,7 @@ def extract(data):
         require(len(owners) == 1, 'window outside selected FDE')
         raw = read_va(data, secs, start, end - start, True)
         _, off = mapping(secs, start, end - start, True)
-        windows.append((label, owners[0][0], hex(start), hex(end), hex(off), raw.hex()))
+        windows.append((label, owners[0][0], _hex_strict(start), _hex_strict(end), _hex_strict(off), raw.hex()))
     transfers = []
     for label, va, form, expected in TRANSFERS:
         raw = read_va(data, secs, va, 6, True)
@@ -904,8 +929,8 @@ def extract(data):
         owners = [x[0] for x in BODIES if x[1] <= va and va + length <= x[2]]
         context = any(v <= va and va + length <= v + len(bytes.fromhex(h)) for _, v, h in CONTEXT)
         require(len(owners) == 1 or (not owners and context), 'transfer outside selected evidence')
-        transfers.append((label, owners[0] if owners else 'context', hex(va), hex(off),
-                          form, raw[:length].hex(), hex(target)))
+        transfers.append((label, owners[0] if owners else 'context', _hex_strict(va), _hex_strict(off),
+                          form, raw[:length].hex(), _hex_strict(target)))
     operands, operand_values = [], {}
     for label, va, prefix, fmt, expected in OPERANDS:
         size = len(bytes.fromhex(prefix)) + struct.calcsize('<' + fmt)
@@ -914,7 +939,7 @@ def extract(data):
         require(label not in operand_values, 'duplicate operand label')
         operand_values[label] = value
         _, off = mapping(secs, va, size, True)
-        operands.append((label, hex(va), hex(off), raw.hex(), value, hex(value)))
+        operands.append((label, _hex_strict(va), _hex_strict(off), raw.hex(), value, _hex_strict(value)))
     flow = key_flow(operand_values)
     relocs = relocations(data, secs, SLOTS)
     loc = location(data, secs, relocs, 0x64767a8, 123, 37)
@@ -932,7 +957,7 @@ def extract(data):
                  ('first_run_driver', 'second_run_driver'), ('first_partition', 'second_partition')):
         x, y = body_bytes[a], body_bytes[b]
         require(len(x) == len(y), 'family extent lengths differ')
-        diffs = [{'offset': hex(i), 'first': x[i], 'second': y[i]}
+        diffs = [{'offset': _hex_strict(i), 'first': x[i], 'second': y[i]}
                  for i in range(len(x)) if x[i] != y[i]]
         comparisons.append({'first': a, 'second': b, 'size': len(x),
                             'raw_equal': not diffs, 'difference_count': len(diffs),
@@ -947,9 +972,9 @@ def extract(data):
         rows = lsda_rows(data, offset, exception['offset'] + exception['size'], fde)
         unwind_by_owner[label] = rows
         for row in rows:
-            unwind_records.append((label, hex(fde['lsda']), hex(row['record_file_offset']),
-                                   row['raw'].hex(), hex(row['start']), hex(row['end']),
-                                   '-' if row['landing'] is None else hex(row['landing']),
+            unwind_records.append((label, _hex_strict(fde['lsda']), _hex_strict(row['record_file_offset']),
+                                   row['raw'].hex(), _hex_strict(row['start']), _hex_strict(row['end']),
+                                   '-' if row['landing'] is None else _hex_strict(row['landing']),
                                    row['action']))
     links = []
     for label, owner, site, off, form, raw_hex, target in transfers:
@@ -962,9 +987,9 @@ def extract(data):
         row = matches[0] if matches else None
         links.append((label, owner, site, target,
                       'no_lsda' if owner not in unwind_by_owner else ('matched' if row else 'no_match'),
-                      '-' if row is None else hex(row['start']),
-                      '-' if row is None else hex(row['end']),
-                      '-' if row is None or row['landing'] is None else hex(row['landing']),
+                      '-' if row is None else _hex_strict(row['start']),
+                      '-' if row is None else _hex_strict(row['end']),
+                      '-' if row is None or row['landing'] is None else _hex_strict(row['landing']),
                       '-' if row is None else row['action']))
     summary = {'artifact': 'artifacts/node/115/hl-node', 'sha256': SHA115,
                'new_fdes': len(body_rows), 'new_fde_bytes': sum(len(v) for v in body_bytes.values()),
