@@ -74,7 +74,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['target 0x60d5cd0', '  direct calls: 0x5f0aa40 0x605e17b 0x606fbc4 0x606ff0c 0x6070003 0x61c1e24', '  tail jumps: (none)', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x61c4080', '  direct calls: 0x5f0ad68 0x5f6b06a 0x5f6b11a 0x5f9a116 0x5fcaa75 0x605e1d0 0x605f4bc 0x6063165 0x6066bc9 0x60671b1 0x606fc20 0x606ff90 0x6070088 0x60e56f5 0x60f4b2a 0x616fb33 0x61c1ea8', '  tail jumps: (none)', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x606fba0', '  direct calls: (none)', '  tail jumps: (none)', '  qword hits (file offsets): 0x11cdb8', '  RELATIVE slots: 0x64d2e38', 'target 0x606fef0', '  direct calls: (none)', '  tail jumps: (none)', '  qword hits (file offsets): 0x11ce30', '  RELATIVE slots: 0x64d2e60', 'target 0x606ffd0', '  direct calls: (none)', '  tail jumps: (none)', '  qword hits (file offsets): 0x11ce18', '  RELATIVE slots: 0x64d2e58', 'target 0x606b1c0', '  direct calls: 0x606004c 0x6198ae7 0x6198e2a', '  tail jumps: (none)', '  qword hits (file offsets): 0x11c728', '  RELATIVE slots: 0x64d2ba0', 'target 0x606b130', '  direct calls: (none)', '  tail jumps: 0x606b1c8', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x6071a00', '  direct calls: 0x6071bda 0x6077b74', '  tail jumps: (none)', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x60716d0', '  direct calls: 0x6071a85', '  tail jumps: (none)', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x605e170', '  direct calls: 0x5f11931 0x5f11cf7', '  tail jumps: (none)', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x61c1e10', '  direct calls: 0x5db1951 0x60ea81a 0x60fe79e 0x6158c11 0x615a98f', '  tail jumps: (none)', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)', 'target 0x5f0a9c0', '  direct calls: 0x5f0e061', '  tail jumps: 0x5f0b068', '  qword hits (file offsets): (none)', '  RELATIVE slots: (none)']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
