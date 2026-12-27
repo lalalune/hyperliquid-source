@@ -301,6 +301,8 @@ class FlowTest(unittest.TestCase):
             self.assertEqual(summary["controls"], summary["controls_detected"])
             self.assertGreaterEqual(summary["cases"], 30000)
             names = sorted(p.name for p in pathlib.Path(tmp).iterdir())
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-signed-action-rmp-encoders-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'field-helpers-abstraction-table.tsv', 'field-helpers-cases-sample.tsv', 'field-helpers-controls.tsv', 'field-helpers-coverage.tsv', 'field-helpers-helpers.tsv', 'field-helpers-summary.json', 'flow-bodies.tsv', 'flow-cases-sample.tsv', 'flow-controls.tsv', 'flow-coverage.tsv', 'flow-summary.json', 'newtype-tuples-bodies.tsv', 'newtype-tuples-cases-sample.tsv', 'newtype-tuples-controls.tsv', 'newtype-tuples-coverage.tsv', 'newtype-tuples-summary.json', 'signed-action-bodies.tsv', 'signed-action-cases-sample.tsv', 'signed-action-controls.tsv', 'signed-action-coverage.tsv', 'signed-action-fields.tsv', 'signed-action-summary.json', 'summary.json'])
             self.assertEqual(names, sorted(p.name for p in FOLDER.iterdir()
                                            if p.name not in ("README.md", "MANIFEST.sha256")))
             for name in names:
