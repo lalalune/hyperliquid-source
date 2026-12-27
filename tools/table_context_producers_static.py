@@ -20,6 +20,21 @@ are computed over the same normalized disassembly the exports carry.
 
 from __future__ import annotations
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import bisect
 import hashlib
 import json
@@ -105,7 +120,7 @@ def _owner(starts, fdes, va):
 
 def _census(data, secs, fdes, starts, targets, rows_of):
     """Validated direct-E8 census: {target: [(site, caller_start)]}."""
-    text = next(s for s in secs if s["name"] == ".text")
+    text = _next_required((s for s in secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
     raw = {t: [] for t in targets}
@@ -160,7 +175,7 @@ def _store450_census(data, secs, fdes, starts, rows_of):
     validated against the decoded rows of their containing FDE, so byte
     patterns inside other instructions never count.
     """
-    text = next(s for s in secs if s["name"] == ".text")
+    text = _next_required((s for s in secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
     disp = struct.pack("<i", 0x450)
