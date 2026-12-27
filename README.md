@@ -107,10 +107,10 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 [Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
-has 5,247 functions. After placement, 5,234 match #115. The [borrowed-row
-map](research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/)
-matches outside relocation fields (780 bytes), and 12 functions lack
-comparisons (54,109 bytes). This list includes dependency functions and
+has 5,247 functions. After placement, 5,235 match #115, including the
+[borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
+registered under Orderbook. Twelve functions still lack comparisons
+(54,109 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
 
 The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
@@ -132,8 +132,8 @@ from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-fou
 [New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
 resolve the other six padding differences and add 22 comparisons.
 The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
-add five exact comparisons. Across the full list, 4,857 unwind records match
-exactly and 390 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+add five exact comparisons. Across the full list, 4,858 unwind records match
+exactly and 389 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including one shared with EVM RPC. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

@@ -64,22 +64,41 @@
    "label": "L1Map::from_iter over references to the key and value of 24-byte rows: collect, stable sort by key, dedup, ring of at most 64 rows or bulk-built tree (0x2cfddf0)",
    "target_body_sha256": "ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7",
    "source": {
-    "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/bodies.bin",
-    "encoding": "binary",
+    "path": "research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/placed.bin",
     "offset": 0,
+    "encoding": "binary",
     "length": 780,
-    "body_sha256": "8010e1590dccb310fec66eb1b3044f7e1b63891f293e9d61b8017cf49377b28e"
+    "body_sha256": "ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7"
    },
-   "source_kind": "Independent Rust 1.95.0 harness, library crate with two codegen units",
+   "source_kind": "RE-006 Rust object with four direct and five GOT call displacements placed from the recorded #115 destinations",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "evidence": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
-   "relocations": {
-    "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/records.json",
+   "prior_candidate": {
+    "id": "node115-s1226-orderbook-01-2cfddf0",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 47177200,
+    "end": 47177980,
+    "label": "L1Map::from_iter over references to the key and value of 24-byte rows: collect, stable sort by key, dedup, ring of at most 64 rows or bulk-built tree (0x2cfddf0)",
+    "target_body_sha256": "ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7",
+    "source": {
+     "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 780,
+     "body_sha256": "8010e1590dccb310fec66eb1b3044f7e1b63891f293e9d61b8017cf49377b28e"
+    },
+    "source_kind": "Independent Rust 1.95.0 harness, library crate with two codegen units",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "evidence": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   }
  ]
