@@ -11,6 +11,7 @@ PACKET = ROOT / "research/work-items/RE-012-i3927-relocation-audit"
 
 class NodeRuntimeRelocationAudit115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'offline.log', 'records.json', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
