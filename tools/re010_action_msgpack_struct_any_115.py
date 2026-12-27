@@ -33,6 +33,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1077,7 +1102,7 @@ def fmt(v):
     if isinstance(v, tuple):
         return '(' + ','.join(fmt(x) for x in v) + ')'
     if isinstance(v, int):
-        return hex(v) if v > 9 else str(v)
+        return _hex_strict(v) if v > 9 else str(v)
     if v is None:
         return '-'
     return str(v)
@@ -1164,10 +1189,10 @@ def generate(out_dir, data=None):
     for c in copies:
         raw = img.read(c.start, c.end - c.start)
         pads = sorted({s[2] for s in c.sites if s[2]})
-        lines.append('\t'.join([c.label, hex(c.start), hex(c.end), str(c.end - c.start), str(len(c.insns)),
-                                hashlib.sha256(raw).hexdigest(), hex(c.marker_va), hex(c.ext_va),
-                                hex(c.lsda or 0), ','.join(hex(p) for p in pads)]
-                               + [hex(c.by_role[r]) for r in ROLES]
+        lines.append('\t'.join([c.label, _hex_strict(c.start), _hex_strict(c.end), str(c.end - c.start), str(len(c.insns)),
+                                hashlib.sha256(raw).hexdigest(), _hex_strict(c.marker_va), _hex_strict(c.ext_va),
+                                _hex_strict(c.lsda or 0), ','.join(_hex_strict(p) for p in pads)]
+                               + [_hex_strict(c.by_role[r]) for r in ROLES]
                                + [','.join(f'{s:#x}={SLOTS[s][0]}->{c.slot_targets[s]:#x}' for s in sorted(c.slots))]))
     (out / 'copies.tsv').write_text('\n'.join(lines) + '\n')
 
@@ -1175,10 +1200,10 @@ def generate(out_dir, data=None):
     lines = ['table\ttag\t' + '\t'.join(f'{c.label}_arm_off' for c in copies) + '\tsame']
     for t in range(MARKER_TABLE_LEN):
         offs = [c.marker_arms[t] - c.start for c in copies]
-        lines.append(f'marker\t{t:#04x}\t' + '\t'.join(hex(o) for o in offs) + f'\t{int(len(set(offs)) == 1)}')
+        lines.append(f'marker\t{t:#04x}\t' + '\t'.join(_hex_strict(o) for o in offs) + f'\t{int(len(set(offs)) == 1)}')
     for t in range(EXT_TABLE_LEN):
         offs = [c.ext_arms[t] - c.start for c in copies]
-        lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + '\t'.join(hex(o) for o in offs)
+        lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + '\t'.join(_hex_strict(o) for o in offs)
                      + f'\t{int(len(set(offs)) == 1)}')
     (out / 'tables.tsv').write_text('\n'.join(lines) + '\n')
     ud2 = [i.va - base.start for i in base.insns if i.op == 'ud2']
@@ -1206,7 +1231,7 @@ def generate(out_dir, data=None):
         if i % CASE_STRIDE and want[0][0] not in RARE_KINDS:
             continue
         listed += 1
-        lines.append('\t'.join([str(i), inp.hex() or '-', fmt(peek) if peek else '-', hex(depth), str(flag),
+        lines.append('\t'.join([str(i), inp.hex() or '-', fmt(peek) if peek else '-', _hex_strict(depth), str(flag),
                                 fmt(knob), fmt(want[0]), fmt(want[1]) or '-', fmt(want[2])]
                                + ['ok' if g else 'MISMATCH' for g in got_all]))
     (out / 'cases.tsv').write_text('\n'.join(lines) + '\n')
@@ -1249,11 +1274,11 @@ def generate(out_dir, data=None):
 
     summary = {
         'binary_sha256': SHA256,
-        'copies': [hex(c.start) for c in copies],
+        'copies': [_hex_strict(c.start) for c in copies],
         'function_bytes': FUNC_SIZE,
         'instructions_per_copy': len(base.insns),
         'copies_same_shape': True,
-        'any_helper_targets': sorted(hex(t) for t in any_targets),
+        'any_helper_targets': sorted(_hex_strict(t) for t in any_targets),
         'marker_table_entries': MARKER_TABLE_LEN,
         'marker_arm_groups': len(arm_groups),
         'marker_tags_to_ud2': len(unreachable_tags),
