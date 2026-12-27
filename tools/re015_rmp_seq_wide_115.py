@@ -126,6 +126,15 @@ class BMachine(vd.CaseMachine):
 
 def model_b(c, row, mut=frozenset()):
     """Predicted (appended bytes, result words or None for Ok, ordered events, boundary) of one stride-8 body case."""
+    # Elements are qword words and the fault is an event index:
+    # bool/float/wide spellings alias or diverge from the
+    # machine's qword log instead of naming a case.
+    if any(type(w) is not int or not 0 <= w <= M64
+           for w in c["words"]):
+        fail("case words must be exact qword ints")
+    if c["fault"] is not None and (
+            type(c["fault"]) is not int or c["fault"] < 0):
+        fail("case fault must be None or an exact non-negative int")
     p = {"out": b"", "result": None, "events": [], "boundary": None}
     if vd.is_ext(c["name"], mut):
         p["result"] = (vd.EXT_TAG if "ext-tag" not in mut else vd.ERR_TAG, row["msg"][0],
