@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Extract a bounded #115 loader-linked result-to-path selection trace."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -379,7 +387,7 @@ def selected_windows(data, secs, specs=None):
     specs = WINDOWS if specs is None else specs
     rows = []
     for label, scope, va, expected in specs:
-        pin = bytes.fromhex(expected)
+        pin = strict_fromhex(expected)
         require(scope in ('new', 'context') and bool(pin), 'invalid window specification')
         raw = read_va(data, secs, va, len(pin), True)
         require(raw == pin, 'selected bytes changed: ' + label)
@@ -436,7 +444,7 @@ def selected_edges(data, secs, specs=None, windows=None):
         raw, target = decode_edge(data, secs, va, kind)
         require(target == expected, 'selected target changed: ' + label)
         spans = [s for _, s, start, pattern in windows if s == scope and
-                 start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))]
+                 start <= va and va + len(raw) <= start + len(strict_fromhex(pattern))]
         require(bool(spans), 'transfer is outside selected windows: ' + label)
         rows.append({'label': label, 'scope': scope, 'kind': kind, 'site_va': hex(va),
                      'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
@@ -447,7 +455,7 @@ def selected_edges(data, secs, specs=None, windows=None):
 def selected_fields(data, secs, fields=None, windows=None):
     fields = FIELDS if fields is None else fields
     windows = WINDOWS if windows is None else windows
-    spans = [(start, start + len(bytes.fromhex(pin))) for _, _, start, pin in windows]
+    spans = [(start, start + len(strict_fromhex(pin))) for _, _, start, pin in windows]
     rows, values = [], {}
     for label, va, offset, width in fields:
         require(label not in values and width in (1, 2, 4, 8) and offset >= 0,
@@ -598,7 +606,7 @@ def join_unwind_calls(edges, exceptions, functions):
         require(len(candidates) <= 1, 'overlapping LSDA call-site rows')
         if candidates:
             row = candidates[0]
-            require(site + len(bytes.fromhex(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
+            require(site + len(strict_fromhex(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
                     'call instruction crosses LSDA row')
             status = 'matched'
             landing, action = row['landing_va'], str(row['action'])
