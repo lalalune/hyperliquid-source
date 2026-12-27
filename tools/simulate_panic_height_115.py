@@ -22,6 +22,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -161,7 +172,7 @@ def immediate_compares(data, disp):
                 continue
             imm = code[d + 4]
             counts[imm] = counts.get(imm, 0) + 1
-    return {hex(k): v for k, v in sorted(counts.items())}
+    return strict_dict_comp(((hex(k)), (v)) for k, v in (sorted(counts.items())))
 
 
 def location(data, va):
@@ -191,14 +202,14 @@ def bind(data, fdes):
     owners = sorted({frame(fdes, v) for v in refs})
     if len(refs) != 6 or owners != sorted(CHECK_FUNCTIONS):
         raise ValueError('Location reference census changed')
-    stores = {hex(d): [hex(v) for v in field_stores(data, d)] for d in STOP_A + STOP_B + SELECTOR}
+    stores = strict_dict_comp(((hex(d)), ([hex(v) for v in field_stores(data, d)])) for d in (STOP_A + STOP_B + SELECTOR))
     expect = {'0x39a8': ['0x55f27c2'], '0x39b0': ['0x2addc04', '0x2cc1ced', '0x3c1296f', '0x55f27d1'],
               '0x4518': [], '0x4520': [], '0xb9a': ['0x2fc32ad'], '0x170a': []}
     if stores != expect:
         raise ValueError('store census changed')
     if frame(fdes, 0x55f27c2) != 0x55ea030 or frame(fdes, 0x2fc32ad) != 0x2fc21d0:
         raise ValueError('store owner changed')
-    compares = {hex(d): immediate_compares(data, d) for d in SELECTOR}
+    compares = strict_dict_comp(((hex(d)), (immediate_compares(data, d))) for d in (SELECTOR))
     if set(compares['0xb9a']) != {'0x2', '0x3'} or set(compares['0x170a']) != {'0x2', '0x3'}:
         raise ValueError('selector compare census changed')
     return {
