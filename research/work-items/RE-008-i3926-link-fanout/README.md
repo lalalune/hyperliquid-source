@@ -68,12 +68,19 @@ v0 names and LLVM inline threshold 150. The probe retains the addressed and
 unbounded send consumers and derives Clone for the message. It compiles
 objects only. It reads the target after compilation.
 
-The object is **1,044 bytes versus 1,050**. The common span differs at 250
+The original direct-literal object is **1,044 bytes versus 1,050**. The common span differs at 250
 offsets, 221 outside ten four-byte object relocation fields. The first such
 difference is at +0x16. The cleanup at +0x3e8 lacks a separate panic call.
-The unwind ranges differ. No operand placement, registry entry or gate
-change is claimed. Reproducing that cleanup and register allocation, the
-linked destinations and the complete unwind remains open.
+The unwind ranges differ. The default measurement retains this result.
+
+Putting the same initializer in the inlined `timed` constructor reproduces
+the missing cleanup call. Two fresh builds gave the same 1,050-byte object,
+matching parsed unwind records and all seven exception sites. The
+[unwind comparison](../RE-002-i11364-unwind-sweep-link-fanout/README.md)
+checks the full body and records 188 remaining fixed differences in the
+first 296 bytes. No operand placement, code-window credit or gate change.
+The Python suite runs the Rust channel test with the constructor and
+requires the named test to pass, in addition to checking the model replay.
 
 ## Offline reproduction
 
@@ -88,6 +95,8 @@ sha256sum -c "$p/MANIFEST.sha256"
 python3 -B "$p/routes.py" | diff -u "$p/routes.log" -
 sh "$p/controls.sh"
 python3 -B "$p/measure.py" | diff -u "$p/comparison.log" -
+u=research/work-items/RE-002-i11364-unwind-sweep-link-fanout
+python3 -B "$u/verify.py" --rebuild | diff -u "$u/offline.log" -
 python3 -B tests/test_link_fanout_115.py
 ```
 

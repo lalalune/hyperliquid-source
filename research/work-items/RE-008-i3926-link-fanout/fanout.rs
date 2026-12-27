@@ -15,12 +15,17 @@ impl Clone for link::Timed {
 pub mod table {
     include!("../RE-008-node115-traced-link-send/harness/net/src/table.rs");
 
-    #[inline(never)]
-    pub fn broadcast(this: &Links, frame: Frame) {
-        let message = Timed {
+    #[inline(always)]
+    fn timed(frame: Frame) -> Timed {
+        Timed {
             frame,
             at: Instant::now(),
-        };
+        }
+    }
+
+    #[inline(never)]
+    pub fn broadcast(this: &Links, frame: Frame) {
+        let message = timed(frame);
         for (&to, link) in &this.links {
             push(&link.sender, message.clone(), this.traced.contains(&to));
         }

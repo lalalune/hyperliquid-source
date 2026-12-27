@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as u
 
 
-def build():
+def build(constructor=False):
     (ROOT / "work").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="frame-", dir=ROOT / "work"))
     out = work / "harness"
@@ -43,8 +43,17 @@ def build():
     replace(net / "link.rs", "pub struct Timed", "#[derive(Clone)]\npub struct Timed")
     source = (HERE / "fanout.rs").read_text()
     function = source.split("pub mod table {", 1)[1].split("\n}", 1)[0]
+    helper, broadcast = function.split("    #[inline(never)]")
+    helper = helper[helper.index("    #[inline(always)]"):]
+    broadcast = "    #[inline(never)]" + broadcast
+    if constructor:
+        function = helper + broadcast
+    else:
+        # Recreate the original unsuccessful build from the same initializer.
+        literal = helper.split("-> Timed {", 1)[1].rsplit("}", 1)[0].strip()
+        function = broadcast.replace("let message = timed(frame);", "let message = " + literal + ";")
     with (net / "table.rs").open("a") as f:
-        f.write("\n" + textwrap.dedent(function[function.index("    #[inline(never)]"):]) + "\n")
+        f.write("\n" + textwrap.dedent(function) + "\n")
     env = dict(os.environ, CARGO_INCREMENTAL="0", CARGO_NET_OFFLINE="true",
                CARGO_PROFILE_RELEASE_CODEGEN_UNITS="4", RUSTFLAGS="-Csymbol-mangling-version=v0")
 
