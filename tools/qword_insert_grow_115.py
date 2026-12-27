@@ -129,6 +129,11 @@ def allocation_bytes(new_capacity_elements):
     """
     if type(new_capacity_elements) is not int:
         raise QwordInsertGrowError("capacity must be an exact integer")
+    # Capacities here cap at MAX_ELEMENTS: above it the
+    # capacity*8 byte count wrapped mod 2**64 (2**61
+    # elements reported a 0-byte allocation).
+    if not 0 <= new_capacity_elements <= MAX_ELEMENTS:
+        raise QwordInsertGrowError("capacity outside [0, maximum]")
     return (new_capacity_elements * 8) & QWORD_MASK
 
 
