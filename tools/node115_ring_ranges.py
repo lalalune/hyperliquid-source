@@ -4,6 +4,17 @@
 Independently authored, MIT. Python 3.10+ standard library plus the repository's
 stdlib ELF/FDE readers. No target execution, disassembler subprocess or network.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -314,7 +325,7 @@ def inspect(data):
     """
     image = Image(data)
     frame = image.frame(START, END)
-    require({k: frame[k] for k in FDE} == FDE, 'Function FDE identity changed')
+    require(strict_dict_comp(((k), (frame[k])) for k in (FDE)) == FDE, 'Function FDE identity changed')
     require(frame['fde_record']['bytes'] == '10000000b01b070044507b016f00000000000000', 'FDE bytes changed')
     require(frame['cie_record']['bytes'] == '1400000000000000017a5200017810011b0c070890010000', 'CIE bytes changed')
     body = image.read(START, END - START)
