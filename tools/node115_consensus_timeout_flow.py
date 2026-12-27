@@ -656,6 +656,12 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x10, 0x11, 0x28, 0x29) and not rep and not repne:
+            reg, rm = modrm(True)
+            name = {(0x10, False): "movups", (0x10, True): "movupd", (0x11, False): "movups", (0x11, True): "movupd", (0x28, False): "movaps", (0x28, True): "movapd", (0x29, False): "movaps", (0x29, True): "movapd"}[(two, opsize)]
+            if two in (0x10, 0x28):
+                return finish(name, ("x", reg), rm, 16)
+            return finish(name, rm, ("x", reg), 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1248,6 +1254,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("movaps", "movups", "movapd", "movupd"):
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = self.vector(row.b)
+            else:
+                self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
         else:
             self.step_vector(row, op)
         return row.next
