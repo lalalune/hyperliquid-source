@@ -136,15 +136,15 @@ def map_references(data):
     hits = []
     for m in re.finditer(rb'[\x48\x4c][\x8b\x8d][\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
-        if base + i + 7 + struct.unpack_from('<i', code, i + 3)[0] in targets:
+        if i + 7 <= len(code) and base + i + 7 + struct.unpack_from('<i', code, i + 3)[0] in targets:
             hits.append(base + i)
     for m in re.finditer(rb'\xf0\x48\x0f\xb1[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
-        if base + i + 9 + struct.unpack_from('<i', code, i + 5)[0] in targets:
+        if i + 9 <= len(code) and base + i + 9 + struct.unpack_from('<i', code, i + 5)[0] in targets:
             hits.append(base + i)
     for m in re.finditer(rb'\x48\xc7\x05', code):
         i = m.start()
-        if base + i + 11 + struct.unpack_from('<i', code, i + 3)[0] in targets:
+        if i + 11 <= len(code) and base + i + 11 + struct.unpack_from('<i', code, i + 3)[0] in targets:
             hits.append(base + i)
     return sorted(hits)
 
