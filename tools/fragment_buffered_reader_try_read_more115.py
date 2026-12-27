@@ -180,6 +180,14 @@ make verify/test/catalogue-check in a tooled environment is still
 owed upstream.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import random
@@ -340,7 +348,7 @@ def make_file_reader(script):
             return b"", scratch_offset, Status(0, None)
         entry = script[pos[0]]
         pos[0] += 1
-        data = bytes.fromhex(entry["bytes"])
+        data = strict_fromhex(entry["bytes"])
         # A real Read returns at most n bytes; a scripted entry that
         # carries more than n is capped, like a longer file.
         data = data[:n]
@@ -557,7 +565,7 @@ def _run_scenario(p):
     output dict (the same shape replay_case recomputes)."""
     _require_fields('FragmentBufferedReader', '_jsonable', 'make_file_reader', 'make_foreign_unmark', 'try_read_more')
     reader = FragmentBufferedReader(
-        buffer=bytes.fromhex(p["buffer"]),
+        buffer=strict_fromhex(p["buffer"]),
         buffer_offset=p.get("buffer_offset"),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
         eof_offset=p.get("eof_offset", 0),
