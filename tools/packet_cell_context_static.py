@@ -94,6 +94,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -507,7 +532,7 @@ def read(va, data, size=None):
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def check(condition, message):
@@ -533,8 +558,8 @@ def owners(data):
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
-        records[role] = {'start': hex(start), 'end': hex(end),
-                         'file_offset': hex(offset),
+        records[role] = {'start': _hex_strict(start), 'end': _hex_strict(end),
+                         'file_offset': _hex_strict(offset),
                          'bytes': end - start, 'sha256': digest}
     return records
 
@@ -549,7 +574,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = {_hex_strict(va): expected for va, expected in rows}
     return records
 
 
@@ -601,8 +626,8 @@ def slots(data):
         rows = rela.get(slot)
         check(bool(rows), f'slot {name} {slot:#x} has no relocation')
         typ, sym, add = rows[0]
-        record = {'slot': hex(slot), 'type': typ,
-                  'target': hex(add) if typ == 8 else None}
+        record = {'slot': _hex_strict(slot), 'type': typ,
+                  'target': _hex_strict(add) if typ == 8 else None}
         if name in SLOT_TARGETS:
             check(typ == 8 and add == SLOT_TARGETS[name],
                   f'slot {name} target mismatch')
@@ -636,7 +661,7 @@ def location_at(data, rel, va):
         return None
     if text.endswith('.rs') and all(32 <= ord(c) < 127
                                     for c in text):
-        return {'record': hex(va), 'file': text,
+        return {'record': _hex_strict(va), 'file': text,
                 'line': line, 'col': col}
     return None
 
@@ -655,7 +680,7 @@ def scoped_location_census(data):
     check(len(found) == 1,
           f'scoped.rs location census: {len(found)} records')
     loc = found[0]
-    check(loc['record'] == hex(SCOPED_LOCATION_RECORD),
+    check(loc['record'] == _hex_strict(SCOPED_LOCATION_RECORD),
           'scoped.rs location record moved')
     check(loc['line'] == 60 and loc['col'] == 9,
           'scoped.rs location is not 60:9')
@@ -680,9 +705,9 @@ def panic_message(data):
           'stub does not reference the panic message')
     check(SCOPED_LOCATION_RECORD in targets,
           'stub does not reference the scoped location')
-    return {'va': hex(PANIC_MESSAGE_VA),
+    return {'va': _hex_strict(PANIC_MESSAGE_VA),
             'len': PANIC_MESSAGE_LEN, 'text': text,
-            'stub_lea_targets': [hex(t) for t in targets]}
+            'stub_lea_targets': [_hex_strict(t) for t in targets]}
 
 
 def text_section(data):
@@ -724,7 +749,7 @@ def spawn_census(data):
         i = j + 1
     check(sorted(hits) == EXPECTED_SPAWNS,
           'spawn inc census mismatch: '
-          f'{[hex(x) for x in sorted(hits)]}')
+          f'{[_hex_strict(x) for x in sorted(hits)]}')
     records = []
     for start in EXPECTED_SPAWNS:
         f = by_start[start]
@@ -740,10 +765,10 @@ def spawn_census(data):
         check(len(stub_calls) == 1,
               f'spawn {start:#x} stub calls {len(stub_calls)}')
         records.append({
-            'start': hex(start), 'end': hex(f['end']),
+            'start': _hex_strict(start), 'end': _hex_strict(f['end']),
             'bytes': f['end'] - start, 'sha256': sha(body),
-            'inc_site': hex(hits[start][0]),
-            'stub_call_site': hex(stub_calls[0]),
+            'inc_site': _hex_strict(hits[start][0]),
+            'stub_call_site': _hex_strict(stub_calls[0]),
         })
     return records
 
@@ -770,15 +795,15 @@ def payload_drop_census(data):
         starts &= set(grouped[name])
     check(sorted(starts) == EXPECTED_PD,
           'payload drop census mismatch: '
-          f'{[hex(x) for x in sorted(starts)]}')
+          f'{[_hex_strict(x) for x in sorted(starts)]}')
     records = []
     for start in EXPECTED_PD:
-        row = {'start': hex(start)}
+        row = {'start': _hex_strict(start)}
         for name in PD_PATTERNS:
             sites = grouped[name][start]
             check(len(sites) == 1,
                   f'pd {start:#x} {name} count {len(sites)}')
-            row[name] = hex(sites[0])
+            row[name] = _hex_strict(sites[0])
         records.append(row)
     return records
 
@@ -791,8 +816,8 @@ _JUMP = re.compile(r'^j[a-z]+\s+([0-9a-f]+)\s')
 
 def objdump_range(data, start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
@@ -823,10 +848,10 @@ def audit_call_site(data, owner_start, owner_end, site, spawn):
         check(not (xor_va + 3 <= target <= site),
               f'jump into audited window at {site:#x}: '
               f'target {target:#x}')
-    return {'spawn': hex(spawn), 'site': hex(site),
-            'owner_start': hex(owner_start),
-            'owner_end': hex(owner_end),
-            'xor_r9_site': hex(xor_va), 'r9_null': True}
+    return {'spawn': _hex_strict(spawn), 'site': _hex_strict(site),
+            'owner_start': _hex_strict(owner_start),
+            'owner_end': _hex_strict(owner_end),
+            'xor_r9_site': _hex_strict(xor_va), 'r9_null': True}
 
 
 def call_site_census(data):
@@ -907,8 +932,8 @@ def decrement_census(data):
     check(slot_sites == [0x5c82d46],
           f'decrement slot call sites: {slot_sites}')
     return {'direct_calls': 0,
-            'slot': hex(SLOTS['scope_decrement']),
-            'slot_call_sites': [hex(s) for s in slot_sites],
+            'slot': _hex_strict(SLOTS['scope_decrement']),
+            'slot_call_sites': [_hex_strict(s) for s in slot_sites],
             'sole_caller': 'scope_panic_stub'}
 
 
