@@ -535,7 +535,18 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-node115-l1map-insert-rows/verify.py --rebuild --controls', 'rebuilt 8 bodies equal to bodies.bin', '0x2dbff30 1954 bytes 1862 raw equal 23 fields 76 lsda', '0x2eedb70 1152 bytes 1104 raw equal 13 fields 36 lsda', '0x3cd9ee0 1675 bytes 1593 raw equal 22 fields 76 lsda', '0x3cda570 2075 bytes 1985 raw equal 24 fields 108 lsda', '0x3ce1b50 2175 bytes 2081 raw equal 25 fields 76 lsda', '0x4dc5680 1099 bytes 1062 raw equal 11 fields 40 lsda', '0x4dd8960 1361 bytes 1312 raw equal 14 fields 36 lsda', '0x5ba49a0 682 bytes 641 raw equal 12 fields 48 lsda', 'verified 8 functions 12173 bytes', 'controls rejected: 54 not applicable: 18', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
