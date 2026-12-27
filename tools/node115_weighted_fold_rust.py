@@ -46,6 +46,14 @@ def evaluate(image,status,basis,first,second):
   m.step()
  raise ValueError('step bound')
 def model(status,basis,first,second):
+ # Status/basis/weights are u64 register values: unchecked, a
+ # negative weight cancelled a real one and a wide basis
+ # widened the 2/3 threshold past any u64 basis, spelling
+ # verdicts the checked fold never returns.
+ if type(first) not in (list,tuple) or type(second) not in (list,tuple) or any(
+  type(v) is not int or not 0<=v<=cpu.U64
+  for v in (status,basis,*first,*second)):
+  raise ValueError('fold operands must be exact u64 values')
  total=sum(first)+sum(second)
  return str(int(total<=cpu.U64 and status==1 and 2*total<3*basis))
 
