@@ -14,6 +14,17 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-wide-byte-select'
@@ -499,7 +510,7 @@ def verify_manifest(packet):
     if {p.name for p in packet.iterdir()} != LOCAL_FILES | {'MANIFEST.sha256'}:
         raise ValueError('packet file whitelist changed')
     seen = set()
-    for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (packet / 'MANIFEST.sha256')._evidence_lines(read_text()):
         want, separator, name = line.partition('  ')
         if (separator != '  ' or name not in LOCAL_FILES | SOURCE_FILES or name in seen
                 or len(want) != 64 or any(c not in '0123456789abcdef' for c in want)):
