@@ -233,8 +233,14 @@ def prior_ranges():
         try:
             with open(rec_path) as f:
                 collect_ranges(json.load(f), priors)
-        except Exception:
-            continue
+        except Exception as exc:
+            # A corrupt/unreadable prior records.json was silently
+            # skipped, so its claimed ranges vanished from the
+            # disjointness check and an overlapping packet passed
+            # as disjoint. Surface it instead of masking it.
+            raise ValueError(
+                "prior records unreadable: %s: %s" % (rec_path, exc)
+            ) from exc
     return priors, len(seen_slugs)
 
 
