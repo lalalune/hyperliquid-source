@@ -902,7 +902,7 @@ def tsv(header, rows):
 
 
 def json_bytes(value):
-    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+    return (json.dumps(value, indent=2, ensure_ascii=True, sort_keys=True) + "\n").encode("ascii")
 
 
 def analyze(data):
