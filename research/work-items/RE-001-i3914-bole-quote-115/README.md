@@ -244,3 +244,33 @@ breaks the comparison. The Rust method simulates the state changes for
 an already selected reserve and account. Container allocation, tree
 storage, inflow checks, elapsed time and multiple positions remain
 outside that implementation. This replay gives no byte identity credit.
+
+## Two calls sharing a temporary account and reserves
+
+[sequence.py](sequence.py) drives 0x55defd0 from its actual parent
+[0x55ded30, 0x55defc5). The [assets comparison](../RE-010-node115-wei-pair-closure-sum/)
+already covers the parent body. This replay tests behavior inside both
+invocations of the closure and their interaction. There is no change
+to component ownership. The capture is the same for op 3 at 0x55dedca
+and op 0 at 0x55dedd9. The caller begins with a borrowed account and an
+empty override. The reserve lookup now goes through both levels of the
+override chain. Growth of the temporary container follows 0x4561220,
+0x43bc4b0 and 0x43bd550 down to the allocation hook.
+
+The [outputs](sequence.txt) index [outflow.txt](outflow.txt) from zero.
+The original operation column selects the side with the fixture index,
+caps and carried balance. Every sequence then tries withdrawal followed
+by borrowing. RAX returns the withdrawal, RDX the sum. At index 168
+the standalone borrow is 137. After a withdrawal of 156 the second
+operation borrows just 1, yielding (156, 157). Of 504 trials, 34 move
+both amounts, 342 only withdraw and 128 move neither. All inputs stay
+unchanged and every temporary allocation is released. The overflow
+branch at 0x55dee78 saturates by inspection. None of these pairs reaches
+it. The disabled, blocked and missing-token controls return two zeros.
+Changing the operation order, addition or second return register breaks
+the comparison.
+
+Run `python3 -B "$q/sequence.py"` and the same crate test for
+[sequence.log](sequence.log). The Rust projection takes the resolved
+reserve by value. The two modes, one-position and equal-time limits
+of the in-place trial still apply.

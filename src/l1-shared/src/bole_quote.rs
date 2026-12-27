@@ -380,6 +380,19 @@ impl SingleTokenAccount {
         )
     }
 
+    /// Withdrawal and total available outflow at 0x55ded30. The two
+    /// simulations share local state. Only the two amounts escape.
+    pub fn preview_same_time(
+        mut self,
+        mut reserve: Reserve,
+        mode: BoleSimulationMode,
+        access: BoleAccess,
+    ) -> (u64, u64) {
+        let withdrawn = self.simulate_same_time(&mut reserve, Outflow::Withdraw, mode, access);
+        let borrowed = self.simulate_same_time(&mut reserve, Outflow::Borrow, mode, access);
+        (withdrawn, withdrawn.saturating_add(borrowed))
+    }
+
     /// In-place outflow at 0x55defd0 with a resolved reserve. The caller
     /// supplies the override when present. Denied, empty and refused
     /// quotes all leave the account and reserve unchanged and return zero.
