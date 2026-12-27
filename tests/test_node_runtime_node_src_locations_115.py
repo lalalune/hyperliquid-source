@@ -17,6 +17,8 @@ import byte_progress  # noqa: E402
 
 class NodeSrcLocations115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-node-src-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'locations.py', 'offline.log', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/node/Cargo.toml', 'probe-src/node/src/abci_latency_sampler.rs', 'probe-src/node/src/abci_stream.rs', 'probe-src/node/src/artifact.rs', 'probe-src/node/src/aux.rs', 'probe-src/node/src/channel.rs', 'probe-src/node/src/connections.rs', 'probe-src/node/src/evm_kvs.rs', 'probe-src/node/src/firewall_ips.rs', 'probe-src/node/src/gossip_config.rs', 'probe-src/node/src/gossip_rpc.rs', 'probe-src/node/src/gossip_rpc_client.rs', 'probe-src/node/src/group_and_seq_sampler.rs', 'probe-src/node/src/hl_node.rs', 'probe-src/node/src/lib.rs', 'probe-src/node/src/local_abci_state.rs', 'probe-src/node/src/node.rs', 'probe-src/node/src/node_port.rs', 'probe-src/node/src/nv_stream.rs', 'probe-src/node/src/startup.rs', 'probe-src/node/src/stream_msg.rs', 'probe-src/node/src/utils.rs', 'probe-src/node/src/visor_time_lock.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
