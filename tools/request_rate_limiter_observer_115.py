@@ -159,12 +159,16 @@ def rip_target(data, va, prefix, length):
 
 def relative_relocations(data):
     rel = {}
+    seen = set()
     for sec in sections(data):
-        if sec['type'] != 4:
+        if sec['type'] != 4 or sec['name'] != '.rela.dyn':
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+            if va in seen:
+                raise ValueError(f'duplicate relocation offset {va:#x}')
+            seen.add(va)
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
