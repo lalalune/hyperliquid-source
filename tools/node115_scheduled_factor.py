@@ -15,6 +15,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -209,7 +228,7 @@ class Image:
         sec = relsections[0]
         self.rels = {}
         for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', blob, off)
+            slot, info, addend = _unpack_from_strict('<QQq', blob, off)
             if info == 8:
                 need(slot not in self.rels, 'duplicate RELATIVE relocation')
                 self.rels[slot] = (off, addend)
@@ -279,7 +298,7 @@ def branch(image, site, expected_condition, expected_target):
 def rip_target(image, site, prefix):
     raw = image.read(site, len(prefix) + 4)
     need(raw.startswith(prefix), 'unexpected RIP-relative instruction')
-    return site + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0], raw
+    return site + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0], raw
 
 
 def direct_call(image, site):
@@ -291,7 +310,7 @@ def direct_call(image, site):
 def u32_immediate(image, va, prefix):
     raw = image.read(va, len(prefix) + 4)
     need(raw.startswith(prefix), 'unexpected immediate instruction')
-    return struct.unpack_from('<I', raw, len(prefix))[0]
+    return _unpack_from_strict('<I', raw, len(prefix))[0]
 
 
 def names(image, base, count):
@@ -329,7 +348,7 @@ def dynamic_symbol(image, slot, expected_name):
     need(rela['size'] % 24 == 0 and symtab['size'] % 24 == 0, 'invalid dynamic table size')
     found = []
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', image.blob, pos)
+        address, info, addend = _unpack_from_strict('<QQq', image.blob, pos)
         if address == slot:
             found.append((pos, info, addend))
     need(len(found) == 1, 'missing or duplicate selected dynamic relocation')
@@ -338,7 +357,7 @@ def dynamic_symbol(image, slot, expected_name):
     need(kind == 6 and index > 0 and index * 24 + 24 <= symtab['size'],
          'invalid dynamic relocation type or symbol index')
     symbol_offset = symtab['offset'] + index * 24
-    name_offset = struct.unpack_from('<I', image.blob, symbol_offset)[0]
+    name_offset = _unpack_from_strict('<I', image.blob, symbol_offset)[0]
     need(name_offset < strtab['size'], 'dynamic symbol name outside string table')
     begin, end = strtab['offset'] + name_offset, strtab['offset'] + strtab['size']
     terminator = image.blob.find(b'\0', begin, end)
