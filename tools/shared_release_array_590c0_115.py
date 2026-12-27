@@ -102,13 +102,13 @@ def dispose_string(string):
     # one, skipping its sized delete, or invent the capacity.
     if type(string) is not tuple or not string \
             or type(string[0]) is not str:
-        raise ValueError("string field is not a pair: %r" % (string,))
+        raise ValueError("string field is not a pair")
     if string[0] == "short":
         if len(string) != 1:
-            raise ValueError("string field is not a pair: %r" % (string,))
+            raise ValueError("string field is not a pair")
         return "skip_short_string"
     if string[0] != "heap" or len(string) != 2:
-        raise ValueError("unknown string field kind %r" % (string[0],))
+        raise ValueError("unknown string field kind")
     # Heap capacity is a qword; the sized delete is capacity + 1
     # in wrapping 64-bit arithmetic.
     capacity = _exact(string[1], "capacity", MASK64)
@@ -174,7 +174,7 @@ def release_array(holder, single_threaded=True):
                 or (string[0] == "short" and len(string) != 1) \
                 or (string[0] == "heap" and len(string) != 2) \
                 or string[0] not in ("short", "heap"):
-            raise ValueError("string field is not a pair: %r" % (string,))
+            raise ValueError("string field is not a pair")
         if string[0] != "short":
             _exact(string[1], "capacity", MASK64)
     ops = []
