@@ -31,6 +31,19 @@ import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
 from fee_schedule_sources_static import match, disp
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-finite'
 CALLEE = (0x3d3b6c0, 0x3d3bb55)
 CALLEE_SHA = 'e002601a62bf37864307fa8445d7778864f7b5b7cd0228be43bc529b5b66ad94'
@@ -229,7 +242,7 @@ def store_bases(asm):
     """Base registers of every memory-destination store in a native decode."""
     require(type(asm) is str, 'expected exact str disassembly')
     bases = set()
-    for line in asm.splitlines():
+    for line in _evidence_lines(asm):
         m = re.match(r'^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*\t(mov|movups|movaps|movsd|movq|add|sub|and|or|xor|inc|dec)\s+\w*\s*(?:PTR )?\[([a-z0-9]+)', line)
         if m:
             bases.add(m[2])
@@ -318,7 +331,7 @@ def generate(binary, output):
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
-        rows = [l for l in frames.splitlines() if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
+        rows = [l for l in _evidence_lines(frames) if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'callee': CALLEE, 'caller_state': (0x36a2429, 0x36a265e)}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
