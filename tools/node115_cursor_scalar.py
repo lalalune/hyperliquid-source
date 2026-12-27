@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Bind the node #115 cursor scalar reader, without executing the capture."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -74,7 +82,7 @@ def decode(body):
     """Decode only the exact instruction forms and immediates bound by this packet."""
     rows, pos, starts, targets = [], 0, set(), []
     for encoding, operation in INSTRUCTIONS:
-        expected = bytes.fromhex(encoding)
+        expected = strict_fromhex(encoding)
         actual = body[pos:pos + len(expected)]
         if actual != expected:
             raise ValueError('unknown or changed instruction at %#x' % (START + pos))
