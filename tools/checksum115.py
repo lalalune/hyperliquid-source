@@ -1376,7 +1376,7 @@ def generate(data, dest, count=CASE_COUNT, seed=CASE_SEED):
     """
     dest = _dest_path(dest)
     contents, result = _packet_contents(data, count, seed)
-    if dest.exists() and not dest.is_dir():
+    if (dest.exists() or dest.is_symlink()) and not dest.is_dir():
         raise ValueError(f'packet destination is not a directory: {dest}')
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in contents.items():
