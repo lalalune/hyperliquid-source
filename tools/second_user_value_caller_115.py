@@ -169,6 +169,8 @@ def read_va(data, va, size):
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return data[off:off + size]
 
 
@@ -223,8 +225,9 @@ def relocations(data):
     if type(data) is not bytes:
         raise ValueError('relocations requires exact bytes data')
     secs = [s for s in sections(data) if s['name'] == '.rela.dyn' and s['type'] == 4]
-    if len(secs) != 1 or secs[0]['size'] % 24:
-        raise ValueError('unsupported dynamic relocation section')
+    if len(secs) != 1 or secs[0]['size'] % 24 or secs[0]['offset'] < 0 \
+            or secs[0]['offset'] + secs[0]['size'] > len(data):
+        raise ValueError('truncated dynamic relocation section')
     body = data[secs[0]['offset']:secs[0]['offset'] + secs[0]['size']]
     found = {}
     for off, info, addend in struct.iter_unpack('<QQq', body):
@@ -317,6 +320,8 @@ def callers(data):
     if len(text) != 1:
         raise ValueError('expected one .text section')
     sec = text[0]
+    if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated .text section')
     body = data[sec['offset']:sec['offset'] + sec['size']]
     base = sec['address']
     found = {f: [] for f in CALLERS}
