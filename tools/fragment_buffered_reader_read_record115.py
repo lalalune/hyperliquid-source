@@ -192,6 +192,14 @@ in #5972. The sole in-repo caller of the fragment parser it
 drives, TryReadFragment, is this routine itself (0x5f02fdc).
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import ctypes
 import ctypes.util
 import hashlib
@@ -481,13 +489,13 @@ def make_try_read_fragment(script):
         entry = script[pos[0]]
         pos[0] += 1
         if entry.get("buffer_after") is not None:
-            reader.buffer = bytes.fromhex(entry["buffer_after"])
+            reader.buffer = strict_fromhex(entry["buffer_after"])
         if entry.get("end_offset_after") is not None:
             reader.end_of_buffer_offset = entry["end_offset_after"]
         if "recycled" in entry:
             reader.recycled = entry["recycled"]
         if entry.get("ok"):
-            fragment[0] = bytes.fromhex(entry.get("fragment", ""))
+            fragment[0] = strict_fromhex(entry.get("fragment", ""))
             frag_type[0] = entry["type"] & 0xFFFFFFFF
             drop_size[0] = entry.get("drop_size", 0)
             return True
@@ -732,7 +740,7 @@ def _fail(type=None, drop_size=None, type_untouched=False, **kw):
 
 
 def _as_bytes(v):
-    return v if isinstance(v, bytes) else bytes.fromhex(v)
+    return v if isinstance(v, bytes) else strict_fromhex(v)
 
 
 def _run_scenario(p):
