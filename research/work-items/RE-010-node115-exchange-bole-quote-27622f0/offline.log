@@ -1,0 +1,14 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x27622f0 find the user's bole, run the attempts on it, refuse when the raised amount breaks the hold total: 630 bytes, raw equal 592, outside fields 590/590, 590 byte changes rejected
+  +0x061 0x369a210 other body: node 434 bytes, build 93 (stand-in `user_bole`; the per-user lookup is matched elsewhere)
+  +0x0bf 0x2bb52a0 other body: node 5686 bytes, build 72 (stand-in `attempts`; only its boundary is modelled)
+  +0x0fa memcpy same import
+  +0x149 0x3bf4fa0 other body: node 378 bytes, build 81 (stand-in `hold_ok`; the hold total check is matched elsewhere)
+  +0x160 memcpy same import
+  +0x20a 0x635de30 defined outside the build
+  +0x247 0x2444fa0 other body: node 938 bytes, build 958 (BTreeMap IntoIter::dying_next with the same leaf and inner sizes, other block order in this build)
+  +0x264 0x2780be0 body equal outside its fields (187 bytes)
+  +0x26c 0x63f0a50 defined outside the build
+  +0x272 0x1680cab body equal outside its fields (20 bytes)

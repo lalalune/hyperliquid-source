@@ -1,0 +1,18 @@
+{
+ "title": "Quote of one operation on a user's bole with the hold check behind it (node #115 0x27622f0).",
+ "windows": [
+  {
+   "start": "0x27622f0",
+   "symbol": "6lookup5quote17",
+   "role": "find the user's bole, run the attempts on it, refuse when the raised amount breaks the hold total",
+   "label": "Exchange bole quote: look up the user's bole when none is given, quote one operation on it, then check the spot hold total against the new amount (0x27622f0)",
+   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 256 codegen units"
+  }
+ ],
+ "operands": {
+  "0x2bb52a0": "stand-in `attempts`; only its boundary is modelled",
+  "0x369a210": "stand-in `user_bole`; the per-user lookup is matched elsewhere",
+  "0x3bf4fa0": "stand-in `hold_ok`; the hold total check is matched elsewhere",
+  "0x2444fa0": "BTreeMap IntoIter::dying_next with the same leaf and inner sizes, other block order in this build"
+ }
+}

@@ -1,0 +1,157 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 41296624,
+   "end": 41297254,
+   "role": "find the user's bole, run the attempts on it, refuse when the raised amount breaks the hold total",
+   "symbol": "_ZN10hl_bole_l16lookup5quote17hc83512b1bcfd06adE",
+   "source_offset": 0,
+   "source_body_sha256": "1243f5ca43d39ddd821170dbed8433bfa2dc772cba16916cebdc6acaed075ab6",
+   "target_body_sha256": "541bda52d9b9f4847527b05b035b59183c14d8932f2c565eda40fdde48c5c031",
+   "relocations": [
+    {
+     "offset": 97,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 191,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 329,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 352,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 522,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 583,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 612,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 620,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 626,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x61",
+     "node": "0x369a210",
+     "build": "_ZN10hl_bole_l16lookup9user_bole17h091280f3348e1275E",
+     "slot": "0x64e6498",
+     "check": "other body: node 434 bytes, build 93",
+     "note": "stand-in `user_bole`; the per-user lookup is matched elsewhere"
+    },
+    {
+     "offset": "0xbf",
+     "node": "0x2bb52a0",
+     "build": ".text._ZN10hl_bole_l16lookup8attempts17h151dee8982b9d3c4E",
+     "check": "other body: node 5686 bytes, build 72",
+     "note": "stand-in `attempts`; only its boundary is modelled"
+    },
+    {
+     "offset": "0xfa",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x149",
+     "node": "0x3bf4fa0",
+     "build": "_ZN10hl_bole_l16lookup7hold_ok17hc9db3f1b33b1c5e0E",
+     "slot": "0x64e64a0",
+     "check": "other body: node 378 bytes, build 81",
+     "note": "stand-in `hold_ok`; the hold total check is matched elsewhere"
+    },
+    {
+     "offset": "0x160",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x20a",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x247",
+     "node": "0x2444fa0",
+     "build": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h71b97ad1365f3138E.llvm.4206356242265860489",
+     "check": "other body: node 938 bytes, build 958",
+     "note": "BTreeMap IntoIter::dying_next with the same leaf and inner sizes, other block order in this build"
+    },
+    {
+     "offset": "0x264",
+     "node": "0x2780be0",
+     "build": ".text._ZN4core3ptr73drop_in_place$LT$core..option..Option$LT$hl_bole_l1..lookup..Done$GT$$GT$17hb6473db393f4671bE",
+     "check": "body equal outside its fields (187 bytes)"
+    },
+    {
+     "offset": "0x26c",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x272",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "body equal outside its fields (20 bytes)"
+    }
+   ],
+   "comparison": {
+    "bytes": 630,
+    "raw_equal_bytes": 592,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 590,
+    "equal_non_relocation_bytes": 590,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
