@@ -86,11 +86,19 @@ def decode_ext(code, va, _orig=ev.decode):
     if 0x40 <= code[p] <= 0x4f:
         p += 1
     if code[p] == 0x0f and code[p + 1] in (0xeb, 0x50):
+        prefixes = code[:p]
+        if code[p + 1] == 0xeb and (0x66 not in prefixes or any(b in (0xf2, 0xf3) for b in prefixes)):
+            fail(f"por without a sole 66 mandatory prefix at {va:#x}")
+        if code[p + 1] == 0x50 and any(b in (0xf2, 0xf3) for b in prefixes):
+            fail(f"movmsk with an F2/F3 prefix at {va:#x}")
         sub = bytearray(code)
         real = sub[p + 1]
         sub[p + 1] = 0xef if real == 0xeb else 0xd7  # same ModRM shape as pxor / pmovmskb
         form = _orig(bytes(sub), va)
         form["op"] = 0x0f00 | real
+        if form["len"] > 15:
+            fail(f"instruction over the 15-byte length limit at {va:#x}")
+        form["pd"] = 0x66 in prefixes
         form["bytes"] = bytes(code[:form["len"]])
         return form
     return _orig(code, va)
@@ -111,7 +119,7 @@ class PM(Machine):
             if f["rm"][0] != "r":
                 fail("movmskps with a memory operand")
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            self.set_reg(f["reg"], 32, sum(1 << i for i in range(2 if f.get('pd') else 4) if (v >> ((64 * i + 63) if f.get('pd') else (32 * i + 31))) & 1), f)
             return (va + f["len"]) & M64
         return super().step(va)
 
