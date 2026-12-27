@@ -167,7 +167,18 @@ def check(image, ins, show=False):
         at(va, expected)
 
 
+EXPECTED_BEFORE_TXT_EXACT = ["report 5 'No trace file to close' detail bytes 68", "CopyState 'a\\x00b'", 'options 0 status 0 None object None', "options 1 TypeError can't concat int to bytes", 'options 18446744073709551616 status 0 None object None']
+
+def before_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BEFORE_TXT_EXACT else 'before.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if before_txt_exact_mismatch(open(_exact_dir / 'before.txt').read().splitlines()):
+        raise AssertionError('before.txt exact mismatch')
     image = load_image()
     print("node #115", SHA256)
     ins = decode(image)
