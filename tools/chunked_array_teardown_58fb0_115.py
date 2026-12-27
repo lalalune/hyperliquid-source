@@ -61,5 +61,10 @@ def chunked_array_teardown(holder):
                for key in holder):
         raise ValueError("holder is missing inner_count")
     count = _qword("inner_count", holder["inner_count"])
-    ops.append(("free_inner", (count * 8) & MASK64))
+    # The tail frees count * 8 bytes: a count past MASK64 // 8
+    # wrapped that size to a small (even zero) delete for an
+    # inner object that cannot be that large.
+    if count > MASK64 // 8:
+        raise ValueError("inner_count * 8 wraps the address space")
+    ops.append(("free_inner", count * 8))
     return ops
