@@ -10,6 +10,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -3125,8 +3150,8 @@ def generate(output):
                 raise EvidenceError("fold comparison failed for " + case.name)
             reached.update(fold_rig.machine.seen)
             counts["fold"] += 1
-            record = tsv_row("fold", index, hex(entry), case.name, len(tuple(case.entries())),
-                             hex(case.initial), hex(result))
+            record = tsv_row("fold", index, _hex_strict(entry), case.name, len(tuple(case.entries())),
+                             _hex_strict(case.initial), _hex_strict(result))
             stream_digest.update(record.encode())
             if index < 16:
                 sample.append(record)
@@ -3149,7 +3174,7 @@ def generate(output):
             result = nested_rig.run(case, entry, with_hint=index < 64)
             reached.update(nested_rig.machine.seen)
             counts["nested"] += 1
-            record = tsv_row("nested", index, hex(entry), case.name, result,
+            record = tsv_row("nested", index, _hex_strict(entry), case.name, result,
                              case.phases[0].outer.kind, case.phases[1].outer.kind)
             stream_digest.update(record.encode())
             if index < 16:
@@ -3159,7 +3184,7 @@ def generate(output):
             result = nested_rig.run(case, entry)
             reached.update(nested_rig.machine.seen)
             counts["nested"] += 1
-            stream_digest.update(tsv_row("nested-deep", case.name, hex(entry), result).encode())
+            stream_digest.update(tsv_row("nested-deep", case.name, _hex_strict(entry), result).encode())
     counts["live_hint"] = nested_rig.hint_checks
 
     filtered_rig = FilteredRig(image)
@@ -3168,7 +3193,7 @@ def generate(output):
             result = filtered_rig.run_filtered(case, entry)
             reached.update(filtered_rig.machine.seen)
             counts["filtered"] += 1
-            record = tsv_row("filtered", index, hex(entry), case.name, case.wanted, result)
+            record = tsv_row("filtered", index, _hex_strict(entry), case.name, case.wanted, result)
             stream_digest.update(record.encode())
             if index < 16:
                 sample.append(record)
@@ -3201,26 +3226,26 @@ def generate(output):
         for entry, (start, end, rows) in bodies.items():
             offset = image.offset(start)
             digest = hashlib.sha256(image.blob[offset:offset + end - start]).hexdigest()
-            yield tsv_row(hex(entry), hex(end), hex(offset), end - start, len(rows), digest)
+            yield tsv_row(_hex_strict(entry), _hex_strict(end), _hex_strict(offset), end - start, len(rows), digest)
 
     def instructions():
         yield tsv_row("entry_va", "instruction_va", "length", "raw_bytes", "operation", "direct_target")
         for entry, (_start, _end, rows) in bodies.items():
             for row in rows:
-                target = hex(row.target) if row.op in ("call", "jmp", "jcc") and row.target is not None else ""
-                yield tsv_row(hex(entry), hex(row.va), row.size, row.data.hex(), row.op, target)
+                target = _hex_strict(row.target) if row.op in ("call", "jmp", "jcc") and row.target is not None else ""
+                yield tsv_row(_hex_strict(entry), _hex_strict(row.va), row.size, row.data.hex(), row.op, target)
 
     def branches():
         yield tsv_row("entry_va", "instruction_va", "taken_target", "reached", "raw_bytes")
         for entry, (_start, _end, rows) in bodies.items():
             for row in rows:
                 if row.op == "jcc":
-                    yield tsv_row(hex(entry), hex(row.va), hex(row.target), int(row.va in reached), row.data.hex())
+                    yield tsv_row(_hex_strict(entry), _hex_strict(row.va), _hex_strict(row.target), int(row.va in reached), row.data.hex())
 
     def control_lines():
         yield tsv_row("kind", "entry_va", "instruction_va", "byte_va", "old", "new", "detected", "first_case", "result")
         for entry, instruction, at, old, new, detected, case, result in sorted(controls):
-            yield tsv_row("branch-flip", hex(entry), hex(instruction), hex(at), "%02x" % old,
+            yield tsv_row("branch-flip", _hex_strict(entry), _hex_strict(instruction), _hex_strict(at), "%02x" % old,
                           "%02x" % new, int(detected), case, result)
         for name, detected in damages:
             yield tsv_row("input", "", "", "", "", "", int(detected), name,
@@ -3229,17 +3254,17 @@ def generate(output):
     def siblings():
         yield tsv_row("first_va", "second_va", "normalized_sha256", "masked_call_operand_offsets")
         for left, right, digest, masks in sibling_rows:
-            yield tsv_row(hex(left), hex(right), digest, ",".join(hex(value) for value in masks))
+            yield tsv_row(_hex_strict(left), _hex_strict(right), digest, ",".join(_hex_strict(value) for value in masks))
 
     def call_sites():
         yield tsv_row("call_va", "file_offset", "raw_bytes", "target_va")
         for address, offset, encoded, target in context_calls(image):
-            yield tsv_row(hex(address), hex(offset), encoded, hex(target))
+            yield tsv_row(_hex_strict(address), _hex_strict(offset), encoded, _hex_strict(target))
 
     def source_context():
         yield tsv_row("outer_call_va", "outer_bytes", "inner_call_va", "inner_bytes", "location_path", "line", "column")
         outer, outer_bytes, inner, inner_bytes, path, line, column = source_bridge(image)
-        yield tsv_row(hex(outer), outer_bytes, hex(inner), inner_bytes, path, line, column)
+        yield tsv_row(_hex_strict(outer), outer_bytes, _hex_strict(inner), inner_bytes, path, line, column)
 
     write_text(output / "functions.tsv", functions())
     write_text(output / "instructions.tsv", instructions())
