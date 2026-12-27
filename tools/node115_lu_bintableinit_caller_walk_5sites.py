@@ -16,6 +16,17 @@ Environment overrides (used by the unit tests):
     ~/workspace/hl-wt-calls*/research/work-items directory).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import glob
 import hashlib
@@ -890,7 +901,7 @@ def main(argv=()):
                    (0x63CB150, 0x63CBA04): 4}
     check("raw-e8 ranking",
           all(cnt[k] == v for k, v in expect_rank.items()),
-          str({hex(k[0]): cnt[k] for k in expect_rank}))
+          str(strict_dict_comp(((hex(k[0])), (cnt[k])) for k in (expect_rank))))
 
     # MANIFEST entries resolve and hash-match; MANIFEST excludes itself.
     entries = _manifest_entries(_decode_text(
