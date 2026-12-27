@@ -586,7 +586,18 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
     return res, len(direct_e8), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '', '$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/harness/Cargo.toml', '   Compiling ext v0.1.0 (/tmp/neon_782/repo/research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/harness/ext)', '   Compiling trigger_newtype_variant_json_21cea90 v0.1.0 (/tmp/neon_782/repo/research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/harness)', '    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s', '     Running unittests src/lib.rs (/tmp/neon_782/target_pkt_a_test/debug/deps/trigger_newtype_variant_json_21cea90-59f81ad9868a1d15)', '', 'running 5 tests', 'test tests::layout_invariants_match_node115 ... ok', 'test tests::none_reports_invalid_type_newtype_variant ... ok', 'test tests::some_bad_px_maps_l1_error ... ok', 'test tests::some_ok_parses_trigger_order ... ok', 'test tests::some_raw_err_propagates ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '   Doc-tests trigger_newtype_variant_json_21cea90', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', '$ python3 -B research/work-items/RE-001-i3929-trigger-newtype-variant-json-21cea90/verify.py --check --controls --rebuild', 'OK: 0x21cea90..0x21cebea (346 B) verified against a6e2897cd051... (raw_equal=323/346, non_reloc=322/322, relocation_qualified=True, 6/6 external witnesses, 1 direct caller)', 'OK: 7/7 single-byte tamper controls rejected:', '  - option_none_discriminant_0x16: Byte mismatch in segment_0 at +0x0..+0x1b', '  - err_niche_tag_0x02: Byte mismatch in segment_1 at +0x1f..+0x68', '  - l1_ok_tag_0x1a2: Byte mismatch in segment_2 at +0x6c..+0x12b', '  - parse_px_got_disp: Witness disp at +0x68 (insn +0x66, GOT 0x64e4d00 -> 0x3be4ba0 (node115-orderbook-sz-text-3be4ba0, parse_px)) resolved to 0x64e4d01, expected 0x64e4d00', '  - custom_l1err_call_disp: Witness disp at +0x12b (insn +0x12a, direct call 0x2e325b0 (node115-aw-twap-custom-2e325b0, JsonError::custom::<L1Error>)) resolved to 0x2e325af, expected 0x2e325b0', '  - unexpected_unit_variant_0x0d: Byte mismatch in segment_3 at +0x12f..+0x13f', '  - compiled_string_slot_disp: relocation_qualified dropped to False (equal_non_reloc=321/322)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
