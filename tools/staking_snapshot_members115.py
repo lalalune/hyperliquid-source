@@ -342,6 +342,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x7F == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] == 0x39:
+        # AVX512DQ/VL sign bits to mask,
+        # 128-bit (EVEX.128.F3.0F38 29 /r:
+        # W=0 vpmovd2m, W=1 vpmovq2m):
+        # dest is a k register in ModRM
+        # reg (EVEX.R and R' both set, so
+        # k0-k7; clearing either is #UD
+        # natively), source xmm in r/m
+        # (EVEX.B bit 3, EVEX.X bit 4).
+        # No writemask: EVEX.aaa=0, z=0,
+        # b=0, L'L=00, V' set and
+        # EVEX.vvvv=1111 are all required
+        # (native #UD otherwise).  Only
+        # mod=3 (register source; a memory
+        # r/m is #UD).  Source above xmm15
+        # raises EvidenceError.
+        op = "vpmovq2m" if window[pos + 1] & 0x80 else "vpmovd2m"
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError(op + " register at %#x" % va)
+        source = rm | evex_b | evex_x
+        if source > 15:
+            raise EvidenceError(op + " register at %#x" % va)
+        return finish(op, ("k", reg), ("x", source), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1462,6 +1491,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovd2m", "vpmovq2m"):
+            # AVX512DQ/VL sign bits to mask,
+            # 128-bit (EVEX.128.F3.0F38 29,
+            # W=0 vpmovd2m, W=1 vpmovq2m):
+            # dest k register (row.a) gets
+            # the sign bit of each of the 4
+            # source dwords (d2m) or 2 source
+            # qwords (q2m); remaining k bits
+            # are zeroed (native-verified
+            # with k preset to all ones).
+            # Machine carries self.k[0..7]
+            # (added if absent).
+            source = self.xmm[row.b[1]]
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            lanes = 4 if op == "vpmovd2m" else 2
+            step_bits = 32 if op == "vpmovd2m" else 64
+            result = 0
+            for lane in range(lanes):
+                if source >> (step_bits * lane + step_bits - 1) & 1:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
