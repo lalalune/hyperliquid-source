@@ -428,6 +428,12 @@ def model_run(flag, st, fail_k, shape, var=(False, False)):
     """Return (events, out words) for a run whose call number `fail_k` (or none) fails with `shape`."""
     k = KNOBS
     full = model_events(flag, st, var)
+    # fail_k names the call that fails, or -1 for a clean run:
+    # an index past the last event sliced the whole clean run
+    # and still reported the tail call's error shape, as if a
+    # call that never ran had failed.
+    if type(fail_k) is not int or not -1 <= fail_k < len(full):
+        raise ValueError('model_run requires -1 <= fail_k < number of events')
     if fail_k < 0:
         if k['success_clear']:
             return full, (k['ok'], 0, 0)
