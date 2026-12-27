@@ -15,7 +15,7 @@ class Target:
 
 class Exclude(unittest.TestCase):
     def test_bulk_ledger_can_be_excluded(self):
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
             root = Path(td)
             bulk = root / mod.BULK_RESULTS
             bulk.parent.mkdir(parents=True)
