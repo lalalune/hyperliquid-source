@@ -413,6 +413,29 @@ def main():
     list_unhook(contiguous, THIS)
     check(rd64(contiguous, THIS) == THIS,
           "contiguous writable view still works")
+    # A lying metaclass __eq__ must not spell an unrelated
+    # class as bytearray through tuple-membership comparison.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class LyingMem(metaclass=LyingMeta):
+        def __len__(self):
+            return MEM_SIZE
+
+        def __getitem__(self, key):
+            return bytes(8)
+
+        def __setitem__(self, key, value):
+            pass
+
+    try:
+        list_unhook(LyingMem(), THIS)
+        check(False, "lying-metaclass memory refused")
+    except ValueError:
+        check(True, "lying-metaclass memory refused")
 
     print("%d checks pass" % CHECKS[0])
 
