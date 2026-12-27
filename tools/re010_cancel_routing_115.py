@@ -391,6 +391,8 @@ def file_offset(secs, va, length):
 
 def at(data, secs, va, length):
     off = file_offset(secs, va, length)
+    if off < 0:
+        raise ValueError('mapped range has a negative file offset')
     result = data[off:off + length]
     if len(result) != length:
         raise ValueError('truncated file-backed address range')
@@ -445,6 +447,8 @@ def relocs(data, secs):
     if len(matches) != 1 or matches[0]['size'] % 24:
         raise ValueError('missing or invalid dynamic relocation section')
     s = matches[0]
+    if s['offset'] < 0 or s['offset'] + s['size'] > len(data):
+        raise ValueError('dynamic relocation section is truncated')
     result = {}
     for pos in range(s['offset'], s['offset'] + s['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
