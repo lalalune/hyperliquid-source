@@ -630,6 +630,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x5B and rep and not opsize and not repne:
+            # SSE cvttps2dq: four packed single-precision lanes
+            # converted to signed dwords with truncation.
+            reg, rm = modrm(True)
+            return finish("cvttps2dq", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1213,6 +1218,19 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "cvttps2dq":
+            src = self.vector(row.b)
+            value = 0
+            for lane in range(4):
+                bits = (src >> (32 * lane)) & MASK[4]
+                number = struct.unpack(
+                    "<f", struct.pack("<I", bits))[0]
+                if number != number or not -2147483648.0 <= number < 2147483648.0:
+                    converted = 0x80000000
+                else:
+                    converted = int(number) & MASK[4]
+                value |= converted << (32 * lane)
+            self.xmm[row.a[1]] = value
         else:
             self.step_vector(row, op)
         return row.next
