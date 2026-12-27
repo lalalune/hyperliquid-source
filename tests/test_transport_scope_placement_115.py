@@ -44,6 +44,10 @@ class TransportScope(unittest.TestCase):
         records = json.loads((HERE / "plan.json").read_bytes())["records"]
         compiler = v.compiler_fields(records)
         report = json.loads((HERE / "records.json").read_bytes())["records"]
+        self.assertEqual(len({r["address"] for r in records}), len(records),
+                         "duplicate plan address")
+        self.assertEqual(len({r["id"] for r in records}), len(records),
+                         "duplicate plan id")
         shapes = [(int(r["address"], 16), item["bytes"], compiler[r["address"]])
                   for r, item in zip(records, report, strict=True)]
         selected = v.select(shapes)
@@ -84,6 +88,9 @@ class TransportScope(unittest.TestCase):
                 self.assertEqual(row["component"], row["prior_candidate"]["component"])
                 self.assertFalse(row.get("relocations"))
                 src = row["source"]
+                self.assertTrue(0 <= src["offset"]
+                                and src["offset"]+src["length"] <= len(data),
+                                "source slice outside placed.bin")
                 self.assertEqual(src["path"], (HERE / "placed.bin").relative_to(ROOT).as_posix())
                 self.assertEqual(row["target_body_sha256"], v.digest(data[src["offset"]:src["offset"]+src["length"]]))
 
