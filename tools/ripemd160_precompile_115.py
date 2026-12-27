@@ -20,6 +20,18 @@ import math
 import pathlib
 import struct
 import sys
+def _regular_packet_file(path):
+    """True only for a regular packet file, never a symlink.
+
+    Path.is_file() follows symlinks, so a symlinked packet entry
+    would be hashed/read as packet content while the bytes live
+    outside the packet. Reject links outright; missing paths and
+    directories still return False like is_file().
+    """
+    if path.is_symlink():
+        raise ValueError("symlinked packet file rejected: %s" % path)
+    return path.is_file()
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2829,7 +2841,7 @@ def build(out):
     write(out / "summary.json", json.dumps({
         "target_sha256": SHA256, "wrapper": hex(WRAPPER), "block": hex(COMPRESS), "table_slot": hex(TABLE_SLOT),
         "compress_machine_steps": csteps, "sha_compress_machine_steps": ssteps, "controls": total_controls, "detected": detected, "equivalent": len(equivalent)}, indent=1, sort_keys=True) + "\n")
-    names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
+    names = sorted(p.name for p in out.iterdir() if _regular_packet_file(p) and p.name not in ("MANIFEST.sha256", "README.md"))
     return names
 
 
