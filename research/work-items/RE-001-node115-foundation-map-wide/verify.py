@@ -98,7 +98,25 @@ def controls(body, fields, target, addr, edges):
         damaged[p] ^= 1
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['ThinLTO replay c', '11 entries, 6300 bytes, 6090 raw', '13 decisions, 11 opcodes, 59 redirects checked', '40 new, 0 rechecked, 17134 bytes total.', 'ThinLTO replay d', '11 entries, 6300 bytes, 6090 raw', '13 decisions, 11 opcodes, 59 redirects checked', '40 new, 0 rechecked, 17134 bytes total.', '     Running tests/map_wide_rows.rs (work/foundation-wave20-integrated/test-liner/debug/deps/map_wide_rows-1186182511ab8320)', '', 'running 3 tests', 'test wide_ring_hit_stays_in_place_and_a_miss_preserves_both_segments ... ok', 'test sole_key_promotes_on_first_miss_and_stays_in_a_one_row_tree ... ok', 'test compact_248_byte_rows_keep_the_64_and_32_boundaries ... ok', '', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', 'lookup rc=0', 'promotion rc=0', 'demotion rc=0', 'removal rc=0', 'owned rc=0', 'timestamps rc=0']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+EXPECTED_LAYOUTS_RS_EXACT = ['//! Comparison shapes only. Opaque fields describe sizes and drop behavior.', '#![allow(dead_code)]', 'use node115_base::l1_map::{Entry, L1Map, OccupiedEntry};', 'use std::collections::{BTreeMap, VecDeque, btree_map};', 'use std::hint::black_box;', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', '#[inline(never)]', "fn roots<K: Ord + 'static, V: 'static>() {", '    black_box(std::ptr::drop_in_place::<VecDeque<(K, V)>> as *const ());', "    black_box(Entry::<'static, K, V>::or_insert as fn(_, _) -> _);", "    black_box(OccupiedEntry::<'static, K, V>::remove_entry as fn(_) -> _);", '    black_box(L1Map::<K, V>::insert as fn(&mut _, _, _) -> _);', "    black_box(L1Map::<K, V>::entry as for<'a> fn(&'a mut _, _) -> Entry<'a, K, V>);", "    black_box(btree_map::VacantEntry::<'static, K, V>::insert as fn(_, _) -> _);", "    black_box(btree_map::VacantEntry::<'static, K, V>::insert_entry as fn(_, _) -> _);", '    black_box(BTreeMap::<K, V>::insert as fn(&mut _, _, _) -> _);', '    black_box(VecDeque::<(K, V)>::insert as fn(&mut _, _, _) -> _);', '    black_box(VecDeque::<(K, V)>::push_back as fn(&mut _, _) -> _);', '    black_box(VecDeque::<(K, V)>::push_front as fn(&mut _, _) -> _);', '}', '#[derive(PartialEq, Eq, PartialOrd, Ord)]', 'enum Six {', '    A,', '    B,', '    C,', '    D,', '    E,', '    F,', '}', '#[derive(PartialEq, Eq, PartialOrd, Ord)]', 'enum Nine {', '    A,', '    B,', '    C,', '    D,', '    E,', '    F,', '    G,', '    H,', '    I,', '}', 'struct Pair<const N: usize>(L1Map<u64, u64>, L1Map<u64, u64>, [u64; N]);', 'struct WithMap<const N: usize>(L1Map<u64, u64>, [u64; N]);', '', '#[repr(u64)]', 'enum Flag {', '    A,', '    B,', '}', '#[repr(u64)]', 'enum Tag {', '    A,', '    Empty = 134,', '}', '#[repr(C)]', 'struct Flat<T, const N: usize>(T, L1Map<u64, u64>, L1Map<u64, u64>, [u64; N]);', '#[repr(C)]', 'struct Row<K, T>(Vec<K>, T);', 'macro_rules! retain {', '    ($($id:ident : $k:ty, $v:ty;)*)=>{', '        $(', '        #[allow(non_snake_case)]', '        mod $id {', '            use super::*;', "            pub(super) static ENTRY:for<'a> fn(&'a mut L1Map<$k,$v>,$k)-> Entry<'a,$k,$v> = L1Map::entry;", '        }', '        )*', '        pub fn retain() {', '            $(', '            black_box(&$id::ENTRY);', '            roots::<$k,$v>();', '            )*', '        }', '    };', '}', 'retain! {', '    CASE000: (), WithMap<1>;', '    CASE001: (), WithMap<4>;', '    CASE002: (), Pair<0>;', '    CASE003: (),Flat<Tag,25>;', '    CASE004: Six,Flat<Flag,67>;', '    CASE005: u64,Flat<Flag,67>;', '    CASE006: Nine,Row<u8,Pair<19>>;', '    CASE007: [u8;32],Row<[u64;4],Pair<36>>;', '}']
+
+def layouts_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LAYOUTS_RS_EXACT else 'layouts.rs'
+
+
 def verify(image, objects, roots):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
+    if layouts_rs_exact_mismatch(open(_exact_dir / 'layouts.rs').read().splitlines()):
+        raise AssertionError('layouts.rs exact mismatch')
     sites = check_context(image)
     slot = search['memcmp_slot'](image)
     code, rows, helpers = bytearray(), {}, defaultdict(list)
