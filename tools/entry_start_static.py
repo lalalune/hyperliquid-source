@@ -7,6 +7,7 @@ the ELF entry `_start`, its glibc `__libc_start_main` call, and the Rust
 executed; only file-backed bytes, RIP displacements and dynamic relocations are
 read. Boundaries come from the authenticated FDE index, not inferred sizes.
 """
+import sys
 import argparse
 import hashlib
 import json
@@ -334,10 +335,23 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--binary', type=Path, default=TARGET)
-    ap.add_argument('--output', type=Path, default=ROOT / 'work/entry-start115')
-    args = ap.parse_args()
-    r = generate(args.binary, args.output)
-    print(json.dumps({'functions': len(r['owners']),
-                      'bytes': sum(x['bytes'] for x in r['owners']), 'executed': False}))
+    try:
+        ap = argparse.ArgumentParser(description=__doc__)
+        ap.add_argument('--binary', type=Path, default=TARGET)
+        ap.add_argument('--output', type=Path, default=ROOT / 'work/entry-start115')
+        args = ap.parse_args()
+        r = generate(args.binary, args.output)
+        print(json.dumps({'functions': len(r['owners']),
+                          'bytes': sum(x['bytes'] for x in r['owners']), 'executed': False}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
