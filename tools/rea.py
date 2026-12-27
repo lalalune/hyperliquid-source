@@ -338,6 +338,11 @@ def main(argv=None):
     if not (package / 'package.json').is_file():
         raise ValueError('Pinned REA package is absent. Run make rea-install.')
     metadata = json.loads((package / 'package.json').read_text(encoding='utf-8'))
+    if not isinstance(metadata, dict):
+        # A list/string package.json crashed on .get with a raw
+        # AttributeError instead of the install guidance every other
+        # package-identity failure here reports.
+        raise ValueError('REA package metadata is not an object; run make rea-install')
     if 'version' not in CONFIG:
         raise ValueError('config/rea.json missing version')
     if metadata.get('version') != CONFIG['version']:
