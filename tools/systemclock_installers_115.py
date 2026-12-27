@@ -499,9 +499,15 @@ class Registry:
         node = RegistryNode(entry, cloned)
         self.locked = True
         try:
+            replaced = self.nodes.get(name)
             self.nodes[name] = node
         finally:
             self.locked = False
+        # Destroy the replaced node: overwriting it silently
+        # leaked its stored function and entry on every
+        # re-registration under the same name.
+        if replaced is not None:
+            replaced.dtor_d2()
         return node
 
     def register_builtin_system_clocks(self):
