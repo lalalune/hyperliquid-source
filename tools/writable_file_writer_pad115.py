@@ -365,6 +365,14 @@ def caller_pad_size(block_size, offset):
     0x60e7618..0x60e7649): pad = (block_size - ((offset + 5) %
     block_size)) % block_size, computed with the binary's
     and/subtract sequence (rcx = block_size - 1)."""
+    # block_size is a power-of-two block length and offset a byte
+    # offset: 0/negative/non-power-of-two sizes made the mask
+    # arithmetic return negative or wrong pads, and bool/float
+    # spellings aliased or crashed raw instead of refusing.
+    if type(block_size) is not int or block_size <= 0 or block_size & (block_size - 1):
+        raise ValueError('block_size must be a positive power-of-two int')
+    if type(offset) is not int or offset < 0:
+        raise ValueError('offset must be a non-negative exact int')
     rem = (offset + CALLER_TRAILER_BYTES) & (block_size - 1)
     return (block_size - rem) & (block_size - 1)
 
