@@ -1,0 +1,184 @@
+import pathlib
+import struct
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import transport_hpack_decode_115  # noqa: E402
+import transport_hpack_encode_115  # noqa: E402
+import transport_lz4_compress_115  # noqa: E402
+import transport_peer_json_115  # noqa: E402
+import transport_registry_map_115  # noqa: E402
+
+MODS = (transport_hpack_decode_115, transport_hpack_encode_115, transport_lz4_compress_115, transport_peer_json_115, transport_registry_map_115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None, mem=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    for addr, value in (mem or {}).items():
+        machine.memory.write(addr, 16, value)
+    machine.step(dec(mod, raw))
+    return machine
+
+
+# vpmovdw xmm1, xmm2 (objdump-verified EVEX form;
+# EVEX.128.F3.0F38 33 /r; ModRM reg is the source
+# xmm2, r/m the destination xmm1)
+CASE = [0x62, 0xF2, 0x7E, 0x08, 0x33, 0xD1]
+# vpmovdw xmm11, xmm12 (high registers)
+HIGH = [0x62, 0x52, 0x7E, 0x08, 0x33, 0xE3]
+# vpmovdw [rcx], xmm2 / [rcx+8] / [rcx-8]
+# (mem64 destination, disp8 scaled by 8)
+MEM = [0x62, 0xF2, 0x7E, 0x08, 0x33, 0x11]
+MEM8 = [0x62, 0xF2, 0x7E, 0x08, 0x33, 0x51, 0x01]
+MEM_8 = [0x62, 0xF2, 0x7E, 0x08, 0x33, 0x51, 0xFF]
+# vpmovdw [rcx+r8], xmm2 (EVEX.X SIB index ext.)
+SIB = [0x62, 0xB2, 0x7E, 0x08, 0x33, 0x14, 0x01]
+
+# Vector (native-verified, register, mem64 and
+# SIB forms): low word of each source dword,
+# packed into the low qword, upper qword zero.
+SRC = int.from_bytes(struct.pack(
+    "<4I", 0x12345678, 0xDEADBEEF, 0x00000000,
+    0xFFFF0001), "little")
+EXPECT = int.from_bytes(struct.pack(
+    "<4H", 0x5678, 0xBEEF, 0x0000, 0x0001), "little")
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                row = dec(mod, CASE)
+                self.assertEqual((row.op, row.a, row.b, row.cc,
+                                  row.size, row.width),
+                                 ("vpmovdw", ("x", 1), ("x", 2), None, 6, 8))
+                row = dec(mod, HIGH)
+                self.assertEqual((row.op, row.a, row.b),
+                                 ("vpmovdw", ("x", 11), ("x", 12)))
+                row = dec(mod, MEM)
+                self.assertEqual((row.a, row.b),
+                                 (("m", 1, None, 1, 0, False), ("x", 2)))
+                row = dec(mod, MEM8)
+                self.assertEqual((row.a, row.size),
+                                 (("m", 1, None, 1, 8, False), 7))
+                row = dec(mod, MEM_8)
+                self.assertEqual(row.a, ("m", 1, None, 1, -8, False))
+                row = dec(mod, SIB)
+                self.assertEqual(row.a, ("m", 1, 8, 1, 0, False))
+                # L'L=01/10 (ymm/zmm source,
+                # native-valid) and L'L=11
+                # (native #UD), EVEX.b register
+                # and memory (both native #UD,
+                # no broadcast), z with aaa=0
+                # (native #UD), writemask aaa=1
+                # and z+aaa=1 (native-valid
+                # masked, unmodelled), EVEX.V'=0
+                # (native #UD), EVEX.R'=0 (source
+                # xmm17+), EVEX.X=0 with mod=3
+                # (destination xmm17+), EVEX.W=1
+                # and EVEX.vvvv != 1111 (both
+                # native #UD), pp=66 (vpmovzxwd,
+                # native-valid sibling), pp
+                # none/F2 (native #UD), m-mmmm
+                # 0F/0F3A/00 (native #UD), opcode
+                # 32 (vpmovqb) and 34 (vpmovqw)
+                # siblings, reserved EVEX bits
+                # (P1 bit2=0, P0 bits), and a
+                # legacy 66 prefix or REX before
+                # EVEX; there is no VEX or legacy
+                # form of vpmovdw
+                for raw in ([0x62, 0xF2, 0x7E, 0x28, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x48, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x68, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x18, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x18, 0x33, 0x11],
+                            [0x62, 0xF2, 0x7E, 0x88, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x09, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x89, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x00, 0x33, 0xD1],
+                            [0x62, 0xE2, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x62, 0xB2, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF2, 0xFE, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x76, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7D, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7C, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7F, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF1, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF3, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF0, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x08, 0x32, 0xD1],
+                            [0x62, 0xF2, 0x7E, 0x08, 0x34, 0xD1],
+                            [0x62, 0xF2, 0x7A, 0x08, 0x33, 0xD1],
+                            [0x62, 0xF6, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x66, 0x62, 0xF2, 0x7E, 0x08, 0x33, 0xD1],
+                            [0x48, 0x62, 0xF2, 0x7E, 0x08, 0x33, 0xD1]):
+                    with self.assertRaises(mod.EvidenceError):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                m = run(mod, CASE, {1: (1 << 128) - 1, 2: SRC})
+                self.assertEqual(m.xmm[1], EXPECT)
+                self.assertEqual(m.xmm[2], SRC)
+                m = run(mod, CASE, {2: 0})
+                self.assertEqual(m.xmm[1], 0)
+                m = run(mod, CASE, {2: (1 << 128) - 1})
+                self.assertEqual(m.xmm[1], (1 << 64) - 1)
+            with self.subTest(mod=mod.__name__, op="high"):
+                m = run(mod, HIGH, {12: SRC})
+                self.assertEqual(m.xmm[11], EXPECT)
+            with self.subTest(mod=mod.__name__, op="mem"):
+                # mem64 store writes only 8 bytes
+                m = run(mod, MEM8, {2: SRC}, {1: 0x1000},
+                        {0x1000: 0xEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE})
+                self.assertEqual(m.memory.read(0x1008, 8), EXPECT)
+                self.assertEqual(m.memory.read(0x1000, 8),
+                                 0xEEEEEEEEEEEEEEEE)
+                m = run(mod, MEM_8, {2: SRC}, {1: 0x1008},
+                        {0x1000: 0xEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE})
+                self.assertEqual(m.memory.read(0x1000, 8), EXPECT)
+                m = run(mod, SIB, {2: SRC}, {1: 0x1000, 8: 0x10},
+                        {0x1000: 0xEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE,
+                         0x1010: 0xEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE})
+                self.assertEqual(m.memory.read(0x1010, 8), EXPECT)
+            with self.subTest(mod=mod.__name__, op="alias"):
+                # destination = source xmm2; the
+                # source is read before writing
+                m = run(mod, [0x62, 0xF2, 0x7E, 0x08, 0x33, 0xD2],
+                        {2: SRC})
+                self.assertEqual(m.xmm[2], EXPECT)
+
+
+if __name__ == "__main__":
+    unittest.main()
