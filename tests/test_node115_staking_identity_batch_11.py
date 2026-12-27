@@ -31,6 +31,7 @@ class StakingIdentityBatch11Tests(unittest.TestCase):
         self.assertIn("controls rejected: 1943 byte changes, 31 destinations", result.stdout)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (ROOT / PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'probe.rs', 'records.json', 'verify.py'})
         for line in (ROOT / PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / PACKET / name).read_bytes()).hexdigest(), expected, name)
