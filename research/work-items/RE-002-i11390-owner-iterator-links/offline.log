@@ -1,0 +1,14 @@
+RE-002 #11390 at c3254860c4a3d238dcf5d11aaf12dbe5260265e5
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 1.95.0, Python 3.12. Offline network namespace. No executable under comparison was run.
+unshare -Urn python3 -B research/work-items/RE-002-i11390-owner-iterator-links/verify.py --rebuild
+two fresh builds reproduced all six unplaced bodies, fields and unwind records
+no tail: only the wide iterator changed to the narrow body
+no row prefix: only the wide owner and vector changed to the narrow bodies
+0x59ce170 raw 174 / 194 fixed 170 / 170 unwind equal
+0x594e120 raw 268 / 304 fixed 257 / 268 unwind equal
+0x59556b0 raw 225 / 240 fixed 220 / 220 unwind equal
+0x2824570 raw 170 / 194 fixed 170 / 170 unwind equal
+0x277ff30 raw 270 / 304 fixed 268 / 268 unwind equal
+0x2776e90 raw 236 / 256 fixed 236 / 236 unwind equal
+rejected 6 crossed call edges, 40 wrong addends, 12 damaged unwind fields and 2 wrong strides
