@@ -651,6 +651,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0xDB, 0xDC, 0xDD, 0xDE, 0xDF):
+            # AES round instructions: the third byte picks
+            # aesimc/aesenc/aesenclast/aesdec/aesdeclast.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0xDB: "aesimc", 0xDC: "aesenc",
+                    0xDD: "aesenclast", 0xDE: "aesdec",
+                    0xDF: "aesdeclast"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1244,6 +1254,78 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("aesimc", "aesenc", "aesenclast",
+                    "aesdec", "aesdeclast"):
+            def gf_mul(one, two):
+                result = 0
+                while two:
+                    if two & 1:
+                        result ^= one
+                    one = ((one << 1) ^ 0x11B) & 0xFF \
+                        if one & 0x80 else one << 1
+                    two >>= 1
+                return result
+            def sbox(value, inverse):
+                if inverse:
+                    for cand in range(256):
+                        probe = cand
+                        for shift in range(1, 5):
+                            probe ^= ((cand << shift) |
+                                      (cand >> (8 - shift))) & 0xFF
+                        if probe ^ 0x63 == value:
+                            value = cand
+                            break
+                result = 0
+                if value:
+                    result = 1
+                    while gf_mul(value, result) != 1:
+                        result += 1
+                if inverse:
+                    return result
+                probe = result
+                for shift in range(1, 5):
+                    probe ^= ((result << shift) |
+                              (result >> (8 - shift))) & 0xFF
+                return probe ^ 0x63
+            def mix_columns(state, inverse):
+                coef = (14, 11, 13, 9) if inverse else (2, 3, 1, 1)
+                out = [0] * 16
+                for col in range(4):
+                    for row_ in range(4):
+                        out[col * 4 + row_] = 0
+                        for k in range(4):
+                            out[col * 4 + row_] ^= gf_mul(
+                                state[col * 4 + k],
+                                coef[(k - row_) % 4])
+                return out
+            def shift_rows(state, inverse):
+                out = [0] * 16
+                for row_ in range(4):
+                    for col in range(4):
+                        src = (col - row_) % 4 if inverse \
+                            else (col + row_) % 4
+                        out[col * 4 + row_] = state[src * 4 + row_]
+                return out
+            dest = [(self.xmm[row.a[1]] >> (8 * i)) & 0xFF
+                    for i in range(16)]
+            source = self.vector(row.b)
+            key = [(source >> (8 * i)) & 0xFF for i in range(16)]
+            if op == "aesimc":
+                state = mix_columns(key, True)
+            elif op in ("aesenc", "aesenclast"):
+                state = shift_rows(
+                    [sbox(b, False) for b in dest], False)
+                if op == "aesenc":
+                    state = mix_columns(state, False)
+                state = [a ^ b for a, b in zip(state, key)]
+            else:
+                state = [sbox(b, True)
+                         for b in shift_rows(dest, True)]
+                if op == "aesdec":
+                    state = mix_columns(state, True)
+                state = [a ^ b for a, b in zip(state, key)]
+            self.xmm[row.a[1]] = sum(
+                b << (8 * i) for i, b in enumerate(state))
         else:
             self.step_vector(row, op)
         return row.next
