@@ -71,6 +71,25 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -386,11 +405,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -442,7 +461,7 @@ def _pins(data, table):
 
 def _rip_target(data, site, insn_len):
     raw = read(data, site, insn_len)[1]
-    disp = struct.unpack_from('<i', raw, insn_len - 4)[0]
+    disp = _unpack_from_strict('<i', raw, insn_len - 4)[0]
     return site + insn_len + disp
 
 
@@ -521,7 +540,7 @@ def direct_call_census(data):
     index = body.find(b'\xe8')
     while index != -1:
         if index + 5 <= len(body):
-            rel = struct.unpack_from('<i', body, index + 1)[0]
+            rel = _unpack_from_strict('<i', body, index + 1)[0]
             target = base + index + 5 + rel
             if target in targets:
                 found[targets[target]].append(base + index)
