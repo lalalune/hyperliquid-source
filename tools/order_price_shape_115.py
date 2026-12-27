@@ -10,6 +10,17 @@ against a separately written specification.
     python3 tools/order_price_shape_115.py --out research/work-items/RE-006-order-price-shape-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -65,7 +76,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -106,7 +117,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -891,7 +902,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1763,7 +1774,7 @@ class Case:
             setattr(self, key, value)
 
     def changed(self, **kw):
-        values = {name: getattr(self, name) for name in self.FIELDS}
+        values = strict_dict_comp(((name), (getattr(self, name))) for name in (self.FIELDS))
         values.update(kw)
         return Case(**values)
 
@@ -2712,14 +2723,14 @@ def render(result, image):
                               reference_lookup=hex(copy["ref"]), second_lookup=hex(copy["look"]), tick=hex(copy["tick"]), third_drop=hex(copy["drop_third"]),
                               market_list=hex(copy["layout"].ptr), market_count=hex(copy["layout"].count), second_count=hex(copy["layout"].second),
                               time_triple=hex(copy["layout"].tri), limit=hex(copy["layout"].lim), band_p=hex(copy["layout"].band)))
-    outcome_counts = {"%s: %s" % key: value for key, value in sorted(result["counts"].items())}
+    outcome_counts = strict_dict_comp((("%s: %s" % key), (value)) for key, value in (sorted(result["counts"].items())))
     evidence = dict(
         target=dict(node=115, sha256=SHA256), functions=functions, runs=runs, group_counts=dict(sorted(group_counts.items())),
-        outcomes=outcome_counts, status_names={hex(k): v for k, v in sorted(STATUS_NAMES.items())},
+        outcomes=outcome_counts, status_names=strict_dict_comp(((hex(k)), (v)) for k, v in (sorted(STATUS_NAMES.items()))),
         slots={"exempt": hex(SLOT_EXEMPT), "available": hex(SLOT_AVAIL), "gate": hex(SLOT_GATE), "band_exempt": hex(SLOT_BAND), "stamp": hex(SLOT_STAMP),
                "round": hex(SLOT_ROUND), "panic_text": hex(SLOT_PANIC_A), "panic_bounds": hex(SLOT_PANIC_B)},
-        slot_targets={hex(s): hex(image.relative()[s]) for s in (SLOT_EXEMPT, SLOT_AVAIL, SLOT_GATE, SLOT_BAND, SLOT_STAMP, SLOT_ROUND, SLOT_PANIC_A, SLOT_PANIC_B)},
-        constants={hex(va): name for va, size, name in CONSTANTS},
+        slot_targets=strict_dict_comp(((hex(s)), (hex(image.relative()[s]))) for s in ((SLOT_EXEMPT, SLOT_AVAIL, SLOT_GATE, SLOT_BAND, SLOT_STAMP, SLOT_ROUND, SLOT_PANIC_A, SLOT_PANIC_B))),
+        constants=strict_dict_comp(((hex(va)), (name)) for va, size, name in (CONSTANTS)),
         system_users=[u.hex() for u in SYSTEM_USERS],
         limits=dict(notional_cap=hex(NOTIONAL_CAP), size_cap=hex(SIZE_CAP), min_notional=hex(MIN_NOTIONAL), fraction=FRACTION),
         totals=dict(undetected=undetected, cases=total_cases, negative_controls=controls, detected=detected, equivalent=equivalent, mutants_made=len(mutants),
