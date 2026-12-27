@@ -46,20 +46,26 @@ class RayonCollectWithConsumer564bc00Test(unittest.TestCase):
         self.assertTrue(self.doc["lsda_equal"])
         self.assertTrue(self.doc["rodata_cap_equal"])
         self.assertTrue(self.doc["rodata_fmt_equal"])
-        self.assertFalse(self.doc["registered_in_byte_windows"])
+        self.assertTrue(self.doc["registered_in_byte_windows"])
         self.assertEqual(self.doc["compiled"]["body_path"], "body.hex")
         self.assertEqual(self.doc["compiled"]["body_encoding"], "hex")
         self.assertEqual(len(self.doc["compiled"]["relocations"]), 16)
 
-    def test_zero_overlap_in_byte_coverage(self):
-        cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
-        overlaps = [
-            w["id"] for w in cov.get("windows", [])
-            if w.get("target") == "node115"
-            and w["start"] < 0x564BDBE
-            and 0x564BC00 < w["end"]
-        ]
-        self.assertEqual(overlaps, [])
+    def test_registered_once_with_pinned_evidence(self):
+        index = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        found = []
+        for path in ["research/byte-windows.json", *index["shards"]]:
+            for row in json.loads((ROOT / path).read_bytes())["windows"]:
+                if row["target"] == "node115" and row["start"] < 0x564BDBE and 0x564BC00 < row["end"]:
+                    found.append(row)
+        row, = found
+        self.assertEqual((row["id"], row["start"], row["end"], row["dependency"]),
+                         ("node115-vendored-rayon-collect-with-consumer-564bc00", 0x564BC00, 0x564BDBE, "vendored-crates"))
+        self.assertEqual(row["target_body_sha256"], self.doc["target"]["body_sha256"])
+        # Without these digests tools/byte_progress.py refuses the whole registry.
+        for path in (row["evidence"], row["source"]["path"]):
+            self.assertEqual(index["evidence_sha256"].get(path),
+                             hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), path)
 
     def test_manifest_hashes_match(self):
         lines = [
