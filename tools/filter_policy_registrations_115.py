@@ -247,9 +247,9 @@ def parse_double(text):
         raise ValueError("bad double %r" % text)
     whole, dot, frac = mantissa.partition(".")
     if (not whole and not frac) or (whole and not whole.isascii()) \
-            or (whole and not whole.isdigit()) \
+            or (whole and not (whole.isascii() and whole.isdigit())) \
             or (frac and not frac.isascii()) \
-            or (frac and not frac.isdigit()) or "." in frac:
+            or (frac and not (frac.isascii() and frac.isdigit())) or "." in frac:
         raise ValueError("bad double %r" % text)
     value = float(text)
     if value != value or value in (float("inf"), float("-inf")):
@@ -266,7 +266,7 @@ def parse_int(text):
     _require_fields('_signed', '_text')
     text = _text(text, "int text")
     body = text[1:] if text[:1] in ("+", "-") else text
-    if not body or not body.isascii() or not body.isdigit():
+    if not body or not body.isascii() or not (body.isascii() and body.isdigit()):
         raise ValueError("bad int %r" % text)
     # Accumulate at dword width digit by digit: int(text) refused
     # a long digit string outright (Python's int-string digit
