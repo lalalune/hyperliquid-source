@@ -40,6 +40,25 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, read_va
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -179,8 +198,8 @@ def twin_diff(data):
     # disp32 fields: call [rip+x] at +0x22, call [rip+x] at +0x4a, call [rip+x] at +0x72
     fields = []
     for ins in (0x22, 0x4a, 0x72):
-        da = a + ins + 6 + struct.unpack_from('<i', ra, ins + 2)[0]
-        db = b + ins + 6 + struct.unpack_from('<i', rb, ins + 2)[0]
+        da = a + ins + 6 + _unpack_from_strict('<i', ra, ins + 2)[0]
+        db = b + ins + 6 + _unpack_from_strict('<i', rb, ins + 2)[0]
         if ra[ins:ins + 2] != b'\xff\x15' or rb[ins:ins + 2] != b'\xff\x15' or da != db:
             raise ValueError('twin slot call changed')
         fields.append((ins + 2, da))
