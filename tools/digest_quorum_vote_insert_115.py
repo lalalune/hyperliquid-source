@@ -33,6 +33,7 @@ found that the walker 0x5374b70 resolves the per-height values in store
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+import os
 import argparse
 import bisect
 import struct
@@ -280,4 +281,17 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
