@@ -299,6 +299,10 @@ def decode_uncached(img, va):
             _, _, rm, p = modrm(img, p, rex)
             return done('nop')
         if 0x80 <= b2 <= 0x8f:
+            # 66h without REX.W makes this Jcc rel16 (objdump:
+            # 66 0f 84 01 00 is a 5-byte je), not rel32.
+            if opsize16 and not rex & 8:
+                raise Fault('opsize16 near branch unsupported')
             rel = struct.unpack('<i', img.window(p, 4))[0]
             p += 4
             return done('jcc', cc=CC[b2 - 0x80], imm=p + rel)
@@ -481,10 +485,15 @@ def decode_uncached(img, va):
         p += 1
         return done('jcc', cc=CC[b - 0x70], imm=p + rel)
     if b == 0xe8:
+        # 66h without REX.W makes this callw rel16, not rel32.
+        if opsize16 and not rex & 8:
+            raise Fault('opsize16 near branch unsupported')
         rel = struct.unpack('<i', img.window(p, 4))[0]
         p += 4
         return done('call', imm=p + rel)
     if b == 0xe9:
+        if opsize16 and not rex & 8:
+            raise Fault('opsize16 near branch unsupported')
         rel = struct.unpack('<i', img.window(p, 4))[0]
         p += 4
         return done('jmp', imm=p + rel)
