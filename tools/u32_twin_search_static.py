@@ -323,7 +323,7 @@ def _section_bytes(sections_, data, start, end):
     raise PacketError(f'no file-backed section covers {start:#x}..{end:#x}')
 
 
-_LINE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
+_LINE = re.compile('^\\s+([0-9a-f]+):\\t([0-9a-f ]+)\\t(.*)\\Z', flags=re.ASCII)
 
 
 def _decode(sections_, data, start, end):
@@ -383,7 +383,7 @@ def _branch_sites(data, secs, target):
     return direct, tail
 
 
-_STORE_RE = re.compile(r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+_STORE_RE = re.compile('^mov\\w*\\s+[^,]+,\\s*0x[0-9a-f]+\\(%rsp\\)\\Z', flags=re.ASCII)
 
 
 def _slot_reads(rows, slot):
@@ -420,7 +420,7 @@ def analyze(data):
     for addr, (_raw, text) in rows.items():
         if text.startswith('call'):
             raise PacketError(f'u32 twin body is not call-free: call at {addr:#x}')
-        m = re.match(r'^(?:jmp|j\w+)\s+(0x[0-9a-f]+)$', text)
+        m = re.match('^(?:jmp|j\\w+)\\s+(0x[0-9a-f]+)\\Z', text, flags=re.ASCII)
         if m and not (U32TWIN_START <= int(m.group(1), 16) < U32TWIN_END):
             raise PacketError(f'u32 twin body branches outside itself at {addr:#x}')
 
