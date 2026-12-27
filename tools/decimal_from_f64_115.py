@@ -474,7 +474,14 @@ def tag_name(t):
 def program_extents(image, data):
     """Instruction boundaries of the two bodies, from the FDE extents of the binary."""
     import fde_extents as fe
-    ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
+    # A second extent for a modelled body would silently overwrite
+    # the first in this dict, so the instruction stream would be
+    # walked to whichever end came last; refuse the duplicate.
+    ends = {}
+    for row in fe.fde_extents(data)[1]:
+        if row["start"] in (OUTER, KERNEL) and row["start"] in ends:
+            raise cpu.ToolError("duplicate FDE extent for modelled body")
+        ends[row["start"]] = row["end"]
     out = {}
     for start in (OUTER, KERNEL):
         va, rows = start, []
