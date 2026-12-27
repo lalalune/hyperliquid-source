@@ -96,6 +96,8 @@ class TestWriteSurface(unittest.TestCase):
         self.assertEqual(len(self.rec["census"]["tree"]["dynamic"]), 7)
 
     def test_manifest_covers_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-write-surface/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_write_surface.py', '../../../tools/node115_write_surface.py', 'EVIDENCE.md', 'README.md', 'epoch_head.hex', 'epoch_head.objdump.txt', 'fmt_entry.hex', 'fmt_entry.objdump.txt', 'init_entry.hex', 'init_entry.objdump.txt', 'peak_reset.hex', 'peak_reset.objdump.txt', 'pred_entry.hex', 'pred_entry.objdump.txt', 'pred_flag0.hex', 'pred_flag0.objdump.txt', 'pred_flag1.hex', 'pred_flag1.objdump.txt', 'pred_thunk.hex', 'pred_thunk.objdump.txt', 'prof_dump.hex', 'prof_dump.objdump.txt', 'prof_reset.hex', 'prof_reset.objdump.txt', 'records.json', 'reqinit_flag2.hex', 'reqinit_flag2.objdump.txt', 'tcache_flush.hex', 'tcache_flush.objdump.txt'])
         man = open(os.path.join(PDIR, "MANIFEST.sha256")).read().splitlines()
         listed = [ln.split(" *", 1)[1] if " *" in ln else ln.split("  ", 1)[1]
                   for ln in man if ln.strip()]
