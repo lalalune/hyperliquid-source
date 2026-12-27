@@ -63,6 +63,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -382,7 +395,7 @@ def split_ops(ops):
 
 def parse_asm(asm):
     insns = []
-    for line in asm.splitlines():
+    for line in _evidence_lines(asm):
         parts = line.split('\t')
         if len(parts) < 3 or not parts[0].strip().endswith(':'):
             continue
@@ -854,7 +867,7 @@ def generate(binary, output):
     ]
     lines = [
         line.replace(str(binary), '<authenticated-node115>')
-        for line in raw.splitlines()
+        for line in _evidence_lines(raw)
         if any(f'pc={start:016x}..{end:016x}' in line for start, end in ranges)
     ]
     require(len(lines) == len(report['frames']),
