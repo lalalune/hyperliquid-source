@@ -25,12 +25,16 @@ class FourListOwnerMoves(unittest.TestCase):
         cls.rows = tool.moves()
         cls.lists = {c: tool.counted(c) for c in tool.LISTS}
         windows = [w for _, w in tool.windows()]
+        if len({w['start'] for w in windows}) != len(windows):
+            raise AssertionError('duplicate window start')
         cls.now = {w['start']: tool.owner(old if w['component'] == 'bridge' else w) for w, old in zip(windows, restore(windows, LATER), strict=True)}
         cls.end = {w['start']: w['end'] for w in windows}
         cls.moved = {a: r for a, r in cls.rows.items() if r['verdict'] == 'move'}
 
     def test_manifest(self):
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
+        self.assertEqual(len({x.split(None, 1)[1] for x in lines}), len(lines),
+                         'duplicate manifest entry')
         self.assertEqual(sorted(p.name for p in PACKET.iterdir() if p.is_file()), sorted([x.split(None, 1)[1] for x in lines] + ['MANIFEST.sha256']))
         for line in lines:
             digest, name = line.split(None, 1)
@@ -59,12 +63,21 @@ class FourListOwnerMoves(unittest.TestCase):
             self.assertTrue(tool.lists_agree(self.rows, {**self.lists, c: {k: v for k, v in mine.items() if k != gone}}, self.now), c)
 
     def test_type_table_and_record_keep_the_moves(self):
-        types = {r['type']: (r['owner'], r['basis']) for r in tool.table(tool.OWNERS / 'type-owners.tsv')}
-        for r in tool.table(PACKET / 'holders.tsv'):
+        type_rows = tool.table(tool.OWNERS / 'type-owners.tsv')
+        self.assertEqual(len({r['type'] for r in type_rows}), len(type_rows),
+                         'duplicate type row')
+        types = {r['type']: (r['owner'], r['basis']) for r in type_rows}
+        holder_rows = tool.table(PACKET / 'holders.tsv')
+        self.assertEqual(len({r['type'] for r in holder_rows}), len(holder_rows),
+                         'duplicate holder row')
+        for r in holder_rows:
             self.assertEqual(types[r['type']][0], 'component:' + r['owner_after'], r['type'])
             if r['owner_before'] != r['owner_after']:
                 self.assertEqual(types[r['type']][1], 'holder', r['type'])
-        recorded = {int(r['start_va'], 16): (r['new_component'], r['new_dependency']) for r in tool.table(tool.OWNERS / 'moved-windows.tsv')}
+        moved_rows = tool.table(tool.OWNERS / 'moved-windows.tsv')
+        self.assertEqual(len({r['start_va'] for r in moved_rows}), len(moved_rows),
+                         'duplicate moved window')
+        recorded = {int(r['start_va'], 16): (r['new_component'], r['new_dependency']) for r in moved_rows}
         for a, r in self.moved.items():
             self.assertEqual(recorded[a], (r['new_owner'], r['new_tag']), r['start'])
 
