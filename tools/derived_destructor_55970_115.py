@@ -243,7 +243,7 @@ def _destroy(obj, deleting):
                 frees.append(("elem", index, size))
         frees.append(("buffer", buffer_size))
     if deleting:
-        frees.append(("self", OBJECT_SIZE))
+        frees.append(("self", 0x48))  # pinned object size
         obj.self_freed = True
     return obj
 
