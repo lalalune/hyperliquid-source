@@ -843,6 +843,8 @@ def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     if not callable(classify):
         raise ValueError(f"classify out of domain: {classify!r}")
     tag = classify(text, names)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(names)):
+        raise ValueError(f"classifier result out of domain: {tag!r}")
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
