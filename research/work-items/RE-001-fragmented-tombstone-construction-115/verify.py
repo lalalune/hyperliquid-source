@@ -410,7 +410,19 @@ def check_model():
           else r.stderr[-300:])
 
 
+EXPECTED_README_MD_SHA256 = '8688e6f943dab7b9808228d1240cae407e18206fbaa097b47d3924301ff265cd'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
