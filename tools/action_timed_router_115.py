@@ -383,6 +383,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC5 and not opsize and not rep and not repne:
+        vex = window[pos]
+        if not vex & 4 and window[pos + 1] in (0x50, 0xD7) and (vex & 3) in (0, 1):
+            two = window[pos + 1]; pos += 2
+            reg, rm = modrm(True)
+            if not vex & 0x80:
+                reg += 8
+            if rm[0] != "x":
+                raise EvidenceError("vmovmsk memory operand at %#x" % va)
+            _name = "vpmovmskb" if two == 0xD7 else "vmovmskpd" if vex & 3 else "vmovmskps"
+            return finish(_name, ("r", reg), rm, 4)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1055,6 +1066,15 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vmovmskps", "vmovmskpd", "vpmovmskb"):
+            _src = self.xmm[row.b[1]]
+            if op == "vmovmskps":
+                _out = sum(((_src >> (32 * _i + 31)) & 1) << _i for _i in range(4))
+            elif op == "vmovmskpd":
+                _out = sum(((_src >> (64 * _i + 63)) & 1) << _i for _i in range(2))
+            else:
+                _out = sum(((_src >> (8 * _i + 7)) & 1) << _i for _i in range(16))
+            self.regs[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
