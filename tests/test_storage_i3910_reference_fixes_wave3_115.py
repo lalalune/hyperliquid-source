@@ -50,6 +50,8 @@ class TestStorageI3910ReferenceFixesWave3(unittest.TestCase):
     def test_manifest_paths_and_self_test(self):
         self.assertTrue(TARGET.is_file(), "node #115 binary missing")
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-reference-fixes-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'comparison.json', 'harness/route-release/Cargo.lock', 'harness/route-release/Cargo.toml', 'harness/route-release/src/lib.rs', 'harness/route-release/src/main.rs', 'harness/shared-callees/Cargo.lock', 'harness/shared-callees/Cargo.toml', 'harness/shared-callees/main.rs', 'harness/snapshot-drops/drops.rs', 'records.json', 'verify.py'])
         entries = [
             line.split("  ", 1)
             for line in manifest.read_text().splitlines()
