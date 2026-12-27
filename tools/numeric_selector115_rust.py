@@ -4,6 +4,31 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import numeric_selector_static as native
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -122,7 +147,7 @@ def native_record(data,strict=True):
     raw_frames={}
     for kind in ('fde','cie'):
         require(f[kind]==owner[kind],'Frame coordinate changed');a=f[kind];n=int.from_bytes(image.read(a,4),'little')+4;b=image.read(a,n)
-        require(b.hex()==owner[kind+'_bytes_hex'],'Frame bytes changed');raw_frames[kind]=dict(va=hex(a),bytes_hex=b.hex())
+        require(b.hex()==owner[kind+'_bytes_hex'],'Frame bytes changed');raw_frames[kind]=dict(va=_hex_strict(a),bytes_hex=b.hex())
     p=native.parameters(data)
     if strict:require(p==spec['parameters'],'Native policy constants changed')
     table=image.read(0x46ea12,200)
@@ -139,7 +164,7 @@ def native_record(data,strict=True):
             require(off<sts,'Dynamic name outside table');stop=data.find(b'\0',st+off,st+sts);require(stop>=0,'Unterminated dynamic name');name=data[st+off:stop].decode('utf8')
         row=dict(kind=info&0xffffffff,symbol_index=index,addend=addend,symbol=name)
         require(row==spec['relocations'][str(slot)],'Parser helper relocation changed');bindings[str(slot)]=row
-    record=dict(target_sha256=SHA256,owner=dict(start=hex(start),end=hex(end),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rip_bindings=rips,direct_calls=calls,relocations=bindings,parser_parameters={k:v for k,v in p.items() if not k.startswith(('lookup_','caller_'))},decimal_pair_table=dict(va='0x46ea12',bytes_hex=table.hex(),sha256=hashlib.sha256(table).hexdigest()),formatter_division_certificates=certificates,original_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Conditional normal-return raw-byte/value projection. Allocation/copy/compare helpers, native object ABI, lifecycle, caller/context lookup and protocol meaning remain unclosed. No captured execution.')
+    record=dict(target_sha256=SHA256,owner=dict(start=_hex_strict(start),end=_hex_strict(end),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rip_bindings=rips,direct_calls=calls,relocations=bindings,parser_parameters={k:v for k,v in p.items() if not k.startswith(('lookup_','caller_'))},decimal_pair_table=dict(va='0x46ea12',bytes_hex=table.hex(),sha256=hashlib.sha256(table).hexdigest()),formatter_division_certificates=certificates,original_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Conditional normal-return raw-byte/value projection. Allocation/copy/compare helpers, native object ABI, lifecycle, caller/context lookup and protocol meaning remain unclosed. No captured execution.')
     return p,table,record
 
 def verify(rustc,output):
@@ -181,7 +206,7 @@ def verify(rustc,output):
         except ValueError:pass
         else:raise ValueError('Changed target admitted')
         cp,ct,_=native_record(bytes(changed),strict=False);a=expected(b,cp,ct);e=expected(b,p,table)
-        require(a!=e,'Native counterexample inactive');native_controls.append(dict(name=name,addresses=[hex(a) for a,_ in patches],input_hex=b.hex(),expected=e,changed=a,rejected=True))
+        require(a!=e,'Native counterexample inactive');native_controls.append(dict(name=name,addresses=[_hex_strict(a) for a,_ in patches],input_hex=b.hex(),expected=e,changed=a,rejected=True))
     result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),compiler_flags=flags,raw_corpus_cases=len(cases),alignments=8,evaluations=evaluations,mismatches=0,frozen_expected_sha256=FROZEN_EXPECTED_SHA256,own_code_bytes=len(body),own_code_instructions=len(instructions),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,compiled_source_controls=source_controls,native_operand_controls=native_controls,captured_executed=False,target_code_identity_measured=False,limits='New enum and synthetic probe ABI only. CopySource borrows the input bytes; it does not reproduce native allocation/ownership. Native numeric/copied-byte policy assumes normal opaque helpers. Callers, namespace lookup, full ABI and component gates remain open.')
     (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
     (output/'original.capstone.txt').write_text('\n'.join(original['original_export'])+'\n',encoding='utf8',newline='\n')
