@@ -286,7 +286,7 @@ def destruct(holder):
     trace = []
     for nodes, buf_begin, buf_size, record_addr in plan:
         for node in nodes:
-            trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
+            trace.append(("free_node", PLT_DELETE, 0x18, node))  # pinned node size
         trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
         trace.append(("zero", "+0x20"))
         trace.append(("zero", "+0x18"))
