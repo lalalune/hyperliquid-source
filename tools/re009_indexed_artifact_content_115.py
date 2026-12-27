@@ -2052,7 +2052,7 @@ def main(argv=None):
     binary = Path(args.binary)
     if not binary.is_file():
         raise Reject('binary is not an exact regular file: %s' % args.binary)
-    if Path(args.out).exists() and not Path(args.out).is_dir():
+    if (Path(args.out).exists() or Path(args.out).is_symlink()) and not Path(args.out).is_dir():
         raise Reject('--out exists and is not a directory: %s' % args.out)
     data = binary.read_bytes()
     result = build(data)
