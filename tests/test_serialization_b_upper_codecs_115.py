@@ -69,6 +69,8 @@ class UpperCodecs(unittest.TestCase):
                 V["compare"](self.t, self.slots, V["WORD"], p)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-ser-b-upper-codecs/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertTrue(lines)
         for line in lines:
