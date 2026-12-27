@@ -124,7 +124,18 @@ def analyze(code, fdes):
     return edges, len(ins), sum(ins[p].size for p in seen)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['RE-001 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'Python 3.12.3 Capstone 5.0.7 pyelftools 0.32', 'linked equal=51449 masks=0 FDEs=132 instructions=12611', 'FDE section+0x343788 [0x5d23aa0,0x5d24241)', 'FDE section+0x343808 [0x5d24920,0x5d249be)', 'FDE section+0x34381c [0x5d249c4,0x5d24a6d)', '0x5d23b42 -> 0x5d24920', '0x5d23b87 -> 0x5d24920', '0x5d23c60 -> 0x5d24920', '0x5d23cdb -> 0x5d24920', '0x5d23d56 -> 0x5d24920', '0x5d23dd1 -> 0x5d24920', '0x5d23e60 -> 0x5d24920', '0x5d23edb -> 0x5d24920', '0x5d23f56 -> 0x5d24920', '0x5d23fd1 -> 0x5d24920', '0x5d2404c -> 0x5d24920', '0x5d240d6 -> 0x5d249c4', '0x5d2412f -> 0x5d249c4', '0x5d249ba -> 0x5d249c4', '0x5d24a60 -> 0x5d249e1', 'CFG reached=325 skipped_ret=2 gap=909000000000', 'caller CFA=rsp+1168 helper CFA=rsp+8 RA=CFA-8 scratch=helper_rsp+8', 'rejected file+0xfea705=0e10 (CFA or return slot)', 'rejected 0x5d249bb=0x04 (edge into gap)', 'rejected 0x5d249c0=0x01 (gap bytes)', 'rejected 0x5d249e0=0x10 (scratch slot)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     data = Path('artifacts/node/115/hl-node').read_bytes()
     require(sha256(data).hexdigest() == SHA, 'artifact')
     elf = ELFFile(BytesIO(data))
