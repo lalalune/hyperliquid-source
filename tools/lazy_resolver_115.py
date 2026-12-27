@@ -105,6 +105,10 @@ def _node(chain, node_id):
 
 def fresh_owner(chain_head=None):
     """An owner as the tail init leaves it: cb8 unresolved."""
+    # SENTINEL is the unresolved mark: rebound, a fresh
+    # owner started foreign-resolved.
+    if globals().get("SENTINEL") != 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("SENTINEL constant is not pinned")
     return {"cb8": SENTINEL, "c70": chain_head,
             "c18": 0, "c60": 0, "c30": 0}
 
@@ -168,6 +172,15 @@ def resolve(owner, chain, invoked=None, lock=None):
     serialises only the check-and-install, mirroring the
     binary's atomic lock cmpxchg: two racing resolvers may
     both run the slot call, but exactly one installs."""
+    # Sentinel/levels/routines are pinned: rebound, the
+    # walk resolved at foreign levels.
+    if globals().get("SENTINEL") != 0xFFFFFFFFFFFFFFFF or \
+            globals().get("INLINE_LEVELS") != 4 or \
+            globals().get("CANONICAL_LEVELS") != 8 or \
+            globals().get("RESOLVER") != 0x5F074E0 or \
+            globals().get("CANONICAL") != 0x5D4B100 or \
+            globals().get("CHAIN_LINK") != 0x20:
+        raise ValueError("lazy resolver constants are not pinned")
     if invoked is None:
         invoked = []
     if _qword(_field(owner, "cb8"), "cb8") != SENTINEL:
