@@ -56,6 +56,8 @@ class TestRe010I3919ExchangeRelocationsWave4(unittest.TestCase):
         self.assertEqual(nc["reversibility_verified"], s["window_count"])
 
     def test_03_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-exchange-relocations-wave4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py', 'specs.json'])
         lines = [ln.strip() for ln in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 5)
 
