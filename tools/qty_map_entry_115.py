@@ -644,6 +644,12 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x31 and not opsize and not rep and not repne:
+            return finish("rdtsc", None, None, 8)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] in (0xF9, 0xD0, 0xD1):
+            sub = window[pos]
+            pos += 1
+            return finish({0xF9: "rdtscp", 0xD0: "xgetbv", 0xD1: "xsetbv"}[sub], None, None, 8)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1327,6 +1333,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdtsc", "rdtscp", "xgetbv", "xsetbv", "pause"):
+            if op in ("rdtsc", "rdtscp"):
+                self.tsc = getattr(self, "tsc", 0) + 1
+                self.regs[RAX] = self.tsc & MASK[4]
+                self.regs[RDX] = (self.tsc >> 32) & MASK[4]
+                if op == "rdtscp":
+                    self.regs[RCX] = 0
+            elif op == "xgetbv":
+                value = getattr(self, "xcr0", 0x7) if self.regs[RCX] & MASK[4] == 0 else 0
+                self.regs[RAX] = value & MASK[4]
+                self.regs[RDX] = (value >> 32) & MASK[4]
+            elif op == "xsetbv":
+                if self.regs[RCX] & MASK[4] == 0:
+                    self.xcr0 = (self.regs[RAX] & MASK[4]) | (self.regs[RDX] & MASK[4]) << 32
         else:
             self.step_vector(row, op)
         return row.next
