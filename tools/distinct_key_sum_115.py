@@ -184,6 +184,11 @@ def _field(record, name):
 
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
+    # Leaf wrap/addend are pinned: rebound, leaves summed
+    # foreign.
+    if globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("LEAF_ADDEND") != 62:
+        raise ValueError("distinct-key constants are not pinned")
     _exact_record(obj, "object")
     return (_u64(_field(obj, "field10")) + LEAF_ADDEND) & MASK64
 
