@@ -70,6 +70,17 @@ tools receive a private byte-identical snapshot whose path
 is replaced by ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -522,7 +533,7 @@ def rip_refs(data, secs, insns):
 def trace_f2_instance(data, secs, insns, fde):
     """Full structural trace of the sole F2 placement."""
     lo, hi = fde
-    by_va = {i.va: i for i in insns}
+    by_va = strict_dict_comp(((i.va), (i)) for i in (insns))
     if insns[0].mnemonic != "sub" or insns[0].operands != "rsp,0x38":
         raise ValueError("traced body frame shape changed")
     if insns[-1].mnemonic != "ret":
@@ -853,7 +864,7 @@ def dispatcher_analysis(insns):
     when bit 9 is clear control falls through into the body's
     own inline SSE2 form of the same computation.
     """
-    by_va = {i.va: i for i in insns}
+    by_va = strict_dict_comp(((i.va), (i)) for i in (insns))
     slot_load = by_va.get(0x5BBA80D)
     if slot_load is None or slot_load.comment_target() != 0x64DFA60:
         raise ValueError("dispatcher feature-slot load changed")
@@ -960,7 +971,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
                     f"direct transfer candidate {va:#x} is in no FDE")
             if fde not in dis_cache:
                 _t, dinsns = disassemble(snapshot, fde[0], fde[1])
-                dis_cache[fde] = {i.va: i for i in dinsns}
+                dis_cache[fde] = strict_dict_comp(((i.va), (i)) for i in (dinsns))
             insn = dis_cache[fde].get(va)
             if insn is None or insn.mnemonic != kind:
                 continue        # byte hit inside another instruction
@@ -1068,7 +1079,7 @@ def analyse(data):
             dispatcher_text, cinsns = disassemble(snapshot, clo, chi)
             dispatcher_out = dispatcher_analysis(cinsns)
             blocks, _edges = build_blocks(cinsns, (clo, chi))
-            block_by_start = {b[0].va: b for b in blocks}
+            block_by_start = strict_dict_comp(((b[0].va), (b)) for b in (blocks))
             for idx, seq in selected:
                 if seq["set_arm"]["kind"] != "tailjmp":
                     raise ValueError("F2 set arm is not the tailjmp arm")
