@@ -666,6 +666,12 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xD0 and (repne or opsize) and not rep:
+            # SSE3 alternating subtract/add; the bare form is
+            # undecodable here.
+            reg, rm = modrm(True)
+            return finish("addsubps" if repne else "addsubpd",
+                          ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1236,6 +1242,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("addsubps", "addsubpd"):
+            # Even lanes subtract, odd lanes add.
+            if op == "addsubps":
+                fmt, size, count = "<f", 4, 4
+            else:
+                fmt, size, count = "<d", 8, 2
+            dest = self.xmm[row.a[1]]
+            source = self.vector(row.b)
+            values = []
+            for index in range(count):
+                shift = 8 * size * index
+                left = struct.unpack(fmt, struct.pack(
+                    "<I" if size == 4 else "<Q",
+                    (dest >> shift) & MASK[size]))[0]
+                right = struct.unpack(fmt, struct.pack(
+                    "<I" if size == 4 else "<Q",
+                    (source >> shift) & MASK[size]))[0]
+                values.append(left - right if index % 2 == 0
+                              else left + right)
+            self.xmm[row.a[1]] = sum(
+                struct.unpack("<I" if size == 4 else "<Q",
+                              struct.pack(fmt, value))[0]
+                << (8 * size * index)
+                for index, value in enumerate(values))
         else:
             self.step_vector(row, op)
         return row.next
