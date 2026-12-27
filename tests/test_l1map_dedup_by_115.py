@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3928-l1map-dedup-by-115"
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 EXTENTS = [(0x3D98E30, 0x3D98FF5), (0x3D9B280, 0x3D9B3E5), (0x3D99FF0, 0x3D9A112), (0x3D992B0, 0x3D995B6)]
 # 0x3d99ff0 was registered first by node115-i3912-l1map-par-dedup-3d99ff0 (rust-alloc lane); compared here, not credited.
@@ -31,7 +33,8 @@ class L1MapDedupBy(unittest.TestCase):
             self.assertTrue(r["comparison"]["relocation_qualified"])
 
     def test_registry_rows(self):
-        rows = dict((w["start"], w) for w in byte_progress.load_registry(ROOT)["windows"]
+        # The rows as this packet registered them, under any rust-alloc relocation fill wave.
+        rows = dict((w["start"], unfilled(w, DEPENDENCY_WAVES)) for w in byte_progress.load_registry(ROOT)["windows"]
                     if w["id"].startswith("node115-i3928-l1map-dedup-by-"))
         recs = [r for r in json.loads((PACKET / "records.json").read_text())["records"]
                 if r["start"] not in ALREADY_REGISTERED]

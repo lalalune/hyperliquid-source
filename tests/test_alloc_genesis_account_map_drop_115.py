@@ -9,6 +9,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 HERE = ROOT / "research/work-items/RE-001-node115-alloc-genesis-account-map-drop"
 ELF = ROOT / "artifacts/node/115/hl-node"
@@ -23,7 +25,8 @@ class GenesisAccountMapDrop(unittest.TestCase):
         cls.doc = json.loads((HERE / "windows.json").read_text())
         cls.body = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
-        cls.reg = {w["id"]: w for w in reg["windows"]}
+        # The row as this packet registered it; a dependency wave may have filled its relocation fields since.
+        cls.reg = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in reg["windows"]}
         cls.pinned = reg["evidence_sha256"]
 
     def rd(self, va, n):

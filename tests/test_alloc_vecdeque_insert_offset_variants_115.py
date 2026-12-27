@@ -10,6 +10,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 HERE = ROOT / "research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants"
 ELF = ROOT / "artifacts/node/115/hl-node"
@@ -77,7 +79,7 @@ class VecDequeInsertOffsetVariants(unittest.TestCase):
             self.assertEqual(r["registered_by"], ["node115-l1map616-driftsort-%x" % r["start"]])
             self.assertIn(r["registered_by"][0], self.reg)
         for i, r in enumerate(self.doc["records"]):
-            w = self.reg[r["id"]]
+            w = unfilled(self.reg[r["id"]], DEPENDENCY_WAVES)  # the row this packet registered, before the dependency fill
             self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (r["start"], r["end"], "foundation", "rust-alloc"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             b = by_layout[(r["element_size"], r["drop_offset"])]

@@ -13,21 +13,13 @@
       "source_kind": "Rust 1.95.0 ThinLTO vote ordering model and consuming iterator steps",
       "boundary_basis": "Complete ELF FDE and STT_FUNC, slot 32 descriptor, branch targets and unwind",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 244311,
+        "offset": 305662,
         "length": 850,
-        "body_sha256": "b951943c184b6e09d9c6eec9c5a8f296d904f0b59278674740c196ddef2379b0"
+        "body_sha256": "336144eeac88d19faf3928fc1e6e7e45e7b35c6e4aaca97999fbea9f89ffb2e5"
       },
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          271,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-abci-vtg-drop-4df9000",
         "component": "abci",
@@ -40,20 +32,48 @@
         "source_kind": "Rust 1.95.0 ThinLTO vote ordering model and consuming iterator steps",
         "boundary_basis": "Complete ELF FDE and STT_FUNC, slot 32 descriptor, branch targets and unwind",
         "source": {
-          "path": "research/work-items/RE-009-abci-vtg-drop/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 244311,
           "length": 850,
-          "body_sha256": "772fbce07f5af9d10d3eae00de1fa44e7d506d0a117e53ce879126f85a5c90b8"
+          "body_sha256": "b951943c184b6e09d9c6eec9c5a8f296d904f0b59278674740c196ddef2379b0"
         },
-        "evidence": "research/work-items/RE-009-abci-vtg-drop/census.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-abci-vtg-drop/census.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            271,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-vtg-drop-4df9000",
+          "component": "abci",
+          "dependency": "rust-core",
+          "target": "node115",
+          "label": "Slot 32 VoteGlobalAction key destructor (0x4df9000)",
+          "start": 81760256,
+          "end": 81761106,
+          "target_body_sha256": "336144eeac88d19faf3928fc1e6e7e45e7b35c6e4aaca97999fbea9f89ffb2e5",
+          "source_kind": "Rust 1.95.0 ThinLTO vote ordering model and consuming iterator steps",
+          "boundary_basis": "Complete ELF FDE and STT_FUNC, slot 32 descriptor, branch targets and unwind",
+          "source": {
+            "path": "research/work-items/RE-009-abci-vtg-drop/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 850,
+            "body_sha256": "772fbce07f5af9d10d3eae00de1fa44e7d506d0a117e53ce879126f85a5c90b8"
+          },
+          "evidence": "research/work-items/RE-009-abci-vtg-drop/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-abci-vtg-drop/census.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },

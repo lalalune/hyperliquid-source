@@ -14,6 +14,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 
 def sha(value):
@@ -39,7 +41,7 @@ class SysrootImportPlacements(unittest.TestCase):
         enabled = set(entries).union(report["skipped"])
         self.assertEqual((len(enabled), len(report["skipped"])), (1203, 133))
         db = byte_progress.load_registry(ROOT)
-        owners = {r["id"]: r for r in db["windows"] if r["id"] in enabled}
+        owners = {r["id"]: unfilled(r, DEPENDENCY_WAVES) for r in db["windows"] if r["id"] in enabled}
         self.assertEqual(set(owners), enabled)
         addresses = {r["start"] for r in owners.values()}
         for item in [*proof["outside"].values(), *proof["sysroot"].values(), *proof["oom"]]:

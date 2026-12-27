@@ -10,6 +10,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/nested-buffers"
 
@@ -35,7 +37,7 @@ class NestedBuffers(unittest.TestCase):
         for i, r in enumerate(report["records"]):
             s, end = r["start"], r["end"]
             w = rows[s]
-            orig = w
+            orig = unfilled(w, DEPENDENCY_WAVES)  # the row before the RE-002-i1139x dependency fill waves
             while isinstance(orig.get("prior_candidate"), dict) and "RE-001-i3906-foundation-relocations-wave4" in str(orig.get("evidence", "")):
                 orig = orig["prior_candidate"]
             self.assertEqual(w["end"], end)

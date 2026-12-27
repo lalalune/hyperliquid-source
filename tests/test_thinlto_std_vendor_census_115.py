@@ -44,7 +44,8 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 449)
+        # 449 when the packet landed; later relocation fills (for example the dependency waves) only raise it.
+        self.assertGreaterEqual(sum(int(r['raw_equal']) for r in rows), 449)
         bound = {}
         for name in (
             'json-content-link',
@@ -191,7 +192,8 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
             self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
-        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 11)
+        # 11 when the packet landed; later relocation fills of these rows (dependency waves) only raise it.
+        self.assertGreaterEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 11)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual(
             {r.get('dependency') for r in rows},
