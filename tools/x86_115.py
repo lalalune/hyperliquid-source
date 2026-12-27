@@ -559,6 +559,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x0B and opsize and not rep and not repne:
+                # SSSE3 PMULHRSW (66 0F 38 0B): signed word products scaled
+                # by 2^-14 and rounded ( (prod >> 14) + 1 ) >> 1
+                reg, rm = modrm(True)
+                return finish("pmulhrsw", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1796,17 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pmulhrsw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in range(0, 128, 16):
+                one = (left >> shift) & MASK[2]
+                two = (right >> shift) & MASK[2]
+                one = one - (1 << 16) if one & SIGN[2] else one
+                two = two - (1 << 16) if two & SIGN[2] else two
+                lane = (((one * two) >> 14) + 1) >> 1
+                value |= (lane & MASK[2]) << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
