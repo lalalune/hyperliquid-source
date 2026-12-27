@@ -47,18 +47,32 @@ def inputs():
             end = pos+4
         check(len(fields) == count, "field count")
         cases.append((start, body, fields))
+    extents = sorted((model["source_offset"], model["source_offset"] + size)
+                       for (_, size, _), model in zip(LAYOUTS, models, strict=True))
+    check(extents[0][0] == 0 and extents[0][1] == extents[1][0]
+          and extents[1][1] == len(raw), "bodies partition")
     return cases
 
 
 def anchors(image):
     # Read the existing independent role map as literals, without running that verifier.
     tree = ast.parse((PRIOR / "verify.py").read_text())
-    values = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
-              if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-              and node.targets[0].id in ("PAIRS", "FIXED")}
+    values = {}
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in ("PAIRS", "FIXED")):
+            check(node.targets[0].id not in values, "duplicate role assignment")
+            values[node.targets[0].id] = ast.literal_eval(node.value)
+    check(set(values) == {"PAIRS", "FIXED"}, "role map")
     pairs = values["PAIRS"]
-    common = {label: addr for addr, label in values["FIXED"].items() if label in ("after_actions", "timing")}
+    common = {}
+    for addr, label in values["FIXED"].items():
+        if label in ("after_actions", "timing"):
+            check(label not in common, "duplicate fixed label")
+            common[label] = addr
     check(set(pairs) == set(ROLES.values()) and len(common) == 2, "role map")
+    check(all(len(pair) == 2 and pair[0] != pair[1] for pair in pairs.values()), "role pair")
     shard = ROOT / "research/byte-windows/dep-rust-core-02.json"
     windows = json.loads(shard.read_bytes())["windows"]
     for label, ident in (("saved", "node115-abci-replay-root-drop-5a4f110"),
