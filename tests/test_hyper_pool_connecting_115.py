@@ -47,6 +47,8 @@ class _PacketTests:
         self.assertEqual(self.doc["target_sha256"], TARGET_SHA256)
         self.assertEqual(self.mod.WINDOW_PREFIX, self.PREFIX)
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-hyper-pool-connecting/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/f16-body-cgu2/Cargo.lock', 'harness/f16-body-cgu2/Cargo.toml', 'harness/f16-body-cgu2/bin_h/Cargo.toml', 'harness/f16-body-cgu2/bin_h/src/main.rs', 'harness/f16-body-cgu2/lib_h/Cargo.toml', 'harness/f16-body-cgu2/lib_h/src/lib.rs', 'licenses.json', 'offline.log', 'reproduce.py', 'sweep.log'])
         entries = verify_packets.parse_manifest(self.packet / "MANIFEST.sha256")
         rels = {rel for _, rel in entries}
         for need in ("census.py", "census.json", "bodies.bin", "offline.log", "README.md"):
