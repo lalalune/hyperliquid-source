@@ -28,6 +28,7 @@ class TestBridgeI3917DispatcherHelpers115(unittest.TestCase):
         self.fdes = {r["start"]: r["end"] for r in eh_frame_records(image)[1]}
 
     def test_manifest_sha256(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/probe.rs', 'records.json', 'register.py', 'verify.py'])
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(rows), 9)
         for digest, rel in rows:
