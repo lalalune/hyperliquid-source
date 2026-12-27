@@ -140,6 +140,18 @@ def _u64(buf, off):
     return struct.unpack_from("<Q", buf, off)[0]
 
 
+def _checked_bytes(value, name):
+    # len()/slicing below are byte operations: a wide-element
+    # view's item count is not a byte length, so cast('Q')
+    # hashed a mixture of item geometry and byte reads.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.c_contiguous and value.itemsize == 1:
+        return value.tobytes()
+    raise ValueError("%s must be a contiguous byte buffer" % name)
+
+
 def _mul128_fold64(a, b):
     p = (a & M64) * (b & M64)
     return ((p & M64) ^ (p >> 64)) & M64
@@ -196,6 +208,7 @@ def _init_custom_secret(seed):
 def _hashlong_128b(data, secret):
     """The shared hashLong body: blocks, remaining stripes, last stripe,
     two merges. Lengths > 240 only. Returns (low64, high64)."""
+    data = _checked_bytes(data, "data")
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
@@ -227,6 +240,8 @@ def hashlong_128b_default(data):
 
 def hashlong_128b_with_seed(data, seed=0):
     """XXH3_hashLong_128b_withSeed(data, len, seed)."""
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
     seed &= M64
     if seed == 0:
         return _hashlong_128b(data, KSECRET)
@@ -253,6 +268,7 @@ def _ref_merge(acc, secret, start, off):
 
 
 def _ref_hashlong_128b(data, secret):
+    data = _checked_bytes(data, "data")
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
@@ -288,6 +304,8 @@ def ref_hashlong_128b_default(data):
 
 
 def ref_hashlong_128b_with_seed(data, seed=0):
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
     seed &= M64
     if seed == 0:
         return _ref_hashlong_128b(data, KSECRET)
