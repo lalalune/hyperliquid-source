@@ -20,6 +20,8 @@ class LogDataWriters(unittest.TestCase):
         cls.plan = json.loads((PACKET / 'plan.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-alloy-logdata-rmp/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/evm.rs', 'harness/l/src/fill0.rs', 'harness/l/src/fill1.rs', 'harness/l/src/fill2.rs', 'harness/l/src/fill3.rs', 'harness/l/src/lib.rs', 'harness/w/Cargo.toml', 'harness/w/src/lib.rs', 'offline.log', 'plan.json', 'run.py', 'withdrawn.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
