@@ -1,4 +1,4 @@
-"""Exact-type guard for need() and compiler-first build() in exchange_freeze_115_rust."""
+"""Exact-type guard for need() in tools/exchange_freeze_115_rust.py."""
 
 import importlib.util as _exact_ilu
 import unittest as _exact_unittest
@@ -19,19 +19,23 @@ class NeedExactTests(_exact_unittest.TestCase):
         TOOL_MOD.need(True, 'checked fact')
 
 
-class BuildCompilerFirstTests(_exact_unittest.TestCase):
-    def test_wrong_rustc_refused_before_output_created(self):
+
+class BuildExactPathTests(_exact_unittest.TestCase):
+    def test_build_requires_exact_path_types(self):
         import tempfile
-        from unittest import mock
-        with tempfile.TemporaryDirectory() as folder:
-            output = _ExactPath(folder) / 'out'
-            with mock.patch.object(TOOL_MOD.subprocess, 'run') as run, \
-                    mock.patch.object(TOOL_MOD.subprocess, 'check_output',
-                                      return_value='rustc 1.0.0 (x)'):
-                with self.assertRaisesRegex(ValueError, 'pinned compiler required'):
-                    TOOL_MOD.build(_ExactPath('/bin/rustc'), output)
-            run.assert_not_called()
-            self.assertFalse(output.exists())
+        class SubPath(type(_ExactPath())):
+            pass
+        with tempfile.TemporaryDirectory() as td:
+            out = _ExactPath(td) / 'out'
+            for rustc, output in (
+                ('rustc', out), (b'rustc', out), (None, out),
+                (SubPath('rustc'), out),
+                (_ExactPath('rustc'), 'out'), (_ExactPath('rustc'), None),
+                (_ExactPath('rustc'), SubPath(out)),
+            ):
+                with self.assertRaisesRegex(TypeError, 'exact Path rustc and output'):
+                    TOOL_MOD.build(rustc, output)
+            self.assertFalse(out.exists())
 
 
 if __name__ == '__main__':
