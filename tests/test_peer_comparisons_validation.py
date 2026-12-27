@@ -138,6 +138,10 @@ class PeerComparisonsValidation(unittest.TestCase):
         self.refused(lambda d: d["packets"][0].update(windows=99))
         self.refused(lambda d: d["packets"][0].update(already_registered_bytes=0))
         self.refused(lambda d: d["packets"][0].update(net_new=[]))
+        # Same count, different range: net_new names the unregistered
+        # rows, so a respelled claim about which window is new refuses.
+        self.refused(lambda d: d["packets"][0].update(
+            net_new=["0x1000..0x1010"]))
         self.refused(lambda d: d["packets"][0].update(
             already_registered_source_sha_equal_target_windows=99))
 
