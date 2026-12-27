@@ -31,29 +31,41 @@ def digest(raw):
 
 
 def read(image, section, start, length):
+    check(length > 0, "read length")
     at = image._offset(section, start)
     image._offset(section, start + length - 1)
-    return image.data[at:at+length]
+    raw = image.data[at:at+length]
+    check(len(raw) == length, "short read")
+    return raw
 
 
 def anchors(image, direct):
     permitted = {}
+
+    def permit(addr, kind):
+        check(addr not in permitted, "duplicate permitted destination")
+        permitted[addr] = kind
+
     by_path = defaultdict(dict)
     for addr, (ident, path) in direct.items():
+        check(ident not in by_path[path], "duplicate callee identity")
         by_path[path][ident] = int(addr, 16)
     for path, desired in by_path.items():
+        seen = set()
         for w in json.loads((ROOT / path).read_bytes())["windows"]:
             start = desired.get(w["id"])
             if start is None:
                 continue
+            check(w["id"] not in seen, "duplicate callee window")
+            seen.add(w["id"])
             check(start == w["start"] and image.fdes[start]["end"] == w["end"], "callee extent")
             check(digest(image.body(start, w["end"]-start)) == w["target_body_sha256"], "callee body")
-            permitted[start] = 2 if start == 0x4785e10 else 4
+            permit(start, 2 if start == 0x4785e10 else 4)
     check(len(permitted) == len(direct), "callee inventory")
     for slot, addr in GOT.items():
         image._offset(".got", slot)
         check(image.slots[slot] == hex(addr) and addr in image.fdes, "relative GOT slot")
-        permitted[slot] = 9
+        permit(slot, 9)
 
     plt = 0x63f0a50
     first = read(image, ".plt", plt, 6)
@@ -64,17 +76,17 @@ def anchors(image, direct):
     info, = [i for p, i, a in entries if p == slot and not a]
     symbols = list(image._symtab(".dynsym", ".dynstr"))
     check(info & 0xffffffff == 7 and symbols[info >> 32][0] == "_Unwind_Resume", "unwind import")
-    permitted[plt] = 4
+    permit(plt, 4)
 
     def literal(addr, data):
         check(read(image, ".rodata", addr, len(data)) == data, "text")
-        permitted[addr] = 2
+        permit(addr, 2)
 
     def descriptor(addr, text):
         dest = int(image.slots[addr], 16)
         length, = struct.unpack("<Q", read(image, ".data.rel.ro", addr+8, 8))
         check(length == len(text) and read(image, ".rodata", dest, len(text)) == text, "string descriptor")
-        permitted[addr] = 2
+        permit(addr, 2)
         return dest
 
     for name, ip, table, error in ((0x5f430e, 0x5f3ede, 0x6437308, 0x641ccb0),
@@ -89,12 +101,12 @@ def anchors(image, direct):
         length, line, column = struct.unpack("<QII", read(image, ".data.rel.ro", location+8, 16))
         check((length, line, column) == (61, 525, 17) and
               read(image, ".rodata", path, length).endswith(b"/rmp-serde/src/encode.rs"), "encoder location")
-        permitted[location] = 2
+        permit(location, 2)
     literal(0x44a7ff, b"\x0finvalid length \xc0\x0b, expected \xc0\0")
     descriptor(0x6496320, b"struct AlertConfig with 1 element")
     check(struct.unpack("<QQQ", read(image, ".data.rel.ro", 0x6496330, 24)) == (0, 16, 8)
           and image.slots[0x6496348] == "0x5c4f180", "format vtable")
-    permitted[0x6496330] = 2
+    permit(0x6496330, 2)
     return permitted
 
 
@@ -109,7 +121,15 @@ def compiler_fields(records):
             fields = data
             for key in rec["relocations"]["pointer"]:
                 fields = fields[key]
-            result[rec["address"]] = [(r["offset"], r.get("kind", r.get("type")), r["addend"]) for r in fields]
+            check(rec["address"] not in result, "duplicate compiler record")
+            rows = []
+            for r in fields:
+                kind = r.get("kind", r.get("type"))
+                check(kind is not None and r.get("kind", kind) == r.get("type", kind),
+                      "field kind")
+                rows.append((r["offset"], kind, r["addend"]))
+            check(len({r[0] for r in rows}) == len(rows), "duplicate field offset")
+            result[rec["address"]] = rows
     return result
 
 
@@ -147,7 +167,11 @@ LOCAL = {"NodeIp", "Ip", "serializer", "finish", "variants", "decode"}
 def select(shapes):
     """Input is just (start, size, [(offset, kind, addend), ...]) for every compiled slice.
     No destination, measured displacement, source bytes or plan entry is used."""
+    check(len({start for start, _, _ in shapes}) == len(shapes), "duplicate shape")
+    for _, _, fields in shapes:
+        check(len({off for off, _, _ in fields}) == len(fields), "duplicate shape field")
     anchors = sorted(start for start, size, _ in shapes if size in SERIALIZERS)
+    check(anchors, "serializer anchors")
     gaps = sorted(((b-a, a, b) for a,b in zip(anchors, anchors[1:])), reverse=True)
     cuts = [b for _,a,b in gaps[:2]]
     pool = defaultdict(list)
