@@ -35,7 +35,7 @@ class Machine(cpu.Machine):
   if type(r) is not int or not 0<=r<16:raise ValueError('size-state register')
   self.bounds(a,n,True);return super().spill(a,r,n)
  def two_byte(self,insn,key,bits,rexr,here):
-  if len(key)==2 and key[1]==0xf8 and insn.wide16 and not insn.rep and not any(b in (0xf0,0x67) for b in self.image.data[insn.off:insn.modrm-2]):
+  if len(key)==2 and key[1]==0xf8 and insn.wide16 and not insn.rep and insn.size<=15 and not any(b in (0xf0,0x67) for b in self.image.data[insn.off:insn.modrm-2]):
    # 66 0F F8 psubb: per-byte wrapping dest -= src128; a legacy
    # SSE m128 operand must be aligned (#GP), unknown stays unknown.
    # F0 lock is #UD here and 67h truncates the effective address
