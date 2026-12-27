@@ -422,6 +422,15 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("movhps register operand at %#x" % va)
             return finish("movhpsout", rm, ("x", reg), 8)
+        if two == 0x12 and (rep or repne) and not opsize:
+            # F2 0F 12 = MOVDDUP (m64/reg low qword duplicated);
+            # F3 0F 12 = MOVSLDUP (even 32-bit lanes duplicated).
+            reg, rm = modrm(True)
+            return finish("movddup" if repne else "movsldup", ("x", reg), rm, 16)
+        if two == 0x16 and rep and not opsize:
+            # F3 0F 16 = MOVSHDUP (odd 32-bit lanes duplicated).
+            reg, rm = modrm(True)
+            return finish("movshdup", ("x", reg), rm, 16)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -1111,6 +1120,19 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        if op in ("movddup", "movsldup", "movshdup"):
+            if op == "movddup":
+                low = self.low(row.b)
+                self.xmm[row.a[1]] = low | low << 64
+            else:
+                if row.b[0] == "m" and self.address(row.b) % 16:
+                    raise Halt("unaligned m128 operand at %#x" % row.va)
+                data = self.vector(row.b)
+                lanes = [(data >> (32 * index)) & MASK[4] for index in range(4)]
+                pick = (0, 0, 2, 2) if op == "movsldup" else (1, 1, 3, 3)
+                self.xmm[row.a[1]] = sum(lanes[pick[index]] << (32 * index)
+                                         for index in range(4))
+            return
         if op == "movss":
             if row.a[0] == "x":
                 if row.b[0] == "x":
