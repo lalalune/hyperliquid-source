@@ -1859,8 +1859,17 @@ def deque_find(store, flags):
         return len(entries) - 1 if entries and entries[-1][0] == 0 else None
     front_len = min(len(entries), store.cap - store.head)
     front, back = entries[:front_len], entries[front_len:]
-    if back and back[0][0] == 0:
-        return front_len
+    if back and back[0][0] <= 0:
+        # Consult the back slice with the same halving loop: with
+        # duplicate zero keys it must land on the last zero there,
+        # exactly as the front-slice search does.
+        start, size = 0, len(back)
+        while size > 1:
+            half = size // 2
+            if not back[start + half][0] > 0:
+                start += half
+            size -= half
+        return front_len + start if back[start][0] == 0 else None
     if not front:
         return None
     start, size = 0, len(front)
