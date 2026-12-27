@@ -12,6 +12,25 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 from gas_auction_price import decode as context_decode
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -121,7 +140,7 @@ class Image:
         result = dict(expected)
         for key, raw in zip(('fde', 'cie'), FRAME_BYTES[start]):
             off = self.offset(expected[key], 4)
-            length = struct.unpack_from('<I', self.data, off)[0] + 4
+            length = _unpack_from_strict('<I', self.data, off)[0] + 4
             body = self.data[off:off + length]
             require(body.hex() == raw, f'{key} bytes changed')
             result[key + '_file_offset'] = off
@@ -318,7 +337,7 @@ def direct_candidates(image, target=START):
             if pos < 0:
                 break
             va = sec['address'] + pos - begin
-            displacement = struct.unpack_from('<i', data, pos + 1)[0]
+            displacement = _unpack_from_strict('<i', data, pos + 1)[0]
             if va + 5 + displacement == target:
                 rows.append(dict(va=va, file_offset=pos, opcode=opcode.hex(),
                                  displacement=displacement, target=target,
@@ -347,7 +366,7 @@ def location(image, site, slot, path, line, column, relocation_offset):
     sec = image.section('.rela.dyn')
     matches = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        rslot, info, addend = struct.unpack_from('<QQq', image.data, off)
+        rslot, info, addend = _unpack_from_strict('<QQq', image.data, off)
         if rslot == slot:
             matches.append((off, info, addend))
     require(len(matches) == 1, 'duplicate or missing Location relocation')
