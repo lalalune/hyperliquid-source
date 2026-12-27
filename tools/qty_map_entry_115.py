@@ -374,6 +374,89 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x02 and window[pos + 1] == 0x2A) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x02 and window[pos + 2] == 0x2A)):
+        # AVX VEX.128 convert signed
+        # integer to scalar single-
+        # precision float
+        # (VEX.128.F3.0F.W0/W1 2A /r
+        # vcvtsi2ss, pp=F3): dest xmm
+        # in ModRM reg field (VEX.R
+        # inverted), first source xmm
+        # in VEX.vvvv (inverted), second
+        # source is a general-purpose
+        # register or memory (not an
+        # xmm register): a signed 32-bit
+        # integer when VEX.W=0 (the only
+        # form the 2-byte VEX C5 prefix
+        # can encode) and a signed
+        # 64-bit integer when VEX.W=1
+        # (3-byte VEX C4 form only,
+        # also required for a high r/m
+        # register via VEX.B; VEX.X for
+        # SIB index).  L=1, pp=none/66,
+        # pp=F2 (vcvtsi2sd), m-mmmm
+        # 0F38/0F3A, other opcodes and
+        # any legacy prefix or REX
+        # before the VEX prefix are all
+        # rejected; the EVEX form is a
+        # separate encoding.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32; the
+        # memory source is 4 bytes with
+        # W=0 and 8 bytes with W=1, and
+        # the operand width is carried
+        # in row.width like cvtsi2sd.
+        op = "vcvtsi2ss"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            cc = (~(window[pos] >> 3)) & 15
+            width = 4
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            cc = (~(window[pos + 1] >> 3)) & 15
+            width = 8 if window[pos + 1] & 0x80 else 4
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("r", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, width, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1608,72 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtsi2ss":
+            # AVX VEX.128 convert signed
+            # integer to scalar single-
+            # precision float
+            # (VEX.128.F3.0F.W0/W1 2A /r):
+            # dest bits 31:0 are the
+            # signed integer second source
+            # (r/m general-purpose
+            # register or memory, read
+            # with self.get at row.width:
+            # 4 bytes for W=0, 8 for W=1,
+            # so a W=0 register source
+            # ignores the upper half of
+            # the 64-bit register)
+            # converted to f32 with
+            # round-to-nearest-even, and
+            # dest bits 127:32 are copied
+            # from the first source (xmm
+            # in cc, whose low dword is
+            # ignored), not preserved from
+            # the old dest (unlike legacy
+            # cvtsi2ss).  The conversion
+            # is done exactly on the
+            # integer (24-bit mantissa,
+            # guard/sticky, ties to even)
+            # rather than via a Python
+            # float, so 64-bit sources do
+            # not double-round through
+            # f64; the largest magnitude
+            # (2^63) is far below f32
+            # overflow.  Zero converts to
+            # +0.  Both sources are read
+            # before dest is written, so
+            # dest may alias the first
+            # source.  Native-verified
+            # incl. W=0/W=1 register and
+            # memory sources, rounding
+            # ties, INT_MIN/INT_MAX and
+            # INT64_MIN/MAX, upper bits
+            # from first source over a
+            # sentinel old dest, W=0
+            # ignoring register upper
+            # bits, and aliasing.
+            source1 = self.xmm[row.cc & 15]
+            raw = self.get(row.b, row.width)
+            value = raw - (1 << (8 * row.width)) if raw & SIGN[row.width] else raw
+            if value == 0:
+                lane = 0
+            else:
+                sign = 0x80000000 if value < 0 else 0
+                magnitude = -value if value < 0 else value
+                exponent = magnitude.bit_length() - 1
+                if exponent <= 23:
+                    mantissa = magnitude << (23 - exponent)
+                else:
+                    shift = exponent - 23
+                    mantissa = magnitude >> shift
+                    rest = magnitude & ((1 << shift) - 1)
+                    half = 1 << (shift - 1)
+                    if rest > half or (rest == half and mantissa & 1):
+                        mantissa += 1
+                        if mantissa >> 24:
+                            mantissa >>= 1
+                            exponent += 1
+                lane = sign | ((exponent + 127) << 23) | (mantissa & 0x7FFFFF)
+            self.xmm[row.a[1]] = (source1 & ~0xFFFFFFFF) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
