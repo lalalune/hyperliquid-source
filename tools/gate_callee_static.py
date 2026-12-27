@@ -686,7 +686,7 @@ def generate(data, out_dir):
 
 
 def _verify():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         generate((ROOT / 'artifacts/node/115/hl-node').read_bytes(), tmp)
         generated = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
     committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
