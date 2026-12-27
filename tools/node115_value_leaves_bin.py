@@ -36,6 +36,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 FAILURES = []
 
@@ -119,7 +144,7 @@ def main():
         else:
             ok("exhibit %s bytes %d" % (name, len(raw)))
         txt = open(os.path.join(pkt, name + ".objdump.txt")).read()
-        strict = sum(1 for l in txt.splitlines() if STRICT_RE.match(l))
+        strict = sum(1 for l in _split_ascii_lines(txt) if STRICT_RE.match(l))
         if strict != ex["strict"]:
             fail("exhibit %s strict %d != %d" % (name, strict, ex["strict"]))
         else:
@@ -129,7 +154,7 @@ def main():
              "--stop-address=%s" % hex(e), binary],
             capture_output=True, text=True).stdout
         strip = lambda t: "\n".join(
-            l for l in t.splitlines() if "file format" not in l)
+            l for l in _split_ascii_lines(t) if "file format" not in l)
         if strip(regen) != strip(txt):
             fail("exhibit %s objdump regeneration differs" % name)
         else:
