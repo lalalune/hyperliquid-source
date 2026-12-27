@@ -170,3 +170,42 @@ made that the caller supplies every tested combination. Access checks
 and the balance check after return to the wrapper are outside this
 replay. The Rust projection omits address and direction fields, inactive
 bytes and alert side effects. No byte window is claimed.
+
+## One-token borrowing and withdrawal
+
+The additional question is how the limits change when the user requests
+the maximum borrow or withdrawal. [outflow.py](outflow.py) exercises the
+two portfolio entries and the nested settlement function without an
+override amount. It follows the actual account functions at 0x2bbd0b0,
+0x5493c30 and 0x2bbbba0, the value conversion through 0x434f790, and
+the utilization bound at 0x36a0fe0. The first two call 0x369ff10 to
+check the ratio after the update. The third performs that check inline.
+
+For one position and equal decimal counts, a price of 5000000 with
+500 supplied shares and 100 borrowed shares, unit indexes and 50% LTV
+gives a concrete distinction. With room in the reserve the two modes
+allow 150 and 275 more borrowing, or 300 and 366 withdrawal. An absent
+LTV permits an unweighted withdrawal. A present zero with positive
+debt can reach division by zero and refuse the quote. The operation
+flags differ in both outflows, so 0x2bbf970 rounds shares up. For a
+final withdrawal the amount becomes the value of the holding rounded
+down. The state check after a trial can still refuse it.
+
+[The vectors](outflow.txt) cover 504 requests per entry, including
+both modes, utilization enabled and disabled, fractional indexes,
+around the LTV threshold, cash and share limits and zero holdings.
+All three agree on the traces listed and the returned projection.
+The portfolio pair also agrees on the reserve-update arguments, full
+successful return and cloned row. The nested frame checks the address
+and outflow bit. The Rust comparison checks 304 applied results, 161
+no-ops and 39 refusals. The first word for success is the reserve's
+LTV option tag. It can be 0 or 1. Three independent changes to the
+limits and weight threshold change projected outputs.
+
+Run `python3 -B "$q/outflow.py"` and the crate test above.
+[outflow.log](outflow.log) contains the new source hashes and run.
+The projection in SingleTokenAccount is restricted to one token, equal
+decimal counts, a supplied reserve and equal timestamps. Portfolio-wide
+aggregation, interest over elapsed time and the enclosing exchange
+check remain open. The selected margin is sufficient for these two
+modes. No general account classifier or identity credit follows.

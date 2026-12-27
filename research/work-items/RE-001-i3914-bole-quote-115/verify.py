@@ -83,7 +83,7 @@ class Quote(cpu.Machine):
         return super().step(row)
 
     def evaluate(self, op, requested, shares, carried, total, cap, user_cap, index,
-                 other, cash, fees, pending, price, present):
+                 other, cash, fees, pending, price, present, *, prepare=None):
         self.live = False
         self.alerts = self.lookups = self.equities = 0
         self.capped, self.quantities = [], []
@@ -106,12 +106,14 @@ class Quote(cpu.Machine):
         mem.put_bytes(ROW + 8 + 16, struct.pack("<4Q", price, cash, fees, pending))
         mem.put_bytes(ROW + 8 + (side ^ 32), struct.pack("<4Q", other, MAX, MAX, SCALE))
         mem.put_bytes(ROW + 8 + side, struct.pack("<4Q", total, cap, user_cap, index))
+        if prepare is not None:
+            prepare(mem)
         before = mem.bytes_at(STATE, 4096 - 512)
         self.run(self.entry, {cpu.RDI: OUT, cpu.RSI: STATE, cpu.RDX: REQUEST})
         require(before == mem.bytes_at(STATE, len(before)), "modified input")
         tag = mem.read(OUT, 8)
-        require(tag in (0, 2, 3) and self.live == (tag == 0), "clone ownership")
-        if tag == 0:
+        require(tag in (mem.read(ROW + 8, 8), 2, 3) and self.live == (tag < 2), "clone ownership")
+        if tag < 2:
             require(mem.read(OUT + 0xE8, 8) == TOKEN and mem.read(OUT + 0xB8, 8) == CLONE, "result")
             require(mem.read(CLONE, 8) == TOKEN, "cloned key")
             result = [mem.read(at, 8) for at in (
