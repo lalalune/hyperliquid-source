@@ -25,6 +25,8 @@ def text_bytes(va, n):
 
 class TestCollectNestedParExtendFold(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3912-collect-nested-par-extend-fold/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'callers.py', 'check.log', 'check.py', 'offline.log', 'rayon/Cargo.lock', 'rayon/Cargo.toml', 'rayon/src/lib.rs', 'records.json'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
