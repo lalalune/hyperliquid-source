@@ -82,7 +82,18 @@ def check_facts(image, relocations, packet, decoder):
             raise ValueError("unknown fact kind")
 
 
+EXPECTED_VERIFICATION_JSON_EXACT = {'issue': 3914, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'selected_windows': 11, 'selected_bytes': 7047, 'selected_instructions': 1702, 'semantic_facts': 1709, 'semantic_corruptions_rejected': ['wrong owner map', 'wrong owner lookup helper', 'missing owner creation helper', 'wrong name length', 'inverse name match', 'wrong agent row stride', 'wrong retained tail start', 'wrong row length write', 'wrong missing name status', 'wrong removed agent prefix', 'wrong removed agent tail', 'wrong singleton builder', 'wrong followup map writer', 'wrong success status', 'shortened owner tail', 'shortened followup owner tail', 'wrong replacement first16 write', 'wrong replacement final8 write', 'wrong singleton final16 write', 'wrong leap nanos threshold', 'wrong second carry', 'inverse date overflow gate', 'seven instead of six seconds', 'wrong overflow fallback', 'wrong duration conversion', 'wrong time addition', 'wrong calendar addition'], 'scope': 'selected static windows, not full component or runtime equivalence'}
+
+def verification_json_exact_mismatch(value):
+    return None if value == EXPECTED_VERIFICATION_JSON_EXACT else 'verification.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if verification_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'verification.json'))):
+        raise AssertionError('verification.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
