@@ -115,15 +115,15 @@ def entry_key(relative):
     the resolved target.
     """
     if type(relative) is not str:
-        raise ValueError(f'Invalid manifest entry path: {relative!r}')
+        raise ValueError('Invalid manifest entry path')
     if (relative.startswith('/') or '\\' in relative or ':' in relative
             or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
-        raise ValueError(f'Invalid manifest entry path: {relative!r}')
+        raise ValueError('Invalid manifest entry path')
     for segment in relative.split('/'):
         if segment in ('', '.', '..'):
             continue  # '//' and a trailing '/' collapse in the key below.
         if segment != segment.strip() or segment.endswith('.'):
-            raise ValueError(f'Invalid manifest entry path: {relative!r}')
+            raise ValueError('Invalid manifest entry path')
     return unicodedata.normalize('NFC', os.path.normpath(relative))
 
 
