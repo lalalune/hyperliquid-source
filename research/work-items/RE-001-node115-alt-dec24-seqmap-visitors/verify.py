@@ -184,7 +184,18 @@ def rebuild(base, census, blob):
     print("two rebuilds identical for", " ".join(BUILDS))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['node 115 a6e2897c...5301, rustc 1.95.0; nothing from the node is executed', '$ python3 -B research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/verify.py --self-test --rebuild', 'two rebuilds identical for lookups value-drops', 'RE-001-node115-alt-dec24-seqmap-visitors windows 5 bytes 5465 raw equal 4927 controls rejected 6', '$ python3 tools/byte_window_overlaps.py', '(no output, exit 0)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--rebuild", nargs="?", const=ROOT / "work", type=Path)
