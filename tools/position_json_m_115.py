@@ -30,6 +30,17 @@ branch and call targets, relocation values and strings. The captured binary
 is not executed. objdump and readelf are not started. Addresses are ELF
 virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -164,7 +175,7 @@ def field_table(data):
         raise ValueError('field table 0x7c01c0 changed')
     if arms[2] != M_ARM:
         raise ValueError('field index 2 (M) does not go to the M arm')
-    return {str(i): hex(a) for i, a in enumerate(arms)}
+    return strict_dict_comp(((str(i)), (hex(a))) for i, a in (enumerate(arms)))
 
 
 def jumps(data):
