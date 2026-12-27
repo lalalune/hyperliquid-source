@@ -7,6 +7,7 @@ and mistyped records fail with a single clean message instead of a raw
 ``KeyError``/``TypeError`` traceback, a silently last-wins duplicate, or
 a bool/float that Python equality conflates with the recorded size.
 """
+import os
 import json
 import math
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -188,4 +189,20 @@ def main(root=ROOT):
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
