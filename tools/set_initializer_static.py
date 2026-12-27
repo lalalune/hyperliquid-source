@@ -32,6 +32,17 @@ pointers anywhere in [0x450000, 0x450200), so the initial table
 holds no strings -- the set starts empty.  Static evidence only; no
 captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -311,8 +322,7 @@ def body_call_census(data):
     if tuple(hash_sites) != HASH_CALL_SITES:
         raise ValueError('initializer hash-call census changed')
     return {
-        'slot_calls': {hex(k): hex(v) for k, v in
-                       sorted(slot_calls.items())},
+        'slot_calls': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (sorted(slot_calls.items()))),
         'memcpy_slot_called': False,
         'hash_direct_call_sites': [hex(s) for s in hash_sites],
     }
@@ -386,7 +396,7 @@ def analyze(data):
     census = body_call_census(data)
     trace = first_init_trace()
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
