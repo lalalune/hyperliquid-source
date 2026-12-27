@@ -11,6 +11,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -343,7 +362,7 @@ def relative_relocations(data, sec):
            'truncated .rela.dyn')
     result, seen = {}, set()
     for pos in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         demand(slot not in seen, 'duplicate relocation slot')
         seen.add(slot)
         if info & 0xffffffff != 8:
@@ -501,7 +520,7 @@ def dynamic_import(image, slot):
     demand(rela['size'] % 24 == 0 and symbols['size'] % 24 == 0, 'truncated dynamic records')
     matches = []
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        target, info, addend = struct.unpack_from('<QQq', image.data, off)
+        target, info, addend = _unpack_from_strict('<QQq', image.data, off)
         if target == slot:
             matches.append((off, info, addend))
     demand(len(matches) == 1, 'missing or duplicate selected import relocation')
@@ -510,7 +529,7 @@ def dynamic_import(image, slot):
     demand(kind == 6 and symbol_index != 0 and symbol_index < symbols['size'] // 24,
            'invalid GLOB_DAT symbol')
     symbol_off = symbols['offset'] + symbol_index * 24
-    name_offset, symbol_info, _, section_index, _, _ = struct.unpack_from('<IBBHQQ', image.data, symbol_off)
+    name_offset, symbol_info, _, section_index, _, _ = _unpack_from_strict('<IBBHQQ', image.data, symbol_off)
     demand(section_index == 0 and symbol_info & 15 == 2, 'dynamic symbol is not an undefined function')
     demand(name_offset < strings['size'], 'dynamic symbol name outside section')
     name_start = strings['offset'] + name_offset
