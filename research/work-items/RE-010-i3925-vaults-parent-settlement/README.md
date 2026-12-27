@@ -93,3 +93,30 @@ growth, copying, memcmp and the surrounding ledger calls are modeled. Only a
 single level of internal nodes is checked. The Rust handler test compares the
 ledger, net writes and aggregate across the same three group sizes. It supplies
 additional vault equity for the outer reserve check. See [delta-tree.log](delta-tree.log).
+
+## Commission and a paid shortfall across promotion
+
+[commission.py](commission.py) also removes the final delta and follower
+lookup hooks. It follows 0x3ceade0 on the returned delta map and 0x3ceacb0
+through 0x45578e0 on the follower ring. The leader is the final follower.
+Synthetic weights sum to 1.25. Commission is one eighth, basis and initial
+net are zero, and the balance supplied at the debit check is the balance
+after all credits. Cases straddle the shortfall by one unit.
+
+With 64 followers the 65-entry delta tree gives a leader delta of
+1,733,394 before a debit of 2,499,967. When paid, the delta is −766,573
+and the net deposit is −2,670,865. Only the former includes commission.
+With one unit less available, the delta stays positive and the aggregate
+holds the unpaid 2,499,967. [Interpreter log](commission.log) includes
+the ring cases and four independent SUB to ADD controls on the two writes.
+The Rust test supplies the pre-credit balance and checks the end state of
+every account. [Rust results](commission-rust.log) are filtered to the new
+case and suite totals. Existing allocation and ledger substitutions still
+apply. These overweight states do not establish normal admission.
+
+```sh
+p=research/work-items/RE-010-i3925-vaults-parent-settlement
+python3 -B "$p/commission.py" >work/commission.log
+cmp "$p/commission.log" work/commission.log
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test handler_admission --test vault_lifecycle_115
+```

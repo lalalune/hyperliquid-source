@@ -893,5 +893,49 @@ fn distribution_returns_the_rounding_remainder_at_the_delta_map_cutoff() {
     }
 }
 
+#[test]
+fn distribution_settles_the_leader_after_commission_at_map_promotion() {
+    // RE-010-i3925-vaults-parent-settlement/commission.log. Each follower
+    // contributes a commission to the leader's balance, never to their net.
+    // Synthetic weights totalling 5/4 force a shortfall on both map forms.
+    for (count, available, credit, fee, leader_delta, leader_net, aggregate) in [
+        (63u8, 2_499_954, 173_611, 24_801, 1_736_074, -173_611, 2_499_955),
+        (63, 2_499_955, 173_611, 24_801, -763_881, -2_673_566, 0),
+        (64, 2_499_966, 170_898, 24_414, 1_733_394, -170_898, 2_499_967),
+        (64, 2_499_967, 170_898, 24_414, -766_573, -2_670_865, 0),
+    ] {
+        let (mut state, mut accounts, ctx) = setup();
+        let mut gate = gate!(state, accounts);
+        let key = create(&mut gate, &ctx, "ABC", "vault test", 200_000_000, Some(FEE)).unwrap();
+        let row = gate.accounts.vaults.rows.get_mut(&key).unwrap();
+        row.commission = 0.125;
+        row.entries.clear();
+        let share = 1.25 / f64::from(count);
+        row.entries.insert(USER, holder(share, 0));
+        for i in 1..count {
+            let mut user = [0u8; 20];
+            user[19] = i;
+            row.entries.insert(user, holder(share, 0));
+        }
+        let initial = available - credit - fee * i64::from(count);
+        let ledger = &mut gate.accounts.weight_ledger.as_mut().unwrap().accounts;
+        ledger.get_mut(&key).unwrap().base = 10_000_000_000;
+        ledger.get_mut(&USER).unwrap().base = initial;
+        distribute(&mut gate, &ctx, key, 10_000_001).unwrap();
+        let ledger = &gate.accounts.weight_ledger.as_ref().unwrap().accounts;
+        assert_eq!(ledger[&key].base, 9_989_999_999);
+        assert_eq!(ledger[&USER].base, initial + leader_delta);
+        let entries = &gate.accounts.vaults.rows[&key].entries;
+        assert_eq!(entries[&USER].net_i64, leader_net);
+        for (user, entry) in entries {
+            if user != &USER {
+                assert_eq!(entry.net_i64, -credit);
+                assert_eq!(ledger[user].base, credit);
+            }
+        }
+        assert_eq!(gate.accounts.vaults.aggregate, aggregate);
+    }
+}
+
 #[path = "vault/netting.rs"]
 mod netting;
