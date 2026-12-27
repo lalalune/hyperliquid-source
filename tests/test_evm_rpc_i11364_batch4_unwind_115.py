@@ -13,6 +13,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class EvmRpcBatch4Unwind115Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i11364-evm-rpc-batch4-unwind/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'measurements.json', 'offline.log', 'unwind.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
