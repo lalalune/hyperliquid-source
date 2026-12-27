@@ -19,6 +19,7 @@ import verify_packets as vp  # noqa: E402
 
 class TestTransportStreamConnectAndDrops115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'rebuild.py', 'records.json', 'src/main.rs'})
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = vp.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 7)
