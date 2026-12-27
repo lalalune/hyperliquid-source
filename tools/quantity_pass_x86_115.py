@@ -370,6 +370,103 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex and window[pos + (2 if byte == 0xC4 else 1)] in (0x90, 0x91, 0x92, 0x93):
+        # AVX512 mask-register move kmovb/w/d/q
+        # (VEX.L0.0F 90/91/92/93 /r): 90 k <-
+        # k/m, 91 m <- k (mod=3 invalid), 92
+        # k <- r32/r64, 93 r32/r64 <- k (reg is
+        # the GPR, r/m is k).  Width from pp/W:
+        # 90/91 (pp,W) (0,0)=w (1,0)=b (1,1)=d
+        # (0,1)=q; 92/93 (0,0)=w (1,0)=b
+        # (3,0)=d (3,1)=q.  vvvv=1111, L=0,
+        # m-mmmm=00001 required.  k operands
+        # are ("k", n) unextended; VEX.R extends
+        # only the 93 GPR, VEX.B the 92 GPR or
+        # memory base, VEX.X the SIB index.
+        # Opcode carried in cc; w is the GPR
+        # width (4, or 8 for kmovq).  Other
+        # pp/W/vvvv/L/map or extended-k forms
+        # raise EvidenceError.  Disp unscaled.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        if byte == 0xC5:
+            vex_x = vex_b = 0
+            vex_w = 0
+            pp = window[pos] & 3
+            vvvv_l = window[pos] & 0x7C
+            opcode = window[pos + 1]
+            map_ok = True
+            pos += 2
+        else:
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            map_ok = window[pos] & 0x1F == 1
+            vex_w = window[pos + 1] >> 7
+            pp = window[pos + 1] & 3
+            vvvv_l = window[pos + 1] & 0x7C
+            opcode = window[pos + 2]
+            pos += 3
+        if opcode in (0x90, 0x91):
+            op = {(0, 0): "kmovw", (1, 0): "kmovb",
+                  (1, 1): "kmovd", (0, 1): "kmovq"}.get((pp, vex_w))
+        else:
+            op = {(0, 0): "kmovw", (1, 0): "kmovb",
+                  (3, 0): "kmovd", (3, 1): "kmovq"}.get((pp, vex_w))
+        if not map_ok or vvvv_l != 0x78 or op is None:
+            raise EvidenceError("kmov prefix at %#x" % va)
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if opcode == 0x92:
+            if vex_r or mod != 3:
+                raise EvidenceError("kmov form at %#x" % va)
+            dest, operand = ("k", reg), ("r", rm | vex_b)
+        elif opcode == 0x93:
+            if vex_b or mod != 3:
+                raise EvidenceError("kmov form at %#x" % va)
+            dest, operand = ("r", reg | vex_r), ("k", rm)
+        else:
+            if vex_r or (opcode == 0x91 and mod == 3):
+                raise EvidenceError("kmov form at %#x" % va)
+            if mod == 3:
+                if vex_b:
+                    raise EvidenceError("kmov form at %#x" % va)
+                dest, operand = ("k", reg), ("k", rm)
+            else:
+                base, index, scale, rip = None, None, 1, False
+                mem = None
+                if rm == 4:
+                    sib = window[pos]
+                    pos += 1
+                    scale = 1 << (sib >> 6)
+                    index = ((sib >> 3) & 7) | vex_x
+                    if index == 4:
+                        index = None
+                    base = (sib & 7) | vex_b
+                    if sib & 7 == 5 and mod == 0:
+                        base = None
+                        disp = struct.unpack_from("<i", window, pos)[0]
+                        pos += 4
+                        mem = ("m", base, index, scale, disp, False)
+                elif rm == 5 and mod == 0:
+                    rip = True
+                else:
+                    base = rm | vex_b
+                if mem is None:
+                    disp = 0
+                    if mod == 1:
+                        disp = struct.unpack_from("<b", window, pos)[0]
+                        pos += 1
+                    elif mod == 2 or rip:
+                        if rip:
+                            rip_at = pos
+                        disp = struct.unpack_from("<i", window, pos)[0]
+                        pos += 4
+                    mem = ("m", base, index, scale, disp, rip)
+                if opcode == 0x90:
+                    dest, operand = ("k", reg), mem
+                else:
+                    dest, operand = mem, ("k", reg)
+        return finish(op, dest, operand, 8 if op == "kmovq" else 4, cc=opcode)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1551,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kmovb", "kmovw", "kmovd", "kmovq"):
+            # AVX512 mask-register move kmovb/w/
+            # d/q (VEX.L0.0F 90/91/92/93): value
+            # is the low 8/16/32/64 bits of the
+            # source (k register, GPR, or memory
+            # load of that width); a k or GPR
+            # destination is zero-extended to
+            # full width (GPR write clears the
+            # upper bits), a memory destination
+            # stores only the low width bytes.
+            # Machine carries self.k[0..7]
+            # (added if absent).  Source read
+            # before dest written.  Native-
+            # verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"kmovb": 8, "kmovw": 16,
+                     "kmovd": 32, "kmovq": 64}[op]
+            mask = (1 << bits) - 1
+            if row.b[0] == "k":
+                value = self.k[row.b[1]] & mask
+            elif row.b[0] == "r":
+                value = self.regs[row.b[1]] & mask
+            else:
+                value = self.memory.read(self.address(row.b), bits // 8)
+            if row.a[0] == "k":
+                self.k[row.a[1]] = value
+            elif row.a[0] == "r":
+                self.regs[row.a[1]] = value
+            else:
+                self.memory.write(self.address(row.a), bits // 8, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
