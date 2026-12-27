@@ -370,8 +370,8 @@ def generate(target: Path, output: Path) -> dict:
     data = target.read_bytes()
     result = verify_target(data)
     output.mkdir(parents=True, exist_ok=True)
-    (output / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
-    (output / "vector.json").write_text(json.dumps(result["vector"], indent=2) + "\n")
+    (output / "verification.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    (output / "vector.json").write_text(json.dumps(result["vector"], indent=2, sort_keys=True) + "\n")
     return result
 
 
@@ -390,7 +390,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     result = verify_target(args.target.read_bytes()) if args.out is None else generate(args.target, args.out)
     print(json.dumps({"target_sha256": result["target_sha256"], "vector_digest": result["vector"]["final"]["digest"],
-                      "selected_fdes": result["selected_fdes"], "mutations": result["mutations"]}, indent=2))
+                      "selected_fdes": result["selected_fdes"], "mutations": result["mutations"]}, indent=2, sort_keys=True))
     return 0
 
 
