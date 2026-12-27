@@ -40,8 +40,8 @@ NOP_BODIES = [bytes.fromhex(h) for h in ('0f1f840000000000', '0f1f8000000000', '
 _ADDR = r'(?:0|[1-9a-f][0-9a-f]*)'  # minimal lowercase hex, no leading zeros
 _SYMBOL = r'[^<>\s](?:[^<>]*[^<>\s])?'
 _TARGET = rf'(?:({_ADDR})(?: <{_SYMBOL}>)?|0x({_ADDR}))'
-_HEADER = re.compile(r'^.+:\s+file format \S+$')
-_SECTION = re.compile(r'^Disassembly of section (\S+):$')
+_HEADER = re.compile('^.+:\\s+file format \\S+\\Z', flags=re.ASCII)
+_SECTION = re.compile('^Disassembly of section (\\S+):\\Z', flags=re.ASCII)
 _LABEL = re.compile(rf'^([0-9a-f]{{16}}) <({_SYMBOL})>:$')
 _INSN = re.compile(rf'^ *({_ADDR}):\t((?:[0-9a-f]{{2}} )+) *\t(\S.*)$')
 _STREAM = re.compile(rf'^ *({_ADDR}):\t(\S.*)$')
