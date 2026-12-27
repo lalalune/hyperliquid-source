@@ -158,6 +158,7 @@ def _read_chain(name, node, ops):
     to the callee as-is, pinned by call shape only.
     """
     seen = set()
+    seen_pointers = set()
     node = _null_to_none(node)
     while node is not None:
         if type(node) is not Node:
@@ -172,6 +173,13 @@ def _read_chain(name, node, ops):
             # would emit a sized delete of the null pointer
             # for a node the walk just visited.
             raise ValueError("%s node pointer is null" % name)
+        # Distinct Node objects carrying the same pointer token
+        # are the same allocation spelled twice: the walk would
+        # sized-delete it twice (a double free), which the
+        # identity-only revisit check above cannot see.
+        if pointer in seen_pointers:
+            raise ValueError("%s chain repeats a node pointer" % name)
+        seen_pointers.add(pointer)
         field_18 = _field(node, "field_18")
         nxt = _field(node, "next")
         ops.append(("teardown_call", field_18))
