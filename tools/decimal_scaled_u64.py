@@ -9,6 +9,7 @@ import bisect
 
 
 import collections
+import copy
 
 
 import hashlib
@@ -144,7 +145,10 @@ class Image:
                 fail(f"fetch outside .text at {va:#x}")
             insn = decode(self.data, va - self.text_va + self.text_off, va)
             self.cache[va] = insn
-        return insn
+        # Copy: Insn is mutable, and returning the cached object
+        # itself let one caller's field edit corrupt every later
+        # fetch of this va.
+        return copy.copy(insn)
 
     def read_only(self, va):
         addr, off, size = self.rodata
