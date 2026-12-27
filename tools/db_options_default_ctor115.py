@@ -282,6 +282,17 @@ zero (the binary leaves them uninitialized). ``make verify`` /
 upstream.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -435,8 +446,8 @@ FIELDS = [
     (0x289, "enforce_single_del_contracts", "bool", True),
 ]
 
-FIELD_BY_NAME = {name: (off, kind, default) for off, name, kind, default in FIELDS}
-OFF_TO_NAME = {off: name for off, name, kind, default in FIELDS}
+FIELD_BY_NAME = strict_dict_comp(((name), ((off, kind, default))) for off, name, kind, default in (FIELDS))
+OFF_TO_NAME = strict_dict_comp(((off), (name)) for off, name, kind, default in (FIELDS))
 
 
 class LogicError(Exception):
@@ -884,7 +895,7 @@ def _fde_hashes(data, secs):
         "RE-002-node115-vendor-census" / "census.json"
     census = _json.loads(census_path.read_text())
     recs = census if isinstance(census, list) else census.get("records", [])
-    by_start = {r["start"]: r for r in recs}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (recs))
     tva, toff, _tsize = secs[".text"]
     out = {}
     for start, end, tag in ((CTOR_START, CTOR_END, "ctor"),
