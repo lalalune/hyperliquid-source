@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Reconstruct node 115 reciprocal peer clearing and associated order lookup."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 # Portions of the test-world builder adapt tools/book_peer_links_115.py,
 # Copyright (c) 2026 Hyperliquid Source contributors, under the MIT License.
 # See LICENSE at the repository root for permission and warranty terms.
@@ -2951,7 +2966,7 @@ def integrity_controls(image):
                lambda changed=changed, prefix=prefix:
                require_equal_bytes(changed, prefix))
         expected_save = ARGUMENT_SAVES[site]
-        caller = next(row[1] for row in CALL_SITES if row[0] == site)
+        caller = _next_required((row[1] for row in CALL_SITES if row[0] == site), 'row[1] matching row[0] == site')
         actual_save = bytes_at(image, caller + 0x1e, len(expected_save))
         changed_save = bytearray(actual_save)
         changed_save[0] ^= 1
@@ -2965,7 +2980,7 @@ def integrity_controls(image):
     for body in BODIES:
         rows = decode_range(image, body["entry"], body["end"])
         for kind in ("jcc", "call"):
-            position = next(i for i, row in enumerate(rows) if row.op == kind)
+            position = _next_required((i for i, row in enumerate(rows) if row.op == kind), 'i matching row.op == kind')
             altered = list(rows)
             altered[position] = copy.copy(rows[position])
             altered[position].target += 1
