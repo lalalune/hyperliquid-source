@@ -24,7 +24,7 @@ _VERSION_PATTERNS = {
     'git-lfs': r'git-lfs/\d+\.\d+\.\d+\b',
     'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
     'rg': r'ripgrep \d+\.\d+\.\d+\b',
-    'java': r'(?:openjdk|java) version "\d',
+    'java': r'(?:openjdk|java) version "\d+(?:\.\d+)*(?:[._+\-][0-9A-Za-z._+\-]*)?"',
     # Debian/Ubuntu builds brand the banner the same way Apple/Homebrew do:
     # `Ubuntu LLVM version 18.1.3`, `Debian LLVM version 17.0.6`.
     'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+',
