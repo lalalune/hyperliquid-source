@@ -24,6 +24,21 @@ with one pure-Python reconstruction.  Allocator, free, vector-grow, memcmp and t
 that record their arguments.  Negative controls show that wrong reconstructions, inverted conditional
 branches in the code bytes and out-of-range inputs are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -392,7 +407,7 @@ def flush_model(st, E, F, mut):
 
 # ---------------------------------------------------------------- harness
 def region(m, base):
-    return next(buf for lo, hi, buf in m.regions if lo == base)
+    return _next_required((buf for lo, hi, buf in m.regions if lo == base), 'buf matching lo == base')
 
 
 def setup(m, c, E, F):
@@ -694,7 +709,7 @@ class Context:
             rc = Roles(image, self.ends, col)
             rs = Roles(image, self.ends, srt)
             self.F[fl] = {"free": r.got[0], "bigsort": r.got[1], "malloc": rc.got[0], "col_err": rc.got[1],
-                          "memcmp": next(image.word(x[3]) for x in rs.rip_loads if x[1] == 0x8b and x[2] == 64),
+                          "memcmp": _next_required((image.word(x[3]) for x in rs.rip_loads if x[1] == 0x8b and x[2] == 64), 'image.word(x[3]) matching x[1] == 0x8b and x[2] == 64'),
                           "emitter": emi, "collect": col, "sort": srt, "closure": rc.direct[0],
                           "grow": rc.direct[2],
                           "grow_finish": Roles(image, self.ends, rc.direct[2]).direct[0]}
