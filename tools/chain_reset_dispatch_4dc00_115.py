@@ -132,6 +132,12 @@ def run(first_object, second_object, third_value, fourth_struct,
     be an integer base. This input check is a harness precondition.
     Integer return values on the acquired path model the bits in EAX.
     """
+    # MASK64/INLINE are the null-test width and reset
+    # address: rebound, a live head masked to null and the
+    # reset pointed at a foreign address.
+    if globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("INLINE") != "struct+0x08":
+        raise ValueError("dispatch constants are not pinned")
     if fourth_struct is None or second_object is None:
         raise ModelError("null struct or second object")
     first_object = _exact(first_object, "first object", MASK64)
