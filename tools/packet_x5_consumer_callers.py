@@ -435,22 +435,24 @@ def analyze(data):
     # references to the slot, grouped by containing FDE body.
     slot_hits = [h for h in verify_rip_refs(data, exec_secs, SLOT, md)
                  if h['form'] == 'ripmem']
-    assert len(slot_hits) == 63 and all(
-        h['mnemonic'] == 'call' for h in slot_hits)
+    if not (len(slot_hits) == 63 and all(
+        h['mnemonic'] == 'call' for h in slot_hits)):
+        raise AssertionError
     derived = {}
     for h in slot_hits:
         b = body_of(extents, h['site'])
         raw = va_bytes(data, segs, b[0], b[1] - b[0])
         derived[b[0]] = (b[0], b[1], hashlib.sha256(raw).hexdigest())
-    assert sorted(derived.values()) == sorted(CONSUMERS_PINNED), \
-        'derived consumer set differs from the set pinned by PR #3235'
+    if not (sorted(derived.values()) == sorted(CONSUMERS_PINNED)):
+        raise AssertionError('derived consumer set differs from the set pinned by PR #3235')
 
     # Verified direct rel32 sites to the consumers.
     verified = rel32_sites(data, list(exec_secs.values()), targets, md)
     sites_by_body = {}
     for v in verified:
         b = body_of(extents, v['site'])
-        assert b is not None, 'site %#x outside any FDE body' % v['site']
+        if not (b is not None):
+            raise AssertionError('site %#x outside any FDE body' % v['site'])
         sites_by_body.setdefault(b, []).append(v)
 
     # Cross-check: linear sweep of every caller body finds the same set.
@@ -464,8 +466,8 @@ def analyze(data):
                     insn.operands[0].type == X86_OP_IMM and \
                     insn.operands[0].imm in targets:
                 sweep.add((insn.address, insn.operands[0].imm))
-    assert sweep == {(v['site'], v['target']) for v in verified}, \
-        'candidate scan and linear sweep disagree'
+    if not (sweep == {(v['site'], v['target']) for v in verified}):
+        raise AssertionError('candidate scan and linear sweep disagree')
 
     # Indirect reachability census for the consumer starts.
     rels_dyn, rela_dyn_sec = relocations(data, secs, '.rela.dyn')
@@ -545,10 +547,12 @@ def analyze(data):
             'relocation_addends': up_addends[b[0]],
         })
 
-    assert family_counts == {'flag_pair': 36,
+    if not (family_counts == {'flag_pair': 36,
                              'static_second_argument': 28,
-                             'residual': 3}, family_counts
-    assert all(per_consumer_sites[t] for t in targets)
+                             'residual': 3}):
+        raise AssertionError(family_counts)
+    if not (all(per_consumer_sites[t] for t in targets)):
+        raise AssertionError
 
     consumers = []
     for start, end, digest in CONSUMERS_PINNED:
