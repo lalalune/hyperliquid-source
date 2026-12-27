@@ -1110,12 +1110,14 @@ def generate_cases(seed=115):
     brows = _bindings_rows()
     for r in brows:
         rows.append(r)
-    assert len(rows) == 2400, f"case count {len(rows)} != 2400"
+    if not (len(rows) == 2400):
+        raise AssertionError(f"case count {len(rows)} != 2400")
     groups = {}
     for r in rows:
         groups[r["group"]] = groups.get(r["group"], 0) + 1
-    assert groups == {"dispatch": 600, "assembly": 600,
-                      "compression": 600, "bindings": 600}, groups
+    if not (groups == {"dispatch": 600, "assembly": 600,
+                      "compression": 600, "bindings": 600}):
+        raise AssertionError(groups)
     return rows
 
 
@@ -1355,7 +1357,8 @@ def _bindings_rows():
         add(f"bind-win4-{i:03d}", "bytes_window",
             {"start": hex(start), "offset": off, "size": 4},
             {"hex": body[off:off + 4].hex()})
-    assert len(rows) == 600, f"bindings rows {len(rows)} != 600"
+    if not (len(rows) == 600):
+        raise AssertionError(f"bindings rows {len(rows)} != 600")
     return rows
 
 
@@ -1480,7 +1483,8 @@ class RealTryReadFragment:
             # case the caller detects, per #5995).
             reader.eof = False
             tail = self._file.read(K_BLOCK_SIZE - reader.eof_offset)
-            assert tail == b"", "live file not fully consumed"
+            if not (tail == b""):
+                raise AssertionError("live file not fully consumed")
             reader.eof = True
             return True
         error[0] = K_EOF
