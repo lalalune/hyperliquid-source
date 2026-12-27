@@ -15,6 +15,25 @@ from pathlib import Path
 import random
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -136,10 +155,10 @@ class Image:
         off = hdr['offset']
         if self.data[off + 3] != 0x3b:
             fail('unexpected eh_frame_hdr table encoding')
-        count = struct.unpack_from('<I', self.data, off + 8)[0]
+        count = _unpack_from_strict('<I', self.data, off + 8)[0]
         out = []
         for i in range(count):
-            start = struct.unpack_from('<i', self.data, off + 12 + 8 * i)[0]
+            start = _unpack_from_strict('<i', self.data, off + 12 + 8 * i)[0]
             out.append(start + hdr['address'])
         return sorted(set(out))
 
@@ -156,11 +175,11 @@ class Image:
         strtab = self._section('.dynstr')
         slot_name = {}
         for i in range(rela['size'] // 24):
-            slot, info, _ = struct.unpack_from('<QQq', self.data, rela['offset'] + 24 * i)
+            slot, info, _ = _unpack_from_strict('<QQq', self.data, rela['offset'] + 24 * i)
             if info & 0xffffffff != 7:
                 continue
             sym = info >> 32
-            name_off = struct.unpack_from('<I', self.data, symtab['offset'] + 24 * sym)[0]
+            name_off = _unpack_from_strict('<I', self.data, symtab['offset'] + 24 * sym)[0]
             end = self.data.index(b'\0', strtab['offset'] + name_off)
             slot_name[slot] = self.data[strtab['offset'] + name_off:end].decode()
         plt = self._section('.plt')
@@ -168,7 +187,7 @@ class Image:
         for va in range(plt['address'], plt['address'] + plt['size'], 16):
             o = va - plt['address'] + plt['offset']
             if self.data[o:o + 2] == b'\xff\x25':
-                disp = struct.unpack_from('<i', self.data, o + 2)[0]
+                disp = _unpack_from_strict('<i', self.data, o + 2)[0]
                 slot = va + 6 + disp
                 if slot in slot_name:
                     names[va] = slot_name[slot]
