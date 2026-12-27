@@ -4,6 +4,14 @@
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -255,9 +263,9 @@ def bind_host(data, fdes):
     if len(hosts) != 1 or (hosts[0]['start'], hosts[0]['end']) != (HOST_START, HOST_END):
         raise ValueError('pointer load is not in the recorded host FDE')
     for va, expect in HOST_WINDOWS.items():
-        if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2)[1] != strict_fromhex(expect):
             raise ValueError(f'host window {va:#x} changed')
-    win = bytes.fromhex(HOST_WINDOWS[HOST_DISPATCH])
+    win = strict_fromhex(HOST_WINDOWS[HOST_DISPATCH])
     # movzx r13d, byte [rdx]; movzx eax, byte [rsi]
     if win[:7] != bytes.fromhex('440fb62a0fb606'):
         raise ValueError('host tag load changed')
@@ -271,14 +279,14 @@ def bind_host(data, fdes):
     for tag, (arm, const) in HOST_ARMS.items():
         if dests[tag] != arm:
             raise ValueError(f'host tag {tag} arm changed')
-        body = bytes.fromhex(HOST_WINDOWS[arm])
+        body = strict_fromhex(HOST_WINDOWS[arm])
         if rip_target(body, arm, 0, b'\xf2\x0f\x10\x05', 8) != const:
             raise ValueError(f'host tag {tag} constant address changed')
         constants[tag] = {'arm_va': hex(arm), 'f64_va': hex(const), 'value': f64(data, const)}
     host_outside = [hex(d) for d in dests[6:] if not HOST_START <= d < HOST_END]
     if len(host_outside) != 2:
         raise ValueError('host table entries 6 and 7 changed')
-    tag0 = bytes.fromhex(HOST_WINDOWS[TAG0_ARM])
+    tag0 = strict_fromhex(HOST_WINDOWS[TAG0_ARM])
     if rip_target(tag0, TAG0_ARM, 0, b'\x4c\x8b\x25', 7) != TAG0_GLOBAL_GOT:
         raise ValueError('tag 0 global slot changed')
     if tag0[7:11] != bytes.fromhex('418b4424') or tag0[11] != 0x50:
@@ -294,14 +302,14 @@ def bind_host(data, fdes):
     if got != [(8, TAG0_GLOBAL)]:
         raise ValueError('tag 0 global relocation changed')
     tag0_table = [f64(data, TAG0_TABLE + 8 * i) for i in range(TAG0_TABLE_LEN)]
-    tail = bytes.fromhex(HOST_WINDOWS[FALLBACK_SITE])
+    tail = strict_fromhex(HOST_WINDOWS[FALLBACK_SITE])
     if rip_target(tail, FALLBACK_SITE, 0, b'\xf2\x0f\x10\x05', 8) != FALLBACK:
         raise ValueError('fallback constant changed')
     if rip_target(tail, FALLBACK_SITE, 14, b'\xf2\x0f\x5e\x05', 8) != DIVISOR:
         raise ValueError('divisor changed')
     if rip_target(tail, FALLBACK_SITE, 22, b'\x66\x0f\x2e\x05', 8) != INFINITY:
         raise ValueError('infinity compare changed')
-    fmt = bytes.fromhex(HOST_WINDOWS[FORMAT_SITE])
+    fmt = strict_fromhex(HOST_WINDOWS[FORMAT_SITE])
     if rip_target(fmt, FORMAT_SITE, 0, b'\x48\x8d\x05', 7) != SEQ_TASK:
         raise ValueError('seq_task slice changed')
     if fmt[12:21] != bytes.fromhex('48c744241808000000'):
