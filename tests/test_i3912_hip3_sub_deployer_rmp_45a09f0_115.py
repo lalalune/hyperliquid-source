@@ -26,6 +26,7 @@ class Hip3SubDeployerRmp45a09f0(unittest.TestCase):
         self.assertIn('call 0x467bc2e to 0x45a09f0', run.stdout)
         self.assertIn("'bytes': 2003, 'raw_equal': 1815", run.stdout)
         self.assertIn('49 fields, 1807 fixed bytes, CIE/FDE/LSDA equal', run.stdout)
+        self.assertIn('3 invalid object references rejected', run.stdout)
         self.assertIn('1807 non-reloc byte flips and 13 structural/frame corruptions rejected', run.stdout)
 
     def test_manifest_complete_and_valid(self):

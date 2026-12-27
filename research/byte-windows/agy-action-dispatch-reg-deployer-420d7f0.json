@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "windows": [
+    {
+      "id": "node115-re010-agy-action-dispatch-reg-deployer-420d7f0",
+      "target": "node115",
+      "component": "action-dispatch",
+      "section": ".text",
+      "start": 69261296,
+      "end": 69261771,
+      "target_body_sha256": "4767dec93d7a47aa52f0b946c57d6c3b311b525fe0717179f4000b2aebbbd1ac",
+      "label": "Deployer tracker registration helper (0x420d7f0) [clean-room rustc 1.95.0 reconstruction]",
+      "source_kind": "first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-010-node115-agy-action-dispatch-reg-deployer-420d7f0); zero non-relocation bytes modified",
+      "boundary_basis": "Complete authenticated ELF FDE [0x420d7f0, 0x420d9cb) and matching clean-room Rust STT_FUNC with CIE/FDE/LSDA unwind verdict 'padding'.",
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-reg-deployer-420d7f0/records.json",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-reg-deployer-420d7f0/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 475,
+        "body_sha256": "4767dec93d7a47aa52f0b946c57d6c3b311b525fe0717179f4000b2aebbbd1ac"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re010-agy-action-dispatch-reg-deployer-420d7f0",
+        "target": "node115",
+        "component": "action-dispatch",
+        "section": ".text",
+        "start": 69261296,
+        "end": 69261771,
+        "target_body_sha256": "4767dec93d7a47aa52f0b946c57d6c3b311b525fe0717179f4000b2aebbbd1ac",
+        "label": "Deployer tracker registration helper (0x420d7f0) [clean-room rustc 1.95.0 reconstruction]",
+        "source_kind": "first-party clean-room rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete authenticated ELF FDE [0x420d7f0, 0x420d9cb) and matching clean-room Rust STT_FUNC with CIE/FDE/LSDA unwind verdict 'padding'.",
+        "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-reg-deployer-420d7f0/records.json",
+        "source": {
+          "path": "research/work-items/RE-010-node115-agy-action-dispatch-reg-deployer-420d7f0/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 475,
+          "body_sha256": "5aa8cc324f300439766870276a9cf55d23fbfa59b625dd8ba1a4c2559bc2ecf6"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-agy-action-dispatch-reg-deployer-420d7f0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

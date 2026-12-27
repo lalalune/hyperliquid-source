@@ -33,6 +33,7 @@ use node115_orderbook::{Book, Books, OrderRecord, would_cross};
 use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
+use crate::spot_trades::{self, SPOT_ASSETS};
 use crate::global_prices::{Opening, PriceLedger};
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
@@ -431,13 +432,13 @@ pub(crate) fn row(order: &Order) -> Option<[u8; 56]> {
 
 /// Read an order action that this engine can run.
 pub(crate) fn batch(orders: &[Order], grouping: Grouping, builder: Option<Builder>) -> Result<Batch, &'static str> {
-    if grouping != Grouping::Na {
-        return Err("order grouping is not implemented");
-    }
     // The first row selects the path. A later spot row is an error on this one.
     let first = orders.first().map_or(0, |order| order.asset);
-    if (10_000..110_000).contains(&first) {
-        return Err("spot orders are not implemented");
+    if SPOT_ASSETS.contains(&first) {
+        return spot_trades::batch(orders, grouping, builder);
+    }
+    if grouping != Grouping::Na {
+        return Err("order grouping is not implemented");
     }
     let rows = orders.iter().map(row).collect::<Option<_>>().ok_or("trigger orders are not implemented")?;
     Ok(Batch { first_market: FirstMarket::Perp(first as usize), rows, grouping, builder })

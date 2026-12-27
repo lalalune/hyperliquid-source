@@ -1,0 +1,13 @@
+0000000000000000 000000000000017f T _ZN69_$LT$rust_decimal..decimal..Decimal$u20$as$u20$core..fmt..Display$GT$3fmt17h49defc7064d53db8E
+0000000000000000 0000000000000605 T _ZN12rust_decimal3str15to_str_internal17hcb005ecd8e661cdfE
+$ python3 census.py --survey $TMPDIR/rdd1/t/release/deps
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+    Updating arrayvec v0.7.6 -> v0.7.9
+built
+$ python3 census.py --survey $TMPDIR/ctlA/t/release/deps
+5c43040 1541 bytes: qualified False, raw-equal -1, closest body length 1558
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+$ python3 census.py --survey $TMPDIR/ctlB/t/release/deps
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified False, raw-equal -1, closest body length 384
