@@ -99,7 +99,7 @@ def shard(c):
 
 def check(c, pool, img):
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c["bodies_sha256"], "bodies drift")
-    byte_progress.require(json.loads(SHARD.read_text()) == shard(c), "shard drift")
+    byte_progress.require(json.loads(SHARD.read_text(encoding="utf-8")) == shard(c), "shard drift")
     rejected = 0
     for w in c["windows"]:
         body = pool[w["offset"]:w["offset"] + w["length"]]
@@ -136,12 +136,12 @@ def main():
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as t:
             c, pool = census(build(t), img)
         if a.write:
-            (HERE / "census.json").write_text(json.dumps(c, indent=1) + "\n")
+            (HERE / "census.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
             (HERE / "bodies.bin").write_bytes(pool)
-            SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n")
-        byte_progress.require(json.loads((HERE / "census.json").read_text()) == c, "rebuild drift")
+            SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n", encoding="utf-8")
+        byte_progress.require(json.loads((HERE / "census.json").read_text(encoding="utf-8")) == c, "rebuild drift")
         print("rebuild equals census")
-    check(json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes(), img)
+    check(json.loads((HERE / "census.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes(), img)
     print("OK")
 
 
