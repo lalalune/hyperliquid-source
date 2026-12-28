@@ -27,6 +27,17 @@ no Debug formatter. This tool checks the serde name sources that remain:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -155,7 +166,7 @@ def decode_table(data, site):
     raw = read_va(data, table, 4 * (SPAN + 1))
     targets = [table + struct.unpack_from('<i', raw, 4 * i)[0] for i in range(SPAN + 1)]
     default = max(set(targets), key=targets.count)
-    arms = {chr(BASE + i): t for i, t in enumerate(targets) if t != default}
+    arms = strict_dict_comp(((chr(BASE + i)), (t)) for i, t in (enumerate(targets)) if (t != default))
     return table, default, arms
 
 
@@ -225,7 +236,7 @@ def bind(data):
         row = {'length_guard': hex(guard), 'table': hex(table), 'letters': ''.join(sorted(arms)),
                'length_miss': hex(length_miss), 'letter_miss': hex(letter_miss)}
         if site in INDEX_TABLES:
-            row['index'] = {k: arm_index(data, arms[k]) for k in KEYS}
+            row['index'] = strict_dict_comp(((k), (arm_index(data, arms[k]))) for k in (KEYS))
             if list(row['index'].values()) != list(range(6)):
                 raise ValueError(f'field index order at {site:#x} changed')
         sites[hex(site)] = row
@@ -256,7 +267,7 @@ def bind(data):
         'component': 'abci',
         'keys_in_writer_order': list(KEYS),
         'field_visitors': {
-            'functions': {hex(k): v for k, v in FUNCTIONS.items()},
+            'functions': strict_dict_comp(((hex(k)), (v)) for k, v in (FUNCTIONS.items())),
             'dispatch_sites': sites,
             'ignore_index': '6 (mov al, 6 at 0x1a21c5a)',
         },
