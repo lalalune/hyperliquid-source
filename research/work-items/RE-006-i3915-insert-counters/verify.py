@@ -84,20 +84,20 @@ def build():
         crate.mkdir()
         for name in ("lib.rs", "Cargo.lock"):
             shutil.copyfile(HERE / name, crate / name)
-        manifest = (HERE / "Cargo.toml").read_text()
+        manifest = (HERE / "Cargo.toml").read_text(encoding="utf-8")
         for name in ("indexmap-2.10.0", "hashbrown-0.15.4"):
             path = "../../../src/node115-risk-spot-hold-release/vendor/" + name
             folder = name.split("-")[0]
             shutil.copytree(HERE / path, crate / folder)
             manifest = manifest.replace(path, folder)
-        (crate / "Cargo.toml").write_text(manifest)
+        (crate / "Cargo.toml").write_text(manifest, encoding="utf-8")
 
         def hint(path, signature, mode, previous=""):
             file = crate / path
-            old = file.read_text()
+            old = file.read_text(encoding="utf-8")
             pattern = previous + "    " + signature
             check(old.count(pattern) == 1, signature)
-            file.write_text(old.replace(pattern, f"    #[inline({mode})]\n    " + signature))
+            file.write_text(old.replace(pattern, f"    #[inline({mode})]\n    " + signature), encoding="utf-8")
 
         hint("indexmap/src/map.rs", "pub fn entry(&mut self, key: K)", "always")
         hint("indexmap/src/map/core/entry.rs", "pub(crate) fn entry(&mut self, hash", "always")
@@ -252,7 +252,7 @@ def main():
         register.PINNED = (*files, "README.md")
         # The registrar checks a byte-for-byte JSON round trip. The index
         # switched to two-space indentation while shards stayed compact.
-        if (ROOT / "research/byte-windows.json").read_text().startswith("{\n  "):
+        if (ROOT / "research/byte-windows.json").read_text(encoding="utf-8").startswith("{\n  "):
             compact = register.dump
 
             def serialize(doc, newline, asc):
