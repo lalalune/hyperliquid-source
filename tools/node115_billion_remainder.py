@@ -6,6 +6,26 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-billion-remainder'
@@ -51,7 +71,7 @@ def decode(body):
         ('c3', 'ret')]
     rows, pos = [], 0
     for spec in specs:
-        prefix, name = bytes.fromhex(spec[0]), spec[1]
+        prefix, name = _fromhex_strict(spec[0]), spec[1]
         n = spec[2] if len(spec) == 3 else 0
         if body[pos:pos + len(prefix)] != prefix or pos + len(prefix) + n > len(body):
             raise ValueError('unrecognized instruction or truncated body')
