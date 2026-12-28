@@ -1,0 +1,134 @@
+Linux x86-64. Python 3.12 and Rust 1.95.0. Selected offline runs.
+20,749 source inputs verified against bdf0209e0 before changes and
+201 included research files. An initial Windows staging check read an
+em dash using the ANSI codec and failed its engine.rs hash. The build
+input still matched Git. Explicit UTF-8 matched all five source digests.
+Private Cargo target and home, three build jobs, incremental off.
+Prebuilt vendored librocksdb.a SHA-256
+b70a82c21b7fe02e9b777c5b748b0cddc390a7f805b88d6da98b2f48a3e08750.
+Unrelated cfg, lifetime, unused import and unused variable warnings remain.
+Capture read as data. Rebuilt integration tests with isolated loopback.
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+input 482c4bda47bd032fac09ae8f5fbab55abcf9a79c97b2d889f35635ca12b52f85
+3 sequences 29 requests b85f615ea7d073fee6319d15af3bc7b217a807fa8b5015a987b7440191deb86d
+
+Before implementation, added signed request on bdf0209e0
+  left: Err("block refused: action 0: reserveRequestWeight is not implemented")
+ right: Ok(Applied)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.04s
+
+Isolated mutation. Debit the credited account instead of the signer.
+  left: Some(1000000000000)
+ right: Some(28930000)
+    block_actions::tests::reserve_weight::resting_orders_reduce_the_amount_the_payer_can_spend
+    block_actions::tests::reserve_weight::self_and_other_reservations_pay_even_the_zero_fee_routes
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.07s
+
+Isolated mutation. Skip the fee call for zero weight.
+  left: None
+ right: Some(0)
+    block_actions::tests::reserve_weight::rejected_nonces_and_unknown_destinations_precede_charge_overflow
+    block_actions::tests::reserve_weight::self_and_other_reservations_pay_even_the_zero_fee_routes
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.08s
+
+Isolated mutation. Use the cash balance before deducting margin.
+  left: "done"
+ right: "refused 0x35"
+    block_actions::tests::reserve_weight::resting_orders_reduce_the_amount_the_payer_can_spend
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.10s
+
+Isolated mutation. Omit reservations from the replay codec.
+  left: 253
+ right: 255
+    block_actions::tests::reserve_weight::legacy_replay_and_sparse_reservations_are_canonical
+    block_actions::tests::reserve_weight::rejected_nonces_and_unknown_destinations_precede_charge_overflow
+    block_actions::tests::reserve_weight::resting_orders_reduce_the_amount_the_payer_can_spend
+    block_actions::tests::reserve_weight::self_and_other_reservations_pay_even_the_zero_fee_routes
+    block_actions::tests::reserve_weight::starts_read_reservations_without_enabling_payments_on_incomplete_markets
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.06s
+
+Isolated mutation. Give validators their stake shares before the fee routes.
+    reserve_weight_uses_fee_routes_and_persists_the_request_budget
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.03s
+
+Focused reservation tests on the final code
+test block_actions::tests::reserve_weight::legacy_replay_and_sparse_reservations_are_canonical ... ok
+test block_actions::tests::reserve_weight::rejected_nonces_and_unknown_destinations_precede_charge_overflow ... ok
+test block_actions::tests::reserve_weight::resting_orders_reduce_the_amount_the_payer_can_spend ... ok
+test block_actions::tests::reserve_weight::self_and_other_reservations_pay_even_the_zero_fee_routes ... ok
+test block_actions::tests::reserve_weight::starts_read_reservations_without_enabling_payments_on_incomplete_markets ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.12s
+
+Untouched bdf0209e0, class test reproducer
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.02s
+
+Standalone library
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 611 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.76s
+
+Standalone integrations
+     Running tests/activation_fee.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+     Running tests/deposit_votes.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+     Running tests/info_request.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/perp_orders.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+     Running tests/state_file_start.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+     Running tests/trades.rs
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+With #56991 cb3fdb267 only
+test result: ok. 612 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.07s
+
+Also #56440 ce64adff2, #56598 352a91069, #58414 3443afd08, #59080 820d8f1a1,
+#67865 8df40fb5c, #68298 718500d0c and the source of #68420 c6d019ec0
+test result: ok. 635 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.74s
+
+The same local combination before the trade test follow-up on #58414
+     Running tests/activation_fee.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+     Running tests/deposit_votes.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+     Running tests/info_request.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/perp_orders.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+     Running tests/state_file_start.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/trades.rs
+Applied
+    a_block_that_needs_missing_state_changes_nothing
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+Same production files plus the corrected signed trade test on #58414
+     Running tests/activation_fee.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/deposit_votes.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/info_request.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/perp_orders.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/state_file_start.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+     Running tests/trades.rs
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s

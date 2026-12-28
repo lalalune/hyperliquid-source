@@ -164,6 +164,7 @@ enum Step {
     Deposit { wei: u64 },
     ClassTransfer { amount: String, to_perp: bool },
     UsdSend(usd::Send),
+    ReserveWeight { weight: u64, destination: Option<Address> },
     Withdraw3 { fee: u64, request: withdraw3::Request },
     SpotSend(spot_send::Send),
     PerpDeploy(perp_deploy::Request),
@@ -255,6 +256,8 @@ pub(crate) struct ReplayLedger {
     pub(crate) counters: ReplayCounters,
     pub(crate) rings: BTreeMap<Address, NonceRing>,
     pub(crate) usage: BTreeMap<Address, ExpiryUsage>,
+    /// Nonzero reserved requests of usage rows (ust.r at +0x28).
+    reserved: BTreeMap<Address, u64>,
 }
 
 impl ReplayLedger {
@@ -266,6 +269,18 @@ impl ReplayLedger {
     /// charged, five times over when expired (RE-012-i11361-action-usage-charge).
     pub(crate) fn charged(&self, user: &Address) -> u64 {
         self.usage.get(user).map_or(0, |usage| usage.weight)
+    }
+
+    pub(crate) fn reserved(&self, user: &Address) -> u64 {
+        self.reserved.get(user).copied().unwrap_or(0)
+    }
+
+    pub(crate) fn set_reserved(&mut self, user: Address, weight: u64) {
+        if weight == 0 {
+            self.reserved.remove(&user);
+        } else {
+            self.reserved.insert(user, weight);
+        }
     }
 
     /// An admitted or expired action of `user` was charged.
@@ -294,6 +309,7 @@ impl ReplayLedger {
                 nanos: row.t.nanoseconds,
             });
             self.usage.insert(user.0, ExpiryUsage { weight: row.upper_r, last_charge });
+            self.set_reserved(user.0, row.r);
         }
     }
 }
@@ -593,6 +609,13 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                     Some(UserAction::UsdClassTransfer { amount, to_perp, .. }) => {
                         Step::ClassTransfer { amount: amount.to_owned(), to_perp }
                     }
+                    _ => return Err(refuse("malformed")),
+                }
+            }
+            // Arm 66 requires the fee routes of clearinghouse zero.
+            ("reserveRequestWeight", _) if ledgers.perps.trading.is_some() => {
+                match body.l1_action() {
+                    Some(L1Action::ReserveRequestWeight { weight, destination }) => Step::ReserveWeight { weight, destination },
                     _ => return Err(refuse("malformed")),
                 }
             }
@@ -1596,6 +1619,7 @@ impl Planned {
             | Step::Deposit { .. }
             | Step::ClassTransfer { .. }
             | Step::UsdSend(_)
+            | Step::ReserveWeight { .. }
             | Step::Withdraw3 { .. }
             | Step::SpotSend(_)
             | Step::PerpDeploy(_)
@@ -1858,6 +1882,9 @@ impl Planned {
                 usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, state.sub_accounts, signer, &amount, to_perp)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
+            Step::ReserveWeight { weight, destination } => {
+                state.reserve_weight(signer, weight, destination.unwrap_or(signer))?
+            }
             Step::UsdSend(request) => {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (spot, native) = (&*state.staking.spot, state.staking.native_token);
@@ -2068,6 +2095,32 @@ impl Planned {
 }
 
 impl State<'_> {
+    /// 0x550fbdf then 0x55f5cc0. The signer pays even for another
+    /// user's reservation. Only the destination needs an existing ust row.
+    fn reserve_weight(&mut self, signer: Address, weight: u64, to: Address) -> Result<ActionResult, String> {
+        const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+        if weight >= LIMIT {
+            return Ok(ActionResult::Rejected(0x154));
+        }
+        if !self.replay.has_ust_row(&to) {
+            return Ok(ActionResult::Rejected(0x36));
+        }
+        let Some(cost) = weight.checked_mul(500).filter(|&n| n < LIMIT) else {
+            return Ok(ActionResult::Rejected(0x154));
+        };
+        let house = main_dex(&mut self.venue.ex)?;
+        if usd::withdrawable(house, signer)? < cost {
+            return Ok(ActionResult::Rejected(0x35));
+        }
+        let balance = &mut house.funding.accounts.entry(signer).or_default().cross_balance;
+        *balance = balance.saturating_sub_unsigned(cost);
+        // 0x55f5df9 calls the routes even for zero, without a validator split.
+        self.venue.route_fee(cost as i64)?;
+        let total = self.replay.reserved(&to).saturating_add(weight);
+        self.replay.set_reserved(to, total);
+        Ok(ActionResult::Applied)
+    }
+
     /// Add what an action moved to the `cumLedger` of the users.
     fn count(&mut self, moves: Moves) {
         for made in &moves {
@@ -2325,12 +2378,18 @@ impl ReplayLedger {
             counters: ReplayCounters { attempts: 5, admitted: 6 },
             rings,
             usage: BTreeMap::from([([7; 20], ExpiryUsage { weight: 8, last_charge })]),
+            reserved: BTreeMap::new(),
         }
     }
 
     /// All zero bytes when no block has carried actions.
     pub fn encode(&self) -> Vec<u8> {
         let mut out = Vec::new();
+        // Local extension. 0xff is reserved by the leading bincode u64.
+        // A ledger without reservations keeps its exact old bytes.
+        if !self.reserved.is_empty() {
+            out.push(0xff);
+        }
         put(&mut out, (self.time_ms, (self.counters.attempts, self.counters.admitted)));
         put(
             &mut out,
@@ -2349,10 +2408,17 @@ impl ReplayLedger {
                 })
                 .collect::<Vec<UsageRow>>(),
         );
+        if !self.reserved.is_empty() {
+            put(&mut out, self.reserved.iter().map(|(&user, &n)| (user, n)).collect::<Vec<_>>());
+        }
         out
     }
 
     pub fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        let has_reserves = input.first() == Some(&0xff);
+        if has_reserves {
+            *input = &input[1..];
+        }
         let (time_ms, (attempts, admitted)) = take(input)?;
         clock(time_ms).ok_or("block time out of range")?;
         let rings = take::<Vec<(Address, Vec<u64>)>>(input)?
@@ -2362,7 +2428,7 @@ impl ReplayLedger {
                 Err(error) => Err(format!("{error:?}")),
             })
             .collect::<Result<_, _>>()?;
-        let usage = take::<Vec<UsageRow>>(input)?
+        let usage: BTreeMap<_, _> = take::<Vec<UsageRow>>(input)?
             .into_iter()
             .map(|(user, (weight, charged))| {
                 let last_charge =
@@ -2370,7 +2436,20 @@ impl ReplayLedger {
                 (user, ExpiryUsage { weight, last_charge })
             })
             .collect();
-        Ok(Self { time_ms, counters: ReplayCounters { attempts, admitted }, rings, usage })
+        let mut reserved = BTreeMap::new();
+        if has_reserves {
+            let rows = take::<Vec<(Address, u64)>>(input)?;
+            if rows.is_empty() {
+                return Err("empty request reservations".into());
+            }
+            for (user, n) in rows {
+                if n == 0 || !usage.contains_key(&user) || reserved.last_key_value().is_some_and(|(prev, _)| *prev >= user) {
+                    return Err("invalid request reservation".into());
+                }
+                reserved.insert(user, n);
+            }
+        }
+        Ok(Self { time_ms, counters: ReplayCounters { attempts, admitted }, rings, usage, reserved })
     }
 }
 
@@ -2392,6 +2471,7 @@ mod tests {
     mod linked_trades;
     mod post_only;
     mod register_referrer;
+    mod reserve_weight;
     mod set_global;
     mod set_referrer;
     mod spot_orders;

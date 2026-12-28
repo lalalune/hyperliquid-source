@@ -1391,8 +1391,7 @@ impl NodeEngine {
         // that third amount. The VIP multiplier does not apply here.
         let perps = self.ledgers.perps.trading.as_ref().map_or(0, |trading| trading.volume(user));
         let total = perps.saturating_add(self.ledgers.spot_trades.volumes.get(user).map_or(0, |v| v.0));
-        // Row +0x28 grows only by reserveRequestWeight, which refuses the block here.
-        let reserved = 0;
+        let reserved = self.ledgers.replay.reserved(user);
         crate::user_rate_limit::json(total, self.ledgers.replay.charged(user), reserved)
     }
 
