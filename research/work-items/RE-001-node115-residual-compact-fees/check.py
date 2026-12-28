@@ -32,6 +32,18 @@ BINDINGS = {
 }
 
 
+EXPECTED_README_MD_EXACT = ['# RE-001 #3929 · Compact fee tracker JSON rows', '', 'Linux x86-64 node #115, SHA-256', '`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.', 'Reference tree 01977902f981362759d6b808a9be646dd01fbff2. Component fees.', 'Two previously excluded copies from [the pretty rows packet](../RE-004-fees-pretty-rows/)', 'have empty attribution in the S3 residual ledger. Can the same Rust sources', 'explain both at their own destinations? Static analysis only.', '', '## Evidence', '', 'ELF VAs with exclusive ends. The writer at 0x3c2e340 loads the three bytes', '`ftr` at 0x7b9f33, selects +0x7d8 and calls 0x3c1cf50 at 0x3c2e51e.', 'Its +0xb0 user_states and +0xf8 referrer_states arguments accompany', 'the keys at 0x7b9caf and 0x7b9cba. The decoded direct caller chains are', '', '- 0x3c1d085 to 0x464f440, then 0x464f76d to 0x3c1ca20.', '- 0x3c1d0b3 to 0x46506b0, then 0x46507b8 to 0x460eca0 and', '  0x460f08d to 0x3c1f380.', '', 'Each child has one direct calling function in the scan. The keys and', 'callers support the FeeTrackerCompact allocation used in', '[fee owner corrections](../RE-004-node115-fee-owner-corrections-3/).', 'The Rust names and nested types are inferred. Tail and indirect callers', 'remain open.', '', '## Implementation and comparison', '', 'The unchanged MIT RE-004-fees-referrer-row/referrer.rs and', 'RE-004-fees-user-row/user.rs use the locked RE-004-node115-token-info-writers', 'harness. Two offline builds per row with rustc 1.95.0, LLVM 22.1.2, -O,', 'checked overflow, ThinLTO and 16 CGUs agree on both complete symbols.', 'The existing build script uses LLVM import limits 200 and 400 respectively.', 'These are probe settings. The rows exercise empty-map tests and conditional', 'entries in orders c/n/s/b/n_per_bucket and r/F/m/l/T.', '', '| FDE | Raw bytes equal | Outside RELA | Fields | LSDA |', '| --- | ---: | ---: | ---: | --- |', '| 0x3c1f380..0x3c1f7b1 | 976/1073 | 961/961 | 28 | 0x2f7d54, 52 B |', '| 0x3c1ca20..0x3c1cec9 | 1075/1193 | 1057/1057 | 34 | 0x2f7d04, 80 B |', '', 'Zero raw-equal functions, two relocation-qualified, zero unmatched in this', 'pair. Only compiler PC32, PLT32 and GOTPCREL disp32 operands with addend', '-4 are placed. [comparison.json](comparison.json) records the symbol,', 'offset and destination for each. The original placements fail here.', "All bytes agree with the new placements. Each byte's low-bit flip,", 'a one-byte truncation, a shifted start and wrong keys n_per_buckeT and f', 'fail. Both LSDAs match. FDE programs agree after removing four trailing', 'object nops for the user row. The CIE personality and PLT/GOT slots are', 'checked. The serde_json path suffix and line/column match, with build', 'path prefixes excluded.', '', '## Reproduce', '', 'From the repository root with Python 3.12 and Capstone 5. Run only build', 'tools and the independent Rust fixtures (11 tests including subset,', 'width, map representation and layout checks).', '', '```sh', 'set -eo pipefail', 'p=research/work-items/RE-001-node115-residual-compact-fees', 'base=research/work-items/RE-004-fees-pretty-rows', 'bash "$base/build.sh" | diff -u "$base/build.log" -', 'python3 "$p/check.py" | diff -u "$p/offline.log" -', '(cd "$p" && sha256sum -c MANIFEST.sha256)', '```', '', 'To regenerate the evidence and upsert only these two placements use', '`python3 "$p/check.py" --register` then `make catalogue`.', '', '## Results and limitations', '', 'Only these two distinct extents count. Same-size reserve, string entry', 'and F entry helpers agree outside fields. Their secondary targets have', 'no new credit. Other helper sizes differ. No direct vtable reference', 'was identified. The original crate graph, helper closure, runtime', 'behavior and whole-ELF identity remain open. No gate change. Next check', 'the MessagePack s-field tests at 0x3c1f978 and 0x3c1ff24, whose compare', 'immediates and branch directions differ from the full tracker.']
+
+def readme_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_README_MD_EXACT else 'README.md'
+
+EXPECTED_MANIFEST_SHA256_EXACT = ['a98139ffd32e4fa1c11827c1cf06d8dd666a3d4bcc25a11a0c09e9f75c5f617d  README.md', 'f730c010c7972dbfd2e3cc7d16ac789c8293ed70c3a43413cfad409ba77d290d  bodies.bin', '0000000000000000000000000000000000000000000000000000000000000000  check.py', '979f845fe11ac3c3bc9fee88a09ef3d5f53c6b5fbe69918e82711688c56b2d49  comparison.json', '874e07b636b96bc3e0b5addb5bfc566c4bd823b75b254e66867c0c43aca48850  offline.log']
+
+def manifest_sha256_exact_mismatch(lines):
+    import re as _re
+    norm = [_re.sub(r'^[0-9a-f]{64}(  (?:.*/)?check\.py)$', '0' * 64 + r'\1', l) for l in lines]
+    return None if norm == EXPECTED_MANIFEST_SHA256_EXACT else 'MANIFEST.sha256'
+
 def callers(img, fs, read):
     for parent, site, child in EDGES:
         assert fs.range_of(parent)['start'] == parent
@@ -182,6 +194,12 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
+    from pathlib import Path as _ExactPath
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch((_exact_dir / 'README.md').read_text().splitlines()):
+        raise AssertionError('README.md exact mismatch')
+    if manifest_sha256_exact_mismatch((_exact_dir / 'MANIFEST.sha256').read_text().splitlines()):
+        raise AssertionError('MANIFEST.sha256 exact mismatch')
     assert __debug__ and sys.argv[1:] in ([], ['--register'])
     doc, blob = check()
     files = {HERE/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), HERE/'bodies.bin': blob}
