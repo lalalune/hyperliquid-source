@@ -103,6 +103,7 @@ class Block:
         self.vptr = None
         self.target = target
         self.freed = False
+        self.reset_done = False
 
 
 def make_control_block(out, target):
@@ -161,7 +162,10 @@ def reset_control_block(block):
         # operator delete; resetting it again would decrement the
         # target's use count a second time for one construction.
         raise ValueError("freed block cannot be reset again")
+    if _field(block, "reset_done", "block") is not False:
+        raise ValueError("control block already reset")
     count = _count(_field(target, "use_count", "target"))
+    block.reset_done = True
     block.vptr = VTABLE_ADDRESS
     target.use_count = (count - 1) & COUNT_MASK
     return target.use_count
