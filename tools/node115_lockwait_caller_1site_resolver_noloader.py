@@ -9,6 +9,24 @@ import subprocess
 import sys
 
 import node115_prior_corpus as prior_corpus
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-noloader"
 START = 0x63A06E0
@@ -186,7 +204,7 @@ _REG_CANON = {
 def canon(reg):
     if reg is None:
         return None
-    r = reg.lstrip("%").lower()
+    r = _lower_strict(reg.lstrip("%"))
     if r in _REG_CANON:
         return _REG_CANON[r]
     m = re.match(r"^(r\d+)[dwb]?$", r)
