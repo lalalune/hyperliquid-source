@@ -79,7 +79,7 @@ RELAXED = {9, 19, 20, 22, 41, 42}  # GOTPCREL(X), TLSGD, TLSLD, GOTTPOFF: the li
 
 def registered(start):
     for path in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        for w in json.loads(Path(path).read_text()).get('windows', []):
+        for w in json.loads(Path(path).read_text(encoding="utf-8")).get('windows', []):
             if w.get('target') == 'node115' and w['start'] == start:
                 return w
     raise SystemExit('no registered window at ' + hex(start))
@@ -141,7 +141,7 @@ def main(argv):
     specs = [x for x in argv if x.startswith('--window=')]
     builds = dict(x.split('=', 1) for x in argv if not x.startswith('--'))
     node = Image(NODE.read_bytes())
-    census = json.loads(CENSUS.read_text())
+    census = json.loads(CENSUS.read_text(encoding="utf-8"))
     result = window_mode(node, specs)
     for w in census['windows']:
         if w['component'] != ME or w.get('dependency') or w['build'] not in builds:
@@ -162,7 +162,7 @@ def main(argv):
     if specs and '--json' in flags and merged.exists():
         # Window mode adds to the committed file: tables of windows not named in this run are kept as they are.
         now = {r['window'] for r in result}
-        kept = [t for t in json.loads(merged.read_text())['tables'] if t['window'] not in now]
+        kept = [t for t in json.loads(merged.read_text(encoding="utf-8"))['tables'] if t['window'] not in now]
         print('kept from tables-windows.json', len(kept), 'tables of', len({t['window'] for t in kept}), 'windows')
         result = kept + result
     covered = set()
@@ -179,7 +179,7 @@ def main(argv):
           'distinct bytes in equal tables', len(covered))
     inventory = ROOT / 'research/work-items/RE-012-node115-node-runtime-data-inventory/data-inventory.tsv'
     objects = []
-    for line in inventory.read_text().splitlines()[1:]:
+    for line in inventory.read_text(encoding="utf-8").splitlines()[1:]:
         c = line.split(chr(9))
         a, n = int(c[0], 16), int(c[1])
         if c[3] == 'jump table' and any(x in covered for x in range(a, a + n)):
@@ -191,7 +191,7 @@ def main(argv):
           'bytes', sum(o['size'] for o in objects if o['covered'] == 'whole'),
           'of which open before', sum(o['size'] - o['build_equal_before'] for o in objects if o['covered'] == 'whole'))
     if '--json' in flags:
-        (HERE / ('tables-windows.json' if specs else 'tables.json')).write_text(json.dumps({'tables': result, 'equal_bytes': len(covered), 'objects': objects}, indent=1) + chr(10))
+        (HERE / ('tables-windows.json' if specs else 'tables.json')).write_text(json.dumps({'tables': result, 'equal_bytes': len(covered), 'objects': objects}, indent=1) + chr(10), encoding="utf-8")
     return 0
 
 
