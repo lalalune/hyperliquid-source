@@ -326,6 +326,8 @@ def entry_install(mode, obj, src_ptr, vtable):
     vtable (0x64cd9d0, 0x64cd9e0 or 0x64cd9f0), mode 1
     stores the given pointer, any other mode leaves the
     object alone. Returns 0 in every path."""
+    if type(mode) is not int or type(obj) is not dict:
+        raise ValueError('entry_install requires an exact int mode and dict object')
     if mode == 0:
         obj["slot0"] = vtable
     elif mode == 1:
