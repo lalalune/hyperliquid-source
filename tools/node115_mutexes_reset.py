@@ -136,11 +136,8 @@ def collect_claimed(root):
         files.add(os.path.realpath(f))
     claimed = set()
     for f in files:
-        try:
-            with open(f) as fh:
-                doc = json.load(fh)
-        except Exception:
-            continue
+        with open(f) as fh:
+            doc = json.load(fh)
         ranges = []
         walk(doc, ranges, False)
         claimed.update(ranges)
