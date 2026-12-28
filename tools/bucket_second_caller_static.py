@@ -510,6 +510,9 @@ def slot_call_census(data):
                                key=lambda kv: int(kv[0], 16)):
         va = int(va_hex, 16)
         i = bisect.bisect_right(starts, va) - 1
+        if i < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
         start, end = ranges[i]
         check(start <= va < end,
               f'slot call site {va_hex} outside any FDE')
