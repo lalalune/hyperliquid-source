@@ -30,7 +30,7 @@ def resolve(ref, files={}):  # noqa: B006
     """A relocation list, or the {path, pointer} that names one in a packet of this checkout."""
     if isinstance(ref, dict):
         if ref['path'] not in files:
-            files[ref['path']] = json.loads((ROOT / ref['path']).read_text())
+            files[ref['path']] = json.loads((ROOT / ref['path']).read_text(encoding="utf-8"))
         x = files[ref['path']]
         for step in ref['pointer']:
             x = x[step]
@@ -127,12 +127,12 @@ def write():
     data, calls = M.data_table(b, found[0], M.Cover(M.windows())), M.call_table(found[1], found[4], reg)
     fields = field_table(b, starts, windows, state)
     for name, columns, table in (('data.tsv', M.DATA, data), ('calls.tsv', M.CALLS, calls), ('fields.tsv', FIELDS, fields)):
-        (HERE / name).write_text(I.text(columns, table))
+        (HERE / name).write_text(I.text(columns, table), encoding="utf-8")
     del windows, others
     unwind = unwind_table(starts, b.size)
-    (HERE / 'unwind.tsv').write_text(I.text(UNWIND, unwind))
+    (HERE / 'unwind.tsv').write_text(I.text(UNWIND, unwind), encoding="utf-8")
     out = numbers(unwind, data, calls, fields, M.extras(found, data))
-    (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n')
+    (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n', encoding="utf-8")
     print(json.dumps(out, indent=2))
 
 
