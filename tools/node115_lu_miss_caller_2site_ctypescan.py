@@ -1596,8 +1596,8 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 1131", END - START == 1131)
-    prev = fdes[i - 1]
-    nxt = fdes[i + 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("prev FDE 0x63cd910..0x63cddce",
           prev == (0x63CD910, 0x63CDDCE), str(prev))
     check("prev gap 2", START - prev[1] == 2)
