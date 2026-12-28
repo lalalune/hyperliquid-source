@@ -235,6 +235,11 @@ def limb_relation(lo, mid, hi, flags, params):
             break
         hi, mid, lo = qhi, qmid, qlo
         scale -= 1
+    if not (0 <= hi <= U32 and 0 <= mid <= U32 and 0 <= lo <= U32):
+        # The result is three u32 limbs: in-width parameter
+        # words that are not the routine's constants can drive
+        # a limb past u32, a word no Decimal96 can carry.
+        raise ValueError('limb_relation result limb exceeds u32')
     return (flags & 0x80000000) | (scale << 16), hi, lo, mid
 
 def string_spec(lo, mid, hi, flags):
