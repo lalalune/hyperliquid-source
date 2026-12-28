@@ -82,7 +82,7 @@ def write(out):
     rels = census.rows_for(fn)
     (HERE / 'object.bin').write_bytes(fn[1])
     doc = dict(target_sha256=census.SHA, symbol=fn[0], relocations=rels, **result(t, fn[1], rels))
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     summary(doc)
 
 
@@ -94,7 +94,7 @@ def summary(doc):
 
 def verify():
     t = census.Target()
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     body = (HERE / 'object.bin').read_bytes()
     assert doc['target_sha256'] == census.SHA
     fresh = result(t, body, doc['relocations'])
@@ -114,18 +114,18 @@ def register():
                boundary_basis='Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length',
                evidence=REL + '/records.json',
                relocations=dict(path=REL + '/records.json', pointer=['relocations']))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[row]), indent=2) + '\n')
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[row]), indent=2) + '\n', encoding="utf-8")
     index_path = ROOT / 'research/byte-windows.json'
-    raw = index_path.read_text()
+    raw = index_path.read_text(encoding="utf-8")
     index = json.loads(raw)
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('object.bin', 'records.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     if raw.startswith('{\n'):
-        index_path.write_text(json.dumps(index, indent=2) + '\n')
+        index_path.write_text(json.dumps(index, indent=2) + '\n', encoding="utf-8")
     else:
-        index_path.write_text(json.dumps(index, separators=(',', ':')) + '\n')
+        index_path.write_text(json.dumps(index, separators=(',', ':')) + '\n', encoding="utf-8")
     print('registered', ID)
 
 
