@@ -113,13 +113,18 @@ def cleanup_sequence(first, middle, third, deletes):
     function; the function's wider behavior is not claimed.
     """
     _exact_deletes(deletes)
-    result = release_storage(first)
-    if result is not None:
-        deletes.append(result)
+    first_result = release_storage(first)
+    _exact_dict(middle)
+    _require_fields(middle, (0x00, 0x190, 0x198))
+    _qword("field_0x00", middle[0x00])
+    _qword("begin", middle[0x190])
+    _qword("end", middle[0x198])
+    third_result = release_storage(third)
+    if first_result is not None:
+        deletes.append(first_result)
     clear_container(middle)
-    result = release_storage(third)
-    if result is not None:
-        deletes.append(result)
+    if third_result is not None:
+        deletes.append(third_result)
 
 
 def landing_sequence(shared, cleared, slot8_zero, deletes):
