@@ -2618,7 +2618,7 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=CASES_PER_BODY)
     args = parser.parse_args(argv)
