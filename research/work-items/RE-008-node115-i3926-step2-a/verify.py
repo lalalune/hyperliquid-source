@@ -389,7 +389,7 @@ def build(d, allocator, oracle):
 
     # Rust tests use only the system allocator and synthetic fixtures.
     (d/'paths.txt').write_text(''.join(f"{r['present']} {r['fail']} {r['events']}\n"
-                                     for r in oracle['paths']))
+                                     for r in oracle['paths']), encoding="utf-8")
     test = [*rc, '--test', '--extern', 'up=libup.rlib', 'watch.rs', '-o', 'cases']
     run(d, *test)
     tests = run(d, './cases', '--test-threads=1').decode()
@@ -403,10 +403,10 @@ def build(d, allocator, oracle):
     report['alternate_tree'] = dict(symbol=select(other, TREE), size=849, source=alt.data().hex(),
         relocations=relas(other[select(other, TREE)][1], alt.name), parent_raw_identical=True)
     # A declaration-order mutation that preserves offsets and the full extent.
-    src = (d/'watch.rs').read_text()
+    src = (d/'watch.rs').read_text(encoding="utf-8")
     line = '    log: UnsafeCell<Option<Logger>>,\n'
     need(src.count(line) == 1, 'field control')
-    (d/'watch.rs').write_text(src.replace(line, '').replace('    registration:', line+'    registration:'))
+    (d/'watch.rs').write_text(src.replace(line, '').replace('    registration:', line+'    registration:'), encoding="utf-8")
     bad, _ = compile_model()
     _, obj, sec = bad[select(bad, ARC)]
     raw = sec.data()
@@ -479,7 +479,7 @@ def main():
                 relocations=dict(path=evidence, pointer=['records', 0, 'relocations']))
     print('Rejected all 1337 low-bit changes, six bad lengths and direct writer bypass')
     for name, value in [('records', result), ('candidate', dict(schema_version=1, windows=[item]))]:
-        (W/(name+'.json')).write_text(json.dumps(value, sort_keys=True, indent=2)+'\n')
+        (W/(name+'.json')).write_text(json.dumps(value, sort_keys=True, indent=2)+'\n', encoding="utf-8")
     print('Two equal builds. Only 0x5a8cdb0 is proposed, as rust-alloc.')
 
 
