@@ -118,6 +118,8 @@ def group_sum(group):
 
 def level_line(index, group):
     """One "%3d %8d %8.0f\\n" line for level `index`."""
+    if type(index) is not int or not 0 <= index <= 0x7FFFFFFF:
+        raise ValueError("level index must be an exact non-negative i32")
     count = len(_elements(group))
     total = group_sum(group)
     size_mb = float(total & _MASK64) * (2.0 ** -20)
