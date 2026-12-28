@@ -41,6 +41,8 @@ def list_teardown(holder):
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
+    if type(holder) is dict and holder.get("torn_down") is True:
+        return []
     if type(holder) is not dict or set(holder) != {
             "nodes", "count", "buffer_inline"} or any(
             type(key) is not str for key in holder):
@@ -66,4 +68,7 @@ def list_teardown(holder):
     ops.append(("clear_list_slots",))
     if not buffer_inline:
         ops.append(("free_buffer", size))
+    holder["nodes"] = 0
+    holder["count"] = 0
+    holder["torn_down"] = True
     return ops
