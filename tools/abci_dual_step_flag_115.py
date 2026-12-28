@@ -293,11 +293,13 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
-    expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
+    expected = (args.out / 'evidence.json').read_bytes() \
+        if args.check else None
     # --check must not rewrite the packet it is checking: with the
     # default --out that is the committed evidence.json itself, so
     # generating into it first would destroy the very bytes the
-    # comparison is meant to judge. Render in memory instead.
+    # comparison is meant to judge. Render in memory instead. An
+    # explicit --out names the packet to check, not the default.
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
