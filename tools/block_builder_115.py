@@ -408,6 +408,8 @@ class BlockBuilder:
     # -- Finish (0x6129c10) ----------------------------------------
 
     def finish(self):
+        if self.finished:
+            raise ValueError("block already finished")
         for restart in self.restarts:
             self.buffer.append((restart & MASK32).to_bytes(4, "little"))
         flag = 0
