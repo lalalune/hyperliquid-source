@@ -16,6 +16,17 @@ compares the final bytes of every modelled region, the return byte, the stub eve
 case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.  The binary is never executed.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -1153,7 +1164,7 @@ KS = {}
 def tag(x):
     if type(x) is not int:
         raise ValueError('tag requires exact int x')
-    return f"{x:#x}" if x < 1 << 20 else (f"2^{x.bit_length() - 1}" if x & (x - 1) == 0 else "w" + hashlib.sha256(
+    return f"{x:#x}" if x < 1 << 20 else (f"2^{strict_bit_length((x)) - 1}" if x & (x - 1) == 0 else "w" + hashlib.sha256(
         x.to_bytes(32, "little")).hexdigest()[:6])
 
 
