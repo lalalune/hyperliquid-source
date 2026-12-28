@@ -149,7 +149,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--target', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path)
     args = parser.parse_args()
