@@ -6,6 +6,17 @@ explicit opcodes and operands are decoded here.  The shared ELF and DWARF
 parsers supply sections and unwind ranges.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -245,7 +256,7 @@ class Image:
         self.data = data
         self.secs = sections(data)
         _, index = unwind_index(data)
-        self.index = {row['start']: row for row in index}
+        self.index = strict_dict_comp(((row['start']), (row)) for row in (index))
         _, records = eh_frame_records(data, self.secs)
         self.fdes = {}
         for row in records:
