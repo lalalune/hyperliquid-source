@@ -144,7 +144,7 @@ def strip_head(text):
 
 fresh = subprocess.run(["objdump", "-d", "--start-address=0x63cd910",
                         "--stop-address=0x63cddce", BIN],
-                       capture_output=True, text=True).stdout
+                       capture_output=True, text=True, check=True).stdout
 check("objdump regeneration", strip_head(fresh) == strip_head(obj))
 
 print("TESTS FAIL count: %d" % len(fails))
