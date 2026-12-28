@@ -40,7 +40,7 @@ def main():
             for role,reverse in [('bytes',a),('hex',b)]:
                 pair=[names[role+'-array'],names[role+'-copied']]
                 out+=pair[::-1] if reverse else pair
-            (base/f'order{a}{b}').write_text('\n'.join(out)+'\n')
+            (base/f'order{a}{b}').write_text('\n'.join(out)+'\n', encoding="utf-8")
 
 
 if __name__=='__main__':
