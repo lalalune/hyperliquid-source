@@ -12,7 +12,7 @@ ENTRY=0x2f19330
 assert image.exact_fde(ENTRY)==(ENTRY,0x2f19518)
 N=1<<63; MAX=(1<<64)-1
 # Existing inventory names the query; direct target call operands bind the new leaf.
-query=json.loads((ROOT/'research/work-items/RE-015-node115-info-api-query-map/query-map.json').read_text())
+query=json.loads((ROOT/'research/work-items/RE-015-node115-info-api-query-map/query-map.json').read_text(encoding="utf-8"))
 arm=next(a for a in query['arms'] if a['name']=='userStarState')
 assert arm['arm']==54 and arm['inner'][0]['poll']=='0x2979370'
 assert image.relative()[0x6442960+24]==0x2979370
@@ -111,10 +111,10 @@ for va,old,new in mutants:
     assert killed,hex(va)
     rejected.append(hex(va))
 # Rust semantic mutants must fail the same target-derived corpus.
-src=(P/'row.rs').read_text()
+src=(P/'row.rs').read_text(encoding="utf-8")
 for i,(old,new) in enumerate([('marker == NICHE','marker >= NICHE'),('rank >= len','rank > len'),('index >= capacity','index > capacity'),('cell[0] == 2','cell[0] == 1')]):
     assert old in src
-    path=B/f'mutant{i}.rs'; path.write_text(src.replace(old,new))
+    path=B/f'mutant{i}.rs'; path.write_text(src.replace(old,new), encoding="utf-8")
     subprocess.run(['rustc','--edition=2024','-O',str(path),'-o',str(B/f'mutant{i}')],check=True)
     r=subprocess.run([str(B/f'mutant{i}')],input=inputs(),text=True,capture_output=True)
     assert r.returncode or r.stdout.splitlines()!=baseline
@@ -135,6 +135,6 @@ assert bodies[0]==bodies[1]
 target=image.blob[image.offset(ENTRY):image.offset(0x2f19518)]
 report['comparison']={'source_length':len(bodies[0]),'target_length':len(target),'source_sha256':hashlib.sha256(bodies[0]).hexdigest(),'target_sha256':hashlib.sha256(target).hexdigest(),'raw_equal':bodies[0]==target,'mode':'extent-mismatch' if len(bodies[0])!=len(target) else 'unaltered-full-body','normalization_masks':[],'two_build_function_bytes_equal':True}
 print(json.dumps(report,indent=2))
-(P/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+(P/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
 # Small representative raw comparisons; full corpus is generated deterministically above.
-(P/'comparisons.json').write_text('[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in records[0:36]+records[-36:])+'\n]\n')
+(P/'comparisons.json').write_text('[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in records[0:36]+records[-36:])+'\n]\n', encoding="utf-8")
