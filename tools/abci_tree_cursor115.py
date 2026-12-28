@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -338,7 +358,7 @@ def check_exact(actual, expected_hex, label):
     if type(actual) not in (bytes, bytearray) or type(expected_hex) is not str \
             or type(label) is not str:
         raise ValueError('exact byte operands must be exact')
-    expected = bytes.fromhex(expected_hex)
+    expected = _fromhex_strict(expected_hex)
     require(bytes(actual) == expected, 'unexpected bytes: ' + label)
 
 
@@ -347,7 +367,7 @@ def displacement(site, raw, opcode):
     if type(site) is not int or not 0 <= site <= (1 << 64) - 1 \
             or type(raw) is not bytes or type(opcode) is not str:
         raise ValueError('transfer site, bytes, and opcode must be exact')
-    prefix = bytes.fromhex(opcode)
+    prefix = _fromhex_strict(opcode)
     require(raw.startswith(prefix), 'unexpected transfer opcode')
     if opcode in ('72', '73', '74', '75', '76', '77', '78', '79', 'eb'):
         require(len(raw) == 2, 'invalid short conditional length')
@@ -532,7 +552,7 @@ def parse_fields(body):
     require(len(body) == 0x2b4, 'unexpected body length')
     # Prefix and suffix checks prevent decoding an unrelated byte sequence.
     def extract(offset, prefix, size, suffix=b''):
-        p = bytes.fromhex(prefix)
+        p = _fromhex_strict(prefix)
         actual = body[offset:offset + len(p) + size + len(suffix)]
         require(actual.startswith(p) and (not suffix or actual.endswith(suffix)),
                 'unexpected field instruction')
@@ -584,7 +604,7 @@ def search_layout(data, secs):
     )
     out = []
     for label, va, prefix, width, expected in specs:
-        pfx = bytes.fromhex(prefix)
+        pfx = _fromhex_strict(prefix)
         raw, off, name = read_va(data, secs, va, len(pfx) + width)
         require(name == '.text' and raw.startswith(pfx), 'unexpected search layout instruction')
         value = int.from_bytes(raw[len(pfx):], 'little') if width else 0
@@ -692,7 +712,7 @@ def analyse(data, expected_sha=SHA115):
     require((layouts[1]['node_len_offset'], layouts[1]['child_base_offset'], layouts[1]['parent_index_offset']) == (0x37a, 0x380, 0x378), 'unexpected cursor B layout')
     context = []
     for label, va, expected in CONTEXT:
-        raw, off, section = read_va(data, secs, va, len(bytes.fromhex(expected)))
+        raw, off, section = read_va(data, secs, va, len(_fromhex_strict(expected)))
         require(section == '.text', 'context outside text')
         check_exact(raw, expected, label)
         row = {'label': label, 'va': hex(va), 'file_offset': hex(off), 'raw_hex': raw.hex(), 'target': '-'}
@@ -736,7 +756,7 @@ def analyse(data, expected_sha=SHA115):
     extra_by_role = {role: (start, end) for role, start, end, _ in EXTRA_BODIES}
     for role, label, va, expected, expected_target in EXTRA_POINTS:
         start, end = extra_by_role[role]
-        raw, off, section = read_va(data, secs, va, len(bytes.fromhex(expected)))
+        raw, off, section = read_va(data, secs, va, len(_fromhex_strict(expected)))
         require(start <= va and va + len(raw) <= end and section == '.text', 'extra window outside FDE')
         check_exact(raw, expected, label)
         target = '-'
@@ -871,7 +891,7 @@ def historical(data):
     require((loc['line'], loc['column']) == (107, 37), 'unexpected historical Location')
     for va, expected in ((0x3272785, 'ff151d2e5002'), (0x3273856, '488d0d9bc34602'),
                          (0x3273871, '4983fd02')):
-        raw, _, _ = read_va(data, secs, va, len(bytes.fromhex(expected)))
+        raw, _, _ = read_va(data, secs, va, len(_fromhex_strict(expected)))
         check_exact(raw, expected, 'historical context')
         if va == 0x3272785:
             require(displacement(va, raw, 'ff15') == 0x57755a8, 'historical call slot mismatch')
