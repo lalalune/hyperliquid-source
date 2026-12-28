@@ -38,6 +38,17 @@ This tool authenticates the whole capture, pins those facts in
 bytes, and regenerates the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -458,7 +469,7 @@ def caller_scan(insns, spec):
     fwd1_call = spec['calls']['fwd1_call'][0]
     fwd2_mov = spec['exact']['fwd2_mov'][0]
     reassign = spec['exact']['reassign'][0]
-    by_va = {va: (mnemonic, ops) for va, mnemonic, ops in insns}
+    by_va = strict_dict_comp(((va), ((mnemonic, ops))) for va, mnemonic, ops in (insns))
 
     # (a) rax reads from the twin call to the first forward's call:
     # exactly the capture move and the forward move.
@@ -581,7 +592,7 @@ def authenticate(data):
 def analyze(data, binary=TARGET):
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
     relas = relative_relocations(data)
     specs = dict(TWINS)
     specs.update(CALLERS)
@@ -607,7 +618,7 @@ def analyze(data, binary=TARGET):
     text_body = data[text['offset']:text['offset'] + text['size']]
 
     def census(opcode):
-        hits = {spec['range'][0]: [] for spec in TWINS.values()}
+        hits = strict_dict_comp(((spec['range'][0]), ([])) for spec in (TWINS.values()))
         cursor = text_body.find(bytes([opcode]))
         while cursor != -1:
             site = text['address'] + cursor
