@@ -1,0 +1,535 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "RE-012-i3927-runtime-read-only/probe.rs": "4e601db78458eab6b39c36a40a5594671d5e4f04848f97403987874d368d3169",
+    "RE-012-i3927-node-runtime-1226-peers/harness/publisher/src/publisher.rs": "e8f445b7850a53eb2539be31f0bf9e22c5237af9c27c52255a2ccc191c47e64c",
+    "RE-012-i3927-node-runtime-dec24-wave22/harness/base/src/fu.rs": "6830eec6cd07844d82ddd99f4691d0809f8d1d009cb7ea7471fdf2564646cd92",
+    "RE-001-i3906-line-serializer-targets/records.rs": "06a5083577486ed714443c5bb429a415603890882e9cabf2c235ffee06de2817",
+    "RE-012-node115-agy-runtime-batch1/model/src/lib.rs": "b8b3ff2e62fa2e76e0ad167d80c3b7db05073b85d06a4a50b5e7b801dd75cc9a",
+    "RE-012-i3927-node-runtime-dec24-wave26/harness/src/replica.rs": "483dc52ad509fcd7acf0d883bf56781d2d927823144fa3d689208d66334cabef",
+    "RE-012-node115-peer-reject-display/records.json": "7e0da0c21c48ba5d59f15b88314c55b58eaf5c0967d6a43c7d59fda1dd09160a",
+    "RE-012-node115-evm-kvs-page-loop/harness/src/bin/evm-pages.rs": "5df7c003de0738152f7601df142ba3f60e7ddbf0926eefbfd7b44c20afac8679",
+    "RE-012-i3927-node-runtime-dec25-wave1/harness/home/src/artifact.rs": "a409122ffc5b40d9f8b47b724d5b63dbc3fa535018686773db9c9bcb7eb7a4a1",
+    "RE-012-node115-replay-counter-5647da0/read.rs": "f8bacd76b2f14084b30e974a73dcc88f71fed2eec317f89c00276b2ade4d9acf",
+    "RE-012-i3927-node-runtime-dec24-wave44/harness/base/src/buckets.rs": "e467f784d8f97b878c59758907850131c6c6bb09de730e44d79a32d90df4d78b",
+    "RE-012-node115-child-peers-status/probe/node/src/gossip_rpc.rs": "2b0d8fa720ed592b7332d6e961664b3e66e61478c8f7fbb9355c35fe4659fed1",
+    "RE-012-i3927-hl-node-cli-validators-and-opts/hl_deps.rs": "d4c2311e272300200923d6eb63f5d9a562e48c1788fff20beccbeacaaddd3279"
+  },
+  "handlers": [
+    {
+      "start": 44879584,
+      "pc": 44882927,
+      "destination": 6319920
+    },
+    {
+      "start": 44879584,
+      "pc": 44882938,
+      "destination": 105164944
+    },
+    {
+      "start": 44895664,
+      "pc": 44899088,
+      "destination": 6319920
+    },
+    {
+      "start": 44895664,
+      "pc": 44899099,
+      "destination": 105164944
+    }
+  ],
+  "objects": [
+    {
+      "address": 4410134,
+      "size": 13,
+      "label": "forward",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "339ef590debc4862306af4b56066dc9dbc6c697e403299c0a48af40efdcac900",
+      "offset": 0,
+      "references": [
+        {
+          "start": 48261824,
+          "field": 261,
+          "address": 4410134,
+          "instruction": "488d354ddf62fd",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4497327,
+      "size": 15,
+      "label": "logs",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "1482f39df13485a174815dbf56eb235715dc200045ad92f3c23cbec0c92127cc",
+      "offset": 13,
+      "references": [
+        {
+          "start": 94834480,
+          "field": 97,
+          "address": 4497327,
+          "instruction": "488d351a909dfa",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4525152,
+      "size": 16,
+      "label": "H2_DEFAULTS",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "3f86e15ac140f97df0d825042562ba21159188b532f56d81d77c4066f1bbf0c8",
+      "offset": 28,
+      "references": [
+        {
+          "start": 44962656,
+          "field": 305,
+          "address": 4525152,
+          "instruction": "0f2805cbf796fd",
+          "op": "movaps"
+        }
+      ]
+    },
+    {
+      "address": 4531152,
+      "size": 16,
+      "label": "SATURATED_SECONDS",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "a324d45afe6520b10eff5bd36052a156ea66432b4d588bfeb90452d2ade4a20e",
+      "offset": 44,
+      "references": [
+        {
+          "start": 44967872,
+          "field": 2466,
+          "address": 4531152,
+          "instruction": "660fdb056af296fd",
+          "op": "pand"
+        }
+      ]
+    },
+    {
+      "address": 4532304,
+      "size": 16,
+      "label": "NANOS_PER_SECOND",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "600629d6172ca8e17bfa97941310f18bc8327ff1d4702438045135a6c0ec4942",
+      "offset": 60,
+      "references": [
+        {
+          "start": 83636016,
+          "field": 634,
+          "address": 4532304,
+          "instruction": "660f5e05a2f648fb",
+          "op": "divpd"
+        }
+      ]
+    },
+    {
+      "address": 4546272,
+      "size": 16,
+      "label": "execution_sender",
+      "source": "RE-012-i3927-node-runtime-1226-peers/harness/publisher/src/publisher.rs",
+      "digest": "f472e3ff57498a07220cf27e1fdde3bb7b93300e0195b882420d00cfc108248c",
+      "offset": 76,
+      "references": [
+        {
+          "start": 81782096,
+          "field": 68,
+          "address": 4546272,
+          "instruction": "488d15487965fb",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4556800,
+      "size": 32,
+      "label": "ROUND_RATES",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "9806adf73469cb3e113e07c4723675620dabd60a04aaa8a813e743693a860414",
+      "offset": 92,
+      "references": [
+        {
+          "start": 46923024,
+          "field": 409,
+          "address": 4556800,
+          "instruction": "488d0d538979fd",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4561544,
+      "size": 8,
+      "label": "ABCI_LATENCY",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "e144021f145a0fc48199eb5dee36eb61eaff2475e79adcd43fff8643084a660b",
+      "offset": 124,
+      "references": [
+        {
+          "start": 85761200,
+          "field": 282,
+          "address": 4561544,
+          "instruction": "f20f1005bafc28fb",
+          "op": "movsd"
+        }
+      ]
+    },
+    {
+      "address": 4562564,
+      "size": 4,
+      "label": ".lz4",
+      "source": "RE-012-i3927-node-runtime-dec24-wave22/harness/base/src/fu.rs",
+      "digest": "61d4291777a2cc2e76e7a19c958d9990291d1a8646c623ca64a7fbb5c8093ccd",
+      "offset": 132,
+      "references": [
+        {
+          "start": 93697312,
+          "field": 562,
+          "address": 4562564,
+          "instruction": "8b052ee7affa",
+          "op": "mov"
+        }
+      ]
+    },
+    {
+      "address": 4562928,
+      "size": 4,
+      "label": "Full",
+      "source": "RE-001-i3906-line-serializer-targets/records.rs",
+      "digest": "008dacb6d1e85bd8c0ae9661c4472810ef75537f690dd75d77fc74ca62f78fec",
+      "offset": 136,
+      "references": [
+        {
+          "start": 81187184,
+          "field": 300,
+          "address": 4562928,
+          "instruction": "488d3550cd6efb",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4606238,
+      "size": 20,
+      "label": "Second quorum address",
+      "source": "RE-012-node115-agy-runtime-batch1/model/src/lib.rs",
+      "digest": "b16ad60987bb9da503cdff38d19775c7fca29fd5d33f070ec782d8719dbac8a0",
+      "offset": 140,
+      "references": [
+        {
+          "start": 21775728,
+          "field": 137,
+          "address": 4606238,
+          "instruction": "4c8d352103fafe",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4606258,
+      "size": 20,
+      "label": "Q5_1",
+      "source": "RE-012-node115-agy-runtime-batch1/model/src/lib.rs",
+      "digest": "e61e3c1d6093fbaf60000aa767eeba7a4f6680a92c24f2de4083393f3d79ec5c",
+      "offset": 160,
+      "references": [
+        {
+          "start": 21774368,
+          "field": 138,
+          "address": 4606258,
+          "instruction": "4c8d358408fafe",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4606278,
+      "size": 20,
+      "label": "Q5_2",
+      "source": "RE-012-node115-agy-runtime-batch1/model/src/lib.rs",
+      "digest": "c21df9d3886f0ae74540160fb4d6109f5600c7b4fb7f4126b56e60d55e669f6c",
+      "offset": 180,
+      "references": [
+        {
+          "start": 21774368,
+          "field": 337,
+          "address": 4606278,
+          "instruction": "4c8d35d107fafe",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4606298,
+      "size": 20,
+      "label": "Q5_3",
+      "source": "RE-012-node115-agy-runtime-batch1/model/src/lib.rs",
+      "digest": "9fe9e5afb31309e5a101ae6d62ee06d91fef066e9d1a47ab1daa1c5584051b4b",
+      "offset": 200,
+      "references": [
+        {
+          "start": 21774368,
+          "field": 529,
+          "address": 4606298,
+          "instruction": "4c8d352507fafe",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4606318,
+      "size": 20,
+      "label": "Q5_4",
+      "source": "RE-012-node115-agy-runtime-batch1/model/src/lib.rs",
+      "digest": "696547ebe49c5659e4ef0aad3e4d6a8b76c2d9e3e2e3c85f6a2c951c9b66b37f",
+      "offset": 220,
+      "references": [
+        {
+          "start": 21774368,
+          "field": 721,
+          "address": 4606318,
+          "instruction": "4c8d357906fafe",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 4618312,
+      "size": 18,
+      "label": "%Y-%m-%dT%H:%M:%SZ",
+      "source": "RE-012-i3927-node-runtime-dec24-wave26/harness/src/replica.rs",
+      "digest": "b7701d1d5392f50dfd8b0d1956d9072a72a99abf6f6f433c91d130c79e53945c",
+      "offset": 240,
+      "references": [
+        {
+          "start": 94821680,
+          "field": 98,
+          "address": 4618312,
+          "instruction": "488d05b29a9ffa",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 6314027,
+      "size": 71,
+      "label": "Connection handler strings",
+      "source": "RE-012-node115-peer-reject-display/records.json",
+      "digest": "8aebf9ef30f4a1b90dc34f30cd2a69c9b4b8416fba14d77391831f42c2e4b8e1",
+      "offset": 258,
+      "references": []
+    },
+    {
+      "address": 6315026,
+      "size": 23,
+      "label": "wrote evm kvs to stream",
+      "source": "RE-012-node115-evm-kvs-page-loop/harness/src/bin/evm-pages.rs",
+      "digest": "7096b921579d98e6d9134f9f9240ed2f013fae6f52e0170ccaa5bfbe82d30816",
+      "offset": 329,
+      "references": [
+        {
+          "start": 44967872,
+          "field": 4170,
+          "address": 6315026,
+          "instruction": "488d050424b2fd",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 6315397,
+      "size": 145,
+      "label": "reach",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "c6cb661dcd5be8e581247f4311f59dc7d086299c971b5a67bca304873fb77e40",
+      "offset": 352,
+      "references": [
+        {
+          "start": 44985712,
+          "field": 3426,
+          "address": 6315397,
+          "instruction": "488d3dafe2b1fd",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 6319920,
+      "size": 24,
+      "label": "Connection handler lengths",
+      "source": "RE-012-node115-peer-reject-display/records.json",
+      "digest": "c8a65b8d3916394a8cde3c125371e10ce3110e0227a698b1689ff3897fd835f3",
+      "offset": 497,
+      "references": []
+    },
+    {
+      "address": 6351644,
+      "size": 55,
+      "label": "show",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "abd78de6799e812cd7272a062382ca0368772ad9efbc99d1a5cdd6cdf113cdbf",
+      "offset": 521,
+      "references": [
+        {
+          "start": 45796048,
+          "field": 212,
+          "address": 6351644,
+          "instruction": "488d3d741fa6fd",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 6353258,
+      "size": 145,
+      "label": "reach",
+      "source": "RE-012-i3927-runtime-read-only/probe.rs",
+      "digest": "c6cb661dcd5be8e581247f4311f59dc7d086299c971b5a67bca304873fb77e40",
+      "offset": 576,
+      "references": [
+        {
+          "start": 46867824,
+          "field": 3426,
+          "address": 6353258,
+          "instruction": "488d3d94be95fd",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9537762,
+      "size": 15,
+      "label": "node-artifact-2",
+      "source": "RE-012-i3927-node-runtime-dec25-wave1/harness/home/src/artifact.rs",
+      "digest": "565385a1009ab72e14799cd6a08f60fc9e03abe1da5b69f7b662e4b20a0bffac",
+      "offset": 721,
+      "references": [
+        {
+          "start": 82103216,
+          "field": 92,
+          "address": 9537762,
+          "instruction": "488d35d2bcacfb",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9611253,
+      "size": 31,
+      "label": "slow_abci_engine_read_increment",
+      "source": "RE-012-node115-replay-counter-5647da0/read.rs",
+      "digest": "214bea3b1514d244dd11ec42086d2e91c80649f5111cf26020c7ff8c5bc4c6c8",
+      "offset": 736,
+      "references": [
+        {
+          "start": 90471840,
+          "field": 359,
+          "address": 9611253,
+          "instruction": "488d05ea282efb",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9668209,
+      "size": 14,
+      "label": "reset_counters",
+      "source": "RE-012-i3927-node-runtime-dec24-wave44/harness/base/src/buckets.rs",
+      "digest": "19d272772ebcb4b4d81c2a031a4bd73ebf7a9d84e31e1abad667707ad94be53b",
+      "offset": 767,
+      "references": [
+        {
+          "start": 94775504,
+          "field": 1725,
+          "address": 9668209,
+          "instruction": "488d05e056edfa",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9677698,
+      "size": 18,
+      "label": "child_peers status",
+      "source": "RE-012-node115-child-peers-status/probe/node/src/gossip_rpc.rs",
+      "digest": "1fb01f191aee61d13ca3fa6737b46c4aff0cad833fe000124e3bb82df1591e77",
+      "offset": 781,
+      "references": [
+        {
+          "start": 94772800,
+          "field": 422,
+          "address": 9677698,
+          "instruction": "488d05988bedfa",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9677939,
+      "size": 71,
+      "label": "Peer rejection Display strings",
+      "source": "RE-012-node115-peer-reject-display/records.json",
+      "digest": "8aebf9ef30f4a1b90dc34f30cd2a69c9b4b8416fba14d77391831f42c2e4b8e1",
+      "offset": 799,
+      "references": []
+    },
+    {
+      "address": 9684616,
+      "size": 24,
+      "label": "Peer rejection lengths",
+      "source": "RE-012-node115-peer-reject-display/records.json",
+      "digest": "c8a65b8d3916394a8cde3c125371e10ce3110e0227a698b1689ff3897fd835f3",
+      "offset": 870,
+      "references": [
+        {
+          "start": 95075056,
+          "field": 9,
+          "address": 9684616,
+          "instruction": "488d158b0be9fa",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9684640,
+      "size": 12,
+      "label": "Peer rejection offsets",
+      "source": "RE-012-node115-peer-reject-display/records.json",
+      "digest": "d9a4e592edaab572ac1bdc830f7045419c6e0d7723f37bd3c7951c6627ef0a56",
+      "offset": 894,
+      "references": [
+        {
+          "start": 95075056,
+          "field": 20,
+          "address": 9684640,
+          "instruction": "488d3d980be9fa",
+          "op": "lea"
+        }
+      ]
+    },
+    {
+      "address": 9742556,
+      "size": 26,
+      "label": "Matching variant not found",
+      "source": "RE-012-i3927-hl-node-cli-validators-and-opts/hl_deps.rs",
+      "digest": "a4dc25552822fda48ea923ea2d1da3d1fccf16a01a0a4e22ae5542abc11baf06",
+      "offset": 906,
+      "references": [
+        {
+          "start": 90496912,
+          "field": 207,
+          "address": 9742556,
+          "instruction": "0f100579c82ffb",
+          "op": "movups"
+        },
+        {
+          "start": 90496912,
+          "field": 195,
+          "address": 9742566,
+          "instruction": "0f10058fc82ffb",
+          "op": "movups"
+        }
+      ]
+    }
+  ]
+}

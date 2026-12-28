@@ -82,9 +82,15 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
-    c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
-    seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location' and int(r['start_va'], 16) in c_callers)
-    dropped = [r for r in rows if r is not seed]
+    # The last private callee moved to A. Replay its former C classification
+    # for the caller and extent controls without changing the measured rows.
+    private = rows
+    if not any(r['set'] == 'C' for r in rows):
+        private = [dict(r, set='C', rule='private-callee;call') if r['start_va'] == '0x2a9ae10' else r for r in rows]
+        controls['former_private_callee_holds'] = not check(private, F, callers)
+    c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in private if r['set'] == 'C'))
+    seed = next(r for r in private if r['set'] == 'B' and r['rule'] == 'own-location' and int(r['start_va'], 16) in c_callers)
+    dropped = [r for r in private if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     wrong = {va: ('VisorKind',) + x[1:] for va, x in OWN_TYPE_SERDE.items()}
     # The OWN_TYPE_SERDE rows may since be registered (set A); probe them as C own-type-serde rows so the control is never vacuous.
@@ -92,8 +98,8 @@ def main():
     own = lambda table: [k for k in check(probe, F, callers, table) if k[0].startswith('C own-type')]
     controls['own_type_serde_right_type_holds'] = not own(OWN_TYPE_SERDE)
     controls['own_type_serde_wrong_type_rejected'] = bool(own(wrong))
-    c = next(r for r in rows if r['set'] == 'C')
-    shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
+    c = next(r for r in private if r['set'] == 'C')
+    shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in private]
     controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
     print(json.dumps(out, indent=1))

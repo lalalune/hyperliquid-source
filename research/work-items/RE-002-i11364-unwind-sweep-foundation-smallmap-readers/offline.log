@@ -1,0 +1,47 @@
+RE-001 #3906 / RE-002 #11364. Selected offline output. Local paths and dependency warnings omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+    Finished `release` profile [optimized] target(s) in 45.62s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x278aeb0 option-string 983 bytes, unwind equal, 20 fields
+0x27a3a60 annotation-json 699 bytes, unwind equal, 14 fields
+0x27b7180 annotation-json 1028 bytes, unwind equal, 17 fields
+0x27b79b0 option-string 983 bytes, unwind equal, 20 fields
+0x27be710 annotation-json 768 bytes, unwind equal, 18 fields
+4 compiler visitors, 5 target FDEs, 4461 placed bytes, 89 operands.
+Wrapped string copies differ in growth slot and constructor at +0x182 and +0x1d9.
+    Finished `release` profile [optimized] target(s) in 45.70s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x278aeb0 option-string 983 bytes, unwind equal, 20 fields
+0x27a3a60 annotation-json 699 bytes, unwind equal, 14 fields
+0x27b7180 annotation-json 1028 bytes, unwind equal, 17 fields
+0x27b79b0 option-string 983 bytes, unwind equal, 20 fields
+0x27be710 annotation-json 768 bytes, unwind equal, 18 fields
+4 compiler visitors, 5 target FDEs, 4461 placed bytes, 89 operands.
+Wrapped string copies differ in growth slot and constructor at +0x182 and +0x1d9.
+test_all_five (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_all_five) ... ok
+test_cleanup_table_even_with_new_digest (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_cleanup_table_even_with_new_digest) ... ok
+test_fde_extent (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_fde_extent) ... ok
+test_first_and_last_bytes (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_first_and_last_bytes) ... ok
+test_json_location_line_597 (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_json_location_line_597) ... ok
+test_other_copy_and_each_wrong_operand (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_other_copy_and_each_wrong_operand) ... ok
+test_read_error_data (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_read_error_data) ... ok
+test_relocation_addend (tests.test_foundation_smallmap_readers_115.SmallMapReaders.test_relocation_addend) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.298s
+
+OK
+5247 functions 4302998 bytes
+unwind Counter({'equal': 4991, 'unassessed': 256})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600

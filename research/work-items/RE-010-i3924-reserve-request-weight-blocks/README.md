@@ -4,8 +4,8 @@
   The reply is `userRateLimit` (#11361).
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Addresses are linked VAs.
-- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d` and `a4ad5d854b`. The results are
-  from the merged sources.
+- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d`, `a4ad5d854b` and `890fa24b30`. The
+  results are from the merged sources.
 - Claim status: observation for what `verify.py` interprets and for the anchors it checks. "Inferred" marks inferences, and
   "read" means read in the disassembly only.
 - Scope included and excluded: router arm 66 (tag `0xc8`) from its wrapper to the last balance it changes, its weight, its
@@ -92,7 +92,9 @@ changes, and that exactly the signer and the users of the fee routes are marked 
   `main-ledger.bin` was written by hl-node at `a4ad5d854b`, and `older-ledger.bin` at `33e378f808`, before the sections for
   classes, builders of orders, spot trades and the relationships of vaults. Each is the ledger `full()` of the tests in
   `ledgers.rs`, which has every field but those of a start from a state file. For `main-ledger.bin` a vault got children
-  first, as `full()` has none. Both load, and encode to the same bytes.
+  first, as `full()` has none. Both load, and encode to the same bytes. The section for failed transfers to the EVM
+  ([RE-010-i3912-ee-transfer-queue-115](../RE-010-i3912-ee-transfer-queue-115/README.md)) comes before the reserve. It is
+  now also written if it is empty and a reserve follows.
 - hl-node has no table of these rows. It answers from what it records, and refuses the block if that does not decide. The
   next section has the reasons.
 - `userRateLimit` reports the reserve. Of the ten calls of the row lookup `0x2a8a600`, only the one in the budget
@@ -120,7 +122,7 @@ and what each is for, and `rows.tsv` has the result:
 | order | `+0x20` | 3 and 8 | the owner of a resting order | recorded a charge, or has its account |
 | debit | `+0x18` alone | 2 and 12 | who pays | recorded a charge, or has its account |
 | genesis | none | 1 and 2 | who gets a new token | has its spot account |
-| vote | none | 2 and 4 | the system address of USDC, in a vote `BB` with an address | refuses that vote |
+| vote | none | 2 and 4 | the system address of USDC, in a vote `BB` with an address | has its spot account |
 
 - The words are observed. A call that writes none has the kind of the function of the first copy that shares most
   constants, fields and callees with its own, at least twice as much as the next. 30 of the 55 functions of the second copy
@@ -135,6 +137,10 @@ and what each is for, and `rows.tsv` has the result:
 - Any other user has no row, and gets `0x36` (inferred). This is so also if stake, a validator, the fees of a builder or
   the EVM name the user, and for a system address: no kind of call is for these. `userRole` does not answer for them, as a
   precaution of its own. A test has one user of each.
+- The vote `BB` with an address runs since `b60e533502`
+  ([RE-010-i3912-usdc-contract-ledger-115](../RE-010-i3912-usdc-contract-ledger-115/README.md)). `0x2c552f0` inserts the
+  row after its last refusal, for an address and for zero (`0x2c55644`, `0x2c557a1`, read). hl-node makes the spot account
+  there, so it refuses the block and does not give `0x36`.
 - hl-node does not record the moves of deposits from the EVM and of sends by CoreWriter. Both leave a spot account. An
   action of CoreWriter is not charged: `0x5601be0` gives no expiry to `0x55f4d60`, and only an expired action is charged
   there (`0x3bed1b8`, `0x3bed263`, read). hl-node takes such actions only from users with an account.
@@ -164,7 +170,7 @@ and what each is for, and `rows.tsv` has the result:
 ## Controls
 
 `verify.py` changes 18 bytes of the interpreted target and `rows.py` 3 bytes of the code that it reads, one at a time.
-`mutants.py` changes 26 places of the Rust sources, one at a time, and runs the tests of the packet. Each change is
+`mutants.py` changes 28 places of the Rust sources, one at a time, and runs the tests of the packet. Each change is
 detected (`offline.log`). `mutants.py` builds hl-node again
 for each change, so it takes longer than the rest.
 
@@ -188,7 +194,7 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 ## Evidence
 
 - Change types: non-ui
-- Test results: 7 unit tests and 5 tests of signed blocks for this action, and the other suites of hl-node named in
+- Test results: 8 unit tests and 5 tests of signed blocks for this action, and the other suites of hl-node named in
   [offline.log](offline.log), pass on the merged sources. One test of main took the section of the classes for the last
   one, and fails on the sources of `a4ad5d854b` too. It now takes the two later sections out first. The suites that are for
   Linux only did not run, as the machine was arm64 macOS. The log says how hl-node was built there.

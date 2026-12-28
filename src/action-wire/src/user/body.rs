@@ -4,9 +4,10 @@
 //! 0x3c262a0 with record reader 0x31fe860. Order writer: 0x37b97a0, row 0x3be5030.
 //! See RE-010-i3912-signed-action-body-forms for the vectors.
 mod sorted;
+mod votes;
 
 use super::{
-    named::{rewrite, DecodedMultiSig, NamedAction},
+    named::{self, DecodedMultiSig, NamedAction, Reader},
     orders::{
         Builder, BuilderShare, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce,
         TriggerKind,
@@ -15,6 +16,115 @@ use super::{
 };
 use crate::Address;
 use std::borrow::Cow;
+
+// Both forms of a vote come from the same reader, including the child
+// of a MessagePack MultiSig. A second MultiSig is not permitted here.
+fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u8>> {
+    let mut r = Reader::body(bytes, None);
+    let (variant, fields) = r.header()?;
+    match variant.index {
+        17 | 27 | 60 if fields == 1 && r.mode == ContainerMode::Map => {
+            // Buffered variants use the Serde ordinals. In particular,
+            // enableFreezePrivilege precedes freezeUser on the wire.
+            let names: &[&str] = match variant.index {
+                17 => &["register", "changeProfile", "unregister"],
+                27 => &[
+                    "registerToken",
+                    "registerToken2",
+                    "userGenesis",
+                    "genesis",
+                    "registerSpot",
+                    "registerHyperliquidity",
+                    "requestEvmContract",
+                    "setFullName",
+                    "setTokenAnnotation",
+                    "setDeployerTradingFeeShare",
+                    "setDeployerLabel",
+                    "enableFreezePrivilege",
+                    "freezeUser",
+                    "revokeFreezePrivilege",
+                    "enableQuoteToken",
+                    "disableQuoteToken",
+                ],
+                _ => &["unjailSelf", "jailSelf", "voteJail"],
+            };
+            let mut input = Pack(r.remaining());
+            let key = names[input.buffered_key(names)?];
+            if key == "changeProfile" {
+                return input.change_profile(mode);
+            }
+            if matches!(r.peek()?, 0xa0..=0xbf) {
+                return named::rewrite(bytes, mode, DataMode::Binary, &mut [], false);
+            }
+            let prefix = &bytes[..bytes.len() - r.remaining().len()];
+            let canonical = [prefix, &[0xa0 | key.len() as u8], key.as_bytes(), input.0].concat();
+            named::rewrite(&canonical, mode, DataMode::Binary, &mut [], false)
+        }
+        20 if fields == 1 && r.mode == ContainerMode::Map => {
+            votes::read(bytes, &mut r)?.encode(mode).ok()
+        }
+        20 => None,
+        21 if fields == 1 && r.mode == ContainerMode::Map => {
+            let mut input = Pack(r.remaining());
+            if input.buffered_key(&["D", "Q", "C", "P", "G", "O", "E"])? == 6 {
+                input.rebalance(mode)
+            } else {
+                named::rewrite(bytes, mode, DataMode::Binary, &mut [], false)
+            }
+        }
+        28 if fields == 1 && r.mode == ContainerMode::Map => {
+            let mut input = Pack(r.remaining());
+            input.buffered_key(&["toggleSpotDusting"])?;
+            let [flag] = input.buffered_fields(&["optOut"])?;
+            super::nested::NestedAction::SpotUserToggleDusting {
+                opt_out: value(flag?)?,
+            }
+            .encode(mode)
+            .ok()
+        }
+        68 if fields == 1 && r.mode == ContainerMode::Map => {
+            let mut input = Pack(r.remaining());
+            match input.buffered_key(&["registerAsset", "registerAsset2"]) {
+                Some(index) => input.register_asset(index, mode),
+                None => named::rewrite(bytes, mode, DataMode::Binary, &mut [], false),
+            }
+        }
+        91 if fields == 1 => {
+            let mut input = Pack(r.remaining());
+            if r.mode == ContainerMode::Map {
+                input.buffered_key(&["wei"])?;
+            }
+            L1Action::CDeposit2 {
+                wei: input.unsigned()?,
+            }
+            .encode(mode)
+            .ok()
+        }
+        65 => {
+            // #115 defaults the missing map field to None. An array
+            // must include the slot, even when its value is nil.
+            let mut input = Pack(r.remaining());
+            let using_big_blocks = match (r.mode, fields) {
+                (ContainerMode::Map, 0) if r.done() => None,
+                (ContainerMode::Map, 1) => {
+                    input.buffered_key(&["usingBigBlocks"])?;
+                    value(input.0)?
+                }
+                (ContainerMode::Array, 1) => value(input.0)?,
+                _ => return None,
+            };
+            L1Action::EvmUserModify { using_big_blocks }
+                .encode(mode)
+                .ok()
+        }
+        52 if allow_multi => {
+            let multi = DecodedMultiSig::decode(bytes)?;
+            let child = rewrite(multi.action, mode, false)?;
+            multi.wrapper(&child).encode().ok()
+        }
+        _ => named::rewrite(bytes, mode, DataMode::Binary, &mut [], false),
+    }
+}
 
 const MAX_PRIORITY: u32 = 100_000_000;
 
@@ -143,7 +253,7 @@ impl<'a> SignedBody<'a> {
             (2, record.record().ok()?)
         } else {
             let mode = ContainerMode::Array;
-            (0, rewrite(action, mode, DataMode::Binary, &mut [], false)?)
+            (0, rewrite(action, mode, false)?)
         };
         let mut out = vec![selector];
         out.extend(body);
@@ -157,7 +267,7 @@ impl<'a> SignedBody<'a> {
         match self {
             Self::MessagePack(bytes) => {
                 let map = ContainerMode::Map;
-                rewrite(bytes, map, DataMode::Binary, &mut [], true)
+                rewrite(bytes, map, true)
                     .filter(|b| within_limits(b))
                     .and_then(sorted::sorted)
             }
@@ -398,6 +508,12 @@ pub fn encode_order(
     Ok(out)
 }
 
+fn value<'a, T: named::Decode<'a>>(bytes: &'a [u8]) -> Option<T> {
+    let mut r = Reader::body(bytes, None);
+    let v = T::read(&mut r)?;
+    r.done().then_some(v)
+}
+
 /// One MessagePack value head, after the length checks. Strings that are not
 /// UTF-8 reach a visitor as bytes, like binary values.
 enum Head<'a> {
@@ -553,6 +669,243 @@ impl<'a> Pack<'a> {
             Head::Array(n) => self.u8s(n)?.try_into().ok(),
             _ => None,
         }
+    }
+
+    // The buffered Serde identifier reader accepts positive fixint,
+    // U8 and U64. U16 and U32 are distinct values and reach error 0xc0.
+    fn buffered_field(&mut self, names: &[&str]) -> Option<Option<usize>> {
+        if matches!(self.0.first()?, 0xcd | 0xce) {
+            return None;
+        }
+        self.field(names)
+    }
+
+    fn buffered_key(&mut self, names: &[&str]) -> Option<usize> {
+        self.buffered_field(names)?
+    }
+
+    // The enclosing variant determines which missing map fields have defaults.
+    fn buffered_fields<const N: usize>(
+        &mut self,
+        names: &[&str; N],
+    ) -> Option<[Option<&'a [u8]>; N]> {
+        self.record_fields(names, N, false)
+    }
+
+    fn record_fields<const N: usize>(
+        &mut self,
+        names: &[&str; N],
+        min_array: usize,
+        ignore_unknown: bool,
+    ) -> Option<[Option<&'a [u8]>; N]> {
+        let (count, map) = match self.head()? {
+            Head::Map(n) if ignore_unknown || n <= N => (n, true),
+            Head::Array(n) if (min_array..=N).contains(&n) => (n, false),
+            _ => return None,
+        };
+        let mut fields = [None; N];
+        for i in 0..count {
+            let index = if map {
+                match self.buffered_field(names)? {
+                    Some(index) => index,
+                    None if ignore_unknown => {
+                        self.skip(DEPTH - 2)?;
+                        continue;
+                    }
+                    None => return None,
+                }
+            } else {
+                i
+            };
+            if fields[index].is_some() {
+                return None;
+            }
+            let bytes = self.0;
+            self.skip(DEPTH - 2)?;
+            fields[index] = Some(&bytes[..bytes.len() - self.0.len()]);
+        }
+        if !self.0.is_empty() {
+            return None;
+        }
+        Some(fields)
+    }
+
+    fn unsigned(&mut self) -> Option<u64> {
+        let n = match self.head()? {
+            Head::Uint(n) => n,
+            Head::Int(n) => n.try_into().ok()?,
+            _ => return None,
+        };
+        self.0.is_empty().then_some(n)
+    }
+
+    fn buffered_str(&mut self) -> Option<&'a str> {
+        let s = match self.head()? {
+            Head::Text(s) => s,
+            Head::Bytes(b) => std::str::from_utf8(b).ok()?,
+            _ => return None,
+        };
+        self.0.is_empty().then_some(s)
+    }
+
+    fn margin_mode(&mut self) -> Option<super::nested::perp::MarginMode> {
+        use super::nested::perp::MarginMode;
+        let bytes = self.0;
+        match self.head()? {
+            Head::Text(_) => value(bytes),
+            Head::Map(1) => {
+                let key = self.buffered_key(&["normal", "noCross", "strictIsolated"])?;
+                // Unit variants accept nil or an empty map.
+                let unit =
+                    self.0 == [0xc0] || (matches!(self.head()?, Head::Map(0)) && self.0.is_empty());
+                unit.then_some(
+                    [
+                        MarginMode::Normal,
+                        MarginMode::NoCross,
+                        MarginMode::StrictIsolated,
+                    ][key],
+                )
+            }
+            _ => None,
+        }
+    }
+
+    // #115 0x39f5470 and 0x3a22ee0 reject unknown request keys. Their
+    // enclosing variant and the optional schema both skip unknown keys.
+    fn register_asset(&mut self, index: usize, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{
+            perp::{
+                AssetRequest, AssetRequest2, DexSchema, PerpDeploy, RegisterAsset, RegisterAsset2,
+            },
+            NestedAction,
+        };
+        let [gas, request, dex, schema] =
+            self.record_fields(&["maxGas", "assetRequest", "dex", "schema"], 4, true)?;
+        let max_gas = match gas {
+            None | Some([0xc0]) => None,
+            Some(bytes) => Some(Pack(bytes).unsigned()?),
+        };
+        let dex = Pack(dex?).buffered_str()?;
+        let schema = match schema {
+            None | Some([0xc0]) => None,
+            Some(bytes) => {
+                let [name, token, updater, star] = Pack(bytes).record_fields(
+                    &["fullName", "collateralToken", "oracleUpdater", "isStar"],
+                    3,
+                    true,
+                )?;
+                Some(DexSchema {
+                    full_name: Pack(name?).buffered_str()?,
+                    collateral_token: Pack(token?).unsigned()?,
+                    oracle_updater: match updater {
+                        None | Some([0xc0]) => None,
+                        Some(bytes) => Some(Pack(bytes).address()?),
+                    },
+                    is_star: value(star.unwrap_or(&[0xc2]))?,
+                })
+            }
+        };
+        let last = if index == 0 {
+            "onlyIsolated"
+        } else {
+            "marginMode"
+        };
+        let [coin, sz, px, table, flag] = Pack(request?).buffered_fields(&[
+            "coin",
+            "szDecimals",
+            "oraclePx",
+            "marginTableId",
+            last,
+        ])?;
+        let coin = Pack(coin?).buffered_str()?;
+        let sz_decimals = Pack(sz?).unsigned()?.try_into().ok()?;
+        let oracle_px = Pack(px?).buffered_str()?;
+        let margin_table_id = Pack(table?).unsigned()?.try_into().ok()?;
+        let deploy = if index == 0 {
+            PerpDeploy::RegisterAsset(RegisterAsset {
+                max_gas,
+                dex,
+                schema,
+                asset_request: AssetRequest {
+                    coin,
+                    sz_decimals,
+                    oracle_px,
+                    margin_table_id,
+                    only_isolated: value(flag?)?,
+                },
+            })
+        } else {
+            PerpDeploy::RegisterAsset2(RegisterAsset2 {
+                max_gas,
+                dex,
+                schema,
+                asset_request: AssetRequest2 {
+                    coin,
+                    sz_decimals,
+                    oracle_px,
+                    margin_table_id,
+                    margin_mode: Pack(flag?).margin_mode()?,
+                },
+            })
+        };
+        NestedAction::PerpDeploy(deploy).encode(mode).ok()
+    }
+
+    fn rebalance(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{
+            outcome::{EvmRebalance, ValidatorL1Vote},
+            NestedAction,
+        };
+
+        let [token, technical, treasury, evm, contract] = self.buffered_fields(&[
+            "token",
+            "technicalStaker",
+            "treasuryStaker",
+            "treasuryEvmAddress",
+            "evmRebalanceContract",
+        ])?;
+        let item = EvmRebalance {
+            token: Pack(token?).unsigned()?,
+            technical_staker: Pack(technical?).address()?,
+            treasury_staker: Pack(treasury?).address()?,
+            treasury_evm_address: Pack(evm?).address()?,
+            evm_rebalance_contract: Pack(contract?).address()?,
+        };
+        NestedAction::ValidatorL1Vote(ValidatorL1Vote::E(item))
+            .encode(mode)
+            .ok()
+    }
+
+    // #115 0x3b099e0. A map can omit any field. An array needs all seven.
+    fn change_profile(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{CValidator, NestedAction};
+
+        let names = [
+            "node_ip",
+            "name",
+            "description",
+            "unjailed",
+            "disable_delegations",
+            "commission_bps",
+            "signer",
+        ];
+        let [ip, name, description, unjailed, disabled, commission, signer] =
+            self.buffered_fields(&names)?;
+        let signer = match signer {
+            None | Some([0xc0]) => None,
+            Some(bytes) => Some(Pack(bytes).address()?),
+        };
+        NestedAction::CValidator(CValidator::ChangeProfile {
+            node_ip: value(ip.unwrap_or(&[0xc0]))?,
+            name: value(name.unwrap_or(&[0xc0]))?,
+            description: value(description.unwrap_or(&[0xc0]))?,
+            unjailed: value(unjailed.unwrap_or(&[0xc2]))?,
+            disable_delegations: value(disabled.unwrap_or(&[0xc0]))?,
+            commission_bps: value(commission.unwrap_or(&[0xc0]))?,
+            signer,
+        })
+        .encode(mode)
+        .ok()
     }
 
     /// One field name or index. `None` inside is a field to skip.

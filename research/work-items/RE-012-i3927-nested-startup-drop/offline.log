@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-012-i3927-nested-startup-drop/verify.py --write
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c85400 1504 bytes, 1303 raw equal, 1292 fixed equal, 53 fields, unwind equal
+0x2c826a0 176 bytes, 152 raw equal, 148 fixed equal, 7 fields, unwind equal
+0x2ca66b0 201 bytes, 169 raw equal, 169 fixed equal, 8 fields, unwind equal
+0x2ca6e30 3464 bytes, 3087 raw equal, 3080 fixed equal, 96 fields, unwind equal
+0x2c821c0 137 bytes, 106 raw equal, 105 fixed equal, 8 fields, unwind equal
+0x2ca0990 248 bytes, 200 raw equal, 200 fixed equal, 12 fields, unwind equal
+0x2c9dc80 93 bytes, 77 raw equal, 77 fixed equal, 4 fields, unwind equal
+Placed 1504 bytes c60f295aed4c40d2d03d6e7b3286a524a59108d08fd7690a567f5fe940a618b6 and 48 bytes d736bc2427dec835ec52e607b770d561fd2e1ef7239ffb2ca6a1663132da954b
+Local cases [[38, 894, 894, 173, 90, 246], [124, 691, 691, 330, 319, 358]] changed flag offsets [693, 852, 862, 866, 892, 1410, 1432, 1458, 1462, 1488]
+$ python3 -B research/work-items/RE-012-i3927-nested-startup-drop/verify.py --rebuild
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c85400 1504 bytes, 1303 raw equal, 1292 fixed equal, 53 fields, unwind equal
+0x2c826a0 176 bytes, 152 raw equal, 148 fixed equal, 7 fields, unwind equal
+0x2ca66b0 201 bytes, 169 raw equal, 169 fixed equal, 8 fields, unwind equal
+0x2ca6e30 3464 bytes, 3087 raw equal, 3080 fixed equal, 96 fields, unwind equal
+0x2c821c0 137 bytes, 106 raw equal, 105 fixed equal, 8 fields, unwind equal
+0x2ca0990 248 bytes, 200 raw equal, 200 fixed equal, 12 fields, unwind equal
+0x2c9dc80 93 bytes, 77 raw equal, 77 fixed equal, 4 fields, unwind equal
+Placed 1504 bytes c60f295aed4c40d2d03d6e7b3286a524a59108d08fd7690a567f5fe940a618b6 and 48 bytes d736bc2427dec835ec52e607b770d561fd2e1ef7239ffb2ca6a1663132da954b
+Local cases [[38, 894, 894, 173, 90, 246], [124, 691, 691, 330, 319, 358]] changed flag offsets [693, 852, 862, 866, 892, 1410, 1432, 1458, 1462, 1488]

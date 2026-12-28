@@ -233,17 +233,17 @@ fn a_state_file_gives_the_weight_and_refuses_the_action() {
 }
 
 /// `Ledgers::encode` of a ledger with every field, before the reserve had a section: at 33e378f808, and at
-/// a4ad5d854b, which has four more sections. Each loads, and stays as it is until a user buys weight.
+/// a4ad5d854b, which has four more sections. The one for failed transfers is newer than both. Each loads, and stays as it is until a user buys weight.
 #[test]
 fn ledgers_of_before_load_byte_for_byte() {
     let older = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/older-ledger.bin");
     let main = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/main-ledger.bin");
-    // The zeros are the four sections without anything in them: classes, builders, the four parts of spot trades, and
-    // the relationships of vaults.
-    for (old, between) in [(&older[..], &[0; 7][..]), (&main[..], &[])] {
+    // The zeros are the sections without anything in them: classes, builders, the four parts of spot trades, the
+    // relationships of vaults and the failed transfers. The newer one has all but the last.
+    for (old, between) in [(&older[..], &[0; 8][..]), (&main[..], &[0])] {
         let mut ledgers = Ledgers::decode(ChainName::Testnet, old).unwrap();
-        assert_eq!(ledgers.spot_trades.volumes.is_empty(), !between.is_empty());
-        assert_eq!(ledgers.vaults.rows.values().all(|row| row.children.is_empty()), !between.is_empty());
+        assert_eq!(ledgers.spot_trades.volumes.is_empty(), between.len() > 1);
+        assert_eq!(ledgers.vaults.rows.values().all(|row| row.children.is_empty()), between.len() > 1);
         assert!(ledgers.replay.reserved.is_empty());
         assert_eq!(ledgers.encode(), old);
         // Nothing bought is nothing stored.
@@ -257,4 +257,48 @@ fn ledgers_of_before_load_byte_for_byte() {
             assert!(Ledgers::decode(ChainName::Testnet, &[old, between, &more].concat()).is_err());
         }
     }
+}
+
+/// The failed transfers to the EVM have the section before. Each of the two can be there without the other.
+#[test]
+fn the_reserve_and_the_failed_transfers_are_told_apart() {
+    let transfer = evm::system_transactions::Erc20Transfer {
+        wei: evm::u256::U256([7, 0, 0, 0]),
+        token: 1,
+        system_address: [1; 20],
+        contract: [2; 20],
+        user: [3; 20],
+        data: None,
+    };
+    let of = |failed: Option<usize>, weight: u64| {
+        let mut ledgers = with_owner();
+        ledgers.l1_to_evm =
+            failed.map(|count| L1ToEvm { failed: vec![transfer.clone(); count].into(), ..Default::default() });
+        ledgers.replay.reserve(USER, weight);
+        ledgers
+    };
+    for failed in [None, Some(0), Some(1), Some(2)] {
+        for weight in [0, 5] {
+            let ledgers = of(failed, weight);
+            let back = restarted(&ledgers);
+            assert_eq!(back.l1_to_evm, ledgers.l1_to_evm, "{failed:?} {weight}");
+            assert_eq!(back.replay.reserved.get(&USER).copied().unwrap_or(0), weight, "{failed:?} {weight}");
+            // Without a reserve the file is that of an hl-node without the section.
+            let (with, without) = (ledgers.encode(), of(failed, 0).encode());
+            let gap: &[u8] = if failed.unwrap_or(0) == 0 { &[0] } else { &[] };
+            if weight != 0 {
+                assert!(with.ends_with(&[gap, &[1], &USER, &[5]].concat()), "{failed:?}");
+                assert!(with.starts_with(&without), "{failed:?}");
+            }
+        }
+    }
+    // Failed transfers need the state that they came from.
+    let (with, without) = (of(Some(1), 5).encode(), of(Some(0), 5).encode());
+    let rows = L1ToEvm { failed: vec![transfer].into(), ..Default::default() }.encode_failed();
+    let tail = [&[0, 1][..], &USER, &[5]].concat();
+    assert!(with.ends_with(&[&rows[..], &tail[1..]].concat()));
+    let none = of(None, 5).encode();
+    let forged = [&none[..none.len() - tail.len()], &rows, &tail[1..]].concat();
+    assert!(Ledgers::decode(ChainName::Testnet, &none).is_ok() && Ledgers::decode(ChainName::Testnet, &without).is_ok());
+    assert_eq!(Ledgers::decode(ChainName::Testnet, &forged).err().unwrap(), "failed transfers without EVM state");
 }

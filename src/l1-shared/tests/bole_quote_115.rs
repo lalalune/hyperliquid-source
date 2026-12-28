@@ -253,3 +253,136 @@ fn single_token_outflows_match_quotes_and_in_place_simulation() {
     assert!(outputs.next().is_none());
     assert!(trials.next().is_none());
 }
+
+#[test]
+fn portfolio_outflows_keep_debt_when_skipping_active_collateral() {
+    let rows =
+        include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/portfolio.txt");
+    assert_eq!(rows.lines().count(), 477);
+    check_portfolios(rows, false);
+}
+
+#[test]
+fn mixed_decimals_in_health_and_minimum() {
+    let rows =
+        include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/decimals.txt");
+    assert_eq!(rows.lines().count(), 293);
+    check_portfolios(rows, true);
+}
+
+fn check_portfolios(rows: &str, scaled: bool) {
+    use l1_shared::bole_quote::{Outflow, SingleTokenAccount, TokenPosition};
+    use l1_shared::state_guards::BoleSimulationMode;
+    const ONE: u64 = 100_000_000_000_000;
+    for row in rows.lines().skip(1) {
+        let cols: Vec<_> = row.split_ascii_whitespace().collect();
+        let op = match cols[0] {
+            "0" => Outflow::Borrow,
+            "3" => Outflow::Withdraw,
+            _ => panic!("{row}"),
+        };
+        let mode = match cols[1] {
+            "0" => BoleSimulationMode::Standard,
+            "1" => BoleSimulationMode::Relaxed,
+            _ => panic!("{row}"),
+        };
+        let tokens: Vec<_> = cols[3]
+            .split('/')
+            .enumerate()
+            .map(|(i, token)| {
+                let f: Vec<_> = token.split(',').collect();
+                let n = |j: usize| f[j].parse::<u64>().unwrap();
+                let side = |which, total_shares| {
+                    let active = op == which;
+                    Side {
+                        total_shares,
+                        cap: if active { 3000 } else { u64::MAX },
+                        user_cap: if active { 1000 } else { u64::MAX },
+                        index: if active || i != 0 { n(4) } else { ONE },
+                    }
+                };
+                let leg = |which, shares, carried| Leg {
+                    shares,
+                    carried: if i != 0 {
+                        carried
+                    } else if op == which {
+                        109
+                    } else {
+                        0
+                    },
+                };
+                (
+                    SingleTokenAccount {
+                        check_utilization: cols[2] == "1",
+                        ltv: (f[0] != "None").then(|| n(0)),
+                        price: n(3),
+                        borrow: leg(Outflow::Borrow, n(1), 34),
+                        supply: leg(Outflow::Withdraw, n(2), 56),
+                    },
+                    Reserve {
+                        cash: 1800,
+                        realized_fees: 3,
+                        pending_fees: 4,
+                        borrow: side(Outflow::Borrow, 350),
+                        supply: side(Outflow::Withdraw, 1000),
+                    },
+                )
+            })
+            .collect();
+        let (&(token, pool), others) = tokens.split_first().unwrap();
+        assert!(TokenPosition::new(token, &pool, 4, 3).is_none());
+        assert!(TokenPosition::new(token, &pool, 0, 20).is_none());
+        let positions: Vec<_> = tokens
+            .iter()
+            .zip(cols[3].split('/'))
+            .map(|(&(account, ref reserve), row)| {
+                let d: Vec<u8> = row.split(',').skip(5).map(|v| v.parse().unwrap()).collect();
+                let [sz, wei] = if scaled {
+                    d.try_into().unwrap()
+                } else {
+                    [0, 0]
+                };
+                TokenPosition::new(account, reserve, sz, wei).unwrap()
+            })
+            .collect();
+        assert_eq!(cols.len(), 9);
+        for (i, amount) in [None, Some(1), Some(100), Some(499), Some(500)]
+            .into_iter()
+            .enumerate()
+        {
+            let result =
+                positions[0].settle_same_time(positions[1..].iter().copied(), op, mode, amount);
+            if !scaled {
+                assert_eq!(
+                    result,
+                    token.settle_portfolio_same_time(&pool, others, op, mode, amount)
+                );
+            }
+            let actual = match result {
+                Err(error) => format!("R{}", error as u8),
+                Ok(None) => "N".to_owned(),
+                Ok(Some(c)) => {
+                    let r = c.reserve;
+                    let side = if op == Outflow::Borrow {
+                        r.borrow
+                    } else {
+                        r.supply
+                    };
+                    [
+                        u64::from(token.ltv.is_some()),
+                        c.moved,
+                        c.leg.shares,
+                        c.leg.carried,
+                        side.total_shares,
+                        r.cash,
+                        r.realized_fees,
+                        r.pending_fees,
+                    ]
+                    .map(|v| v.to_string())
+                    .join(",")
+                }
+            };
+            assert_eq!(actual, cols[4 + i], "{row} {amount:?}");
+        }
+    }
+}

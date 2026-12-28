@@ -1,0 +1,148 @@
+Linux x86_64
+3f3a574ab5c46fde7f19f2b737689f545d3de362
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+4b58d05a047e00391c47a64df6c40598843598203d6762b5f4a11e4d2eaeb66b  src/node-runtime/src/peer_sync/execution.rs
+a55ef8f79bcc36b7b7015f7e224180dc64fa6ce019691191ebd5a26b6203e393  src/node-runtime/src/peer_sync/execution/ownership.rs
+b7d0ddaaa4d9c233ee83c88b10c8be1623190bacbfb1437cb7fef0b3a7d931bf  src/node-runtime/tests/nv_execution_ring_bounds.rs
+c0179405b8977799cc5a287df7d7efa135bb31fc25c6751677b815276cf03f77  tests/test_node_runtime_stake_history_clone_115.py
+9528a7e2a61fbed8d67534cda4a34cecd872c1fa1de1eca84943a9bccf63da0f  research/work-items/RE-012-node115-gossip-nv-execution/replay.py
+export CARGO_TARGET_DIR="$PWD/work/polls/target"
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4
+export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)"
+export OPENSSL_INCLUDE_DIR=/usr/include/openssl-3 OPENSSL_LIB_DIR=/usr/lib/openssl-3
+export CXXFLAGS='-include cstdint'
+Before fix, original failure with repeated key bytes, first failing case has no keys
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test nv_execution_ring_bounds stake_history_copies
+running 1 test
+test stake_history_copies_only_live_rows_on_first_insert ... FAILED
+
+failures:
+
+---- stake_history_copies_only_live_rows_on_first_insert stdout ----
+
+thread 'stake_history_copies_only_live_rows_on_first_insert' (2564563) panicked at tests/nv_execution_ring_bounds.rs:123:9:
+assertion `left == right` failed: [1,0,0,0,0,0,[]]
+  left: (1, 0, 0)
+ right: (0, 0, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    stake_history_copies_only_live_rows_on_first_insert
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test nv_execution_ring_bounds`
+After fix, each key has 20 distinct bytes
+python3 -B research/work-items/RE-012-i3927-stake-history-clone/verify.py
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 9 FDEs
+372 cases, 129 wrapped, 60 empty
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --test nv_execution --test nv_execution_ring_bounds --test nv_stream
+     Running unittests src/lib.rs (work/polls/target/debug/deps/node_runtime-646c9bf2803063df)
+
+running 21 tests
+test cli::tests::rejects_serve_eth_rpc_as_a_subcommand ... ok
+test cli::tests::parses_node115_subcommands ... ok
+test cli::tests::delegate_uses_validator_error_for_all_address_failures ... ok
+test connections::evm_kvs::tests::send_failure_stops_before_another_scan_or_done ... ok
+test connections::evm_kvs::tests::receive_total_includes_both_lengths_and_descriptors_before_submission ... ok
+test cli::tests::serve_eth_rpc_flag_sets_serve_evm_rpc_on_run_non_validator ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test node_port::tests::wildcard_listeners_follow_both_node115_port_tables ... ok
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override ... ok
+test stream_msg::visor::read::tests::saturated_count_only_resets_after_the_bucket_advances ... ok
+test gossip_rpc::child::tests::wrapped_rows_and_tree_compare_by_contents ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test connections::evm_kvs::tests::initial_iterator_result_can_be_eof_error_or_mismatch ... ok
+test connections::evm_kvs::tests::size_saturates_and_diagnostics_precede_both_rejections ... ok
+test connections::evm_kvs::tests::cumulative_miss_rescans_inclusively_and_empty_key_is_a_real_cursor ... ok
+test connections::evm_kvs::tests::iterator_and_oversize_errors_discard_prefix_even_at_full_budget ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test peer_sync::execution::ownership::history_clone_and_release_order ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nv_execution.rs (work/polls/target/debug/deps/nv_execution-65662a4e2969a265)
+
+running 11 tests
+test ips::refresh::peer_map_equality_uses_logical_order_across_the_ring_seam ... ok
+test named_and_unnamed_workers_share_state_through_receiver_close ... ok
+test publisher::closed_send_still_changes_the_next_relay_and_suppresses_previously_offered_rows ... ok
+test publisher::starts_with_live_maxima_even_when_bases_and_execution_are_larger ... ok
+test snapshots_follow_every_published_update_across_pending_and_close ... ok
+test publisher::checkpoint_builds_execution_context_before_publisher_cutoffs ... ok
+test ips::ip_candidates_decisions_and_reports_match_native_calls ... ok
+test publication::the_expanded_publication_matches_the_received_or_disposed_message ... ok
+test publisher::prepared_updates_and_cutoffs_match_each_swap_and_push_or_drop ... ok
+test ips::refresh::post_apply_checks_and_writes_match_the_target_before_send ... ok
+test publisher::stake_snapshot_projection_matches_both_halves_of_the_target_set ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/nv_execution_ring_bounds.rs (work/polls/target/debug/deps/nv_execution_ring_bounds-53c693cbe79e772c)
+
+running 3 tests
+test publisher_start_handles_malformed_ring_in_constant_time_without_wrapping ... ok
+test apply_update_handles_malformed_ring_without_panicking ... ok
+test stake_history_copies_only_live_rows_on_first_insert ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nv_stream.rs (work/polls/target/debug/deps/nv_stream-5c902d36411fc7d3)
+
+running 1 test
+test execution_delay_override_and_partial_delivery_match_node ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+python3 -B tools/run_tests.py --only test_node_runtime_stake_history_clone_115.py test_node_runtime_history_ownership_115.py test_node_runtime_nv_stream_admission_115.py test_node115_nv_stream_execution_wait_loop.py
+
+[1/4] test_node115_nv_stream_execution_wait_loop.py
+test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_nv_stream_execution_wait_loop.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards) ... ok
+test_native_body_source_locations_call_bindings_and_incoming_sites (test_node115_nv_stream_execution_wait_loop.NativeEvidence.test_native_body_source_locations_call_bindings_and_incoming_sites) ... ok
+test_operand_derived_relations_and_counterfactuals (test_node115_nv_stream_execution_wait_loop.NativeEvidence.test_operand_derived_relations_and_counterfactuals) ... ok
+test_whole_image_body_and_native_export_guards_are_independent (test_node115_nv_stream_execution_wait_loop.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 18.161s
+
+OK
+
+[2/4] test_node_runtime_history_ownership_115.py
+test_capture (test_node_runtime_history_ownership_115.HistoryOwnership.test_capture) ... ok
+test_delayed_release (test_node_runtime_history_ownership_115.HistoryOwnership.test_delayed_release) ... ok
+test_eviction_cannot_drop_an_occupied_copy (test_node_runtime_history_ownership_115.HistoryOwnership.test_eviction_cannot_drop_an_occupied_copy) ... ok
+test_lost_temporary_marker (test_node_runtime_history_ownership_115.HistoryOwnership.test_lost_temporary_marker) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.489s
+
+OK
+
+[3/4] test_node_runtime_nv_stream_admission_115.py
+test_placement_and_selection (test_node_runtime_nv_stream_admission_115.NvStreamAdmission.test_placement_and_selection) ... ok
+test_replay (test_node_runtime_nv_stream_admission_115.NvStreamAdmission.test_replay) ... ok
+test_swapped_release_rejected (test_node_runtime_nv_stream_admission_115.NvStreamAdmission.test_swapped_release_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.743s
+
+OK
+
+[4/4] test_node_runtime_stake_history_clone_115.py
+test_corruption (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_corruption) ... ok
+test_history_inserts_and_duplicates (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_history_inserts_and_duplicates) ... ok
+test_manifest (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_manifest) ... ok
+test_wrapped_allocations_and_releases (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_wrapped_allocations_and_releases) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.748s
+
+OK
+
+Isolated unittest discovery: 4 files attempted; 0 failed.

@@ -495,3 +495,173 @@ done
 deps=build/x86_64-unknown-linux-gnu/release/deps
 python3 -B "$q/dual.py" --deps "$d/flag/$deps" "$d/policy/$deps"
 ```
+
+## Portfolio outflows and the strict position limit
+
+RE-001 #3914, baseline 0568940ceac, same Linux x86-64 #115 digest.
+Do the other tokens cover the debt if the active supply loses its
+collateral weight? The one-token cases could only answer this when debt
+was zero. [The new replay](portfolio.py) supplies two or three sorted
+positions to both quote callers and the nested settlement. The 40-byte
+rows and their 184-byte keyed reserves have distinct tokens. All three
+bodies run in the offline interpreter with the existing allocator, copy
+and alert models. The clone size and free size must now be 80 or 120.
+The check covers the input, every untouched leg, the complete returned
+clone, and the returned reserve. The two standalone quotes must agree
+on the reserve and clone, quantities and alerts. The settlement comparison
+uses tag, movement, updated shares and carried amount, reserve total,
+cash and both fee words. Refusals retain the nested error byte.
+
+In 0x2bbd0b0, 0x2bbd5f6 adds debt before 0x2bbd604 compares the key
+with the optional exclusion. The branch at 0x2bbd616 skips the weight
+calculation. Other collateral is still counted. For a standard withdrawal
+of a position with 500 supply, 100 debt, both LTVs at 50% and both
+prices 5,000,000, the second holding changes the maximum as follows.
+
+| Other supply | Maximum | Explicit 500 |
+| ---: | ---: | --- |
+| 0 | 300 | unhealthy |
+| 199 | 480 | unhealthy |
+| 200 | 500 | accepted |
+
+At 199 the remaining active supply would be below 20, so the minimum
+binds. At 200 the entire debt is covered and the leg may close. Inverting
+the equality test at 0x2bbd60d, 0x549418d or 0x2bbc1ba turns the first
+row's computed withdrawal into a refusal.
+
+An additional boundary appeared with large unweighted balances. The
+conversion through 0x434f790 tests the high half and then compares the
+rounded quotient with 0x28f5c28f5c28f5c at 0x434f832..0x434f844. The
+low half must be strictly below u64::MAX / 100. This applies to plain
+supply even without LTV and before weighting. At half price (50 here),
+twice that limit minus one rounds to the limit for debt and one below
+for supply. Changing setb to setbe at 0x434f83f admits the equal supply
+in all three callers. The earlier single-token Rust returned a u64
+without this bound and skipped unweighted supply valuation.
+
+[Stored rows](portfolio.txt) have the active token first. Its index
+applies to the changed side only, the opposite index is 10^14. Other
+tokens use their recorded index on both sides. [Results](portfolio.log)
+cover 476 pairs of quotes and 2,380 nested settlements including four
+explicit amounts per input. There were 1,069 successes, 88 empty
+results, and 915 health, 175 generic and 133 minimum refusals.
+The Rust method settle_portfolio_same_time uses resolved token and
+reserve pairs, rounds each token separately and combines the selected
+weighted values with saturating addition. See also the
+[summary arithmetic](../RE-004-bole-summary-115/) and
+[class-zero cutoff](../RE-001-i3914-bole-retries-115/limit.log).
+No aggregate saturation occurs here. No claim covers mismatched
+decimals, other clocks, lookup failure, allocator failure, original
+source layout or complete instruction identity. No window or gate added.
+
+Replayed on Linux x86-64 with Python 3.14.10 and Rust 1.95.0.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py -k portfolio
+CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked \
+  --manifest-path src/l1-shared/Cargo.toml --target-dir "$(mktemp -d work/portfolio.XXXXXXXX)" -j3
+```
+
+## Mixed token units in capped outflows
+
+RE-001 #3914, node #115 as pinned above, base c8530e9c5ab.
+The [decimal replay](decimals.py) replaces the equal-decimal assumption
+for the three outflow paths in [portfolio.py](portfolio.py). The harness
+populates metadata at offsets 0x48 and 0x49 within each 344-byte token
+row. The active index is 17 and one or two other tokens follow. Both
+quote callers and the nested settlement use the original division
+routine through 0x64dfaf8. The reserve clock stays fixed.
+
+* 0x434f7b0 subtracts size decimals from wei decimals. Bits 0 through
+  4 of the gap select powers of ten. With factor F equal to ten raised
+  to that gap, the denominator at 0x434f7de is the **wide** product
+  100 times F. Supply rounds down and debt rounds up. The strict value
+  bound still applies after rounding.
+* 0x4217e81 reads the same pair. At 0x4217e97 the input times F is
+  divided by the price. The free value uses the 10^15 clamp followed
+  by multiplication by 100 and rounds down. The minimum uses 10^8 and
+  rounds up. A nonzero high word after rounding means no u64 result.
+* Reversed decimals and gaps 20, 32 and 255 reach the panic slot at
+  0x434f8ee and 0x4217f78 with l1/src/spot_meta.rs:1206:57.
+  TokenPosition::new returns None at that boundary. The replay stops
+  before panic handling. No claim covers validity under token admission.
+
+The [rows](decimals.txt) include a withdrawal with price 50000003,
+decimals 2 and 21, supply 500 and debt 100. The minimum exceeds u64.
+The maximum and explicit 499 fail with byte 12. Explicit 500 closes the
+position successfully and moves 500. Eagerly rejecting the conversion
+would reject this full close. The Rust path now checks the minimum for
+an explicit amount only when the resulting balance is nonzero.
+
+The [log](decimals.log) covers 292 pairs of maximum quotes and 1,460
+settlements with 715 successes, 53 empty results and refusals 1, 7 and
+12. Patching either subtraction to use offset 0x49 twice changes a
+179-unit borrow in all three callers. It becomes a health refusal
+without the valuation factor, or 17 without the inverse factor.
+The unscaled API uses F equal to one. All earlier single-token and
+portfolio fixtures remain unchanged. No byte window, general pricing
+rule, changed-clock result or progress gate follows.
+
+```sh
+p=research/work-items/RE-001-i3914-bole-quote-115
+python3 -B "$p/decimals.py"
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py
+cargo +1.95.0 test --offline --locked --manifest-path src/l1-shared/Cargo.toml \
+  --target-dir "$(mktemp -d work/decimals.XXXXXXXX)" -j3
+```
+
+## Elapsed time on capped operations
+
+On Linux x86-64 node #115 the calls at 0x2c6435b, 0x55e325b, 0x2bb8d86
+and 0x55e0f68 use GOT slot 0x64e7828 for the 1,709-byte interest helper
+at 0x36a0200. The two standalone quotes and the in-place caller take
+12 clock bytes from state +0x60. The settlement takes them from request
++0x38. The fee rate comes from the registry at +0x20. The trial already
+contains the position change. Accrual precedes the final balance and
+request checks.
+
+[clock.py](clock.py) compares the four sites using the existing #115
+interpreter, copy, allocation and alert models. It records the first
+172 bytes of the changed reserve, the target clock and the fee argument
+at each helper entry for comparison in memory. The last four reserve
+bytes are outside this check. The 1,926 [settlements](clock.txt)
+include 326 computed amounts also checked on both standalone callers.
+All 160 computed outflows also run through the in-place closure.
+The calls cover both modes, all four operations, equal and backwards
+clocks, a nanosecond, a millisecond, the Julian year boundary and
+intervals on either side. Large rates and near-overflow balances are
+arithmetic controls. Changing the fee displacement to +0x28 in all
+four caller images changes the published result of every operation.
+
+The settlement produced 1,282 changes, 320 no-ops and 324 refusals.
+Of 1,449 interest calls, three groups of three exercise retries. With
+150 debt shares, 1,000 total, cash u64::MAX minus 95, a quarter fee
+rate and a year of interest, repayment succeeds on the third attempt
+at 90, leaving 60 user shares and 910 total. All attempts start at the
+original clock. In 161 cases settlement refuses after calling interest.
+The clock and updated reserve are published only on success.
+
+[The paired replay](preview-clock.txt) follows 0x55ded30 through both
+calls to 0x55defd0 on 20 more inputs. At an LTV one unit below half
+and supply index one unit over scale, withdrawal returns 297. With the
+starting clock borrowing returns 1. After one millisecond the second
+operation returns 0. A zero-rate curve preserves the 1 and the second
+operation receives the advanced clock. One millisecond beyond a Julian
+year both operations receive the old clock.
+
+The Rust settlement and preview methods accept the interest operation
+as a callback, as in the uncapped retry. The [exchange integration
+test](../../../src/exchange/tests/bole_retry_accrual_115.rs) uses
+ReserveRecord::accrue_interest for each trial. It compares error codes,
+amounts, active holdings, cash, fees, indices, accrual counts and clocks.
+These timed cases concern one-token reserves. Other portfolio clocks,
+unwind and the differing caller bodies remain open. No new byte window
+or gate credit.
+
+```sh
+p=research/work-items/RE-001-i3914-bole-quote-115
+python3 -B "$p/clock.py"
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py
+cargo +1.95.0 test --manifest-path src/l1-shared/Cargo.toml --offline --locked
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --offline --locked --test bole_retry_accrual_115 --test backstop_withdrawal
+```

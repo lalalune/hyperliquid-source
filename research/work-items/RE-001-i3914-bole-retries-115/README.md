@@ -113,3 +113,139 @@ d=research/work-items/RE-001-i3914-bole-retries-115
 python3 -B "$d/build.py" --check work/retry-rebuild
 python3 tools/run_tests.py tests --only tests/test_l1_shared_bole_retries_115.py
 ```
+
+## Full single-position attempts
+
+[accounting.py](accounting.py) removes the maximum and inner-result
+substitutions for one token, one occupied position and equal clocks.
+It enters the actual 0x2bba100 with a zero target discriminant and zero
+class and skip bytes. The matching [maximum probe](../RE-001-node115-bole-max-amount/)
+describes this limit class. The call at 0x2bb54ab returns at 0x2bb54b0
+in both builds. The replay reads each returned base or error before
+scaling. It follows accounting, direction, accrual, retry and final
+publication. It includes the [same clone allocation, release, memcpy
+and report hooks](../RE-001-i3914-bole-quote-115/verify.py) used by the
+standalone quote checks. A 40-byte clone must be live exactly on success.
+
+The two interpreters use distinct code maps. The compiled caller still
+uses its two compiled reserve searches, with their addresses translated
+to the corresponding node entries only when comparing visit order. It
+uses node helpers for the remaining calls on these paths. Each literal
+is mapped from the compiler output. An initial experiment without these
+mappings made the second attempt read the wrong scale. The case with
+a supply bound of 100 and zero cash then stopped after one attempt
+with code 2. Both images with the correct mappings give 100, 99, 90
+and final code 16. Twenty unresolved fields remain, including cold code
+and diagnostic locations. Their addresses are outside mapped memory.
+The saturation hook counts notifications without reading the location.
+
+[The replay](accounting.log) agrees on all 880 inputs, including the
+ordered 16,467 helper visits, 163 maximum calls, every attempted amount,
+status, refusal byte and notification count. For each of 425 successes
+it compares the first 273 output bytes and the full cloned position.
+This includes the four bytes after the timestamp on this path. The same
+fill is used for both stacks. No general equality of padding is assumed.
+The other outcomes are 122 no-ops and 333 refusals. Flipping the rebuilt
+bound branch from greater-or-equal to greater changes 66 outputs. Reducing
+either retry factor changes 11 outputs apiece.
+
+* At the default class, a computed borrow is refused. An explicit
+  quantity skips the maximum and may borrow from a solvent reserve.
+* With 200 shares already at the pool limit of 200 and index 10¹⁴, a
+  computed supply gives zero. Explicit supply of 1 succeeds and leaves
+  201 shares. The bound on the original operation still applies.
+* For repayment with 100 shares, total 100 and cash u64::MAX minus 95,
+  the maximum is 100 three times. The last attempt succeeds at 90,
+  leaving 10 shares and a carried amount of 10.
+
+[The independent Rust projection](../../../src/l1-shared/src/bole_quote/uncapped.rs)
+uses the [reserve update](../RE-001-i3914-bole-update-115/) and the retry
+selector. Its [test](../../../src/l1-shared/tests/bole_uncapped_115.rs)
+checks [the fixture rows](accounting.txt). The last two columns are
+maximums (negative for an error) and actual attempted quantities. A dash
+indicates an empty sequence. The projection distinguishes successful
+changes, no-ops and refusals. It omits exact error bytes and notification
+counts. Minimums use equal token and size decimals. Multi-token states,
+nonzero elapsed time, new positions, arbitrary metadata and unwind paths
+are outside this replay. No change to the caller's byte-match status.
+
+```sh
+d=research/work-items/RE-001-i3914-bole-retries-115
+python3 -B "$d/accounting.py"
+python3 tools/run_tests.py tests --only tests/test_l1_shared_bole_retries_115.py
+cargo +1.95.0 test --manifest-path src/l1-shared/Cargo.toml --locked --offline
+(cd "$d" && sha256sum -c MANIFEST.sha256)
+```
+
+## Clock changes inside a retry
+
+At 0x2bb62de the caller reloads the pool collection from the input at
++0x20 and reads its fee rate at +0x20. It passes the changed reserve,
+the clock copied from input +0x38, and that fee rate through GOT
+0x64e7828 to 0x36a0200. It checks the difference in funds **after**
+this call. An unsuccessful interest calculation can still leave a valid
+transfer. For instance, an interval a millisecond over a Julian year
+keeps the old reserve clock and leaves pending fees unpaid.
+
+[accrual.py](accrual.py) runs the same two caller images as accounting.py.
+On the rebuilt side it also takes the [compiled interest object and
+bindings](../RE-010-node115-exchange-accrue/), checks the hash, resolves
+17 four-byte compiler fields at the same virtual addresses and requires
+all 1,709 linked bytes to match. The inputs are the same single-position
+layout, 100 shares held on each side and totals 200 on the active side
+and 100 on the other. The older clock is 2024-01-01 at second 100.
+The tests include a one-nanosecond change within the same millisecond,
+a backwards step and both sides of 31,557,600,000 ms. The fee rates
+above scale are arithmetic controls. No claim about accepted live settings.
+
+[All 966 trials](accrual.log) agree through 27,326 helper visits, including
+767 entries into accrual. The comparison adds the 176-byte input record,
+12 clock bytes and rate at every such entry. There are 722 successes,
+160 no-ops and 84 refusals. Of 632 successes with distinct input clocks,
+358 publish the new clock and 274 keep the old one. With cash u64::MAX
+minus 95, computed repayment, fee rate one quarter and the exact year,
+the first two trials are discarded. The third repays 90, leaving 110
+borrow shares in the reserve and indices 200000000000000 and
+182500000000000. Each accrual receives the original clock.
+
+Changing the compiled caller's fee offset from +0x20 to +0x28 changes 74
+returned results at the exact year. Changing the interest helper's year
+comparison from unsigned greater to greater or equal changes 62. These
+counts use only the outcomes and published bytes, excluding the traces.
+
+The [Rust caller](../../../src/l1-shared/src/bole_quote/uncapped.rs)
+accepts the accrual operation separately so the existing exchange
+implementation can supply it. The [integration test](../../../src/exchange/tests/bole_retry_accrual_115.rs)
+uses that implementation with a fresh trial record and compares the
+[fixture rows](accrual.txt), including the number of calls, both indices
+and published clock. The earlier caller mismatch and unresolved fields
+remain. This adds no comparison window or gate credit.
+
+```sh
+python3 -B research/work-items/RE-001-i3914-bole-retries-115/accrual.py
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test bole_retry_accrual_115 --test backstop_withdrawal
+```
+
+## Class-zero position valuation limit
+
+RE-001 #3914, baseline 0568940ceac, same #115 target. Does the
+[portfolio cutoff](../RE-001-i3914-bole-quote-115/portfolio.py) also
+stop an uncapped withdrawal before its first attempt?
+[limit.py](limit.py) interprets the original 0x2bb52a0 and the linked
+Rust closure above with the same real 0x2bba100 and 0x2bbc750 helpers.
+The trace requires 0x434f790. With price 100 and unit indices it varies
+one debt or supply at a time and repeats with absent and 50% LTV.
+
+One below u64::MAX / 100 the three maximums are 100 for the debt
+experiment and 1,000 for supply. The artificial reserve imbalance
+causes later failures, so the [log](limit.log) records all three
+attempts. At equality and one above, each of the three lookups returns
+error 7 and the attempt list stays empty. All twelve cases agree across
+both callers. The Rust uncapped_maximum test checks the initial values
+and refusals. This does not establish the meaning of later error 16.
+The earlier interpreter assumptions, unresolved fields and gaps remain.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_retries_115.py
+cargo +1.95.0 test --offline --locked --manifest-path src/l1-shared/Cargo.toml --test bole_uncapped_115
+```

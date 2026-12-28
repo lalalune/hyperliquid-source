@@ -6064,22 +6064,22 @@
     },
     {
       "id": "alt-trading-json-1e8ebd0",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1e8ebd0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1e8ebd0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 32041936,
       "end": 32046031,
       "target_body_sha256": "c2ea4a3878150e5b90c76a23f29d40d852bdba8b307c0eea5bb61f12b50d6f2e",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 143799,
+        "offset": 105139,
         "length": 4095,
         "body_sha256": "c2ea4a3878150e5b90c76a23f29d40d852bdba8b307c0eea5bb61f12b50d6f2e"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1e8ebd0",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1e8ebd0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6089,23 +6089,15 @@
         "end": 32046031,
         "target_body_sha256": "c2ea4a3878150e5b90c76a23f29d40d852bdba8b307c0eea5bb61f12b50d6f2e",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 67945,
+          "offset": 143799,
           "length": 4095,
-          "body_sha256": "55e11039e954c78ba35cc0382809234d89c3af6a474d4fcf58c1a2667081458e"
+          "body_sha256": "c2ea4a3878150e5b90c76a23f29d40d852bdba8b307c0eea5bb61f12b50d6f2e"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            11,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1e8ebd0",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1e8ebd0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6115,22 +6107,49 @@
           "end": 32046031,
           "target_body_sha256": "c2ea4a3878150e5b90c76a23f29d40d852bdba8b307c0eea5bb61f12b50d6f2e",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 139660,
+            "offset": 67945,
             "length": 4095,
-            "body_sha256": "aa915c1cc6bb76e75a3399f99bc53ea7e2b3945e1277d63a5c1da7a53231cd1d"
+            "body_sha256": "55e11039e954c78ba35cc0382809234d89c3af6a474d4fcf58c1a2667081458e"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              154,
+              "records",
+              11,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1e8ebd0",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1e8ebd0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 32041936,
+            "end": 32046031,
+            "target_body_sha256": "c2ea4a3878150e5b90c76a23f29d40d852bdba8b307c0eea5bb61f12b50d6f2e",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 139660,
+              "length": 4095,
+              "body_sha256": "aa915c1cc6bb76e75a3399f99bc53ea7e2b3945e1277d63a5c1da7a53231cd1d"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                154,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -6165,22 +6184,22 @@
     },
     {
       "id": "alt-trading-json-1e9b5c0",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::he79f1fec4d850bce (0x1e9b5c0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1e9b5c0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 32093632,
       "end": 32097852,
       "target_body_sha256": "befb92e86c2c0015899429ebda69729d5514b0b6a3301ddaa39d98a60595e729",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 147894,
+        "offset": 109234,
         "length": 4220,
         "body_sha256": "befb92e86c2c0015899429ebda69729d5514b0b6a3301ddaa39d98a60595e729"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1e9b5c0",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::he79f1fec4d850bce (0x1e9b5c0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6190,23 +6209,15 @@
         "end": 32097852,
         "target_body_sha256": "befb92e86c2c0015899429ebda69729d5514b0b6a3301ddaa39d98a60595e729",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 72040,
+          "offset": 147894,
           "length": 4220,
-          "body_sha256": "37ac1224cddec6d78861cfa034decdad9486d5d6842ebc9bc6f3a92f0dadb98d"
+          "body_sha256": "befb92e86c2c0015899429ebda69729d5514b0b6a3301ddaa39d98a60595e729"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            12,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1e9b5c0",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::he79f1fec4d850bce (0x1e9b5c0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6216,22 +6227,49 @@
           "end": 32097852,
           "target_body_sha256": "befb92e86c2c0015899429ebda69729d5514b0b6a3301ddaa39d98a60595e729",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 146150,
+            "offset": 72040,
             "length": 4220,
-            "body_sha256": "585397149ceedb16869c9ed0e8e3f3f6434caf06219db8f696b6e38ec18a9660"
+            "body_sha256": "37ac1224cddec6d78861cfa034decdad9486d5d6842ebc9bc6f3a92f0dadb98d"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              156,
+              "records",
+              12,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1e9b5c0",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::he79f1fec4d850bce (0x1e9b5c0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 32093632,
+            "end": 32097852,
+            "target_body_sha256": "befb92e86c2c0015899429ebda69729d5514b0b6a3301ddaa39d98a60595e729",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 146150,
+              "length": 4220,
+              "body_sha256": "585397149ceedb16869c9ed0e8e3f3f6434caf06219db8f696b6e38ec18a9660"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                156,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -6484,22 +6522,22 @@
     },
     {
       "id": "alt-trading-json-1eb1650",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe7c79a94d666a8f (0x1eb1650) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1eb1650)",
       "component": "l1-shared",
       "target": "node115",
       "start": 32183888,
       "end": 32187971,
       "target_body_sha256": "70b9ecd98f1b93af06262ea275b2ea9e4805f42c9c98cff57db941a673e062c1",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 152114,
+        "offset": 113454,
         "length": 4083,
         "body_sha256": "70b9ecd98f1b93af06262ea275b2ea9e4805f42c9c98cff57db941a673e062c1"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1eb1650",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe7c79a94d666a8f (0x1eb1650) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6509,23 +6547,15 @@
         "end": 32187971,
         "target_body_sha256": "70b9ecd98f1b93af06262ea275b2ea9e4805f42c9c98cff57db941a673e062c1",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 76260,
+          "offset": 152114,
           "length": 4083,
-          "body_sha256": "0406610f9ffd7dba13978eeae4730098dc18cbea4585850d374b7b3f641aa23d"
+          "body_sha256": "70b9ecd98f1b93af06262ea275b2ea9e4805f42c9c98cff57db941a673e062c1"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            13,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1eb1650",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe7c79a94d666a8f (0x1eb1650) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6535,22 +6565,49 @@
           "end": 32187971,
           "target_body_sha256": "70b9ecd98f1b93af06262ea275b2ea9e4805f42c9c98cff57db941a673e062c1",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 152568,
+            "offset": 76260,
             "length": 4083,
-            "body_sha256": "cd37b66d2c711b762de9d7a31f220cfe0cef9e5cc59bf90e8cf5de37fa2ed07e"
+            "body_sha256": "0406610f9ffd7dba13978eeae4730098dc18cbea4585850d374b7b3f641aa23d"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              160,
+              "records",
+              13,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1eb1650",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfe7c79a94d666a8f (0x1eb1650) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 32183888,
+            "end": 32187971,
+            "target_body_sha256": "70b9ecd98f1b93af06262ea275b2ea9e4805f42c9c98cff57db941a673e062c1",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 152568,
+              "length": 4083,
+              "body_sha256": "cd37b66d2c711b762de9d7a31f220cfe0cef9e5cc59bf90e8cf5de37fa2ed07e"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                160,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -6855,22 +6912,22 @@
     },
     {
       "id": "alt-trading-json-1f08a90",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f08a90) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1f08a90)",
       "component": "l1-shared",
       "target": "node115",
       "start": 32541328,
       "end": 32545408,
       "target_body_sha256": "886ef6e68fc5ed5e168e4350e3273003d421fe647f9de194b9eb7358885a9024",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 177224,
+        "offset": 117537,
         "length": 4080,
         "body_sha256": "886ef6e68fc5ed5e168e4350e3273003d421fe647f9de194b9eb7358885a9024"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1f08a90",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f08a90) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6880,23 +6937,15 @@
         "end": 32545408,
         "target_body_sha256": "886ef6e68fc5ed5e168e4350e3273003d421fe647f9de194b9eb7358885a9024",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 84339,
+          "offset": 177224,
           "length": 4080,
-          "body_sha256": "5f90a4789eb853c81ded453424b16ae4b118340aacdb0d595aa412dc7db347ce"
+          "body_sha256": "886ef6e68fc5ed5e168e4350e3273003d421fe647f9de194b9eb7358885a9024"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            15,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1f08a90",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f08a90) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -6906,22 +6955,49 @@
           "end": 32545408,
           "target_body_sha256": "886ef6e68fc5ed5e168e4350e3273003d421fe647f9de194b9eb7358885a9024",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 174256,
+            "offset": 84339,
             "length": 4080,
-            "body_sha256": "af52d3a106eaa542ec4a4980b8528e834b3975a9f9fcafa70d55b7006954faae"
+            "body_sha256": "5f90a4789eb853c81ded453424b16ae4b118340aacdb0d595aa412dc7db347ce"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              167,
+              "records",
+              15,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1f08a90",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f08a90) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 32541328,
+            "end": 32545408,
+            "target_body_sha256": "886ef6e68fc5ed5e168e4350e3273003d421fe647f9de194b9eb7358885a9024",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 174256,
+              "length": 4080,
+              "body_sha256": "af52d3a106eaa542ec4a4980b8528e834b3975a9f9fcafa70d55b7006954faae"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                167,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -7049,22 +7125,22 @@
     },
     {
       "id": "alt-trading-json-1f3a890",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::haa4786afe6bc2d92 (0x1f3a890) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1f3a890)",
       "component": "l1-shared",
       "target": "node115",
       "start": 32745616,
       "end": 32749831,
       "target_body_sha256": "20eacfc348c29f0e1dcc64c0f2223fc9b70e1b1c5968194d04d0da0839965ee9",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 181304,
+        "offset": 121617,
         "length": 4215,
         "body_sha256": "20eacfc348c29f0e1dcc64c0f2223fc9b70e1b1c5968194d04d0da0839965ee9"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1f3a890",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::haa4786afe6bc2d92 (0x1f3a890) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -7074,23 +7150,15 @@
         "end": 32749831,
         "target_body_sha256": "20eacfc348c29f0e1dcc64c0f2223fc9b70e1b1c5968194d04d0da0839965ee9",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 88419,
+          "offset": 181304,
           "length": 4215,
-          "body_sha256": "1199402b6c790a4ee4032683f8704d20613fd76c009c2a349920bb50b1d0ba49"
+          "body_sha256": "20eacfc348c29f0e1dcc64c0f2223fc9b70e1b1c5968194d04d0da0839965ee9"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            16,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1f3a890",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::haa4786afe6bc2d92 (0x1f3a890) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -7100,22 +7168,49 @@
           "end": 32749831,
           "target_body_sha256": "20eacfc348c29f0e1dcc64c0f2223fc9b70e1b1c5968194d04d0da0839965ee9",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 183299,
+            "offset": 88419,
             "length": 4215,
-            "body_sha256": "0c2f7ba585944bf75f7262223ddab9f5381bc6a2b6c960ce19269b0d4edd0af0"
+            "body_sha256": "1199402b6c790a4ee4032683f8704d20613fd76c009c2a349920bb50b1d0ba49"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              170,
+              "records",
+              16,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1f3a890",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::haa4786afe6bc2d92 (0x1f3a890) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 32745616,
+            "end": 32749831,
+            "target_body_sha256": "20eacfc348c29f0e1dcc64c0f2223fc9b70e1b1c5968194d04d0da0839965ee9",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 183299,
+              "length": 4215,
+              "body_sha256": "0c2f7ba585944bf75f7262223ddab9f5381bc6a2b6c960ce19269b0d4edd0af0"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                170,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -7398,22 +7493,22 @@
     },
     {
       "id": "alt-trading-json-1f65f60",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1f65f60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1f65f60)",
       "component": "l1-shared",
       "target": "node115",
       "start": 32923488,
       "end": 32927583,
       "target_body_sha256": "092f735076a731d4a6708abaf76ef4bb87118505f03ac8d9f226d6069c905ff4",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 194939,
+        "offset": 125832,
         "length": 4095,
         "body_sha256": "092f735076a731d4a6708abaf76ef4bb87118505f03ac8d9f226d6069c905ff4"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1f65f60",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1f65f60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -7423,23 +7518,15 @@
         "end": 32927583,
         "target_body_sha256": "092f735076a731d4a6708abaf76ef4bb87118505f03ac8d9f226d6069c905ff4",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 104411,
+          "offset": 194939,
           "length": 4095,
-          "body_sha256": "b7e09fa1f2df19ee17d66c1527358d9da04639657c7e37823f2290ed74d9c05c"
+          "body_sha256": "092f735076a731d4a6708abaf76ef4bb87118505f03ac8d9f226d6069c905ff4"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            21,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1f65f60",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1f65f60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -7449,22 +7536,49 @@
           "end": 32927583,
           "target_body_sha256": "092f735076a731d4a6708abaf76ef4bb87118505f03ac8d9f226d6069c905ff4",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 139660,
+            "offset": 104411,
             "length": 4095,
-            "body_sha256": "aa915c1cc6bb76e75a3399f99bc53ea7e2b3945e1277d63a5c1da7a53231cd1d"
+            "body_sha256": "b7e09fa1f2df19ee17d66c1527358d9da04639657c7e37823f2290ed74d9c05c"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              177,
+              "records",
+              21,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1f65f60",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hc820ae55c641967a (0x1f65f60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 32923488,
+            "end": 32927583,
+            "target_body_sha256": "092f735076a731d4a6708abaf76ef4bb87118505f03ac8d9f226d6069c905ff4",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 139660,
+              "length": 4095,
+              "body_sha256": "aa915c1cc6bb76e75a3399f99bc53ea7e2b3945e1277d63a5c1da7a53231cd1d"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                177,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -7630,22 +7744,22 @@
     },
     {
       "id": "alt-trading-json-1f78e60",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f78e60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1f78e60)",
       "component": "l1-shared",
       "target": "node115",
       "start": 33001056,
       "end": 33005136,
       "target_body_sha256": "63e439bff910bf7d203d61492de61bfb388eb1bddec703ebe97df4b1b56b003a",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 199034,
+        "offset": 129927,
         "length": 4080,
         "body_sha256": "63e439bff910bf7d203d61492de61bfb388eb1bddec703ebe97df4b1b56b003a"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1f78e60",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f78e60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -7655,23 +7769,15 @@
         "end": 33005136,
         "target_body_sha256": "63e439bff910bf7d203d61492de61bfb388eb1bddec703ebe97df4b1b56b003a",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 108506,
+          "offset": 199034,
           "length": 4080,
-          "body_sha256": "bd3b733ecae7cd90bebb279c6f181cab262e4d63df87da198c4e135210d91d98"
+          "body_sha256": "63e439bff910bf7d203d61492de61bfb388eb1bddec703ebe97df4b1b56b003a"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            22,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-1f78e60",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f78e60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -7681,22 +7787,49 @@
           "end": 33005136,
           "target_body_sha256": "63e439bff910bf7d203d61492de61bfb388eb1bddec703ebe97df4b1b56b003a",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 174256,
+            "offset": 108506,
             "length": 4080,
-            "body_sha256": "af52d3a106eaa542ec4a4980b8528e834b3975a9f9fcafa70d55b7006954faae"
+            "body_sha256": "bd3b733ecae7cd90bebb279c6f181cab262e4d63df87da198c4e135210d91d98"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              182,
+              "records",
+              22,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-1f78e60",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h70513d967f6bb316 (0x1f78e60) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 33001056,
+            "end": 33005136,
+            "target_body_sha256": "63e439bff910bf7d203d61492de61bfb388eb1bddec703ebe97df4b1b56b003a",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 174256,
+              "length": 4080,
+              "body_sha256": "af52d3a106eaa542ec4a4980b8528e834b3975a9f9fcafa70d55b7006954faae"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                182,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -11877,30 +12010,49 @@
     },
     {
       "id": "alt-trading-json-2943460",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x2943460)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "VoteGlobalAction JSON enum reader at 0x2943460, all 114 variants, 7 bare string targets. Helper bodies excluded.",
+      "component": "action-wire",
       "target": "node115",
       "start": 43267168,
       "end": 43273875,
       "target_body_sha256": "9238413d62558ea086b304dc73e89fa187a0e984ce1c502b76cb2f0388af3662",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-vote-json-dispatch-115/placed.bin",
         "encoding": "binary",
-        "offset": 266967,
+        "offset": 0,
         "length": 6707,
-        "body_sha256": "7ae7e2b8a37653a743c051c665cda1efc364e6959a82db88d0408f24edc811cf"
+        "body_sha256": "9238413d62558ea086b304dc73e89fa187a0e984ce1c502b76cb2f0388af3662"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "pointer": [
-          "windows",
-          265,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 rebuild with audited relocation-field placement",
+      "boundary_basis": "Complete #115 FDE. Compiler code, signed table entries, referenced data, CIE, FDE and LSDA compared in RE-010-i3912-vote-json-dispatch-115.",
+      "evidence": "research/work-items/RE-010-i3912-vote-json-dispatch-115/README.md",
+      "prior_candidate": {
+        "id": "alt-trading-json-2943460",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x2943460)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 43267168,
+        "end": 43273875,
+        "target_body_sha256": "9238413d62558ea086b304dc73e89fa187a0e984ce1c502b76cb2f0388af3662",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 266967,
+          "length": 6707,
+          "body_sha256": "7ae7e2b8a37653a743c051c665cda1efc364e6959a82db88d0408f24edc811cf"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            265,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -17664,31 +17816,22 @@
     },
     {
       "id": "alt-trading-json-38a0bb0",
-      "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "SetSubDeployerInput list reader at 0x38a0bb0. Helper bodies excluded.",
+      "component": "action-wire",
       "target": "node115",
       "start": 59378608,
       "end": 59379082,
       "target_body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-010-i3912-four-action-readers-115/placed.bin",
         "encoding": "binary",
-        "offset": 2005770,
+        "offset": 0,
         "length": 474,
-        "body_sha256": "9612bafec58fd3e0a0fc4f1e9745b1011b5968cbca7e09911d32d9a59bdd380b"
+        "body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          1666,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement",
+      "boundary_basis": "Complete #115 FDE. Fixed code, placed fields, data, jump tables and unwind compared in RE-010-i3912-four-action-readers-115.",
+      "evidence": "research/work-items/RE-010-i3912-four-action-readers-115/README.md",
       "prior_candidate": {
         "id": "alt-trading-json-38a0bb0",
         "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)",
@@ -17699,22 +17842,50 @@
         "end": 59379082,
         "target_body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda",
         "source": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 283507,
+          "offset": 2005770,
           "length": 474,
-          "body_sha256": "0c3f866024ab1315d52452ecb9dd1447655abccb7a575a30f78089269e46508f"
+          "body_sha256": "9612bafec58fd3e0a0fc4f1e9745b1011b5968cbca7e09911d32d9a59bdd380b"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "windows",
-            355,
+            "records",
+            1666,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "alt-trading-json-38a0bb0",
+          "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 59378608,
+          "end": 59379082,
+          "target_body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda",
+          "source": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 283507,
+            "length": 474,
+            "body_sha256": "0c3f866024ab1315d52452ecb9dd1447655abccb7a575a30f78089269e46508f"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "pointer": [
+              "windows",
+              355,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -35666,22 +35837,22 @@
     },
     {
       "id": "alt-trading-json-4016510",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4016510)",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x4016510)",
       "component": "l1-shared",
       "target": "node115",
       "start": 67200272,
       "end": 67204520,
       "target_body_sha256": "7ba8eaa8dda4b12da574516d4a6187a6368faf2345cb2564bd69b90ba79ab972",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 565605,
+        "offset": 246451,
         "length": 4248,
         "body_sha256": "7ba8eaa8dda4b12da574516d4a6187a6368faf2345cb2564bd69b90ba79ab972"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-4016510",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4016510)",
@@ -35691,23 +35862,15 @@
         "end": 67204520,
         "target_body_sha256": "7ba8eaa8dda4b12da574516d4a6187a6368faf2345cb2564bd69b90ba79ab972",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 133537,
+          "offset": 565605,
           "length": 4248,
-          "body_sha256": "2da8eb637e4c197233fa344d5f18cc14f5ce7a8edcec37a4e97a262c652bb26e"
+          "body_sha256": "7ba8eaa8dda4b12da574516d4a6187a6368faf2345cb2564bd69b90ba79ab972"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            60,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-4016510",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4016510)",
@@ -35717,22 +35880,49 @@
           "end": 67204520,
           "target_body_sha256": "7ba8eaa8dda4b12da574516d4a6187a6368faf2345cb2564bd69b90ba79ab972",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
             "encoding": "binary",
-            "offset": 516053,
+            "offset": 133537,
             "length": 4248,
-            "body_sha256": "2d469cef95e287e461467b1e249d5796be5d7a9bd6a790810c0fbfb813f047ff"
+            "body_sha256": "2da8eb637e4c197233fa344d5f18cc14f5ce7a8edcec37a4e97a262c652bb26e"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
             "pointer": [
-              "windows",
-              751,
+              "records",
+              60,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-4016510",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4016510)",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 67200272,
+            "end": 67204520,
+            "target_body_sha256": "7ba8eaa8dda4b12da574516d4a6187a6368faf2345cb2564bd69b90ba79ab972",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 516053,
+              "length": 4248,
+              "body_sha256": "2d469cef95e287e461467b1e249d5796be5d7a9bd6a790810c0fbfb813f047ff"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                751,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -35905,22 +36095,22 @@
     },
     {
       "id": "alt-trading-json-4024250",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4024250)",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x4024250)",
       "component": "l1-shared",
       "target": "node115",
       "start": 67256912,
       "end": 67261160,
       "target_body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 569853,
+        "offset": 250699,
         "length": 4248,
         "body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-4024250",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4024250)",
@@ -35930,23 +36120,15 @@
         "end": 67261160,
         "target_body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 107825,
+          "offset": 569853,
           "length": 4248,
-          "body_sha256": "fa5a266991464a9936baade02c0a701149a74c813b269304966e93930fc59f22"
+          "body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
-          "pointer": [
-            "records",
-            61,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-4024250",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4024250)",
@@ -35956,22 +36138,49 @@
           "end": 67261160,
           "target_body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
             "encoding": "binary",
-            "offset": 516053,
+            "offset": 107825,
             "length": 4248,
-            "body_sha256": "2d469cef95e287e461467b1e249d5796be5d7a9bd6a790810c0fbfb813f047ff"
+            "body_sha256": "fa5a266991464a9936baade02c0a701149a74c813b269304966e93930fc59f22"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
             "pointer": [
-              "windows",
-              755,
+              "records",
+              61,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-4024250",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4024250)",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 67256912,
+            "end": 67261160,
+            "target_body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 516053,
+              "length": 4248,
+              "body_sha256": "2d469cef95e287e461467b1e249d5796be5d7a9bd6a790810c0fbfb813f047ff"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                755,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -36285,30 +36494,49 @@
     },
     {
       "id": "alt-trading-json-404a470",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h712b8cb4643c4b85 (0x404a470)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "SetSubDeployerInput JSON item reader at 0x404a470. Helper bodies excluded.",
+      "component": "action-wire",
       "target": "node115",
       "start": 67413104,
       "end": 67415887,
       "target_body_sha256": "906f98a15a3a4fa87e2f75cb4af69069e19b8ecac0d7339d3b59b7f3887907cb",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-four-action-readers-115/placed.bin",
         "encoding": "binary",
-        "offset": 551272,
+        "offset": 9405,
         "length": 2783,
-        "body_sha256": "33ab1e15117665029b513a074bf642a315a3ec8a2b78f707e6326da56bf87f17"
+        "body_sha256": "906f98a15a3a4fa87e2f75cb4af69069e19b8ecac0d7339d3b59b7f3887907cb"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "pointer": [
-          "windows",
-          764,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement",
+      "boundary_basis": "Complete #115 FDE. Fixed code, placed fields, data, jump tables and unwind compared in RE-010-i3912-four-action-readers-115.",
+      "evidence": "research/work-items/RE-010-i3912-four-action-readers-115/README.md",
+      "prior_candidate": {
+        "id": "alt-trading-json-404a470",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h712b8cb4643c4b85 (0x404a470)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 67413104,
+        "end": 67415887,
+        "target_body_sha256": "906f98a15a3a4fa87e2f75cb4af69069e19b8ecac0d7339d3b59b7f3887907cb",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 551272,
+          "length": 2783,
+          "body_sha256": "33ab1e15117665029b513a074bf642a315a3ec8a2b78f707e6326da56bf87f17"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            764,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37185,22 +37413,22 @@
     },
     {
       "id": "alt-trading-json-40c4210",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfed673af936763d1 (0x40c4210)",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x40c4210)",
       "component": "l1-shared",
       "target": "node115",
       "start": 67912208,
       "end": 67916314,
       "target_body_sha256": "be24c2bdd4c681286417e05dc237e2bd2b422029d2313c6d6c5edabc730dba4c",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 601342,
+        "offset": 254947,
         "length": 4106,
         "body_sha256": "be24c2bdd4c681286417e05dc237e2bd2b422029d2313c6d6c5edabc730dba4c"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-40c4210",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfed673af936763d1 (0x40c4210)",
@@ -37210,23 +37438,15 @@
         "end": 67916314,
         "target_body_sha256": "be24c2bdd4c681286417e05dc237e2bd2b422029d2313c6d6c5edabc730dba4c",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 153131,
+          "offset": 601342,
           "length": 4106,
-          "body_sha256": "e3f9b6bca802d1ebddbf148699dd689eb7bb704b26767c8a8e191a643798d543"
+          "body_sha256": "be24c2bdd4c681286417e05dc237e2bd2b422029d2313c6d6c5edabc730dba4c"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            64,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-40c4210",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfed673af936763d1 (0x40c4210)",
@@ -37236,22 +37456,49 @@
           "end": 67916314,
           "target_body_sha256": "be24c2bdd4c681286417e05dc237e2bd2b422029d2313c6d6c5edabc730dba4c",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
             "encoding": "binary",
-            "offset": 604782,
+            "offset": 153131,
             "length": 4106,
-            "body_sha256": "4ae19158c27ca731bf06095a0a31aac5490d8016d8f2a1b8dfbf4b4f62fdd3d6"
+            "body_sha256": "e3f9b6bca802d1ebddbf148699dd689eb7bb704b26767c8a8e191a643798d543"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
             "pointer": [
-              "windows",
-              781,
+              "records",
+              64,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "alt-trading-json-40c4210",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfed673af936763d1 (0x40c4210)",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 67912208,
+            "end": 67916314,
+            "target_body_sha256": "be24c2bdd4c681286417e05dc237e2bd2b422029d2313c6d6c5edabc730dba4c",
+            "source": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+              "encoding": "binary",
+              "offset": 604782,
+              "length": 4106,
+              "body_sha256": "4ae19158c27ca731bf06095a0a31aac5490d8016d8f2a1b8dfbf4b4f62fdd3d6"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "pointer": [
+                "windows",
+                781,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -38582,31 +38829,22 @@
     },
     {
       "id": "alt-trading-json-4730610",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x4730610)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "VoteGlobalAction JSON enum reader at 0x4730610, all 114 variants, 7 bare string targets. Helper bodies excluded.",
+      "component": "action-wire",
       "target": "node115",
       "start": 74647056,
       "end": 74653763,
       "target_body_sha256": "1a4e9d4d733c8bf05482dcbc8f7bc3f0c6ca6a4d1a56ade5b1bbbb25b4cd67dc",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-010-i3912-vote-json-dispatch-115/placed.bin",
         "encoding": "binary",
-        "offset": 3579842,
+        "offset": 6707,
         "length": 6707,
-        "body_sha256": "1c67976365bc500321e84e95feaef03a7790e0b0acbb0508dbef3c278e98d128"
+        "body_sha256": "1a4e9d4d733c8bf05482dcbc8f7bc3f0c6ca6a4d1a56ade5b1bbbb25b4cd67dc"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          2826,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 rebuild with audited relocation-field placement",
+      "boundary_basis": "Complete #115 FDE. Compiler code, signed table entries, referenced data, CIE, FDE and LSDA compared in RE-010-i3912-vote-json-dispatch-115.",
+      "evidence": "research/work-items/RE-010-i3912-vote-json-dispatch-115/README.md",
       "prior_candidate": {
         "id": "alt-trading-json-4730610",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x4730610)",
@@ -38617,22 +38855,50 @@
         "end": 74653763,
         "target_body_sha256": "1a4e9d4d733c8bf05482dcbc8f7bc3f0c6ca6a4d1a56ade5b1bbbb25b4cd67dc",
         "source": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 266967,
+          "offset": 3579842,
           "length": 6707,
-          "body_sha256": "7ae7e2b8a37653a743c051c665cda1efc364e6959a82db88d0408f24edc811cf"
+          "body_sha256": "1c67976365bc500321e84e95feaef03a7790e0b0acbb0508dbef3c278e98d128"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "windows",
-            816,
+            "records",
+            2826,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "alt-trading-json-4730610",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x4730610)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 74647056,
+          "end": 74653763,
+          "target_body_sha256": "1a4e9d4d733c8bf05482dcbc8f7bc3f0c6ca6a4d1a56ade5b1bbbb25b4cd67dc",
+          "source": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 266967,
+            "length": 6707,
+            "body_sha256": "7ae7e2b8a37653a743c051c665cda1efc364e6959a82db88d0408f24edc811cf"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "pointer": [
+              "windows",
+              816,
+              "relocations"
+            ]
+          }
         }
       }
     },

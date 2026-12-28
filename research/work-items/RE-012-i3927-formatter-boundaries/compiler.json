@@ -1,0 +1,559 @@
+{
+  "inputs": {
+    "RE-012-i3927-formatter-boundaries/probe.rs": "8bff8f1e096ce77a49253a7ef6e3f7161e06a4a754300b389186b5fbe4ec6c82",
+    "RE-012-node115-gossip-error-ownership/error.rs": "161971b3bd0f096553f62eee9d25a74daf63fcb84bcfdec2b8051f666d44aa15",
+    "RE-012-i3927-node-runtime-first-party-logic-wave5/harness/dep/src/lib.rs": "c5642cf2faebab6ceba24ef745bbf907f7f8e718b0be2f7628cb20a742fc52bb",
+    "RE-012-i3927-node-runtime-dec24-wave10/harness/src/jem_shim.rs": "8b13db4e73cfd503433f330cd644585eecd21f68aaf1c7d69e0a4f72fdbb29f9"
+  },
+  "rustc_hex": "d2c71ea56ff0aadc4f1426c0518c42e498da61193108828c994351d196893970",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "-Clto=thin",
+    "-Ccodegen-units=16",
+    "-Clinker=true",
+    "-Csave-temps"
+  ],
+  "tables": {
+    "status": {
+      "body": "0000000000000000080000000000000008000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 24,
+          "section": ".text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hca8eefa668463693E",
+          "body": "55415741564155415453504889f0488b1f4c8d4b104c8d531848891c244883c3204883ec084c8d3d000000004c8d6424084c8d2d00000000488d2d000000004c8d35000000004c8d1d00000000488d3500000000488d0d00000000ba0c00000041b80f0000004889c7415741546a16415555536a084156415341526a0d488d0500000000504153ff15000000004883c4785b415c415d415e415f5dc3",
+          "fields": [
+            {
+              "offset": 40,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 52,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 59,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 66,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 73,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 80,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 87,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 128,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 137,
+              "kind": 9,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    },
+    "hardfork": {
+      "body": "0000000000000000100000000000000008000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 24,
+          "section": ".text._ZN52_$LT$probe..Hardfork$u20$as$u20$core..fmt..Debug$GT$3fmt17h4362cf93e7193ab0E",
+          "body": "41574156534883ec204889f34989fe488d47084889442418488b3e488b4608488d3500000000ba08000000ff501848895c240888442410c644241100488d35000000004c8d05000000004c8b3d00000000488d5c2408ba070000004889df4c89f141ffd7488d35000000004c8d0500000000488d4c2418ba050000004889df41ffd70fb64c24100fb644241189c2f6d208caf6c201740408c8eb36488b442408f64012807515488b38488b4008488d3500000000ba02000000eb13488b38488b4008488d3500000000ba01000000ff501824014883c4205b415e415fc3",
+          "fields": [
+            {
+              "offset": 34,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 63,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 70,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 77,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 103,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 110,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 176,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 197,
+              "kind": 2,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    },
+    "node_error": {
+      "body": "0000000000000000480000000000000008000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 0,
+          "section": ".text._ZN4core3ptr37drop_in_place$LT$error..NodeError$GT$17h3a8e5d17d4a96b37E",
+          "body": "415653500fb6078d48d283f82e0fb6d1b9030000000f43ca80f9130f87ac0000000fb6c9488d150000000048630c8a4801d1ffe1488b77084885f60f848c000000488b7f1031d24883c4085b415eff250000000083f810743ebb0800000083f820745783f8137452eb63488b77084885f67415488b47104889fb4889c731d2ff15000000004889df488b77204885f6743c488b7f28ebae488b7708bb200000004885f67415488b47104989fe4889c731d2ff15000000004c89f7488b341f4885f6740a488b7c1f08e978ffffff4883c4085b415ec3",
+          "fields": [
+            {
+              "offset": 39,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 80,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 129,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 179,
+              "kind": 9,
+              "addend": -4
+            }
+          ]
+        },
+        {
+          "offset": 24,
+          "section": ".text._ZN53_$LT$error..NodeError$u20$as$u20$core..fmt..Debug$GT$3fmt17headf944b9db5aef8E",
+          "body": "415741564154534883ec484889f30fb6072c2e0fb6c0b9030000000f43c80fb6c1488d0d00000000486304814801c8ffe04883c70848897c24104c8b334c8b7b084d8b6718488d3500000000ba06000000e9180300004883c70848897c24104c8b334c8b7b084d8b6718488d3500000000ba0a000000e9f3020000488d4f014883c72148897c2418488d050000000048890424488d35000000004c8d05000000004c8d4c2418ba12000000e974020000488b3b488b4308488b4018488d3500000000ba17000000e9bd030000488d4f084883c71048897c2418488d050000000048890424488d35000000004c8d05000000004c8d4c2418ba11000000e923020000488d4f084883c71048897c2418488d050000000048890424488d35000000004c8d05000000004c8d4c2418ba14000000e9ee010000488b3b488b4308488b4018488d3500000000ba18000000e9370300004883c70848897c24104c8b334c8b7b084d8b6718488d3500000000ba160000004c89f741ffd489c1b00184c90f85a0040000f64312800f85c5030000488d3500000000ba010000004c89f741ffd484c00f857a040000488d7c24104889dee800000000e97a020000488b3b488b4308488b4018488d3500000000ba0e000000e9b302000048897c24104c8b334c8b7b084d8b6718488d3500000000ba090000004c89f741ffd489c1b00184c90f8520040000f64312800f85af030000488d3500000000ba010000004c89f741ffd484c00f85fa030000488d7c24104889dee800000000e9fa010000488b3b488b4308488b4018488d3500000000ba0d000000e9330200004883c70848897c24104c8b334c8b7b084d8b6718488d3500000000ba09000000e9f30000004883c70848897c24104c8b334c8b7b084d8b6718488d3500000000ba0b000000e9ce000000488b3b488b4308488b4018488d3500000000ba0a000000e9cd010000488b3b488b4308488b4018488d3500000000ba08000000e9b1010000488b3b488b4308488b4018488d3500000000ba05000000e995010000488d4f014883c72148897c2418488d050000000048890424488d35000000004c8d05000000004c8d4c2418ba0e0000004889dfff1500000000e9f2020000488b3b488b4308488b4018488d3500000000ba0b000000e93b0100004883c70848897c24104c8b334c8b7b084d8b6718488d3500000000ba100000004c89f741ffd489c1b00184c90f85a4020000f6431280752c488d3500000000ba010000004c89f741ffd484c00f8582020000488d7c24104889dee800000000e982000000488d3500000000ba020000004c89f741ffd484c00f8556020000c644240f014c897424304c897c2438488d44240f4889442440488b43104889442428488d4424304889442418488d05000000004889442420488d7c2410488d742418e80000000084c00f8507020000488b7c2418488b442420488d3500000000ba02000000ff501884c0b0010f85e6010000488b3b488b4308488d3500000000ba01000000ff5018e9cb010000488b3b488b4308488b4018488d3500000000ba14000000eb17488b3b488b4308488b4018488d3500000000ba120000004883c4485b415c415e415fffe04c8d77084883c72048897c2430488b3b488b4308488d3500000000ba10000000ff501848895c241888442420c644242100488d35000000004c8d05000000004c8b3d00000000488d5c2418ba030000004889df4c89f141ffd7488d35000000004c8d0500000000488d4c2430ba030000004889df41ffd70fb64c24200fb644242189c2f6d208caf6c201740708c8e9fb000000488b442418f64012800f85fa000000488b38488b4008488d3500000000ba02000000ff5018e9d1000000488d3500000000ba020000004c89f741ffd484c00f85b5000000c644240f014c897424304c897c2438488d44240f4889442440488b43104889442428488d4424304889442418488d05000000004889442420488d7c2410488d742418e80000000084c0756ae95efeffff488d3500000000ba020000004c89f741ffd484c0754fc644240f014c897424304c897c2438488d44240f4889442440488b43104889442428488d4424304889442418488d05000000004889442420488d7c2410488d742418e80000000084c00f84f9fdffffb00124014883c4485b415c415e415fc3488b38488b4008488d3500000000ba01000000ff5018ebda",
+          "fields": [
+            {
+              "offset": 36,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 72,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 109,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 139,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 150,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 157,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 190,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 220,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 231,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 238,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 273,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 284,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 291,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 324,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 361,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 401,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 433,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 456,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 489,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 529,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 561,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 584,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 621,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 658,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 686,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 714,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 742,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 772,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 783,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 790,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 809,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 832,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 869,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 905,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 937,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 949,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1019,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1039,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 1064,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1096,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1127,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1152,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1197,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1226,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1233,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1240,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 1266,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1273,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1346,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1366,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1436,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1456,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 1472,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1538,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 1558,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 1596,
+              "kind": 2,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    },
+    "overflow": {
+      "body": "0000000000000000180000000000000008000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 24,
+          "section": ".text._ZN62_$LT$probe..overflow..Overflow$u20$as$u20$core..fmt..Debug$GT$3fmt17ha5822a217b9a6496E",
+          "body": "534883ec104889f04889f94c8d4f08488d571048895424084883ec084c8d15000000004c8d5c2410488d1d00000000488d35000000004c8d0500000000ba080000004889c74152415353ff15000000004883c4305bc3",
+          "fields": [
+            {
+              "offset": 31,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 43,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 50,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 57,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 76,
+              "kind": 9,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    },
+    "hex_error": {
+      "body": "0000000000000000100000000000000008000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 24,
+          "section": ".text._ZN60_$LT$rustc_hex..FromHexError$u20$as$u20$core..fmt..Debug$GT$3fmt17h34c00e9d06a8e81aE",
+          "body": "803f007419488b3e488b4608488b4018488d3500000000ba14000000ffe04883ec388b47048944240c488b47084889442410488d44240c4889442418488b05000000004889442420488d4424104889442428488b05000000004889442430488b3e488b7608488d1500000000488d4c2418ff15000000004883c438c3",
+          "fields": [
+            {
+              "offset": 19,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 63,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 85,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 104,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 115,
+              "kind": 9,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    },
+    "indexed": {
+      "body": "0000000000000000000000000000000001000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 24,
+          "section": ".text._ZN63_$LT$probe..IndexedArtifactSerde$u20$as$u20$probe..Expected$GT$3fmt17ha3e22f481ac6040eE",
+          "body": "488b3e488b4608488b4018488d3500000000ba1b000000ffe0",
+          "fields": [
+            {
+              "offset": 14,
+              "kind": 2,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    },
+    "signed": {
+      "body": "0000000000000000000000000000000001000000000000000000000000000000",
+      "methods": [
+        {
+          "offset": 24,
+          "section": ".text._ZN62_$LT$probe..SignedIndexedUpload$u20$as$u20$probe..Expected$GT$3fmt17h097662adb06368c9E",
+          "body": "488b3e488b4608488b4018488d3500000000ba1a000000ffe0",
+          "fields": [
+            {
+              "offset": 14,
+              "kind": 2,
+              "addend": -4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

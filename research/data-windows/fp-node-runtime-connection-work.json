@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-connection-work-switch-60344c",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "Connection work cancellation switch at 0x2aa59f0+0x19",
+      "section": ".rodata",
+      "address": 6304844,
+      "size": 32,
+      "target_body_sha256": "d34f6600c79b30a5cacb50ec7e9aa5d65f55a742e779ef7b0d7e514f167da2f4",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-connection-work-drop/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "d34f6600c79b30a5cacb50ec7e9aa5d65f55a742e779ef7b0d7e514f167da2f4"
+      },
+      "source_kind": "Rust 1.95.0 compiled case offsets placed relative to the dispatch table",
+      "boundary_basis": "Eight local PC32 cells, tag upper bound 7 and complete drop FDE decode",
+      "evidence": "research/work-items/RE-012-i3927-connection-work-drop/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-connection-work-switch-60349c",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "Connection work cancellation switch at 0x2aa7750+0x19",
+      "section": ".rodata",
+      "address": 6304924,
+      "size": 32,
+      "target_body_sha256": "32bc482ad2c1395812d2e6dfd444de795748d0059de1c97e3daa9cd103c17f84",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-connection-work-drop/tables.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 32,
+        "body_sha256": "32bc482ad2c1395812d2e6dfd444de795748d0059de1c97e3daa9cd103c17f84"
+      },
+      "source_kind": "Rust 1.95.0 compiled case offsets placed relative to the dispatch table",
+      "boundary_basis": "Eight local PC32 cells, tag upper bound 7 and complete drop FDE decode",
+      "evidence": "research/work-items/RE-012-i3927-connection-work-drop/records.json",
+      "relocations": null
+    }
+  ]
+}

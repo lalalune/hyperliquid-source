@@ -107267,22 +107267,22 @@
     },
     {
       "id": "node115-alt-decode3-17d0dc0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d0dc0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x17d0dc0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 24972736,
       "end": 24980115,
       "target_body_sha256": "921e9cc7fc2cc9cbcaedef943bc5c34b8bef1fc89964dfd052ea5cf8d4366e81",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 15360,
+        "offset": 14058,
         "length": 7379,
         "body_sha256": "921e9cc7fc2cc9cbcaedef943bc5c34b8bef1fc89964dfd052ea5cf8d4366e81"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-17d0dc0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d0dc0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107292,23 +107292,15 @@
         "end": 24980115,
         "target_body_sha256": "921e9cc7fc2cc9cbcaedef943bc5c34b8bef1fc89964dfd052ea5cf8d4366e81",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 15360,
           "length": 7379,
-          "body_sha256": "a4a9dcbdc829347e35530f5ebfeb45b82820b186597cd4d3ed5c41fb611fcfd0"
+          "body_sha256": "921e9cc7fc2cc9cbcaedef943bc5c34b8bef1fc89964dfd052ea5cf8d4366e81"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            0,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-17d0dc0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d0dc0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107318,44 +107310,71 @@
           "end": 24980115,
           "target_body_sha256": "921e9cc7fc2cc9cbcaedef943bc5c34b8bef1fc89964dfd052ea5cf8d4366e81",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 13312,
+            "offset": 0,
             "length": 7379,
-            "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            "body_sha256": "a4a9dcbdc829347e35530f5ebfeb45b82820b186597cd4d3ed5c41fb611fcfd0"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              16,
+              "records",
+              0,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-17d0dc0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d0dc0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 24972736,
+            "end": 24980115,
+            "target_body_sha256": "921e9cc7fc2cc9cbcaedef943bc5c34b8bef1fc89964dfd052ea5cf8d4366e81",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 13312,
+              "length": 7379,
+              "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                16,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-17d7ad0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d7ad0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x17d7ad0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 25000656,
       "end": 25007685,
       "target_body_sha256": "db28c6b462dd4e89b078c7fd0433a51e090221906f07f57ba8c497d23fb68c45",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 22739,
+        "offset": 21437,
         "length": 7029,
         "body_sha256": "db28c6b462dd4e89b078c7fd0433a51e090221906f07f57ba8c497d23fb68c45"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-17d7ad0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d7ad0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107365,23 +107384,15 @@
         "end": 25007685,
         "target_body_sha256": "db28c6b462dd4e89b078c7fd0433a51e090221906f07f57ba8c497d23fb68c45",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 7379,
+          "offset": 22739,
           "length": 7029,
-          "body_sha256": "fd1aca8fcd1c4f1a511e2ecaa11a556d143aa8f2fe2341534cbfabf6feeee1b0"
+          "body_sha256": "db28c6b462dd4e89b078c7fd0433a51e090221906f07f57ba8c497d23fb68c45"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            1,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-17d7ad0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d7ad0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107391,44 +107402,71 @@
           "end": 25007685,
           "target_body_sha256": "db28c6b462dd4e89b078c7fd0433a51e090221906f07f57ba8c497d23fb68c45",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 20691,
+            "offset": 7379,
             "length": 7029,
-            "body_sha256": "54c5edccbc6dc9e42a0e04c4f345c03700e28857588eff9c1b86fc04259532f7"
+            "body_sha256": "fd1aca8fcd1c4f1a511e2ecaa11a556d143aa8f2fe2341534cbfabf6feeee1b0"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              17,
+              "records",
+              1,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-17d7ad0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d7ad0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 25000656,
+            "end": 25007685,
+            "target_body_sha256": "db28c6b462dd4e89b078c7fd0433a51e090221906f07f57ba8c497d23fb68c45",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 20691,
+              "length": 7029,
+              "body_sha256": "54c5edccbc6dc9e42a0e04c4f345c03700e28857588eff9c1b86fc04259532f7"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                17,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-17d9650",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d9650) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x17d9650)",
       "component": "l1-shared",
       "target": "node115",
       "start": 25007696,
       "end": 25015083,
       "target_body_sha256": "950f8c8b611bbe98f5c594a06e5a47b37ad54dc0fd9da1c46f43d1df81100b32",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 29768,
+        "offset": 28466,
         "length": 7387,
         "body_sha256": "950f8c8b611bbe98f5c594a06e5a47b37ad54dc0fd9da1c46f43d1df81100b32"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-17d9650",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d9650) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107438,23 +107476,15 @@
         "end": 25015083,
         "target_body_sha256": "950f8c8b611bbe98f5c594a06e5a47b37ad54dc0fd9da1c46f43d1df81100b32",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 14408,
+          "offset": 29768,
           "length": 7387,
-          "body_sha256": "58e62708a7a6b6623a6d4bbcd4494cf25f59d28d06342f0467edef8fc8839c92"
+          "body_sha256": "950f8c8b611bbe98f5c594a06e5a47b37ad54dc0fd9da1c46f43d1df81100b32"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            2,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-17d9650",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d9650) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107464,44 +107494,71 @@
           "end": 25015083,
           "target_body_sha256": "950f8c8b611bbe98f5c594a06e5a47b37ad54dc0fd9da1c46f43d1df81100b32",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 27720,
+            "offset": 14408,
             "length": 7387,
-            "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            "body_sha256": "58e62708a7a6b6623a6d4bbcd4494cf25f59d28d06342f0467edef8fc8839c92"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              18,
+              "records",
+              2,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-17d9650",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17d9650) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 25007696,
+            "end": 25015083,
+            "target_body_sha256": "950f8c8b611bbe98f5c594a06e5a47b37ad54dc0fd9da1c46f43d1df81100b32",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 27720,
+              "length": 7387,
+              "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                18,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-17e1440",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17e1440) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x17e1440)",
       "component": "l1-shared",
       "target": "node115",
       "start": 25039936,
       "end": 25047323,
       "target_body_sha256": "03b762370b04cd9d9fe2daccaece43cd1f5d723bd0214a4a4637fbcae02b90d3",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 44190,
+        "offset": 42888,
         "length": 7387,
         "body_sha256": "03b762370b04cd9d9fe2daccaece43cd1f5d723bd0214a4a4637fbcae02b90d3"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-17e1440",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17e1440) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107511,23 +107568,15 @@
         "end": 25047323,
         "target_body_sha256": "03b762370b04cd9d9fe2daccaece43cd1f5d723bd0214a4a4637fbcae02b90d3",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 28830,
+          "offset": 44190,
           "length": 7387,
-          "body_sha256": "17d4f2d8dcc1398e02c157ee0a8ced08fcf5665c3584b88dfe75eb982fc440c3"
+          "body_sha256": "03b762370b04cd9d9fe2daccaece43cd1f5d723bd0214a4a4637fbcae02b90d3"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            4,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-17e1440",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17e1440) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107537,44 +107586,71 @@
           "end": 25047323,
           "target_body_sha256": "03b762370b04cd9d9fe2daccaece43cd1f5d723bd0214a4a4637fbcae02b90d3",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 27720,
+            "offset": 28830,
             "length": 7387,
-            "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            "body_sha256": "17d4f2d8dcc1398e02c157ee0a8ced08fcf5665c3584b88dfe75eb982fc440c3"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              20,
+              "records",
+              4,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-17e1440",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17e1440) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 25039936,
+            "end": 25047323,
+            "target_body_sha256": "03b762370b04cd9d9fe2daccaece43cd1f5d723bd0214a4a4637fbcae02b90d3",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 27720,
+              "length": 7387,
+              "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                20,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-17f1820",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17f1820) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x17f1820)",
       "component": "l1-shared",
       "target": "node115",
       "start": 25106464,
       "end": 25113843,
       "target_body_sha256": "2322533abad8be836acb5966f32322b0ac4afdadd996ba7016b0ded6c16d143d",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 51577,
+        "offset": 50275,
         "length": 7379,
         "body_sha256": "2322533abad8be836acb5966f32322b0ac4afdadd996ba7016b0ded6c16d143d"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-17f1820",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17f1820) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107584,23 +107660,15 @@
         "end": 25113843,
         "target_body_sha256": "2322533abad8be836acb5966f32322b0ac4afdadd996ba7016b0ded6c16d143d",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 36217,
+          "offset": 51577,
           "length": 7379,
-          "body_sha256": "ec85aa4dcbb95a728265f6e01bfc9f8537496be7a13806ac3a7b11841d55f310"
+          "body_sha256": "2322533abad8be836acb5966f32322b0ac4afdadd996ba7016b0ded6c16d143d"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            5,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-17f1820",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17f1820) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -107610,22 +107678,49 @@
           "end": 25113843,
           "target_body_sha256": "2322533abad8be836acb5966f32322b0ac4afdadd996ba7016b0ded6c16d143d",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 13312,
+            "offset": 36217,
             "length": 7379,
-            "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            "body_sha256": "ec85aa4dcbb95a728265f6e01bfc9f8537496be7a13806ac3a7b11841d55f310"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              21,
+              "records",
+              5,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-17f1820",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17f1820) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 25106464,
+            "end": 25113843,
+            "target_body_sha256": "2322533abad8be836acb5966f32322b0ac4afdadd996ba7016b0ded6c16d143d",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 13312,
+              "length": 7379,
+              "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                21,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -108054,22 +108149,22 @@
     },
     {
       "id": "node115-alt-decode3-1aa4410",
-      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x1aa4410) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x1aa4410)",
       "component": "l1-shared",
       "target": "node115",
       "start": 27935760,
       "end": 27941744,
       "target_body_sha256": "8397a88689276326b4940efc88508d08f2c19e8924b044bebad22d07df5dcee2",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 126701,
+        "offset": 83003,
         "length": 5984,
         "body_sha256": "8397a88689276326b4940efc88508d08f2c19e8924b044bebad22d07df5dcee2"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-1aa4410",
         "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x1aa4410) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -108079,23 +108174,15 @@
         "end": 27941744,
         "target_body_sha256": "8397a88689276326b4940efc88508d08f2c19e8924b044bebad22d07df5dcee2",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 50847,
+          "offset": 126701,
           "length": 5984,
-          "body_sha256": "9329561b21e5c30b42399c77e1af5593e2eb9065047a181b729c292a86864d76"
+          "body_sha256": "8397a88689276326b4940efc88508d08f2c19e8924b044bebad22d07df5dcee2"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            8,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-1aa4410",
           "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x1aa4410) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -108105,22 +108192,49 @@
           "end": 27941744,
           "target_body_sha256": "8397a88689276326b4940efc88508d08f2c19e8924b044bebad22d07df5dcee2",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 164598,
+            "offset": 50847,
             "length": 5984,
-            "body_sha256": "41919fe63e22ce8b4484d8b48490b0faf4edfe8c95581ef11925e6f81edc8285"
+            "body_sha256": "9329561b21e5c30b42399c77e1af5593e2eb9065047a181b729c292a86864d76"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              140,
+              "records",
+              8,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-1aa4410",
+            "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x1aa4410) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 27935760,
+            "end": 27941744,
+            "target_body_sha256": "8397a88689276326b4940efc88508d08f2c19e8924b044bebad22d07df5dcee2",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 164598,
+              "length": 5984,
+              "body_sha256": "41919fe63e22ce8b4484d8b48490b0faf4edfe8c95581ef11925e6f81edc8285"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                140,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -112693,22 +112807,22 @@
     },
     {
       "id": "node115-alt-decode3-2f51000",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f51000) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x2f51000)",
       "component": "l1-shared",
       "target": "node115",
       "start": 49614848,
       "end": 49622235,
       "target_body_sha256": "d801e3620a3e43f4a15a7ba781d5a1b3f6f6bcaba666abde2854390e1b16b8f5",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 307564,
+        "offset": 149651,
         "length": 7387,
         "body_sha256": "d801e3620a3e43f4a15a7ba781d5a1b3f6f6bcaba666abde2854390e1b16b8f5"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-2f51000",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f51000) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112718,23 +112832,15 @@
         "end": 49622235,
         "target_body_sha256": "d801e3620a3e43f4a15a7ba781d5a1b3f6f6bcaba666abde2854390e1b16b8f5",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 118404,
+          "offset": 307564,
           "length": 7387,
-          "body_sha256": "622d40c4299a7fdee6b262f7f40e4588e82ad70feab46f6e17b79f6d05da8cab"
+          "body_sha256": "d801e3620a3e43f4a15a7ba781d5a1b3f6f6bcaba666abde2854390e1b16b8f5"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            24,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-2f51000",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f51000) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112744,44 +112850,71 @@
           "end": 49622235,
           "target_body_sha256": "d801e3620a3e43f4a15a7ba781d5a1b3f6f6bcaba666abde2854390e1b16b8f5",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 27720,
+            "offset": 118404,
             "length": 7387,
-            "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            "body_sha256": "622d40c4299a7fdee6b262f7f40e4588e82ad70feab46f6e17b79f6d05da8cab"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              450,
+              "records",
+              24,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-2f51000",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f51000) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 49614848,
+            "end": 49622235,
+            "target_body_sha256": "d801e3620a3e43f4a15a7ba781d5a1b3f6f6bcaba666abde2854390e1b16b8f5",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 27720,
+              "length": 7387,
+              "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                450,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-2f55980",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f55980) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x2f55980)",
       "component": "l1-shared",
       "target": "node115",
       "start": 49633664,
       "end": 49640693,
       "target_body_sha256": "8fe9963d9df7669c29c82500283f51178f46f4b7516d7615a6f1ed85a7e2794f",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 314951,
+        "offset": 157038,
         "length": 7029,
         "body_sha256": "8fe9963d9df7669c29c82500283f51178f46f4b7516d7615a6f1ed85a7e2794f"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-2f55980",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f55980) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112791,23 +112924,15 @@
         "end": 49640693,
         "target_body_sha256": "8fe9963d9df7669c29c82500283f51178f46f4b7516d7615a6f1ed85a7e2794f",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 125791,
+          "offset": 314951,
           "length": 7029,
-          "body_sha256": "04b87fc57e9ca1ff40d676b711d6c5cfa3cb93a5ab395d096dc8827a76e0ca36"
+          "body_sha256": "8fe9963d9df7669c29c82500283f51178f46f4b7516d7615a6f1ed85a7e2794f"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            25,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-2f55980",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f55980) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112817,44 +112942,71 @@
           "end": 49640693,
           "target_body_sha256": "8fe9963d9df7669c29c82500283f51178f46f4b7516d7615a6f1ed85a7e2794f",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 20691,
+            "offset": 125791,
             "length": 7029,
-            "body_sha256": "54c5edccbc6dc9e42a0e04c4f345c03700e28857588eff9c1b86fc04259532f7"
+            "body_sha256": "04b87fc57e9ca1ff40d676b711d6c5cfa3cb93a5ab395d096dc8827a76e0ca36"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              451,
+              "records",
+              25,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-2f55980",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f55980) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 49633664,
+            "end": 49640693,
+            "target_body_sha256": "8fe9963d9df7669c29c82500283f51178f46f4b7516d7615a6f1ed85a7e2794f",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 20691,
+              "length": 7029,
+              "body_sha256": "54c5edccbc6dc9e42a0e04c4f345c03700e28857588eff9c1b86fc04259532f7"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                451,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-2f5c2b0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5c2b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x2f5c2b0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 49660592,
       "end": 49667971,
       "target_body_sha256": "e9eb71147e45506115ba2190e3c6ad563f7d54f93081602ee737cc9fe864fab1",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 329015,
+        "offset": 171102,
         "length": 7379,
         "body_sha256": "e9eb71147e45506115ba2190e3c6ad563f7d54f93081602ee737cc9fe864fab1"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-2f5c2b0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5c2b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112864,23 +113016,15 @@
         "end": 49667971,
         "target_body_sha256": "e9eb71147e45506115ba2190e3c6ad563f7d54f93081602ee737cc9fe864fab1",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 139855,
+          "offset": 329015,
           "length": 7379,
-          "body_sha256": "9a74f7fbdbc67baf7b51fda67d9794170f4f0efb89238a1d9349272f9858b3ba"
+          "body_sha256": "e9eb71147e45506115ba2190e3c6ad563f7d54f93081602ee737cc9fe864fab1"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            27,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-2f5c2b0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5c2b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112890,44 +113034,71 @@
           "end": 49667971,
           "target_body_sha256": "e9eb71147e45506115ba2190e3c6ad563f7d54f93081602ee737cc9fe864fab1",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 13312,
+            "offset": 139855,
             "length": 7379,
-            "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            "body_sha256": "9a74f7fbdbc67baf7b51fda67d9794170f4f0efb89238a1d9349272f9858b3ba"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              452,
+              "records",
+              27,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-2f5c2b0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5c2b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 49660592,
+            "end": 49667971,
+            "target_body_sha256": "e9eb71147e45506115ba2190e3c6ad563f7d54f93081602ee737cc9fe864fab1",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 13312,
+              "length": 7379,
+              "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                452,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-2f5df90",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5df90) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x2f5df90)",
       "component": "l1-shared",
       "target": "node115",
       "start": 49667984,
       "end": 49675363,
       "target_body_sha256": "ccb664ea89132f1c212d1b991ed46d2ddf7e6e1e04c2bdd11a9bb97e230a6868",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 336394,
+        "offset": 178481,
         "length": 7379,
         "body_sha256": "ccb664ea89132f1c212d1b991ed46d2ddf7e6e1e04c2bdd11a9bb97e230a6868"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-2f5df90",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5df90) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112937,23 +113108,15 @@
         "end": 49675363,
         "target_body_sha256": "ccb664ea89132f1c212d1b991ed46d2ddf7e6e1e04c2bdd11a9bb97e230a6868",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 147234,
+          "offset": 336394,
           "length": 7379,
-          "body_sha256": "43b5cf51e9320521edf8a049e3a2ced0e1dd9285365f626decaba722c1deb1bf"
+          "body_sha256": "ccb664ea89132f1c212d1b991ed46d2ddf7e6e1e04c2bdd11a9bb97e230a6868"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            28,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-2f5df90",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5df90) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -112963,44 +113126,71 @@
           "end": 49675363,
           "target_body_sha256": "ccb664ea89132f1c212d1b991ed46d2ddf7e6e1e04c2bdd11a9bb97e230a6868",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 13312,
+            "offset": 147234,
             "length": 7379,
-            "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            "body_sha256": "43b5cf51e9320521edf8a049e3a2ced0e1dd9285365f626decaba722c1deb1bf"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              453,
+              "records",
+              28,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-2f5df90",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5df90) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 49667984,
+            "end": 49675363,
+            "target_body_sha256": "ccb664ea89132f1c212d1b991ed46d2ddf7e6e1e04c2bdd11a9bb97e230a6868",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 13312,
+              "length": 7379,
+              "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                453,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-2f633a0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f633a0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x2f633a0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 49689504,
       "end": 49696891,
       "target_body_sha256": "6635cc05245b9a42cdc40847abfae356efd4b12d58a612a6b3735f608ff07cbc",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 343773,
+        "offset": 185860,
         "length": 7387,
         "body_sha256": "6635cc05245b9a42cdc40847abfae356efd4b12d58a612a6b3735f608ff07cbc"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-2f633a0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f633a0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -113010,23 +113200,15 @@
         "end": 49696891,
         "target_body_sha256": "6635cc05245b9a42cdc40847abfae356efd4b12d58a612a6b3735f608ff07cbc",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 154613,
+          "offset": 343773,
           "length": 7387,
-          "body_sha256": "147da6688cd3e001cdd31e1a905be7accde852f3f227a3c00b478a529e9cb3c1"
+          "body_sha256": "6635cc05245b9a42cdc40847abfae356efd4b12d58a612a6b3735f608ff07cbc"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            29,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-2f633a0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f633a0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -113036,22 +113218,49 @@
           "end": 49696891,
           "target_body_sha256": "6635cc05245b9a42cdc40847abfae356efd4b12d58a612a6b3735f608ff07cbc",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 27720,
+            "offset": 154613,
             "length": 7387,
-            "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            "body_sha256": "147da6688cd3e001cdd31e1a905be7accde852f3f227a3c00b478a529e9cb3c1"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              454,
+              "records",
+              29,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-2f633a0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f633a0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 49689504,
+            "end": 49696891,
+            "target_body_sha256": "6635cc05245b9a42cdc40847abfae356efd4b12d58a612a6b3735f608ff07cbc",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 27720,
+              "length": 7387,
+              "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                454,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -113350,22 +113559,22 @@
     },
     {
       "id": "node115-alt-decode3-31c5780",
-      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x31c5780) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x31c5780)",
       "component": "l1-shared",
       "target": "node115",
       "start": 52189056,
       "end": 52195040,
       "target_body_sha256": "9bcbb6dd324c2203e4210b8b55a5dffaa0e121c95f42e1ed95394841638eb600",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 415353,
+        "offset": 212025,
         "length": 5984,
         "body_sha256": "9bcbb6dd324c2203e4210b8b55a5dffaa0e121c95f42e1ed95394841638eb600"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-31c5780",
         "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x31c5780) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -113375,23 +113584,15 @@
         "end": 52195040,
         "target_body_sha256": "9bcbb6dd324c2203e4210b8b55a5dffaa0e121c95f42e1ed95394841638eb600",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 178090,
+          "offset": 415353,
           "length": 5984,
-          "body_sha256": "977dc0c05bfbaaa7abbe39e855a0a6e8d7d1763183500da44aa6de0b360d124e"
+          "body_sha256": "9bcbb6dd324c2203e4210b8b55a5dffaa0e121c95f42e1ed95394841638eb600"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            33,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-31c5780",
           "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x31c5780) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -113401,22 +113602,49 @@
           "end": 52195040,
           "target_body_sha256": "9bcbb6dd324c2203e4210b8b55a5dffaa0e121c95f42e1ed95394841638eb600",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 164598,
+            "offset": 178090,
             "length": 5984,
-            "body_sha256": "41919fe63e22ce8b4484d8b48490b0faf4edfe8c95581ef11925e6f81edc8285"
+            "body_sha256": "977dc0c05bfbaaa7abbe39e855a0a6e8d7d1763183500da44aa6de0b360d124e"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              502,
+              "records",
+              33,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-31c5780",
+            "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x31c5780) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 52189056,
+            "end": 52195040,
+            "target_body_sha256": "9bcbb6dd324c2203e4210b8b55a5dffaa0e121c95f42e1ed95394841638eb600",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 164598,
+              "length": 5984,
+              "body_sha256": "41919fe63e22ce8b4484d8b48490b0faf4edfe8c95581ef11925e6f81edc8285"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                502,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -118971,22 +119199,22 @@
     },
     {
       "id": "node115-alt-decode3-4796540",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x4796540) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x4796540)",
       "component": "l1-shared",
       "target": "node115",
       "start": 75064640,
       "end": 75071669,
       "target_body_sha256": "f123cc0fef438cc02a9b35960acc412dcd1590acaca8693e73ccdf51488b629e",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 632170,
+        "offset": 263449,
         "length": 7029,
         "body_sha256": "f123cc0fef438cc02a9b35960acc412dcd1590acaca8693e73ccdf51488b629e"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-4796540",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x4796540) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -118996,70 +119224,89 @@
         "end": 75071669,
         "target_body_sha256": "f123cc0fef438cc02a9b35960acc412dcd1590acaca8693e73ccdf51488b629e",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 447259,
+          "offset": 632170,
           "length": 7029,
-          "body_sha256": "4d3d1be0951ee0abfda33edaa2f85cf439a0b27b56c17c56146cf73de125295d"
+          "body_sha256": "f123cc0fef438cc02a9b35960acc412dcd1590acaca8693e73ccdf51488b629e"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            913,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-4796540",
-          "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x4796540) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
-          "component": "foundation",
+          "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x4796540) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+          "component": "l1-shared",
           "target": "node115",
           "start": 75064640,
           "end": 75071669,
           "target_body_sha256": "f123cc0fef438cc02a9b35960acc412dcd1590acaca8693e73ccdf51488b629e",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
             "encoding": "binary",
-            "offset": 20691,
+            "offset": 447259,
             "length": 7029,
-            "body_sha256": "54c5edccbc6dc9e42a0e04c4f345c03700e28857588eff9c1b86fc04259532f7"
+            "body_sha256": "4d3d1be0951ee0abfda33edaa2f85cf439a0b27b56c17c56146cf73de125295d"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
             "pointer": [
-              "windows",
-              833,
+              "records",
+              913,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-4796540",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x4796540) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+            "component": "foundation",
+            "target": "node115",
+            "start": 75064640,
+            "end": 75071669,
+            "target_body_sha256": "f123cc0fef438cc02a9b35960acc412dcd1590acaca8693e73ccdf51488b629e",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 20691,
+              "length": 7029,
+              "body_sha256": "54c5edccbc6dc9e42a0e04c4f345c03700e28857588eff9c1b86fc04259532f7"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                833,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-479d3c0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x479d3c0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x479d3c0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 75092928,
       "end": 75100307,
       "target_body_sha256": "04ef6cfece8d8b7f283730117e1643ab6a1626edee1d79fc44501d163b41c4d1",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 639199,
+        "offset": 270478,
         "length": 7379,
         "body_sha256": "04ef6cfece8d8b7f283730117e1643ab6a1626edee1d79fc44501d163b41c4d1"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-479d3c0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x479d3c0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119069,23 +119316,15 @@
         "end": 75100307,
         "target_body_sha256": "04ef6cfece8d8b7f283730117e1643ab6a1626edee1d79fc44501d163b41c4d1",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 184074,
+          "offset": 639199,
           "length": 7379,
-          "body_sha256": "cc8e01c6840cab2dd4ce4eb8dc795d93149c1d1a656e57c2041133ccbadbe3df"
+          "body_sha256": "04ef6cfece8d8b7f283730117e1643ab6a1626edee1d79fc44501d163b41c4d1"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            34,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-479d3c0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x479d3c0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119095,44 +119334,71 @@
           "end": 75100307,
           "target_body_sha256": "04ef6cfece8d8b7f283730117e1643ab6a1626edee1d79fc44501d163b41c4d1",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 13312,
+            "offset": 184074,
             "length": 7379,
-            "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            "body_sha256": "cc8e01c6840cab2dd4ce4eb8dc795d93149c1d1a656e57c2041133ccbadbe3df"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              834,
+              "records",
+              34,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-479d3c0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x479d3c0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 75092928,
+            "end": 75100307,
+            "target_body_sha256": "04ef6cfece8d8b7f283730117e1643ab6a1626edee1d79fc44501d163b41c4d1",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 13312,
+              "length": 7379,
+              "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                834,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-47aace0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47aace0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x47aace0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 75148512,
       "end": 75155899,
       "target_body_sha256": "1c0a1529091d9cb133590f13b1f761b71f634c493608cff7a0d1ce49a3b0c7d2",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 653607,
+        "offset": 284886,
         "length": 7387,
         "body_sha256": "1c0a1529091d9cb133590f13b1f761b71f634c493608cff7a0d1ce49a3b0c7d2"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-47aace0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47aace0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119142,23 +119408,15 @@
         "end": 75155899,
         "target_body_sha256": "1c0a1529091d9cb133590f13b1f761b71f634c493608cff7a0d1ce49a3b0c7d2",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 191453,
+          "offset": 653607,
           "length": 7387,
-          "body_sha256": "de6643c759bfc0cd7463719ecd9dee3e0397af1c148cc767794adf8ec0d6b683"
+          "body_sha256": "1c0a1529091d9cb133590f13b1f761b71f634c493608cff7a0d1ce49a3b0c7d2"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            35,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-47aace0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47aace0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119168,44 +119426,71 @@
           "end": 75155899,
           "target_body_sha256": "1c0a1529091d9cb133590f13b1f761b71f634c493608cff7a0d1ce49a3b0c7d2",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 27720,
+            "offset": 191453,
             "length": 7387,
-            "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            "body_sha256": "de6643c759bfc0cd7463719ecd9dee3e0397af1c148cc767794adf8ec0d6b683"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              836,
+              "records",
+              35,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-47aace0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47aace0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 75148512,
+            "end": 75155899,
+            "target_body_sha256": "1c0a1529091d9cb133590f13b1f761b71f634c493608cff7a0d1ce49a3b0c7d2",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 27720,
+              "length": 7387,
+              "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                836,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-47b06b0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b06b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x47b06b0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 75171504,
       "end": 75178891,
       "target_body_sha256": "59341e47cbc6074a6c60928f0dda49b1bc1869be22ce0ece39e8db594645bd27",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 660994,
+        "offset": 292273,
         "length": 7387,
         "body_sha256": "59341e47cbc6074a6c60928f0dda49b1bc1869be22ce0ece39e8db594645bd27"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-47b06b0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b06b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119215,23 +119500,15 @@
         "end": 75178891,
         "target_body_sha256": "59341e47cbc6074a6c60928f0dda49b1bc1869be22ce0ece39e8db594645bd27",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 198840,
+          "offset": 660994,
           "length": 7387,
-          "body_sha256": "94a8edea1195ddfdcc342f90ca4d620af1deebb79c4b4f9882a60d8416c4c4d7"
+          "body_sha256": "59341e47cbc6074a6c60928f0dda49b1bc1869be22ce0ece39e8db594645bd27"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            36,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-47b06b0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b06b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119241,44 +119518,71 @@
           "end": 75178891,
           "target_body_sha256": "59341e47cbc6074a6c60928f0dda49b1bc1869be22ce0ece39e8db594645bd27",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 27720,
+            "offset": 198840,
             "length": 7387,
-            "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            "body_sha256": "94a8edea1195ddfdcc342f90ca4d620af1deebb79c4b4f9882a60d8416c4c4d7"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              837,
+              "records",
+              36,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-47b06b0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b06b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 75171504,
+            "end": 75178891,
+            "target_body_sha256": "59341e47cbc6074a6c60928f0dda49b1bc1869be22ce0ece39e8db594645bd27",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 27720,
+              "length": 7387,
+              "body_sha256": "0ae5364548be671a68fa62b9e6f7bb660cdc551e1f50a54456e4b0aece7a09bc"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                837,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-alt-decode3-47b54b0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b54b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x47b54b0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 75191472,
       "end": 75198851,
       "target_body_sha256": "987ce67c95c690c4d899520534d3dec207a8a990dbda9b6db26cfe6cb8651384",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 668381,
+        "offset": 299660,
         "length": 7379,
         "body_sha256": "987ce67c95c690c4d899520534d3dec207a8a990dbda9b6db26cfe6cb8651384"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-47b54b0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b54b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119288,23 +119592,15 @@
         "end": 75198851,
         "target_body_sha256": "987ce67c95c690c4d899520534d3dec207a8a990dbda9b6db26cfe6cb8651384",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 206227,
+          "offset": 668381,
           "length": 7379,
-          "body_sha256": "c0aed73a3403dbefa1083b0ffa354e9c1e3251d2f2dae0c058009b3c61734d31"
+          "body_sha256": "987ce67c95c690c4d899520534d3dec207a8a990dbda9b6db26cfe6cb8651384"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            37,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-47b54b0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b54b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -119314,22 +119610,49 @@
           "end": 75198851,
           "target_body_sha256": "987ce67c95c690c4d899520534d3dec207a8a990dbda9b6db26cfe6cb8651384",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 13312,
+            "offset": 206227,
             "length": 7379,
-            "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            "body_sha256": "c0aed73a3403dbefa1083b0ffa354e9c1e3251d2f2dae0c058009b3c61734d31"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              838,
+              "records",
+              37,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-47b54b0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47b54b0) [body matched at 6 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 75191472,
+            "end": 75198851,
+            "target_body_sha256": "987ce67c95c690c4d899520534d3dec207a8a990dbda9b6db26cfe6cb8651384",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 13312,
+              "length": 7379,
+              "body_sha256": "ac92693bdeca90eabf46b0c43dbd47b55c6f9da07768aa0af39e4a9f2b020991"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                838,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -120212,22 +120535,22 @@
     },
     {
       "id": "node115-alt-decode3-4bc7760",
-      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x4bc7760) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x4bc7760)",
       "component": "l1-shared",
       "target": "node115",
       "start": 79460192,
       "end": 79466176,
       "target_body_sha256": "0860d428a21d04f944cc1e274829ed09cf294927bc6449bd6c4fc235ba6f6c80",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 766128,
+        "offset": 358459,
         "length": 5984,
         "body_sha256": "0860d428a21d04f944cc1e274829ed09cf294927bc6449bd6c4fc235ba6f6c80"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode3-4bc7760",
         "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x4bc7760) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -120237,48 +120560,67 @@
         "end": 79466176,
         "target_body_sha256": "0860d428a21d04f944cc1e274829ed09cf294927bc6449bd6c4fc235ba6f6c80",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 478954,
+          "offset": 766128,
           "length": 5984,
-          "body_sha256": "3ab4db2536dd44cbd8d393d5dd826fdb75fbc6f86b627f3ef39d5518e5818c8b"
+          "body_sha256": "0860d428a21d04f944cc1e274829ed09cf294927bc6449bd6c4fc235ba6f6c80"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            928,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode3-4bc7760",
-          "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::VoteTrackerInner<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x4bc7760) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
-          "component": "foundation",
+          "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RawSignatureTracker<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x4bc7760) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only] [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+          "component": "l1-shared",
           "target": "node115",
           "start": 79460192,
           "end": 79466176,
           "target_body_sha256": "0860d428a21d04f944cc1e274829ed09cf294927bc6449bd6c4fc235ba6f6c80",
           "source": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
             "encoding": "binary",
-            "offset": 164598,
+            "offset": 478954,
             "length": 5984,
-            "body_sha256": "41919fe63e22ce8b4484d8b48490b0faf4edfe8c95581ef11925e6f81edc8285"
+            "body_sha256": "3ab4db2536dd44cbd8d393d5dd826fdb75fbc6f86b627f3ef39d5518e5818c8b"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
             "pointer": [
-              "windows",
-              975,
+              "records",
+              928,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode3-4bc7760",
+            "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::VoteTrackerInner<_, _, _, _, _, _> as serde_core::de::Deserialize>::deseri (0x4bc7760) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+            "component": "foundation",
+            "target": "node115",
+            "start": 79460192,
+            "end": 79466176,
+            "target_body_sha256": "0860d428a21d04f944cc1e274829ed09cf294927bc6449bd6c4fc235ba6f6c80",
+            "source": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/bodies.bin",
+              "encoding": "binary",
+              "offset": 164598,
+              "length": 5984,
+              "body_sha256": "41919fe63e22ce8b4484d8b48490b0faf4edfe8c95581ef11925e6f81edc8285"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-vote-trackers/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-vote-trackers/census.json",
+              "pointer": [
+                "windows",
+                975,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -206453,8 +206795,8 @@
     },
     {
       "id": "elf-rmp-action-readers-183d9b0",
-      "label": "MessagePack action reader of RegisterAssetRequest2 family (0x183d9b0)",
-      "component": "assets",
+      "label": "RegisterAssetRequest2 MessagePack reader (0x183d9b0)",
+      "component": "action-wire",
       "target": "node115",
       "start": 25418160,
       "end": 25419213,
@@ -208809,8 +209151,8 @@
     },
     {
       "id": "elf-rmp-action-readers-1a34f80",
-      "label": "MessagePack action reader of RegisterAssetRequest2 family (0x1a34f80)",
-      "component": "assets",
+      "label": "RegisterAssetRequest2 MessagePack reader (0x1a34f80)",
+      "component": "action-wire",
       "target": "node115",
       "start": 27479936,
       "end": 27488214,
@@ -211216,8 +211558,8 @@
     },
     {
       "id": "elf-rmp-action-readers-2fc4710",
-      "label": "MessagePack action reader of RegisterAssetRequest2 family (0x2fc4710)",
-      "component": "assets",
+      "label": "RegisterAssetRequest2 MessagePack reader (0x2fc4710)",
+      "component": "action-wire",
       "target": "node115",
       "start": 50087696,
       "end": 50088749,
@@ -213868,8 +214210,8 @@
     },
     {
       "id": "elf-rmp-action-readers-31cc040",
-      "label": "MessagePack action reader of RegisterAssetRequest2 family (0x31cc040)",
-      "component": "assets",
+      "label": "RegisterAssetRequest2 MessagePack reader (0x31cc040)",
+      "component": "action-wire",
       "target": "node115",
       "start": 52215872,
       "end": 52224150,
@@ -216038,8 +216380,8 @@
     },
     {
       "id": "elf-rmp-action-readers-4815a90",
-      "label": "MessagePack action reader of RegisterAssetRequest2 family (0x4815a90)",
-      "component": "assets",
+      "label": "RegisterAssetRequest2 MessagePack reader (0x4815a90)",
+      "component": "action-wire",
       "target": "node115",
       "start": 75586192,
       "end": 75587245,
@@ -219550,8 +219892,8 @@
     },
     {
       "id": "elf-rmp-action-readers-4ba9a10",
-      "label": "MessagePack action reader of RegisterAssetRequest2 family (0x4ba9a10)",
-      "component": "assets",
+      "label": "RegisterAssetRequest2 MessagePack reader (0x4ba9a10)",
+      "component": "action-wire",
       "target": "node115",
       "start": 79338000,
       "end": 79346278,
@@ -220968,22 +221310,22 @@
     },
     {
       "id": "node115-alt-decode7-17dbc30",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17dbc30) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x17dbc30)",
       "component": "l1-shared",
       "target": "node115",
       "start": 25017392,
       "end": 25024427,
       "target_body_sha256": "4f430951cd3b04f384dbce38c67d4789ff1206a7f913e25ab6a32883d88182b2",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 37155,
+        "offset": 35853,
         "length": 7035,
         "body_sha256": "4f430951cd3b04f384dbce38c67d4789ff1206a7f913e25ab6a32883d88182b2"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode7-17dbc30",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17dbc30) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -220993,23 +221335,15 @@
         "end": 25024427,
         "target_body_sha256": "4f430951cd3b04f384dbce38c67d4789ff1206a7f913e25ab6a32883d88182b2",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 21795,
+          "offset": 37155,
           "length": 7035,
-          "body_sha256": "021aba829573792d8018cdf0b21e106cbfbc1a9e880af7d76c7971fe3eb1dc68"
+          "body_sha256": "4f430951cd3b04f384dbce38c67d4789ff1206a7f913e25ab6a32883d88182b2"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            3,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode7-17dbc30",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17dbc30) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -221019,22 +221353,49 @@
           "end": 25024427,
           "target_body_sha256": "4f430951cd3b04f384dbce38c67d4789ff1206a7f913e25ab6a32883d88182b2",
           "source": {
-            "path": "research/work-items/RE-008-alt-global-votes/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 4490,
+            "offset": 21795,
             "length": 7035,
-            "body_sha256": "7e02a259ea51e41425c0b59d6ed3e70503e400cc92dc13d68d870f25d918376d"
+            "body_sha256": "021aba829573792d8018cdf0b21e106cbfbc1a9e880af7d76c7971fe3eb1dc68"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-global-votes/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-global-votes/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              7,
+              "records",
+              3,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode7-17dbc30",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x17dbc30) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 25017392,
+            "end": 25024427,
+            "target_body_sha256": "4f430951cd3b04f384dbce38c67d4789ff1206a7f913e25ab6a32883d88182b2",
+            "source": {
+              "path": "research/work-items/RE-008-alt-global-votes/bodies.bin",
+              "encoding": "binary",
+              "offset": 4490,
+              "length": 7035,
+              "body_sha256": "7e02a259ea51e41425c0b59d6ed3e70503e400cc92dc13d68d870f25d918376d"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-global-votes/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-global-votes/census.json",
+              "pointer": [
+                "windows",
+                7,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -223089,22 +223450,22 @@
     },
     {
       "id": "node115-alt-decode7-2f5a430",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5a430) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x2f5a430)",
       "component": "l1-shared",
       "target": "node115",
       "start": 49652784,
       "end": 49659819,
       "target_body_sha256": "76990a2bf8a28f06e818694c48940c2e4da2f1de197dc0b480a7bc2a41d1f839",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 321980,
+        "offset": 164067,
         "length": 7035,
         "body_sha256": "76990a2bf8a28f06e818694c48940c2e4da2f1de197dc0b480a7bc2a41d1f839"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode7-2f5a430",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5a430) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -223114,23 +223475,15 @@
         "end": 49659819,
         "target_body_sha256": "76990a2bf8a28f06e818694c48940c2e4da2f1de197dc0b480a7bc2a41d1f839",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 132820,
+          "offset": 321980,
           "length": 7035,
-          "body_sha256": "00fdfbdcae515ef6cec7793813c28077a26589cf3808b87349d64cbfe6265200"
+          "body_sha256": "76990a2bf8a28f06e818694c48940c2e4da2f1de197dc0b480a7bc2a41d1f839"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            26,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode7-2f5a430",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5a430) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -223140,22 +223493,49 @@
           "end": 49659819,
           "target_body_sha256": "76990a2bf8a28f06e818694c48940c2e4da2f1de197dc0b480a7bc2a41d1f839",
           "source": {
-            "path": "research/work-items/RE-008-alt-global-votes/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 4490,
+            "offset": 132820,
             "length": 7035,
-            "body_sha256": "7e02a259ea51e41425c0b59d6ed3e70503e400cc92dc13d68d870f25d918376d"
+            "body_sha256": "00fdfbdcae515ef6cec7793813c28077a26589cf3808b87349d64cbfe6265200"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-global-votes/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-global-votes/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              170,
+              "records",
+              26,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode7-2f5a430",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x2f5a430) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 49652784,
+            "end": 49659819,
+            "target_body_sha256": "76990a2bf8a28f06e818694c48940c2e4da2f1de197dc0b480a7bc2a41d1f839",
+            "source": {
+              "path": "research/work-items/RE-008-alt-global-votes/bodies.bin",
+              "encoding": "binary",
+              "offset": 4490,
+              "length": 7035,
+              "body_sha256": "7e02a259ea51e41425c0b59d6ed3e70503e400cc92dc13d68d870f25d918376d"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-global-votes/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-global-votes/census.json",
+              "pointer": [
+                "windows",
+                170,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -226346,22 +226726,22 @@
     },
     {
       "id": "node115-alt-decode7-47c72d0",
-      "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47c72d0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x47c72d0)",
       "component": "l1-shared",
       "target": "node115",
       "start": 75264720,
       "end": 75271755,
       "target_body_sha256": "5430faad9569692133936dedcb467948a353173f4d1fce1741ce31ba763d0f09",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 682789,
+        "offset": 314068,
         "length": 7035,
         "body_sha256": "5430faad9569692133936dedcb467948a353173f4d1fce1741ce31ba763d0f09"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "source_kind": "sysroot and published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode7-47c72d0",
         "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47c72d0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -226371,23 +226751,15 @@
         "end": 75271755,
         "target_body_sha256": "5430faad9569692133936dedcb467948a353173f4d1fce1741ce31ba763d0f09",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 213606,
+          "offset": 682789,
           "length": 7035,
-          "body_sha256": "4d385c18a9ba5bed455c35cc456846035fedbeadf3bd5264f977e8d6ffd35b75"
+          "body_sha256": "5430faad9569692133936dedcb467948a353173f4d1fce1741ce31ba763d0f09"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
-          "pointer": [
-            "records",
-            38,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-alt-decode7-47c72d0",
           "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47c72d0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
@@ -226397,22 +226769,49 @@
           "end": 75271755,
           "target_body_sha256": "5430faad9569692133936dedcb467948a353173f4d1fce1741ce31ba763d0f09",
           "source": {
-            "path": "research/work-items/RE-008-alt-global-votes/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/placed.bin",
             "encoding": "binary",
-            "offset": 4490,
+            "offset": 213606,
             "length": 7035,
-            "body_sha256": "7e02a259ea51e41425c0b59d6ed3e70503e400cc92dc13d68d870f25d918376d"
+            "body_sha256": "4d385c18a9ba5bed455c35cc456846035fedbeadf3bd5264f977e8d6ffd35b75"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-008-alt-global-votes/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-content-relocations/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-alt-global-votes/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-content-relocations/records.json",
             "pointer": [
-              "windows",
-              388,
+              "records",
+              38,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-alt-decode7-47c72d0",
+            "label": "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::VoteTracker<_, _, _, (0x47c72d0) (node #115 instance: RawSignatureTracker) [relabelled by RE-002-node115-data-objects: node has \"struct RawSignatureTracker with 3 elements\"; \"struct VoteTrackerInner with 3 elements\" of the labelled build is absent from the node]",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 75264720,
+            "end": 75271755,
+            "target_body_sha256": "5430faad9569692133936dedcb467948a353173f4d1fce1741ce31ba763d0f09",
+            "source": {
+              "path": "research/work-items/RE-008-alt-global-votes/bodies.bin",
+              "encoding": "binary",
+              "offset": 4490,
+              "length": 7035,
+              "body_sha256": "7e02a259ea51e41425c0b59d6ed3e70503e400cc92dc13d68d870f25d918376d"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-008-alt-global-votes/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-alt-global-votes/census.json",
+              "pointer": [
+                "windows",
+                388,
+                "relocations"
+              ]
+            }
           }
         }
       }

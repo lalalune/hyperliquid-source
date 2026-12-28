@@ -1,0 +1,20 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+61 readers 362 fields 10 records
+cleanup (destination, any match, any mismatch) {('0x1d75420', True, False): 162, ('0x1d75420', True, True): 7, ('0x3ef1a90', True, False): 179, ('0x3ef1a90', True, True): 6, ('0x5259050', True, False): 8}
+0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 20 match []
+0x16817e0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 200 200 match []
+0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 25 25 match []
+0x1681e40 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow 25 25 match []
+0x1d75420 peek_error 102 102 match []
+0x1d75420 peek_error 102 102 match []
+0x1daeb80 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$ 242 242 match []
+0x1daeb80 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$ 44 242 extent []
+0x3ef1a90 peek_error 102 102 match []
+0x3ef1a90 peek_error 102 102 match []
+0x3f3c090 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$ 242 44 extent []
+0x3f3c090 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$ 44 44 match []
+0x5259050 peek_error 102 102 match []
+0x525c020 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$ 242 242 match []
+0x5c54800 _ZN10serde_json5error5Error6syntax 121 121 match []
+0x5c56920 _ZN10serde_json4read9SliceRead17position_of_index 184 184 match []
+rejected mismatched cleanup at 0x1ded290

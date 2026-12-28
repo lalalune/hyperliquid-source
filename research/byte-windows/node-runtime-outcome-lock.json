@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-outcome-lock-25034f0",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 38810864,
+      "end": 38812211,
+      "label": "Outcome metadata cache lock constructor (0x25034f0)",
+      "source_kind": "Rust 1.95.0 ThinLTO, 29 observed relocation placements",
+      "boundary_basis": "Complete node #115 FDE, two callers with info_handler_outcome_meta_cache, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "295105e21d8c14130124d2d3a7a7753558c65c550cfcb65b1aa2352dd8470109",
+      "evidence": "research/work-items/RE-012-i3927-outcome-lock-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-outcome-lock-placement/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1347,
+        "body_sha256": "295105e21d8c14130124d2d3a7a7753558c65c550cfcb65b1aa2352dd8470109"
+      }
+    }
+  ]
+}

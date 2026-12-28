@@ -7,10 +7,13 @@
 //!
 //! - `0x3be9170..0x3be9435` (`709 B`): `MainAgent` pretty JSON (`serde_json` `PrettyFormatter`)
 //! - `0x3be99b0..0x3be9cb5` (`773 B`): `ExtraAgent` pretty JSON (`serde_json` `PrettyFormatter`)
+//! - `0x3be8dd0` and `0x3be8ff0`: MainAgent MessagePack with owned and borrowed buffers.
+//!   The paired copies and borrowed ExtraAgent paths are checked in
+//!   `research/work-items/RE-001-i3914-agent-wire-copies-115/`.
 //! - `0x3be94c0..0x3be97c3` (`771 B`): `ExtraAgent` MessagePack struct-map (`+0x1b == 1`) /
 //!   struct-array (`+0x1b == 0`) serializer (`rmp_serde`)
 //!
-//! Observed wire rules across all three serializers:
+//! Observed wire rules across these serializers:
 //! - `MainAgent` fields in order: optional `"v"` (`valid_until`, omitted when `None`) and
 //!   required `"a"` (lowercase `"0x"`-prefixed 20-byte hex address via `0x2eabb50`).
 //! - `ExtraAgent` fields in order: optional `"n"` (`name`, omitted when empty), optional `"v"`
@@ -687,6 +690,24 @@ fn write_msgpack_str(out: &mut Vec<u8>, bytes: &[u8]) -> Result<(), AgentWireErr
     Ok(())
 }
 
+/// Appends a MainAgent using the map or compact array layout seen at
+/// `0x3be8dd0` and `0x3be8ff0`. An absent expiration contributes no field.
+pub fn serialize_main_agent_msgpack_into(
+    agent: &MainAgent,
+    mode: MsgPackStructMode,
+    out: &mut Vec<u8>,
+) -> Result<(), AgentWireError> {
+    write_agent_msgpack("", agent.valid_until, &agent.address, mode, out)
+}
+
+/// Encodes a MainAgent in a new MessagePack buffer.
+pub fn serialize_main_agent_msgpack(agent: &MainAgent, mode: MsgPackStructMode) -> Vec<u8> {
+    let mut out = Vec::with_capacity(96);
+    serialize_main_agent_msgpack_into(agent, mode, &mut out)
+        .expect("MainAgent address and timestamp have bounded lengths");
+    out
+}
+
 /// Reconstructs node #115 `0x3be94c0..0x3be97c3`: MessagePack struct-map / struct-array
 /// serialization of [`ExtraAgent`].
 ///
@@ -698,8 +719,18 @@ pub fn serialize_extra_agent_msgpack_into(
     mode: MsgPackStructMode,
     out: &mut Vec<u8>,
 ) -> Result<(), AgentWireError> {
-    let has_name = !agent.name.is_empty();
-    let has_valid_until = agent.valid_until.is_some();
+    write_agent_msgpack(&agent.name, agent.valid_until, &agent.address, mode, out)
+}
+
+fn write_agent_msgpack(
+    name: &str,
+    valid_until: Option<AgentTimestamp>,
+    address: &Address,
+    mode: MsgPackStructMode,
+    out: &mut Vec<u8>,
+) -> Result<(), AgentWireError> {
+    let has_name = !name.is_empty();
+    let has_valid_until = valid_until.is_some();
     let field_count = 1u8 + u8::from(has_name) + u8::from(has_valid_until);
     let is_map = mode == MsgPackStructMode::Map;
 
@@ -713,10 +744,10 @@ pub fn serialize_extra_agent_msgpack_into(
         if is_map {
             out.extend_from_slice(&[0xa1, b'n']);
         }
-        write_msgpack_str(out, agent.name.as_bytes())?;
+        write_msgpack_str(out, name.as_bytes())?;
     }
 
-    if let Some(valid_until) = agent.valid_until {
+    if let Some(valid_until) = valid_until {
         if is_map {
             out.extend_from_slice(&[0xa1, b'v']);
         }
@@ -728,7 +759,7 @@ pub fn serialize_extra_agent_msgpack_into(
     if is_map {
         out.extend_from_slice(&[0xa1, b'a']);
     }
-    let hex = encode_hex_address(&agent.address);
+    let hex = encode_hex_address(address);
     write_msgpack_str(out, &hex)?;
     Ok(())
 }

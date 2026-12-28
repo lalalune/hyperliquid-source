@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-nv-stream-cap-93ba20",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "NV stream unconfirmed block limit",
+      "section": ".rodata",
+      "address": 9681440,
+      "size": 27,
+      "target_body_sha256": "ae4e8e4aa7e92475ab87806e4d14c5ae5700cda22a9e13a247c1818a49335f5c",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-nv-stream-admission/admit.rs",
+        "encoding": "binary",
+        "offset": 613,
+        "length": 27,
+        "body_sha256": "ae4e8e4aa7e92475ab87806e4d14c5ae5700cda22a9e13a247c1818a49335f5c"
+      },
+      "source_kind": "Rust error literal, same extent as both ThinLTO object sections",
+      "boundary_basis": "Two 16-byte reads at offsets 11 and 0 in the 0x5a89540 admission FDE",
+      "evidence": "research/work-items/RE-012-i3927-nv-stream-admission/records.json",
+      "relocations": null
+    }
+  ]
+}

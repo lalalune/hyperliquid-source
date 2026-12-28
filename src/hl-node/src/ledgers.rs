@@ -698,6 +698,8 @@ impl Ledgers {
             sections.push(order_builders);
             sections.push(spot_trades);
             sections.push(self.vaults.encode_relationships());
+            // The reserve comes after it, so it is written also when it is empty.
+            sections.push(self.l1_to_evm.as_ref().map_or_else(|| L1ToEvm::default().encode_failed(), L1ToEvm::encode_failed));
             sections.push(reserved);
         }
         while sections.last().is_some_and(zeros) {
@@ -982,6 +984,13 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.vaults.decode_relationships(input)?;
+        }
+        if !input.is_empty() {
+            let mut none = L1ToEvm::default();
+            out.l1_to_evm.as_mut().unwrap_or(&mut none).decode_failed(input)?;
+            if !none.failed.is_empty() {
+                return Err("failed transfers without EVM state".into());
+            }
         }
         if !input.is_empty() {
             out.replay.decode_reserved(input)?;
