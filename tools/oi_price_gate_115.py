@@ -416,6 +416,15 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 2 and window[pos + 1] == 0x2a):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm()
+        return finish("vcvtsi2ss", ("x", reg), rm,
+                      w=32 if vex_l else 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1243,6 +1252,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vcvtsi2ss":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            src1 = self.xmm[row.cc]
+            if row.b[0] == "r":
+                value = self.regs[row.b[1]] & 4294967295
+            else:
+                value = self.memory.read(self.address(row.b), 4)
+            if value & 2147483648:
+                value -= 4294967296
+            result = (src1 & ~4294967295) | struct.unpack("<I", struct.pack("<f", float(value)))[0]
+            self.xmm[row.a[1]] = result
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
