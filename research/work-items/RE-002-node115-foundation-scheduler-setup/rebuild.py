@@ -277,7 +277,7 @@ def main():
                counts=counts, records=setups_only+changes, placed_sha256=sha(linked))
     args.out.mkdir(parents=True, exist_ok=False)
     for name, data in (("comparison.json", doc), ("previous.json", saved)):
-        (args.out / name).write_text(json.dumps(data, sort_keys=True, separators=(",", ":"))+"\n")
+        (args.out / name).write_text(json.dumps(data, sort_keys=True, separators=(",", ":"))+"\n", encoding="utf-8")
     for name, blob in (("original", code), ("alternate", bad), ("placed", linked), ("rejected", failed)):
         (args.out / (name+".bin")).write_bytes(blob)
     print("node115", TARGET)
