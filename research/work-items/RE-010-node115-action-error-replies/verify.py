@@ -280,11 +280,11 @@ def check_code_and_lazy(elf, facts):
     need(elf.read(CLOSURE_VTABLE + 8, 16) == struct.pack('<QQ', 8, 8) and vt[3:] == [0x1774c80, 0x1774bf0],
          'closure vtable')
     need(elf.location(ONCE_LOCATION) == ONCE_RS, 'Once location')
-    registry = json.loads((ROOT / 'research' / 'byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research' / 'byte-windows.json').read_text(encoding="utf-8"))
     windows = registry['windows'] if isinstance(registry, dict) else registry
     # The index also lists shard files (research/byte-windows/*.json) holding the other windows.
     for shard in registry.get('shards', []) if isinstance(registry, dict) else []:
-        windows = windows + json.loads((ROOT / shard).read_text())['windows']
+        windows = windows + json.loads((ROOT / shard).read_text(encoding="utf-8"))['windows']
     labels = {w.get('start'): w.get('label', '') for w in windows if isinstance(w, dict)}
     for start, word in REGISTERED.items():
         need(word in labels.get(start, ''), 'byte-windows label of %#x lacks %r' % (start, word))
@@ -471,9 +471,9 @@ def main():
     for name, text in files.items():
         path = HERE / name
         if args.write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            need(path.read_text() == text, '%s differs from the derived table' % name)
+            need(path.read_text(encoding="utf-8") == text, '%s differs from the derived table' % name)
     ctl = controls(elf)
     log = ['input %s %s' % (BINARY.relative_to(ROOT), PIN)]
     log += ['%s: %s' % (k, json.dumps(v, sort_keys=True)) for k, v in sorted(facts.items())]
