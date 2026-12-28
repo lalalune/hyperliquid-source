@@ -151,6 +151,8 @@ def pow10_scale(reference):
     of reference; the tests prove the closed form against this
     transcription. All arithmetic is on unsigned 64-bit values.
     """
+    if type(reference) is not int or reference < 0 or reference > MASK64:
+        raise ValueError("reference outside u64 range")
     x = _exact(reference, 64, 'reference')
     ecx = 1
     if x < 100000:
@@ -203,6 +205,8 @@ def pow10_scale(reference):
 
 def pow10_scale_closed(reference):
     """Closed form of pow10_scale: 10 ** max(0, digits - 5)."""
+    if type(reference) is not int or reference < 0 or reference > MASK64:
+        raise ValueError("reference outside u64 range")
     x = _exact(reference, 64, 'reference')
     digits = len(str(x))
     return 10 ** max(0, digits - 5)
@@ -212,6 +216,8 @@ def divmod_10000(value):
     """The binary's magic division by 10000: the quotient is
     (value * 0x346dc5d63886594b) >> 75 over the 128-bit product,
     the remainder is value - quotient * 10000."""
+    if type(value) is not int or value < 0 or value > MASK64:
+        raise ValueError("value outside u64 range")
     x = _exact(value, 64, 'value')
     quotient = (x * DIV_MAGIC) >> DIV_SHIFT
     return quotient, x - quotient * DIVISOR
