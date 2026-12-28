@@ -163,6 +163,17 @@ def _buffer(name, buf, reset):
     return (begin, end_differs, size)
 
 
+def _check_buffer_span(name, buf, count, stride):
+    # A live buffer holds `count` elements of `stride` bytes, so
+    # its capacity size cannot be smaller than count * stride:
+    # a smaller size freed a truncated span while the elements
+    # past it were still disposed as if inside the buffer.
+    begin, _end_differs, size = buf
+    if begin and size < count * stride:
+        raise ValueError(
+            "%s size is below its element span" % name)
+
+
 def _vector(name, value):
     if type(value) is not list:
         raise ValueError("%s is not a plain list" % name)
@@ -184,11 +195,16 @@ def _record(name, record):
     members = _members(name, record, (
         "elem_210", "count_strings", "strvec", "strvec_buf",
         "flag_00", "buf_50"))
+    strvec = _strings(name + ".strvec", members["strvec"])
+    strvec_buf = _buffer(name + ".strvec_buf",
+                         members["strvec_buf"], False)
+    _check_buffer_span(name + ".strvec_buf", strvec_buf,
+                       len(strvec), 0x30)
     return (
         members["elem_210"],
         _strings(name + ".count_strings", members["count_strings"]),
-        _strings(name + ".strvec", members["strvec"]),
-        _buffer(name + ".strvec_buf", members["strvec_buf"], False),
+        strvec,
+        strvec_buf,
         _bool(name + ".flag_00", members["flag_00"]),
         _buffer(name + ".buf_50", members["buf_50"], True),
     )
@@ -266,6 +282,8 @@ def teardown(obj):
                for i, record in enumerate(raw_records)]
     record_array = _buffer("obj.record_array",
                            members["record_array"], False)
+    _check_buffer_span("obj.record_array", record_array,
+                       len(records), RECORD_STRIDE)
     flag_c8 = _bool("obj.flag_c8", members["flag_c8"])
     buf_118 = _buffer("obj.buf_118", members["buf_118"], True)
     buf_98 = _buffer("obj.buf_98", members["buf_98"], False)
@@ -288,6 +306,9 @@ def teardown(obj):
             _string("obj.elems_08[%d].string_b" % i, string_b),
             _string("obj.elems_08[%d].string_a" % i, string_a)))
     buf_08 = _buffer("obj.buf_08", members["buf_08"], False)
+    _check_buffer_span("obj.buf_68", buf_68, len(strvec_68), 0x28)
+    _check_buffer_span("obj.buf_38", buf_38, len(elems_38), 0x40)
+    _check_buffer_span("obj.buf_08", buf_08, len(elems_08), 0x40)
 
     ops = []
     if not _is_null_pointer(ptr_1f0):
