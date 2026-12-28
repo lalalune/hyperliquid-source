@@ -148,7 +148,10 @@ def distinct_sum(head):
                 if key in seen:
                     continue
                 seen.add(key)
-                total = (total + _exact_int(value, "element value")) & MASK64
+                value = _exact_int(value, "element value")
+                if not 0 <= value <= MASK64:
+                    raise ValueError("element value is outside the unsigned 64-bit range")
+                total = (total + value) & MASK64
     return total
 
 
