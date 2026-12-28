@@ -21,6 +21,13 @@ class L1SharedNonceSetByteMatches115(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn('2 FDEs, 706 B, raw 654, non-relocation 650/650; 6 negative controls rejected', run.stdout)
 
+    def test_provider_operands_and_reader_outputs(self):
+        for script in ("providers.py", "decode.py"):
+            with self.subTest(script=script):
+                run = subprocess.run([sys.executable, "-B", str(PACKET / script)], cwd=ROOT,
+                                     capture_output=True, text=True)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
     def test_registry_points_at_these_records(self):
         records = json.loads((PACKET / 'records.json').read_text())['records']
         registry = byte_progress.load_registry(ROOT)

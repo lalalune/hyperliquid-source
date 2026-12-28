@@ -8,6 +8,7 @@ version = "0.1.0"
 dependencies = [
  "node115-agent-erase-state",
  "node115-daycount-date",
+ "node115-nonce-text",
  "vaults",
 ]
 
@@ -32,6 +33,17 @@ dependencies = [
 [[package]]
 name = "node115-event-context-permutation"
 version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-ring"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-text"
+version = "0.1.0"
+dependencies = [
+ "node115-nonce-ring",
+]
 
 [[package]]
 name = "node115-vault-address"
