@@ -158,6 +158,8 @@ class GroupVector:
         _require_fields('MAX_SIZE', 'OptionGroup', '_exact', '_field')
         group = OptionGroup(name, base_offset, map_addr, map_entries)
         self._check_groups()
+        if any(_field(existing, "name") == group.name for existing in self.groups):
+            raise ValueError("duplicate option group name")
         capacity = _exact(_field(self, "capacity"), 64, "capacity")
         if capacity > MAX_SIZE:
             raise ValueError("capacity above MAX_SIZE: vector triple broken")
