@@ -28,6 +28,17 @@ every flagged exception; the retained `consumer-windows.txt`
 export is the window evidence each classification rests on, and
 this tool regenerates it byte for byte.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import struct
@@ -565,7 +576,7 @@ def windows(payload):
     for c in payload['consumers']:
         lo, hi = int(c['start'], 16), int(c['end'], 16)
         insns = parse_insns(objdump_body(lo, hi))
-        by_va = {va: n for n, (va, _) in enumerate(insns)}
+        by_va = strict_dict_comp(((va), (n)) for n, (va, _) in (enumerate(insns)))
         for s in c['sites']:
             sva = int(s['site'], 16)
             idx = by_va[sva]
