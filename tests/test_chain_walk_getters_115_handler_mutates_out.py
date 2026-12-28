@@ -37,6 +37,26 @@ class HandlerMutatesOutTest(unittest.TestCase):
         self.assertEqual(m.run_getter(_outer(lambda n: 7), 0x70, out), 1)
         self.assertEqual(out, [7])
 
+    def test_write_then_malformed_return_restores_out(self):
+        m = _load()
+        out = [42]
+        def bad(node):
+            out[0] = 99
+            return True
+        with self.assertRaises(ValueError):
+            m.run_getter(_outer(bad), 0x70, out)
+        self.assertEqual(out, [42])
+
+    def test_resize_then_valid_return_restores_out(self):
+        m = _load()
+        out = [42]
+        def bad(node):
+            out.append(99)
+            return 7
+        with self.assertRaises(ValueError):
+            m.run_getter(_outer(bad), 0x70, out)
+        self.assertEqual(out, [42])
+
 
 if __name__ == "__main__":
     unittest.main()
