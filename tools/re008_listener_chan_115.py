@@ -843,6 +843,14 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # Flags poisoned to None are architecturally undefined (e.g.
+        # OF/SF/PF after BT); consuming one must halt, not invent a value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("condition reads undefined %s flag" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1011,6 +1019,8 @@ class Machine:
                 self.cf = bool(self.memory.read(addr, 1) >> bit & 1)
             else:
                 self.cf = bool(self.get(row.a, width) >> (raw & (8 * width - 1)) & 1)
+            # BT defines CF only; OF/SF/PF are undefined (Intel SDM).
+            self.of = self.sf = self.pf = None
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -1035,6 +1045,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            # BT defines CF only; OF/SF/PF are undefined (Intel SDM).
+            self.of = self.sf = self.pf = None
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
