@@ -27,6 +27,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -869,16 +900,16 @@ def generate(out_dir):
                          'unknown_owned_freed': sum(1 for r in results if r[0] == 'unknown' and r[2] == 1)},
         })
     labels = [c[0] for c in COPIES]
-    case_rows = ['kind\tinput_hex\tlength\treconstructed\t' + '\t'.join(labels)]
+    case_rows = ['kind\tinput_hex\tlength\treconstructed\t' + _join_tsv_strict('\t', labels)]
     for i, (kind, s) in enumerate(cases):
         want = fmt(reconstructed_visit_bytes(s, names_ref))
         cols = ['=' if fmt(per_copy[l][i]) == want else fmt(per_copy[l][i]) for l in labels]
-        case_rows.append(f'{kind}\t{s.hex()}\t{len(s)}\t{want}\t' + '\t'.join(cols))
-    unwind_rows = ['kind\tinput_hex\tlength\treconstructed\t' + '\t'.join(labels)]
+        case_rows.append(f'{kind}\t{s.hex()}\t{len(s)}\t{want}\t' + _join_tsv_strict('\t', cols))
+    unwind_rows = ['kind\tinput_hex\tlength\treconstructed\t' + _join_tsv_strict('\t', labels)]
     for i, (kind, s) in enumerate(unwind_cases):
         want = reconstructed_unwind(s)
         cols = ['=' if per_copy_unwind[l][i] == want else f'unwind:free{per_copy_unwind[l][i][1]}' for l in labels]
-        unwind_rows.append(f'{kind}\t{s.hex()}\t{len(s)}\tunwind:free{want[1]}\t' + '\t'.join(cols))
+        unwind_rows.append(f'{kind}\t{s.hex()}\t{len(s)}\tunwind:free{want[1]}\t' + _join_tsv_strict('\t', cols))
     mutant_rows = ['mutant\tfirst_disagreeing_case\tdisagreements\tkilled']
     kill_total = 0
     base = per_copy['A1']
