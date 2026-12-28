@@ -1,0 +1,9 @@
+tests test result: ok. 4 passed
+2 independent builds identical (6744 B object, sha256=6b851b7d0b74584c)
+0x2a8bc40 bole-apply: 433 bytes, raw-equal 413, outside fields 413/413, 5 operands, exception table none in both, 57 bytes of unwind instructions equal, 413 bit flips rejected
+  +0x046 -> 0x269b140 direct call -> FDE 0x269b140 (spot_available (node115-i3908-spot-available-by-mode-269b140))
+  +0x0d5 -> 0x2761fe0 direct call -> FDE 0x2761fe0 (plain_attempt (s1226-exchange-03-2761fe0))
+  +0x10c -> 0x64df508 GOT 0x64df508 -> R_X86_64_GLOB_DAT memcpy (271-B 0x10f payload copy)
+  +0x147 -> 0x64df508 GOT 0x64df508 -> R_X86_64_GLOB_DAT memcpy (271-B 0x10f payload copy)
+  +0x183 -> 0x2a892f0 direct call -> FDE 0x2a892f0 (apply_health_checked (node115-node115-exchange-health-check-2a892f0))
+packet reproduced
