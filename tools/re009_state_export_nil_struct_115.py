@@ -21,6 +21,17 @@ writer 0x510d230 and the real ASCII-case compare 0x159fca0 on generated cases ag
 and compares the result, every callee call (arguments and buffer bytes), frees and the panic kind.  The binary is
 never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -890,7 +901,7 @@ def immediate_sites(image, rows):
 
 def byte_controls(image, cases, sites, seen, subset_n=120):
     rows = []
-    per = {name: [c for c in cases if c["body"] == name][:subset_n] for name in BODIES}
+    per = strict_dict_comp(((name), ([c for c in cases if c["body"] == name][:subset_n])) for name in (BODIES))
     for name, insn, at, new, *label in sites:
         tag = f"{name}:{insn:#x}" + (f":{label[0]}" if label else "")
         if insn not in seen:
@@ -1009,7 +1020,7 @@ def generate(out):
                "sample_every": SAMPLE_EVERY, "outcomes": dict(sorted(outcome.items())),
                "counts": COUNTS, "controls_live": len(live), "controls_detected": detected,
                "controls_unreached": len(crow) - len(live), "equivalent_mutants": len(equiv),
-               "coverage": {name: [hit, total] for name, _, total, hit in cov}}
+               "coverage": strict_dict_comp(((name), ([hit, total])) for name, _, total, hit in (cov))}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": len(cases), "negative_controls": len(live),
                                                     "negative_detected": detected}, sort_keys=True) + "\n")
