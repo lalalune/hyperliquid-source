@@ -162,7 +162,17 @@ def ticker_sum(shards, shard_bits, ticker):
         raise ValueError("shard_bits exceeds the shard list")
     ticker = _exact_u32(ticker, "ticker")
     total = 0
+    seen_shards = set()
     for shard in range(1 << shard_bits):
+        # Each shard slot is a distinct 0xce40-byte shard
+        # allocation: the same record dict spelled in two
+        # shard slots summed one shard's count twice, as if
+        # two shards held it. Refuse the alias; records past
+        # the summed range stay unread.
+        if id(shards[shard]) in seen_shards:
+            raise ValueError("one shard record spelled in "
+                             "two shard slots")
+        seen_shards.add(id(shards[shard]))
         # Shard keys are uint32_t ticker ids (`mov %esi,%esi` at
         # 0x6070434): a bool/float key hashes and compares equal to
         # the exact ticker, so scan keys exactly instead of using
