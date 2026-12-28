@@ -76,6 +76,15 @@ def _exact_dict(value, name, keys):
     return value
 
 
+def _field(record, name):
+    # A missing documented field on the getter's read path
+    # crashed with a raw KeyError, unlike every other malformed
+    # shape here; unread sub-objects stay unread.
+    if name not in record:
+        raise ValueError("record is missing field %s" % name)
+    return record[name]
+
+
 _OUTER_KEYS = {"field788"}
 _MEMBER_KEYS = {"field30", "field8e8", "field928"}
 _SUB30_KEYS = {"fieldb30", "field1008"}
@@ -95,57 +104,57 @@ def _store(out, value):
 def getter_a(outer, out):
     """Getter 0x5eeb250: *out = sign_extend32([sub30 + 0xb30])."""
     member = _exact_dict(
-        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        _field(_exact_dict(outer, "outer", _OUTER_KEYS), "field788"),
         "member", _MEMBER_KEYS)
-    sub30 = _exact_dict(member["field30"], "sub30", _SUB30_KEYS)
-    _store(out, _signed32(sub30["fieldb30"]))
+    sub30 = _exact_dict(_field(member, "field30"), "sub30", _SUB30_KEYS)
+    _store(out, _signed32(_field(sub30, "fieldb30")))
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb270: *out = [sub30 + 0x1008]."""
     member = _exact_dict(
-        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        _field(_exact_dict(outer, "outer", _OUTER_KEYS), "field788"),
         "member", _MEMBER_KEYS)
-    sub30 = _exact_dict(member["field30"], "sub30", _SUB30_KEYS)
-    _store(out, _u64(sub30["field1008"]))
+    sub30 = _exact_dict(_field(member, "field30"), "sub30", _SUB30_KEYS)
+    _store(out, _u64(_field(sub30, "field1008")))
     return 1
 
 
 def getter_c(outer, out):
     """Getter 0x5eeb2f0: *out = [sub8e8 + 0xcd0]."""
     member = _exact_dict(
-        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        _field(_exact_dict(outer, "outer", _OUTER_KEYS), "field788"),
         "member", _MEMBER_KEYS)
-    sub8e8 = _exact_dict(member["field8e8"], "sub8e8", _SUB8E8_KEYS)
-    _store(out, _u64(sub8e8["fieldcd0"]))
+    sub8e8 = _exact_dict(_field(member, "field8e8"), "sub8e8", _SUB8E8_KEYS)
+    _store(out, _u64(_field(sub8e8, "fieldcd0")))
     return 1
 
 
 def getter_d(outer, out):
     """Getter 0x5eeb320: *out = [sub8e8 + 0xa70]."""
     member = _exact_dict(
-        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        _field(_exact_dict(outer, "outer", _OUTER_KEYS), "field788"),
         "member", _MEMBER_KEYS)
-    sub8e8 = _exact_dict(member["field8e8"], "sub8e8", _SUB8E8_KEYS)
-    _store(out, _u64(sub8e8["fielda70"]))
+    sub8e8 = _exact_dict(_field(member, "field8e8"), "sub8e8", _SUB8E8_KEYS)
+    _store(out, _u64(_field(sub8e8, "fielda70")))
     return 1
 
 
 def getter_e(outer, out):
     """Getter 0x5eeb350: *out = [sub8e8 + 0xa78]."""
     member = _exact_dict(
-        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        _field(_exact_dict(outer, "outer", _OUTER_KEYS), "field788"),
         "member", _MEMBER_KEYS)
-    sub8e8 = _exact_dict(member["field8e8"], "sub8e8", _SUB8E8_KEYS)
-    _store(out, _u64(sub8e8["fielda78"]))
+    sub8e8 = _exact_dict(_field(member, "field8e8"), "sub8e8", _SUB8E8_KEYS)
+    _store(out, _u64(_field(sub8e8, "fielda78")))
     return 1
 
 
 def getter_f(outer, out):
     """Getter 0x5eeb380: *out = [member + 0x928]."""
     member = _exact_dict(
-        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        _field(_exact_dict(outer, "outer", _OUTER_KEYS), "field788"),
         "member", _MEMBER_KEYS)
-    _store(out, _u64(member["field928"]))
+    _store(out, _u64(_field(member, "field928")))
     return 1
