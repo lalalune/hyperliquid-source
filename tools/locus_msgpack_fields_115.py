@@ -36,6 +36,26 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -168,13 +188,13 @@ def table_entry(data, table, index):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = _fromhex_strict(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
 
 def branch(data, site, op, length, target):
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+    if read_va(data, site, len(op) // 2) != _fromhex_strict(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
@@ -191,13 +211,13 @@ def arms(data, keys):
         got = table_entry(data, FIELD_TABLE, index)
         if got != arm:
             raise ValueError(f'table {FIELD_TABLE:#x} entry {index} is {got:#x}, not {arm:#x}')
-        if read_va(data, arm, len(bytes.fromhex(raw))) != bytes.fromhex(raw):
+        if read_va(data, arm, len(_fromhex_strict(raw))) != _fromhex_strict(raw):
             raise ValueError(f'instruction bytes changed at {arm:#x} (field {index} arm)')
         branch(data, site, op, 6, dup)
         name_va = NAMES + 3 * index
         if read_va(data, dup, 3) != bytes.fromhex('488d05') or rel_target(data, dup, 7) != name_va:
             raise ValueError(f'duplicate block {dup:#x} does not load name {index} at {name_va:#x}')
-        if read_va(data, dup + 7, len(DUP_TAIL) // 2) != bytes.fromhex(DUP_TAIL):
+        if read_va(data, dup + 7, len(DUP_TAIL) // 2) != _fromhex_strict(DUP_TAIL):
             raise ValueError(f'duplicate block {dup:#x} does not store length 3')
         row = {'index': index, 'key': keys[index], 'arm': hex(arm),
                'duplicate_block': hex(dup), 'name_at': hex(name_va)}
