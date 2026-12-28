@@ -369,6 +369,98 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x03:
+        # AVX512F/VL VALIGND (EVEX.W=0)
+        # and VALIGNQ (EVEX.W=1), the
+        # unmasked EVEX.128.66.0F3A 03
+        # /r ib forms (pp=66,
+        # m-mmmm=0F3A): dest xmm is
+        # ModRM reg (EVEX.R inverted;
+        # EVEX.R' must be 1 so dest
+        # stays in xmm0-15, the
+        # registers modelled here),
+        # src1 xmm is EVEX.vvvv
+        # (EVEX.V' must be 1 so it
+        # stays in xmm0-15) and src2
+        # is ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension,
+        # disp8 scaled by 16); the
+        # imm8 follows the operand and
+        # is packed with src1 in cc
+        # (cc = src1 | imm8 << 4).
+        # Only the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, with or without
+        # z; no mask registers
+        # modelled), L'L != 00
+        # (ymm/zmm forms), EVEX.R' = 0
+        # (dest xmm16-31), EVEX.V' = 0
+        # (src1 xmm16-31), EVEX.X = 0
+        # with a register src2 (src2
+        # xmm16-31), z with aaa=0,
+        # EVEX.b (native #UD for a
+        # register src2; the dword/
+        # qword broadcast memory forms
+        # execute natively and are
+        # rejected as unmodelled), pp
+        # other than 66, m-mmmm other
+        # than 0F3A, another opcode, a
+        # legacy prefix or REX before
+        # the EVEX prefix, and the VEX
+        # form are all rejected
+        # (native #UD for z/aaa=0,
+        # EVEX.b register, L'L=11,
+        # wrong pp, wrong m-mmmm,
+        # opcode 04, a legacy prefix
+        # or REX, and the VEX form).
+        wide = bool(window[pos + 1] & 0x80)
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("valignd/valignq src2 xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("valignq" if wide else "valignd", ("x", reg | vex_r), operand, 16, cc=vvvv | imm8 << 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1443,6 +1535,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("valignd", "valignq"):
+            # AVX512F/VL VALIGND
+            # (EVEX.W=0) / VALIGNQ
+            # (EVEX.W=1), EVEX.128.66.0F3A
+            # 03 /r ib, unmasked: dest
+            # row.a xmm gets the low 128
+            # bits of (src1 xmm[cc & 15]
+            # concatenated above src2
+            # row.b, xmm or mem128)
+            # shifted right by imm8
+            # (cc >> 4) dword lanes
+            # (valignd, imm8[1:0]) or
+            # qword lanes (valignq,
+            # imm8[0]); higher imm8 bits
+            # are ignored.  Both sources
+            # are read before dest is
+            # written, so dest may alias
+            # either source.
+            # Native-verified incl. imm8
+            # 0-5 (dword) and 0-3
+            # (qword) lane selection and
+            # imm8 masking, mem128
+            # source, disp8 scaling by
+            # 16, SIB index, high
+            # registers, aliasing, and
+            # #UD for EVEX.b register, z
+            # with aaa=0, L'L=11, wrong
+            # pp, wrong m-mmmm, opcode
+            # 04, a legacy prefix or REX
+            # before EVEX and the VEX
+            # form; aaa != 0, L'L=01/10,
+            # xmm16-31 forms and the
+            # dword/qword broadcast
+            # execute natively and are
+            # rejected at decode as
+            # separate variants.
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.vector(row.b)
+            bits = 64 if op == "valignq" else 32
+            shift = ((row.cc >> 4) & (128 // bits - 1)) * bits
+            self.xmm[row.a[1]] = ((src1 << 128 | src2) >> shift) & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
