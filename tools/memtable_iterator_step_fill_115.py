@@ -71,6 +71,8 @@ def decode_varint(data, limit=5):
         byte = data[i]
         value |= (byte & 0x7F) << (7 * i)
         if byte < 0x80:
+            if byte == 0 and i:
+                raise ValueError("varint encoding is overlong (zero final group)")
             # The 0x61bd4f0 result is a dword: bits a fifth byte
             # contributes above bit 31 wrap out, they do not widen
             # the length past 2**32 - 1.
