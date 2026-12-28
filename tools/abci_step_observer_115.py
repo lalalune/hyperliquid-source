@@ -248,7 +248,7 @@ def _exact_field(record, name):
 
 
 def frame(fdes, va):
-    if type(fdes) is not list or type(va) is not int:
+    if type(fdes) is not list or type(va) is not int or va < 0:
         raise ValueError('frame requires an exact list of fdes and int va')
     rows = []
     for f in fdes:
