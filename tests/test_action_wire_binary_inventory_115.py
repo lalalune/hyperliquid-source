@@ -72,6 +72,13 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('research/work-items/RE-010-node115-action-wire-binary-inventory/README.md', row['evidence'])
         self.assertFalse(row['gates']['identity'])
 
+    def test_oracle_price_validator(self):
+        r, = [r for r in self.table if r['start'] == '0x46c73f0']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2906', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-oracle-map-validator-46c73f0')
+        self.assertIn('iii and ppp', r['evidence'])
+        self.assertIn('pmpo or pmep', r['evidence'])
+
     def test_functions_without_a_body(self):
         executors = ['0x28cd7a0', '0x538cd30', '0x5397b50']
         validators = {

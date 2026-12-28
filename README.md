@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,903 of 5,919 | 9,241 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,904 of 5,920 | 9,244 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,517 of 6,547 | 4,922 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
@@ -173,7 +173,13 @@ add four exact records. Both vault readers build 72-byte rows and compare
 [Six margin-table readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-margin-readers/)
 add six exact records and show how two different cleanup branches handle
 the same row layouts.
-Across the full list, 4,960 unwind records match exactly and 287 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Critical-message initialization and lock scopes](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-locks/)
+add eleven exact records. Five source locations differ, and the 4,485-byte
+handler called under the mutex remains open.
+The [metric writers and buffered append](research/work-items/RE-002-i11364-unwind-sweep-foundation-metrics/)
+now match in one build. Three new unwind records cover the Stats, Sample
+and Delta writers. Twelve callees still have different lengths.
+Across the full list, 4,974 unwind records match exactly and 273 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -208,7 +214,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [854 of 889 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [10 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [854 of 889 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [10 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Six methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |

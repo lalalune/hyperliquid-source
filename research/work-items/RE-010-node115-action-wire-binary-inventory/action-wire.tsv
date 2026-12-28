@@ -6751,6 +6751,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2c91d10	0x2c91df0	224	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-2c91d10	equal-outside-fields
 0x2c92300	0x2c9243b	315	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-alt-action-deserialize-2c92300	raw-equal
 0x2c932a0	0x2c93494	500	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-alt-l1map-ops-2c932a0	raw-equal
+0x2c935a0	0x2c936b0	272	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-fp-i3912-l1map-into-iter-drop-2c935a0	raw-equal
 0x2c93c10	0x2c93c8d	125	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-i3929-hse3-2c93c10	raw-equal
 0x2c97a00	0x2c98a60	4192	action-wire	yes	kept: landed match	the landed match node115-aw-action-drop-units2-2c97a00 is compiled from code of Action		action-wire		node115-aw-action-drop-units2-2c97a00	raw-equal
 0x2c9d3f0	0x2c9d5ad	445	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-newtypes-2c9d3f0	equal-outside-fields
@@ -6993,6 +6994,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2dacee0	0x2dad093	435	other:foundation	no	generic	container generic; nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState UnvalidatedCollection		foundation		node115-foundation-text-builders-2dacee0	raw-equal
 0x2dad6e0	0x2dad9c6	742	other:foundation	no	generic	container generic; nearest type-naming callers LiquidateRequest		foundation		node115-alt-l1map-tree-values-2dad6e0	raw-equal
 0x2dae450	0x2dae603	435	other:foundation	no	generic	container generic; nearest type-naming callers DelayedAction Hip3DeployAction Hip3StarOperation MultiSigPayload		foundation		node115-foundation-text-builders-2dae450	raw-equal
+0x2dc3ef0	0x2dc432d	1085	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-alt-l1map-insert-2dc3ef0	raw-equal
 0x2dd2be0	0x2dd2d65	389	action-wire	yes	kept: neighbour	calls or is called by 0x28ff0c0, which has evidence		action-wire		node115-fp-i3912-signature-rmp-2dd2be0	raw-equal
 0x2dd2d70	0x2dd2f98	552	action-wire	yes	kept: neighbour	calls or is called by 0x28fedf0, which has evidence		action-wire		node115-alt-action-serialize-2dd2d70	raw-equal
 0x2dd2fa0	0x2dd30e6	326	action-wire	yes	kept: open	no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one	action-wire		node115-alt-action-serialize-2dd2fa0	raw-equal
@@ -8330,6 +8332,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x36e7cc0	0x36e7dd5	277	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-36e7cc0	raw-equal
 0x36e8ef0	0x36e9032	322	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w13-mono-36e8ef0	raw-equal
 0x36e98b0	0x36e99c5	277	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-36e98b0	raw-equal
+0x36e9ac0	0x36e9bd4	276	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-36e9ac0	raw-equal
 0x36ebd40	0x36ebe5b	283	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-36ebd40	raw-equal
 0x36ef770	0x36ef88b	283	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-36ef770	raw-equal
 0x36f0110	0x36f0252	322	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w13-mono-36f0110	raw-equal
@@ -8354,6 +8357,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3703290	0x37033ab	283	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-3703290	raw-equal
 0x3703e90	0x3703ef9	105	action-wire	yes	kept: binary	reached-only: from 0x36c3180		action-wire		node115-fp-action-wire-payload-3703e90	raw-equal
 0x3708570	0x370865b	235	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-w4-thinlto-rust-alloc-3708570	raw-equal
+0x3709840	0x3709947	263	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-3709840	raw-equal
 0x370c840	0x370c9da	410	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-rsc-370c840	raw-equal
 0x370cee0	0x370cfcb	235	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-w4-thinlto-rust-alloc-370cee0	raw-equal
 0x3713300	0x3713523	547	action-wire	yes	anchor	signature recovery collector		action-wire		node115-fp-action-wire-recovery-3713300	raw-equal
@@ -8783,6 +8787,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3887c30	0x3887dab	379	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-alt-l1map-bulk-3887c30	raw-equal
 0x3888aa0	0x3888c06	358	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-3888aa0	raw-equal
 0x388aa90	0x388abf6	358	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-388aa90	raw-equal
+0x388ee60	0x388efed	397	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-fde-twin-388ee60	raw-equal
 0x388f7f0	0x388f960	368	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-388f7f0	raw-equal
 0x3890360	0x38904f0	400	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-3890360	raw-equal
 0x3890670	0x38907e0	368	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-3890670	raw-equal
@@ -10747,6 +10752,10 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3cbfb50	0x3cbfd6f	543	other:foundation	no	generic	container generic; nearest type-naming callers SpotClearinghouse		foundation		node115-alt-l1map-bulk-3cbfb50	raw-equal
 0x3cc03c0	0x3cc0590	464	other:foundation	no	generic	container generic; nearest type-naming callers DelayedAction MultiSigPayload		foundation		node115-alt-l1map-bulk-3cc03c0	raw-equal
 0x3cc3040	0x3cc3207	455	other:foundation	no	generic	container generic; nearest type-naming callers RegisterTemplateArgs		foundation		node115-alt-l1map-bulk-3cc3040	raw-equal
+0x3cd95b0	0x3cd99ed	1085	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-alt-l1map-insert-3cd95b0	raw-equal
+0x3cdc4e0	0x3cdc91d	1085	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-alt-l1map-insert-3cdc4e0	raw-equal
+0x3cde300	0x3cde73d	1085	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-alt-l1map-insert-3cde300	raw-equal
+0x3cdfaa0	0x3cdfedd	1085	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-alt-l1map-insert-3cdfaa0	raw-equal
 0x3ced3b0	0x3ced40d	93	action-wire	yes	kept: neighbour	calls or is called by 0x3be5340, which has evidence		action-wire		node115-i3917-action-wire-bytes-error-3ced3b0	raw-equal
 0x3cedc70	0x3cedcca	90	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-xcopy-3cedc70	raw-equal
 0x3cefe90	0x3ceff14	132	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-action-wire-entry-3cefe90	raw-equal
@@ -10964,6 +10973,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3da7900	0x3da7977	119	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-deps-wave-content-3da7900	raw-equal
 0x3da7b10	0x3da7b94	132	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-w4-thinlto-rust-alloc-3da7b10	raw-equal
 0x3da8440	0x3da86ab	619	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-alloc-p04-collect16-3da8440	raw-equal
+0x3dbd170	0x3dbd3f1	641	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-alt-l1map-library-3dbd170	raw-equal
 0x3dbda80	0x3dbdf6d	1261	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-re004-perp-price-view-3dbda80	equal-outside-fields
 0x3dcc920	0x3dcce0d	1261	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-re004-perp-price-view-3dcc920	equal-outside-fields
 0x3ddb940	0x3ddb99e	94	action-wire	yes	kept: landed match	the landed match node115-xcopy-3ddb940 is compiled from code of OutcomeDeployOperation		action-wire		node115-xcopy-3ddb940	raw-equal
@@ -10977,6 +10987,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3e09ba0	0x3e0a251	1713	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-3e09ba0	raw-equal
 0x3e15d60	0x3e1643e	1758	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-rsc-3e15d60	raw-equal
 0x3e1b370	0x3e1bade	1902	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-rsc-3e1b370	raw-equal
+0x3e22cc0	0x3e23361	1697	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-3e22cc0	raw-equal
 0x3e27ed0	0x3e286b3	2019	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-3e27ed0	raw-equal
 0x3e2d160	0x3e2d943	2019	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-3e2d160	raw-equal
 0x3e30c30	0x3e313df	1967	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-3e30c30	raw-equal
@@ -11872,6 +11883,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4299cf0	0x429a324	1588	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-rsc-4299cf0	raw-equal
 0x42a0880	0x42a0eb4	1588	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-rsc-42a0880	raw-equal
 0x42a2e50	0x42a342a	1498	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-rsc-42a2e50	raw-equal
+0x42a82a0	0x42a88ee	1614	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-42a82a0	raw-equal
 0x42ceec0	0x42cf63a	1914	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-42ceec0	raw-equal
 0x42d2930	0x42d3092	1890	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-42d2930	raw-equal
 0x42dfac0	0x42e016e	1710	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-coll-w12-42dfac0	raw-equal
@@ -13514,6 +13526,8 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x45347a0	0x4534ab9	793	action-wire	yes	kept: landed match	the landed match node115-dcopy-45347a0 is compiled from code of VoteGlobalAction		action-wire		node115-dcopy-45347a0	raw-equal
 0x4534b90	0x4534bca	58	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-xcopy-4534b90	raw-equal
 0x4535cb0	0x4535d02	82	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-wire-high-drop-4535cb0	raw-equal
+0x454d010	0x454d11f	271	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-l1map-alloc-454d010	raw-equal
+0x4560260	0x45602f8	152	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-coll-w12-4560260	raw-equal
 0x4566920	0x4566a8a	362	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-w20-unattributed-b-4566920	raw-equal
 0x45684d0	0x456861e	334	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-w20-unattributed-b-45684d0	raw-equal
 0x45699c0	0x4569b38	376	library	no	dependency	names no first-party type; registered as foundation/rust-alloc		foundation	rust-alloc	node115-w20-unattributed-b-45699c0	raw-equal
@@ -15681,10 +15695,11 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x46c3d40	0x46c63d5	9877	action-wire	yes	kept: binary	reached-only: from 0x36b1600		action-wire		node115-vote-msgpack-46c3d40	raw-equal
 0x46c63e0	0x46c645d	125	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis2-46c63e0	raw-equal
 0x46c6460	0x46c6747	743	action-wire	yes	type-name	passes only the type name GasAuctionChangeParams		action-wire		node115-i3912-gas-auction-json-46c6460	raw-equal
+0x46c6750	0x46c67cd	125	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis2-46c6750	raw-equal
 0x46c67d0	0x46c695d	397	action-wire	yes	kept: binary	reached-only: from 0x36b1600 0x46c1870		action-wire		node115-i3912-ser-rmp0814-46c67d0	raw-equal
 0x46c6960	0x46c6c89	809	action-wire	yes	kept: binary	reached-only: from 0x36b1600 0x36b3f80 0x46bf3a0		action-wire		node115-i3912-ser-rmp0814-46c6960	raw-equal
 0x46c6c90	0x46c73e5	1877	action-wire	yes	kept: landed match	the landed match node115-vote-msgpack-46c6c90 is compiled from code of SetGossipPriority		action-wire		node115-vote-msgpack-46c6c90	raw-equal
-0x46c73f0	0x46c7f4a	2906	undecided	no	location	l1/src/perp_meta.rs; 3 of 3 callers are counted (0x28cd7a0 0x538cd30 0x5397b50)	which of these files is its own: they are inlined in several components				none
+0x46c73f0	0x46c7f4a	2906	action-wire	yes	anchor	VoteGlobalAction iii and ppp validate the owned name and optional price map before storing pmpo or pmep		action-wire		node115-i3912-oracle-map-validator-46c73f0	raw-equal
 0x46c83b0	0x46c866d	701	action-wire	yes	anchor	VoteGlobalAction TT validates all five fields of UnvalidatedReferenceOracleConfigChange before risk application					none
 0x46c8ad0	0x46c8ca6	470	action-wire	yes	kept: binary	own-names: initialUsd maxUsdcFee; reached-only: from 0x36b1600		action-wire		node115-aw-tagged-order-arms-46c8ad0	raw-equal
 0x46c8cb0	0x46c9106	1110	action-wire	yes	type-name	passes only the type name CreateVaultAction		action-wire		node115-aw-pretty-create-vault-46c8cb0	raw-equal
@@ -15889,11 +15904,13 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x46e78c0	0x46e7b08	584	action-wire	yes	kept: binary	reached-only: from 0x36c3180		action-wire		node115-fp-action-wire-payload-recovery-46e78c0	raw-equal
 0x46e7b10	0x46e7d58	584	action-wire	yes	kept: binary	reached-only: from 0x36c3180		action-wire		node115-fp-action-wire-payload-recovery-46e7b10	raw-equal
 0x46e91d0	0x46e91e4	20	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-i11389-option-vote-drop-46e91d0	raw-equal
+0x46eb3e0	0x46eb47b	155	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-46eb3e0	raw-equal
 0x46eb800	0x46eb8ac	172	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-46eb800	raw-equal
 0x46eb8b0	0x46eb970	192	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-46eb8b0	raw-equal
 0x46eb970	0x46eb9ed	125	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-foundation-l1map-drop-w1-46eb970	raw-equal
 0x46eba50	0x46ebb1c	204	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-46eba50	equal-outside-fields
 0x46ebb20	0x46ebc00	224	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-46ebb20	equal-outside-fields
+0x46ec090	0x46ec1a0	272	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-xcopy-46ec090	raw-equal
 0x46ec7c0	0x46ec7d5	21	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-action-wire-entry-46ec7c0	raw-equal
 0x46ed210	0x46ed291	129	other:abci	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		abci		node115-xcopy-46ed210	raw-equal
 0x46ed610	0x46ed959	841	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-harness-rematch-05-46ed610	raw-equal
@@ -16779,6 +16796,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4dba7b0	0x4dba989	473	other:foundation	no	generic	container generic; nearest type-naming callers DelayedAction MultiSigPayload UnvalidatedCollection		foundation		node115-alt-l1map-bulk-4dba7b0	raw-equal
 0x4dbada0	0x4dbb086	742	other:foundation	no	generic	container generic; nearest type-naming callers Locus		foundation		node115-alt-l1map-tree-values-4dbada0	raw-equal
 0x4dbfbb0	0x4dbfd67	439	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-foundation-l1map-from-vec-4dbfbb0	raw-equal
+0x4dd5560	0x4dd599d	1085	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-alt-l1map-insert-4dd5560	raw-equal
 0x4dea8e0	0x4dea93e	94	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-4dea8e0	raw-equal
 0x4deca00	0x4deca90	144	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-4deca00	raw-equal
 0x4decc00	0x4decc78	120	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-4decc00	raw-equal
@@ -19755,6 +19773,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x56292e0	0x56293aa	202	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-alt-l1map-ops-56292e0	raw-equal
 0x562cd80	0x562cebb	315	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-alt-action-deserialize-562cd80	raw-equal
 0x562df90	0x562e184	500	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-alt-l1map-ops-562df90	raw-equal
+0x562e190	0x562e2a0	272	other:foundation	no	generic	container generic; nearest type-naming callers none		foundation		node115-xcopy-562e190	raw-equal
 0x5632f20	0x563403b	4379	action-wire	yes	kept: landed match	the landed match node115-aw-action-drop-units2-5632f20 is compiled from code of Action		action-wire		node115-aw-action-drop-units2-5632f20	raw-equal
 0x5636640	0x563667d	61	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-wire-high-drop-5636640	raw-equal
 0x5639630	0x563993b	779	action-wire	yes	kept: landed match	the landed match node115-i3912-direct-action-de-5639630 is compiled from code of VoteGlobalAction		action-wire		node115-i3912-direct-action-de-5639630	raw-equal
