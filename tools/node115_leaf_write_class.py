@@ -246,11 +246,12 @@ def main():
     man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
     n_entries = 0
     for line in man:
-        line = line.strip()
-        if not line:
+        _m = re.fullmatch(r"([0-9a-f]{64}) (?: |\*)(\S(?:.*\S)?)", line)
+        if _m is None or _m.group(2).startswith("*"):
+            check(f"MANIFEST line {line!r}", False,
+                  "not a canonical sha256sum entry")
             continue
-        digest, rel = line.split(None, 1)
-        rel = rel.lstrip("*")
+        digest, rel = _m.group(1), _m.group(2)
         if rel == "MANIFEST.sha256":
             continue
         full = os.path.normpath(os.path.join(PACKET, rel))
