@@ -131,6 +131,21 @@ def destroy(wrapper, dispatch_fn):
     field_38 = _field(sub, "field_38")
     release_48 = _non_null(field_48)
     release_38 = _non_null(field_38)
+    # The +0x48 and +0x38 fields are distinct refcounted
+    # pointers: one pointer spelled in both was released
+    # twice through the helper. Refuse the alias before
+    # any vptr write or release; distinct pointers and a
+    # null field stay legitimate.
+    def _identity(field):
+        if type(field) is int:
+            return ("int", field & MASK64)
+        if type(field) is str:
+            return ("str", field)
+        return ("id", id(field))
+    if release_48 and release_38 and \
+            _identity(field_48) == _identity(field_38):
+        raise ValueError(
+            "field_48 and field_38 alias one pointer")
     sub.vptr = DERIVED_TABLE
     if release_48:
         # The released fields are qword pointers: a wide or
