@@ -157,6 +157,19 @@ def run(first_object, second_object, third_value, fourth_struct,
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
+    # Validate the lookup result (and the callees its arm will
+    # need) before the destructive teardown below: a malformed
+    # result used to be refused only after every node was
+    # disposed and the struct reset, so the error path had
+    # already destroyed the chain it was refusing over.
+    _lookup = _null_to_none(lookup_result)
+    if _lookup is not None:
+        _exact_shape(_lookup, LookupResult, "lookup result")
+        if _exact(_lookup.field28, "field28", MASK64) != 0:
+            _callable(dispatch, "dispatch")
+            if _exact(_lookup.first_byte, "first byte", 0xFF) == 0:
+                _callable(acquire, "acquire")
+                _callable(release, "release")
 
     node = _null_to_none(fourth_struct.head)
     torn_down = set()
