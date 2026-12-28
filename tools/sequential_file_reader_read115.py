@@ -357,6 +357,13 @@ def make_status(code=0, subcode=0, severity=0, retryable=0, data_loss=0,
     """An IOStatus as the callee returns it: code (u16 @+0), subcode
     (u8 @+2), severity (u8 @+3), retryable (u8 @+4), data_loss (u8
     @+5), scope (u8 @+6), state_ (bytes @+8, None == null)."""
+    for _name, _value, _limit in (("code", code, 0xffff), ("subcode", subcode, 0xff),
+            ("severity", severity, 0xff), ("retryable", retryable, 0xff),
+            ("data_loss", data_loss, 0xff), ("scope", scope, 0xff)):
+        if type(_value) is not int or not 0 <= _value <= _limit:
+            raise ValueError("make_status %s out of width" % _name)
+    if state is not None and type(state) is not bytes:
+        raise ValueError("make_status state must be exact bytes or None")
     return {"code": code, "subcode": subcode, "severity": severity,
             "retryable": retryable, "data_loss": data_loss,
             "scope": scope,
