@@ -74,7 +74,7 @@ def main() -> None:
         s, e = enclosing(site)
         note = ANALYSED.get(site, PRIOR.get(site, "not individually analysed"))
         rows.append(f"{site:#x}\t{TARGET:#x}\t{s:#x}..{e:#x}\t{note}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     literals = [
         "address\tbytes\tmeaning",
@@ -84,7 +84,7 @@ def main() -> None:
         "0x6506dc0\t-\tMutableDBOptions OptionTypeInfo map, 19 entries (#4237)",
         "0x6506d80\t-\tDBOptions (ImmutableDBOptions) OptionTypeInfo map, 81 entries (#4237)",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n", encoding="utf-8")
 
     frames_out = [
         "function\tfde_start\tfde_end",
@@ -92,7 +92,7 @@ def main() -> None:
         "0x6099ce0\t0x6099ce0\t0x6099e34",
         "0x6099790\t0x6099790\t0x6099cad",
     ]
-    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
+    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n", encoding="utf-8")
     print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt")
 
 
