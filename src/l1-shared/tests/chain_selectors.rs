@@ -170,3 +170,40 @@ fn gate_record_comparison_rejects_an_inverted_or_shifted_gate() {
     assert!(!gated_model_matches(&GATE_RECORDS.replacen("\"cmp_imm\": 3", "\"cmp_imm\": 2", 1)));
     assert!(!gated_model_matches(&GATE_RECORDS.replacen("\"cmp_imm\": 3", "\"cmp_imm\": 0", 2)));
 }
+
+/// The cold replay runs the #115 Once and BTreeSet code through publication.
+#[test]
+fn published_keys_and_both_gated_loops_match_node_115() {
+    const KEYS: &str = include_str!(
+        "../../../research/work-items/RE-010-node115-chain-ext-address-sets/cold-keys.tsv"
+    );
+    let mut rows = KEYS.lines().skip(1);
+    for entry in ["0x46f3fc0", "0x46f40b0", "0x2aeb90a", "0x2cb6f2a"] {
+        let gated = matches!(entry, "0x2aeb90a" | "0x2cb6f2a");
+        for tag in 1..=3 {
+            let chain = ChainKind::from_byte(tag).unwrap();
+            let keys: &[Address] = match entry {
+                "0x46f3fc0" => chain_addresses(chain).unwrap(),
+                "0x46f40b0" => chain_wrapper_addresses(chain).unwrap(),
+                _ if tag == 3 => gated_tag3_addresses(chain).unwrap(),
+                _ => {
+                    assert_eq!(gated_tag3_addresses(chain), None);
+                    continue;
+                }
+            };
+            for (i, key) in keys.iter().enumerate() {
+                let expected = format!("{entry}\t{tag}\t{i}\t{}", hex(key));
+                assert_eq!(rows.next(), Some(expected.as_str()));
+                if gated {
+                    assert_eq!(is_gated_tag3_address(chain, key), Some(true));
+                    for byte in 0..20 {
+                        let mut neighbor = *key;
+                        neighbor[byte] ^= 1;
+                        assert_eq!(is_gated_tag3_address(chain, &neighbor), Some(false));
+                    }
+                }
+            }
+        }
+    }
+    assert!(rows.next().is_none());
+}

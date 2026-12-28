@@ -1,0 +1,74 @@
+RE-012 #3927 synchronous RPC reply. Linux x86-64, node #115, static only. Base 8631a4cd44244c030c5a8043e105f34aa9ce6279
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 871,
+   "bytes": 697275,
+   "compared": 871,
+   "raw_equal": 871,
+   "compared_bytes": 697275
+  },
+  "B own-location": {
+   "functions": 12,
+   "bytes": 131858,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-majority": {
+   "functions": 14,
+   "bytes": 226391,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-upward": {
+   "functions": 3,
+   "bytes": 21102,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-node-runtime-callers": {
+   "functions": 1,
+   "bytes": 40220,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 900,
+  "bytes": 1076626,
+  "compared": 871,
+  "raw_equal": 871,
+  "normalized_only": 0,
+  "compared_bytes": 697275
+ }
+}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/verify.py
+{
+ "rows": 901,
+ "counted": {
+  "functions": 900,
+  "bytes": 1076626
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "former_private_callee_holds": true,
+  "drop_one_B_seed_breaks_C": true,
+  "own_type_serde_right_type_holds": true,
+  "own_type_serde_wrong_type_rejected": true,
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/checks.py
+closure FDEs 99 {'A': 68, 'B': 29, 'absent': 2}
+  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
+  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
+A windows whose owners.tsv proved owner is not node-runtime 15 1712
+  13 572 ('component:foundation', 'copy')
+  2 1140 ('sysroot:core', 'drop-slot')

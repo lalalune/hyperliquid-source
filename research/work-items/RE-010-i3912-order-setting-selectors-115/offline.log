@@ -1,0 +1,51 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+104 kkk 0x46b79c0 TwapSettings 0x7db5f1 10 slots
+106 mmm 0x46af290 TrailingStopSettings 0x7db54d 10 slots
+0x5fe17c 0x7d9958 114 slots, 7 distinct targets
+0x5fe344 0x7d9b20 114 slots, 114 distinct targets
+104 kkk TwapSettings 0x28e59c0 outer tag 124
+106 mmm TrailingStopSettings 0x28dcd10 outer tag 126
+TwapSettings 0x28e59c0 +0x8a to 0x1e20d90
+TwapSettings 0x28e59c0 +0xe9 to 0x1defb40
+TwapSettings 0x46b79c0 +0x8a to 0x3fb87b0
+TwapSettings 0x46b79c0 +0xe9 to 0x3f7b020
+TrailingStopSettings 0x28dcd10 +0x8a to 0x1e1fa60
+TrailingStopSettings 0x28dcd10 +0xe9 to 0x1defb40
+TrailingStopSettings 0x46af290 +0x8a to 0x3fb6e50
+TrailingStopSettings 0x46af290 +0xe9 to 0x3f7b020
+104 TwapSettings 124 0x2872b10 0x21ce170 0x1ff8550 0x286d3a0 0x1fa3870
+106 TrailingStopSettings 126 0x2872b10 0x21cd3c0 0x2002ff0 0x2878aa0 0x1fa5540
+104 TwapSettings 124 0x2874ae0 0x21cdd40 0x20001a0 0x286d8d0 0x1fa9f70
+106 TrailingStopSettings 126 0x2874ae0 0x21cd310 0x2005780 0x2878d90 0x1fa6720
+104 TwapSettings 124 0x4684ce0 0x3b2a1e0 0x397d860 0x4683770 0x39521e0
+106 TrailingStopSettings 126 0x4684ce0 0x3b28b10 0x397d520 0x468dcf0 0x3941a00
+104 TwapSettings 124 0x4689590 0x3b29020 0x397a170 0x4683480 0x39442e0
+106 TrailingStopSettings 126 0x4689590 0x3b281e0 0x39711c0 0x468d7c0 0x394c670
+104 TwapSettings 124 0x5350ba0 0x579c580 0x569d800 0x534e360 0x567f880
+106 TrailingStopSettings 126 0x5350ba0 0x579bf40 0x569c310 0x5355e10 0x5681f90
+StrRead
+0x1defb40 TwapSettings or TrailingStopSettings 414 8 exact unwind {'extent': 2, 'match': 3}
+0x1e1fa60 TrailingStopSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x1e20d90 TwapSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x1fa3870 TwapSettings 879 34 exact unwind {'match': 17, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x1fa5540 TrailingStopSettings 879 34 exact unwind {'match': 17, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x1fa6720 TrailingStopSettings 735 28 exact unwind {'match': 13, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x1fa9f70 TwapSettings 735 28 exact unwind {'match': 13, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x3941a00 TrailingStopSettings 735 28 exact unwind {'match': 13, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x39442e0 TwapSettings 879 34 exact unwind {'match': 17, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x394c670 TrailingStopSettings 879 34 exact unwind {'match': 17, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x39521e0 TwapSettings 735 28 exact unwind {'match': 13, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x3f7b020 TwapSettings or TrailingStopSettings 414 8 exact unwind {'extent': 2, 'match': 3}
+0x3fb6e50 TrailingStopSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x3fb87b0 TwapSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x567f880 TwapSettings 879 34 exact unwind {'match': 17, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+0x5681f90 TrailingStopSettings 879 34 exact unwind {'match': 17, '_rjem_sdallocx': 2, '_Unwind_Resume': 1}
+totals {'size': 10322, 'fixed': 8834, 'fields': 372, 'slots': 646, 'raw': 8961, 'methods': 34} function operands {'extent': 12, 'match': 176, '_rjem_sdallocx': 20, '_Unwind_Resume': 10} swaps 16
+SliceRead
+0x1defb40 TwapSettings or TrailingStopSettings 414 8 exact unwind {'extent': 2, 'match': 3}
+0x1e1fa60 TrailingStopSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x1e20d90 TwapSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x3f7b020 TwapSettings or TrailingStopSettings 414 8 exact unwind {'extent': 2, 'match': 3}
+0x3fb6e50 TrailingStopSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+0x3fb87b0 TwapSettings 320 10 exact unwind {'extent': 2, 'match': 4}
+totals {'size': 2108, 'fixed': 1884, 'fields': 56, 'slots': 96, 'raw': 1896, 'methods': 4} function operands {'extent': 12, 'match': 22} swaps 6

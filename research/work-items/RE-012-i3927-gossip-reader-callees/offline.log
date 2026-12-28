@@ -1,0 +1,28 @@
+Linux x86-64 offline, Rust 1.95.0, Python 3.12.3. Selected output.
+Neither the linked probes nor the node ran. An earlier draft exchanged
+a GOT and a direct relocation, leading to a missing-slot error. The
+test now exchanges two references of the same kind and checks both.
+Vendored crates produced cfg warnings. The stand-ins also have unused fields.
+A trial using usize throughout the read limit changed the RPC task from
+5096 to 5026 bytes and the reader from 3732 to 3769. Both were rejected.
+An initial fresh run failed direct.tsv comparison. Four direct counts
+and one nested count changed in the next path diagnostic. Only raw
+linked counts moved. Remapping path strings alone was insufficient.
+Two private, fixed-layout rebuilds agreed from different outer paths.
+
+test all_seven_messages ... ok
+test error_from_writer_reaches_the_caller ... ok
+two wrong Rust formatters rejected
+gossip-rpc 46 pairs 95 references 22 external allocator references
+31 -> 36 equal outside fields
+gains 1293 bytes 1128 raw 1081 fixed
+1081 fixed byte changes and exchanged task+2454 / task+3201 reference rejected
+seven switch permutations and 199 corrupted text bytes rejected
+18 nested pairs 36 references
+nv-reader 44 pairs 68 references 6 external allocator references
+35 -> 36 equal outside fields
+gains 416 bytes 383 raw 372 fixed
+372 fixed byte changes and exchanged reader+2298 / reader+457 reference rejected
+8 nested pairs 22 references
+direct.tsv 02b73642d175e458ec710f6ea3c1e5a3a97e201032a69791b704dbe9eddbfa6f
+nested.tsv 29dca3ba36c43dc30bcb7d4bdad30e73403bdf0ab2730209529e4b1bdde4ec82
