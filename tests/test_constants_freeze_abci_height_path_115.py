@@ -37,6 +37,8 @@ class FreezeAbciHeightPathTests(unittest.TestCase):
         cls.sha = hashlib.sha256(data).hexdigest()
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-freeze-abci-height-path/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'lib.rs', 'object.bin', 'offline.log', 'rebuild.py', 'records.json'])
         lines = [x for x in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if x.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
