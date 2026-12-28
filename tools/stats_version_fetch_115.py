@@ -80,9 +80,9 @@ def _is_null_qword(value):
 
 
 def _exact(value, name, mask=MAX_U64):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & mask
+    if type(value) is not int or not 0 <= value <= mask:
+        raise ValueError("%s must be an exact integer in native width" % name)
+    return value
 
 
 def _bytes(value, name):
@@ -152,7 +152,8 @@ def select_key(mode):
     # enum value never chose.
     if type(mode) is not int:
         return None, Status(INVALID_ARGUMENT, 0, INVALID_MODE_MESSAGE)
-    mode &= (1 << 32) - 1
+    if not 0 <= mode < (1 << 32):
+        return None, Status(INVALID_ARGUMENT, 0, INVALID_MODE_MESSAGE)
     if mode == 0:
         return b"", None
     if mode == 1:
