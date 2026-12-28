@@ -40,8 +40,8 @@ def build():
         for src in MODULES:
             (path / src.name).write_bytes(src.read_bytes())
         # Keep the original calls live so shared read cleanup stays out of line.
-        base = BASE.read_text().replace("fn main()", "fn baseline()")
-        (path / "model.rs").write_text(base + (HERE / "receipt.rs").read_text())
+        base = BASE.read_text(encoding="utf-8").replace("fn main()", "fn baseline()")
+        (path / "model.rs").write_text(base + (HERE / "receipt.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run([*flags, "--crate-name=node115_block_number_text", "--crate-type=rlib",
                         NUMBER], cwd=path, check=True)
         subprocess.run([*flags, "-C", "overflow-checks=yes", "-C", "codegen-units=1",
