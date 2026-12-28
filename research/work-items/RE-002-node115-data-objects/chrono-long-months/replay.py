@@ -79,9 +79,9 @@ class Comparison:
 
     def inputs(self):
         rows = {r[0]: r for r in (line.split() for line in
-                Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:])}
+                Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:])}
         def prior(directory):
-            result = json.loads((HERE.parent/directory/"records.json").read_text())
+            result = json.loads((HERE.parent/directory/"records.json").read_text(encoding="utf-8"))
             assert result["node115"] == SHA
             return result
         for w, s in zip(prior("chrono-ordinal")["windows"],
@@ -111,7 +111,7 @@ class Comparison:
         self.data.extend(data)
 
     def finish(self, directory, info, wrong):
-        (directory/"linked.hex").write_text(self.data.hex()+"\n")
+        (directory/"linked.hex").write_text(self.data.hex()+"\n", encoding="utf-8")
         print(json.dumps(dict(node115=SHA, builds=2, **info, traces=self.traces,
                               windows=self.windows, unique_bytes=len(self.data),
                               rejected_flips=2*len(self.windows), wrong_rela=wrong.hex()), indent=2))
