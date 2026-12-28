@@ -16,7 +16,7 @@ import engine  # noqa: E402
 
 
 def select():
-    starts, shards = {int(a, 16) for a in json.loads((HERE / "windows.json").read_text())}, engine.shards
+    starts, shards = {int(a, 16) for a in json.loads((HERE / "windows.json").read_text(encoding="utf-8"))}, engine.shards
 
     def chosen():
         for path, doc in shards():
