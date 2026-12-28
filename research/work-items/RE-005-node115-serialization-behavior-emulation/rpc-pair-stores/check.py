@@ -45,7 +45,7 @@ def bodies(extra=()):
     windows = {}
     for file in ("fp-transport", "fp-serialization"):
         path = Path("research/byte-windows") / (file+".json")
-        windows.update({w["start"]: w for w in json.loads(path.read_text())["windows"]})
+        windows.update({w["start"]: w for w in json.loads(path.read_text(encoding="utf-8"))["windows"]})
     pending = rpc.visited.copy()
     for start in entries:
         _, end = rpc.img.exact_fde(start)
