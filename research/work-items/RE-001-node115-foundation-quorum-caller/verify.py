@@ -34,7 +34,7 @@ def location(build, section):
     start = offset + addend
     path = build.data[name][start:start + length].decode()
     require(path == str(HERE.relative_to(HERE.parents[2]) / "caller.rs"), "source path")
-    require((HERE / "caller.rs").read_text().splitlines()[line - 1][col - 1:].startswith(
+    require((HERE / "caller.rs").read_text(encoding="utf-8").splitlines()[line - 1][col - 1:].startswith(
         "fold::compare_weights("), "source location")
     return [path, line, col]
 
@@ -126,6 +126,6 @@ if __name__ == "__main__":
                               ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text() == content, f"changed {filename}")
+            require(path.read_text(encoding="utf-8") == content, f"changed {filename}")
