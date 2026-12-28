@@ -332,7 +332,7 @@ def analyze(data=None):
     store_records = []
     for st in stores:
         rows = rows_of(st["fde"])
-        src = st["src"].strip().lstrip("%")
+        src = st["src"].strip().removeprefix("%")
         writers = _last_writes(rows, src, st["site"]) if src in {
             "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp",
             "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
