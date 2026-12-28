@@ -67,10 +67,10 @@ def build(before=False):
             (d / src).write_bytes((HERE / src).read_bytes())
         if before:
             path = d / "construct.rs"
-            original = path.read_text()
+            original = path.read_text(encoding="utf-8")
             first = original.index("let priority = ")
             last = original.index("(*c.oid", first)
-            path.write_text(original[:first] + (HERE / "before.inc").read_text() + original[last:])
+            path.write_text(original[:first] + (HERE / "before.inc").read_text(encoding="utf-8") + original[last:], encoding="utf-8")
         for cmd in (LIB, DRIVER):
             run(cmd, d)
         symbols = {}
