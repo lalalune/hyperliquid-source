@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Replay a static node115 retry poll-state evidence packet; never execute it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -47,7 +58,7 @@ def check_body(body):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     anchors = {
         0x2a6414c: ('movzx', 'eax, byte ptr [rsi + 0x195]'),
         0x2a64166: ('jmp', 'rax'),
@@ -127,7 +138,7 @@ def produce(data=None):
     decoded_owner = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(owner_body, owner['start']))
     if sum(i.size for i in decoded_owner) != len(owner_body):
         raise ValueError('Caller owner decode incomplete')
-    caller_ins = {i.address: (i.mnemonic, i.op_str) for i in decoded_owner}
+    caller_ins = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (decoded_owner))
     caller_anchors = {
         0x2aebde4: ('lea', 'r13, [rbx + 0xae8]'),
         0x2aebdeb: ('lea', 'rdi, [rsp + 0x350]'),
