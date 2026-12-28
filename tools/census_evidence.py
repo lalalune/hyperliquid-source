@@ -278,7 +278,10 @@ def _own_measurements(root, registry, prefix):
     own = {w['id']: w for w in _windows(root, registry) if w['id'].startswith(prefix)}
     result = set()
     waves = Path(root) / 'research/work-items'
+    root_resolved = Path(root).resolve()
     for file in sorted([*waves.glob('*relocations-wave*/comparison.json'), *waves.glob('*relocations-wave*/previous.json')]):
+        if not file.resolve().is_relative_to(root_resolved):
+            continue
         data = file.read_bytes()
         if prefix.encode() not in data:
             continue
