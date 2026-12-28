@@ -34,9 +34,9 @@ def _qword(value, label):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the qword in the object,
     # and a float/str spelling would fault raw in the mask.
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > MASK:
         raise ValueError("%s must be an integer qword" % label)
-    return value & MASK
+    return value
 
 
 def _need(obj, cls, label):
