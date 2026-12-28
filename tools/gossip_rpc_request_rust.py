@@ -18,7 +18,7 @@ def main():
  # the mutant loop after the opt0/opt3 profiles, so a drifted binding
  # stranded a partial output and every retry failed with
  # FileExistsError even after the source was fixed.
- raw=(C/'lib.rs').read_text()
+ raw=(C/'lib.rs').read_text(encoding="utf-8")
  mutations={
   'swap-fields':('Ok(Request::Variant0 { first, second })','Ok(Request::Variant0 { first: second, second: first })'),
   'swap-unit':('1 => Ok(Request::Variant1)','1 => Ok(Request::Variant2)'),
@@ -36,7 +36,7 @@ def main():
   if ok and q.returncode: raise RuntimeError(name+': '+q.stderr.decode(errors='replace'))
   return q
  target=a.binary.read_bytes();frozen=oracle.validate(a.binary)
- rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
+ rows=[line.split('\t') for line in (C/'cases.tsv').read_text(encoding="utf-8").splitlines()]
  inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
  # Validate the binary, frozen cases and compiler before creating
