@@ -19,6 +19,17 @@ binary-wide census starts from a raw byte scan of .text (a superset
 of every instruction-boundary reference) and validates each candidate
 against the decoded rows of its containing FDE.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -243,7 +254,7 @@ def _last_writer(rows, reg, before, window=16):
 
 def _bindings(rows, call, regs=('rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9'),
               window=16):
-    return {reg: _last_writer(rows, reg, call, window) for reg in regs}
+    return strict_dict_comp(((reg), (_last_writer(rows, reg, call, window))) for reg in (regs))
 
 
 def _slot_refs_all(rows):
@@ -439,7 +450,7 @@ FROZEN = {'gate_rows': {'70580112': ['4157', 'push   %r15'], '70580114': ['4156'
 
 
 def _pins(mapping):
-    return {int(a): tuple(v) for a, v in mapping.items()}
+    return strict_dict_comp(((int(a)), (tuple(v))) for a, v in (mapping.items()))
 
 
 def _flag_of(binding):
@@ -492,8 +503,7 @@ def analyze(data):
     gate_rows = _decode(data, secs, *GATE)
     _check_pins(gate_rows, _pins(FROZEN['gate_rows']), 'gate callee')
     gate_refs = _slot_refs_all(gate_rows)
-    gate_slot_calls = {_hx(a): _hx(t) for a, (k, t) in sorted(gate_refs.items())
-                       if k == 'call'}
+    gate_slot_calls = strict_dict_comp(((_hx(a)), (_hx(t))) for a, (k, t) in (sorted(gate_refs.items())) if (k == 'call'))
     if gate_slot_calls != {'0x434f7f3': _hx(DIV_SLOT),
                            '0x434f8ee': _hx(TRAP_SLOT),
                            '0x434f8fb': _hx(TRAP_SLOT)}:
@@ -538,8 +548,7 @@ def analyze(data):
         'arg_forward': stub_rows[0x1680C14][1],
         'fmt_ptr': _hx(fmt_ptr), 'fmt_len': fmt_len,
         'fmt': fmt_text.decode('utf-8'),
-        'slot_calls': {_hx(a): _hx(t) for a, (k, t) in sorted(stub_refs.items())
-                       if k == 'call'},
+        'slot_calls': strict_dict_comp(((_hx(a)), (_hx(t))) for a, (k, t) in (sorted(stub_refs.items())) if (k == 'call')),
         'byte_after_body': _section_bytes(
             data, secs, STUB[1], STUB[1] + 1).hex(),
     }
@@ -569,7 +578,7 @@ def analyze(data):
     if {f'{s:x}-{fdes[s][0]:x}' for s in groups} \
             != set(FROZEN['census_digests']):
         raise PacketError('census FDE set drift')
-    family_by_range = {(BODIES[n][0], BODIES[n][1]): n for n in FAMILY}
+    family_by_range = strict_dict_comp((((BODIES[n][0], BODIES[n][1])), (n)) for n in (FAMILY))
     decoded = {}
     census = {}
     flag_counts = {'0': 0, '1': 0, 'register': 0, 'unknown': 0}
@@ -688,9 +697,8 @@ def generate(data, out_dir):
 def _verify():
     with tempfile.TemporaryDirectory() as tmp:
         generate((ROOT / 'artifacts/node/115/hl-node').read_bytes(), tmp)
-        generated = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
-    committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
-                 if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
+        generated = strict_dict_comp(((p.name), (p.read_bytes())) for p in (Path(tmp).iterdir()))
+    committed = strict_dict_comp(((p.name), (p.read_bytes())) for p in (PACKET_DIR.iterdir()) if (p.name != 'README.md' and p.name != 'MANIFEST.sha256'))
     ok = generated == committed
     print(json.dumps({'matches': ok, 'packet': 'RE-006-node115-gate-callee'}))
     return 0 if ok else 1
