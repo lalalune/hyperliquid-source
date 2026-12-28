@@ -919,7 +919,7 @@ class Tracker:
             raise ValueError("event bits are not exact")
         event = {"site": hx(site), "kind": kind,
                  "word": value[0] if value else None}
-        event.update(kw)
+        event.update(_json_value(kw))
         key = json.dumps(event, sort_keys=True)
         if key not in self._seen_events:
             self._seen_events.add(key)
