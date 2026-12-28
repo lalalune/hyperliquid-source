@@ -52,7 +52,7 @@ def main():
     forms, cgus = sys.argv[1].split(","), sys.argv[2].split(",")
     config = v.load_config()
     crate = ROOT / config["crate"]
-    main_rs = (crate / "main.rs").read_text()
+    main_rs = (crate / "main.rs").read_text(encoding="utf-8")
     a = main_rs.index("        let score =")
     b = main_rs.index("            .collect()", a)
     target = v.Target()
@@ -63,11 +63,11 @@ def main():
                 shutil.rmtree(temp, ignore_errors=True)
                 shutil.copytree(crate, temp)
                 body = FORMS[form] or main_rs[a:b]
-                (temp / "main.rs").write_text(main_rs[:a] + body + main_rs[b:])
-                toml = (temp / "Cargo.toml").read_text()
+                (temp / "main.rs").write_text(main_rs[:a] + body + main_rs[b:], encoding="utf-8")
+                toml = (temp / "Cargo.toml").read_text(encoding="utf-8")
                 if "codegen-units = 14\n" not in toml:
                     raise SystemExit("unexpected Cargo.toml profile")
-                (temp / "Cargo.toml").write_text(toml.replace("codegen-units = 14\n", f"codegen-units = {cgu}\n", 1))
+                (temp / "Cargo.toml").write_text(toml.replace("codegen-units = 14\n", f"codegen-units = {cgu}\n", 1), encoding="utf-8")
                 funcs = v.build(temp)
                 print(f"== form {form} recon codegen-units {cgu}")
                 for item in config["windows"]:
