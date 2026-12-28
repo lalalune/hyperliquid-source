@@ -124,6 +124,19 @@ def owner_sequence_teardown(holders):
             type(key) is not int for key in holders):
         raise ValueError(
             "holders must be an exact dict keyed by routine address")
+    # The same holder object for two routines would free every
+    # chunk and the inner twice; refuse the alias before any pass
+    # consumes a slot range.
+    seen_holders = set()
+    for routine in OWNER_SEQUENCE:
+        if routine in holders:
+            holder = holders[routine]
+            if holder is not None and not (type(holder) is int
+                                           and holder & MASK64 == 0):
+                if id(holder) in seen_holders:
+                    raise ValueError(
+                        "same holder supplied for two routines")
+                seen_holders.add(id(holder))
     ops = []
     for routine in OWNER_SEQUENCE:
         # A missing routine (or a non-mapping holders) crashed
