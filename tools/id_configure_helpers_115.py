@@ -205,11 +205,14 @@ def nullchecked_entry(object_is_null, map_empty):
 
     Returns (status, forwarded_to_slot9).
     """
-    _require_fields('NULL_OBJECT_CODE', 'NULL_OBJECT_MESSAGE', 'Status', '_exact_bool')
+    _require_fields('Status', '_exact_bool')
     if _exact_bool(object_is_null, "object_is_null"):
         if _exact_bool(map_empty, "map_empty"):
             return Status(0), False
-        return Status(NULL_OBJECT_CODE, NULL_OBJECT_MESSAGE), False
+        # Pin the kInvalidArgument code/message as literals: rebound
+        # module constants must not turn the null-object refusal
+        # into a kOk status.
+        return Status(4, "Cannot configure null object "), False
     return Status(0), True
 
 
