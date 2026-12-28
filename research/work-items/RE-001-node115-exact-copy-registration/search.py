@@ -73,7 +73,7 @@ def own_ids():
     key = tuple((st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
                 if p.exists() and (st := p.stat()) else None for p in paths)
     if own_ids.cache[0] != key:
-        own_ids.cache = key, {w['id'] for p in paths if p.exists() for w in json.loads(p.read_text())['windows']}
+        own_ids.cache = key, {w['id'] for p in paths if p.exists() for w in json.loads(p.read_text(encoding="utf-8"))['windows']}
     return own_ids.cache[1]
 
 
@@ -107,7 +107,7 @@ def live(rows):
 
 def recorded(group):
     path = HERE / f'{group}.json'
-    return json.loads(path.read_text())['records'] if path.exists() else []
+    return json.loads(path.read_text(encoding="utf-8"))['records'] if path.exists() else []
 
 
 REUSED = re.compile(r'twin|duplicate|\bcop(?:y|ies)\b|reused|xcopy|dcopy', re.I)
@@ -147,7 +147,7 @@ class Sources:
         if not ref:
             return []
         if ref['path'] not in self.docs:
-            self.docs[ref['path']] = json.loads((ROOT / ref['path']).read_text())
+            self.docs[ref['path']] = json.loads((ROOT / ref['path']).read_text(encoding="utf-8"))
         v = self.docs[ref['path']]
         for k in ref['pointer']:
             v = v[k]
@@ -321,7 +321,7 @@ def search(whole):
            'strict': strict, 'differing': differing, 'rejected': rejected}
     (ROOT / 'work').mkdir(exist_ok=True)
     if not whole:
-        CANDIDATES.write_text(json.dumps(doc) + '\n')
+        CANDIDATES.write_text(json.dumps(doc) + '\n', encoding="utf-8")
     for k in ('strict', 'differing', 'rejected'):
         print(k, len(doc[k]), sum(r['end'] - r['start'] for r in doc[k]))
     print('registry windows', len(windows), 'unregistered FDEs of at least', MIN, 'bytes', doc['unregistered_fdes'])
@@ -403,13 +403,13 @@ def taken_by_others(own=None):
 def refreshed(group):
     """Live windows of GROUP that another packet refreshed in place (its own evidence, same id): kept as they are."""
     rel = f'{REL}/{group}.json'
-    return {w['start']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows'] if w['evidence'] != rel}
+    return {w['start']: w for w in json.loads((ROOT / SHARDS[group]).read_text(encoding="utf-8"))['windows'] if w['evidence'] != rel}
 
 
 def write(group, out, kept):
     """Write GROUP.json and its shard from out['records']; a window in kept replaces the record's own."""
     path = HERE / f'{group}.json'
-    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding="utf-8")
     rel = f'{REL}/{group}.json'
     windows = []
     for i, r in enumerate(out['records']):
@@ -427,14 +427,14 @@ def write(group, out, kept):
             'boundary_basis': 'Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified',
             'evidence': rel, 'relocations': {'path': rel, 'pointer': ['records', i, 'relocations']}})
     (ROOT / SHARDS[group]).write_text(
-        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False) + '\n')
+        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return path, rel
 
 
 def refill(group):
     """--fill: fill the operand fields of the registered records; drop records another packet has registered since."""
-    doc = json.loads((HERE / f'{group}.json').read_text())
-    shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows']}
+    doc = json.loads((HERE / f'{group}.json').read_text(encoding="utf-8"))
+    shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text(encoding="utf-8"))['windows']}
     # A copy that changed group has its window in the other shard, so only the windows of this group are its own here.
     free = taken_by_others(shard)
     kept = refreshed(group)
@@ -456,16 +456,16 @@ def refill(group):
     fill(group, rows, Image(), kept)
     doc['records'], doc['summary'] = rows, totals(rows)
     path, rel = write(group, doc, kept)
-    reg = json.loads(REG.read_text())
+    reg = json.loads(REG.read_text(encoding="utf-8"))
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
     reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
-    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print(group, {k: doc['summary'][k] for k in ('windows', 'bytes', 'raw_equal_bytes', 'raw_equal_windows')},
           'filled windows', sum('filled_fields' in r for r in live(rows)), 'fields', sum(len(r.get('filled_fields', ())) for r in live(rows)))
 
 
 def register(group):
-    doc = json.loads(CANDIDATES.read_text())
+    doc = json.loads(CANDIDATES.read_text(encoding="utf-8"))
     # Other packets register windows all the time: drop what they took since the search.
     free = taken_by_others()
     # A copy that another packet refreshed in place stays in its group, even if the search now lists it in this one.
@@ -489,16 +489,16 @@ def register(group):
            'registered_elsewhere_since_search': [r['start'] for r in doc[group] if not free(r)],
            'summary': totals(rows), 'records': rows, 'rejected': rejected}
     path, rel = write(group, out, kept)
-    reg = json.loads(REG.read_text())
+    reg = json.loads(REG.read_text(encoding="utf-8"))
     gone = {r['replaces_mismatch'] for r in live(rows) if 'replaces_mismatch' in r}
     assert all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
-               for w in json.loads((ROOT / s).read_text())['windows']), 'a replaced window lives in a shard'
+               for w in json.loads((ROOT / s).read_text(encoding="utf-8"))['windows']), 'a replaced window lives in a shard'
     reg['windows'] = [w for w in reg['windows'] if w['id'] not in gone]
     if SHARDS[group] not in reg['shards']:
         reg['shards'].append(SHARDS[group])
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
     reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
-    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
 
 
@@ -508,7 +508,7 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name', 'recorded-move'
     Only records that one of rules places, or placed before, change. The others keep the owner of the last
     --register, so a newer registry does not move them silently."""
     path, rel, shard = HERE / f'{group}.json', f'{REL}/{group}.json', ROOT / SHARDS[group]
-    doc, reg, out = json.loads(path.read_text()), json.loads(REG.read_text()), json.loads(shard.read_text())
+    doc, reg, out = json.loads(path.read_text(encoding="utf-8")), json.loads(REG.read_text(encoding="utf-8")), json.loads(shard.read_text(encoding="utf-8"))
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
                and w['id'] not in own_ids()]
     owners = Owners(Image(), windows, [r['start'] for r in live(doc['records'])])
@@ -538,10 +538,10 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name', 'recorded-move'
         if old != (r['component'], dependency):
             print(hex(r['start']), old, '->', (r['component'], dependency), r['owner_rule'])
     doc['summary'] = totals(doc['records'])
-    path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
-    shard.write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
+    shard.write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
-    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print(group, doc['summary']['by_owner_rule'])
 
 
@@ -551,13 +551,13 @@ WITHHELD = ('RE-010-i3912-direct-action-serializers', 'RE-010-i3912-direct-actio
 
 def withheld():
     """Where each rule_h_withheld entry of the four RE-010 packets stands in the last --search."""
-    doc = json.loads(CANDIDATES.read_text())
+    doc = json.loads(CANDIDATES.read_text(encoding="utf-8"))
     state = {r['start']: k for k in ('strict', 'differing', 'rejected') for r in doc[k]}
     known = {w['start']: w['end'] for w in load_registry(ROOT)['windows']
              if w['target'] == 'node115' and w['id'] not in own_ids()}
     seen = {}
     for name in WITHHELD:
-        rows = json.loads((ROOT / 'research/work-items' / name / 'records.json').read_text())['rule_h_withheld']
+        rows = json.loads((ROOT / 'research/work-items' / name / 'records.json').read_text(encoding="utf-8"))['rule_h_withheld']
         count = Counter()
         for r in rows:
             s, e = int(r['start'], 16), int(r['end'], 16)
@@ -603,7 +603,7 @@ def check(group):
     """Returns the number of records and negative controls; raises on the first disagreement."""
     im, so = Image(), Sources()
     cmp = Compare(im)
-    doc = json.loads((HERE / f'{group}.json').read_text())
+    doc = json.loads((HERE / f'{group}.json').read_text(encoding="utf-8"))
     kept = refreshed(group)
     controls, gone, moves = 0, 0, recorded_moves()
     first = sorted(s for s in FROZEN if s in {r['start'] for r in doc['records']})
