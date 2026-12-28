@@ -5,6 +5,17 @@ Decodes the helper bodies from the node #115 image bytes, executes them in a
 private integer x86-64 interpreter and compares every result with an
 independent arithmetic model.  The node binary itself is never executed.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -589,7 +600,7 @@ class Rng:
         return v & ((1 << n) - 1)
 
     def below(self, n):
-        return self.bits(n.bit_length() + 8) % n
+        return self.bits(strict_bit_length((n)) + 8) % n
 
     def pick(self, seq):
         return seq[self.next() % len(seq)]
@@ -601,7 +612,7 @@ def gen_modulus(rng, width):
         p = rng.bits(width) | (1 << (width - 1)) | 1
     elif style < 9:
         p = rng.bits(width - rng.next() % 70) | 1
-        p |= 1 << (p.bit_length() - 1) if p.bit_length() > 2 else 0
+        p |= 1 << (strict_bit_length((p)) - 1) if strict_bit_length((p)) > 2 else 0
     else:
         p = rng.pick((3, 5, 7, (1 << 64) + 13, (1 << 128) - 159, (1 << (width - 1)) + 1, (1 << width) - 189 if width == 256 else (1 << width) - 317))
     return p | 1
@@ -609,7 +620,7 @@ def gen_modulus(rng, width):
 
 def gen_element(rng, p):
     style = rng.next() % 10
-    edges = (0, 1, 2, p - 1, p - 2, (p - 1) // 2, (p + 1) // 2, (1 << (p.bit_length() - 1)) % p, p // 3)
+    edges = (0, 1, 2, p - 1, p - 2, (p - 1) // 2, (p + 1) // 2, (1 << (strict_bit_length((p)) - 1)) % p, p // 3)
     if style < 5:
         return rng.below(p)
     if style < 8:
