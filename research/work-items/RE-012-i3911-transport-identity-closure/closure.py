@@ -135,29 +135,29 @@ class World:
         with lzma.open(AUDIT, 'rt') as f:
             self.audit = {(int(r['window'], 16), int(r['field'])): 'differs' if r['basis'] == BORROWED else r['class'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
                           if r['component'] == COMPONENT}
-        for w in json.loads(CONTENTS.read_text())['windows']:
+        for w in json.loads(CONTENTS.read_text(encoding="utf-8"))['windows']:
             for x in w['fields']:
                 key = int(w['start'], 16), x['offset']
                 if self.audit.get(key) not in (*KNOWN, 'differs'):
                     self.audit[key] = x['class']
-        for w in json.loads(BUILD_MODE_CELL.read_text())['windows']:
+        for w in json.loads(BUILD_MODE_CELL.read_text(encoding="utf-8"))['windows']:
             for off in w['operands']:
                 self.audit[int(w['start'], 16), off] = 'equal'
         for r in table(STATICS_OTHERS):
             if r['compare result'] == 'equal outside fields':
                 self.audit[int(r['function'], 16), int(r['field'])] = 'equal'
         self.bindings = {(int(r['function'], 16), int(r['field'])): (r['dest'], r['proof']) for r in table(BINDINGS) if r['proof'] in PROOFS}
-        self.logs = {p: (ITEMS / p / 'offline.log').read_text() for p in REBUILT}
-        self.sections = {p: sum(len(r['harness']) for r in json.loads((ITEMS / p / 'records.json').read_text())) for p in REBUILT}
-        self.laid_out = {x['value'] - x['addend'] for p in LAID_OUT for r in json.loads((ITEMS / p / 'records.json').read_text())['records']
+        self.logs = {p: (ITEMS / p / 'offline.log').read_text(encoding="utf-8") for p in REBUILT}
+        self.sections = {p: sum(len(r['harness']) for r in json.loads((ITEMS / p / 'records.json').read_text(encoding="utf-8"))) for p in REBUILT}
+        self.laid_out = {x['value'] - x['addend'] for p in LAID_OUT for r in json.loads((ITEMS / p / 'records.json').read_text(encoding="utf-8"))['records']
                          for x in r['fields'] if x['rule'] in ('content', 'group') and x['equal']}
         self.laid_out |= {int(r['address'], 16) for r in table(SOURCE_POSITIONS)}
-        self.laid_out |= {int(s[1], 16) for w in json.loads(BLOCK_IN_PLACE.read_text())['windows'].values() for s in w['sites']}
+        self.laid_out |= {int(s[1], 16) for w in json.loads(BLOCK_IN_PLACE.read_text(encoding="utf-8"))['windows'].values() for s in w['sites']}
 
         # The unwind packets of this component keep where the compiled body has relocations, without their type.
         self.places = collections.defaultdict(set)
         for folder in sorted(ITEMS.glob('RE-006-node115-transport-*unwind*')):
-            for r in json.loads((folder / 'records.json').read_text()):
+            for r in json.loads((folder / 'records.json').read_text(encoding="utf-8")):
                 self.places[int(r['start'], 16)] |= {off for off, width in r['fields'] if width == 4}
 
     def cover(self, va):
@@ -255,19 +255,19 @@ def supports():
     """(window, field) -> how the destination of a filled field was obtained, strongest first; {} where no packet says."""
     out = {}
     for name in FILLED:
-        for r in json.loads((ITEMS / name / 'comparison.json').read_text())['records']:
+        for r in json.loads((ITEMS / name / 'comparison.json').read_text(encoding="utf-8"))['records']:
             for off, kind, addend, va, final, cls, basis, note in r['fields']:
                 out[r['start'], off] = 'predicted' if basis != 'read' else {'nothing else': 'read', None: 'read'}.get(note, 'read, ' + str(note))
     blind = set()
     for folder in sorted(ITEMS.glob(SERIES + '*')):
-        for r in json.loads((folder / 'records.json').read_text()):
+        for r in json.loads((folder / 'records.json').read_text(encoding="utf-8")):
             blind |= {(int(r['start'], 16), int(x['offset'])) for x in r['fields'] if x.get('rule') != 'read'}
     for name in PLACED:
-        for r in json.loads((ITEMS / name / 'records.json').read_text())['records']:
+        for r in json.loads((ITEMS / name / 'records.json').read_text(encoding="utf-8"))['records']:
             start = r['start'] if isinstance(r['start'], int) else int(r['start'], 16)
             blind |= {(start, x['offset']) for x in r['fields'] if x.get('equal') is True}
     for folder in sorted(ITEMS.glob(PREDICTED + '*')):
-        for r in json.loads((folder / 'records.json').read_text())['windows']:
+        for r in json.loads((folder / 'records.json').read_text(encoding="utf-8"))['windows']:
             blind |= {(int(r['start'], 16), x['offset']) for x in r['fields'] if x.get('equal') is True}
     for key in blind:
         if out.get(key) != 'predicted':
@@ -292,7 +292,7 @@ def site(path, line, column):
     name, _, inner = path.partition('/z_vendor/')[2].partition('/')
     if name not in LIBRARIES:
         return ''
-    lines = (ROOT / LIBRARIES[name] / inner).read_text().split('\n')
+    lines = (ROOT / LIBRARIES[name] / inner).read_text(encoding="utf-8").split('\n')
     text = lines[line - 1][column - 1:] if line <= len(lines) else ''
     return text[:40].strip() if PANICS.search(text) else ''
 
@@ -581,7 +581,7 @@ def report(result):
 def provenance(world):
     """builds.tsv and placements.tsv quote the packets they speak about; the quotes must be there."""
     for r in table(HERE / 'builds.tsv') + table(HERE / 'placements.tsv'):
-        if r['quote'] and r['quote'] not in ' '.join((ITEMS / r['packet'] / r['file']).read_text().split()):
+        if r['quote'] and r['quote'] not in ' '.join((ITEMS / r['packet'] / r['file']).read_text(encoding="utf-8").split()):
             raise SystemExit('%s/%s does not say: %s' % (r['packet'], r['file'], r['quote']))
     if missing := world.builds.keys() - {a for a, *_ in world.counted}:
         raise SystemExit('builds.tsv names functions that are not counted: ' + ' '.join(map(hex, sorted(missing))))
@@ -611,12 +611,12 @@ def main(args):
              'measure.json': json.dumps(result, indent=1) + '\n'}
     if args == ['--write']:
         for name, value in files.items():
-            (HERE / name).write_text(value)
+            (HERE / name).write_text(value, encoding="utf-8")
     if args == ['--check']:
-        old = json.loads((HERE / 'measure.json').read_text())
+        old = json.loads((HERE / 'measure.json').read_text(encoding="utf-8"))
         if problems := worse(old, result):
             raise SystemExit('worse than the committed files:\n' + '\n'.join(problems))
-        changed = [n for n, value in files.items() if (HERE / n).read_text() != value]
+        changed = [n for n, value in files.items() if (HERE / n).read_text(encoding="utf-8") != value]
         before = {r['start']: r for r in table(HERE / 'functions.tsv')}
         now = {f[0] for f in functions}
         for start in sorted(now - before.keys()):
