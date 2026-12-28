@@ -2340,7 +2340,8 @@ def cases_for(index, count):
 # ---- comparison ----
 
 def case_spec(harness, case, variant=""):
-    CONSTANT_CACHE.setdefault("floats", floats(harness.image))
+    if "floats" not in CONSTANT_CACHE:
+        CONSTANT_CACHE["floats"] = floats(harness.image)
     return spec_advance(case, CONSTANT_CACHE["floats"], harness.default, variant)
 
 
