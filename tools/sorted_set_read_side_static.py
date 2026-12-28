@@ -651,8 +651,12 @@ def find_fde(starts, by_start, va):
     index = bisect.bisect_right(starts, va) - 1
     if index < 0:
         return None
-    fde = by_start[starts[index]]
-    return fde if fde['start'] <= va < fde['end'] else None
+    while index >= 0:
+        fde = by_start[starts[index]]
+        if fde['start'] <= va < fde['end']:
+            return fde
+        index -= 1
+    return None
 
 
 def call_site_census(data, starts, by_start):
