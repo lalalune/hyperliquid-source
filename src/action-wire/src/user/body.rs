@@ -74,7 +74,9 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
             match key {
                 "changeProfile" => return input.change_profile(mode),
                 "registerAsset" | "registerAsset2" => return input.register_asset(index, mode),
-                "setMarginTableIds" => return input.margin_table_ids(mode),
+                _ if variant.index == 68 && matches!(index, 6..=10 | 12 | 13) => {
+                    return input.deploy_map(index, mode);
+                }
                 _ => {}
             }
             if matches!(r.peek()?, 0xa0..=0xbf) {
@@ -747,16 +749,12 @@ impl<'a> Pack<'a> {
         Some(fields)
     }
 
-    fn next_unsigned(&mut self) -> Option<u64> {
-        match self.head()? {
-            Head::Uint(n) => Some(n),
-            Head::Int(n) => n.try_into().ok(),
-            _ => None,
-        }
-    }
-
     fn unsigned(&mut self) -> Option<u64> {
-        let n = self.next_unsigned()?;
+        let n = match self.head()? {
+            Head::Uint(n) => n,
+            Head::Int(n) => n.try_into().ok()?,
+            _ => return None,
+        };
         self.0.is_empty().then_some(n)
     }
 
@@ -775,31 +773,62 @@ impl<'a> Pack<'a> {
 
     // #115 requires a nonzero u32 in both registration requests and table updates.
     fn margin_table_id(&mut self) -> Option<u32> {
-        let id = u32::try_from(self.next_unsigned()?).ok()?;
+        let id = u32::try_from(self.unsigned()?).ok()?;
         (id != 0).then_some(id)
     }
 
-    fn margin_table_ids(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
-        use super::nested::{perp::PerpDeploy, NestedAction};
+    // Buffered coin maps accept both a map and an array of key/value pairs.
+    // Both writers emit sorted pairs, and repeated keys are errors.
+    fn coin_map<T>(&mut self, read: impl Fn(&mut Self) -> Option<T>) -> Option<Vec<(&'a str, T)>> {
         let (count, pairs) = match self.head()? {
             Head::Map(n) => (n, false),
             Head::Array(n) => (n, true),
             _ => return None,
         };
-        let mut ids = std::collections::BTreeMap::new();
+        let mut entries = std::collections::BTreeMap::new();
         for _ in 0..count {
             if pairs && !matches!(self.head()?, Head::Array(2)) {
                 return None;
             }
-            if ids
-                .insert(self.next_str()?, self.margin_table_id()?)
-                .is_some()
-            {
+            let coin = self.next_str()?;
+            let start = self.0;
+            self.skip(DEPTH - 2 - usize::from(pairs))?;
+            let item = read(&mut Pack(&start[..start.len() - self.0.len()]))?;
+            if entries.insert(coin, item).is_some() {
                 return None;
             }
         }
-        let update = PerpDeploy::SetMarginTableIds(ids.into_iter().collect());
-        NestedAction::PerpDeploy(update).encode(mode).ok()
+        Some(entries.into_iter().collect())
+    }
+
+    fn deploy_map(&mut self, index: usize, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{
+            perp::{DeployerFee, PerpDeploy},
+            NestedAction,
+        };
+        let deploy = match index {
+            6 => PerpDeploy::SetMarginTableIds(self.coin_map(Self::margin_table_id)?),
+            7 => PerpDeploy::SetOpenInterestCaps(self.coin_map(|cap| {
+                if cap.0 == [0xc0] {
+                    Some(None)
+                } else {
+                    cap.unsigned().map(Some)
+                }
+            })?),
+            8 => PerpDeploy::SetFundingMultipliers(self.coin_map(Self::buffered_str)?),
+            9 => PerpDeploy::SetFundingInterestRates(self.coin_map(Self::buffered_str)?),
+            10 => PerpDeploy::SetFundingClamps(self.coin_map(Self::buffered_str)?),
+            12 => PerpDeploy::SetMarginModes(self.coin_map(Self::margin_mode)?),
+            13 => PerpDeploy::SetDeployerFees(self.coin_map(|fee| {
+                let [scale, growth] = fee.record_fields(&["scale", "growthMode"], 2, true)?;
+                Some(DeployerFee {
+                    scale: Pack(scale?).buffered_str()?,
+                    growth_mode: value(growth?)?,
+                })
+            })?),
+            _ => return None,
+        };
+        NestedAction::PerpDeploy(deploy).encode(mode).ok()
     }
 
     fn margin_mode(&mut self) -> Option<super::nested::perp::MarginMode> {
