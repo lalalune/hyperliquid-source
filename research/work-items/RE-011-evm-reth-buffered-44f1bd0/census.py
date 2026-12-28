@@ -74,7 +74,7 @@ def measure(image, source):
 def probe_payloads(image):
     for packet in ["price-2331e60", "dynamic-23326f0"]:
         path = HERE.parent / ("RE-011-i3918-evm-vec-" + packet)
-        obj = dispatch.build((path / "tx.rs").read_text())
+        obj = dispatch.build((path / "tx.rs").read_text(encoding="utf-8"))
         for row in json.loads((path / "records.json").read_bytes())["records"]:
             name = row["name"]
             start = CALLS[name]
@@ -91,7 +91,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     image = tx.v.Image(tx.v.TARGET.read_bytes())
     print("RE-011 #3918 node #115", tx.v.TARGET_SHA)
-    source = (HARNESS / "tx.rs").read_text()
+    source = (HARNESS / "tx.rs").read_text(encoding="utf-8")
     result, body = measure(image, source)
     check(measure(image, source) == (result, body), "two builds")
     check(body == (HARNESS / "bodies.bin").read_bytes(), "same object as family A")
