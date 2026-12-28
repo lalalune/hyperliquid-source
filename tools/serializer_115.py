@@ -271,6 +271,8 @@ def escape_copy(data):
     """0x61d0f30: backslash-escape a (ptr, len) value into a string."""
     if type(data) is not bytes:
         raise ValueError('exact bytes data required')
+    if 0 in data:
+        raise ValueError('escaped value must not contain NUL')
     out = bytearray()
     for byte in data:
         if escape_predicate(byte):
