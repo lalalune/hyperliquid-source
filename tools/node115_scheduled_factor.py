@@ -15,6 +15,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -251,7 +276,7 @@ def check_windows(image):
         expected = bytes.fromhex(expected_hex)
         actual = image.read(addr, len(expected))
         need(actual == expected, 'selected instruction bytes changed: ' + name)
-        rows.append((name, hex(addr), hex(image.offset(addr, len(actual))), actual.hex()))
+        rows.append((name, _hex_strict(addr), _hex_strict(image.offset(addr, len(actual))), actual.hex()))
     return rows
 
 
@@ -491,9 +516,9 @@ def call_record(image, label, site, kind, expected):
         raise ValueError('unsupported call kind')
     need(target == expected, 'unexpected call target')
     relocation = image.rels.get(target) if kind == 'indirect' else None
-    return (label, hex(site), hex(image.offset(site, len(raw))), raw.hex(), kind,
-            hex(target), '' if relocation is None else hex(relocation[0]),
-            '' if relocation is None else hex(relocation[1]))
+    return (label, _hex_strict(site), _hex_strict(image.offset(site, len(raw))), raw.hex(), kind,
+            _hex_strict(target), '' if relocation is None else _hex_strict(relocation[0]),
+            '' if relocation is None else _hex_strict(relocation[1]))
 
 
 def lsda_rows(image, name, fde):
@@ -533,9 +558,9 @@ def lsda_rows(image, name, fde):
              begin + length <= fde['end'] - fde['start'], 'invalid LSDA call-site range')
         need(landing == 0 or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
         last_end = begin + length
-        rows.append((name, hex(address), hex(entry_start),
-                     hex(fde['start'] + begin), hex(fde['start'] + begin + length),
-                     '' if landing == 0 else hex(fde['start'] + landing), action,
+        rows.append((name, _hex_strict(address), _hex_strict(entry_start),
+                     _hex_strict(fde['start'] + begin), _hex_strict(fde['start'] + begin + length),
+                     '' if landing == 0 else _hex_strict(fde['start'] + landing), action,
                      image.blob[entry_start:pos].hex()))
     return rows
 
@@ -572,8 +597,8 @@ def compare_94(image115, historical):
     for name, va, literal in (('cham', 0x1fc0ec, b'/cham'),
                               ('static_config', 0x1ef5f5, b'/static_config')):
         raw = template(historical, va, literal)
-        historical_templates.append({'name': name, 'entry_va': hex(va),
-                                     'file_offset': hex(historical.offset(va, len(raw))),
+        historical_templates.append({'name': name, 'entry_va': _hex_strict(va),
+                                     'file_offset': _hex_strict(historical.offset(va, len(raw))),
                                      'bytes_hex': raw.hex()})
     table94, _ = rip_target(historical, 0x1402767, b'\x48\x8d\x0d')
     need(table94 == 0x218640 and historical.read(0x140276e, 5) == bytes.fromhex('f20f1004c1'),
@@ -593,31 +618,31 @@ def compare_94(image115, historical):
         'historical_templates': historical_templates,
         'name_context': [
             {'name': name, 'historical_index': old[name][0],
-             'historical_descriptor_va': hex(0x5668288 + 16 * old[name][0]),
-             'historical_relocation_file_offset': hex(historical.rel(0x5668288 + 16 * old[name][0])[0]),
-             'historical_text_va': hex(old_names[old[name][0]][1]),
+             'historical_descriptor_va': _hex_strict(0x5668288 + 16 * old[name][0]),
+             'historical_relocation_file_offset': _hex_strict(historical.rel(0x5668288 + 16 * old[name][0])[0]),
+             'historical_text_va': _hex_strict(old_names[old[name][0]][1]),
              'current_index': new[name][0],
-             'current_descriptor_va': hex(0x6410ce8 + 16 * new[name][0]),
-             'current_relocation_file_offset': hex(image115.rel(0x6410ce8 + 16 * new[name][0])[0]),
-             'current_text_va': hex(current_names_second[new[name][0]][1])}
+             'current_descriptor_va': _hex_strict(0x6410ce8 + 16 * new[name][0]),
+             'current_relocation_file_offset': _hex_strict(image115.rel(0x6410ce8 + 16 * new[name][0])[0]),
+             'current_text_va': _hex_strict(current_names_second[new[name][0]][1])}
             for name in ('NvTestnet', 'NvTestnet2', 'NvMainnet', 'JoinMainnet')
         ],
         'historical_name_table_va': hex(0x5668288),
         'historical_factor_load_va': hex(0x1402767),
-        'historical_factor_table_va': hex(table94),
+        'historical_factor_table_va': _hex_strict(table94),
         'current_sha256': SHA115,
         'current_factor_load_va': hex(0x15474e7),
-        'current_factor_table_va': hex(table115),
+        'current_factor_table_va': _hex_strict(table115),
         'shared_names': len(shared),
         'moved_name_indices': sum(old[k][0] != new[k][0] for k in shared),
         'changed_factors_by_name': len(changed_names),
         'removed_names': removed,
-        'added_names': [{'name': k, 'index': new[k][0], 'factor_bits': hex(new[k][1])} for k in added],
+        'added_names': [{'name': k, 'index': new[k][0], 'factor_bits': _hex_strict(new[k][1])} for k in added],
         'differing_ordinal_positions': ordinal,
         'ordinal_examples': [
             {'index': i, 'historical_name': old_names[i][0],
-             'historical_factor_bits': hex(old_values[i]),
-             'current_name': current_names[i][0], 'current_factor_bits': hex(current_values[i])}
+             'historical_factor_bits': _hex_strict(old_values[i]),
+             'current_name': current_names[i][0], 'current_factor_bits': _hex_strict(current_values[i])}
             for i in ordinal
         ],
     }
@@ -646,24 +671,24 @@ def collect(image):
         code = image.read(start, end - start)
         digest = hashlib.sha256(code).hexdigest()
         need(digest == BODY_SHA256[name], 'selected FDE bytes changed: ' + name)
-        function_rows.append((name, hex(start), hex(end), len(code), hex(image.offset(start, len(code))),
-                              hex(fde['fde']), hex(fde['cie']),
-                              '' if fde['lsda'] is None else hex(fde['lsda']), index['index'], digest))
-        body_rows.append((name, hex(start), code.hex()))
+        function_rows.append((name, _hex_strict(start), _hex_strict(end), len(code), _hex_strict(image.offset(start, len(code))),
+                              _hex_strict(fde['fde']), _hex_strict(fde['cie']),
+                              '' if fde['lsda'] is None else _hex_strict(fde['lsda']), index['index'], digest))
+        body_rows.append((name, _hex_strict(start), code.hex()))
         exceptions.extend(lsda_rows(image, name, fde))
 
     branch_rows = []
     for label, site, cond, target in BRANCHES:
         name, fallthrough, destination, raw = branch(image, site, cond, target)
-        branch_rows.append((label, hex(site), hex(image.offset(site, len(raw))), raw.hex(), name,
-                            hex(fallthrough), hex(destination)))
+        branch_rows.append((label, _hex_strict(site), _hex_strict(image.offset(site, len(raw))), raw.hex(), name,
+                            _hex_strict(fallthrough), _hex_strict(destination)))
     call_rows = [call_record(image, *args) for args in CALLS]
 
     relocation_rows = []
     for label, slot, expected in RELOCS:
         off, addend = image.rel(slot, expected)
-        relocation_rows.append((label, hex(slot), hex(image.offset(slot, 8)), image.read(slot, 8).hex(),
-                                hex(off), hex(addend)))
+        relocation_rows.append((label, _hex_strict(slot), _hex_strict(image.offset(slot, 8)), image.read(slot, 8).hex(),
+                                _hex_strict(off), _hex_strict(addend)))
 
     jump_base, _ = rip_target(image, 0x15ed2ae, b'\x48\x8d\x0d')
     need(jump_base == 0x46a064, 'poll state table changed')
@@ -674,7 +699,7 @@ def collect(image):
         raw = image.read(slot, 4)
         actual = jump_base + struct.unpack('<i', raw)[0]
         need(actual == expected, 'poll state destination changed')
-        state_rows.append((index, hex(slot), hex(image.offset(slot, 4)), raw.hex(), hex(actual)))
+        state_rows.append((index, _hex_strict(slot), _hex_strict(image.offset(slot, 4)), raw.hex(), _hex_strict(actual)))
 
     last_va, _ = rip_target(image, 0x15ed3d6, bytes.fromhex('660f740d'))
     first_va, _ = rip_target(image, 0x15ed3de, bytes.fromhex('660f7405'))
@@ -726,8 +751,8 @@ def collect(image):
                       upper + 14, upper + 15, upper + 16})
     lookup_rows = [(n, lookup_length_bucket(n, thresholds)) for n in lengths]
     symbol_rows = [('lookup_byte_compare', hex(0x155456b), comparison_load.hex(),
-                    hex(comparison_slot), hex(image.offset(comparison_slot, 8)),
-                    hex(symbol_offset), symbol_index, hex(symbol_record), symbol_name)]
+                    _hex_strict(comparison_slot), _hex_strict(image.offset(comparison_slot, 8)),
+                    _hex_strict(symbol_offset), symbol_index, _hex_strict(symbol_record), symbol_name)]
 
     count, left, right, table_va, values, factor_lea = selected_tables(image)
     by_name = {name: i for i, (name, _, _) in enumerate(left)}
@@ -738,37 +763,37 @@ def collect(image):
         need(name in by_name, 'missing contextual selected name')
         i = by_name[name]
         left_slot, right_slot = 0x63f8788 + 16*i, 0x6410ce8 + 16*i
-        name_rows.append((name, i, hex(left_slot), hex(image.rel(left_slot)[0]), hex(left[i][1]),
-                          hex(right_slot), hex(image.rel(right_slot)[0]), hex(right[i][1]),
-                          left[i][2], hex(factor_at(values, i))))
+        name_rows.append((name, i, _hex_strict(left_slot), _hex_strict(image.rel(left_slot)[0]), _hex_strict(left[i][1]),
+                          _hex_strict(right_slot), _hex_strict(image.rel(right_slot)[0]), _hex_strict(right[i][1]),
+                          left[i][2], _hex_strict(factor_at(values, i))))
 
     factor_runs = []
     begin = 0
     for i in range(1, len(values) + 1):
         if i == len(values) or values[i] != values[begin]:
-            factor_runs.append((begin, i - 1, hex(table_va + 8*begin), i - begin, hex(values[begin])))
+            factor_runs.append((begin, i - 1, _hex_strict(table_va + 8*begin), i - begin, _hex_strict(values[begin])))
             begin = i
 
     template_rows = []
     for name, va, literal in (('cham', 0x44ab69, b'/cham'),
                                ('static_config', 0x4401ef, b'/static_config')):
         raw = template(image, va, literal)
-        template_rows.append((name, hex(va), hex(image.offset(va, len(raw))), len(raw), raw.hex()))
+        template_rows.append((name, _hex_strict(va), _hex_strict(image.offset(va, len(raw))), len(raw), raw.hex()))
     data_rows = [
-        ('initializer_label', hex(name_va), hex(image.offset(name_va, name_length)),
+        ('initializer_label', _hex_strict(name_va), _hex_strict(image.offset(name_va, name_length)),
          name_length, label.hex()),
-        ('observer_prefix_first', hex(first_va), hex(image.offset(first_va, 16)), 16, first.hex()),
-        ('observer_prefix_last', hex(last_va), hex(image.offset(last_va, 16)), 16, last.hex()),
-        ('constructor_time_diagnostic', hex(diagnostic_va), hex(image.offset(diagnostic_va, diagnostic_length)),
+        ('observer_prefix_first', _hex_strict(first_va), _hex_strict(image.offset(first_va, 16)), 16, first.hex()),
+        ('observer_prefix_last', _hex_strict(last_va), _hex_strict(image.offset(last_va, 16)), 16, last.hex()),
+        ('constructor_time_diagnostic', _hex_strict(diagnostic_va), _hex_strict(image.offset(diagnostic_va, diagnostic_length)),
          diagnostic_length, diagnostic.hex()),
-        ('initializer_input_binary64', hex(value_va), hex(image.offset(value_va, 8)), 8,
+        ('initializer_input_binary64', _hex_strict(value_va), _hex_strict(image.offset(value_va, 8)), 8,
          image.read(value_va, 8).hex()),
-        ('poll_scale_binary64', hex(duration_va), hex(image.offset(duration_va, 8)), 8,
+        ('poll_scale_binary64', _hex_strict(duration_va), _hex_strict(image.offset(duration_va, 8)), 8,
          image.read(duration_va, 8).hex()),
-        ('factor_table', hex(table_va), hex(image.offset(table_va, count*8)), count*8,
+        ('factor_table', _hex_strict(table_va), _hex_strict(image.offset(table_va, count*8)), count*8,
          image.read(table_va, count*8).hex()),
-        ('scheduled_vtable_header', hex(0x6401cf8), hex(image.offset(0x6401cf8, 24)), 24, vtable.hex()),
-        ('scheduled_initial_guard', hex(cell + guard), hex(image.offset(cell + guard, 4)), 4,
+        ('scheduled_vtable_header', hex(0x6401cf8), _hex_strict(image.offset(0x6401cf8, 24)), 24, vtable.hex()),
+        ('scheduled_initial_guard', _hex_strict(cell + guard), _hex_strict(image.offset(cell + guard, 4)), 4,
          image.read(cell + guard, 4).hex()),
     ]
     data_rows.extend(template_rows)
@@ -839,7 +864,7 @@ def collect(image):
         'selected_calls': len(call_rows),
         'selected_relative_relocations': len(relocation_rows),
         'lsda_callsite_rows': len(exceptions),
-        'poll_state_table_va': hex(jump_base),
+        'poll_state_table_va': _hex_strict(jump_base),
         'poll_selected_state_slots': len(state_rows),
         'lookup_bcmp_symbol': symbol_name,
         'lookup_length_cases': len(lookup_rows),
@@ -848,23 +873,23 @@ def collect(image):
         'poll_scale_bits': f'{duration_bits:016x}',
         'name_descriptor_count': count,
         'name_array_agreements': sum(a[0] == b[0] for a, b in zip(left, right)),
-        'factor_table_va': hex(table_va),
+        'factor_table_va': _hex_strict(table_va),
         'factor_lea_bytes': factor_lea.hex(),
         'factor_one_count': values.count(0x3ff0000000000000),
         'factor_five_count': values.count(0x4014000000000000),
         'factor_runs': len(factor_runs),
         'initializer_label': label.decode('ascii'),
-        'initializer_label_va': hex(name_va),
+        'initializer_label_va': _hex_strict(name_va),
         'initializer_input_bits': f'{input_bits:016x}',
-        'scheduled_cell_va': hex(cell),
-        'scheduled_cell_guard_offset': hex(guard),
+        'scheduled_cell_va': _hex_strict(cell),
+        'scheduled_cell_guard_offset': _hex_strict(guard),
         'initial_guard_file_value': struct.unpack('<I', image.read(cell + guard, 4))[0],
         'wrapper_payload_bytes': payload,
         'wrapper_result_offset': wrapper_offset,
         'callback_copy_bytes': callback_a,
-        'constructor_factor_store_offset': hex(constructor_store),
-        'outer_cell_factor_offset': hex(wrapper_offset + constructor_store),
-        'outer_cell_factor_va': hex(cell + wrapper_offset + constructor_store),
+        'constructor_factor_store_offset': _hex_strict(constructor_store),
+        'outer_cell_factor_offset': _hex_strict(wrapper_offset + constructor_store),
+        'outer_cell_factor_va': _hex_strict(cell + wrapper_offset + constructor_store),
         'synthetic_product_model_cases': len(case_rows),
         'synthetic_prefix_model_cases': len(prefix_rows),
         'initializer_scenarios': samples,
