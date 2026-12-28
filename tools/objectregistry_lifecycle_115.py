@@ -107,13 +107,20 @@ class ControlBlock:
             # use and weak counts before calling _M_dispose and _M_destroy.
             self.use = 0
             self.weak = 0
-            self._dispose(owner)
-            self._destroy()
+            try:
+                self._dispose(owner)
+            finally:
+                self._destroy()
             return True
         self._update(-1)
         if use == 1:
-            self._dispose(owner)
-            self.release_weak()
+            # A raising dispose must not skip the weak release:
+            # the use count is already 0, so a retry would wrap
+            # it to 2**32-1 and the weak count would leak.
+            try:
+                self._dispose(owner)
+            finally:
+                self.release_weak()
             return True
         return False
 
@@ -167,10 +174,14 @@ class SharedPtr:
     def release(self):
         if _is_null_qword(self.cb):
             return False
-        done = self.cb.release_use(self.obj)
+        # Detach before releasing: if dispose raises, the
+        # pointer must already be empty, otherwise a retry
+        # releases the same control block again and wraps the
+        # use count (0 -> 2**32-1) with weak never released.
+        cb, obj = self.cb, self.obj
         self.cb = None
         self.obj = None
-        return done
+        return cb.release_use(obj)
 
 
 class WeakPtr:
