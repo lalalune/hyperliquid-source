@@ -752,7 +752,7 @@ def image_mutants(data, names):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     s = generate(args.out)
