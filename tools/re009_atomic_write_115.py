@@ -14,6 +14,17 @@ for every case, flips every reached conditional jump and every compare/store imm
 bodies, and runs deliberately wrong reconstructions as negative controls. The target is read, never
 executed. Every number in the output comes from ELF bytes or from these runs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -145,7 +156,7 @@ class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
         super().__init__(image)
         self.case, self.log = case, []
-        self.by_target = {t: r for r, t in roles.items()}
+        self.by_target = strict_dict_comp(((t), (r)) for r, t in (roles.items()))
 
     def call(self, target, where):
         role = self.by_target.get(target)
@@ -461,7 +472,7 @@ def generate(out_dir, sample_every=12):
         model = MODELS[start]
         counts, digest, seen = {}, hashlib.sha256(), set()
         # killers: for each negative control remember the first killing case index
-        var_first = {v: [0, None] for v in VARIANTS[start]}
+        var_first = strict_dict_comp(((v), ([0, None])) for v in (VARIANTS[start]))
         sample = []                       # one case per distinct outcome, for the mutation runs
         sample_keys = set()
         n = 0
