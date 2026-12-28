@@ -529,7 +529,7 @@ def merge_forward(left, right, *, left_wins_tie=True):
             result.append(right[j]); j += 1
         else:
             result.append(left[i]); i += 1
-    return result + left[i:] + right[j:]
+    return result + list(left[i:]) + list(right[j:])
 
 
 def merge_backward(left, right):
