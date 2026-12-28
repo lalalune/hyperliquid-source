@@ -26,6 +26,31 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -147,8 +172,8 @@ def bind(data, fdes):
         if any(d == 0x249 for _, d in found):
             raise ValueError(f'{name}: a store to +0x249 appeared')
         wide = sorted(v for v, d in found if d == 0x248 and v not in MODE_STORES)
-        stores[name] = {'mode_byte_stores': {hex(v): MODE_STORES[v] for v, _ in sorted(bytes_)},
-                        'other_0x248_stores': [hex(v) for v in wide],
+        stores[name] = {'mode_byte_stores': {_hex_strict(v): MODE_STORES[v] for v, _ in sorted(bytes_)},
+                        'other_0x248_stores': [_hex_strict(v) for v in wide],
                         'stores_to_0x249': 0}
     zero = read_va(data, ZERO_BLOCK, 16)
     if zero != bytes(16):
@@ -167,16 +192,16 @@ def bind(data, fdes):
         'target': RELATIVE, 'sha256': SHA256, 'task': 'RE-008', 'component': 'abci',
         'parents': stores,
         'zero_block_0x457d30': zero.hex(),
-        'pollers': {hex(p): {'direct_calls': [hex(s) for s in sorted(sites)], 'relocations': 0,
+        'pollers': {_hex_strict(p): {'direct_calls': [_hex_strict(s) for s in sorted(sites)], 'relocations': 0,
                              'entry_copy': '+0x28..+0x38 -> +0x38'} for p, sites in POLLERS.items()},
         'line_count_loop': {
-            'fn': [hex(v) for v in LOOP],
-            'sleep': 'slot %s GLOB_DAT clock_nanosleep, edi=1 (CLOCK_MONOTONIC), r15d=0x3c (60 s)' % hex(SLEEP_SLOT),
+            'fn': [_hex_strict(v) for v in LOOP],
+            'sleep': 'slot %s GLOB_DAT clock_nanosleep, edi=1 (CLOCK_MONOTONIC), r15d=0x3c (60 s)' % _hex_strict(SLEEP_SLOT),
             'eintr': 'eax == 4 retries; other non-zero -> panic at %s:%d:%d' % (path.split('/library/')[-1], line, col),
             'lock': '%s lock cmpxchg byte [r12+0x10]; contention -> slot 0x64e01f8 with 1000000000' % hex(0x2c7d9fe),
-            'count': 'slot %s -> %s at %s, then jmp %s (sleep again)' % (hex(LINE_SLOT), hex(LINE_FN),
+            'count': 'slot %s -> %s at %s, then jmp %s (sleep again)' % (_hex_strict(LINE_SLOT), _hex_strict(LINE_FN),
                                                                      hex(0x2c7da78), hex(0x2c7d980)),
-            'callers': [hex(v) for v in census[LOOP[0]]],
+            'callers': [_hex_strict(v) for v in census[LOOP[0]]],
         },
         'gates_changed': False,
     }
