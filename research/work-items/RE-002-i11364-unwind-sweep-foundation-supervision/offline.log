@@ -1,0 +1,76 @@
+RE-002 #11364, RE-001 #3906. Discovery 0e88e4818cd683cf8e04cf4e7a4d555035acd66b, clean build 1f12ddccd0c44c121fe2f5d9aca7d413fc0c5d9f.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+15513e00f7ea8e28bdecec02106ebbddfcf333c2cb99e09865ae4281bed4192a  src/node115-base/src/restart.rs
+65ce5f288f0d86be51058a028ccfb9cc9b8927b283077cf9d5bc968d46b77985  src/node115-base/src/settings.rs
+80c06fe63bf386ee1eaa3581a7a80fe6852542ae450f7e9ede975ccb4d589a5d  src/node115-base/src/supervision.rs
+0468c1c3983fe6fec36a6b3fd1436cf6e36f8686ca0c610258d62c1102324250  src/node115-base/src/worker.rs
+f09f684460821136612066c87c886b0118afc5a39272cd134606cc8107eadd86  tests/test_foundation_supervision_frames_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make verify test catalogue-check (excerpt)
+Valid signature: artifacts/node/115/hl-node
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Prior map-helpers lock, restart root, double allocator and missing libc controls (excerpts)
+error: cannot update the lock file /home/shaw/Work/hyperliquid-source/work/foundation-115-dec26/research/work-items/RE-001-node115-foundation-map-helpers/Cargo.lock because --locked was passed to prevent this
+error[E0433]: cannot find `file_read` in `crate`
+error: the `#[global_allocator]` in this crate conflicts with global allocator in: node115_base
+error[E0460]: found possibly newer version of crate `libc` which `tikv_jemallocator` depends on
+Discovery objects, python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-supervision/replay.py --objects <discovery>
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 4 bytes 3419
+placed fields 126 padding controls 1
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-supervision/build.sh <fresh tree> (excerpts)
+    Finished `release` profile [optimized] target(s) in 31.58s
+    Finished `release` profile [optimized] target(s) in 4.14s
+    Finished `release` profile [optimized] target(s) in 5.86s
+    Finished `release` profile [optimized] target(s) in 1.35s
+    Finished `release` profile [optimized] target(s) in 9.20s
+    Finished `release` profile [optimized] target(s) in 0.41s
+    Finished `release` profile [optimized] target(s) in 2.02s
+    Finished `release` profile [optimized] target(s) in 4.77s
+    Finished `release` profile [optimized] target(s) in 0.92s
+    Finished `release` profile [optimized] target(s) in 0.35s
+    Finished `release` profile [optimized] target(s) in 3.85s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-supervision/replay.py --objects <fresh tree>
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 4 bytes 3419
+placed fields 126 padding controls 1
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-supervision/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 4 bytes 3419
+placed fields 126 padding controls 1
+python3 -B -m unittest -v tests/test_foundation_supervision_frames_115.py
+test_ledger_and_cleanup (tests.test_foundation_supervision_frames_115.SupervisionFrames.test_ledger_and_cleanup) ... ok
+test_padding_counts (tests.test_foundation_supervision_frames_115.SupervisionFrames.test_padding_counts) ... ok
+test_task_interest_and_tls_names (tests.test_foundation_supervision_frames_115.SupervisionFrames.test_task_interest_and_tls_names) ... ok
+test_tls_displacement (tests.test_foundation_supervision_frames_115.SupervisionFrames.test_tls_displacement) ... ok
+test_truncated_fde (tests.test_foundation_supervision_frames_115.SupervisionFrames.test_truncated_fde) ... ok
+test_wrong_instrumented_cleanup (tests.test_foundation_supervision_frames_115.SupervisionFrames.test_wrong_instrumented_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.483s
+
+OK
+Provisional inventory.tsv, decision foundation. import_ledgers and registry recount before and after.
+5247 functions 4302998 bytes
+unwind Counter({'equal': 5058, 'unassessed': 189})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
+5247 functions 4302998 bytes
+unwind Counter({'equal': 5062, 'unassessed': 185})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
