@@ -6,6 +6,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hash_signature_record_115 as mod  # noqa: E402
 
+# Captured at import: rebounding mod.jcc_sites or mod.cpu.decode
+# after import must not swap the checker/decoder under test.
+_jcc_sites = mod.jcc_sites
+_decode = mod.cpu.decode
+
 
 BASE = 0x1000
 
@@ -19,7 +24,7 @@ class FakeImage:
         self.slots, self.note_target, self.panic_targets = {}, None, set()
 
     def fetch(self, va):
-        return mod.cpu.decode(self.data, va - BASE, va)
+        return _decode(self.data, va - BASE, va)
 
     def fde_of(self, va):
         return BASE, BASE + self.size
@@ -30,7 +35,7 @@ class FakeImage:
 
 class VexIsNotJcc(unittest.TestCase):
     def sites(self, code):
-        return mod.jcc_sites(FakeImage(bytes.fromhex(code)), BASE)
+        return _jcc_sites(FakeImage(bytes.fromhex(code)), BASE)
 
     def test_vpmaskmov_is_not_a_branch(self):
         # vpmaskmovd ymm0, ymm1, [rax] ; vpmaskmovd [rax], ymm1, ymm0 ; ret: straight-line on the CPU
