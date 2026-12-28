@@ -47,9 +47,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value <= MASK64:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    return value
 
 
 def _exact_keys(name, mapping, allowed):
