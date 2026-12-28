@@ -167,7 +167,10 @@ add 16 exact records across 24 caller sites.
 add 18 exact records and trace four helper calls that distinguish two copies.
 [Vote-map callers and ordering](research/work-items/RE-002-i11364-unwind-sweep-foundation-vote-maps/)
 add four exact records and trace how two constructors compare 22-byte rows.
-Across the full list, 4,950 unwind records match exactly and 297 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Four JSON map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-json-maps/)
+add four exact records. Both vault readers build 72-byte rows and compare
+20-byte keys. Four MessagePack stack offsets still differ.
+Across the full list, 4,954 unwind records match exactly and 293 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
