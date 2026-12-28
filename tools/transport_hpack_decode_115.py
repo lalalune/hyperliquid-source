@@ -1711,6 +1711,13 @@ def entry(table, state, nibble):
 
 def model_int(data, pos, prefix, mut=None):
     """decode_int: (status, value-or-error-code, new position)."""
+    # The cursor is a byte offset and the prefix is 1..8 bits:
+    # pos=-1 read the buffer's last byte through Python negative
+    # indexing and prefix 0/9/-1 was masked by prefix & 31 into
+    # a width HPACK does not have.
+    if type(data) is not bytes or type(pos) is not int or pos < 0 \
+            or type(prefix) is not int or not 1 <= prefix <= 8:
+        raise ValueError('model_int requires exact bytes, non-negative pos and prefix in 1..8')
     n = len(data)
     if n <= pos:
         return ("err", ERR_UNDERFLOW, pos)
@@ -1771,6 +1778,8 @@ def model_huffman(table, src, initial=b"", mut=None):
 
 def model_string(table, data, pos, mut=None):
     """decode_string: ('err', code, pos, left) or ('ok', kind, payload, offset, length, pos, left)."""
+    if type(data) is not bytes or type(pos) is not int or pos < 0:
+        raise ValueError('model_string requires exact bytes and non-negative pos')
     n = len(data)
     if n <= pos:
         return ("err", 0, pos, 0)
