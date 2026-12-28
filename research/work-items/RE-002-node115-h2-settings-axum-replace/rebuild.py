@@ -38,7 +38,7 @@ def load(name, path):
 
 
 insert = load('l1map_insert_rebuild', ITEMS/'RE-001-node115-alt-l1map-insert/rebuild.py')
-CONFIG = json.loads((HERE/'packet.json').read_text())
+CONFIG = json.loads((HERE/'packet.json').read_text(encoding="utf-8"))
 UNITS = CONFIG['builds']  # axum server feature set, codegen units of the driver crate, codegen units of the library crate
 PATCHES = ('RE-002-i3929-p01-hyper-fork-client/harness/hyper-fork.patch', 'RE-002-i3929-p01-hyper-fork-near/field-order.patch')
 MINIMUM = 100
@@ -396,7 +396,7 @@ def select(target, directory):
 
 
 def replay(target):
-    old, blob = json.loads((HERE/'records.json').read_text()), (HERE/'bodies.bin').read_bytes()
+    old, blob = json.loads((HERE/'records.json').read_text(encoding="utf-8")), (HERE/'bodies.bin').read_bytes()
     chosen = {}
     for r in old['records']:
         f = old['functions'][r['function']]
@@ -425,9 +425,9 @@ def register(report):
                          boundary_basis='Complete #115 .eh_frame FDE equals the ThinLTO function outside its relocation fields; exception table, '
                                         'jump tables, constants and panic locations are equal and every source symbol has one destination',
                          evidence=f'{REL}/records.json', relocations=dict(path=f'{REL}/records.json', pointer=['records', i, 'relocations'])))
-    dump = lambda path, value: (ROOT/path).write_text(json.dumps(value, separators=(',', ':'))+'\n')
+    dump = lambda path, value: (ROOT/path).write_text(json.dumps(value, separators=(',', ':'))+'\n', encoding="utf-8")
     dump(shard, dict(schema_version=1, windows=rows))
-    registry = json.loads((ROOT/'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"))
     if shard not in registry['shards']:
         registry['shards'].append(shard)
     for name in ('bodies.bin', 'records.json'):
@@ -441,7 +441,7 @@ def main(argv):
         return build(Path(argv[1]).resolve())
     target = insert.Target()
     if argv[:1] == ['--builds']:
-        starts = [r['start'] for r in json.loads((HERE/'records.json').read_text())['records']]
+        starts = [r['start'] for r in json.loads((HERE/'records.json').read_text(encoding="utf-8"))['records']]
         found, _ = matches(target, Path(argv[1]), starts)
         for start in starts:
             print(hex(start), target.fdes[start]['end']-start, *sorted(found.get(start, ())))
@@ -454,10 +454,10 @@ def main(argv):
                 raise ValueError('The builds differ')
         for key in sorted(rejected):
             print('rejected', hex(key[0]), target.fdes[key[0]]['end']-key[0], 'units', key[1], rejected[key])
-        (HERE/'records.json').write_text(json.dumps(report, separators=(',', ':'))+'\n')
+        (HERE/'records.json').write_text(json.dumps(report, separators=(',', ':'))+'\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
     report, blob = replay(target)
-    if json.loads((HERE/'records.json').read_text()) != json.loads(json.dumps(report)) or blob != (HERE/'bodies.bin').read_bytes():
+    if json.loads((HERE/'records.json').read_text(encoding="utf-8")) != json.loads(json.dumps(report)) or blob != (HERE/'bodies.bin').read_bytes():
         raise ValueError('The packet is stale')
     print(json.dumps(report['totals']))
     if argv[:1] == ['--register']:
