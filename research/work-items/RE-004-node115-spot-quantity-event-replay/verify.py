@@ -907,14 +907,14 @@ def main():
     }
     text = json.dumps(records, indent=1, sort_keys=True) + "\n"
     if args.check:
-        require(EVENT_TSV.read_text() == event_text, "event vectors differ from the committed file")
-        require(CLOCK_TSV.read_text() == clock_text, "clock vectors differ from the committed file")
-        require(RECORDS.read_text() == text, "records differ from the committed file")
+        require(EVENT_TSV.read_text(encoding="utf-8") == event_text, "event vectors differ from the committed file")
+        require(CLOCK_TSV.read_text(encoding="utf-8") == clock_text, "clock vectors differ from the committed file")
+        require(RECORDS.read_text(encoding="utf-8") == text, "records differ from the committed file")
         print("verify: committed vectors and records reproduced")
     else:
-        EVENT_TSV.write_text(event_text)
-        CLOCK_TSV.write_text(clock_text)
-        RECORDS.write_text(text)
+        EVENT_TSV.write_text(event_text, encoding="utf-8")
+        CLOCK_TSV.write_text(clock_text, encoding="utf-8")
+        RECORDS.write_text(text, encoding="utf-8")
     print(json.dumps({"event": records["event"], "clock": records["clock"]}, indent=1, sort_keys=True))
 
 
