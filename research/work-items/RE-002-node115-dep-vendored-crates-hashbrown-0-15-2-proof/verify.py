@@ -31,10 +31,10 @@ def sha(data):
 
 
 def inventory(image, elf, source):
-    inv = json.loads((VENDOR / "inventory.json").read_text())
+    inv = json.loads((VENDOR / "inventory.json").read_text(encoding="utf-8"))
     row, = [r for r in inv["vendored"] if r["directory"] == NAME]
     assert inv["target"]["sha256"] == NODE and row["source_files"] == ["src/raw/mod.rs"]
-    facts = json.loads((HERE.parent / "RE-002-build-provenance/provenance-115.json").read_text())
+    facts = json.loads((HERE.parent / "RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))
     fact, = [r for r in facts["facts"] if r["key"] == "crate.z_vendor_dir"
              and r["value"]["dir"] == NAME]
     suffix = f"z_vendor/{NAME}/src/raw/mod.rs".encode()
@@ -53,7 +53,7 @@ def inventory(image, elf, source):
             length, line, col = struct.unpack_from("<QII", image, storage["sh_offset"] + off + 8)
             assert length == len(path) and 1 <= col <= len(source[line - 1])
             locations[a] = line, col
-    prior = json.loads((VENDOR / "source-coordinate-results.json").read_text())
+    prior = json.loads((VENDOR / "source-coordinate-results.json").read_text(encoding="utf-8"))
     check, = [r for r in prior["comparisons"] if r["recorded_directory"] == r["public_archive"] == NAME]
     assert len(set(locations.values())) == check["inside_line"] == check["coordinates"] == 26
     assert locations[0x64459e0] == (35, 40) and 'panic!("Hash table capacity overflow")' in source[34]
@@ -62,7 +62,7 @@ def inventory(image, elf, source):
 
 
 def frames():
-    rows = Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]
+    rows = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]
     return {int(a, 16): (int(e, 16), int(f, 16), int(c, 16))
             for a, e, _, _, f, c, *_ in map(str.split, rows)}
 
@@ -111,7 +111,7 @@ def static(image, elf, source):
     sym = elf.get_section_by_name(".dynsym")
     assert rel[refs[5]] == (10 << 32 | 6, 0) and sym.get_symbol(10).name == "memset"
     print("rip", *map(hex, refs), "memset dynsym 10")
-    windows = json.loads(Path("research/catalogue/byte-coverage.json").read_text())["windows"]
+    windows = json.loads(Path("research/catalogue/byte-coverage.json").read_text(encoding="utf-8"))["windows"]
     for slot, label in [(refs[3], "panic_fmt"), (refs[4], "_rjem_malloc"), (refs[6], "handle_alloc_error")]:
         kind, addr = rel[slot]
         row, = [w for w in windows if w["start"] == addr and label in w["label"]]
@@ -216,7 +216,7 @@ def replay(tmp, target, ins):
 with tempfile.TemporaryDirectory(dir="work") as scratch:
     tmp = Path(scratch).resolve()
     archive = Path(sys.argv[1])
-    assert sha(archive.read_bytes()) == CRATE == json.loads((VENDOR/"archive-checksums.json").read_text())[NAME]
+    assert sha(archive.read_bytes()) == CRATE == json.loads((VENDOR/"archive-checksums.json").read_text(encoding="utf-8"))[NAME]
     with tarfile.open(archive) as tar:
         tar.extractall(tmp, filter="data")
     source = (tmp/NAME/"src/raw/mod.rs").read_bytes()
