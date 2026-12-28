@@ -4,6 +4,27 @@ import argparse,hashlib,itertools,json,struct
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 PACKET=ROOT/'research/work-items/RE-005-node115-gossip-response-record'
 COMPONENT=ROOT/'src/node115-gossip-response-record'
@@ -101,7 +122,7 @@ def relation(source,limited,charged,limit,p):
   width={251:3,252:5,253:9}.get(marker)
   if width is None:return f'e3:{3 if slow else 2}:{4 if marker==254 else 12}',None
   if n<width:return 'e0:'+str(width-n),None
-  position=begin+width;return None,int.from_bytes(source[begin+1:begin+width],'little')
+  position=begin+width;return None,_int_from_bytes_strict(source[begin+1:begin+width],'little', _expected_width=((begin+width) - (begin+1)))
  def run():
   nonlocal position,charged
   values=[]
