@@ -57,6 +57,25 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-opt-leaves-bin-cleanup"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1030,7 +1049,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -1160,7 +1179,7 @@ def _parse_eh_frame(data, base_va):
     while pos < n:
         if pos + 4 > n:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, pos)[0]
+        length = _unpack_from_strict("<I", data, pos)[0]
         if length == 0:
             if any(data[pos:n]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -1170,7 +1189,7 @@ def _parse_eh_frame(data, base_va):
         if length < 4 or pos + 4 + length > n:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = pos + 4 + length
-        cie_id = struct.unpack_from("<I", data, pos + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, pos + 4)[0]
         if cie_id == 0:
             body = pos + 8
             if body >= rec_end:
@@ -1243,8 +1262,8 @@ def _parse_eh_frame(data, base_va):
             if pos + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field = pos + 8
-            loc = struct.unpack_from("<i", data, field)[0] + field + base_va
-            rng = struct.unpack_from("<I", data, field + 4)[0]
+            loc = _unpack_from_strict("<i", data, field)[0] + field + base_va
+            rng = _unpack_from_strict("<I", data, field + 4)[0]
             _range_pair(loc, loc + rng, "FDE range")
             fdes.append((loc, loc + rng))
         pos = rec_end
@@ -1291,7 +1310,7 @@ def _rela_entries(data):
     _addr, off, size, entsize = sections[".rela.dyn"]
     if entsize != 24 or size % entsize:
         raise ValueError(".rela.dyn entry identity is not exact")
-    return [struct.unpack_from("<QQq", data, off + i * entsize)
+    return [_unpack_from_strict("<QQq", data, off + i * entsize)
             for i in range(size // entsize)]
 
 
@@ -1447,10 +1466,10 @@ def section_map(data):
     _elf_sections(data)
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shnum, e_shstrndx = struct.unpack_from("<HH", data, 0x3C)
-    raw = [struct.unpack_from("<IIQQQQIIQQ", data, e_shoff + i * 64)
+    raw = [_unpack_from_strict("<IIQQQQIIQQ", data, e_shoff + i * 64)
            for i in range(e_shnum)]
     if e_shnum == 0:
-        raw = [struct.unpack_from("<IIQQQQIIQQ", data, e_shoff + i * 64)
+        raw = [_unpack_from_strict("<IIQQQQIIQQ", data, e_shoff + i * 64)
                for i in range(raw[0][5])]
     str_off, str_size = raw[e_shstrndx][4], raw[e_shstrndx][5]
     out = {}
@@ -1478,7 +1497,7 @@ def va_to_off(data, va):
             or e_phoff + e_phnum * 56 > len(data):
         raise ValueError("ELF program header table is not exact")
     for i in range(e_phnum):
-        t, _fl, off, v, _pa, fsz, msz, _al = struct.unpack_from(
+        t, _fl, off, v, _pa, fsz, msz, _al = _unpack_from_strict(
             "<IIQQQQQQ", data, e_phoff + i * 56)
         if off > len(data) or fsz > len(data) - off or fsz > msz \
                 or v + msz > _U64 + 1:
@@ -1908,7 +1927,7 @@ def main():
         lea_off = off + 0x22
         ok = check(data[lea_off:lea_off + 3] == bytes.fromhex("488d05"),
                    "%s: lea opcode missing at +0x22" % leaf["leaf"]) and ok
-        disp = struct.unpack_from("<i", data, lea_off + 3)[0]
+        disp = _unpack_from_strict("<i", data, lea_off + 3)[0]
         tgt = rip_target(h, h + 0x22 + 7, disp)
         ok = check(tgt == leaf["global_byte"],
                    "%s: lea target %#x != global %#x"
