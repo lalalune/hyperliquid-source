@@ -124,7 +124,7 @@ def check_other_builds():
 
     p = root/"RE-010-alt-trading-state-json-decoders"
     a = 0x4120320
-    r, = [w for w in json.loads((p/"census.json").read_text())["windows"] if w["start"] == a]
+    r, = [w for w in json.loads((p/"census.json").read_text(encoding="utf-8"))["windows"] if w["start"] == a]
     x = (p/"bodies.bin").read_bytes()[r["offset"]:][:5809]
     assert R.digest(x) == r["body_sha256"] and r["end"] == a + len(x)
     fields = [dict(offset=q["offset"], kind=q["type"], width=4, addend=q["addend"])
@@ -139,7 +139,7 @@ def check_other_builds():
 
     p = root/"RE-005-i3912-vote-drop-options"
     a, peer = 0x36ddf40, 0x3f3ee20
-    r, = [w for w in R.unpack(json.loads((p/"comparison.json").read_text())) if w["start"] == a]
+    r, = [w for w in R.unpack(json.loads((p/"comparison.json").read_text(encoding="utf-8"))) if w["start"] == a]
     x = (p/"bodies.bin").read_bytes()[r["source_offset"]:][:788]
     assert R.digest(x) == r["source_body_sha256"]
     m = R.compare(x, I.body(peer), r["relocations"])
@@ -316,19 +316,19 @@ if __name__ == "__main__":
         check(document, data)
         text = json.dumps(document, separators=(",", ":")) + "\n"
         if args.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(data)
         else:
-            assert text == js.read_text() and data == binary.read_bytes()
+            assert text == js.read_text(encoding="utf-8") and data == binary.read_bytes()
     else:
-        document = json.loads(js.read_text())
+        document = json.loads(js.read_text(encoding="utf-8"))
         check(document, binary.read_bytes())
     if args.register:
         R.REL = P.relative_to(R.ROOT).as_posix()
         assert R.REL == "research/work-items/RE-005-i3912-json-vote-register"
         R.PREFIX = "node115-aw-json-vote-register-"
         assert R.register(I, R.unpack(document)) == (4, 12467)
-        pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+        pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
         for f in (js, binary):
             pins[R.REL + "/" + f.name] = R.digest(f.read_bytes())
         shared["base"]["replace_windows"](R.ROOT, {}, pins)
