@@ -646,6 +646,16 @@ cpu.decode = decode_with_psadbw
 class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the digit scanner branches on it, so it is added here."""
 
+    def condition(self, code):
+        # SF/ZF/PF are undefined after imul (poisoned to None in step);
+        # any cc reading them (je/jne/jbe/ja/js/jns/jp/jnp/jl/jge/jle/jg,
+        # and setcc/cmovcc via condition) must not see a stale value.
+        # CF/OF-only codes (jo/jno/jb/jae) stay readable.
+        if code in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15) and (
+                self.sf is None or self.zf is None or self.pf is None):
+            raise Halt("SF/ZF/PF read after imul, which leaves them undefined")
+        return super().condition(code)
+
     def step(self, row):
         if row.op == "psadbw":
             # Sum of absolute differences of the unsigned bytes in each
@@ -676,6 +686,9 @@ class Machine(cpu.Machine):
             result = product & cpu.MASK[width]
             self.put(row.a, width, result)
             self.cf = self.of = product != signed(result)
+            # IMUL defines only CF/OF; SF/ZF/PF are undefined, so poison
+            # them instead of leaving the previous instruction's values.
+            self.sf = self.zf = self.pf = None
             return row.next
         return super().step(row)
 
