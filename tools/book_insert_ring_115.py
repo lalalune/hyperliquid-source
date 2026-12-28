@@ -403,6 +403,27 @@ def decode(read, va):
         if byte == 0xFF and kind == 6 and rm[0] == "m":
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0x0F):
+        _mod = window[pos + 1] >> 6
+        _rm = window[pos + 1] & 7
+        _len = 1
+        if _mod != 3:
+            if _rm == 4:
+                _len += 1
+                if window[pos + 2] & 7 == 5 and _mod == 0:
+                    _len += 4
+            elif _rm == 5 and _mod == 0:
+                _len += 4
+            if _mod == 1:
+                _len += 1
+            elif _mod == 2:
+                _len += 4
+        if window[pos + 1 + _len] == 0x97:
+            pos += 1
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            return finish("pfrsqrt", ("m", reg), rm, w=8, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1172,6 +1193,20 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pfrsqrt":
+            regs = getattr(self, "mm", None)
+            if regs is None:
+                regs = self.mm = [0] * 8
+            dest = regs[row.a[1] & 7]
+            if row.b[0] == "r":
+                source = regs[row.b[1] & 7]
+            else:
+                source = self.memory.read(self.address(row.b), 8)
+            b = struct.unpack("<f", struct.pack("<I", source & 4294967295))[0]
+            value = 1.0 / math.sqrt(b) if b > 0 else float("nan")
+            lane = struct.unpack("<I", struct.pack("<f", value))[0]
+            result = lane | lane << 32
+            regs[row.a[1] & 7] = result & 18446744073709551615
         else:
             self.step_vector(row, op)
         return row.next
