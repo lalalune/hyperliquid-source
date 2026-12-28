@@ -325,7 +325,7 @@ def bind(data, fdes):
     if span_writes:
         raise ValueError('a [rsp+0x10] store sits inside a flag span')
     tables = {hex(base): [hex(t) for t in jump_table(data, base, n)] for base, n in HANDLER_TABLES.items()}
-    into_spans = [t for ts in tables.values() for t in ts if any(s <= int(t, 16) <= e for s, e in SPANS)]
+    into_spans = [t for ts in tables.values() for t in ts if any(s <= int(t, 16) < e for s, e in SPANS)]
     if into_spans:
         raise ValueError('a handler jump table entry lands inside a flag span')
 

@@ -157,6 +157,17 @@ class InfoUserIpFutureTests(unittest.TestCase):
         # first entry of the 0x616454 table retargeted into the ebp span (0x2e3f810)
         self._rejects(self._patch(0x616454, struct.pack('<i', 0x2e3f810 - 0x616454)))
 
+    def test_jump_table_to_span_end_accepted(self):
+        # Span ends are exclusive (module docstring): 0x2e3f91e is
+        # the first byte after the ebp span -- the chain itself
+        # places `state +0x6b2 <- bpl` there -- so a table entry
+        # landing exactly on a span end is not inside the span.
+        # The into_spans check used <= e and refused it, unlike
+        # the span_writes check above it which uses < e.
+        broken = self._patch(0x616454, struct.pack('<i', 0x2e3f91e - 0x616454))
+        result = packet.bind(broken, self.fdes)
+        self.assertIn('0x2e3f91e', result['flag']['jump_tables']['0x616454'])
+
     def test_jump_table_non_qword_target_rejected(self):
         # Entries are signed disp32 offsets from the table base: an
         # entry of -2**31 lands below zero, which is not an address
