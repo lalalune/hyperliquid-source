@@ -41,7 +41,14 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     if not (_s32(index) > 0
             or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
         return 0
-    if _u32(_exact_int(count, "count") - 1) == _u32(index):
+    count = _exact_int(count, "count")
+    if _s32(count) <= 0:
+        # An empty collection has no last index: count 0 wrapped
+        # count - 1 to 0xFFFFFFFF, the bit pattern of index -1,
+        # so the comparison below named a last element in a
+        # collection with no elements.
+        return 0
+    if _u32(count - 1) == _u32(index):
         return 1
     return 0
 
