@@ -261,6 +261,8 @@ def compare(a, b):
 
 def compare_model(a, b):
     """Independent model: memcmp value, else length tiebreak."""
+    a = _checked_bytes(a, "a")
+    b = _checked_bytes(b, "b")
     n = min(len(a), len(b))
     if a[:n] != b[:n]:
         for i in range(n):
@@ -331,7 +333,7 @@ def equal_without_timestamp(a, b):
 
 def equal_without_timestamp_model(a, b):
     """Independent model: plain byte equality."""
-    return a == b
+    return _checked_bytes(a, "a") == _checked_bytes(b, "b")
 
 
 def find_short_successor(key):
@@ -352,6 +354,7 @@ def find_short_successor_model(key):
     """Independent model: increment-then-truncate at the first
     increasable byte, else unchanged.
     """
+    key = _checked_bytes(key, "key")
     for i, byte in enumerate(key):
         if byte < 0xFF:
             return key[:i] + bytes([byte + 1])
@@ -388,6 +391,8 @@ def find_shortest_separator(start, limit):
 
 def find_shortest_separator_model(start, limit):
     """Independent model: the documented RocksDB separator rule."""
+    start = _checked_bytes(start, "start")
+    limit = _checked_bytes(limit, "limit")
     i = 0
     n = min(len(start), len(limit))
     while i < n and start[i] == limit[i]:
@@ -430,6 +435,8 @@ def reverse_find_shortest_separator_model(start, limit):
     """Independent model: truncate at the first byte where start
     exceeds limit, when the truncation shortens the string.
     """
+    start = _checked_bytes(start, "start")
+    limit = _checked_bytes(limit, "limit")
     i = 0
     n = min(len(start), len(limit))
     while i < n and start[i] == limit[i]:
@@ -468,6 +475,8 @@ def is_same_length_immediate_successor_model(a, b):
     """Independent model: b is a + 1 as a big-endian number, at the
     same length.
     """
+    a = _checked_bytes(a, "a")
+    b = _checked_bytes(b, "b")
     if len(a) == 0 or len(a) != len(b):
         return False
     return int.from_bytes(b, "big") == int.from_bytes(a, "big") + 1
