@@ -2232,12 +2232,14 @@ def spec(case, flaw=None):
     if case["lazy"] and flaw != "lazy_ignored":
         log.append(("lazy", LAZY_CELL, 1))
     arguments = bytearray(ARGS_LEN)
+    if len(key) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     arguments[0:20] = key
     arguments[20] = tag
     arguments[21:29] = raw[8:16]
     arguments[28:32] = raw[15:19]
     arguments[32:40] = raw[0:8]
     arguments[40] = 1
+    if len(signer) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     arguments[41:61] = signer
     log.append(("build", 0, (0, 3, index, value, 0, bytes(arguments))))
     code, size, ptr, payload = case["stub"]
