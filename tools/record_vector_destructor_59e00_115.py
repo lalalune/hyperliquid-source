@@ -98,6 +98,10 @@ def string_vector(elements, buffer_size):
     """
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
+    if buffer_size is None and elements:
+        # Elements under a null begin: the frees below would be
+        # emitted for a buffer that does not exist.
+        raise ValueError("null buffer with a non-empty range")
     _census_heap_elements(elements, set())
     ops = []
     for el in elements:
@@ -123,6 +127,8 @@ def shared_vector(elements, buffer_size):
     """
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
+    if buffer_size is None and elements:
+        raise ValueError("null buffer with a non-empty range")
     ops = []
     for ctrl in elements:
         outcome = release(ctrl)
@@ -216,7 +222,13 @@ def destroy_vector(records, outer_buffer_size):
     if outer_buffer_size is None:
         # Null begin: plain return, records are never walked and the
         # outer buffer is not freed (the None contract the sibling
-        # helpers keep).
+        # helpers keep). A non-empty record range under a null
+        # begin is the contradictory spelling the sibling
+        # record_loop_teardown_59510 model refuses ("null buffer
+        # with a non-empty range"): returning [] silently dropped
+        # records that were never destroyed.
+        if type(records) is list and records:
+            raise ValueError("null buffer with a non-empty range")
         return []
     # Validate the outer size before walking any record, so a
     # malformed size refuses without destroying records first.
