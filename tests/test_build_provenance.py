@@ -229,6 +229,19 @@ class DeriveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'Duplicate section: \.interp'):
             derive(data)
 
+    def test_note_interp_and_comment_sections_rejected(self):
+        # A NOTE section named .interp/.comment is not the PROGBITS
+        # section the loader/compiler stamp lives in; its bytes must
+        # not be attested as the exact interp/comment fact.
+        for name, blob in ((b'.interp', b'/lib64/ld-linux-x86-64.so.2\x00'),
+                           (b'.comment', b'rustc version 1.94.1\x00')):
+            with self.subTest(section=name):
+                data = bytearray(sectioned_elf([(name, blob)]))
+                shoff = struct.unpack_from('<Q', data, 40)[0]
+                struct.pack_into('<I', data, shoff + 2 * 64 + 4, 7)  # SHT_NOTE
+                with self.assertRaisesRegex(ValueError, 'is not PROGBITS'):
+                    derive(bytes(data))
+
 
 @unittest.skipUnless(all(captured(r) for r in TARGETS), 'captured binaries not materialized (git lfs pull)')
 class CapturedTargetTests(unittest.TestCase):
