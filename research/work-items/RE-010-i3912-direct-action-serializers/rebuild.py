@@ -61,14 +61,14 @@ def is_own(sym: str) -> bool:
 
 
 def current_registered_starts(exclude_self: bool = True) -> set[int]:
-    bw = json.loads(MANIFEST_BW.read_text())
+    bw = json.loads(MANIFEST_BW.read_text(encoding="utf-8"))
     starts = {w["start"] for w in bw.get("windows", [])}
     for sp in bw.get("shards", []):
         if exclude_self and sp == SHARD_REL:
             continue
         p = ROOT / sp
         if p.exists():
-            sd = json.loads(p.read_text())
+            sd = json.loads(p.read_text(encoding="utf-8"))
             ws = sd["windows"] if isinstance(sd, dict) else sd
             for w in ws:
                 starts.add(w["start"])
@@ -336,7 +336,7 @@ def verify_stored(bodies_bytes: bytes, payload: dict, check_rule_h: bool = True)
 
 def self_test() -> dict:
     bodies = BODIES_PATH.read_bytes()
-    payload = json.loads(RECORDS_PATH.read_text())
+    payload = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     stats = verify_stored(bodies, payload)
 
     # Control 1: flip non-reloc byte
@@ -392,14 +392,14 @@ def self_test() -> dict:
         pass
 
     # Control 5: 0 registry entries
-    assert "registry+" not in (HERE / "harness/Cargo.lock").read_text()
+    assert "registry+" not in (HERE / "harness/Cargo.lock").read_text(encoding="utf-8")
     stats["neg_controls"] = "5/5"
     return stats
 
 
 def register() -> tuple[int, int]:
     bodies = BODIES_PATH.read_bytes()
-    payload = json.loads(RECORDS_PATH.read_text())
+    payload = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     verify_stored(bodies, payload)
     image = S.Image(NODE.read_bytes())
     reg_other = current_registered_starts(exclude_self=True)
@@ -450,13 +450,13 @@ def register() -> tuple[int, int]:
             "relocations": {"path": f"{REL}/records.json", "pointer": ["sources", r["source"], "relocations"]},
         })
 
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False) + "\n")
-    bw = json.loads(MANIFEST_BW.read_text())
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    bw = json.loads(MANIFEST_BW.read_text(encoding="utf-8"))
     if SHARD_REL not in bw["shards"]:
         bw["shards"].append(SHARD_REL)
     bw["evidence_sha256"][f"{REL}/bodies.bin"] = sha256_bytes(bodies)
     bw["evidence_sha256"][f"{REL}/records.json"] = sha256_bytes(RECORDS_PATH.read_bytes())
-    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False) + "\n")
+    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     rb = sum(w["end"] - w["start"] for w in windows)
     print(f"REGISTERED_W5: {len(windows)} Rule-H-strict windows ({rb:,} B) into {SHARD_REL}")
     return len(windows), rb
@@ -471,7 +471,7 @@ def main():
     if args.extract:
         bodies, payload = extract_from_targets(args.extract)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
+        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
         st = verify_stored(bodies, payload)
         print(f"EXTRACTED_W5: {st['count']} FDEs ({st['bytes']:,} B, raw={st['raw_equal_bytes']:,} B, FP={st['fp_count']}/{st['fp_bytes']:,} B, LIB={st['lib_count']}/{st['lib_bytes']:,} B, withheld={st['withheld_count']}/{st['withheld_bytes']:,} B)")
     if args.register:
