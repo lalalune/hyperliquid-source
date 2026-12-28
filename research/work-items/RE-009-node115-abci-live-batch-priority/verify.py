@@ -48,8 +48,8 @@ SLOTS = {
 def build(lib, src, default=False):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         folder = Path(tmp)
-        (folder/"up.rs").write_text(lib)
-        (folder/"run.rs").write_text(src)
+        (folder/"up.rs").write_text(lib, encoding="utf-8")
+        (folder/"run.rs").write_text(src, encoding="utf-8")
         subprocess.run(UP,cwd=tmp,check=True)
         subprocess.run([x for x in RUN if not default or x != SINK],cwd=tmp,check=True)
         models = {}
@@ -155,7 +155,7 @@ def measure(t, models):
 def run(write):
     t = Target()
     require(sha(t.data) == SHA,SHA)
-    alloc,part,lib,tests = (p.read_text() for p in INPUTS)
+    alloc,part,lib,tests = (p.read_text(encoding="utf-8") for p in INPUTS)
     src = alloc.split("use std::collections")[0]+HEADER+part+MAIN
     print(SHA)
     print(*UP)
@@ -182,7 +182,7 @@ def run(write):
         raw.extend(code)
         print("rejected",name,len(code),result and result["raw_equal_bytes"])
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp)/"test.rs").write_text(lib+part+tests)
+        (Path(tmp)/"test.rs").write_text(lib+part+tests, encoding="utf-8")
         subprocess.run(COMMON+["--test","test.rs"],cwd=tmp,check=True)
         subprocess.run(["./test","--quiet"],cwd=tmp,check=True,stdout=subprocess.PIPE)
         print("priority and stable order passed")
