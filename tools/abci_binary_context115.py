@@ -568,7 +568,7 @@ def key_rows(data, secs):
     rows = []
     controls = 0
     observed = []
-    for key, expected in zip(CONTEXT_KEYS, EXPECTED_KEYS):
+    for key, expected in zip(CONTEXT_KEYS, EXPECTED_KEYS, strict=True):
         encoded = key.encode('ascii')
         got = classify_context(data, secs, encoded)
         if got != expected:
