@@ -143,7 +143,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     # Vtable slots + typeinfo from .rela.dyn.
     relocs = rela_dyn(data)
@@ -199,7 +199,7 @@ def main() -> None:
             s, e = enclosing(site)
             rows.append(f"{site:#x}\t{target:#x}\t{s:#x}..{e:#x}\t"
                         f"{notes.get(site, '')}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lit_rows = [
         "address\tbytes\tmeaning",
@@ -215,7 +215,7 @@ def main() -> None:
         "0x958cf8\t%s: __pos (which is %zu) > this->size() (which is %zu)\t"
         "out_of_range format string",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n", encoding="utf-8")
 
     map_rows = ["map\tkey\tkey_literal\tinsert_site\tatexit_site\t"
                 "pack_record+0xa8\tflags_record+0xb0\tentries"]
@@ -225,7 +225,7 @@ def main() -> None:
         map_rows.append(
             f"{addr:#x}\t{key}\t{lit:#x}\t{insert:#x}\t{atexit:#x}\t"
             f"{PACK:#x}\t{FLAGS:#x}\t1")
-    (HERE / "maps.tsv").write_text("\n".join(map_rows) + "\n")
+    (HERE / "maps.tsv").write_text("\n".join(map_rows) + "\n", encoding="utf-8")
 
     slot_notes = {
         0: "D2 destructor 0x5ff0130 (restores Configurable vtable, frees groups)",
@@ -254,7 +254,7 @@ def main() -> None:
     vt_rows = ["slot\taddress\tnote"]
     for slot, addr in VTABLE_SLOTS:
         vt_rows.append(f"{slot}\t{addr:#x}\t{slot_notes[slot]}")
-    (HERE / "vtables.tsv").write_text("\n".join(vt_rows) + "\n")
+    (HERE / "vtables.tsv").write_text("\n".join(vt_rows) + "\n", encoding="utf-8")
 
     print("wrote callers.tsv, literals.tsv, maps.tsv, vtables.tsv, frames.txt")
 
