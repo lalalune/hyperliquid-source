@@ -253,7 +253,7 @@ def generate():
         'schema_version': 1,
         'work_item': WORK_ITEM,
         'target': {'path': TARGET_REL, 'sha256': TARGET_SHA256, 'size': TARGET_SIZE},
-        'toolchain': {'rustc': subprocess.run(['rustc', '+1.95.0', '--version'], capture_output=True, text=True).stdout.strip(),
+        'toolchain': {'rustc': subprocess.run(['rustc', '+1.95.0', '--version'], capture_output=True, text=True, check=True).stdout.strip(),
                       'command': RUSTC + ['-o', '<tmp>/foundation_l1_map.o', 'harness/src/lib.rs']},
         'bodies': {'path': f'{PACKET_REL}/bodies.bin', 'size': len(blob), 'sha256': sha(bytes(blob)), 'unique_bodies': len(body_off)},
         'summary': {'windows': len(windows), 'bytes': sum(w['end'] - w['start'] for w in windows),
