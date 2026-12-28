@@ -21,18 +21,18 @@ MUTANTS = [
 
 
 def main():
-    source = SOURCE.read_text()
+    source = SOURCE.read_text(encoding="utf-8")
     survived = 0
     for old, new in MUTANTS:
         if source.count(old) != 1:
             sys.exit(f"not unique: {old!r}")
         try:
-            SOURCE.write_text(source.replace(old, new))
+            SOURCE.write_text(source.replace(old, new), encoding="utf-8")
             run = subprocess.run(
                 ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path", "src/exchange/Cargo.toml",
                  "--test", "bridge_switch_votes_emulated"], capture_output=True, text=True)
         finally:
-            SOURCE.write_text(source)
+            SOURCE.write_text(source, encoding="utf-8")
         failed = "test result: FAILED" in run.stdout
         if not failed and "test result: ok" not in run.stdout:
             sys.exit(f"does not compile: {new!r}\n{run.stderr[-2000:]}")
