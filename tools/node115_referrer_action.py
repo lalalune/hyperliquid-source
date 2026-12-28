@@ -11,6 +11,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -678,7 +698,7 @@ def entry_compacts(data, secs, role, first_word, count):
         raise ValueError('Unknown entry helper')
     neg, compare, branch, no_compaction = sites[role]
     move = '4889e9' if role == 'profile' else '4889d9'
-    exact(data, secs, neg, bytes.fromhex(move + '48f7d90f90c1'))
+    exact(data, secs, neg, _fromhex_strict(move + '48f7d90f90c1'))
     threshold = instr(data, secs, compare, b'\x48\x83\xf8', 4)[3]
     exact(data, secs, compare + 4, bytes.fromhex('0f92c220ca80fa01'))
     if branch_at(data, secs, branch, b'\x0f\x85') != no_compaction:
@@ -726,7 +746,7 @@ def collect_constants(data, secs):
     rows = []
     values = {}
     for label, address, prefix_hex, width in specs:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = _fromhex_strict(prefix_hex)
         raw = instr(data, secs, address, prefix, len(prefix) + width)
         value = int.from_bytes(raw[-width:], 'little')
         values[label] = value
@@ -812,7 +832,7 @@ def collect(data):
                             hex(file_offset(secs, start, len(raw))), raw.hex(), digest_window))
     branch_rows = []
     for address, raw_hex, expected in BRANCHES:
-        raw = read_va(data, secs, address, len(bytes.fromhex(raw_hex)))
+        raw = read_va(data, secs, address, len(_fromhex_strict(raw_hex)))
         dest = check_branch(address, raw, raw_hex, expected)
         owners = [role for role, _ in FUNCTIONS if fdes[role]['start'] <= address
                   and address + len(raw) <= fdes[role]['end']]
