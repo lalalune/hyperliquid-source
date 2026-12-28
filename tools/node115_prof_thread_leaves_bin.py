@@ -234,12 +234,12 @@ def main():
                     try:
                         out.append((toint(obj["start"]), toint(obj["end"])))
                     except (ValueError, TypeError):
-                        pass
+                        raise
                 if "range" in obj:
                     try:
                         out.append(parse_range(obj["range"]))
                     except ValueError:
-                        pass
+                        raise
             for k, v in obj.items():
                 if k in ("census", "cited_only_not_claimed", "fde"):
                     continue
@@ -260,7 +260,7 @@ def main():
             try:
                 obj = json.load(open(rf))
             except (ValueError, OSError):
-                continue
+                raise
             rs = []
             if isinstance(obj, list):
                 # Top-level-list-shaped records: each top item that
