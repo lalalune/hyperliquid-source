@@ -204,7 +204,7 @@ def write_tsv(path, header, rows):
     if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
         raise ValueError('write_tsv requires exact list/tuple header/rows')
     with path.open('w', newline='') as f:
-        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         w.writerow(header)
         w.writerows(rows)
 
