@@ -194,10 +194,11 @@ def frame_starts(fdes):
             raise ValueError('frame lookup requires an exact qword va')
         if type(va) is not int:
             raise ValueError('frame lookup requires an exact int va')
-        i = bisect.bisect_right(starts, va) - 1
-        if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
-            raise ValueError(f'{va:#x} has no FDE')
-        return ordered[i]['start'], ordered[i]['end']
+        hits = {(f['start'], f['end']) for f in ordered
+                if f['start'] <= va < f['end']}
+        if len(hits) != 1:
+            raise ValueError(f'{va:#x} has no unique FDE')
+        return next(iter(hits))
     return frame
 
 
