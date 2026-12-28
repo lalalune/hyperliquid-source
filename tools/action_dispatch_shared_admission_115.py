@@ -196,7 +196,7 @@ def load_rows(path=TABLE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--table', type=Path, default=TABLE)
     args = parser.parse_args()
