@@ -314,7 +314,8 @@ def gen_cases():
     # A null generator never calls, so gen_throws is vacuous there;
     # the canary check still applies on the null path.
     edge_values = CHECKSUM_VALUES[::5]
-    assert len(edge_values) == 10, len(edge_values)
+    if not (len(edge_values) == 10):
+        raise AssertionError(len(edge_values))
     for gen in GENERATORS:
         for value in edge_values:
             for canary_ok, gen_throws, force_empty in EDGE_CONDITIONS:
@@ -326,7 +327,8 @@ def gen_cases():
                           "gen_throws": gen_throws}
                 rows.append(("edge", inputs["case_id"], inputs,
                              run_case(inputs)))
-    assert len(rows) == 200, len(rows)
+    if not (len(rows) == 200):
+        raise AssertionError(len(rows))
     # bindings: 25 (generator, checksum) pairs x 4 invariants.
     bind_pairs = []
     for gen in GENERATORS:
@@ -344,7 +346,8 @@ def gen_cases():
                       "canary_ok": True, "gen_throws": False}
             rows.append(("bindings", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 300, len(rows)
+    if not (len(rows) == 300):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -366,7 +369,8 @@ def verify_cases(path=CASES):
     mismatches = []
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t"), header
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError(header)
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
