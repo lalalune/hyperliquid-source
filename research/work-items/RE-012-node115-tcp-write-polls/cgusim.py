@@ -168,7 +168,7 @@ def partition(text):
 
 
 def mir_size(path):
-    text = path.read_text(errors='replace')
+    text = path.read_text(errors='replace', encoding="utf-8")
     head = re.search(r'fn drop_in_place\(_1: \*mut (.*)\) -> \(\) \{', text)
     blocks = re.findall(r'\n    bb\d+(?: \(cleanup\))?: \{\n(.*?)\n    \}', text, re.S)
     size = sum(len([l for l in b.splitlines() if l.strip() and not l.strip().startswith('//')]) for b in blocks)
@@ -250,7 +250,7 @@ def assign(insts, rows):
 
 
 def sizes(items, stats_dir, mir_dir):
-    stats = json.loads(next(Path(stats_dir).glob('*.mono_items.json')).read_text())
+    stats = json.loads(next(Path(stats_dir).glob('*.mono_items.json')).read_text(encoding="utf-8"))
     by_def, full = {}, collections.defaultdict(list)
     for row in stats:
         by_def.setdefault(strip_args(row['name']), row['size_estimate'])
@@ -474,7 +474,7 @@ def main():
             units=args.units, initial={k: sorted(v) for k, v in initial.items()}, size=size, missing=missing,
             rustc_initial=[rustc.get(u) for u in range(n_initial)],
             real=None if args.no_check else {k: sorted(v) for k, v in real.items()},
-            rustc_final=None if args.no_check else rustc_final), sort_keys=True))
+            rustc_final=None if args.no_check else rustc_final), sort_keys=True), encoding="utf-8")
     if not args.keep:
         shutil.rmtree(target, ignore_errors=True)
 
