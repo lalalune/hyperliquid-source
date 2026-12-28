@@ -148,12 +148,14 @@ def element_reset(obj, node_callback):
         raise ValueError("block_0x48 shorter than 0x38 bytes")
     _exact_dict(obj["list_0xa8"], "list_0xa8")
     seen = set()
+    nodes = []
     node = obj["list_0xa8"]["head"]
     while not _is_null_ptr(node):
         _exact_dict(node, "list node")
         if id(node) in seen:
             raise ValueError("cyclic list")
         seen.add(id(node))
+        nodes.append(node)
         node = node["next"]
     # The callback is only read when a node exists; refuse a
     # non-callable one before the first store/delete.
@@ -191,12 +193,15 @@ def element_reset(obj, node_callback):
     # with the field at + 0x18, then delete of the 0x30-byte node;
     # then the header reset.
     lst = obj["list_0xa8"]
-    node = lst["head"]
-    while not _is_null_ptr(node):
+    # Walk the validated snapshot, not the live links: the callback
+    # can rewrite a node's "next" (e.g. null it) and the re-walk
+    # would silently skip every later node, leaving it neither
+    # called nor deleted while the header below is reset as if the
+    # whole list had been torn down.
+    for node in nodes:
         node_calls.append(node["callee_arg"])
         node_callback(node["callee_arg"])
         deletes.append((node["id"], 0x30))
-        node = node["next"]
     lst["head"] = None
     lst["field_0xb0"] = "embedded_0xa0"
     lst["field_0xb8"] = "embedded_0xa0"
