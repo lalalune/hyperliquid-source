@@ -228,6 +228,8 @@ class Holder:
         if not _is_null_pointer(control) \
                 and type(control) is not ControlBlock:
             raise ValueError("control must be an exact ControlBlock")
+        if new is old:
+            return old
         self.cipher = new
         if not _is_null_pointer(control):
             control.release()
