@@ -162,7 +162,12 @@ def teardown(holder):
             else:
                 low = _dword("low", _field(ref, "low"))
                 high = _dword("high", _field(ref, "high"))
-            if low == 0 and high == 0:
+            if low == 0:
+                # The low half is the owner count the destructor
+                # fires on: an aliased second release reaching
+                # low==0 (high still nonzero, e.g. low=1/high=2
+                # filed in two fields) wrapped low to 0xFFFFFFFF
+                # instead of refusing like the both-zero case.
                 raise ValueError(
                     f"{_field(ref, 'name')}: "
                     "release of a zero-count target")
