@@ -39,14 +39,14 @@ def build():
         (model / "src").mkdir(parents=True)
         for name in ("Cargo.toml", "Cargo.lock"):
             (model / name).write_bytes((BASE / name).read_bytes())
-        tags = (BASE / "src/tags.rs").read_text()
+        tags = (BASE / "src/tags.rs").read_text(encoding="utf-8")
         assert tags.count("E0([u64; 13])") == 1
         tags = tags.replace("E0([u64; 13])", "E0([u64; 14])")
         decl = "pub struct V34 { s: Option<String>, x: Option<X> }"
         assert tags.count(decl) == 1
         (model / "src/tags.rs").write_text(tags.replace(
-            decl, "pub mod v { use super::*; " + decl + " } pub use v::V34;"))
-        (model / "src/lib.rs").write_bytes((drop.HERE / "probe.rs").read_text().split("#[test]")[0].encode() +
+            decl, "pub mod v { use super::*; " + decl + " } pub use v::V34;"), encoding="utf-8")
+        (model / "src/lib.rs").write_bytes((drop.HERE / "probe.rs").read_text(encoding="utf-8").split("#[test]")[0].encode() +
                                          b"const _: () = assert!(std::mem::size_of::<Error>() == 120);\n")
         env = dict(os.environ, CARGO_HOME=str(root / "home"), CARGO_TARGET_DIR=str(root / "out"),
                    CFLAGS="-g0", CARGO_BUILD_JOBS="4")
@@ -85,12 +85,12 @@ def collector():
     # Reuse the allocator and the 418-tag layout probe. Change the payload
     # filler for a 120-byte result, as in the two-level lookup comparison.
     source = HERE.parent / "RE-009-node115-abci-executed-rows/probe/types.rs"
-    head = source.read_text().split("pub type Slot")[0]
+    head = source.read_text(encoding="utf-8").split("pub type Slot")[0]
     head = head.replace("align(16)", "align(8)").replace("[u64; 12]", "[u64; 14]")
     head = head.replace("112-byte", "120-byte")
     with tempfile.TemporaryDirectory(dir="work") as temp:
         root = Path(temp)
-        (root / "probe.rs").write_text(head + (HERE / "remap.rs").read_text())
+        (root / "probe.rs").write_text(head + (HERE / "remap.rs").read_text(encoding="utf-8"), encoding="utf-8")
         cmd = ["rustc", "+1.95.0", "--edition=2024", "-Awarnings", "-O", "-Clto=thin",
                "-Coverflow-checks=yes", "--emit=obj", "-Ccodegen-units=6", "probe.rs"]
         print(*cmd)
