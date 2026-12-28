@@ -12,6 +12,31 @@ import json
 import os
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elf_index  # noqa: E402
@@ -1174,8 +1199,8 @@ def generate(binary, out_dir, env_count=6600, argv_count=2400):
     cases_total = stats['env_cases'] + stats['argv_cases'] + stats['env_alloc_fail_cases'] + stats['argv_alloc_fail_cases'] + len(cases)
     summary = {
         'binary_sha256': NODE_SHA256,
-        'argv_collector': {'start': hex(ARGV_FN), 'end': hex(extents[ARGV_FN])},
-        'environ_collector': {'start': hex(ENV_FN), 'end': hex(extents[ENV_FN])},
+        'argv_collector': {'start': _hex_strict(ARGV_FN), 'end': _hex_strict(extents[ARGV_FN])},
+        'environ_collector': {'start': _hex_strict(ENV_FN), 'end': _hex_strict(extents[ENV_FN])},
         'instruction_forms': dict(sorted(form_counts.items())),
         'stats': {k: v for k, v in stats.items() if k != 'spec_mutant_detections'},
         'spec_mutant_detections': stats['spec_mutant_detections'],
