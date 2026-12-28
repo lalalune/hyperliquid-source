@@ -78,6 +78,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-provenance")
@@ -1723,7 +1748,7 @@ def _site_arithmetic(records):
         verdicts.append((s["site"], ok))
     if shapes != {"loop": 1, "embedded": 8, "ptr": 1, "global": 8}:
         raise ValueError("records site provenance shapes are not exact")
-    if [site for site, _ok in verdicts] != [hex(s) for s in SITES]:
+    if [site for site, _ok in verdicts] != [_hex_strict(s) for s in SITES]:
         raise ValueError("records sites are not exact")
     return verdicts
 
@@ -1739,23 +1764,23 @@ def _check_packet(packet):
              "records binary identity is not exact")
     census = records["census"]
     _require(census["e8_to_wait_helper_in_this_fde"] == 18
-             and census["sites"] == [hex(s) for s in SITES],
+             and census["sites"] == [_hex_strict(s) for s in SITES],
              "records census is not exact")
     fde = records["fde"]
-    _require(fde["range"] == [hex(FDE_LO), hex(FDE_HI)]
+    _require(fde["range"] == [_hex_strict(FDE_LO), _hex_strict(FDE_HI)]
              and fde["bytes"] == FDE_HI - FDE_LO == 2176
              and fde["entry"] == "endbr64"
-             and fde["next_fde_start"] == hex(FDE_HI)
+             and fde["next_fde_start"] == _hex_strict(FDE_HI)
              and fde["padding_after_bytes"] == 0
              and fde["ret_site"] == "0x63a615b",
              "records FDE is not exact")
     cited = records["cited_only_not_claimed"]
     _require(cited["packet_232_fde"]["fde"]
-             == [hex(CITED_ONLY_FDES[0][0]), hex(CITED_ONLY_FDES[0][1])]
+             == [_hex_strict(CITED_ONLY_FDES[0][0]), _hex_strict(CITED_ONLY_FDES[0][1])]
              and cited["packet_250_caller_b"]["fde"]
-             == [hex(CITED_ONLY_FDES[1][0]), hex(CITED_ONLY_FDES[1][1])]
+             == [_hex_strict(CITED_ONLY_FDES[1][0]), _hex_strict(CITED_ONLY_FDES[1][1])]
              and cited["packet_251_helper"]["fde"]
-             == [hex(HELPER_FDE[0]), hex(HELPER_FDE[1])],
+             == [_hex_strict(HELPER_FDE[0]), _hex_strict(HELPER_FDE[1])],
              "records cited FDEs are not exact")
     loop = records["loop_structure"]
     _require(loop["group_count"] == 36
@@ -1773,7 +1798,7 @@ def _check_packet(packet):
     for name in EXHIBIT_NAMES:
         start, end, strict, sha = EXHIBITS[name]
         rec_ex = records["exhibits"][name]
-        _require(rec_ex["range"] == [hex(start), hex(end)]
+        _require(rec_ex["range"] == [_hex_strict(start), _hex_strict(end)]
                  and rec_ex["bytes"] == end - start
                  and rec_ex["strict"] == strict,
                  "%s records exhibit is not exact" % name)
@@ -1792,7 +1817,7 @@ def _check_packet(packet):
                  "%s objdump count is not exact" % name)
         calls, jumps, rets = _parse_body(lines, claimed, start, end)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(calls == [site for site, _t in DIRECT_CALLS[name]],
                  "%s exhibited call sites are not exact" % name)
         for site, target in DIRECT_CALLS[name]:
@@ -1855,7 +1880,7 @@ def main():
             raise ValueError("FDE neighbours are not exact")
         f = fdes[i]
         check("FDE bounds", (f[0], f[1]) == (FDE_LO, FDE_HI),
-              (hex(f[0]), hex(f[1])))
+              (_hex_strict(f[0]), _hex_strict(f[1])))
         check("FDE size", FDE_HI - FDE_LO == 2176)
         check("FDE entry endbr64",
               _txt(FDE_LO, 4, raw) == bytes.fromhex("f30f1efa"))
@@ -1870,7 +1895,7 @@ def main():
             check("cited-only FDE %#x is an .eh_frame FDE" % flo,
                   (flo, fhi) in fde_set)
         for site in SITES:
-            check("rel32 helper site " + hex(site), rel32(site, HELPER))
+            check("rel32 helper site " + _hex_strict(site), rel32(site, HELPER))
         for site, tgt, label in REL32_CHECKS:
             check("rel32 " + label, rel32(site, tgt))
         for addr, hexs, label in BYTE_CHECKS:
@@ -1908,7 +1933,7 @@ def main():
             lo, hi = EXHIBITS[name][0], EXHIBITS[name][1]
             for a, b in claimed:
                 if a < hi and lo < b:
-                    overlaps.append((name, hex(a), hex(b)))
+                    overlaps.append((name, _hex_strict(a), _hex_strict(b)))
         check("disjoint from prior claimed ranges",
               overlaps == [], overlaps)
         print("disjointness inputs: %d record files, %d unique "
