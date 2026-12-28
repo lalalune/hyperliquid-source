@@ -1,0 +1,102 @@
+RE-012 #11361 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Reference 041840c8b72c7684e811fa7f2f22db0c972db2e3, offline
+Windows Python 3.12 replay SHA-256 of 32 replies: b6b01d2b36a081d8fc65d405714100fceae3956459c41aaf4f3ba927fe3b5b29
+
+Windows rustc 1.98.1 isolated typed reader, projection and response writer
+running 1 test
+16 input checkpoints equal, 32 JSON replies equal, 8 invalid projections rejected
+test projection_from_checked_in_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+range rejected: listed debug false
+quote rejected: duo debug false
+canonical rejected: two debug false
+rows rejected: twice debug false
+debug rejected: utd debug true
+name rejected: outcome debug true
+scale rejected: two debug false
+offset rejected: max debug false
+Unchanged source 60377eac1b052b392e3535f78ac7b7aa9a77e0c1b5aa8ab0a20178a29a217bc6
+
+Linux Rust 1.95.0 reference with the first two-token assertion before adding pair checks
+Running tests/state_file_start.rs
+test token_metadata_before_the_first_pair_survives_a_restart ... FAILED
+assertion `left == right` failed: two, debug false
+  left: "{\"universe\":[],\"tokens\":[]}"
+ right: "{\"universe\":[],\"tokens\":[{\"name\":\"USDC\",\"szDecimals\":8,\"weiDecimals\":8,\"index\":0,\"tokenId\":\"0x1112131415161718191a1b1c1d1e1f20\",\"isCanonical\":false,\"evmContract\":{\"address\":\"0x0202020202020202020202020202020202020202\",\"evm_extra_wei_decimals\":-3},\"fullName\":\"name\",\"deployerTradingFeeShare\":\"0.00008\",\"deployerLabel\":\"one\"},{\"name\":\"SPT\",\"szDecimals\":2,\"weiDecimals\":8,\"index\":1,\"tokenId\":\"0x000102030405060708090a0b0c0d0e0f\",\"isCanonical\":true,\"evmContract\":{\"address\":\"0x0202020202020202020202020202020202020202\",\"evm_extra_wei_decimals\":-3},\"fullName\":\"name\",\"deployerTradingFeeShare\":\"0.00008\",\"deployerLabel\":\"one\"}]}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.34s
+
+First integration run, including the data-directory lock failure on the separate restart test
+Running tests/core_info_replies.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
+error: data is in use by another hl-node
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... FAILED
+serving: bind=: Disconnected
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.14s
+
+Unchanged peer-restart test, three isolated repeats
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.85s
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.73s
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.73s
+
+Linux Rust 1.95.0 updated projection in the local node, isolated loopback
+Repeat 1
+Running tests/core_info_replies.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+Repeat 2
+Running tests/core_info_replies.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s
+Repeat 3
+Running tests/core_info_replies.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+
+Linux combination with #59080 820d8f1a1, #56440 ce64adff2, #56598 352a91069, #56991 03dd41650 and #58414 3443afd08
+Running unittests src/lib.rs
+test state_start::orders::a_missing_later_balance_keeps_the_entire_hold_batch_for_retry ... ok
+test result: ok. 596 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.62s
+Running tests/core_info_replies.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+Running tests/evm_l1_effects_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+Running tests/offline_server_and_state_api.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+Running tests/state_file_cli_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s

@@ -711,8 +711,23 @@ pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> R
     NodeEngine::open_or_restore(chain, data_dir).map_err(|e| e.to_string())
 }
 
-/// The state of `engine` as a #115 state file. See [`uses`] for what it advances.
-pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, String> {
+mod spot_meta;
+
+pub(crate) fn spot_metadata(engine: &NodeEngine, debug: bool) -> Result<String, String> {
+    let cache = &engine.named_spot_meta;
+    let index = usize::from(debug);
+    if let Some(replies) = cache.get() {
+        return Ok(replies[index].clone());
+    }
+    // Read a digest-checked file once for both views. A failed read can
+    // be retried. The file-start path does not admit metadata changes.
+    let state = original_state(engine, engine.data_dir()).map_err(|_| "spot metadata source unavailable")?;
+    let public = spot_meta::snapshot(&state, false)?.to_json(false);
+    let detailed = spot_meta::snapshot(&state, true)?.to_json(true);
+    Ok(cache.get_or_init(|| [public, detailed])[index].clone())
+}
+
+fn original_state(engine: &NodeEngine, data_dir: &Path) -> Result<NamedCheckpoint, String> {
     let started = engine.started().ok_or("this state does not come from a state file")?;
     let path = start_file(data_dir);
     let failed = |e: String| format!("{}: {e}", path.display());
@@ -722,7 +737,14 @@ pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, Stri
         let digests = (format_hex_32(&digest), format_hex_32(&started.digest));
         return Err(failed(format!("its digest is {}, and the state needs {}", digests.0, digests.1)));
     }
-    let mut state = decode_named_checkpoint(&bytes).map_err(|e| failed(e.to_string()))?;
+    decode_named_checkpoint(&bytes).map_err(|e| failed(e.to_string()))
+}
+
+/// The state of `engine` as a #115 state file. See [`uses`] for what it advances.
+pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, String> {
+    let mut state = original_state(engine, data_dir)?;
+    let path = start_file(data_dir);
+    let failed = |e: String| format!("{}: {e}", path.display());
     update(&mut state, engine.ledgers(), engine.latest_height(), engine.latest_round()).map_err(failed)?;
     state.encode().map_err(|e| failed(e.to_string()))
 }

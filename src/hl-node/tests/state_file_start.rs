@@ -614,3 +614,119 @@ fn the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on() {
     assert_eq!(output.status.code(), Some(4), "{output:?}");
     assert!(Path::new(&follower.data()).join(START_FILE).exists());
 }
+
+#[test]
+fn named_spot_metadata_and_pair_visibility_survive_a_restart() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use node115_abci::state::named_checkpoint_typed::spot_clearing::metadata::TokenId;
+    use node115_abci::state::state_trackers::Spot;
+    use std::sync::{Arc, RwLock};
+
+    const REPLIES: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-named-spot-meta/replies.tsv"
+    );
+    let cases = [
+        "two", "optional", "noncanonical", "listed", "unlisted", "absent", "other", "tree",
+        "twice", "duo", "quote", "utd", "tto", "outcome", "second", "max",
+        "duplicate", "missing", "changed", "bad-market", "bad-token",
+    ];
+    for case in cases {
+        let dir = Dir::new(&format!("spot-meta-{case}"));
+        let mut state = decode_named_checkpoint(ORDERS).unwrap();
+        let meta = &mut state.locus.scl.meta;
+        if matches!(case, "two" | "optional" | "noncanonical" | "duplicate" | "missing" | "changed") {
+            state.spot_books.0.clear();
+            meta.spot_infos.clear();
+            for info in &mut meta.token_infos {
+                info.spots.clear();
+            }
+        }
+        let ranges = &mut state.trackers.hyperliquidity.as_mut().unwrap().spot_to_range;
+        if matches!(case, "listed" | "unlisted" | "absent" | "other" | "tree") {
+            meta.token_infos[0].spots.clear();
+        }
+        if matches!(case, "duo" | "quote") {
+            let mut pair = meta.spot_infos[0].clone();
+            pair.tokens = (0, 1);
+            meta.spot_infos.push(pair);
+            meta.token_infos[0].spots = vec![Spot(1)];
+            meta.token_infos[1].spots = vec![Spot(1), Spot(0)];
+        }
+        match case {
+            "unlisted" => meta.token_infos[1].spots.clear(),
+            "absent" | "quote" => ranges.clear(),
+            "other" => *ranges = [(Spot(1), None)].into(),
+            "tree" => *ranges = (0..65).map(|i| (Spot(i), None)).collect(),
+            "utd" => { meta.outr.utd.insert(1); }
+            "tto" | "outcome" | "second" | "max" => {
+                let linked = if case == "max" { u64::MAX } else { 1 };
+                meta.outr.tto.0 = vec![(1, linked)];
+                if case != "tto" {
+                    let alternate = decode_named_checkpoint(include_bytes!(
+                        "../../../research/work-items/RE-009-node115-abci-named-checkpoint/alternate.rmp"
+                    )).unwrap();
+                    let mut sides = alternate.locus.scl.meta.outr.ots;
+                    sides.0[0].0 = linked;
+                    if case == "outcome" {
+                        sides.0[0].1.sides.0.token = 1;
+                    } else {
+                        sides.0[0].1.sides.1.token = 1;
+                    }
+                    meta.outr.ots = sides;
+                }
+            }
+            "bad-market" => meta.token_infos[0].spots = vec![Spot(5)],
+            "bad-token" => meta.spot_infos[0].tokens.1 = 9,
+            _ => {}
+        }
+        meta.canonical_tokens2 = vec![1];
+        // Deliberately give the smaller ID to the second token.
+        let first = TokenId(std::array::from_fn(|i| 17 + i as u8));
+        let second = TokenId(std::array::from_fn(|i| i as u8));
+        meta.token_id_to_token = [(second, 1), (first, 0)].into();
+        meta.token_infos[0].spec.name = "USDZ".into();
+        if matches!(case, "optional" | "noncanonical") {
+            let other = &mut meta.token_infos[1];
+            other.deployer = None;
+            other.full_name = None;
+            other.evm_contract = None;
+            other.deployer_trading_fee_share = 0;
+        }
+        match case {
+            "noncanonical" => {
+                meta.canonical_tokens2.clear();
+                meta.token_infos[0].deployer_trading_fee_share = 12345;
+                meta.token_infos[1].spec.name = "Test\"Coin".into();
+            }
+            "duplicate" => { meta.token_id_to_token.insert(second, 0); }
+            "missing" => { meta.token_id_to_token.remove(&second); }
+            _ => {}
+        }
+        let bytes = state.encode().unwrap();
+        dir.file(&bytes);
+        drop(dir.open().unwrap());
+        let engine = dir.open().unwrap();
+        if case == "changed" {
+            fs::write(dir.data().join(START_FILE), ORDERS).unwrap();
+        }
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+        for debug in [false, true] {
+            let request = format!(r#"{{"type":"spotMeta","includeDebugDetails":{debug}}}"#);
+            let reply = http_post(server.local_addr(), "/info", &request).unwrap();
+            if matches!(case, "duplicate" | "missing" | "changed" | "bad-market" | "bad-token") {
+                assert_eq!(reply.status_code, 500, "{case}");
+            } else {
+                let key = format!("{case}\t{}\t", u8::from(debug));
+                let expected = REPLIES.lines().find_map(|row| row.strip_prefix(&key)).unwrap();
+                assert_eq!(reply.status_code, 200, "{case}");
+                assert_eq!(reply.body, expected, "{case}, debug {debug}");
+            }
+        }
+        server.stop();
+    }
+}
