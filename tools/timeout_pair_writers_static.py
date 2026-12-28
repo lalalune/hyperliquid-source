@@ -26,6 +26,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -119,8 +144,8 @@ def body_record(data, start, end, want_sha, extents):
         if section['address'] <= start < (section['address']
                                           + section['size']):
             offset = section['offset'] + (start - section['address'])
-    return {'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+    return {'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
 
 
@@ -159,7 +184,7 @@ def exports(role):
     start, end = OWNERS[role]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
-         '--start-address', hex(start), '--stop-address', hex(end),
+         '--start-address', _hex_strict(start), '--stop-address', _hex_strict(end),
          str(TARGET)], check=True, capture_output=True,
         text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
@@ -167,8 +192,8 @@ def exports(role):
 
 def disasm_rows(start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     rows = []
     pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*'
@@ -247,13 +272,13 @@ def resolve_slots(data):
         check(len(entries) == 1, f'slot {slot:#x} rela count drift')
         typ, sym_idx, add = entries[0]
         if typ == 8:
-            got = ('relative', hex(add))
+            got = ('relative', _hex_strict(add))
         elif typ == 6:
             got = ('glob_dat', names.get(sym_idx, '').split('@')[0])
         else:
-            got = (f'type{typ}', hex(add))
+            got = (f'type{typ}', _hex_strict(add))
         check(got == want, f'slot {slot:#x} resolution drift: {got}')
-        records[hex(slot)] = {'kind': got[0], 'value': got[1]}
+        records[_hex_strict(slot)] = {'kind': got[0], 'value': got[1]}
     return records
 
 
@@ -283,8 +308,8 @@ def rel32_census(data, targets, extents):
                     (base + i, 'call' if op == 0xE8 else 'jmp'))
     out = {}
     for role, va in targets.items():
-        out[role] = [{'site': hex(s), 'kind': k,
-                      'in_body': hex(body_start_of(extents, s))}
+        out[role] = [{'site': _hex_strict(s), 'kind': k,
+                      'in_body': _hex_strict(body_start_of(extents, s))}
                      for (s, k) in sorted(found[va])]
     return out
 
@@ -297,7 +322,7 @@ def rela_refs(data, targets):
         for off, entries in rela.items():
             for (typ, _sym, add) in entries:
                 if add == va:
-                    hits.append({'slot': hex(off), 'type': typ})
+                    hits.append({'slot': _hex_strict(off), 'type': typ})
         out[role] = sorted(hits, key=lambda h: h['slot'])
     return out
 
@@ -321,7 +346,7 @@ def stored_ptr_refs(data, targets):
                 if j < 0:
                     break
                 out[role].append(
-                    hex(sec['address'] + j))
+                    _hex_strict(sec['address'] + j))
                 i = j + 1
     return out
 
@@ -355,7 +380,7 @@ def locations_record(data):
                         continue
                     line, col = struct.unpack_from(
                         '<II', read(cand + 16, data, 8))
-                    found[hex(cand)] = (hex(cand), path, line, col)
+                    found[_hex_strict(cand)] = (_hex_strict(cand), path, line, col)
         got = sorted(found.values())
         want = sorted(expected)
         check(got == want,
@@ -380,7 +405,7 @@ def movabs_sites(data):
             j = raw.find(pat, i)
             if j < 0:
                 break
-            sites.append(hex(start + j))
+            sites.append(_hex_strict(start + j))
             i = j + 1
         check(sites == want,
               f'sentinel sites drift for {role}: {sites}')
@@ -700,8 +725,8 @@ def analyze(data):
         'rela_refs': rrefs,
         'stored_ptr_refs': srefs,
         'sentinel_sites': movabs_sites(data),
-        'pins': {hex(va): want for va, want in PINS.items()},
-        'messages': {hex(va): text for va, text
+        'pins': {_hex_strict(va): want for va, want in PINS.items()},
+        'messages': {_hex_strict(va): text for va, text
                      in MESSAGES.items()},
         'findings': FINDINGS,
         'open_edges': OPEN_EDGES,
