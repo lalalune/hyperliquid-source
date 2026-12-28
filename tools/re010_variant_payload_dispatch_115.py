@@ -1474,7 +1474,7 @@ def generate(out_dir, data=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True, help='evidence folder to (re)generate')
     args = ap.parse_args()
     s = generate(args.out)
