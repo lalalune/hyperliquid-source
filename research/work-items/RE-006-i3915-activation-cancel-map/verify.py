@@ -47,7 +47,7 @@ MUTATIONS=[("no oid kept in the map",PUSH,"let _ = &mut self.removals;"),
 
 
 def cargo(target,filter=""):
-    return subprocess.run(CARGO%(target,filter),shell=True,cwd=ROOT,capture_output=True,text=True).stdout
+    return subprocess.run(CARGO%(target,filter),shell=True,cwd=ROOT,capture_output=True,text=True, check=True).stdout
 
 
 def rust(target):
