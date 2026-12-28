@@ -12,6 +12,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -232,12 +257,12 @@ def inspect(data, *, authenticated=True):
         text, _ = read_va(data, rows, addend, len(path))
         if pointer != 0 or length != len(path) or (got_line, got_column) != (line, column) or text != path:
             raise ValueError("location changed")
-        locations.append({"slot": hex(slot), "file": path.decode(), "line": line, "column": column})
+        locations.append({"slot": _hex_strict(slot), "file": path.decode(), "line": line, "column": column})
     slots = []
     for slot, addend, role in SLOTS:
         if relatives.get(slot) != addend:
             raise ValueError("slot addend changed")
-        slots.append({"slot": hex(slot), "addend": hex(addend), "role": role})
+        slots.append({"slot": _hex_strict(slot), "addend": _hex_strict(addend), "role": role})
     text, base = _text(data, rows)
     callers = _direct_calls(text, base, START)
     if callers != [0x37BF00C]:
@@ -252,17 +277,17 @@ def inspect(data, *, authenticated=True):
     return {
         "artifact": "node115",
         "sha256": TARGET_SHA,
-        "body": {"start": hex(START), "end": hex(END), "size": SIZE, "sha256": BODY_SHA},
-        "fde": hex(entry["fde"]),
-        "next_unwind_start": hex(entry["next_index_upper_bound"]),
-        "direct_caller": {"site": "0x37bf00c", "function_start": hex(caller["start"]), "skip_byte": 3},
+        "body": {"start": _hex_strict(START), "end": _hex_strict(END), "size": SIZE, "sha256": BODY_SHA},
+        "fde": _hex_strict(entry["fde"]),
+        "next_unwind_start": _hex_strict(entry["next_index_upper_bound"]),
+        "direct_caller": {"site": "0x37bf00c", "function_start": _hex_strict(caller["start"]), "skip_byte": 3},
         "cache_default": "0x800<<20",
         "sibling_default": {"site": "0x57c661b", "immediate": "0x4000"},
         "block_size": "0x4000",
         "options_flag": 1,
         "companion_bytes": "0x8000000",
         "error_niche": "0x8000000000000000",
-        "calls": {"db_home_guard": hex(home), "open": hex(opened)},
+        "calls": {"db_home_guard": _hex_strict(home), "open": _hex_strict(opened)},
         "locations": locations,
         "slots": slots,
         "literals": [literal.decode() for _, literal in LITERALS],
