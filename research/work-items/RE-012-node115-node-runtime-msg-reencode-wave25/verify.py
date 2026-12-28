@@ -158,7 +158,7 @@ class Model(Elf):
                 self.slots[int(p[0], 16)] = int(p[3], 16)
             elif len(p) >= 5 and p[2] == "R_X86_64_GLOB_DAT":
                 self.slots[int(p[0], 16)] = p[4].split("@")[0]
-        plt = subprocess.run(["objdump", "-d", "-j", ".plt", str(path)], capture_output=True, text=True).stdout
+        plt = subprocess.run(["objdump", "-d", "-j", ".plt", str(path)], capture_output=True, text=True, check=True).stdout
         for m in re.finditer(r"^([0-9a-f]+) <([^>@]+)@plt>:", plt, re.M):
             self.at.setdefault(int(m.group(1), 16), []).append(m.group(2))
 
