@@ -38,7 +38,7 @@ KINDS = {
     41: "GOTPCRELX",
     42: "REX_GOTPCRELX",
 }
-DOC = json.loads((HERE / "cases.json").read_text())
+DOC = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
 
 
 def need(ok, *what):
@@ -455,7 +455,7 @@ def rebuild(name, suffix="run1", target_root=None):
     manifest = HERE / b.get("manifest", "harness/Cargo.toml")
     t = Path(target_root or os.environ.get("HLM_TARGET", ROOT / "work/hlm-target")) / HERE.name / f"{name}-{suffix}"
     t.mkdir(parents=True, exist_ok=True)
-    toml = tomllib.loads(manifest.read_text())
+    toml = tomllib.loads(manifest.read_text(encoding="utf-8"))
     pkg = b.get("package") or toml["package"]["name"]
     stem = (b.get("target") or pkg).replace("-", "_")
 
@@ -564,7 +564,7 @@ def basis(node, built, symbol, t):
 
 
 def load():
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     blob = (HERE / "bodies.bin").read_bytes()
     out = []
     for m in rec["models"]:
@@ -716,7 +716,7 @@ def main():
             + "\n"
         )
         if "--write" in sys.argv:
-            (HERE / "records.json").write_text(doc)
+            (HERE / "records.json").write_text(doc, encoding="utf-8")
             (HERE / "bodies.bin").write_bytes(blob)
         need(blob == (HERE / "bodies.bin").read_bytes(), "rebuilt bodies differ from bodies.bin")
         print("rebuilt", len(models), "bodies equal to bodies.bin (2 sequential builds identical, sha256=" + sha(blob) + ")")
