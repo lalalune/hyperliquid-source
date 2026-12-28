@@ -12,6 +12,17 @@ verify.py and the tests in tests/test_fragmented_range_tombstones_115.py.
 """
 
 
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -219,7 +230,7 @@ def depth_limit(n):
                          "non-negative integer")
     if n == 0:
         return -2
-    return 2 * (n.bit_length() - 1)
+    return 2 * (strict_bit_length((n)) - 1)
 
 
 def _move_median_to_first(entries, result, a, b, c):
