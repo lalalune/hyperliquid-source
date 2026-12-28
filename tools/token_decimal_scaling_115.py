@@ -420,6 +420,10 @@ def scale_of(d48, d49, mut=()):
     """10 ** (d49 - d48) as the bytes build it; None when the body refuses (underflow, > u64)."""
     _exact_int(d48)
     _exact_int(d49)
+    if not (0 <= d48 <= 0xff and 0 <= d49 <= 0xff):
+        # The counts are record bytes: masking the difference
+        # wrapped 256 decimals back to a scale of 1.
+        return None
     m = lambda name: name in mut  # noqa: E731
     if d49 < d48 and not m("no_underflow"):
         return None
