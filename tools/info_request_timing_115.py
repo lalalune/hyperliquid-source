@@ -32,6 +32,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -271,15 +296,15 @@ def bind(data):
         'component': 'info-api',
         'handler': hex(0x2e3ed10),
         'clock': {
-            'fn': hex(CLOCK),
-            'symbol': '%s via GLOB_DAT %s' % (clock_symbol, hex(CLOCK_GOT)),
+            'fn': _hex_strict(CLOCK),
+            'symbol': '%s via GLOB_DAT %s' % (clock_symbol, _hex_strict(CLOCK_GOT)),
             'clock_id': 1,
             'reads': [hex(0x2e3fb25) + ' start -> r14 (secs), r12d (nanos)',
                       hex(0x2e3fc63) + ' now -> [rsp+0xab8]'],
         },
         'between_reads': {
             'dispatch': 'request copied to state +0x428; call slot %s -> %s (rdi = rsp+0x100, rsi = state+0x428) at %s'
-                        % (hex(DISPATCH_SLOT), hex(DISPATCH), hex(0x2e3fb42)),
+                        % (_hex_strict(DISPATCH_SLOT), _hex_strict(DISPATCH), hex(0x2e3fb42)),
             'conversion': hex(0x273bf30) + ' (rsp+0x100 -> rsp+0x908), drop ' + hex(0x26b1890),
             'response_store': 'state +0x468..+0x4b0 from rsp+0x908..+0x948 (main path)',
             'span_sha256': spans,
@@ -294,18 +319,18 @@ def bind(data):
             'ok': 'secs (u64 -> f64 via %s / %s) + nanos / %s' % (hex(0x451210), hex(0x450170), billion),
             'err_tag': 0.0,
             'equal_to_inf': 0.0,
-            'call': 'cell %s through slot %s at %s' % (hex(CELL), hex(WRAPPER_SLOT), hex(0x2e3fd4b)),
+            'call': 'cell %s through slot %s at %s' % (_hex_strict(CELL), _hex_strict(WRAPPER_SLOT), hex(0x2e3fd4b)),
         },
         'user_ip_future': {
             'location': '%s:%d:%d' % user_ip,
-            'location_refs': [hex(v) for v in user_ip_refs],
-            'state': 'byte state +0x608, future at state +0x570, table %s' % hex(STATE_TABLE),
-            'arms': {'0': hex(arms[0]) + ' store %r at +0x570, state +0x600 = 0, then poll' % initial,
-                     '1': hex(arms[1]) + ' ' + done.decode() + ' (slot %s)' % hex(PANIC_DONE_SLOT),
-                     '2': hex(arms[2]) + ' ' + panicked.decode() + ' (slot %s)' % hex(PANIC_PANICKED_SLOT),
-                     '3': hex(arms[3]) + ' poll again'},
+            'location_refs': [_hex_strict(v) for v in user_ip_refs],
+            'state': 'byte state +0x608, future at state +0x570, table %s' % _hex_strict(STATE_TABLE),
+            'arms': {'0': _hex_strict(arms[0]) + ' store %r at +0x570, state +0x600 = 0, then poll' % initial,
+                     '1': _hex_strict(arms[1]) + ' ' + done.decode() + ' (slot %s)' % _hex_strict(PANIC_DONE_SLOT),
+                     '2': _hex_strict(arms[2]) + ' ' + panicked.decode() + ' (slot %s)' % _hex_strict(PANIC_PANICKED_SLOT),
+                     '3': _hex_strict(arms[3]) + ' poll again'},
             'poll': '%s (rdi = state+0x570, rsi = [rsp+0x30]) at %s; pending -> state 3; ready -> state 1 at %s'
-                    % (hex(POLL_INNER), hex(0x2e3fd8f), hex(0x2e3ff01)),
+                    % (_hex_strict(POLL_INNER), hex(0x2e3fd8f), hex(0x2e3ff01)),
             'entered_when': 'bpl != 0 at %s, after the wrapper call' % hex(0x2e3fd51),
         },
         'gates_changed': False,
