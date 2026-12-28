@@ -168,6 +168,13 @@ class StatisticsImpl:
 
     def append_options_record(self):
         """0x6099ce0: append {"StatisticsOptions", obj+0x28, opaque}."""
+        destroyed = _slot(self, "destroyed")
+        if type(destroyed) is not bool:
+            raise ValueError("destroyed flag must be an exact bool")
+        if destroyed:
+            # The destructor freed the options-record vector:
+            # appending now resurrects a record on a dead impl.
+            raise ValueError("append on a destroyed StatisticsImpl")
         records = _slot(self, "options_records")
         if type(records) is not list:
             raise ValueError("options records must be the exact vector")
