@@ -80,7 +80,7 @@ def reject(fn, label):
 
 
 def main():
-    evidence = json.loads((HERE / 'observations.json').read_text())
+    evidence = json.loads((HERE / 'observations.json').read_text(encoding="utf-8"))
     data = TARGET.read_bytes()
     require(sha(data) == DIGEST, 'wrong target digest')
     elf = ELFFile(io.BytesIO(data))
@@ -111,9 +111,9 @@ def main():
     require(not overlapping(sibling, START, END), 'new recovery overlaps sibling census/records')
 
     # Preserve the real blocker. Authenticate exact focused rows, not registry file hashes.
-    collision = json.loads((HERE/'collision.json').read_text())
+    collision = json.loads((HERE/'collision.json').read_text(encoding="utf-8"))
     for name, packet in [('original',OLD),('newer',OTHER)]:
-        rows = json.loads((packet/'records.json').read_text())['records']
+        rows = json.loads((packet/'records.json').read_text(encoding="utf-8"))['records']
         selected = [r for r in rows if r['start']==0x269b490]
         require(selected == [collision[name]], 'focused collision record drift')
         r = selected[0]
