@@ -635,7 +635,7 @@ def _ledger_uncompress(case):
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--write-cases", default=None,
                     help="write cases.tsv ledger to this path")
     ap.add_argument("--verify-artifact", action="store_true",
