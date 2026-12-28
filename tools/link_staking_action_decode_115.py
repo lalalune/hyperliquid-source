@@ -173,7 +173,7 @@ def generate(binary, out):
     out.mkdir(parents=True, exist_ok=True)
     (out/'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     with (out/'descriptor-relocations.tsv').open('w', newline='') as f:
-        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         w.writerow(['slot_index','slot_va','relative_addend_va','paired_length_qword','raw_name_ascii','inside_count_5_slice'])
         w.writerows(rows)
     return summary
