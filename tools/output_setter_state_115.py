@@ -30,6 +30,31 @@ from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -217,7 +242,7 @@ def bind(data):
         },
         'runner': {
             'builder': '0x567bd50',
-            'name': '%s %r (ecx = %d)' % (hex(ENGINE_NAME[0]), ENGINE_NAME[1].decode(), len(ENGINE_NAME[1])),
+            'name': '%s %r (ecx = %d)' % (_hex_strict(ENGINE_NAME[0]), ENGINE_NAME[1].decode(), len(ENGINE_NAME[1])),
             'location': '%s %s:%d:%d' % ((hex(0x64b89d0), SOURCE[1].decode()) + locs[0x64b89d0]),
             'layout': 'result 0xb28 bytes: tag qword 0 at +0x6a8, engine value at +0x6b0, '
                       '1000000000 at +0x128; box pointer at +0xb00',
@@ -225,7 +250,7 @@ def bind(data):
         'shared': {
             'allocation': '0xb38 bytes: {1, 1} then the runner at +0x10; box pointer at +0xb10',
             'fast_height': '0x4f1b280 on allocation +0x140 with %s %r and %s %s:%d:%d'
-                           % ((hex(HEIGHT_NAME[0]), HEIGHT_NAME[1].decode(), hex(0x64b89e8), SOURCE[1].decode())
+                           % ((_hex_strict(HEIGHT_NAME[0]), HEIGHT_NAME[1].decode(), hex(0x64b89e8), SOURCE[1].decode())
                               + locs[0x64b89e8]),
         },
         'gates_changed': False,
