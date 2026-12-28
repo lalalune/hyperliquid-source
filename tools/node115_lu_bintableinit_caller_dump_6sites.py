@@ -25,6 +25,31 @@ import re
 import struct
 import sys
 from collections import Counter
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-6sites-dump"
 ROOT = os.environ.get("HL278_ROOT") or os.path.dirname(
@@ -711,11 +736,11 @@ def main(argv=()):
     if idx > 0:
         prev = fdes[idx - 1]
         check("gap before fde", prev[1] == FDE_START,
-              "prev ends %s" % hex(prev[1]))
+              "prev ends %s" % _hex_strict(prev[1]))
     if idx + 1 < len(fdes):
         nxt = fdes[idx + 1]
         check("padding after fde", nxt[0] == FDE_END,
-              "next starts %s" % hex(nxt[0]))
+              "next starts %s" % _hex_strict(nxt[0]))
     check("fde byte size", FDE_END - FDE_START == 2154,
           str(FDE_END - FDE_START))
 
@@ -740,14 +765,14 @@ def main(argv=()):
     check("call count", len(calls) == EXPECTED_CALLS, str(len(calls)))
     bti = sorted(a for a, t in calls if t == BTI)
     check("bin_table_init sites", bti == EXPECTED_SITES,
-          ",".join(hex(a) for a in bti))
+          ",".join(_hex_strict(a) for a in bti))
     check("lu-miss sites", [a for a, t in calls if t == LU_MISS] == [])
     emit = [a for a, t in calls if t == EMIT]
     check("emit helper sites", len(emit) == 14, str(len(emit)))
     rets = [addr_of(ln) for ln in obj_lines
             if mnemonic_of(ln) == "ret"]
     check("ret count and address", rets == [0x63D5427],
-          ",".join(hex(r) for r in rets))
+          ",".join(_hex_strict(r) for r in rets))
     check("stack_chk_fail call present",
           any(t == 0x63F0D70 for _a, t in calls))
     check("canary check present",
@@ -768,7 +793,7 @@ def main(argv=()):
                           == "%x" % rejoin
                           for ln in obj_lines[max(0, si - 4):si])
             ok = has_test and has_jne
-        check("rbp==0 branch at %s" % hex(site), ok)
+        check("rbp==0 branch at %s" % _hex_strict(site), ok)
 
     rec = _read_records(_read_file(
         os.path.join(PACKET, "records.json"), "records.json"))
@@ -818,7 +843,7 @@ def main(argv=()):
             continue
         for (s, e, pth) in collect_ranges(prior, skipped=prior_skipped):
             if s < FDE_END and FDE_START < e:
-                overlaps.append((path, hex(s), hex(e), pth))
+                overlaps.append((path, _hex_strict(s), _hex_strict(e), pth))
     check("disjoint from priors", not overlaps, str(overlaps[:3]))
 
     # Slug collision: another directory with this slug but different bytes.
@@ -860,7 +885,7 @@ def main(argv=()):
                    (0x63BD8C0, 0x63BE4CE): 5}
     check("raw-e8 ranking",
           all(cnt[k] == v for k, v in expect_rank.items()),
-          str({hex(k[0]): cnt[k] for k in expect_rank}))
+          str({_hex_strict(k[0]): cnt[k] for k in expect_rank}))
 
     # MANIFEST entries resolve and hash-match; MANIFEST excludes itself.
     entries = _manifest_entries(_decode_text(
