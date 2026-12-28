@@ -454,7 +454,7 @@ def live_check():
     # The null-branch literal: the lea targets 0x974e00, which
     # holds "Unknown" in .rodata.
     lea = [i for i in insns if i.mnemonic == "lea"][0]
-    disp = int(lea.op_str.split("rip - ")[1].rstrip("]"), 16)
+    disp = int(lea.op_str.split("rip - ")[1].removesuffix("]"), 16)
     target = lea.address + lea.size - disp
     m2 = re.search(r"\.rodata\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                    r"([0-9a-f]+)", out)
