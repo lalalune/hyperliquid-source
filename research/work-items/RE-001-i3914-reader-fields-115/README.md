@@ -407,3 +407,45 @@ bash "$p/values_build.sh" "$d"
 python3 -B "$p/values.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## Hyperliquidity default guard, RE-001 #3914
+
+On node #115, 13 sites across eight readers load the 12-byte date at
+0x464984. The indirect call through 0x64e1268 resolves to the 168-byte
+timestamp conversion at 0x1567990. The reconstruction of this helper
+matches its instructions and frame when compiled alongside a consumer
+that divides by 3,000. The static interpreter starts at each address
+load, follows that call and returns to the actual division and period
+assignment. The result is 31,536,000,000 Unix milliseconds (1971-01-01
+UTC), hence last_bucket 10,512,000 and bucket_millis 3,000. The +4161
+sites also save the quotient at stack offset 0x130. Changing the period
+to 3,001 in each interpreter overlay independently fails the result check.
+
+The separate Rust probes use the Hyperliquidity model from
+RE-001-hyperliquidity-1a5d780. Each of three builds accepts eight cases
+across JSON and MessagePack maps and sequences. Omitting the guard uses
+the default and supplying [7,11] preserves both values. Fourteen malformed
+cases exercise missing required data, null, zero period, truncation and
+duplication. Only these locally built readers run on the fixtures.
+
+The Hyperliquidity, Range and vector comparisons cover 12 distinct FDEs,
+38,163 bytes, 35,529 raw matches and 35,423 fixed bytes after excluding
+four bytes per relocation. They check 237 LSDA sites, 1,404 table entries,
+16 methods and 191 data operands including 189 previously unrecorded.
+The builds use vendored memchr 2.8.2 for the JSON position path.
+Of 494 primary code references, 344 match Rust helpers, 68 resolve to
+allocator operations and 17 to imports. Retain 43 frame differences
+(four trailing zero CFA bytes on 19- and 938-byte helpers), 14 extent
+differences and eight body differences. All eight body differences at
+0x3090750 resolve in the alternate KeepIo build with unchanged caller
+code and data. Its 66 references are listed separately in hyper-edges.tsv.
+These are separate compiler contexts. No combined-link or additional
+registered coverage claim follows.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/hyp.XXXXXXXX)
+bash "$p/hyper_build.sh" "$d"
+python3 -B "$p/hyper.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
