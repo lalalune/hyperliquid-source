@@ -9,6 +9,26 @@ from pathlib import Path
 import re
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -522,7 +542,7 @@ def selected_edges(data, secs, relocations):
     _exact_relocation_rows(relocations)
     rows = []
     for label, site, expected, opcode in EDGE_PINS:
-        if read(data, secs, site, len(bytes.fromhex(opcode))).hex() != opcode:
+        if read(data, secs, site, len(_fromhex_strict(opcode))).hex() != opcode:
             raise ValueError('selected transfer opcode mismatch: ' + label)
         kind, size, target = transfer(data, secs, site)
         if target != expected:
@@ -602,7 +622,7 @@ def selected_operands(data, secs):
     for label, site, prefix_hex, fmt, expected, suffix_hex in OPERAND_PINS:
         if type(fmt) is not str or type(expected) is not int:
             raise ValueError('operand instruction shape mismatch: ' + label)
-        prefix, suffix = bytes.fromhex(prefix_hex), bytes.fromhex(suffix_hex)
+        prefix, suffix = _fromhex_strict(prefix_hex), _fromhex_strict(suffix_hex)
         if prefix.hex() != prefix_hex or suffix.hex() != suffix_hex:
             raise ValueError('operand instruction shape mismatch: ' + label)
         try:
