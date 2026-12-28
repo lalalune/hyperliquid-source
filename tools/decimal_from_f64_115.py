@@ -222,7 +222,9 @@ def spec_kernel(lo, mid, hi, e2, positive, is64, rounding, mut=()):
     if e10 >= 0:
         e10 = 0
     flags = ((-e10) << (15 if "flags_shift_15" in mut else 16)) & 0xffffffff
-    if (not positive) != ("sign_inverted" in mut) and "ignore_sign" not in mut:
+    if m and (not positive) != ("sign_inverted" in mut) and "ignore_sign" not in mut:
+        # A zero mantissa is canonical zero: setting the sign
+        # packed -0 beside the positive zero spelling.
         flags |= 0x80000000
     return (flags, m >> 64, m & ((1 << 64) - 1))
 
