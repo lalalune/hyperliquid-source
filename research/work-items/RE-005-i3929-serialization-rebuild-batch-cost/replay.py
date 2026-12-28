@@ -26,7 +26,7 @@ def object_data(path):
 def main():
     write='--record' in sys.argv
     if not write:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             h,n=line.split('  ',1); assert digest((P/n).read_bytes())==h,n
     raw=TARGET.read_bytes(); assert digest(raw)==SHA
     e=ELFFile(io.BytesIO(raw))
@@ -97,10 +97,10 @@ def main():
             run(['rustc','+1.95.0','--edition=2021',f'-Copt-level={opt}','-Coverflow-checks=yes','--cfg','wrapper_checks',P/'checks.rs','-o',exe])
             print(run([exe]).stdout.strip(),f'(opt-level={opt})')
         mutations=[('let mut counter = 0;','let mut counter = 1;'),('pointer, capacity, 0','pointer, capacity, 1'),('release_io(inner)','release_io(inner.wrapping_add(1))'),('pointer, 16, 0','pointer, 8, 0'),('if capacity != 0','if capacity == 0')]
-        src=(P/'candidate.rs').read_text()
+        src=(P/'candidate.rs').read_text(encoding="utf-8")
         for i,(old,new) in enumerate(mutations):
             d=t/f'mutant{i}';d.mkdir();assert old in src
-            (d/'candidate.rs').write_text(src.replace(old,new));(d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
+            (d/'candidate.rs').write_text(src.replace(old,new), encoding="utf-8");(d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
             exe=d/'checks';run(['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes','--cfg','wrapper_checks',d/'checks.rs','-o',exe])
             assert subprocess.run([exe],capture_output=True).returncode!=0
         for filename, expected in [('negative-native-error.rs',292),('negative-raw-tag.rs',180)]:
@@ -112,10 +112,10 @@ def main():
         print('5 compiled semantic mutants rejected; 157 byte/operand/table controls passed')
         for name,data in [('observations.json',observation),('comparison.json',comparison)]:
             encoded=json.dumps(data,indent=2)+'\n'
-            if write:(P/name).write_text(encoded)
-            else:assert json.loads((P/name).read_text())==json.loads(encoded),name
+            if write:(P/name).write_text(encoded, encoding="utf-8")
+            else:assert json.loads((P/name).read_text(encoding="utf-8"))==json.loads(encoded),name
         if write:
-            (P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
-            (P/'compiler.asm').write_text('\n'.join(line.rstrip() for line in run(['objdump','-dr','-Mintel','--disassemble=batch_cost',t/'candidate0.o']).stdout.replace(str(t/'candidate0.o'),'candidate.o').splitlines())+'\n')
+            (P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n', encoding="utf-8")
+            (P/'compiler.asm').write_text('\n'.join(line.rstrip() for line in run(['objdump','-dr','-Mintel','--disassemble=batch_cost',t/'candidate0.o']).stdout.replace(str(t/'candidate0.o'),'candidate.o').splitlines())+'\n', encoding="utf-8")
     print('149-byte complete wrapper: 133/133 non-relocation bytes; all 4 bindings and 8 jump targets checked')
 if __name__=='__main__':main()
