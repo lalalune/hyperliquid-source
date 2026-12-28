@@ -26,6 +26,8 @@ import re
 import subprocess
 import sys
 
+_json_loads = json.loads
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
 PACKET = os.environ.get(
@@ -299,7 +301,7 @@ def load_evidence_text(text):
     if not isinstance(text, str):
         return None
     try:
-        return json.loads(
+        return _json_loads(
             text,
             object_pairs_hook=_strict_object,
             parse_constant=_reject_constant,
