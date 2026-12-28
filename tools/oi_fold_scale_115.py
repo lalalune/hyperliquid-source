@@ -359,6 +359,12 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x3A and window[pos + 1] == 0x09):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("roundpd", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1199,6 +1205,40 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "roundpd":
+            def rounded_bits(bits, size, mode):
+                if size == 4:
+                    value = struct.unpack(
+                        "<f", struct.pack("<I", bits & MASK[4]))[0]
+                    if (bits >> 23) & 0xFF == 0xFF:
+                        return bits | (1 << 22) if bits & ((1 << 23) - 1) else bits
+                else:
+                    value = struct.unpack(
+                        "<d", struct.pack("<Q", bits & MASK[8]))[0]
+                    if (bits >> 52) & 0x7FF == 0x7FF:
+                        return bits | (1 << 51) if bits & ((1 << 52) - 1) else bits
+                if mode == 0:
+                    result = float(round(value))
+                elif mode == 1:
+                    result = float(math.floor(value))
+                elif mode == 2:
+                    result = float(math.ceil(value))
+                else:
+                    result = float(math.trunc(value))
+                if result == 0:
+                    result = math.copysign(0.0, value)
+                if size == 4:
+                    return struct.unpack("<I", struct.pack("<f", result))[0]
+                return struct.unpack("<Q", struct.pack("<d", result))[0]
+            mode = ((getattr(self, "mxcsr", 0x1F80) >> 13) & 3
+                    if row.target & 4 else row.target & 3)
+            src = self.vector(row.b)
+            result = 0
+            for index in range(2):
+                shift = 64 * index
+                result |= rounded_bits((src >> shift) & MASK[8], 8,
+                                       mode) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
