@@ -76,13 +76,17 @@ def _qword(name, value):
     # native qword the caller wrote.
     if type(value) is not int:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    if not 0 <= value <= MASK64:
+        raise ValueError("%s is outside the unsigned 64-bit range" % name)
+    return value
 
 
 def _dword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a dword" % name)
-    return value & 0xFFFFFFFF
+    if not 0 <= value <= 0xFFFFFFFF:
+        raise ValueError("%s is outside the unsigned 32-bit range" % name)
+    return value
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
 _NEG_QNAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8000000000000))[0]
 
