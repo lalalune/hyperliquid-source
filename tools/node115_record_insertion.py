@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Bind one node #115 record-insertion leaf using only static stdlib parsing."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -239,7 +250,7 @@ def decode_leaf(body, start=START):
 
 
 def relation_from_decode(rows):
-    by = {r['va']: r for r in rows}
+    by = strict_dict_comp(((r['va']), (r)) for r in (rows))
     return {
         'record_bytes': by[0x26cf3ba]['operands'][1]['immediate'],
         'key_bytes': by[0x26cf3ca]['width'],
@@ -390,7 +401,7 @@ def _observe(data):
             'direct caller census changed')
     caller_frame = image.frame(CALLER_START)
     context = context_walk(image)
-    decoded = {i.va: i for i in context}
+    decoded = strict_dict_comp(((i.va), (i)) for i in (context))
     require(decoded[CALL_SITE].op == 'call' and decoded[CALL_SITE].target == START,
             'caller target or instruction boundary changed')
     sources = [location(image, 0x23fe967, 0x648b990,
