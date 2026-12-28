@@ -65,6 +65,26 @@ def _exact(value, name):
 
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class TempString:
     """A 32-byte string-shaped temp: pointer, capacity, inline flag."""
 
@@ -171,14 +191,14 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     # spell inline/capacity inexactly and steer the SSO delete
     # decision, so refuse it before the walk/virtual call.
     if type(temp) is not TempString \
-            or type(temp.inline) is not bool:
+            or type(_field(temp, "inline")) is not bool:
         raise ValueError("setup2 must return an exact TempString")
-    _exact(temp.capacity, "capacity")
+    _exact(_field(temp, "capacity"), "capacity")
 
     def dispose_temp():
-        if not temp.inline:
+        if not _field(temp, "inline"):
             events.append("delete temp pointer size %d"
-                          % (((_exact(temp.capacity, "capacity")
+                          % (((_exact(_field(temp, "capacity"), "capacity")
                                & MASK64) + 1) & MASK64))
         else:
             events.append("temp inline: no free")
@@ -188,10 +208,12 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     for index in range(MAX_NODES):
         if node is None:
             raise ValueError("null chain node at position %d" % index)
-        slot = _exact(node.slot, "vtable slot") & MASK64
+        if type(node) is not Node:
+            raise ValueError("chain node must be an exact Node")
+        slot = _exact(_field(node, "slot"), "vtable slot") & MASK64
         if index < MAX_NODES - 1 and slot == previous_slot:
             previous_slot = slot
-            node = node.next_node
+            node = _field(node, "next_node")
             continue
         try:
             virtual(dest, node, temp)
@@ -202,7 +224,7 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
             dispose_temp()
             raise
         events.append("virtual called on node %s (vtable slot 0x118)"
-                      % node.name)
+                      % _field(node, "name"))
         break
     dispose_temp()
     return "returned"
