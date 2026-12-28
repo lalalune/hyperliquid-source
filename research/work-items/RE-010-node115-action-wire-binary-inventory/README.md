@@ -9,6 +9,13 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## JSON settings in VoteGlobalAction, #3912
+
+[Both 805-byte readers](../RE-010-i3912-json-settings-805-115/)
+now compare equal after placement with exact unwind records.
+The inventory counts 6,042 matches in 6,049 functions. Seven bodies
+(138,596 bytes) remain open. No gate changes.
+
 ## Perpetual asset registration, #3912
 
 [The two requests](../RE-010-i3912-perp-registration-115/) account

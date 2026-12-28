@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 694,166 | 869 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,270,056 | 6,040 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,271,666 | 6,042 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,302,382 | 1,212 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,236,143 | 1,700 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
-| Target .text bytes compared | 79,056,072/83,719,936 | 94.42921% |
-| Target .text bytes raw-equal | 78,011,224/83,719,936 | 93.18118% |
-| Target .text bytes relocation-qualified | 79,016,993/83,719,936 | 94.38253% |
+| Target .text bytes compared | 79,057,682/83,719,936 | 94.43113% |
+| Target .text bytes raw-equal | 78,012,834/83,719,936 | 93.18310% |
+| Target .text bytes relocation-qualified | 79,018,603/83,719,936 | 94.38445% |
 | Non-.text file-backed bytes compared | 20,472,829/22,176,096 | 92.31936% |
 | Non-.text file-backed bytes raw-equal | 20,472,829/22,176,096 | 92.31936% |
-| Whole-ELF bytes compared | 99,528,901/105,896,032 | 93.98738% |
-| Whole-ELF bytes raw-equal | 98,484,053/105,896,032 | 93.00070% |
-| First-party .text bytes compared | 30,928,817/83,719,936 | 36.94319% |
-| Indexed unwind starts with a comparison window at the same address | 134,521/135,313 | 99.41469% |
+| Whole-ELF bytes compared | 99,530,511/105,896,032 | 93.98890% |
+| Whole-ELF bytes raw-equal | 98,485,663/105,896,032 | 93.00222% |
+| First-party .text bytes compared | 30,930,427/83,719,936 | 36.94512% |
+| Indexed unwind starts with a comparison window at the same address | 134,523/135,313 | 99.41617% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,861/17,963 | 99.43% |
@@ -122,11 +122,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,056,072/83,719,936 bytes (94.42921%). Raw-equal positions: 78,011,224/83,719,936 (93.18118%). Whole ELF reproduced: no.
+Compared .text: 79,057,682/83,719,936 bytes (94.43113%). Raw-equal positions: 78,012,834/83,719,936 (93.18310%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,472,829/22,176,096 bytes (92.31936%). Raw-equal positions: 20,472,829/22,176,096 (92.31936%).
 
-Of 135,313 node #115 unwind-index entries, 134,521 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,523 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -129445,6 +129445,8 @@ Of 135,313 node #115 unwind-index entries, 134,521 start at the address of a com
 | [Shared jail history merge and 30-round trim (0x5acfd40)](../research/work-items/RE-012-i3927-history-merge-placement/records.json) | `0x5acfd40..0x5ad0109` | Rust 1.95.0 and LLVM IR value and lifetime adjustments, placed RELA fields | 969/969 (100.00%) |
 | [Shared stake history merge and 30-round trim (0x5ad0110)](../research/work-items/RE-012-i3927-history-merge-placement/records.json) | `0x5ad0110..0x5ad0626` | Rust 1.95.0 and LLVM IR value and lifetime adjustments, placed RELA fields | 1,302/1,302 (100.00%) |
 | [Shared request builder and expiry policy (0x38d9c60)](../research/work-items/RE-012-i3927-request-builder/records.json) | `0x38d9c60..0x38d9edc` | Rust 1.95.0 and LLVM IR aggregate scheduling, placed RELA fields | 636/636 (100.00%) |
+| [TrailingStopSettings JSON reader of VoteGlobalAction at 0x46af290. Helper bodies excluded.](../research/work-items/RE-010-i3912-json-settings-805-115/README.md) | `0x46af290..0x46af5b5` | first-party clean-room rebuild | 805/805 (100.00%) |
+| [TwapSettings JSON reader of VoteGlobalAction at 0x46b79c0. Helper bodies excluded.](../research/work-items/RE-010-i3912-json-settings-805-115/README.md) | `0x46b79c0..0x46b7ce5` | first-party clean-room rebuild | 805/805 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 517/517 (100.00%) |
