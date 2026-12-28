@@ -403,6 +403,15 @@ def decode(read, va):
         if byte == 0xFF and kind == 6 and rm[0] == "m":
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos + 1] == 0x6b):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vpackssdw", ("x", reg), rm,
+                      w=32 if vex_l else 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1172,6 +1181,28 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vpackssdw":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            result = 0
+            for half in range(bits // 128):
+                for src, base in ((src1, 0), (src2, 4)):
+                    for i in range(4):
+                        value = (src >> (32 * (half * 4 + i))) & 4294967295
+                        value = value - 4294967296 if value & 2147483648 else value
+                        lane = max(-32768, min(32767, value))
+                        result |= (lane & 65535) << (128 * half + 16 * (base + i))
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
