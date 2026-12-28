@@ -185,11 +185,14 @@ def slot_replace(owner, key, a, b, slot, hooks):
     node.fields[0x58] = 0
     node.fields[0x60] = 1
     node.fields[0x68] = key
+    # Capture the old node before the insert hook runs: the
+    # hook may reentrantly replace slot[0], and that node must
+    # not be mistaken for (and released as) the previous node.
+    old = slot[0]
     if flag_zero:
         hooks.insert_a(node, a, b)
     else:
         hooks.insert_b(node, a, b)
-    old = slot[0]
     old_is_null = _is_null_pointer(old, "old node")
     slot[0] = node
     if not old_is_null:
