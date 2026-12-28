@@ -16,7 +16,7 @@ digest = sha256(elf).hexdigest()
 assert __debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 print('RE-012 #3921 #115 Linux x86-64', digest, sys.version.split()[0], cs.__version__)
 print(run('rustc', '+1.95.0', '-Vv'), run('readelf', '--version').splitlines()[0])
-for row in Path('work/index/node-115-fde.tsv').read_text().splitlines():
+for row in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines():
     if row.split()[:1] in (['0x154c700'], ['0x15516f0'], ['0x25055d0']):
         print(row)
 frames = run('readelf', '-wf', node)
