@@ -22,6 +22,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -44,7 +64,7 @@ ONCE = (0x36a2c12, 0x36a2c56)   # Once-state side branch of the first failure en
 LOOPS = [(0x36a2674, 0x36a2690), (0x36a26ad, 0x36a26d0), (0x36a26ed, 0x36a2710),
          (0x36a272d, 0x36a2750), (0x36a276d, 0x36a2780), (0x36a279d, 0x36a27b0),
          (0x36a27cd, 0x36a27db), (0x36a27f6, 0x36a27fa)]
-NOPS = {bytes.fromhex(h) for h in ['0f1f840000000000', '0f1f440000',
+NOPS = {_fromhex_strict(h) for h in ['0f1f840000000000', '0f1f440000',
                                    '666666666666' '2e0f1f840000000000']}
 CC = {0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x84: 'je', 0x86: 'jbe', 0x87: 'ja'}
 # Vector seeds: the first element stored before each local vector's (cap, ptr, len)
@@ -128,10 +148,10 @@ def parse_loop(data, start, head):
         source = {}
         for reg, short, long_ in [('pointer', '488b4424', '488b8424'), ('length', '488b4c24', '488b8c24')]:
             b = code(data, at, 8)
-            if b[:4] == bytes.fromhex(short):
+            if b[:4] == _fromhex_strict(short):
                 source[reg] = f'rsp+{b[4]:#x}'
                 at += 5
-            elif b[:4] == bytes.fromhex(long_):
+            elif b[:4] == _fromhex_strict(long_):
                 source[reg] = f"rsp+{struct.unpack_from('<I', b, 4)[0]:#x}"
                 at += 8
             else:
@@ -371,11 +391,11 @@ def _analyze(data):
     require(rel32(PANIC_TARGET+0x30, pc[0x30:0x37], 7) == PANIC_TEMPLATE[0], 'bounds-panic template reference changed')
     for seed in SEEDS:
         for site, hexa in seed['sites'].items():
-            require(code(data, site, len(hexa)//2) == bytes.fromhex(hexa), 'vector seed changed')
+            require(code(data, site, len(hexa)//2) == _fromhex_strict(hexa), 'vector seed changed')
     for site, hexa in INPUT_BINDINGS.items():
-        require(code(data, site, len(hexa)//2) == bytes.fromhex(hexa), 'input binding changed')
+        require(code(data, site, len(hexa)//2) == _fromhex_strict(hexa), 'input binding changed')
     for site, hexa in {0x36a2b5b: '31ed', 0x36a2b5d: 'bb00000000', 0x36a2b78: '89eb', 0x36a2bfe: '89d8', 0x36a2c11: 'c3'}.items():
-        require(code(data, site, len(hexa)//2) == bytes.fromhex(hexa), 'failure return changed')
+        require(code(data, site, len(hexa)//2) == _fromhex_strict(hexa), 'failure return changed')
     owners = []
     for role, (a, b) in [('window_helper', HELPER), ('fee_schedule_validator', CALLER)]:
         require((a, b) in fdes, 'scope FDE changed')
