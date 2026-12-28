@@ -795,8 +795,13 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+        # SF/ZF/PF are undefined after mul/imul (all flags after div/idiv);
+        # a condition reading a poisoned flag must halt, not use a stale value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"), 7: ("zf", "sf", "of")}
+        for name in needed[code >> 1]:
+            if getattr(self, name) is None:
+                raise Halt("%s flag read after an instruction that leaves it undefined" % name.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -878,8 +883,13 @@ class Machine:
 
     def step(self, row):
         op = row.op
-        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
-            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+        if op in ("mul", "imul1", "imul2", "imul3"):
+            # SF/ZF/PF are undefined after mul/imul (CF/OF are set by the
+            # handlers below); conditions must not read stale values.
+            self.sf = self.zf = self.pf = None
+        elif op in ("div", "idiv"):
+            # All status flags are undefined after div/idiv.
+            self.cf = self.of = self.sf = self.zf = self.pf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -892,6 +902,8 @@ class Machine:
         elif op == "pop":
             self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("CF read after div/idiv, which leaves it undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
