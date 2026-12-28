@@ -38,7 +38,7 @@ def baseline():
     old = {int(r['start'], 16): r for r in json.loads((verify.RECORDS.parents[1] / 'RE-009-i3910-storage-integration/baseline' / 'records.json').read_bytes())
            if int(r['start'], 16) in ROOTS}
     table = {tuple(int(v, 16) for v in line.split('\t')[:2]): line.split('\t')[2]
-             for line in verify.TABLE.read_text().splitlines()[1:] if int(line.split('\t')[0], 16) in ROOTS}
+             for line in verify.TABLE.read_text(encoding="utf-8").splitlines()[1:] if int(line.split('\t')[0], 16) in ROOTS}
     require(len(table) == 20 and table == {(a, f['offset']): f['class'] for a, r in old.items()
             for f in r['fields'] if f['class'] not in (*refs.SAME, 'cell')}, 'reference differences')
     placed = {}
@@ -265,9 +265,9 @@ def changes(old, rows, alternate, save):
     path = HERE/'changes.tsv'
     data = '\n'.join(fields) + '\n'
     if save:
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
     else:
-        require(path.read_text() == data, 'original field keys and changes')
+        require(path.read_text(encoding="utf-8") == data, 'original field keys and changes')
 
 
 def main():
@@ -307,7 +307,7 @@ def main():
     print('delta', dict(delta))
     print('controls refused', controls(target, placed, old, rows))
     if args.save:
-        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows)+'\n]\n')
+        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows)+'\n]\n', encoding="utf-8")
         print('saved', RESULT.name, sha(RESULT.read_bytes()))
     elif args.link:
         require(checkpoint.portable(rows) == checkpoint.portable(json.loads(RESULT.read_bytes())), 'rebuild mismatch')
