@@ -2662,7 +2662,7 @@ EQUIVALENT_REASONS = {}
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=12000)
     parser.add_argument("--no-mutants", action="store_true")
