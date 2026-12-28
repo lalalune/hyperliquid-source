@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-snapshot-selection'
@@ -97,7 +122,7 @@ def analyze(data):
         for off,prefix,dst in [(0x22,b'\x0f\x81',0x474),(0x47c,b'\x0f\x83',0x5da),(0x446,b'\x0f\x85',0x530)]:
             code=read(data,a+off,6)[1]
             if code[:2]!=prefix or a+off+6+struct.unpack_from('<i',code,2)[0]!=a+dst:raise ValueError('snapshot branch transfer changed')
-        params[hex(a)]=p
+        params[_hex_strict(a)]=p
     for a in WRAPPERS:
         for off,raw in [(0x14,'4585c0'),(0x1d,'41bc01000000'),(0x23,'48b80000000000000080'),
                         (0x2d,'48ffc0'),(0x4e,'807f1a00'),(0x8d,'4531e4'),
@@ -128,12 +153,12 @@ def analyze(data):
         raw={}
         for kind in ['fde','cie']:
             va=frames[a,b][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            raw[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'start':hex(a),'end':hex(b),'bytes':b-a,'instructions':o['instructions'],
-                       'file_offset':hex(offset),'sha256':o['sha256'],'frames':raw})
+            raw[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'start':_hex_strict(a),'end':_hex_strict(b),'bytes':b-a,'instructions':o['instructions'],
+                       'file_offset':_hex_strict(offset),'sha256':o['sha256'],'frames':raw})
     return {'target_sha256':SHA,'spec_sha256':SPEC_SHA,'owners':owners,'parameters':params,
             'exit_helper_parameters':helper,'selected_exit_helper_route':exit_helper_projection(helper,0x158),
-            'wrapper_special_word':hex((1<<63)+1),'main_all_word':hex(1<<63),
+            'wrapper_special_word':_hex_strict((1<<63)+1),'main_all_word':_hex_strict(1<<63),
             'wrapper_mode':'raw incoming R8d nonzero maps to1, zero maps to0; main compares received R8 qword to1',
             'dispatch':'wrapper0 byte+0x1a nonzero->main0, zero->main2; wrapper1 nonzero->main3, zero->main1; special word uses separate collection-builder path',
             'captured_code_executed':False,
