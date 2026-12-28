@@ -208,7 +208,11 @@ each hour. Only stale files and age errors increase the daily restart count.
 The Rust probe recovers all four start calls at `0x1565f40`. Its loop is
 6,351 bytes against 6,334 in node #115, and the exception tables differ.
 
-Across the full list, 5,001 unwind records match exactly and 246 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [file-age and active-index reads](research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/)
+match all 2,689 bytes after placing 45 operands. Both unwind records
+match including padding. Earlier builds added four bytes to each record.
+
+Across the full list, 5,003 unwind records match exactly and 244 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
