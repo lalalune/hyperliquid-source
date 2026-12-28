@@ -361,7 +361,9 @@ class Spec:
 
     def set_hour(self, st, value):
         m = self.m
-        if value >= 24:
+        if type(value) is not int:
+            raise ValueError('set_hour requires an exact int hour')
+        if not 0 <= value < 24:
             return 0
         div, mod = (0, value) if value < 12 else (1, value - 12)
         if "hour-no-wrap" in m:
