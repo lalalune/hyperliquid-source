@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Extract a selected node 115 compact-state result path without executing the node."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -764,7 +775,7 @@ def generate(data):
     by_start = {}
     for fde in fdes:
         by_start.setdefault(fde['start'], []).append(fde)
-    index_by_start = {row['start']: row for row in index}
+    index_by_start = strict_dict_comp(((row['start']), (row)) for row in (index))
     read = lambda a, n: read_va(data, secs, a, n, True)
     selected = []
     fde_rows = []
