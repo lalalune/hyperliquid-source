@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: node115 snapshot-associated raw selectors and dispatch, static only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -105,7 +116,7 @@ def analyze(data):
             b=bytes.fromhex(raw)
             if read(data,a+off,len(b))[1]!=b:raise ValueError('wrapper selector/normalization changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])))
     for a,row in spec['relocations'].items():
         if rels.get(int(a))!=tuple(row):raise ValueError('snapshot relocation changed')
     path=b'info_server/src/save_l4_snapshots.rs'
@@ -119,7 +130,7 @@ def analyze(data):
         for site,r in o['rip_bindings'].items():
             site=int(site);prefix=bytes.fromhex(r['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=r['target']:raise ValueError('snapshot RIP binding changed')
-    _,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs};owners=[]
+    _,fs,_=fde_extents(data);frames=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs));owners=[]
     for o in spec['owners']:
         a,b=o['start'],o['end']
         if (a,b) not in frames:raise ValueError('snapshot FDE changed')
