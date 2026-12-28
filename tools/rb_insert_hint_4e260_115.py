@@ -228,13 +228,19 @@ def decrement(node):
 
 def _key_byte(key):
     # The search key is the single payload byte at node +0x20.
-    return _exact(key, "key") & 0xFF
+    key = _exact(key, "key")
+    if not 0 <= key <= 0xFF:
+        raise ValueError("key must be a single byte")
+    return key
 
 
 def _node_key(node):
     # Re-read a stored node key at byte width (it may have been
     # mutated past the constructor).
-    return _exact(getattr(node, "key", None), "node key") & 0xFF
+    key = _exact(getattr(node, "key", None), "node key")
+    if not 0 <= key <= 0xFF:
+        raise ValueError("node key must be a single byte")
+    return key
 
 
 def get_insert_unique_pos(tree, key):
@@ -277,8 +283,9 @@ def get_insert_hint_unique_pos(tree, hint, key):
             raise ValueError("hint is not a node of this tree")
     if hint is tree.header:
         # Node count is the qword at tree +0x28.
-        count = _exact(getattr(tree, "count", None),
-                       "node count") & ((1 << 64) - 1)
+        count = _exact(getattr(tree, "count", None), "node count")
+        if not 0 <= count < (1 << 64):
+            raise ValueError("node count must be an exact qword")
         if count > 0 and _node_key(tree.rightmost) < key:
             return (None, tree.rightmost)
         # The hinted routine inlines this same descent here; the
