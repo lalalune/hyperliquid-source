@@ -218,6 +218,18 @@ def teardown_composite(obj):
     ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
     ptr_cap_size = (_qword("ptr_cap_size", _field(obj, "ptr_cap_size", "object"))
                     if ptr_begin is not None else None)
+    identities = []
+    if member is not None:
+        identities.append(member)
+    for entry in first_plan + second_plan:
+        if entry is not None:
+            identities.append(entry[0])
+    if second_buffer_size is not None:
+        identities.append("second_buffer")
+    if ptr_begin is not None:
+        identities.append(ptr_begin)
+    if len(set(identities)) != len(identities):
+        raise ValueError("allocation identity deleted twice")
     events = []
     # Phase 1: member.
     if member is not None:
