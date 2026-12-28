@@ -1608,7 +1608,7 @@ def canon(op):
     if op is None:
         return None
     _text(op, "register operand")
-    base = op.strip().lstrip("%")
+    base = op.strip().removeprefix("%")
     if base in ("eax", "ax", "al"):
         return "rax"
     if base in ("ecx", "cx", "cl"):
