@@ -18,6 +18,26 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -254,7 +274,7 @@ def analyze(data, *, identity=True):
         writers=selected_writer(image,a,len(raw));mapped[key]=dict(bytes=raw.hex(),writers=writers)
         for w in writers:bindings[w['slot']]=w
     for name,row in spec['anchors'].items():
-        raw=bytes.fromhex(row['bytes']);require(image.read(row['start'],len(raw))==raw,'semantic anchor differs: '+name)
+        raw=_fromhex_strict(row['bytes']);require(image.read(row['start'],len(raw))==raw,'semantic anchor differs: '+name)
     # Actual selected entry pointer, not a guessed text xref.
     bd=image.binding(0x64e0c00);require(bool(bd) and bd['kind']==8 and bd['addend']==0x5cff0b0,'decoder slot binding')
     require(len(selected_writer(image,0x64e0c00,8))==1,'decoder slot writer');bindings['0x64e0c00']=bd
@@ -272,7 +292,7 @@ def native_rows(text,start,end):
         if not match:continue
         address=int(match[1],16)
         if not start<=address<end:continue
-        raw=bytes.fromhex(match[2]);rows.append((address,raw))
+        raw=_fromhex_strict(match[2]);rows.append((address,raw))
     # Apple LLVM displays a LOCK prefix independently. Join only an exact F0
     # record followed by a contiguous instruction; all bytes remain compared.
     out=[];joins=[];i=0
@@ -291,7 +311,7 @@ def export(output,gnu,llvm):
     report=analyze(TARGET.read_bytes());commands=[]
     for name,b in report['bodies'].items():
         a,z=int(b['start'],16),int(b['end'],16)
-        want=[(int(i['va'],16),bytes.fromhex(i['bytes'])) for i in b['instructions']]
+        want=[(int(i['va'],16),_fromhex_strict(i['bytes'])) for i in b['instructions']]
         for provider,exe in [('gnu',gnu),('llvm',llvm)]:
             if provider=='gnu':argv=[exe,'-d','-w','-Mintel','--show-raw-insn',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
             else:argv=[exe,'--disassemble','--x86-asm-syntax=intel',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
