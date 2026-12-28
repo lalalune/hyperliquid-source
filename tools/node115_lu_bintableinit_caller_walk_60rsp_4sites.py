@@ -8,6 +8,17 @@ Exit 0 when every check passes, non-zero otherwise. Each check prints
 PASS or FAIL; a summary line prints the totals.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import json
@@ -855,7 +866,7 @@ def main(argv):
 
     # 5. site branch shapes: exactly one je per block, and the exact
     # lea 0x60(%rsp) / mov to rdi / call sequence at each block
-    by_addr = {a: (mn, ops) for a, mn, ops in strict}
+    by_addr = strict_dict_comp(((a), ((mn, ops))) for a, mn, ops in (strict))
     if len(by_addr) != len(strict):
         raise ValueError("duplicate instruction addresses")
     order = [a for a, _mn, _ops in strict]
@@ -996,8 +1007,7 @@ def main(argv):
         idx = tdata.find(b"\xe8", idx + 1)
     rank_ok = all(by_fde.get((s, e), 0) == c for s, e, c in RANKING)
     check("raw-e8-ranking", rank_ok,
-          {("%x..%x" % (s, e)): by_fde.get((s, e), 0)
-           for s, e, _ in RANKING})
+          strict_dict_comp((("%x..%x" % (s, e)), (by_fde.get((s, e), 0))) for s, e, _ in (RANKING)))
     four = sorted([f for f, c in by_fde.items() if c == 4])
     claimed_four = sorted([(s, e) for s, e, _ in RANKING if _ == 4])
     check("raw-e8-remaining",
