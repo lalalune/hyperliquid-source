@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: node115 TLS identity probe and two lazy-mutex-associated callers."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -75,9 +86,9 @@ def analyze(data):
     if type(data) not in (bytes,bytearray):
         raise ValueError('analyze requires exact image bytes')
     _,fs,_=fde_extents(data)
-    fdes={(f['start'],f['end']):f for f in fs}
+    fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     secs=sections(data);rs=next(s for s in secs if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[rs['offset']:rs['offset']+rs['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[rs['offset']:rs['offset']+rs['size']])))
     body=read(data,0x154cd10,299)[1]
     layout=probe_layout(body)
     expected={'fields':[{'record_offset':24,'input_offset':24,'width':8},{'record_offset':16,'input_offset':16,'width':4},{'record_offset':8,'input_offset':8,'width':8}],
@@ -126,9 +137,9 @@ def analyze(data):
             records[kind]={'va':hex(v),'bytes_hex':read(data,v,n)[1].hex()}
         owners.append({'role':name,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,'probe_layout':layout,'locations':locations,
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'rip_calls':{hex(a):hex(v) for a,v in RIP_SITES.items()},
-            'direct_calls':{hex(a):hex(v) for a,v in DIRECT.items()},
+            'relative_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (BINDINGS.items())),
+            'rip_calls':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (RIP_SITES.items())),
+            'direct_calls':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (DIRECT.items())),
             'comparison_import':{'slot':'0x64df9f8','symbol_index':11,'symbol':'bcmp','relocation_type':6},
             'normal_ready_tls_scope':'enabled byte=1, TLS readiness byte=1, borrow counter<2^63-1; valid bounded 56-byte vector and input byte slices',
             'loop_relation':'three scalar fields equal and imported bcmp returns zero; any matching record yields AL1, empty/exhausted vector AL0',
