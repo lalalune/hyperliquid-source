@@ -118,6 +118,7 @@ def mem_mapping_release(mem, pair, env):
     # Normalize so a multi-byte-format memoryview reads as its
     # underlying bytes; the length word stays unread when the
     # pointer word is null.
+    raw = mem
     mem = bytes(mem)
     ptr = _rd64(mem, pair)
     if ptr == 0:
@@ -133,4 +134,8 @@ def mem_mapping_release(mem, pair, env):
     # rax pattern the caller actually observes.
     if type(result) is not int:
         raise ValueError("munmap result must be an exact integer")
+    if type(raw) is bytearray:
+        raw[pair:pair + 16] = b"\x00" * 16
+    elif type(raw) is memoryview and not raw.readonly and raw.format in ("B", "b", "c"):
+        raw[pair:pair + 16] = b"\x00" * 16
     return result & ((1 << 64) - 1)
