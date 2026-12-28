@@ -12,6 +12,6 @@ for script, mode in (('inventory.py', '--write'), ('measure.py', '--write'), ('i
         raise SystemExit(r.stdout[-2000:] + r.stderr[-2000:])
     if mode == '--check':
         log += '$ %s %s\n' % (script, mode) + r.stdout
-(HERE / 'offline.log').write_text(log)
+(HERE / 'offline.log').write_text(log, encoding="utf-8")
 names = sorted(p.name for p in HERE.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
-(HERE / 'MANIFEST.sha256').write_text(''.join('%s  %s\n' % (hashlib.sha256((HERE / n).read_bytes()).hexdigest(), n) for n in names))
+(HERE / 'MANIFEST.sha256').write_text(''.join('%s  %s\n' % (hashlib.sha256((HERE / n).read_bytes()).hexdigest(), n) for n in names), encoding="utf-8")
