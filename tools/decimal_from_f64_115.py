@@ -8,6 +8,17 @@ into mantissa and exponent and calls the converter with both flags set.
 The tool runs both bodies from the binary bytes in the shared evaluator and
 compares every result with an independent Python specification.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -474,7 +485,7 @@ def tag_name(t):
 def program_extents(image, data):
     """Instruction boundaries of the two bodies, from the FDE extents of the binary."""
     import fde_extents as fe
-    ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
+    ends = strict_dict_comp(((row["start"]), (row["end"])) for row in (fe.fde_extents(data)[1]))
     out = {}
     for start in (OUTER, KERNEL):
         va, rows = start, []
