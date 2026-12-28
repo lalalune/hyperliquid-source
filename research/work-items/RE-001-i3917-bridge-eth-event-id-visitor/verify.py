@@ -170,14 +170,14 @@ def main(argv=None):
         require((again[0], [clean(r) for r in again[1]]) == (body, operands), "two builds differ")
         print("two clean builds agree,", len(body), "compiled bytes")
     else:
-        body, operands = (HERE / "body.bin").read_bytes(), json.loads((HERE / "records.json").read_text())["operands"]
+        body, operands = (HERE / "body.bin").read_bytes(), json.loads((HERE / "records.json").read_text(encoding="utf-8"))["operands"]
     document = report(Image(), body, operands)
     text = json.dumps(document, indent=1) + "\n"
     if args.write:
         (HERE / "body.bin").write_bytes(body)
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
     require((HERE / "body.bin").read_bytes() == body, "body.bin differs")
-    require((HERE / "records.json").read_text() == text, "records.json differs")
+    require((HERE / "records.json").read_text(encoding="utf-8") == text, "records.json differs")
     for r in document["records"]:
         start, size, equal, count = r["start"], r["bytes"], r["equal_outside_operands"], len(r["relocations"])
         print(f"{start:#x} {size} bytes, {equal} equal outside {count} operands")
