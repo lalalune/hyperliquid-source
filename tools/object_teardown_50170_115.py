@@ -63,7 +63,7 @@ def _field(obj, field):
                      % (type(obj).__name__, field))
 
 
-def _read_string(name, string):
+def _read_string(name, string, heap_pointers=None):
     """Snapshot one string member; return its delete op or None.
 
     The shape is read exactly: a plain String whose is_heap flag is a
@@ -81,6 +81,17 @@ def _read_string(name, string):
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
     size = (_qword(name + ".capacity",
                    _field(string, "capacity")) + 1) & MASK64
+    if heap_pointers is not None:
+        # The modelled fields are distinct std::string objects:
+        # the same heap pointer in two slots (the same String
+        # object, or distinct Strings spelling one buffer) emitted
+        # its sized delete twice, a double delete no teardown run
+        # produces -- the sibling destructor_5d55110_115 model
+        # already refuses an aliased heap string field. Short
+        # strings emit no delete and stay shareable.
+        if pointer in heap_pointers:
+            raise ValueError("aliased heap string field")
+        heap_pointers.add(pointer)
     return ("delete", pointer, size)
 
 
@@ -89,7 +100,7 @@ def _is_null_qword(value):
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
-def _read_chain(name, node, seen, ops):
+def _read_chain(name, node, seen, ops, heap_pointers=None):
     """Snapshot one chain exactly, appending its ops in native order.
 
     Every node must be a plain Node whose pointer token is read at
@@ -107,9 +118,9 @@ def _read_chain(name, node, seen, ops):
                          _field(node, "pointer"))
         field_18 = _field(node, "field_18")
         str_40 = _read_string(name + ".str_40",
-                              _field(node, "str_40"))
+                              _field(node, "str_40"), heap_pointers)
         str_20 = _read_string(name + ".str_20",
-                              _field(node, "str_20"))
+                              _field(node, "str_20"), heap_pointers)
         nxt = _field(node, "next")
         ops.append(("call", field_18))
         if str_40 is not None:
@@ -148,10 +159,11 @@ def object_teardown(obj):
         members[key] = obj[key]
     ops = []
     seen = set()
+    heap_pointers = set()
     for key in _CHAIN_KEYS:
-        _read_chain(key, members[key], seen, ops)
+        _read_chain(key, members[key], seen, ops, heap_pointers)
     for key in _STRING_KEYS:
-        op = _read_string(key, members[key])
+        op = _read_string(key, members[key], heap_pointers)
         if op is not None:
             ops.append(op)
     return ops
