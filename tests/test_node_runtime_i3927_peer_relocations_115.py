@@ -22,6 +22,8 @@ import verify_packets as vp  # noqa: E402
 class TestNodeRuntimeI3927PeerRelocations115(unittest.TestCase):
     def test_manifest_and_self_test(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-node-runtime-peer-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         rows = vp.parse_manifest(manifest)
         self.assertEqual(len(rows), 6)
         for want, rel in rows:
