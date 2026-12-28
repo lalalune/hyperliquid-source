@@ -125,16 +125,16 @@ def compile_rs(source,out,library=False):
 def main():
  W.mkdir(parents=True,exist_ok=True);record='--record' in sys.argv
  if not record:
-  for line in (P/'MANIFEST.sha256').read_text().splitlines():
+  for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
    digest,name=line.split('  ',1);assert sha((ROOT/name).read_bytes())==digest, name
- focused=json.loads((P/'focused-inputs.json').read_text())
+ focused=json.loads((P/'focused-inputs.json').read_text(encoding="utf-8"))
  assert focused['window_record']['start']==START and focused['window_record']['end']==START+LENGTH
  assert focused['seed_record']['binary_sha256']==DIGEST
  assert focused['bridge_component']['id']=='bridge'
  rec,asm,target=inspect()
  assert focused['window_record']['target_body_sha256']==rec['body_sha256']
- if record:(P/'target.json').write_text(json.dumps(rec,indent=2)+'\n');(P/'observations.asm').write_text(asm)
- else:assert rec==json.loads((P/'target.json').read_text());assert asm==(P/'observations.asm').read_text()
+ if record:(P/'target.json').write_text(json.dumps(rec,indent=2)+'\n', encoding="utf-8");(P/'observations.asm').write_text(asm, encoding="utf-8")
+ else:assert rec==json.loads((P/'target.json').read_text(encoding="utf-8"));assert asm==(P/'observations.asm').read_text(encoding="utf-8")
  # Full-byte integrity controls, separately from behavioral mutants.
  for k in range(len(target)):
   bad=bytearray(target);bad[k]^=1;assert sha(bad)!=rec['body_sha256']
@@ -145,8 +145,8 @@ def main():
  for suffix in ['a','b']:compile_rs(P/'dispatch.rs',W/f'{suffix}.o',True)
  assert (W/'a.o').read_bytes()==(W/'b.o').read_bytes()
  obj=object_record(W/'a.o',target)
- if record:(P/'comparison.json').write_text(json.dumps(obj,indent=2)+'\n')
- else:assert obj==json.loads((P/'comparison.json').read_text())
+ if record:(P/'comparison.json').write_text(json.dumps(obj,indent=2)+'\n', encoding="utf-8")
+ else:assert obj==json.loads((P/'comparison.json').read_text(encoding="utf-8"))
  compile_rs(P/'driver.rs',W/'driver')
  cases=fixtures();stdin='\n'.join(f'{cap} {len(ns)} '+' '.join(map(encode,ns)) for cap,ns in cases)+'\n';expected=[oracle(ns) for _,ns in cases]
  observed=run([W/'driver'],input=stdin).splitlines();assert observed==expected, next(((i,a,b) for i,(a,b) in enumerate(zip(observed,expected)) if a!=b),('length',len(observed),len(expected)))
@@ -159,8 +159,8 @@ def main():
  }
  rejects={}
  for name,(old,new) in mutations.items():
-  d=W/name;d.mkdir(exist_ok=True);s=(P/'dispatch.rs').read_text();assert old in s
-  (d/'dispatch.rs').write_text(s.replace(old,new));(d/'driver.rs').write_text((P/'driver.rs').read_text());compile_rs(d/'driver.rs',d/'driver')
+  d=W/name;d.mkdir(exist_ok=True);s=(P/'dispatch.rs').read_text(encoding="utf-8");assert old in s
+  (d/'dispatch.rs').write_text(s.replace(old,new), encoding="utf-8");(d/'driver.rs').write_text((P/'driver.rs').read_text(encoding="utf-8"), encoding="utf-8");compile_rs(d/'driver.rs',d/'driver')
   got=run([d/'driver'],input=stdin).splitlines();rejects[name]=sum(a!=b for a,b in zip(got,expected));assert len(got)==len(expected) and rejects[name]>0
  print(json.dumps({'fixtures':len(cases),'overflow_cases':sum(x.startswith('panic') for x in expected),'mutant_rejections':rejects,'integrity_controls':391,'two_builds_identical':True,'source_length':obj['source_length'],'target_length':LENGTH,'comparison':obj['comparison'],'raw_equal':obj['raw_equal'],'relocations':len(obj['relocations']),'target_sha256':DIGEST},sort_keys=True))
 if __name__=='__main__':main()
