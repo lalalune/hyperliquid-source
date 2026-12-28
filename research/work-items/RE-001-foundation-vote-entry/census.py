@@ -171,8 +171,8 @@ def main():
     out = json.dumps(dict(target_sha256=SHA, records=[record]), indent=2) + "\n"
     if "--write" in sys.argv:
         Path(BODIES).write_bytes(raw)
-        Path(CENSUS).write_text(out)
-    assert Path(BODIES).read_bytes() == raw and Path(CENSUS).read_text() == out
+        Path(CENSUS).write_text(out, encoding="utf-8")
+    assert Path(BODIES).read_bytes() == raw and Path(CENSUS).read_text(encoding="utf-8") == out
     print("target", digest(target), "verified", CENSUS, digest(out.encode()))
 
 
