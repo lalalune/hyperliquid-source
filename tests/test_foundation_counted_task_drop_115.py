@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-001-node115-foundation-counted-task-drop
 
 class CountedTaskDrop(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-counted-task-drop/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['./README.md', './bodies.bin', './callers.py', './harness/Cargo.lock', './harness/Cargo.toml', './harness/share-generics.sh', './harness/src/main.rs', './offline.log', './packet.json', './rebuild.py', './records.json', './up/Cargo.toml', './up/src/lib.rs'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
