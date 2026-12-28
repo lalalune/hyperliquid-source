@@ -68,7 +68,7 @@ def library():
     fork = fork.replace('impl<T: Decode> Decode for Option<T> {','impl<T: Decode> Decode for Option<T> {#[inline(never)]')
     vend=WI/'RE-005-node115-serialization-upstream-seq-varint/harness/vendor/bincode-2.0.1/src'
     def extract(path,prefix):
-        s=(vend/path).read_text()
+        s=(vend/path).read_text(encoding="utf-8")
         i=s.index(prefix)
         return s[i:s.index('\n}',i)+2]
     unsigned=extract('varint/decode_unsigned.rs','pub fn varint_decode_u64').replace('deserialize_varint_cold_u64','varint_decode_u64_slow')
@@ -81,17 +81,17 @@ def library():
     }
     let n = res?;
 ''' + signed[signed.index('    Ok(if n %'):]
-    return '\n'.join([fork, (sig/'array.rs').read_text(), 'impl IntegerType {',
+    return '\n'.join([fork, (sig/'array.rs').read_text(encoding="utf-8"), 'impl IntegerType {',
                       '#[inline] '+extract('error.rs', 'pub(crate) const fn into_signed'),
                       '#[inline(always)]', unsigned.replace('Endianness', 'Endian'),
                       '#[inline(never)]', signed.replace('Endianness', 'Endian'),
-                      (HERE/'scalar.rs').read_text()])
+                      (HERE/'scalar.rs').read_text(encoding="utf-8")])
 
 
 def compile_rows(out,src):
-    (out/'bincode_fork.rs').write_text(library())
-    (out/'signed_wrap.rs').write_text((rpc['W6']/'signed_wrap.rs').read_text().replace('    fn decode','    #[inline(always)] fn decode'))
-    (out/'probe.rs').write_text(src)
+    (out/'bincode_fork.rs').write_text(library(), encoding="utf-8")
+    (out/'signed_wrap.rs').write_text((rpc['W6']/'signed_wrap.rs').read_text(encoding="utf-8").replace('    fn decode','    #[inline(always)] fn decode'), encoding="utf-8")
+    (out/'probe.rs').write_text(src, encoding="utf-8")
     flags=['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes','-Csymbol-mangling-version=v0']
     libs=[]
     for name in ('bincode_fork','signed_wrap'):
@@ -106,7 +106,7 @@ def compile_rows(out,src):
 
 def build():
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
-        source = (HERE/'rows.rs').read_text()
+        source = (HERE/'rows.rs').read_text(encoding="utf-8")
         funcs = compile_rows(Path(tmp), source)
         selected = {}
         keys = {a: t[0] for a, t in (SPECS | PARENTS).items()}
@@ -293,7 +293,7 @@ def controls(data, rec, blob):
     md.detail = True
     # Same wire order, different layout. A call-only check would miss this.
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
-        model = (HERE/'rows.rs').read_text()
+        model = (HERE/'rows.rs').read_text(encoding="utf-8")
         wrong = model.replace('pub sig: BlockSignature,\n    pub payload: Pair,',
                               'pub payload: Pair,\n    pub sig: BlockSignature,')
         funcs = compile_rows(Path(tmp), wrong)
@@ -349,9 +349,9 @@ def main():
         controls(data, rec, blob)
     raw = json.dumps(rec, indent=2)+'\n'
     if args.write:
-        (HERE/'records.json').write_text(raw)
+        (HERE/'records.json').write_text(raw, encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(raw == (HERE/'records.json').read_text() and blob == (HERE/'bodies.bin').read_bytes(),
+    check(raw == (HERE/'records.json').read_text(encoding="utf-8") and blob == (HERE/'bodies.bin').read_bytes(),
           'stored comparison drift')
 
 
