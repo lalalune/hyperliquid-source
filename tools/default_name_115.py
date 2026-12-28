@@ -163,9 +163,18 @@ class SsoString:
     """
 
     def __init__(self, ptr=None, length=0, buf=b""):
+        if type(length) is not int or length < 0:
+            raise ValueError("SsoString length must be an exact non-negative int")
+        if type(buf) not in (bytes, bytearray) and not (
+                type(buf) is memoryview and buf.itemsize == 1
+                and buf.ndim == 1 and buf.c_contiguous):
+            raise ValueError("SsoString buf must be an exact byte buffer")
+        buf = bytes(buf)
+        if length > len(buf):
+            raise ValueError("SsoString length exceeds its buffer")
         self.ptr = ptr
         self.length = length
-        self.buf = bytes(buf)
+        self.buf = buf
 
     def bytes(self):
         if self.length == 0:
@@ -177,7 +186,7 @@ class SsoString:
     def __eq__(self, other):
         if not isinstance(other, SsoString):
             return False
-        if self.length != other.length or self.buf != other.buf:
+        if self.length != other.length or self.bytes() != other.bytes():
             return False
         if self.length == 0 and _is_null_qword(self.ptr):
             return _is_null_qword(other.ptr)
