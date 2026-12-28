@@ -9,6 +9,31 @@ import struct
 import subprocess
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-rlp-flag-pair"
@@ -42,7 +67,7 @@ def decoded(data, secs, start, end):
     instructions=list(Cs(CS_ARCH_X86,CS_MODE_64).disasm(raw,start))
     if sum(i.size for i in instructions)!=len(raw):
         raise ValueError("Incomplete Capstone partition")
-    return [{"address":hex(i.address),"bytes":i.bytes.hex(),
+    return [{"address":_hex_strict(i.address),"bytes":i.bytes.hex(),
              "mnemonic":i.mnemonic,"operands":i.op_str} for i in instructions]
 
 def gnu_rows(text):
@@ -77,7 +102,7 @@ def relocations(data):
                 name=data[at:data.index(b"\0",at)].decode()
             result[slot]=(info&0xffffffff,name,addend)
     if result!=SLOTS: raise ValueError("Indirect helper relocation changed")
-    return {hex(k):list(v) for k,v in sorted(result.items())}
+    return {_hex_strict(k):list(v) for k,v in sorted(result.items())}
 
 def facts(data):
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=TARGET:
@@ -98,7 +123,7 @@ def facts(data):
         if owner is None: raise ValueError("Caller outside declared owners")
         rows=decoded(data,secs,owner["start"],owner["end"])
         ins=next((r for r in rows if int(r["address"],16)==address),None)
-        if ins is None or ins["mnemonic"]!="call" or ins["operands"]!=hex(target):
+        if ins is None or ins["mnemonic"]!="call" or ins["operands"]!=_hex_strict(target):
             raise ValueError("Unqualified direct call")
     literal=b"invalid bool value, must be 0 or 1"
     s=next(s for s in secs if s["type"]!=8 and
@@ -120,7 +145,7 @@ def verify(data, packet=PACKET):
         total+=len(expected)
     recorded=json.loads((packet/"records.json").read_text())
     if (recorded["targetSha256"]!=TARGET or recorded["relocations"]!=slots
-        or recorded["directCalls"]!=[[hex(a),hex(t)] for a,t in CALLS]
+        or recorded["directCalls"]!=[[_hex_strict(a),_hex_strict(t)] for a,t in CALLS]
         or recorded["sourceBase"]!="05bc2de303c05525b71e7e257426e741bc66a390"
         or recorded["coordinates"]!="linked ELF VA before load bias"
         or recorded["normalizationMasks"]!=[]
@@ -147,13 +172,13 @@ def collect(artifact, packet, objdump):
         (packet/(label+".capstone.json")).write_bytes(
             (json.dumps(rows,indent=2)+"\n").encode())
         command=[str(objdump),"-d","-Mintel","--insn-width=16",
-                 "--start-address="+hex(start),"--stop-address="+hex(end),str(relative)]
+                 "--start-address="+_hex_strict(start),"--stop-address="+_hex_strict(end),str(relative)]
         p=subprocess.run(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                          check=True,timeout=30)
         (packet/(label+".objdump")).write_bytes(p.stdout)
         if p.stderr: raise ValueError("Unexpected GNU stderr")
     records={"targetSha256":TARGET,"coordinates":"linked ELF VA before load bias",
-             "relocations":slots,"directCalls":[[hex(a),hex(t)] for a,t in CALLS],
+             "relocations":slots,"directCalls":[[_hex_strict(a),_hex_strict(t)] for a,t in CALLS],
              "gnuVersion":version.splitlines()[0],"capstoneBindingVersion":capstone.__version__,
              "sourceBase":"05bc2de303c05525b71e7e257426e741bc66a390",
              "normalizationMasks":[],"capturedCodeExecuted":False}
