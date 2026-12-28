@@ -198,6 +198,10 @@ def frame_of(fdes, va):
            or type(f.get('end')) is not int for f in fdes):
         raise ValueError('frame lookup requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    if any(f['end'] <= f['start'] for f in ordered) or any(
+            ordered[i]['start'] < ordered[i - 1]['end']
+            for i in range(1, len(ordered))):
+        raise ValueError('frame lookup requires non-overlapping FDE extents')
     starts = [f['start'] for f in ordered]
     i = bisect.bisect_right(starts, va) - 1
     if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
