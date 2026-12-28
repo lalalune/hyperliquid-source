@@ -17,6 +17,26 @@ import subprocess
 from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -26,7 +46,7 @@ RELOCATION_KINDS = {8: 'relative', 37: 'irelative'}  # R_X86_64_RELATIVE, R_X86_
 PREFIXES = {'data16', 'cs', 'ds'}
 FILL_MNEMONICS = {'int3', 'nop', 'nopl', 'nopw'}
 # Canonical NOP bodies after optional 0x66 prefixes and one optional 0x2e, longest first.
-NOP_BODIES = [bytes.fromhex(h) for h in ('0f1f840000000000', '0f1f8000000000', '0f1f440000', '0f1f4000', '0f1f00', '90')]
+NOP_BODIES = [_fromhex_strict(h) for h in ('0f1f840000000000', '0f1f8000000000', '0f1f440000', '0f1f4000', '0f1f00', '90')]
 # One validated reader for the whole objdump-output family: the --version
 # banner, the raw instruction rows and the --no-show-raw-insn reference
 # stream are read through the same grammar table, so a line can never be
@@ -153,7 +173,7 @@ def parse_instructions(text):
             continue
         if len(match.groups()) != 3:
             raise ValueError(f'Instruction line without raw bytes: {line!r}')
-        raw = bytes.fromhex(match.group(2))
+        raw = _fromhex_strict(match.group(2))
         if not 1 <= len(raw) <= MAX_INSN:
             raise ValueError(f'Instruction wider than {MAX_INSN} bytes: {line!r}')
         va = int(match.group(1), 16)
