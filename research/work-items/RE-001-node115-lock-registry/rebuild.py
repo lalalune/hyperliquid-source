@@ -220,7 +220,7 @@ def run(out):
                   callers=callers(image, frames, links), templates={hex(k): v for k,v in templates.items()},
                   windows=windows, unresolved=unresolved,
                   controls=dict(stride_difference=pos+3, rejected_table_swap=ref[0]))
-    (out / "comparison.json").write_text(json.dumps(packet, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(packet, indent=2) + "\n", encoding="utf-8")
     for win in windows:
         c = win["comparison"]
         print(f'{win["start"]}: {c["raw_equal_bytes"]}/{c["bytes"]} raw, '
