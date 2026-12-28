@@ -77,6 +77,6 @@ if __name__=='__main__':
     data=table(run)
     path=HERE/'cases.tsv'
     if sys.argv[1:]==['--write']:
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
     assert path.read_bytes()==data.encode()
     print(len(data.splitlines())-1,'cases',run.machine.steps,'steps',len(run.machine.seen),'visited')
