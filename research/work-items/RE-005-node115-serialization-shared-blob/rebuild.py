@@ -48,8 +48,8 @@ def build(lib, cgu=2):
           '2084794e58f2f444e7c3355cc9ba1eb2c4fa947b5ea79ad972ac336b59988996', 'blob input')
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as directory:
         tmp = Path(directory)
-        src = ATTACH.read_text().split('#[repr(C)]')[0] + (HERE / 'shared.rs').read_text()
-        (tmp / 'shared.rs').write_text(src)
+        src = ATTACH.read_text(encoding="utf-8").split('#[repr(C)]')[0] + (HERE / 'shared.rs').read_text(encoding="utf-8")
+        (tmp / 'shared.rs').write_text(src, encoding="utf-8")
         cmd = ['rustc', '+1.95.0', *base['FLAGS']]
         subprocess.run(cmd + ['--crate-name=bincode_fork', '--crate-type=rlib',
                               '-Cembed-bitcode=yes', base['FORK']], cwd=tmp, check=True)
@@ -224,9 +224,9 @@ def main():
         print('unwind corruptions rejected', frame['run_controls'](rec, t))
         print('two builds identical,', rejected, 'corruptions rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           blob == (HERE/'bodies.bin').read_bytes(), 'committed outputs differ')
     if args.register:
         register(rec, blob)
