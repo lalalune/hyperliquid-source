@@ -42,7 +42,7 @@ def freeze(out,objdump):
   if hashlib.sha256(im.data).hexdigest()!=native.SHA:raise ValueError('capture changed')
   record=dict(target_sha256=native.SHA,base='05bc2de303c05525b71e7e257426e741bc66a390',rows=len(expected.splitlines()),outcomes=dict(Counter(s.split(b':')[0].decode() for s in expected.splitlines())),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),owner=dict(start=hex(start),end=hex(end),bytes=end-start,instructions=len(rows),sha256=hashlib.sha256(raw).hexdigest(),unwind=unwind,scope='complete owner; all ordinary instructions interpreted; diagnostics stop before opaque dispatch'),selected_bytes=sum(b-a for a,b in native.RANGES),selected_instructions=len(selected),spans=[[hex(a),hex(b)] for a,b in native.RANGES],visited_addresses=sorted(seen),new_rust_exists=False,captured_process_executed=False,normalization='actual RET requires output pointer/RSP restoration; observe all16 output bytes including inactive/canary bytes; input bytes unchanged; A/B before diagnostic entries; synthetic disjoint descriptors with actual32/344strides, no recovered original public ABI',gnu_version=subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0])
   out.mkdir(parents=True);(out/'inputs.tsv').write_bytes(inputs);(out/'expected.tsv').write_bytes(expected);p=native.PACKET
-  (p/'FREEZE.json').write_text(json.dumps(record,indent=2)+'\n');(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n');(p/'owner.gnu.txt').write_text(text);(p/'owner.capstone.tsv').write_text(''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip()+'\n' for i in rows))
+  (p/'FREEZE.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n', encoding="utf-8");(p/'owner.gnu.txt').write_text(text, encoding="utf-8");(p/'owner.capstone.tsv').write_text(''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip()+'\n' for i in rows), encoding="utf-8")
   pairs=list(zip(inputs.decode().splitlines(),expected.decode().splitlines()));lookup=dict(pairs);chosen=dict(pairs[::max(1,len(pairs)//24)])
   for c in controls:
    key=native.encode(c['input']);chosen[key]=lookup[key]
@@ -53,7 +53,7 @@ def freeze(out,objdump):
   for seed in [0,255]:
    for amount in [0,100000001]:
     key=native.encode((amount,0,[0],[0],seed));chosen[key]=lookup[key]
-  (p/'target-smoke.tsv').write_text(''.join(a+'\t'+b+'\n' for a,b in chosen.items()));print('FREEZE PASS',record['rows'],record['outcomes'],'selected',record['selected_bytes'],record['selected_instructions'],'controls',len(controls),'smokes',len(chosen))
+  (p/'target-smoke.tsv').write_text(''.join(a+'\t'+b+'\n' for a,b in chosen.items()), encoding="utf-8");print('FREEZE PASS',record['rows'],record['outcomes'],'selected',record['selected_bytes'],record['selected_instructions'],'controls',len(controls),'smokes',len(chosen))
 
  finally:im.close()
 if __name__=='__main__':
