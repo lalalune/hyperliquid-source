@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Replay a static node115 mempool hit/miss evidence packet; never execute it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -25,7 +36,7 @@ def check_body(body):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     anchors = {
         0x2e1fe47: ('mov', 'rax, r14'),
         0x2e1fe4a: ('neg', 'rax'),
