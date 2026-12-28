@@ -58,12 +58,12 @@ def rebuild(lib, units=UNITS, edit=()):
             "-L", ".", "-L", f"dependency={lib.parent}"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
         tmp = Path(td)
-        texts = {n: (PACKET / n).read_text() for n in FILES}
+        texts = {n: (PACKET / n).read_text(encoding="utf-8") for n in FILES}
         for file, old, new in edit:
             check(texts[file].count(old) == 1, f"control anchor {old!r}")
             texts[file] = texts[file].replace(old, new)
         for n, text in texts.items():
-            (tmp / n).write_text(text)
+            (tmp / n).write_text(text, encoding="utf-8")
         for cmd in (
             ["--crate-type=rlib", f"-Ccodegen-units={units}", "base.rs"],
             ["--crate-type=rlib", "-Ccodegen-units=2", "--extern", "base=libbase.rlib", "model.rs"],
@@ -178,7 +178,7 @@ def main():
                                                          relocations=len(rels), non_relocation_diffs=rec["non_relocation_diffs"]),
                        records=[rec])
             (PACKET / "bodies.bin").write_bytes(code)
-            (PACKET / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
             print(f"WROTE {len(code)} B")
         if args.rebuild:
             check(code == (PACKET / "bodies.bin").read_bytes() and table == list(REASONS[1]), "rebuilt body differs from committed")
@@ -187,7 +187,7 @@ def main():
             diffs = len(compare(body, tgt, crels)["non_relocation_difference_offsets"]) if len(body) == SIZE else None
             check(diffs != 0 or table != list(REASONS[1]), f"control {name} also matches")
             print(f"CONTROL {name}: {len(body)} B, non-relocation differences {diffs}, table {table}: rejected")
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     bodies = (PACKET / "bodies.bin").read_bytes()
     cmp = validate(raw, secs, fdes, doc, bodies)
     n = negative_controls(raw, secs, fdes, doc, bodies) if args.self_test else 0
