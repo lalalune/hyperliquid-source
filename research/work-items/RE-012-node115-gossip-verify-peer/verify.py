@@ -212,9 +212,9 @@ def main():
     for name,contents in [('cases.tsv',cases),('records.json',json.dumps(records,indent=2,sort_keys=True)+'\n')]:
         p=HERE/name
         if args.record:
-            p.write_text(contents)
+            p.write_text(contents, encoding="utf-8")
         else:
-            require(p.read_text()==contents,'stale '+name)
+            require(p.read_text(encoding="utf-8")==contents,'stale '+name)
     print(json.dumps(summary,sort_keys=True))
 
 if __name__=='__main__':
