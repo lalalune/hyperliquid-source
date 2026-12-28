@@ -119,7 +119,14 @@ def previous(row, live=None):
 def packet_row(row, packet):
     """The row whose evidence lies in the folder `packet` of research/work-items."""
     live = row
+    seen = set()
     while not row['evidence'].startswith(f'research/work-items/{packet}/'):
+        # A prior_candidate reference can point back to an earlier row
+        # (the records cache returns the same object), so a cyclic
+        # history looped here forever instead of failing as malformed.
+        if id(row) in seen:
+            raise ValueError(f"{row['id']}: prior_candidate history cycles")
+        seen.add(id(row))
         row = previous(row, live)
     return row
 
@@ -132,7 +139,11 @@ def own_records(prefix, registry=None):
     found = set()
     for row in (registry or load_registry(ROOT))['windows']:
         if row['id'].startswith(prefix):
+            seen = set()
             while row is not None:
+                if id(row) in seen:
+                    raise ValueError(f"{row['id']}: prior_candidate history cycles")
+                seen.add(id(row))
                 found.add((row['evidence'], row['start'], row['end']))
                 row = replaced(row)
     return found
@@ -150,8 +161,12 @@ def as_registered(rows, packet):
     result = []
     for row in rows:
         older = row
+        seen = set()
         # A row with another id is another packet's own window, not a new version of this one.
         while not older['evidence'].startswith(prefix):
+            if id(older) in seen:
+                raise ValueError(f"{row['id']}: prior_candidate history cycles")
+            seen.add(id(older))
             prior = replaced(older)
             if prior is None or prior['id'] != row['id']:
                 break
@@ -167,9 +182,13 @@ def _own(row):
 def kept(live, expected):
     """True if `live` is the expected row, or a no worse row that keeps it."""
     row = live
+    seen = set()
     while _own(row) != _own(expected):
         if 'prior_candidate' not in row:
             return False
+        if id(row) in seen:
+            raise ValueError(f"{row['id']}: prior_candidate history cycles")
+        seen.add(id(row))
         row = previous(row, live)
     return True
 
