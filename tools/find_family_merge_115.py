@@ -1761,6 +1761,9 @@ class NameSet:
         count incremented."""
         if type(h) is not int or not 0 <= h <= MASK64:
             raise ValueError('hash must be an exact uint64')
+        existing = self.find_name(node.key)
+        if existing is not None:
+            return existing
         if self._need_rehash():
             self._rehash()
         # The bucket is derived from the hash, never trusted
