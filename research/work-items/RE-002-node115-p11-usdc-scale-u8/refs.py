@@ -30,7 +30,7 @@ for s in sections(data):
             rela[off] = add
 labels = {w["start"]: w["id"] for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
 rip = lambda a, o: a + o + 4 + struct.unpack("<i", at(a + o, 4))[0]
-for r in json.loads((HERE / "comparison.json").read_text())["records"]:
+for r in json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))["records"]:
     a = r["start"]
     vt = rip(a, 0x23)
     fmt = rela.get(vt + 24)
