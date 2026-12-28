@@ -9,6 +9,38 @@ import subprocess
 import sys
 
 import node115_prior_corpus as prior_corpus
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-noloader-duff"
 START = 0x63A0480
@@ -134,7 +166,7 @@ def strict_lines(text):
         raise ValueError("strict_lines requires exact str text")
     out = []
     prev = None
-    for line in text.splitlines():
+    for line in _splitlines_strict(text):
         if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
                 or _OBJDUMP_CONT_RE.match(line):
             continue
@@ -1553,7 +1585,7 @@ def main():
     # MANIFEST: exactly 5 entries, packet files only, sha256 matches.
     man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
     ok = True
-    for line in man.strip().splitlines():
+    for line in _splitlines_strict(man.strip()):
         h, name = line.split(None, 1)
         name = name.strip().lstrip("*")
         if name == "MANIFEST.sha256":
@@ -1563,17 +1595,17 @@ def main():
             ok = False
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST entries 5", len(_splitlines_strict(man.strip())) == 5,
+          str(len(_splitlines_strict(man.strip()))))
     check("MANIFEST has no tools/tests entries",
           not any("tools/" in l or "tests/" in l
-                  for l in man.splitlines()))
+                  for l in _splitlines_strict(man)))
     expect_names = {"README.md", "EVIDENCE.md", "records.json",
                     "lockwait_caller_1site_resolver_noloader_duff.hex",
                     "lockwait_caller_1site_resolver_noloader_duff.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
           {l.split(None, 1)[1].strip().lstrip("*")
-           for l in man.strip().splitlines()} == expect_names)
+           for l in _splitlines_strict(man.strip())} == expect_names)
 
     # EVIDENCE + README presence.
     check("EVIDENCE.md present",
