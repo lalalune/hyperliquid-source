@@ -27,6 +27,47 @@ no Debug formatter. This tool checks the serde name sources that remain:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 import json
 import re
@@ -154,7 +195,7 @@ def decode_table(data, site):
     table = lea + 7 + struct.unpack_from('<i', window, m.start() + 3)[0]
     raw = read_va(data, table, 4 * (SPAN + 1))
     targets = [table + struct.unpack_from('<i', raw, 4 * i)[0] for i in range(SPAN + 1)]
-    default = max(set(targets), key=targets.count)
+    default = strict_max((set(targets)), key=(targets.count))
     arms = {chr(BASE + i): t for i, t in enumerate(targets) if t != default}
     return table, default, arms
 
