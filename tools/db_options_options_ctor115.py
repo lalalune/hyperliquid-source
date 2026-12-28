@@ -294,6 +294,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 def _require_fields(*names):
@@ -901,7 +921,7 @@ def run_case(inputs):
                     "destroyed": err.destroyed}
         return {"error": None, "destroyed": None}
     if group == "bindings":
-        host_id = bytes.fromhex(inputs["host_id_hex"]) \
+        host_id = _fromhex_strict(inputs["host_id_hex"]) \
             if inputs.get("host_id_hex") else DEFAULT_HOST_ID
         src = _source_with_overrides(
             {"db_host_id": host_id, "env": inputs.get("env_id", 0)})
@@ -1033,7 +1053,7 @@ def write_cases():
 def _unjsonable(value):
     _require_fields('_unjsonable')
     if isinstance(value, dict) and set(value) == {"bytes_hex"}:
-        return bytes.fromhex(value["bytes_hex"])
+        return _fromhex_strict(value["bytes_hex"])
     if isinstance(value, dict):
         return {k: _unjsonable(v) for k, v in value.items()}
     if isinstance(value, list):
