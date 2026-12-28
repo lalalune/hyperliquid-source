@@ -112,6 +112,8 @@ class Buffer:
     """
 
     def __init__(self, capacity=0, initial=b""):
+        if type(capacity) is not int or not 0 <= capacity <= MASK64:
+            raise ValueError("capacity must be an exact u64 byte count")
         capacity = _qword("capacity", capacity)
         initial = _exact_bytes(initial, "initial")
         if capacity < len(initial):
