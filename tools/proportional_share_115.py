@@ -64,6 +64,8 @@ def _trunc_double_to_u64(x):
     converts with truncation, then flips bit 63. Out-of-range values
     (>= 2**64) yield the integer indefinite, which the flip turns to 0.
     """
+    if type(x) not in (int, float) or x != x or x < 0:
+        raise ValueError('expected a non-negative number')
     two63 = float(TWO63)
     if x >= two63:
         y = x - two63
