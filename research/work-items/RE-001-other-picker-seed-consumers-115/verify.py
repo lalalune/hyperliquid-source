@@ -83,7 +83,19 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_README_MD_SHA256 = 'b2322cf874711adaff7b911dc2f82047e5772afa1d0b81b5b2f2c06316b9eac4'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
