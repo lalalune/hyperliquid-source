@@ -27,7 +27,7 @@ KINDS = base.PC + base.GOT + (22,)
 def types():
     """{function start: (type, component, dependency, strings the decoder must refer to)}"""
     out = {}
-    for line in (HERE / 'types.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'types.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         name, component, dependency, strings, addresses = line.split('\t')
         for a in addresses.split():
             out[int(a, 16)] = (name, component, None if dependency == '-' else dependency, strings.split('|'))
@@ -108,7 +108,7 @@ def write(builds, keep=False):
     best, rejected = {}, collections.Counter()
     old, old_pool = {'builds': [], 'windows': []}, b''
     if keep and (HERE / 'census.json').is_file():
-        old, old_pool = json.loads((HERE / 'census.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+        old, old_pool = json.loads((HERE / 'census.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     kept = {w['start']: w for w in old['windows']}
     for label, objdir in builds:
         for a, found in candidates(t, objdir, wanted).items():
@@ -153,7 +153,7 @@ def write(builds, keep=False):
     total = sum(w['end'] - w['start'] for w in windows)
     doc = {'target_sha256': base.SHA, 'builds': list(dict.fromkeys(old['builds'] + [x for x, _ in builds])), 'windows_total': len(windows), 'bytes_total': total,
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where), 'windows': windows}
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     by = collections.defaultdict(list)
     for w in windows:
         by[w['type']].append(w)
@@ -165,10 +165,10 @@ def write(builds, keep=False):
 
 
 def register():
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     rel = HERE.relative_to(ROOT).as_posix()
     index_path = ROOT / 'research/byte-windows.json'
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     rows = []
     for i, w in enumerate(doc['windows']):
         row = {'id': f"{PREFIX}{w['start']:x}", 'label': f"{w['symbol'][:180]} (0x{w['start']:x})", 'component': w['component']}
@@ -194,7 +194,7 @@ def register():
 
 def verify(builds):
     t, wanted = base.Target(), types()
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     pool = (HERE / 'bodies.bin').read_bytes()
     last = 0
     for w in doc['windows']:
