@@ -24,7 +24,7 @@ from fde_extents import eh_frame_records  # noqa: E402
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TRIPLE = "x86_64-unknown-linux-gnu"
-TARGETS = json.loads((HERE / "targets.json").read_text())
+TARGETS = json.loads((HERE / "targets.json").read_text(encoding="utf-8"))
 
 
 def check(cond, msg):
@@ -240,10 +240,10 @@ def main():
     if args.write:
         blob, doc = write(funcs, target)
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         print(f"WROTE {len(doc['records'])} records, {len(blob)} B")
     blob = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     if args.rebuild:
         for rec in doc["records"]:
             got = pick(funcs, rec)
