@@ -19,6 +19,17 @@ or sentinel site fails verification rather than
 silently rewriting the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -197,7 +208,7 @@ def relocations(data):
 
 
 def dynsym_names(data):
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sym = secs.get('.dynsym')
     strs = secs.get('.dynstr')
     if not sym or not strs:
@@ -272,7 +283,7 @@ def rel32_census(data, targets, extents):
     raw = data[text_sec['offset']:text_sec['offset']
                + text_sec['size']]
     wanted = set(targets.values())
-    found = {t: [] for t in wanted}
+    found = strict_dict_comp(((t), ([])) for t in (wanted))
     for i in range(len(raw) - 5):
         op = raw[i]
         if op == 0xE8 or op == 0xE9:
@@ -305,7 +316,7 @@ def rela_refs(data, targets):
 def stored_ptr_refs(data, targets):
     pats = {role: struct.pack('<Q', va) for role, va in
             targets.items()}
-    out = {role: [] for role in targets}
+    out = strict_dict_comp(((role), ([])) for role in (targets))
     for sec in sections(data):
         if sec['type'] != 1:  # SHT_PROGBITS only
             continue
@@ -700,9 +711,8 @@ def analyze(data):
         'rela_refs': rrefs,
         'stored_ptr_refs': srefs,
         'sentinel_sites': movabs_sites(data),
-        'pins': {hex(va): want for va, want in PINS.items()},
-        'messages': {hex(va): text for va, text
-                     in MESSAGES.items()},
+        'pins': strict_dict_comp(((hex(va)), (want)) for va, want in (PINS.items())),
+        'messages': strict_dict_comp(((hex(va)), (text)) for va, text in (MESSAGES.items())),
         'findings': FINDINGS,
         'open_edges': OPEN_EDGES,
     }
