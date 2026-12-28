@@ -116,23 +116,36 @@ class FragmentedTombstoneIterator:
             raise ValueError("fragments must be exact Fragment records")
         self.fragment = None
         self.seq_index = None
-        for frag in self.fragments:
-            if frag.start_key <= user_key < frag.end_key:
-                self.fragment = frag
-                break
-        if self.fragment is None:
-            return (0, None, None)
-        # Fields may have been mutated since construction.
-        self.fragment._validate()
-        if self.fragment.start_key > user_key:
-            return (0, None, None)
+        # Scan every covering fragment and keep the highest seqnum
+        # at or below the read seq: fragments may overlap and are
+        # not promised in seqnum order, so stopping at the first
+        # covering fragment reported its (lower) seqnum and paired
+        # the cached max with that fragment's key entry instead of
+        # the fragment holding the actual max covering tombstone.
         read_seq = _qword(self.read_seq, "read_seq")
-        for i, raw_seq in enumerate(self.fragment.seqnums):
-            seq = _qword(raw_seq, "seqnum")
-            if seq <= read_seq:
-                self.seq_index = i
-                return (seq, i, self.fragment)
-        return (0, None, self.fragment)
+        best = None
+        first_covering = None
+        for frag in self.fragments:
+            if not (frag.start_key <= user_key < frag.end_key):
+                continue
+            if first_covering is None:
+                first_covering = frag
+            # Fields may have been mutated since construction.
+            frag._validate()
+            if frag.start_key > user_key:
+                continue
+            for i, raw_seq in enumerate(frag.seqnums):
+                seq = _qword(raw_seq, "seqnum")
+                if seq <= read_seq:
+                    # Descending order: this is the fragment's max.
+                    if best is None or seq > best[0]:
+                        best = (seq, i, frag)
+                    break
+        if best is None:
+            return (0, None, first_covering)
+        self.seq_index = best[1]
+        self.fragment = best[2]
+        return best
 
     def covering_key_entry(self):
         """The key-array Slice at the positioned seqnum's index:
