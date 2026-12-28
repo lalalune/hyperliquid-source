@@ -147,6 +147,17 @@ def release_holder(count, array_controls, vector_controls, flag_nonzero):
         if len(array_controls) < remaining:
             raise ValueError("fewer controls than holder count")
     _exact_controls(vector_controls, "vector controls")
+    # The counted array (holder+0x00/+0x88) and the vector
+    # (holder+0x90/+0x98) are distinct element buffers: one
+    # controls list spelled for both phases released every
+    # control twice (a count-1 control reached the destroy
+    # helper twice). Refuse the alias when both phases
+    # would release; a zero holder count or an empty vector
+    # releases through one phase only and stays legitimate.
+    if (remaining > 0 and vector_controls
+            and array_controls is vector_controls):
+        raise ValueError(
+            "counted-array and vector controls alias one buffer")
     ops, final_count = release_counted_array(count, array_controls,
                                              flag_nonzero)
     ops.extend(release_vector(vector_controls, flag_nonzero))
