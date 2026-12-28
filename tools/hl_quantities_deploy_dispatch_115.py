@@ -2552,7 +2552,7 @@ def tag_text(blob):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     out = pathlib.Path(args.out)
