@@ -187,5 +187,22 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(mod, field, saved)
 
+class ExtentsOverlapTests(unittest.TestCase):
+    def test_overlapping_extents_refused(self):
+        # Overlapping FDEs silently picked the inner extent, and
+        # an address in the outer extent past the inner one's end
+        # reported no FDE; adjacent extents still resolve.
+        find = mod.extents([{'start': 0, 'end': 100},
+                            {'start': 100, 'end': 200}])
+        self.assertEqual(find(150), (100, 200))
+        for bad in ([{'start': 0, 'end': 100}, {'start': 50, 'end': 60}],
+                    [{'start': 0, 'end': 100}, {'start': 50, 'end': 55}],
+                    [{'start': 10, 'end': 10}],
+                    [{'start': -5, 'end': 10}],
+                    [{'start': 0, 'end': (1 << 64) + 1}]):
+            with self.assertRaises(ValueError):
+                mod.extents(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
