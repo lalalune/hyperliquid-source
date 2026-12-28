@@ -39,6 +39,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, relative_relocations, rip_target, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -183,14 +208,14 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'poll': {'fde': [hex(v) for v in POLL], 'reached_by': 'R_X86_64_RELATIVE at %s, no direct call' % hex(POLL_RELOC)},
-        'loop_entry': {'shim_call': hex(0x2b1e1f8) + ' -> ' + hex(SHIM), 'counter_reset': hex(0x2b1e1fd) + ' [rsp+0x28] = 0'},
+        'poll': {'fde': [_hex_strict(v) for v in POLL], 'reached_by': 'R_X86_64_RELATIVE at %s, no direct call' % _hex_strict(POLL_RELOC)},
+        'loop_entry': {'shim_call': hex(0x2b1e1f8) + ' -> ' + _hex_strict(SHIM), 'counter_reset': hex(0x2b1e1fd) + ' [rsp+0x28] = 0'},
         'receive': {
-            'call': hex(0x2b1e252) + ' -> ' + hex(RECV) + ' (only direct call; receiver not followed)',
+            'call': hex(0x2b1e252) + ' -> ' + _hex_strict(RECV) + ' (only direct call; receiver not followed)',
             'end': 'result word 0 -> %s message %s via slot 0x64df6b8' % (hex(0x2b1efbf), STRINGS[0x60608e].decode()),
         },
         'per_block': '%s -> %s; its only call of %s is %s; %s reaches the stage 68 step %s'
-                     % (hex(0x2b1e3ee), hex(PER_BLOCK), hex(WRAPPER), hex(0x27745e0), hex(WRAPPER), hex(STEP)),
+                     % (hex(0x2b1e3ee), _hex_strict(PER_BLOCK), _hex_strict(WRAPPER), hex(0x27745e0), _hex_strict(WRAPPER), _hex_strict(STEP)),
         'counter': '[rsp+0x28] += 1, saturating at u64::MAX (%s)' % hex(0x2b1e605),
         'caught_up': {
             'requires': 'counter >= 6 (%s) and box consensus time (+0x60/+0x68) + 2 s + 500000000 ns '
