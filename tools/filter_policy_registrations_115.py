@@ -41,6 +41,24 @@ The plain and ':' ribbon factories build 0x48-byte RibbonFilterPolicy
 objects (vtable 0x64d52e0). Whether upstream intends that is an open
 unknown; the invoker bodies are pinned, the intent is not.
 """
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 
 def _require_fields(*names):
@@ -240,7 +258,7 @@ def parse_double(text):
     _require_fields('_text')
     text = _text(text, "double text")
     body = text[1:] if text[:1] in ("+", "-") else text
-    mantissa, sep, exponent = body.lower().partition("e")
+    mantissa, sep, exponent = _lower_strict(body).partition("e")
     if sep and (not exponent or exponent in ("+", "-")
                 or not exponent.lstrip("+-").isascii()
                 or not exponent.lstrip("+-").isdigit()):
