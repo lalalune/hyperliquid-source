@@ -1987,7 +1987,7 @@ def _decode(data, secs, start, end):
     rows = {}
     last = None
     for line in out.splitlines():
-        match = _LINE_RE.match(line)
+        match = _LINE_RE.fullmatch(line)
         if not match:
             continue
         addr = int(match.group(1), 16)
@@ -2177,7 +2177,7 @@ def _stores(rows):
         base_mnem = _base_mnem(mnem)
         if base_mnem not in _STORE_BASES or len(ops) < 2:
             continue
-        match = _MEMFULL_RE.match(ops[-1])
+        match = _MEMFULL_RE.fullmatch(ops[-1])
         if not match:
             continue
         disp = int(match.group(1), 16) if match.group(1) else 0
@@ -2228,7 +2228,7 @@ def _binding_before(rows, reg, before, window=10):
         if dst_reg is None or dst_reg == 'rsp':
             continue
         src = ops[0]
-        lea = _MEMFULL_RE.match(src)
+        lea = _MEMFULL_RE.fullmatch(src)
         if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
                 and not lea.group(3):
             disp = int(lea.group(1), 16) if lea.group(1) else 0
