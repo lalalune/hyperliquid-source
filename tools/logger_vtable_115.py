@@ -319,6 +319,8 @@ def buffer_growth(capacity, needed):
     """
     capacity = _exact(capacity, "capacity")
     needed = _exact(needed, "needed")
+    if capacity > MASK64 or needed > MASK64:
+        raise ValueError("capacity/needed past the qword range")
     if capacity <= 0 or needed < 0:
         raise ValueError("outside the initialized positive-capacity model")
     cap = capacity
