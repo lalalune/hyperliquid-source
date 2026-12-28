@@ -56,7 +56,7 @@ def main():
 
     sys.path.insert(0, str(ROOT / "tools"))
     import byte_progress
-    components = json.loads((ROOT / "research/components.json").read_text())["components"]
+    components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
     coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
     fp = [r for r in coverage["windows"] if "dependency" not in r]
     dep = [r for r in coverage["windows"] if "dependency" in r]
