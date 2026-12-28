@@ -130,6 +130,13 @@ def append(holder):
     tail = _field(sentinel, "prev", "sentinel")
     if type(tail) is not Node:
         raise ValueError("sentinel prev must be an exact Node")
+    # The tail is only the tail when its next points back at
+    # the sentinel. With sentinel.prev == sentinel while
+    # sentinel.next already held a node, the hook below
+    # overwrote sentinel.next and orphaned that chain: size
+    # grew while a linked node vanished from the list.
+    if _field(tail, "next", "tail") is not sentinel:
+        raise ValueError("sentinel prev is not the list tail")
     node.next = sentinel
     node.prev = tail
     tail.next = node
