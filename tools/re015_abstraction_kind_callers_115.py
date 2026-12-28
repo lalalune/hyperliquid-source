@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify direct node #115 callers of the abstraction-kind visitor copies."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -49,7 +60,7 @@ def extract(data):
         raise ValueError('expected one file-backed .text section')
     text = texts[0]
     _, fdes = eh_frame_records(data, secs)
-    actual = {entry: [] for entry in EXPECTED}
+    actual = strict_dict_comp(((entry), ([])) for entry in (EXPECTED))
     for pos in range(text['offset'], text['offset'] + text['size'] - 4):
         if data[pos] != 0xe8:
             continue
