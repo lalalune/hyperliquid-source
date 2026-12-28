@@ -75,7 +75,7 @@ def build(outline, negative=False):
         def rustc(*args, edition=2021):
             subprocess.run(['rustc', '+1.95.0', f'--edition={edition}', *base['FLAGS'][1:], *args],
                            cwd=tmp, check=True)
-        (tmp/'support.rs').write_text((QC/'support.rs').read_text() + (HERE/'timed.rs').read_text())
+        (tmp/'support.rs').write_text((QC/'support.rs').read_text(encoding="utf-8") + (HERE/'timed.rs').read_text(encoding="utf-8"), encoding="utf-8")
         for name, src in [('support', tmp/'support.rs'), ('bincode_fork', base['FORK']),
                           ('jem_shim', JEM)]:
             jem = name == 'jem_shim'
@@ -83,9 +83,9 @@ def build(outline, negative=False):
             rustc('--crate-type=rlib', f'--crate-name={name}', '-Cembed-bitcode=yes', *extra,
                   '-o', f'lib{name}.rlib', src.name if name == 'support' else src, edition=2024 if jem else 2021)
         src = tmp/'node.rs'
-        qc, sep, _ = (QC/'qc.rs').read_text().partition('fn main()')
+        qc, sep, _ = (QC/'qc.rs').read_text(encoding="utf-8").partition('fn main()')
         check(sep, 'QC host')
-        tc = (HERE/'timeout.rs').read_text()
+        tc = (HERE/'timeout.rs').read_text(encoding="utf-8")
         cgu = 16
         if outline:
             qc = qc.replace('impl Decode for Votes {', 'impl Decode for Votes { #[inline(never)]')
@@ -94,7 +94,7 @@ def build(outline, negative=False):
                 cgu = 10
         elif negative:
             tc = tc[:tc.index('    // Force')] + tc[tc.index('    std::hint::black_box(timeout::Timeout'):]
-        src.write_text(qc + tc)
+        src.write_text(qc + tc, encoding="utf-8")
         rustc('--crate-type=bin', '--emit=obj', f'-Ccodegen-units={cgu}', '-Crelocation-model=pie',
               '--extern', 'bincode_fork=libbincode_fork.rlib', '--extern', 'support=libsupport.rlib',
               '--extern', 'jem_shim=libjem_shim.rlib', '--crate-name=node', src.name)
@@ -243,9 +243,9 @@ def main():
         print('unwind corruptions rejected', frame['run_controls'](rec, t))
         print('two builds identical per decoder,', rejected, 'corruptions rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           blob == (HERE/'bodies.bin').read_bytes(), 'committed outputs differ')
     if args.register:
         register(rec, blob)
