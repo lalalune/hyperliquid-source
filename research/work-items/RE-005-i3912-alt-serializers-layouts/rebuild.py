@@ -34,7 +34,7 @@ import layouts  # noqa: E402
 require = R.require
 REGISTRY = ROOT / 'research/byte-windows.json'
 DOLLAR = chr(36)
-LAYOUTS = json.loads((HERE / 'layouts.json').read_text())['layouts']
+LAYOUTS = json.loads((HERE / 'layouts.json').read_text(encoding="utf-8"))['layouts']
 
 
 def fixed_path(layout):
@@ -122,7 +122,7 @@ def window(record, image, index, called, again, other):
 
 
 def register(image, document):
-    registry = json.loads(REGISTRY.read_text())
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     ids = {w['id'] for w in R.load_registry(ROOT)['windows']}
     spans, added = taken_spans(), []
     called, again = R.action_called(image, document['records']), R.reused(document['records'])
@@ -138,7 +138,7 @@ def register(image, document):
             added.append(w)
     for name in ('comparison.json', 'bodies.bin'):
         registry['evidence_sha256'][REL + '/' + name] = R.digest((HERE / name).read_bytes())
-    REGISTRY.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REGISTRY.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -185,13 +185,13 @@ def main():
         new = [s for s in new if s not in withdrawn]
         if args.write:
             document = dict(target_sha256=R.SHA, layouts=LAYOUTS, registered=new, records=found)
-            path.write_text(json.dumps(document, separators=(',', ':')) + chr(10))
+            path.write_text(json.dumps(document, separators=(',', ':')) + chr(10), encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            stored = json.loads(path.read_text())
+            stored = json.loads(path.read_text(encoding="utf-8"))
             require(found == stored['records'] and data == bodies.read_bytes(), 'build differs from stored result')
             print('build reproduces', len(found), 'stored records')
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding="utf-8"))
     total = R.measure(image, document['records'], bodies.read_bytes())
     new = [r for r in document['records'] if r['start'] in document['registered']]
     total.update(registered_functions=len(new), registered_bytes=sum(r['end'] - r['start'] for r in new))
