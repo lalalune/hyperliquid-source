@@ -79,10 +79,17 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     if type(obj) is not dict or not any(
             type(key) is str and key == "count" for key in obj):
         raise ValueError("obj must carry 'count' (field at +0x54)")
+    # Pin the count re-read locally: a rebound _count must not
+    # extend or shorten the loop past the +0x54 field.
+    def read_count():
+        if type(obj) is not dict or not any(
+                type(key) is str and key == "count" for key in obj):
+            raise ValueError("obj must carry 'count' (field at +0x54)")
+        return _signed32(obj["count"])
     # movzbl %r8b at entry: the flag byte is read before the count
     # check, so a malformed flag refuses even on the no-call arm.
     flag = _exact_int(flag, "flag") & 0xFF
-    if _count(obj) <= 0:
+    if read_count() <= 0:
         return None
     # The callee stands in for 0x5f6b000 and is only reached on
     # this arm: a non-callable would otherwise crash with a raw
@@ -107,5 +114,5 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     while True:
         callee(obj, a, b, c, flag, index)
         index += 1
-        if not (_count(obj) > index):
+        if not (read_count() > index):
             return None
