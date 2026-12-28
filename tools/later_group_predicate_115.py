@@ -53,7 +53,7 @@ class LaterGroupPredicate:
         """count: signed 32-bit group count; entries: list of (begin, end);
         group: the element's group index (ecx); elem_index: r8d, read only
         when group == 0; selector: callable(later_group_index) -> 0/1."""
-        if type(group) is not int or group < 0:
+        if type(group) is not int or group < 0 or group > 0x7FFFFFFE:
             raise ValueError("group must be a non-negative index")
         self.count = _s32(_exact_int(count, "count"))
         # Entries are the group-entry array itself: an exact
@@ -110,7 +110,7 @@ class LaterGroupPredicate:
                              "LaterGroupPredicate")
         count = _s32(_exact_int(_field(self, "count"), "count"))
         raw_group = _field(self, "group")
-        if type(raw_group) is not int or raw_group < 0:
+        if type(raw_group) is not int or raw_group < 0 or raw_group > 0x7FFFFFFE:
             raise ValueError("group must be a non-negative index")
         group = raw_group & MASK32
         if group == 0:
