@@ -28,15 +28,23 @@ def sha(data):
 
 def location(obj, index):
     _, _, section, pos, _ = obj.syms[index]
+    where = f"section {section}+{pos:#x}"
     data = obj.section(section)[pos:pos + 24]
-    require(len(data) == 24 and not any(data[:8]), "Location pointer")
+    require(len(data) == 24 and not any(data[:8]), f"Location pointer at {where}")
     size, line, column = struct.unpack_from("<QII", data, 8)
-    kind, ref, addend = obj.relocations(section)[pos]
-    require(kind == 1, "Location file relocation")
+    fields = obj.relocations(section)
+    require(pos in fields, f"Location file relocation missing at {where}")
+    kind, ref, addend = fields[pos]
+    require(kind == u.R_64, f"Location file relocation kind {kind} at {where}")
+    for at, (other, _, _) in fields.items():
+        if at != pos and at < pos + 24 and at + (8 if other in u.WIDE else 4) > pos:
+            raise ValueError(f"Location at {where} overlaps relocation at {at:#x}")
+    require(0 <= ref < len(obj.syms), f"Location file symbol {ref} at {where}")
     _, _, file, offset, _ = obj.syms[ref]
+    require(0 < file < len(obj.sh), f"Location file section {file} at {where}")
     start = offset + addend
     path = obj.section(file)[start:start + size]
-    require(start >= 0 and len(path) == size, "Location filename")
+    require(start >= 0 and len(path) == size, f"Location filename at {where}")
     return dict(path=path.decode(), line=line, column=column)
 
 
