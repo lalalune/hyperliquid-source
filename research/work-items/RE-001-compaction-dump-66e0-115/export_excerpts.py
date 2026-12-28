@@ -65,7 +65,7 @@ def main():
              "--stop-address=%#x" % stop,
              "work/hl-node-115.bin"],
             cwd=str(ROOT), check=True, capture_output=True, text=True).stdout
-        (HERE / name).write_text(out)
+        (HERE / name).write_text(out, encoding="utf-8")
         print("wrote %s (%#x..%#x, %d lines)"
               % (name, start, stop, out.count("\n")))
 
