@@ -81,7 +81,7 @@ def build(source):
     """Build the rlib and resolve the Vec::retain called by the trigger function."""
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
-        (folder / "probe.rs").write_text(source)
+        (folder / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(
             ["rustc", "+1.95.0", *FLAGS, "probe.rs", "-o", "libp.rlib"],
             cwd=folder, check=True, capture_output=True, text=True,
