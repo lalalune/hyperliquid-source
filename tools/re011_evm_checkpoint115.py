@@ -721,7 +721,7 @@ def hexva(value):
 def tsv(header, rows):
     from io import StringIO
     stream = StringIO(newline='')
-    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return stream.getvalue().encode('utf-8')
