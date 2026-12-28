@@ -9,6 +9,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -88,7 +108,7 @@ def decode(body, fde):
     rows = []
     offset = 0
     for raw, meaning in INSTRUCTIONS:
-        expected = bytes.fromhex(raw)
+        expected = _fromhex_strict(raw)
         if body[offset:offset + len(expected)] != expected:
             raise ValueError('unsupported or changed instruction')
         row = {'address': START + offset, 'bytes': raw, 'instruction': meaning}
@@ -174,7 +194,7 @@ def inspect(data):
     def frame_bytes(va, n):
         off = frame['offset'] + va - frame['address']
         return data[off:off+n]
-    if frame_bytes(FDE['fde'], len(bytes.fromhex(FDE_HEX))).hex() != FDE_HEX or frame_bytes(FDE['cie'], len(bytes.fromhex(CIE_HEX))).hex() != CIE_HEX:
+    if frame_bytes(FDE['fde'], len(_fromhex_strict(FDE_HEX))).hex() != FDE_HEX or frame_bytes(FDE['cie'], len(_fromhex_strict(CIE_HEX))).hex() != CIE_HEX:
         raise ValueError('frame bytes changed')
     rows = decode(data[body_off:body_off + END - START], matches[0])
     pad = data[body_off + END - START:body_off + END - START + 5]
