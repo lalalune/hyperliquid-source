@@ -678,6 +678,10 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if type(kind) is not str or kind not in ('str', 'bytes'):
+        raise ValueError('recon_visitor kind is not a pinned visitor kind')
+    if type(form) is not str or form not in ('result', 'tagged'):
+        raise ValueError('recon_visitor form is not a pinned visitor form')
     tag = classify(text, names)
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
