@@ -80,7 +80,19 @@ def user_slice(key):
     """(data, size) entry key -> compared slice (data, size - 8 wrapping)."""
     data, size = _pair(key, "entry key")
     # Entry key sizes are qwords (+0x38/+0x48).
-    return (data, (_exact(size, "entry key size", MASK64) - 8) & MASK64)
+    length = (_exact(size, "entry key size", MASK64) - 8) & MASK64
+    # The compared slice is the entry key past its 8-byte
+    # footer: a size below 8 wrapped to a near-2**64 slice
+    # length over a few supplied bytes, and a size past the
+    # supplied data likewise spelled a slice longer than
+    # the key bytes the model was given, so the comparator
+    # oracle judged a slice nobody supplied. Refuse it,
+    # as _build already refuses a smallest slice longer
+    # than its data.
+    if length > len(data):
+        raise ValueError("entry key slice exceeds the "
+                         "supplied data")
+    return (data, length)
 
 
 def _slice(value):
