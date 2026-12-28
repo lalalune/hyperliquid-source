@@ -178,6 +178,8 @@ def decode_varint32(buf, pos):
     0x80 is the length) and the 0x61bd4f0 contract for longer
     forms; returns None when the varint runs past the end.
     """
+    if type(pos) is not int or pos < 0:
+        raise ValueError("varint position must be a non-negative exact integer")
     result = 0
     shift = 0
     while pos < len(buf):
