@@ -3,7 +3,7 @@ arm64 macOS cannot build src/hl-node as it is: the vendored cpufeatures 0.3.1 ha
 runs below a RUSTC_WRAPPER outside of the repository gave that one crate the function sysctlbyname. No file of the
 repository and no lockfile was changed for it. Linux does not need it. Nothing was run on Linux.
 Nothing of the target was executed. All runs are from after the merge with a4ad5d854b, unless a line says otherwise. The
-runs marked "last" are from the final sources. The others are from before the last change of the sources, which put a test
+runs marked "last" are from the final sources of that tree, and the end of this file has those after d6aa309b71. The others are from before the last change of the sources, which put a test
 into block_actions/tests/reserve_weight.rs and changed the comment of has_row in block_actions/reserve_weight.rs.
 
 $ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/verify.py
@@ -225,6 +225,55 @@ the reserve wraps: 6 passed, 1 failed
 the reserve is not stored: 3 passed, 4 failed
 the reserve is not the last section: 2 passed, 5 failed
 a state file gives no reserve: 6 passed, 1 failed
+neither do loaded rows: 4 passed, 1 failed
+the reply has no reserve: 1 passed, 4 failed
+the reply has no volume of spot trades: 4 passed, 1 failed
+the owner of an agent pays: 4 passed, 1 failed
+the action weighs what it buys: 1 passed, 4 failed
+exit 0
+
+After the merges with origin/main 890fa24b30 and d6aa309b71, tree f9663b74cd. 2026-12-28, 09:43 to 09:54 UTC. Main has a new
+last section for failed transfers to the EVM, so the order of the two and their tests are new here.
+
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/verify.py
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/rows.py
+exit 0 and the output above, both (run on the merge with 890fa24b30; neither reads the Rust sources)
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml -- --test-threads=4
+168 suites: 1331 passed, 7 failed, 2 ignored
+The 7 are 2 tests of tests/observe_gossip.rs and 5 of tests/verify_gossip.rs. Outside of Linux the tests of these files share
+127.0.0.1 and its ports, and four of them ran at once. One at a time all pass:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test observe_gossip -- --test-threads=1
+test result: ok. 4 passed; 0 failed
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test verify_gossip -- --test-threads=1
+test result: ok. 13 passed; 0 failed
+
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/mutants.py
+unchanged, --lib reserve_weight: 8 passed, 0 failed
+unchanged, --test reserve_request_weight: 5 passed, 0 failed
+the weight may be the limit: 7 passed, 1 failed
+the signer always gets the weight: 4 passed, 4 failed
+a row that is not known is taken for one: 7 passed, 1 failed
+a user with an account and no row gets 0x36: 7 passed, 1 failed
+a user with stake and no row refuses the block: 7 passed, 1 failed
+a sub-account of an older ledger has no row: 7 passed, 1 failed
+a marked account has no row: 7 passed, 1 failed
+the balance comes before the row: 7 passed, 1 failed
+a request costs 501: 7 passed, 1 failed
+the cost has no limit: 7 passed, 1 failed
+just the cost is not enough: 7 passed, 1 failed
+the balance is that of the other user: 5 passed, 3 failed
+the other user pays: 7 passed, 1 failed
+nobody gets the fee: 7 passed, 1 failed
+a cost of 0 makes no accounts: 7 passed, 1 failed
+the signer gets the weight of the other: 5 passed, 3 failed
+the reserve grows by the cost: 4 passed, 4 failed
+the reserve wraps: 7 passed, 1 failed
+the reserve is not stored: 3 passed, 5 failed
+the reserve is not the last section: 2 passed, 6 failed
+no failed transfers is no section, also before a reserve: 2 passed, 6 failed
+failed transfers without a state are dropped: 7 passed, 1 failed
+a state file gives no reserve: 7 passed, 1 failed
 neither do loaded rows: 4 passed, 1 failed
 the reply has no reserve: 1 passed, 4 failed
 the reply has no volume of spot trades: 4 passed, 1 failed

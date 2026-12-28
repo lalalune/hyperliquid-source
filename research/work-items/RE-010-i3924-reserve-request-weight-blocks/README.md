@@ -4,8 +4,8 @@
   The reply is `userRateLimit` (#11361).
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Addresses are linked VAs.
-- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d`, `a4ad5d854b` and `890fa24b30`. The
-  results are from the merged sources.
+- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d`, `a4ad5d854b`, `890fa24b30` and
+  `d6aa309b71`. The results are from the merged sources.
 - Claim status: observation for what `verify.py` interprets and for the anchors it checks. "Inferred" marks inferences, and
   "read" means read in the disassembly only.
 - Scope included and excluded: router arm 66 (tag `0xc8`) from its wrapper to the last balance it changes, its weight, its
