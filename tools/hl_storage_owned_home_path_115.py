@@ -14,6 +14,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1854,7 +1879,7 @@ def run_ctor(rig, hay, cap, fail_alloc, fill):
     fmt = [e for e in world.events if e[0] == "fmt"]
     seen = machine.seen
     if box != ARENA or len(fmt) != 1 or fmt[0][5] != NAME:
-        return ("row-bad", hex(box)), seen
+        return ("row-bad", _hex_strict(box)), seen
     return ("row", names, machine.memory.bytes_at(box, BOX_SIZE).hex(), (fmt[0][1], fmt[0][2], fmt[0][3], fmt[0][4]), tuple(e[1] for e in world.events if e[0] == "alloc")), seen
 
 
@@ -2246,14 +2271,14 @@ def main(argv=None):
     for start, name in FUNCTIONS:
         end = image.exact_fde(start)[1]
         raw = bytes(image.blob[image.offset(start):image.offset(start) + end - start])
-        func_lines.append((hex(start), hex(end), end - start, len(rows[start]), hashlib.sha256(raw).hexdigest(), name))
+        func_lines.append((_hex_strict(start), _hex_strict(end), end - start, len(rows[start]), hashlib.sha256(raw).hexdigest(), name))
         for at in range(0, len(raw), 16):
-            body_lines.append((hex(start + at), raw[at:at + 16].hex()))
+            body_lines.append((_hex_strict(start + at), raw[at:at + 16].hex()))
         for row in rows[start]:
-            insn_lines.append((hex(row.va), row.size, row.op, row.data.hex(), region(row.va)))
+            insn_lines.append((_hex_strict(row.va), row.size, row.op, row.data.hex(), region(row.va)))
             if row.op in ("jcc", "jmp", "call"):
                 kind = row.op if row.op != "jcc" else "jcc-" + str(row.cc)
-                branch_lines.append((hex(row.va), kind, hex(row.target), region(row.target) if CTOR <= row.target < CTOR + 1401 + 241 + 0x200 else "outside"))
+                branch_lines.append((_hex_strict(row.va), kind, _hex_strict(row.target), region(row.target) if CTOR <= row.target < CTOR + 1401 + 241 + 0x200 else "outside"))
             target = rip_target(row)
             if target is not None:
                 try:
@@ -2261,14 +2286,14 @@ def main(argv=None):
                     data = bytes(image.blob[at:at + 16]).hex()
                 except EvidenceError:
                     data = "unmapped"
-                ref_lines.append((hex(row.va), row.op, hex(target), SLOTS.get(target, ("", ""))[0], data))
+                ref_lines.append((_hex_strict(row.va), row.op, _hex_strict(target), SLOTS.get(target, ("", ""))[0], data))
     write_tsv(out / "functions.tsv", ("start", "end", "bytes", "instructions", "sha256", "role"), func_lines)
     write_tsv(out / "bodies.tsv", ("va", "hex16"), body_lines)
     write_tsv(out / "instructions.tsv", ("va", "size", "op", "bytes", "region"), insn_lines)
     write_tsv(out / "branches.tsv", ("va", "kind", "target", "target_region"), branch_lines)
     write_tsv(out / "references.tsv", ("va", "op", "target", "slot_role", "bytes_at_target"), ref_lines)
     write_tsv(out / "relocations.tsv", ("slot", "relative_addend", "role", "meaning"),
-              [(hex(slot), hex(relative[slot]), name, text) for slot, (name, text) in sorted(SLOTS.items())])
+              [(_hex_strict(slot), _hex_strict(relative[slot]), name, text) for slot, (name, text) in sorted(SLOTS.items())])
     # --- constants read from the ELF
     consts = dict(
         needle_rest=bytes(image.blob[image.offset(REST_VA):image.offset(REST_VA) + 9]).decode(),
@@ -2341,7 +2366,7 @@ def main(argv=None):
     coverage = []
     for start, _ in FUNCTIONS:
         for row in rows[start]:
-            coverage.append((hex(row.va), row.op, region(row.va), int(row.va in seen)))
+            coverage.append((_hex_strict(row.va), row.op, region(row.va), int(row.va in seen)))
     write_tsv(out / "coverage.tsv", ("va", "op", "region", "executed"), coverage)
     # --- negative controls
     mutants = mutant_list(image)
@@ -2350,7 +2375,7 @@ def main(argv=None):
     by_va = {r.va: r for start, _ in FUNCTIONS for r in rows[start]}
     for patch in mutants:
         hit, reason, index = detect(image, patch, pick(covers.get(patch[5], [])), ctor_list, verify_list, glue_list)
-        control_lines.append((hex(patch[0]), patch[1], hex(patch[2]), patch[3], patch[4], int(hit), reason, index))
+        control_lines.append((_hex_strict(patch[0]), patch[1], _hex_strict(patch[2]), patch[3], patch[4], int(hit), reason, index))
         if hit:
             detected += 1
         else:
@@ -2358,12 +2383,12 @@ def main(argv=None):
     write_tsv(out / "controls.tsv", ("va", "byte", "new", "kind", "function", "detected", "reason", "case"), control_lines)
     reasons = [equivalent_reason(p, by_va) for p in equivalent]
     write_tsv(out / "equivalent-mutants.tsv", ("va", "byte", "new", "kind", "reason"),
-              [(hex(p[0]), p[1], hex(p[2]), p[3], r) for p, r in zip(equivalent, reasons)])
+              [(_hex_strict(p[0]), p[1], _hex_strict(p[2]), p[3], r) for p, r in zip(equivalent, reasons)])
     if "unclassified" in reasons:
-        raise EvidenceError("unclassified undetected mutants: %s" % [hex(p[0]) for p, r in zip(equivalent, reasons) if r == "unclassified"])
+        raise EvidenceError("unclassified undetected mutants: %s" % [_hex_strict(p[0]) for p, r in zip(equivalent, reasons) if r == "unclassified"])
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(equivalent))
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    summary = dict(binary_sha256=SHA256, constants=consts, functions={hex(s): n for s, n in FUNCTIONS}, box_size=BOX_SIZE,
+    summary = dict(binary_sha256=SHA256, constants=consts, functions={_hex_strict(s): n for s, n in FUNCTIONS}, box_size=BOX_SIZE,
                    detection_cases=dict(ctor=len(ctor_list), verify=len(verify_list), glue=len(glue_list)), executed_instructions=len(seen), instructions=sum(len(v) for v in rows.values()),
                    families={"%s/%s" % k: v for k, v in sorted(families.items())})
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
