@@ -14,6 +14,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -44,7 +64,7 @@ def predicates(data):
               0x1502a01: '4883c0', 0x15029ed: '488d0d',
               0x15029f4: '488d15', 0x1502a05: '488d0d'}
     for pc, raw in checks.items():
-        value = bytes.fromhex(raw)
+        value = _fromhex_strict(raw)
         if read(pc, len(value))[1] != value:
             raise ValueError('local opcode changed')
     destination = 0x44682ef + struct.unpack('<i', read(0x44682eb, 4)[1])[0]
