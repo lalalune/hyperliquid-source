@@ -24,6 +24,61 @@ import re
 import struct
 import subprocess
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -79,7 +134,7 @@ def objdump_lines(start, end):
          "--stop-address=%#x" % end, BINARY],
         capture_output=True, text=True, check=True).stdout.splitlines()
     # Strip the path-embedding header lines: blank lines + file-format line.
-    return [l for l in out if l.strip() and "file format" not in l]
+    return [l for l in out if _strip_strict(l) and "file format" not in l]
 
 
 def parse_eh_frame(data):
@@ -304,7 +359,7 @@ def main():
         regen = objdump_lines(start, end)
         with open(txt_path) as f:
             stored = [l for l in f.read().splitlines()
-                      if l.strip() and "file format" not in l]
+                      if _strip_strict(l) and "file format" not in l]
         ok(regen == stored, "%s objdump regeneration differs" % name)
         ok(fde_starts.get(start) == end, "%s FDE end mismatch" % name)
         leaf = leaves[name]
@@ -334,7 +389,7 @@ def main():
         ok(store_line in text, "%s exact-size store missing" % name)
         ok("mov    $0x16" in text, "%s short-read 0x16 marker missing" % name)
         strict = [l for l in stored if STRICT_RE.match(l)]
-        ok(sum(1 for l in strict if l.rstrip().endswith("\tret")) == 1,
+        ok(sum(1 for l in strict if _strip_strict(l, "right").endswith("\tret")) == 1,
            "%s ret count != 1" % name)
         calls = re.findall(r"\tcall\s+([0-9a-f]+)", text)
         ok(calls == ["63f0d70"], "%s calls != [stack_chk_fail]: %r" % (name, calls))
@@ -411,7 +466,7 @@ def main():
 
     # MANIFEST hashes
     with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
-        man = [l.split() for l in f if l.strip()]
+        man = [l.split() for l in f if _strip_strict(l)]
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for h, relpath in man:
         p = os.path.normpath(os.path.join(PACKET, relpath))
