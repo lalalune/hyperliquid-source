@@ -1711,6 +1711,14 @@ def phys(cap, head, offset):
     if type(cap) is not int or type(head) is not int or type(offset) is not int:
         raise ValueError('phys requires exact int cap, head and offset')
     """Physical slot of logical offset `offset` from slot `head` (single conditional subtraction, as in the bytes)."""
+    # One conditional subtraction lands inside the ring only for a
+    # head slot inside it and an offset of at most one full turn
+    # (offset == cap wraps back to head). A head already past cap
+    # or an offset past cap spelled a slot of a different ring,
+    # and a negative head/offset a negative slot.
+    if cap <= 0 or not 0 <= head < cap or not 0 <= offset <= cap:
+        raise ValueError('phys requires cap > 0, head inside the '
+                         'ring and 0 <= offset <= cap')
     total = head + offset
     return total - cap if total >= cap else total
 
@@ -1737,6 +1745,16 @@ def search_model(cap, keys, head, length, key):
     if type(cap) is not int or type(keys) is not list or type(head) is not int or type(length) is not int or type(key) is not int:
         raise ValueError('search_model requires exact int cap, head, length and key and list keys')
     """Result pair (rax, rdx) of the ring search: 0 = present at logical index rdx, 1 = absent, rdx = insertion index."""
+    # The ring holds length <= cap keys in cap physical slots
+    # starting at head. Length past cap returned insertion
+    # indexes past the ring (and read past the slot list), a head
+    # past cap was silently reduced to a different ring, and a
+    # slot list shorter than cap crashed raw mid-search.
+    if not 0 <= length <= cap \
+            or not (0 <= head < cap if cap else head == 0) \
+            or len(keys) < cap:
+        raise ValueError('search_model requires length <= cap, '
+                         'head inside the ring and cap key slots')
     if length == 0:
         return 1, 0
     h = head - cap if head >= cap else head
