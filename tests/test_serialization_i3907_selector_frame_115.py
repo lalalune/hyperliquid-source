@@ -80,6 +80,8 @@ class SelectorFrame115Tests(unittest.TestCase):
         self.assertEqual(row["non_relocation_difference_offsets"], [])
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-resolve-serialization-58235d0-proof/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'offline.log', 'placed.bin', 'records.json', 'verify.py', 'wire.rs'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual(len(lines), 7)
         for line in lines:
