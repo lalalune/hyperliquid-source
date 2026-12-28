@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-fde-component-
 sys.path.insert(0, str(ROOT / 'tools'))
 import jt  # noqa: E402
 
-CONSUMERS = json.loads((HERE / 'consumers.json').read_text())
+CONSUMERS = json.loads((HERE / 'consumers.json').read_text(encoding="utf-8"))
 MIN = 8
 
 
@@ -36,11 +36,11 @@ def sha(b):
 
 
 def data_windows():
-    reg = json.loads((ROOT / 'research/data-windows.json').read_text())
+    reg = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     rows = [w for w in reg['data_windows'] if isinstance(w, dict)]
     for s in reg['shards']:
         if s != SHARD:
-            rows += json.loads((ROOT / s).read_text()).get('data_windows', [])
+            rows += json.loads((ROOT / s).read_text(encoding="utf-8")).get('data_windows', [])
     return sorted((w['address'], w['address'] + w['size'], w['id']) for w in rows)
 
 
@@ -137,7 +137,7 @@ def shard(rows):
 
 def check_recorded():
     node = jt.Node()
-    rows = json.loads((HERE / 'records.json').read_text())['sections']
+    rows = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['sections']
     blob = (HERE / 'compiled.bin').read_bytes()
     n = size = 0
     for r in rows:
@@ -149,7 +149,7 @@ def check_recorded():
             raise SystemExit('%s differs' % r['address'])
         n += 1
         size += r['size']
-    if (ROOT / SHARD).read_text() != json.dumps(shard(rows), indent=1) + '\n':
+    if (ROOT / SHARD).read_text(encoding="utf-8") != json.dumps(shard(rows), indent=1) + '\n':
         raise SystemExit('shard differs from records.json')
     print('registered sections', n, 'bytes', size, 'equal to #115')
 
@@ -165,16 +165,16 @@ def main():
     records = json.dumps(dict(target_sha256=jt.SHA, issue=3916, minimum_bytes=MIN, sections=rows), indent=1) + '\n'
     doc = json.dumps(shard(rows), indent=1) + '\n'
     if args.write:
-        (HERE / 'records.json').write_text(records)
+        (HERE / 'records.json').write_text(records, encoding="utf-8")
         (HERE / 'compiled.bin').write_bytes(blob)
-        (ROOT / SHARD).write_text(doc)
+        (ROOT / SHARD).write_text(doc, encoding="utf-8")
         path = ROOT / 'research/data-windows.json'
-        reg = json.loads(path.read_text())
+        reg = json.loads(path.read_text(encoding="utf-8"))
         if SHARD not in reg['shards']:
             reg['shards'].append(SHARD)
         for name in ('records.json', 'compiled.bin'):
             reg['evidence_sha256'][REL + '/' + name] = sha((HERE / name).read_bytes())
-        path.write_text(json.dumps(reg, indent=2) + '\n')
+        path.write_text(json.dumps(reg, indent=2) + '\n', encoding="utf-8")
     c = collections.Counter()
     for r in rows:
         c['sections'] += 1
@@ -187,9 +187,9 @@ def main():
     for r in rows:
         if r['equal'] and r['covered_by'] is None and not r['risk_only']:
             print('not risk-only', r['address'], r['size'], sorted({x['component'] for x in r['readers']}, key=str))
-    if (HERE / 'records.json').read_text() != records or (HERE / 'compiled.bin').read_bytes() != blob:
+    if (HERE / 'records.json').read_text(encoding="utf-8") != records or (HERE / 'compiled.bin').read_bytes() != blob:
         raise SystemExit('records.json or compiled.bin differs from the recomputation')
-    if (ROOT / SHARD).read_text() != doc:
+    if (ROOT / SHARD).read_text(encoding="utf-8") != doc:
         raise SystemExit('shard differs from the recomputation')
 
 
