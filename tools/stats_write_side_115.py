@@ -430,6 +430,22 @@ class StatisticsImpl:
         if not isinstance(self.delegate, StatisticsImpl):
             raise ValueError(
                 "delegate must be a StatisticsImpl or None")
+        # The delegate chain is a chain: a cycle spelled by
+        # mutation (self-delegate, or a -> b -> a) forwarded
+        # every record/set around the loop forever instead of
+        # refusing. Walk the whole chain once, before the
+        # local write, and refuse a repeat or a malformed
+        # link anywhere in it.
+        seen = {id(self)}
+        node = self.delegate
+        while not _is_null_qword(node):
+            if not isinstance(node, StatisticsImpl):
+                raise ValueError(
+                    "delegate must be a StatisticsImpl or None")
+            if id(node) in seen:
+                raise ValueError("delegate chain cycles")
+            seen.add(id(node))
+            node = node.delegate
         return self.delegate
 
     def record_tick(self, ticker_id, value, cpu=None, seed=None):
