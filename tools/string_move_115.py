@@ -289,15 +289,18 @@ def move_assign(dst, src):
             old_buf = None
         new_buf = src.ptr
         dst.ptr = new_buf
+        dst.buf = new_buf if src_kind == "heap" else None
         dst.size = new_size
         dst.capacity = new_cap
         if dst_kind != "heap":
             src.ptr = "inline"
+            src.buf = None
             src.capacity = None
             src.size = 0
             src_inline[0] = 0
         else:
             src.ptr = old_ptr
+            src.buf = old_ptr
             src.capacity = old_cap
             src.size = 0
             old_buf[0] = 0
