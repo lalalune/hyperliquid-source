@@ -111,6 +111,13 @@ def model(x, base, index, count):
         first = end = wrap = 0
     else:
         first = (index - (x if index >= x else 0)) & mask
+        # The span must start inside the ring: index two or more
+        # laps out left first at/past x (slot 15 of a 10-slot ring),
+        # remaining then wrapped to a huge u64 so the wrap arm
+        # never fired; an empty ring (x=0) has no slot at all, yet
+        # a positive count emitted a wrap span in it.
+        if x == 0 or first >= x:
+            raise ValueError('span starts outside the ring')
         remaining = (x-first) & mask
         if count > remaining:
             end, wrap = x, (count-remaining) & mask
