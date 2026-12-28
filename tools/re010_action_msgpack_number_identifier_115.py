@@ -33,6 +33,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1023,7 +1054,7 @@ def generate(out_dir, data=None):
     for c in copies:
         if not sites[c.slot] or any(f is None for _, f in sites[c.slot]):
             raise Fault(f'{c.label}: slot has no call site inside an FDE')
-        lines.append('\t'.join([c.label, f'{c.start:#x}', f'{c.end:#x}', f'{c.slot:#x}', f'{c.marker_va:#x}',
+        lines.append(_join_tsv_strict('\t', [c.label, f'{c.start:#x}', f'{c.end:#x}', f'{c.slot:#x}', f'{c.marker_va:#x}',
                                 str(c.n_variants), f'{c.index_va:#x}', c.expected_text, f'{c.fmt:#x}']
                                + [f'{c.by_role[r]:#x}+{img.extent(c.by_role[r]) - c.by_role[r]}'
                                   for r in ROLES]
