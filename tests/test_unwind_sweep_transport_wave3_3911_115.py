@@ -17,6 +17,8 @@ class UnwindSweepTransportWave3_3911(unittest.TestCase):
         cls.target = mod.unwind.load_target()
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-unwind-sweep-transport-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harnesses.tsv', 'offline.log', 'records.jsonl', 'results.tsv', 'summary.json', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
