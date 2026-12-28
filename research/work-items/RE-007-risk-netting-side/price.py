@@ -55,7 +55,7 @@ def verify(t):
     raw = t.read(MOVE, t.fde_extent(MOVE))
     # events.py checks that the object used with the recorder is byte
     # identical to the full flat.log body. Keep offsets separate.
-    rows = (P/"flat.log").read_text().splitlines()
+    rows = (P/"flat.log").read_text(encoding="utf-8").splitlines()
     obj, = [bytes.fromhex(s.split()[1]) for s in rows if s.startswith("object ")]
     need("target "+raw.hex() in rows, "flat target")
     x, y = decode(obj), decode(raw)
