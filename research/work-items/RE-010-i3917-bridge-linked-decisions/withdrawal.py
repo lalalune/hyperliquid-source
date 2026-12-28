@@ -51,17 +51,17 @@ HELPERS = {t: name for name, group in ROLES.items() for t in group}
 def compile_candidate(path):
     before = build(path, finalized=True)
     main = path/'src/main.rs'
-    source = main.read_text()
+    source = main.read_text(encoding="utf-8")
     for side in ('first', 'second'):
         old = f'self.{side}.iter().map(|(k, _)| k.clone()).collect()'
         require(source.count(old) == 1, 'key projection')
         source = source.replace(old, f'key_set(&self.{side})')
-    main.write_text(source+'\n'+(HERE.parent/'RE-010-i3917-bridge-voter-vectors/project.rs').read_text())
+    main.write_text(source+'\n'+(HERE.parent/'RE-010-i3917-bridge-voter-vectors/project.rs').read_text(encoding="utf-8"), encoding="utf-8")
     base = path/'base.rs'
-    source = base.read_text()
+    source = base.read_text(encoding="utf-8")
     old = '&mut map.get_mut(idx).expect("Out of bounds access").1'
     require(source.count(old) == 1, 'occupied access')
-    base.write_text(source.replace(old, 'Self::row_mut(map, idx)'))
+    base.write_text(source.replace(old, 'Self::row_mut(map, idx)'), encoding="utf-8")
     subprocess.run(['rustc', '+1.95.0', '--edition=2024', '--crate-type=rlib', '--crate-name=base',
                     '-Copt-level=3', '-Coverflow-checks=yes', '-Cembed-bitcode=yes', 'base.rs'],
                    cwd=path, check=True)
