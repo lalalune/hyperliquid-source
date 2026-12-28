@@ -105,9 +105,11 @@ def model(a, b):
     if len(a) != 4 or len(b) != 4 or any(
             type(x) is not int for x in (*a, *b)):
         raise ValueError('Expected four unsigned 64-bit limbs per operand')
-    # Each limb is a qword.
-    a = [x & ((1 << 64) - 1) for x in a]
-    b = [x & ((1 << 64) - 1) for x in b]
+    # Each limb is a qword: refuse negative or over-wide limbs instead of
+    # masking them, which wrapped -1 onto UINT64_MAX (suppressing the
+    # borrow) and dropped bit 64 of an over-wide subtrahend limb.
+    if any(not 0 <= x < (1 << 64) for x in (*a, *b)):
+        raise ValueError('Expected four unsigned 64-bit limbs per operand')
     out, borrow = [], 0
     for x, y in zip(a, b):
         value = x - y - borrow
