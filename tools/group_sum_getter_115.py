@@ -165,6 +165,10 @@ def group_sum(obj, callee):
                     "descriptor count names more items than supplied")
             if not callable(callee):
                 raise ValueError("callee is not callable")
+            # Snapshot the item list: the callee may pop or
+            # replace items reentrantly, and re-reading the live
+            # list would sum the wrong item or crash mid-group.
+            items = list(items)
         for j in range(count):
             field10 = _exact_keys(
                 _exact_shape(_field(obj, "field10"), dict, "field10"),
