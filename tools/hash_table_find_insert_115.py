@@ -344,14 +344,16 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
             _node(old_head)
         else:
             old_head = None
+        # Validate the old head's hash before splicing, else a
+        # refusal leaves the node linked and a retry duplicates it.
+        old_bucket = None
+        if old_head is not None:
+            old_bucket = _qword("node hash_code", old_head.hash_code) \
+                % len(table.buckets)
         table.head = node
         node.next = old_head
         if old_head is not None:
-            # Old head's bucket slot first, then this slot: a
-            # same-bucket old head ends up pointing at the head
-            # field, not at the new node.
-            table.buckets[_qword("node hash_code", old_head.hash_code)
-                          % len(table.buckets)] = node
+            table.buckets[old_bucket] = node
         table.buckets[bucket] = HEAD
     else:
         node.next = _deref(marker, table.head)
