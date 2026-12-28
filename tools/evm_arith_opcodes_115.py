@@ -18,6 +18,17 @@ small concrete x86-64 evaluator (no external programs, the binary is never execu
 case with one pure-Python EVM reconstruction.  Negative controls show that wrong reconstructions,
 corrupted handler bytes and bad inputs are detected.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -149,14 +160,14 @@ class XMachine(base.TraceMachine):
         elif op == 0x0fbd:
             a = self.get(f["rm"], size, f, va)
             if f["rep"]:  # lzcnt: CF = source is zero, ZF = result is zero
-                res = size - a.bit_length()
+                res = size - strict_bit_length((a))
                 self.cf = a == 0
                 self.zf = res == 0
                 self.set_reg(f["reg"], size, res, f)
             else:  # bsr: ZF = source is zero
                 self.zf = a == 0
                 if a:
-                    self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                    self.set_reg(f["reg"], size, strict_bit_length((a)) - 1, f)
         elif op == 0x0f50:
             if f["rm"][0] != "r":
                 fail(f"movmskps/pd memory source at {va:#x}")
@@ -301,7 +312,7 @@ def exp_cost(exponent, per_byte):
         raise ValueError('exp_cost requires exact u256 exponent and u64 per_byte')
     if exponent == 0:
         return 0
-    return ((exponent.bit_length() - 1) // 8 + 1) * per_byte
+    return ((strict_bit_length((exponent)) - 1) // 8 + 1) * per_byte
 
 
 def apply_op(op, st, spec, mut=frozenset()):
@@ -391,7 +402,7 @@ def apply_op(op, st, spec, mut=frozenset()):
             return M256 if "sar_big_zero" not in mut and b >> 255 else 0
         return (sgn(b) >> a) & M256 if "sar_logical" not in mut else b >> a
     if op == 0x1e:
-        return 256 - a.bit_length() if "clz_257" not in mut else 257 - a.bit_length()
+        return 256 - strict_bit_length((a)) if "clz_257" not in mut else 257 - strict_bit_length((a))
     fail(f"unmodelled opcode {op:#x}")
 
 
@@ -416,7 +427,7 @@ def model(c, mut=frozenset()):
         return R_UNDERFLOW, n, {}, gas
     top = list(reversed(st[n - need:]))
     if op == 0x0a:
-        cost = exp_cost(top[1], c["per_byte"]) if "exp_bits" not in mut else top[1].bit_length() * c["per_byte"] // 8
+        cost = exp_cost(top[1], c["per_byte"]) if "exp_bits" not in mut else strict_bit_length((top[1])) * c["per_byte"] // 8
         if "exp_plus1" in mut and cost:
             cost += 1
         if "exp_zero_charges" in mut and top[1] == 0:
