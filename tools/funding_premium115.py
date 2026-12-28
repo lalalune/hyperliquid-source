@@ -335,6 +335,76 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x2C:
+        # AVX512F VSCALEFPD, the unmasked EVEX.128
+        # form (EVEX.128.66.0F38.W1 2C /r, pp=66,
+        # m-mmmm=0F38; P0 low bits 0010 fix
+        # m-mmmm, P1 masked 0x87 == 0x85 fixes W=1
+        # and pp=66 with EVEX.vvvv the inverted
+        # first source, P2 exactly 0x08 fixes z=0,
+        # L'L=00, EVEX.b=0, EVEX.V'=1, aaa=0):
+        # dest is the ModRM reg field, src2 the
+        # r/m field, an xmm register or mem128
+        # (disp8 scaled by 16), src1 in cc.
+        # Registers above xmm15 (EVEX.R/R' or B/X
+        # extension, or EVEX.V'=0 for src1) are
+        # rejected, as only xmm0-15 are modelled.
+        # Masked, EVEX.256/512, broadcast/SAE, W=0
+        # (vscalefps), opcode 2D (vscalefsd) and
+        # xmm16-31 forms execute natively as
+        # separate variants; pp other than 66,
+        # m-mmmm 00/0F/0F3A, L'L=11, z without a
+        # mask, and a legacy prefix or REX before
+        # EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 0x0F
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vscalefpd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vscalefpd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vscalefpd", ("x", dest), operand, 16,
+                      cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1461,6 +1531,90 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefpd":
+            # AVX512F VSCALEFPD (EVEX.128.66.0F38.W1
+            # 2C /r, unmasked): per packed f64 lane,
+            # dest = src1 * 2^floor(src2), src1 in
+            # cc, rounded nearest even, overflowing
+            # to signed inf and underflowing through
+            # denormals to signed zero. A NaN in
+            # src1 wins, else a NaN in src2, SNaN
+            # quieted with sign/payload preserved.
+            # Zero/inf src1 is returned for finite
+            # src2; infinite src2 gives signed
+            # inf/zero for finite nonzero src1, and
+            # the negative QNaN indefinite for zero
+            # src1 with +inf or inf src1 with -inf.
+            # Sources are read before dest written.
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                a = (src1 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                b = (src2 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                asign = a >> 63
+                aexp = (a >> 52) & 0x7FF
+                afrac = a & 0xFFFFFFFFFFFFF
+                bexp = (b >> 52) & 0x7FF
+                bfrac = b & 0xFFFFFFFFFFFFF
+                if aexp == 0x7FF and afrac:
+                    lane_bits = a | 0x8000000000000
+                elif bexp == 0x7FF and bfrac:
+                    lane_bits = b | 0x8000000000000
+                elif bexp == 0x7FF:
+                    if (aexp == 0 and not afrac and not b >> 63) or                             (aexp == 0x7FF and b >> 63):
+                        lane_bits = 0xFFF8000000000000
+                    elif aexp == 0x7FF or (aexp == 0 and not afrac):
+                        lane_bits = a
+                    elif b >> 63:
+                        lane_bits = asign << 63
+                    else:
+                        lane_bits = (asign << 63) | 0x7FF0000000000000
+                elif aexp == 0x7FF or (aexp == 0 and not afrac):
+                    lane_bits = a
+                else:
+                    if bexp == 0:
+                        bsig, be2 = bfrac, -1074
+                    else:
+                        bsig, be2 = bfrac | 0x10000000000000, bexp - 1075
+                    if bexp - 1023 >= 11:
+                        n = -3000 if b >> 63 else 3000
+                    elif be2 >= 0:
+                        n = bsig << be2
+                        if b >> 63:
+                            n = -n
+                    else:
+                        q = bsig >> -be2
+                        rem = bsig & ((1 << -be2) - 1)
+                        n = -q - (1 if rem else 0) if b >> 63 else q
+                    if aexp == 0:
+                        asig, ae2 = afrac, -1074
+                    else:
+                        asig, ae2 = afrac | 0x10000000000000, aexp - 1075
+                    e = ae2 + n + asig.bit_length() - 1
+                    if e > 1023:
+                        lane_bits = (asign << 63) | 0x7FF0000000000000
+                    elif e >= -1022:
+                        lane_bits = ((asign << 63) | ((e + 1023) << 52)
+                                     | ((asig << (52 - (asig.bit_length() - 1)))
+                                        - (1 << 52)) if asig.bit_length() <= 53
+                                     else (asign << 63) | ((e + 1023) << 52)
+                                     | ((asig >> (asig.bit_length() - 53))
+                                        - (1 << 52)))
+                    else:
+                        shift = ae2 + n + 1074
+                        if shift >= 0:
+                            q = asig << shift
+                        else:
+                            q = asig >> -shift
+                            rem = asig & ((1 << -shift) - 1)
+                            half = 1 << (-shift - 1)
+                            if rem > half or (rem == half and q & 1):
+                                q += 1
+                        lane_bits = (asign << 63) | q
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
