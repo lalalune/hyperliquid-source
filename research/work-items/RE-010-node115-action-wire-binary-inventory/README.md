@@ -9,6 +9,15 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Vote and deployment selectors, #3912
+
+[63 selectors](../RE-010-i3912-vote-deploy-selectors-115/) move from
+vendored crates to action-wire. Type references separate six buffered
+D and E readers while two JSON bodies serve both gas auction changes.
+All 40,911 placed bytes and 63 unwind records compare equal.
+The inventory counts 6,150 matches in 6,157 functions. Seven bodies
+covering 138,596 bytes remain open.
+
 ## Five nested action enums, #3912
 
 [29 selectors](../RE-010-i3912-five-action-selectors-115/) move from
