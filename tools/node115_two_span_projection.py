@@ -6,6 +6,26 @@ import json
 import mmap
 import struct
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -42,7 +62,7 @@ def decode(body):
     rows = []
     pos = 0
     for pattern, instruction in OPS:
-        op = bytes.fromhex(pattern)
+        op = _fromhex_strict(pattern)
         if body[pos:pos + len(op)] != op:
             raise ValueError('Unexpected instruction at %#x' % (START + pos))
         length = len(op) + (instruction in ('je', 'ja', 'jmp'))
@@ -173,7 +193,7 @@ def readme(r):
 
 ## Evidence and procedure
 
-The original ELF VA range is `0x{w['start']:x}..0x{w['end']:x}` ({w['size']} bytes), file offset `0x{w['file_offset']:x}`. Body SHA-256 is `{w['sha256']}`. The FDE is at `.eh_frame+0x{r['fde']['section_offset']:x}` (file `0x{r['fde']['file_offset']:x}`), CIE at `.eh_frame+0x{r['fde']['cie_section_offset']:x}`; raw records and decoded endpoints are in JSON. The FDE ends at RET; the next {len(bytes.fromhex(w['padding_hex']))} bytes are `cc` padding. This establishes this window, not a whole-function census. The output buffer must be writable for 32 bytes; the accessed input words must be readable and disjoint from output. Arbitrary pointers, object invariants, aliasing, concurrency and unwinding are outside the claim.
+The original ELF VA range is `0x{w['start']:x}..0x{w['end']:x}` ({w['size']} bytes), file offset `0x{w['file_offset']:x}`. Body SHA-256 is `{w['sha256']}`. The FDE is at `.eh_frame+0x{r['fde']['section_offset']:x}` (file `0x{r['fde']['file_offset']:x}`), CIE at `.eh_frame+0x{r['fde']['cie_section_offset']:x}`; raw records and decoded endpoints are in JSON. The FDE ends at RET; the next {len(_fromhex_strict(w['padding_hex']))} bytes are `cc` padding. This establishes this window, not a whole-function census. The output buffer must be writable for 32 bytes; the accessed input words must be readable and disjoint from output. Arbitrary pointers, object invariants, aliasing, concurrency and unwinding are outside the claim.
 
 The complete byte walk has {len(r['instructions'])} instructions; branch destinations are computed from signed encoded displacements. The subtract at `0x152e388` sets flags for unsigned `ja`: equality belongs to the nonwrap arm. The single conditional subtraction at `0x152e378` does not perform a general modulo. The three LEA/shift sequences multiply by 80 modulo 2^64. The zero-count arm skips loading C and H. There are {len(r['callees'])} callees, including tail transfers, and no indirect dispatch in this body.
 
