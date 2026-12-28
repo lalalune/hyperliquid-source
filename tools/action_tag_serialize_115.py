@@ -21,6 +21,24 @@ import json
 import os
 import struct
 import sys
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -95,7 +113,7 @@ def wire_name(spec, rust):
         return spec['renames'][rust]
     if rust in spec['suffix_action']:
         return rust + 'Action'
-    return rust[0].lower() + rust[1:]
+    return _lower_strict(rust[0]) + rust[1:]
 
 
 def default_spec():
@@ -549,7 +567,7 @@ def rust_enum(spec, copies):
         tag = 'dataful (any first word < %#x)' % spec['niche_base'] if rust == spec['dataful'] \
             else 'first word %#x' % (spec['niche_base'] + i)
         wire = wire_name(spec, rust)
-        if wire != rust[0].lower() + rust[1:]:
+        if wire != _lower_strict(rust[0]) + rust[1:]:
             lines.append('    #[serde(rename = "%s")]' % wire)
         payload = rust + 'Action' if rust in spec['unit'] else rust + 'Payload'
         callee = first['arms'][first['entries'][i]][0][3]
