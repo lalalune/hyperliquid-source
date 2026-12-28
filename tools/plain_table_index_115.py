@@ -198,6 +198,8 @@ def bucket_index(value, boundaries):
     """Bucket index 0x606afa0: std::lower_bound over the boundaries —
     the first index j with boundaries[j] >= value; value >= last
     boundary returns count - 1."""
+    if not boundaries:
+        raise ValueError("histogram boundaries must not be empty")
     if value >= boundaries[-1]:
         return len(boundaries) - 1
     lo, hi = 0, len(boundaries)
@@ -231,6 +233,8 @@ class Histogram:
 
     def __init__(self, boundaries):
         self.boundaries = list(boundaries)
+        if not self.boundaries:
+            raise ValueError("histogram boundaries must not be empty")
         self.min = self.boundaries[-1]
         self.max = 0
         self.count = 0
