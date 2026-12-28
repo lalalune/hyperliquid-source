@@ -364,6 +364,7 @@ def verify_cases(path=CASES):
     rows = gen_cases()
     by_id = {r[1]: r for r in rows}
     mismatches = []
+    seen = set()
     with open(path) as fh:
         header = fh.readline()
         assert header.startswith("group\tcase_id\t"), header
@@ -372,12 +373,15 @@ def verify_cases(path=CASES):
                 line.rstrip("\n").split("\t")
             inputs = json.loads(inputs_json)
             expected = json.loads(expected_json)
+            seen.add(case_id)
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
             got = run_case(inputs)
             if got != expected:
                 mismatches.append((case_id, f"got {got} want {expected}"))
+    if seen != set(by_id):
+        mismatches.append(("coverage", f"seen {len(seen)} of {len(by_id)} cases"))
     if mismatches:
         for m in mismatches[:10]:
             print("MISMATCH", m, file=sys.stderr)
