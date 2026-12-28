@@ -22,6 +22,37 @@ import pathlib
 import re
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -997,7 +1028,7 @@ def render_functions(image, rows):
     for target in ALL_BODIES:
         start, end = image.exact_fde(target)
         body = rows[target]
-        lines.append("\t".join((NAMES[target], "%#x" % start, "%#x" % end, str(end - start), str(len(body)),
+        lines.append(_join_tsv_strict("\t", (NAMES[target], "%#x" % start, "%#x" % end, str(end - start), str(len(body)),
                                  str(sum(1 for row in body if row.op == "jcc")), str(sum(1 for row in body if row.op in ("call", "calli", "jmpi"))))))
     return lines
 
@@ -1008,7 +1039,7 @@ def render_reach(rows, seen):
     for target in ALL_BODIES:
         body = rows[target]
         missing = [row.va for row in body if row.va not in seen]
-        lines.append("\t".join((NAMES[target], str(len(body)), str(len(body) - len(missing)), str(len(missing)), ",".join("%#x" % va for va in missing[:12]) or "-")))
+        lines.append(_join_tsv_strict("\t", (NAMES[target], str(len(body)), str(len(body) - len(missing)), str(len(missing)), ",".join("%#x" % va for va in missing[:12]) or "-")))
     return lines
 
 
@@ -1109,7 +1140,7 @@ def analyse(image, mutate=True):
 def tsv(header, rows):
     if type(header) not in (list, tuple) or type(rows) is not list:
         raise ValueError('tsv requires exact list/tuple header and list rows')
-    return ["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]
+    return [_join_tsv_strict("\t", header)] + [_join_tsv_strict("\t", (str(cell) for cell in row)) for row in rows]
 
 
 def write_lines(path, lines):
