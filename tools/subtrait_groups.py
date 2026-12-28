@@ -116,6 +116,11 @@ def relocations(data: bytes) -> dict:
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
         off, info, addend = struct.unpack_from("<QQq", raw, i)
+        # One slot, one record: a duplicate silently resolved
+        # last-wins, so cell() pinned whichever target came second
+        # and the first record vanished from the census.
+        if off in out:
+            raise ValueError(f'duplicate relocation slot {hx(off)}')
         out[off] = {"type": info & 0xFFFFFFFF, "addend": addend}
     return out
 
