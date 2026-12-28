@@ -29,6 +29,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1897,7 +1922,7 @@ def check_static(image, rows):
     if [t for _, t in b["keys"]] != ["token", "system_address", "contract", "wei", "user"]:
         fail(f"l1_transfer_json key texts changed: {b['keys']}")
     if b["offsets"] != [0x20, 0x80, 0x94, 0xa8, 0x28]:
-        fail(f"l1_transfer_json record offsets changed: {[hex(x) for x in b['offsets']]}")
+        fail(f"l1_transfer_json record offsets changed: {[_hex_strict(x) for x in b['offsets']]}")
     if [t for _, t in rows[ENTRY["guard"]]["keys"]] != ["send_to_evm_data"]:
         fail("option guard key text changed")
     if [x[3] for x in rows[ENTRY["guard"]]["calls"]] != ["entry_option_bytes", "error_ctor"]:
@@ -2054,7 +2079,7 @@ def case_line(c, got):
                f"{got['buf'][20 - got['rdx']:].decode()}\t-"
     res = f"panic:{got['panic'][0]}" if got["panic"] else f"{got['rax']:#x}"
     return (f"{c['group']}\t{c['k']}\t{c['base'] // RECORD}\t{c['fault']}\t{c['state']:#x}/{c['first']:#x}\t"
-            f"{c['cur'] if c['cur'] < 1 << 32 else hex(c['cur'])}\t{len(c['prefix'])}\t{c['cap']}\t{got['len']}\t"
+            f"{c['cur'] if c['cur'] < 1 << 32 else _hex_strict(c['cur'])}\t{len(c['prefix'])}\t{c['cap']}\t{got['len']}\t"
             f"{u(got['vec'], 0, 8)}\t{res}\t{hexs(got['buf'][len(c['prefix']):])}\t"
             + (" | ".join(call_text(r) for r in got["calls"]) or "-"))
 
