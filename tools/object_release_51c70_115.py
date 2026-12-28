@@ -89,7 +89,10 @@ class ReleaseObject:
         # iterated as one-character tokens, a dict as its keys, and
         # a generator would be consumed by the token check below
         # and then read back empty, silently dropping every slot.
-        if type(elements) not in (list, tuple):
+        # Identity, not membership: `type(v) in (list, tuple)` compares
+        # with ==, so a class whose metaclass __eq__ always answers True
+        # passed and spelled the operand through its own dunders.
+        if type(elements) is not list and type(elements) is not tuple:
             raise TypeError("elements must be a list or tuple of slots")
         # Name and tokens are exact strings: a str subclass whose
         # __eq__ matches anything would make the emitted release
@@ -146,7 +149,7 @@ def release_object(obj):
     buffer = _field(obj, "buffer")
     capacity_slots = _qword("capacity_slots",
                             _field(obj, "capacity_slots"))
-    if type(elements) not in (list, tuple):
+    if type(elements) is not list and type(elements) is not tuple:
         raise TypeError("elements must be a list or tuple of slots")
     head = _null_to_none(head)
     single = _null_to_none(single)
