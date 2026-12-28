@@ -67,7 +67,7 @@ def main():
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
-        (PACKET / "excerpts" / name).write_text(text)
+        (PACKET / "excerpts" / name).write_text(text, encoding="utf-8")
         print("wrote excerpts/%s (%d bytes)" % (name, len(text)))
 
 
