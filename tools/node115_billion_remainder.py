@@ -207,11 +207,16 @@ def generate(binary, out):
     _require_fields('PACKET')
     with binary.open('rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = checked_records(data)
-    # Authenticate before creating output. Static packet companions are copied verbatim.
+    # Authenticate and read every companion before creating any
+    # output: writing records.json first left a partial packet
+    # (records without README/verify/manifest) behind when a
+    # companion was missing, indistinguishable from a truncated
+    # successful generate. Static companions are copied verbatim.
+    companions = {name: (PACKET/name).read_bytes()
+                  for name in ('README.md', 'verify.py')}
     out.mkdir(parents=True, exist_ok=True)
     (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True)+'\n', encoding='utf-8')
-    for name in ('README.md', 'verify.py'):
-        content = (PACKET/name).read_bytes()
+    for name, content in companions.items():
         (out/name).write_bytes(content)
     names = ('README.md', 'records.json', 'verify.py')
     (out/'MANIFEST.sha256').write_text(''.join(hashlib.sha256((out/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names), encoding='ascii')
