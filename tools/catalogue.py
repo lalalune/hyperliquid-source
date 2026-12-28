@@ -593,6 +593,12 @@ def supported_milestones(progress, requirements):
     RR-09 and RR-10 need state synced from the chosen network, so offline approval
     counts only after RR-08, network compatibility, is approved.
     """
+    # A duplicated requirement row counted once per copy, so one
+    # approved RR-02 listed twice inflated both the milestone and
+    # delivery totals; refuse the ambiguity instead of attesting it.
+    ids = [r['id'] for r in requirements]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Duplicate delivery requirement id')
     gates = sum(row['gates'][gate] for row in progress['components'].values() for gate in row['gates']
                 if gate == 'built' or row['total_function_windows'] is not None)
     delivery = [r for r in requirements if r['id'] not in ('RR-01', 'RR-11')]
