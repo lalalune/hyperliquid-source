@@ -208,6 +208,17 @@ class OptionsVector:
         # heap string record.
         if type(name) is not str:
             raise ValueError("record name must be an exact str")
+        # Capacity bounds the allocation holding the records:
+        # below the record count (or past MAX_CAPACITY) the
+        # end is already past the capacity end, so the
+        # equality grow test never fires and the append writes
+        # past the buffer. Refuse before growing or appending,
+        # as the sibling options-vector models do.
+        if type(self.capacity) is not int or \
+                self.capacity < len(self.records) or \
+                self.capacity > self.MAX_CAPACITY:
+            raise ValueError(
+                "options-vector capacity outside [size, MAX_CAPACITY]")
         if len(self.records) == self.capacity:
             self.grow()
         heap = len(name) > self.SSO_LIMIT
@@ -221,6 +232,10 @@ class OptionsVector:
         otherwise capping 2 * capacity at MAX_CAPACITY (0x6099c00..0x6099c0d);
         move-construct the records (SSO strings copied inline, heap strings
         moved with the source nulled) and free the old buffer."""
+        if type(self.capacity) is not int or \
+                self.capacity < len(self.records):
+            raise ValueError(
+                "options-vector capacity below size")
         if self.capacity >= self.MAX_CAPACITY:
             raise OverflowError("options-vector capacity overflow")
         if self.capacity == 0:
