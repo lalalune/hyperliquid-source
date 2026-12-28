@@ -479,8 +479,9 @@ def _priors_fingerprint(root, cand):
                 raw = f.read()
             fp.append([os.path.relpath(d, os.path.dirname(root)),
                        hashlib.sha256(raw).hexdigest()])
-        except Exception:
-            pass
+        except Exception as exc:
+            fp.append([os.path.relpath(d, os.path.dirname(root)),
+                       "UNREADABLE:" + type(exc).__name__])
     return fp
 
 def main():
@@ -1528,8 +1529,8 @@ def main():
             try:
                 with open(d) as f:
                     collect_ranges(json.load(f), priors, pskipped)
-            except Exception:
-                pass
+            except Exception as exc:
+                pskipped.append((d, type(exc).__name__))
         if cache_path:
             try:
                 with open(cache_path, "w") as f:
