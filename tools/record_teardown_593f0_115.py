@@ -73,6 +73,13 @@ def record_teardown(holder):
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
+    # The buffer span is [holder+0x10] - begin over a range of
+    # 0x130-byte records: a capacity end inside the record range
+    # cannot cover the records being disposed, so refuse before
+    # any field op instead of freeing a truncated buffer after
+    # walking records outside the allocation.
+    if _qword("buffer", buffer) < len(elements) * STRIDE:
+        raise ValueError("buffer size smaller than the record range")
     ops = []
     for index, element in enumerate(elements):
         if type(element) is not list:
