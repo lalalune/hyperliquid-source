@@ -2433,7 +2433,11 @@ def mutants_of(image, reached):
 
 
 def owner_of(image, va):
-    return image.starts[bisect.bisect_right(image.starts, va) - 1]
+    _owner_index = bisect.bisect_right(image.starts, va) - 1
+    if _owner_index < 0:
+        raise ValueError(
+            "bisect_right owner index is negative: site is before the first FDE start")
+    return image.starts[_owner_index]
 
 
 def run_mutants(image, mutants, cases, k):
