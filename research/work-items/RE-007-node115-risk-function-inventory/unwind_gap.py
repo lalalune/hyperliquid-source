@@ -38,8 +38,8 @@ def main():
     print('  by unwind comparison result:', dict(Counter(r[3] for r in out)))
     path = HERE / 'unwind_gap.tsv'
     if sys.argv[1:] == ['--write']:
-        path.write_text(text)
-    elif sys.argv[1:] == ['--check'] and path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif sys.argv[1:] == ['--check'] and path.read_text(encoding="utf-8") != text:
         sys.exit('unwind_gap.tsv differs from this catalogue (it is a snapshot; see offline.log)')
     print('PASS')
 
