@@ -122,7 +122,17 @@ class ReplacedRows:
         if source["encoding"] == "hex":
             data = bytes.fromhex(data.decode("ascii"))
         offset = source.get("offset", 0)
-        body = data[offset:offset + source.get("length", size)]
+        length = source.get("length", size)
+        # The recorded extent must lie inside the evidence file: a
+        # negative offset is normalised from the file's tail, so
+        # offset -4 with length 12 over an 8-byte file slices the
+        # last four bytes and passes the digest/target comparison
+        # under an extent that names no excerpt in the file.
+        require(type(offset) is int and type(length) is int
+                and 0 <= offset and length == size
+                and offset + length <= len(data),
+                name + ": source body extent is outside the evidence")
+        body = data[offset:offset + length]
         require(len(body) == size, name + ": source body has another extent")
         require(hashlib.sha256(body).hexdigest() == source["body_sha256"], name + ": another source body")
         ref = row.get("relocations")
