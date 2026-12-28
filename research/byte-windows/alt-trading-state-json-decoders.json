@@ -17816,31 +17816,22 @@
     },
     {
       "id": "alt-trading-json-38a0bb0",
-      "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "SetSubDeployerInput list reader at 0x38a0bb0. Helper bodies excluded.",
+      "component": "action-wire",
       "target": "node115",
       "start": 59378608,
       "end": 59379082,
       "target_body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-010-i3912-four-action-readers-115/placed.bin",
         "encoding": "binary",
-        "offset": 2005770,
+        "offset": 0,
         "length": 474,
-        "body_sha256": "9612bafec58fd3e0a0fc4f1e9745b1011b5968cbca7e09911d32d9a59bdd380b"
+        "body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          1666,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement",
+      "boundary_basis": "Complete #115 FDE. Fixed code, placed fields, data, jump tables and unwind compared in RE-010-i3912-four-action-readers-115.",
+      "evidence": "research/work-items/RE-010-i3912-four-action-readers-115/README.md",
       "prior_candidate": {
         "id": "alt-trading-json-38a0bb0",
         "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)",
@@ -17851,22 +17842,50 @@
         "end": 59379082,
         "target_body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda",
         "source": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 283507,
+          "offset": 2005770,
           "length": 474,
-          "body_sha256": "0c3f866024ab1315d52452ecb9dd1447655abccb7a575a30f78089269e46508f"
+          "body_sha256": "9612bafec58fd3e0a0fc4f1e9745b1011b5968cbca7e09911d32d9a59bdd380b"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "windows",
-            355,
+            "records",
+            1666,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "alt-trading-json-38a0bb0",
+          "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 59378608,
+          "end": 59379082,
+          "target_body_sha256": "f48813d2773dc0ebfe395a1897a1fd8d8d9ccc0e7f59584f7fea90c442c4fbda",
+          "source": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 283507,
+            "length": 474,
+            "body_sha256": "0c3f866024ab1315d52452ecb9dd1447655abccb7a575a30f78089269e46508f"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "pointer": [
+              "windows",
+              355,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -36475,30 +36494,49 @@
     },
     {
       "id": "alt-trading-json-404a470",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h712b8cb4643c4b85 (0x404a470)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "SetSubDeployerInput JSON item reader at 0x404a470. Helper bodies excluded.",
+      "component": "action-wire",
       "target": "node115",
       "start": 67413104,
       "end": 67415887,
       "target_body_sha256": "906f98a15a3a4fa87e2f75cb4af69069e19b8ecac0d7339d3b59b7f3887907cb",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-four-action-readers-115/placed.bin",
         "encoding": "binary",
-        "offset": 551272,
+        "offset": 9405,
         "length": 2783,
-        "body_sha256": "33ab1e15117665029b513a074bf642a315a3ec8a2b78f707e6326da56bf87f17"
+        "body_sha256": "906f98a15a3a4fa87e2f75cb4af69069e19b8ecac0d7339d3b59b7f3887907cb"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "pointer": [
-          "windows",
-          764,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement",
+      "boundary_basis": "Complete #115 FDE. Fixed code, placed fields, data, jump tables and unwind compared in RE-010-i3912-four-action-readers-115.",
+      "evidence": "research/work-items/RE-010-i3912-four-action-readers-115/README.md",
+      "prior_candidate": {
+        "id": "alt-trading-json-404a470",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h712b8cb4643c4b85 (0x404a470)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 67413104,
+        "end": 67415887,
+        "target_body_sha256": "906f98a15a3a4fa87e2f75cb4af69069e19b8ecac0d7339d3b59b7f3887907cb",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 551272,
+          "length": 2783,
+          "body_sha256": "33ab1e15117665029b513a074bf642a315a3ec8a2b78f707e6326da56bf87f17"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            764,
+            "relocations"
+          ]
+        }
       }
     },
     {

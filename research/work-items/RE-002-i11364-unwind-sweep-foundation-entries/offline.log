@@ -1,0 +1,195 @@
+RE-001 #3906 / RE-002 #11364 on d5b28cb1fa602d2994d9191b6c453c38ae094622 plus this packet
+python3 -B build.py $out/fresh
+fresh rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::actions_and_entry_tags ... ok
+test tests::empty_tree_vacancy ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::lexicographic_boundaries ... ok
+test tests::misses_and_transitions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::both_flag_values ... ok
+test tests::representation_changes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+duration rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --cfg duration --test -o tests
+duration ./tests --test-threads=1
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::hit_at_limit_and_promotion_on_miss ... ok
+test tests::small_tree_boundary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+duration rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --cfg duration --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=16 -o libentry.so
+refs rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs -Cllvm-args=-import-instr-limit=45 --test -o tests
+refs ./tests --test-threads=1
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::hit_at_limit_and_promotion_on_miss ... ok
+test tests::small_tree_boundary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+refs rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs -Cllvm-args=-import-instr-limit=45 --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=16 -o libentry.so
+spot8 rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --test -o tests
+spot8 ./tests --test-threads=1
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::remaining_length ... ok
+test tests::wrapped ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+spot8 rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=8 -o libentry.so
+leverage8 rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --cfg outlined --test -o tests
+leverage8 ./tests --test-threads=1
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::compare_to_empty_tier_fixture ... ok
+test tests::observed_offsets_short_circuit_the_lookup ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+leverage8 rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --cfg outlined --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=8 -o libentry.so
+spot16 rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=16 -o libentry.so
+leverage16 rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name=entry entry.rs --cfg outlined --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=16 -o libentry.so
+fresh rustc +1.95.0 --edition=2021 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-name=foundation_l1map_entry_w2 --crate-type=lib --emit=obj research/work-items/RE-001-node115-foundation-l1map-entry-wave2/crate/src/lib.rs -o window.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o $out/fresh/first/libobserver.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=rlib research/work-items/RE-001-node115-l1map-formatted-entries/deps.rs -o $out/fresh/first/libdeps.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=$out/fresh/first/libobserver.rlib --extern deps=$out/fresh/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/task.rs --crate-type=lib --emit=obj -o $out/fresh/first/task.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=$out/fresh/first/libobserver.rlib --extern deps=$out/fresh/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/task.rs --test -o $out/fresh/first/task-tests
+$out/fresh/first/task-tests --test-threads=1
+
+running 4 tests
+test base::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test numeric_step_miss_then_hit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=$out/fresh/first/libobserver.rlib --extern deps=$out/fresh/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/writer.rs --crate-type=lib --emit=obj -o $out/fresh/first/writer.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=$out/fresh/first/libobserver.rlib --extern deps=$out/fresh/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/writer.rs --test -o $out/fresh/first/writer-tests
+$out/fresh/first/writer-tests --test-threads=1
+
+running 5 tests
+test base::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test ring_end - should panic ... ok
+test validator_miss_then_hit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fresh rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o libobserver.rlib
+fresh rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --test -o tests
+fresh ./tests --test-threads=1
+
+running 7 tests
+test base::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test tests::boundaries ... ok
+test tests::end_is_excluded - should panic ... ok
+test tests::flags_and_reuse ... ok
+test tests::layout ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fresh rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=lib --emit=obj -o lazy.o
+fresh rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --cfg lookup --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=8 --out-dir lookup8
+fresh rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --cfg lookup --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Ccodegen-units=16 --out-dir lookup16
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+Capstone 5.0.7
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fresh compiler objects
+0x3cc80a0 sub 798 bytes, unwind equal
+0x3cc83c0 duration 994 bytes, unwind equal
+0x3ccfa20 time 1543 bytes, unwind equal
+0x3cd31a0 refs 940 bytes, unwind equal
+0x3cd5c20 flag 1552 bytes, unwind equal
+0x3ce9c80 spot8 933 bytes, unwind equal
+0x3cea900 leverage8 934 bytes, unwind equal
+0x3f189f0 window.o 419 bytes, unwind equal
+0x4da5d60 first/task.o 554 bytes, unwind equal
+0x4da64e0 lazy.o 505 bytes, unwind equal
+0x4da6ab0 first/writer.o 457 bytes, unwind equal
+0x4dcca20 lookup8 402 bytes, unwind equal
+10031 placed bytes, 130 operands, 14 entry pairs, 3 excluded CFA mismatches
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved compiler records
+0x3cc80a0 sub 798 bytes, unwind equal
+0x3cc83c0 duration 994 bytes, unwind equal
+0x3ccfa20 time 1543 bytes, unwind equal
+0x3cd31a0 refs 940 bytes, unwind equal
+0x3cd5c20 flag 1552 bytes, unwind equal
+0x3ce9c80 spot8 933 bytes, unwind equal
+0x3cea900 leverage8 934 bytes, unwind equal
+0x3f189f0 window.o 419 bytes, unwind equal
+0x4da5d60 first/task.o 554 bytes, unwind equal
+0x4da64e0 lazy.o 505 bytes, unwind equal
+0x4da6ab0 first/writer.o 457 bytes, unwind equal
+0x4dcca20 lookup8 402 bytes, unwind equal
+10031 placed bytes, 130 operands, 14 entry pairs, 3 excluded CFA mismatches
+test_bad_field_addend (tests.test_foundation_entry_frames_115.EntryFrames.test_bad_field_addend) ... ok
+test_constructor_argument (tests.test_foundation_entry_frames_115.EntryFrames.test_constructor_argument) ... ok
+test_entry_buffer (tests.test_foundation_entry_frames_115.EntryFrames.test_entry_buffer) ... ok
+test_fixed_byte (tests.test_foundation_entry_frames_115.EntryFrames.test_fixed_byte) ... ok
+test_masked_padding_control (tests.test_foundation_entry_frames_115.EntryFrames.test_masked_padding_control) ... ok
+test_occupied_and_vacant_tags (tests.test_foundation_entry_frames_115.EntryFrames.test_occupied_and_vacant_tags) ... ok
+test_other_flag_cleanup (tests.test_foundation_entry_frames_115.EntryFrames.test_other_flag_cleanup) ... ok
+test_packet (tests.test_foundation_entry_frames_115.EntryFrames.test_packet) ... ok
+test_padded_frame_not_admitted (tests.test_foundation_entry_frames_115.EntryFrames.test_padded_frame_not_admitted) ... ok
+test_restore_high_half (tests.test_foundation_entry_frames_115.EntryFrames.test_restore_high_half) ... ok
+test_wrong_consumer (tests.test_foundation_entry_frames_115.EntryFrames.test_wrong_consumer) ... ok
+test_wrong_digest (tests.test_foundation_entry_frames_115.EntryFrames.test_wrong_digest) ... ok
+test_compiled_record_ledgers_are_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_compiled_record_ledgers_are_imported) ... ok
+test_exclude_respellings_still_exclude_the_sweep (tests.test_unwind_registry_115.TestUnwindRegistry115.test_exclude_respellings_still_exclude_the_sweep) ... ok
+test_import_and_summary (tests.test_unwind_registry_115.TestUnwindRegistry115.test_import_and_summary) ... ok
+test_negative_controls (tests.test_unwind_registry_115.TestUnwindRegistry115.test_negative_controls) ... ok
+test_sweep_cfa_and_table_verdict_is_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_sweep_cfa_and_table_verdict_is_imported) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 7.997s
+
+OK

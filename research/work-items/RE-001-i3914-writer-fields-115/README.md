@@ -195,3 +195,57 @@ python3 -B "$p/oracle.py" "$d"
 python3 -B "$p/oracle.py" | diff - "$p/oracle.log"
 python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
 ~~~
+
+## UniqueKeyState and ValueState writer paths, RE-001 #3914
+
+The earlier vote-frame comparison found two 735-byte header helpers
+with three fixed differences each. Rebuilding the batch-31 vote model
+with vendored rmp 0.8.14 and a 12-unit consumer matches the two complete
+helpers at 0x57ce100 and 0x57ceba0, including the marker comparisons.
+The 16-unit Cargo build matches the 713-byte pairs at 0x25e7670 and
+0x25e7940, and 0x3d4f6d0 and 0x3d50270. A matching map header selects
+one compiler instance where the alternative has a 307-byte helper.
+These are separate build contexts. They do not identify an upstream
+dependency version uniquely.
+
+Three 630-byte callers still admit three choices each. The 12-unit
+build instantiates UniqueKeyState with a unit key and three different
+ValueState layouts. At displacement +571 it enters a 1,572-byte
+collector. The collector's +945 reference leads to the direct writer.
+The +588 reference leads to a pair serializer whose +313 reference
+selects the writer used when buffering an unknown-length sequence.
+On #115 the collector has a different extent and the equivalent paths
+have different offsets. The direct calls and tail jumps in map-paths.tsv
+give the following endpoints.
+
+| Caller | Direct | Buffered | Layout model |
+| --- | --- | --- | --- |
+| 0x536d0f0 | 0x5366d20 | 0x53669c0 | B20, B20 |
+| 0x536deb0 | 0x5366180 | 0x5368ac0 | B104, B72 |
+| 0x536f000 | 0x53685f0 | 0x53697e0 | B32, NoVoter |
+
+Both endpoint functions match in fixed code and frame for one choice
+per row. Crossing choices gives 12 extent failures. The names describe
+layout stand-ins. The batch-31 label B32 for the outer value is unsafe
+to interpret as a recovered type. Its own driver instantiates the unit
+case. The intermediate collectors, key semantics and exact source types
+remain open.
+
+The comparison covers 36 writers from RE-008-node115-consensus-identity-batch-31
+and four additional copies at 0x36799d0, 0x5366180, 0x5369540 and
+0x5369f10. Each copy gets its own reference checks. Across 26,583 bytes,
+25,089 agree raw and all 24,943 fixed bytes agree excluding four bytes
+per compiler relocation. All 122 previously unrecorded operands match
+their compiled literals. Of 288 code references, 125 match in fixed code
+and frame including 93 header references. Another 161 have unequal
+extents. Both 1,131-byte collectors at 0x22158f0 and 0x22583b0 have
+174 fixed differences, listed in map-edges.tsv. No additional window
+credit or gate change.
+
+```sh
+p=research/work-items/RE-001-i3914-writer-fields-115
+d=$(mktemp -d work/maps.XXXXXXXX)
+bash "$p/map_build.sh" "$d"
+python3 -B "$p/maps.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
+```
