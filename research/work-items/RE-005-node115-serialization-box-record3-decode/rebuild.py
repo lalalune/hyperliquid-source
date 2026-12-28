@@ -84,9 +84,9 @@ def build(_deps=None, extra_env=None, inline_array=False):
         shutil.copytree(HERE / "harness", tmp / "ws")
         if inline_array:
             main = tmp / "ws/app/src/main.rs"
-            src = main.read_text()
+            src = main.read_text(encoding="utf-8")
             check(src.count(ARR) == 1, "array decode anchor")
-            main.write_text(src.replace(ARR, INLINE))
+            main.write_text(src.replace(ARR, INLINE), encoding="utf-8")
         env = dict(os.environ, RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0",
                    CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16")
         env.update(extra_env or {})
@@ -154,7 +154,7 @@ def main():
             check(c is None or not c["relocation_qualified"], label + " control unexpectedly matches")
         return
     if a.check:
-        rec = json.loads(rp.read_text())["records"][0]
+        rec = json.loads(rp.read_text(encoding="utf-8"))["records"][0]
         body = bp.read_bytes()
         check(sha(body) == rec["body_sha256"], "bodies.bin digest")
         rep = report(rec["compiled_symbol"], body, [{k: r[k] for k in ("offset", "width", "kind", "addend", "symbol")}
@@ -166,11 +166,11 @@ def main():
         name, body, rel = build(a.jemalloc_deps)
         rep = report(name, body, rel, tgt)
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + "\n")
+            rp.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
             bp.write_bytes(body)
             print("WROTE records.json bodies.bin")
         else:
-            check(json.loads(rp.read_text()) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
+            check(json.loads(rp.read_text(encoding="utf-8")) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
     r = rep["records"][0]
     for f in r["relocations"]:
         print(f"  reloc +{f['offset']} kind {f['kind']} {f['symbol'] or '(local)'} -> node field points at {f['target_field_destination']}")
