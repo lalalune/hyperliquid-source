@@ -106,7 +106,7 @@ def rip_target(body, start, offset, prefix, length):
     if type(body) is not bytes or type(start) is not int or type(offset) is not int \
             or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes body/prefix and int start/offset/length')
-    if start < 0 or offset < 0 or length < len(prefix) + 4 or offset + length > len(body):
+    if start < 0 or offset < 0 or length != len(prefix) + 4 or offset + length > len(body):
         raise ValueError(f'instruction at {start + offset:#x} changed')
     if body[offset:offset + len(prefix)] != prefix:
         raise ValueError(f'instruction at {start + offset:#x} changed')
