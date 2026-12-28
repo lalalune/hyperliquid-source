@@ -160,8 +160,8 @@ if __name__ == '__main__':
     path = HERE/'caller.json'
     raw = json.dumps(first, indent=1)+'\n'
     if args.write:
-        path.write_text(raw)
-    require(path.read_text() == raw, 'record drift')
+        path.write_text(raw, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == raw, 'record drift')
     print(v.SHA, '0x44ad9e0 target 2367, probe 2373, unmatched, 471/543 aligned')
     print('13 direct, 6 GOT, 8 LSDA ranges, protected calls', len(first['node']['edges']))
     for r in first['helpers']:
