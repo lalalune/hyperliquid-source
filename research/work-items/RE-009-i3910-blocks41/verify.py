@@ -266,7 +266,7 @@ def receivers(target, insns, fields):
 def fixtures(proposal):
     files = {}
     for name in ("success", "native", "vectors"):
-        log = (HERE / f"{name}.log").read_text()
+        log = (HERE / f"{name}.log").read_text(encoding="utf-8")
         for h, path in re.findall(r"(?m)^([a-f0-9]{64})  (\S+)$", log):
             if path.startswith("src/node115-db/"):
                 if path.endswith(("Cargo.lock", "Cargo.toml")):
@@ -289,20 +289,20 @@ def fixtures(proposal):
     require(files["current.txt"] == files["pinned.txt"], "native disagreement")
     require(sum(k.startswith("src/node115-db/") and k.endswith(".rs") for k in files) == 3,
             "expected three Rust sources")
-    neg = (HERE / "negative.log").read_text()
+    neg = (HERE / "negative.log").read_text(encoding="utf-8")
     require("UnsupportedCompression(4)" in neg, "baseline must reject LZ4")
-    test = (proposal / DB / "tests/sst_lz4_block_reader.rs").read_text()
+    test = (proposal / DB / "tests/sst_lz4_block_reader.rs").read_text(encoding="utf-8")
     short = test[:test.index("fn footer(")] + test[test.index("#[test]"):test.index(
         "#[test]", test.index("#[test]")+1)]
     require(digest(short.encode()) in neg, "wrong baseline test")
     for key, passed in [("full", 201), ("success", 11)]:
-        log = (HERE / f"{key}.log").read_text()
+        log = (HERE / f"{key}.log").read_text(encoding="utf-8")
         n = re.findall(r"(?m)^test result: ok\. (\d+) passed; 0 failed;", log)
         require(sum(map(int, n)) == passed, key)
-    require((HERE / "vectors.log").read_text().count("PASS 4680 blocks, 25113244 decoded bytes") == 2,
+    require((HERE / "vectors.log").read_text(encoding="utf-8").count("PASS 4680 blocks, 25113244 decoded bytes") == 2,
             "vector logs")
     options = WI / "RE-009-i3910-option-audit/native.log"
-    defaults = options.read_text()
+    defaults = options.read_text(encoding="utf-8")
     for shard in ("Exchange", "Rpc", "EvmState"):
         require(f"persisted {shard} only=default mode=snappy bottom=inherit " in defaults, shard)
         section = defaults.split(f"persisted {shard} ", 1)[1].split(f"verified {shard} ", 1)[0]
@@ -310,8 +310,8 @@ def fixtures(proposal):
     files[str(options)] = digest(options.read_bytes())
     refresh = options.with_name("refresh.log")
     for lib in ["librocksdb.a", "libsnappy.a"]:
-        line, = [s for s in refresh.read_text().splitlines() if s.endswith("  "+lib)]
-        require(line in (HERE / "native.log").read_text().splitlines(), lib)
+        line, = [s for s in refresh.read_text(encoding="utf-8").splitlines() if s.endswith("  "+lib)]
+        require(line in (HERE / "native.log").read_text(encoding="utf-8").splitlines(), lib)
     files[str(refresh)] = digest(refresh.read_bytes())
     return files
 
@@ -330,9 +330,9 @@ def main():
                   fixture_sources=fixtures(args.proposal))
     out = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.export:
-        args.export.write_text(out)
+        args.export.write_text(out, encoding="utf-8")
     else:
-        require((HERE / "records.json").read_text() == out, "record drift")
+        require((HERE / "records.json").read_text(encoding="utf-8") == out, "record drift")
     print("Linux x86-64 node #115", TARGET)
     print("Capstone", capstone.__version__)
     print(len(spans), "source-backed FDEs,", sum(s["size"] for s in spans.values()), "bytes")
