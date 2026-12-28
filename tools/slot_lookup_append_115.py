@@ -86,6 +86,9 @@ model guard errors, not native behaviors: the native code divides,
 dereferences or reads those locations without a check.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 KEY_MASK = 0x3FFFFFFFFFFFFFFF
@@ -137,6 +140,30 @@ def make_element(key=0, lo=0, hi=0, ref=0, flag=0):
     }
 
 
+def _maker_list(value, name):
+    # Makers build the documented plain lists: converting a
+    # tuple/str/dict spelling here would launder it past the
+    # exact-list checks in the lookup itself.
+    if value is None:
+        return []
+    if type(value) is not list:
+        raise SlotLookupError("%s must be an exact list" % name)
+    return list(value)
+
+
+def _maker_table(value, name):
+    if value is None:
+        return {}
+    if type(value) is not dict:
+        raise SlotLookupError("%s must be an exact dict" % name)
+    out = {}
+    for bucket, chain in value.items():
+        if type(chain) is not list:
+            raise SlotLookupError("%s chain must be an exact list" % name)
+        out[bucket] = list(chain)
+    return out
+
+
 def make_slot(mode1=0, chain1=None, table1=None, count1=0,
               mode2=0, table2=None, count2=0, list2=None):
     """Build a slot dict in the layout above.
@@ -151,13 +178,13 @@ def make_slot(mode1=0, chain1=None, table1=None, count1=0,
     """
     return {
         "mode1": _u64(mode1),
-        "chain1": list(chain1) if chain1 is not None else [],
-        "table1": dict(table1) if table1 is not None else {},
+        "chain1": _maker_list(chain1, "chain1"),
+        "table1": _maker_table(table1, "table1"),
         "count1": _u64(count1),
         "mode2": _u64(mode2),
-        "table2": dict(table2) if table2 is not None else {},
+        "table2": _maker_table(table2, "table2"),
         "count2": _u64(count2),
-        "list2": list(list2) if list2 is not None else [],
+        "list2": _maker_list(list2, "list2"),
     }
 
 
@@ -165,7 +192,9 @@ def make_group(items=None, cap=None):
     """Build a group: items are the element dicts already stored, in
     cursor order; cap is the capacity end (number of element slots).
     """
-    items = list(items) if items is not None else []
+    items = _maker_list(items, "group items")
+    if cap is not None and type(cap) is not int:
+        raise SlotLookupError("group capacity must be an integer")
     return {"items": items, "cap": len(items) if cap is None else cap}
 
 
@@ -175,7 +204,7 @@ def make_accumulator(groups=None):
         "fb0": 0,
         "fb8": 0,
         "fc0": 0,
-        "groups": list(groups) if groups is not None else [],
+        "groups": _maker_list(groups, "groups"),
     }
 
 
@@ -278,7 +307,26 @@ def _bucket_chain(table, bucket, name):
         if type(key) is int:
             if key == bucket:
                 found = chain
-        elif hash(key) == hash(bucket) and key == bucket:
+            continue
+        # Only builtin numeric spellings can alias a bucket;
+        # compare through the base type so a subclass __eq__
+        # (or an arbitrary key's __hash__/__eq__) is never
+        # invoked -- it could mutate the accumulator/element
+        # before the guard error, or raise raw.  Any other
+        # key is not a bucket index and stays unread.
+        if isinstance(key, int):
+            alias = int.__eq__(key, bucket)
+        elif isinstance(key, float):
+            alias = float.__eq__(key, bucket)
+        elif isinstance(key, complex):
+            alias = complex.__eq__(key, bucket)
+        elif isinstance(key, Decimal):
+            alias = Decimal.__eq__(key, bucket)
+        elif isinstance(key, Fraction):
+            alias = Fraction.__eq__(key, bucket)
+        else:
+            continue
+        if alias:
             raise SlotLookupError(
                 "%s bucket key is not an exact integer" % name)
     return found
