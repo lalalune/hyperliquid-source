@@ -563,12 +563,14 @@ class AlignedBuffer:
     size / contents (allocation addresses are not modelled)."""
 
     def __init__(self, alignment, capacity=0, cursize=0, data=b""):
-        assert alignment > 0 and (alignment & (alignment - 1)) == 0
+        if not (alignment > 0 and (alignment & (alignment - 1)) == 0):
+            raise AssertionError
         self.alignment = alignment
         self.capacity = capacity
         self.cursize = cursize
         self.data = bytearray(data[:cursize])
-        assert len(self.data) == cursize and cursize <= capacity
+        if not (len(self.data) == cursize and cursize <= capacity):
+            raise AssertionError
 
     def remaining(self):
         return self.capacity - self.cursize
@@ -638,7 +640,8 @@ class AlignedBuffer:
         total = roundup(self.cursize, self.alignment)
         pad = total - self.cursize
         if pad > 0:
-            assert self.cursize + pad <= self.capacity
+            if not (self.cursize + pad <= self.capacity):
+                raise AssertionError
             if len(self.data) < total:
                 self.data.extend(b"\x00" * (total - len(self.data)))
             self.data[self.cursize:total] = bytes([padding]) * pad
@@ -1491,7 +1494,8 @@ def _fde_body_hashes():
     bindings group pins them; the packet's gen_records.py is the
     authority, this is a cross-check)."""
     data = open(_bin_path(), "rb").read()
-    assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
+    if not (hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256):
+        raise AssertionError
     out = {}
     for start, end, key in ((APPEND_ADDR, APPEND_FDE_END, "append"),
                             (COLD_ADDR, COLD_FDE_END, "cold")):
@@ -1662,7 +1666,8 @@ def generate_cases(seed=115):
     cases.extend(_gen_growth(rng))
     cases.extend(_gen_write_paths(rng))
     cases.extend(_gen_bindings(rng))
-    assert len(cases) == 2400, len(cases)
+    if not (len(cases) == 2400):
+        raise AssertionError(len(cases))
     return cases
 
 
@@ -1781,7 +1786,8 @@ def verify_cases(path=None):
     total = 0
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t")
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
@@ -1834,8 +1840,8 @@ def live_engine_check():
         def _check_real(self):
             os.lseek(self.fd, 0, os.SEEK_SET)
             real = os.read(self.fd, self.real_len + 4096)
-            assert real == bytes(self.image), (
-                "real file diverged from model image: %d vs %d bytes"
+            if not (real == bytes(self.image)):
+                raise AssertionError("real file diverged from model image: %d vs %d bytes"
                 % (len(real), len(self.image)))
 
         def close(self):
@@ -1852,13 +1858,17 @@ def live_engine_check():
         for chunk in (b"hello wal", b"second record bytes",
                       b"x" * 5000, b"tail"):
             s = append(state, chunk, crc32c_value(chunk), IO_TOTAL)
-            assert s.is_ok(), s
+            if not (s.is_ok()):
+                raise AssertionError(s)
             total += len(chunk)
         # The buffer still holds the bytes (no flush yet); flush now.
         s = _flush_oracle(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.filesize == total, (state.filesize, total)
-        assert len(f.image) == total
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.filesize == total):
+            raise AssertionError((state.filesize, total))
+        if not (len(f.image) == total):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "buffered_appends",
                               "bytes": total, "ok": True})
@@ -1873,9 +1883,11 @@ def live_engine_check():
         for chunk in (b"A" * 4096, b"B" * 4096, b"C" * 100):
             crc = crc32c_value(chunk)
             s = append(state, chunk, crc, IO_HIGH)
-            assert s.is_ok(), s
+            if not (s.is_ok()):
+                raise AssertionError(s)
             total += len(chunk)
-        assert state.filesize == total
+        if not (state.filesize == total):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "direct_io_appends",
                               "bytes": total, "ok": True})
@@ -1886,9 +1898,12 @@ def live_engine_check():
         state = WriterState(file=f, buf=AlignedBuffer(4096, 4096, 0),
                             max_buffer_size=65536, seen_error=True)
         s = append(state, b"data", 0, IO_TOTAL)
-        assert not s.is_ok() and s.code == 5, s
-        assert s.summary()["state"] == 1
-        assert len(f.image) == 0 and state.filesize == 0
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (s.summary()["state"] == 1):
+            raise AssertionError
+        if not (len(f.image) == 0 and state.filesize == 0):
+            raise AssertionError
         report["legs"].append({"leg": "seen_error_gate", "ok": True})
         f.close()
         report["ok"] = True
