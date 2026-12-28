@@ -22,6 +22,37 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -1905,9 +1936,9 @@ def analyse(data, patches=None, vectors=all_vectors, controls=True):
 def row_text(group, s, got, index):
     cells = got['cells']
     digest = hashlib.sha256(repr(sorted(cells.items())).encode()).hexdigest()[:12]
-    return '\t'.join(str(v) for v in (index, group, s['fn'] if group in ('credit', 'ext') else 'dist', s['key'],
+    return _join_tsv_strict('\t', (str(v) for v in (index, group, s['fn'] if group in ('credit', 'ext') else 'dist', s['key'],
                                       s['sec'], len(s['elems']), got['status'], len(got['hooks']),
-                                      len(got['touch']), digest))
+                                      len(got['touch']), digest)))
 
 
 def write(out, result, img, insns, rows, ctl):
