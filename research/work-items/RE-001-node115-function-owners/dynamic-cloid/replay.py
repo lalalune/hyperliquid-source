@@ -15,7 +15,7 @@ prior = Path(__file__).resolve().parents[1] / "cloid-field-keys"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     evidence = runpy.run_path(str(prior / "replay.py"))
-assert log.getvalue() == (prior / "edges.log").read_text()
+assert log.getvalue() == (prior / "edges.log").read_text(encoding="utf-8")
 image, frames, windows, sha = (evidence[k] for k in ("image", "frames", "windows", "sha"))
 print("node115", sha(image), "caller/formatter replay OK", sha(log.getvalue().encode()))
 start = 0x260e230
