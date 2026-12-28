@@ -61,7 +61,10 @@ def _exact_shape(value, kind, name, allowed=None):
 
 def _s32(value):
     """Wrap an integer to signed 32-bit, as the binary's count load does."""
-    value = _exact_int(value, "count") & 0xFFFFFFFF
+    value = _exact_int(value, "count")
+    if not -(1 << 31) <= value < (1 << 32):
+        raise ValueError("count must be an exact integer in native width")
+    value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -85,7 +88,10 @@ def aggregate_sum(obj):
     for group in groups[:count]:
         _exact_shape(group, list, "group")
         for value in group:
-            total = (total + _exact_int(value, "element value")) & MASK64
+            value = _exact_int(value, "element value")
+            if not -(1 << 63) <= value <= MASK64:
+                raise ValueError("element value must be an exact integer in native width")
+            total = (total + value) & MASK64
     return total
 
 
