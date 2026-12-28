@@ -5,6 +5,18 @@ Linux x86-64 node #115, SHA-256
 Component `abci`. Base [041840c8b](https://github.com/lalalune/hyperliquid-source/commit/041840c8b72c7684e811fa7f2f22db0c972db2e3).
 Target addresses are ELF VAs. Compiler locations are section offsets.
 
+## New comparison with both history transfers
+
+The [selector and maintenance comparison](layout.md) retains the
+two experiments below. A third Rust projection is 48 bytes short.
+A separate compiler-assisted schedule produces 8,099 bytes with
+7,328 raw equal and all 7,303 outside compiler fields equal. All
+27 exception regions and the call-frame program agree. The build
+also reaches the maintenance thread and storage owner destructors
+through its own symbols. The [wider table](functions.tsv) includes
+22 differing bodies. This is an unplaced comparison. The registry
+and all acceptance gates stay unchanged.
+
 ## Which calls have the same exception coverage?
 
 The [registered candidate](../RE-009-i3923-catchup-selector-115/README.md)

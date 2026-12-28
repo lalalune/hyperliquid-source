@@ -252,15 +252,23 @@ def controls(target, data):
     rejected("deallocation action", sample, "reverse call table")
 
 
+def manifest():
+    files = [
+        "README.md", "compare.py", "compiler.json", "functions.tsv", "layout.json", "layout.md",
+        "layout_backend.py", "layout_build.py", "layout_check.py", "layout_owners.py", "layout_refs.py",
+        "layout_schedule.py", "offline.log", "operands.tsv", "records.json",
+    ]
+    manifest = "".join(f"{sha((HERE / name).read_bytes())}  {name}\n" for name in files)
+    need((HERE / "MANIFEST.sha256").read_bytes() == manifest.encode(), "evidence manifest")
+
+
 def packet():
     import argparse
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    files = ["README.md", "compare.py", "compiler.json", "offline.log", "records.json"]
-    manifest = "".join(f"{sha((HERE / name).read_bytes())}  {name}\n" for name in files)
-    need((HERE / "MANIFEST.sha256").read_bytes() == manifest.encode(), "evidence manifest")
+    manifest()
     data = json.loads((HERE / "compiler.json").read_bytes())
     if args.rebuild:
         for _ in range(2):
