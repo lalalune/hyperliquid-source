@@ -224,6 +224,20 @@ def simulate_write(capacity,current_length,source_length,events=None):
     boundary and is modelled only as the event, with the length
     unchanged across it (the method reloads the same length word
     after the call)."""
+    # The three words are qwords of one descriptor: capacity below
+    # the current length is no well-formed buffer (the native
+    # capacity-length subtraction wraps huge, so the grow branch
+    # is skipped and the copy lands past the allocation), and a
+    # negative/bool spelling is not a qword length at all. Refuse
+    # before recording any grow/copy event.
+    if any(type(v) is not int for v in
+           (capacity,current_length,source_length)) \
+            or not 0<=current_length<=capacity<=(1<<64)-1 \
+            or not 0<=source_length \
+            or current_length+source_length>(1<<64)-1:
+        raise ValueError('simulate_write requires exact qword '
+                         'capacity >= current length and a '
+                         'non-negative source length')
     length=current_length
     if source_length>capacity-length:
         if events is not None:
