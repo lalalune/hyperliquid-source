@@ -49,6 +49,8 @@ class TestFoundationI3906BtreeSpecFromIterPair(unittest.TestCase):
         cls.bodies = BODIES_PATH.read_bytes()
 
     def test_manifest_and_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-btree-spec-from-iter-pair/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/driver/Cargo.toml', 'probe/driver/src/main.rs', 'probe/iter_probe/Cargo.toml', 'probe/iter_probe/src/lib.rs', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(MANIFEST_PATH)
         self.assertGreaterEqual(len(entries), 10)
         listed = set()
