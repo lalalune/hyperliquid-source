@@ -137,10 +137,16 @@ def collect(artifact, packet, objdump):
         raise ValueError("Use an explicit installed GNU objdump executable")
     version=subprocess.check_output([str(objdump),"--version"],timeout=10).decode()
     if "GNU objdump" not in version: raise ValueError("GNU objdump required")
-    packet.mkdir(parents=True,exist_ok=False)
     # A relative artifact argument preserves unredacted original stdout
     # without publishing this operator's absolute filesystem path.
-    relative=artifact.resolve().relative_to(ROOT.resolve())
+    # Resolve it before creating the packet: an artifact outside ROOT
+    # used to fail here after packet.mkdir, leaving an empty packet
+    # directory that then blocked every retry with FileExistsError.
+    try:
+        relative=artifact.resolve().relative_to(ROOT.resolve())
+    except ValueError:
+        raise ValueError("Artifact must be inside the repository root") from None
+    packet.mkdir(parents=True,exist_ok=False)
     import capstone
     for label,start,end,_ in FUNCTIONS:
         rows=decoded(data,secs,start,end)
