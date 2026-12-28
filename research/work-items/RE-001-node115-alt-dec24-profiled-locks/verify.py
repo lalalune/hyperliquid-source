@@ -21,7 +21,7 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
 SHARD = ROOT / 'research/byte-windows/fp-foundation-alt-dec24-profiled-locks.json'
 REL = HERE.relative_to(ROOT).as_posix()
-CASES = json.loads((HERE / 'cases.json').read_text())
+CASES = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 
 
 def need(ok, *what):
@@ -229,7 +229,7 @@ def build(out):
 
 
 def rebuild():
-    need('registry+' not in (HERE / 'harness/Cargo.lock').read_text(), 'registry dependency')
+    need('registry+' not in (HERE / 'harness/Cargo.lock').read_text(encoding="utf-8"), 'registry dependency')
     (ROOT / 'work').mkdir(exist_ok=True)
     with ThreadPoolExecutor(2) as pool:
         first, second = pool.map(build, [ROOT / 'work'] * 2)
@@ -238,7 +238,7 @@ def rebuild():
 
 
 def load():
-    rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    rec, blob = json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
@@ -319,14 +319,14 @@ def main():
             blob += f['body']
         doc = json.dumps(dict(target_sha256=SHA, models=models), indent=1) + '\n'
         if '--write' in sys.argv:
-            (HERE / 'records.json').write_text(doc)
+            (HERE / 'records.json').write_text(doc, encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
-            SHARD.write_text(json.dumps(shard(json.loads(doc)), indent=1) + '\n')
+            SHARD.write_text(json.dumps(shard(json.loads(doc)), indent=1) + '\n', encoding="utf-8")
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
         print('two clean offline builds agree;', len(models), 'bodies equal to bodies.bin')
     rec, fs = load()
     replay(node, rec, fs)
-    need(json.loads(SHARD.read_text()) == shard(rec), 'shard')
+    need(json.loads(SHARD.read_text(encoding="utf-8")) == shard(rec), 'shard')
     for m in rec['models']:
         print(m['address'], m['bytes'], 'bytes', m['raw_equal'], 'raw equal', len(m['fields']), 'fields', len(m['lsda']) // 2, 'lsda')
     print('verified', len(rec['models']), 'functions', sum(m['bytes'] for m in rec['models']), 'bytes')
