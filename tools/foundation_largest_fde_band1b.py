@@ -23,6 +23,27 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 TARGET_REL = Path('artifacts') / 'node' / '115' / 'hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -396,7 +417,7 @@ def parse_fde(body, rec_start, body_start, sec_va, cie, cie_off):
     _exact_qword(sec_va, '.eh_frame address')
     assert type(cie) is dict, 'CIE is not a record'
     assert len(body) >= 4, 'truncated FDE'
-    assert int.from_bytes(body[0:4], 'little') == body_start - cie_off, \
+    assert _int_from_bytes_strict(body[0:4], 'little', _expected_width=(4)) == body_start - cie_off, \
         'FDE CIE pointer does not name its CIE'
     encoding = cie.get('fde_encoding')
     assert encoding is not None, 'CIE without an FDE pointer encoding'
@@ -448,7 +469,7 @@ def _record_body(section_bytes, offset, what):
     assert offset % 4 == 0, what + ' record is not 4-byte aligned'
     assert 0 <= offset and offset + 4 <= len(section_bytes), \
         what + ' record header outside .eh_frame'
-    length = int.from_bytes(section_bytes[offset:offset + 4], 'little')
+    length = _int_from_bytes_strict(section_bytes[offset:offset + 4], 'little', _expected_width=(4))
     assert length != 0xFFFFFFFF, 'DWARF64 ' + what + ' record is unsupported'
     assert length >= 4 and length % 4 == 0, \
         'unsupported ' + what + ' record length {}'.format(length)
@@ -466,7 +487,7 @@ def parse_eh_frame(section_bytes, section_va):
     total = len(section_bytes)
     while pos + 4 <= total:
         rec_start = pos
-        length = int.from_bytes(section_bytes[pos:pos + 4], 'little')
+        length = _int_from_bytes_strict(section_bytes[pos:pos + 4], 'little', _expected_width=(4))
         if length == 0:
             assert not any(section_bytes[pos:]), \
                 'non-zero bytes after the .eh_frame terminator'
@@ -474,7 +495,7 @@ def parse_eh_frame(section_bytes, section_va):
             break
         body, length = _record_body(section_bytes, rec_start, '.eh_frame')
         body_start = rec_start + 4
-        cie_ptr = int.from_bytes(body[0:4], 'little')
+        cie_ptr = _int_from_bytes_strict(body[0:4], 'little', _expected_width=(4))
         if cie_ptr == 0:
             assert rec_start not in cies, 'duplicate CIE record'
             cies[rec_start] = parse_cie(body)
@@ -495,7 +516,7 @@ def parse_record_at(section_bytes, section_va, cies, offset):
     _exact_int(offset, 'record offset')
     assert type(cies) is dict, 'CIE table is not a record'
     body, length = _record_body(section_bytes, offset, 'record')
-    cie_ptr = int.from_bytes(body[0:4], 'little')
+    cie_ptr = _int_from_bytes_strict(body[0:4], 'little', _expected_width=(4))
     assert cie_ptr != 0, 'record at 0x{:x} is a CIE, not an FDE'.format(offset)
     cie_off = offset + 4 - cie_ptr
     assert 0 <= cie_off < offset and cie_off in cies, \
