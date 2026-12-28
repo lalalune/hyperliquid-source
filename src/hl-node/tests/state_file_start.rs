@@ -730,3 +730,105 @@ fn named_spot_metadata_and_pair_visibility_survive_a_restart() {
         server.stop();
     }
 }
+
+#[test]
+fn named_interest_history_survives_restart_and_preserves_absence() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use node115_abci::state::named_checkpoint_typed::spot_clearing::{Day, metadata::Aqav2DayHistory};
+    use node115_abci::state::state_maps::Wei;
+    use node115_abci::state::state_trackers::Float;
+    use std::sync::{Arc, RwLock};
+
+    const BODIES: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-interest-reply/bodies.tsv"
+    );
+    const NAMED: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-named-spot-meta/interest.tsv"
+    );
+    let day = |date: &str, supply, rate: f64, interest, active| {
+        (Day::parse(date).unwrap(), Aqav2DayHistory {
+            s: Wei(supply), r: Float(rate.to_bits()), i: Wei(interest), a: active,
+        })
+    };
+    for case in ["example", "empty", "rounding", "pair", "ring-20", "ring-21",
+                 "ring-64", "tree-65", "changed", "named", "disabled", "utd", "tto", "outcome", "bad-token"] {
+        let dir = Dir::new(&format!("interest-{case}"));
+        let mut state = decode_named_checkpoint(ORDERS).unwrap();
+        let meta = &mut state.locus.scl.meta;
+        let mut info = meta.ta2.remove(&1).unwrap();
+        let precision = &mut meta.token_infos[1].spec.wei_decimals.0;
+        let original = *precision;
+        *precision = 6;
+        info.history = match case {
+            "empty" => Default::default(),
+            "rounding" => {
+                *precision = 25;
+                [day("2024-02-29", 1_500_000_000_000_000, 0.04, 500_000_000_000_000, true)].into()
+            }
+            "pair" => [
+                day("2024-03-01", 19, 0.25, 42, true),
+                day("2024-02-29", 2_000_000, 0.125, 300, false),
+            ].into(),
+            name @ ("ring-20" | "ring-21" | "ring-64" | "tree-65") => {
+                *precision = 8;
+                let n: u32 = name.split_once('-').unwrap().1.parse().unwrap();
+                (0..n).rev().map(|i| {
+                    let date = chrono::NaiveDate::from_yo_opt(2024, i + 1).unwrap();
+                    day(&date.to_string(), i.into(), 0.125, 2 * u64::from(i), i % 2 == 1)
+                }).collect()
+            }
+            "named" | "disabled" | "utd" | "tto" | "outcome" | "bad-token" => {
+                *precision = original;
+                info.history
+            }
+            _ => [day("2024-03-09", 5_000_000_000_000, 0.045, 616_430_000, true)].into(),
+        };
+        let token = if case == "bad-token" { 9 } else { 1 };
+        match case {
+            "disabled" => info.ie = false,
+            "utd" => { meta.outr.utd.insert(1); }
+            "tto" | "outcome" => {
+                meta.outr.tto.0 = vec![(1, 1)];
+                if case == "outcome" {
+                    let alt = decode_named_checkpoint(include_bytes!(
+                        "../../../research/work-items/RE-009-node115-abci-named-checkpoint/alternate.rmp"
+                    )).unwrap();
+                    meta.outr.ots = alt.locus.scl.meta.outr.ots;
+                    meta.outr.ots.0[0].0 = 1;
+                    meta.outr.ots.0[0].1.sides.0.token = 1;
+                }
+            }
+            _ => {}
+        }
+        meta.ta2.insert(token, info);
+        let bytes = state.encode().unwrap();
+        dir.file(&bytes);
+        drop(dir.open().unwrap());
+        let engine = dir.open().unwrap();
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+        let request = |n: u64| {
+            let body = format!(r#"{{"type":"aqav2InterestHistory","token":{n}}}"#);
+            http_post(server.local_addr(), "/info", &body).unwrap()
+        };
+        if case == "changed" {
+            fs::write(dir.data().join(START_FILE), ORDERS).unwrap();
+            assert_eq!(request(1).status_code, 500);
+            fs::write(dir.data().join(START_FILE), &bytes).unwrap();
+        }
+        let reply = request(token);
+        let key = if case == "changed" { "example" } else { case };
+        let expected = NAMED.lines().chain(BODIES.lines()).filter_map(|line| line.split_once('\t'))
+            .find_map(|(k, body)| (k == key).then_some(body)).unwrap();
+        assert_eq!(reply.status_code, 200, "{case}");
+        assert_eq!(reply.body, expected, "{case}");
+        let absent = request(0);
+        assert_eq!(absent.status_code, 200);
+        assert_eq!(absent.body, "null");
+        server.stop();
+    }
+}

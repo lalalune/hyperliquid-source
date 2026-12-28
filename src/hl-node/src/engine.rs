@@ -606,7 +606,7 @@ pub struct NodeEngine {
     db_home: DbHome,
     /// Derived lazily from the digest-checked start file. The engine cannot
     /// change token metadata after a file start. A restore gets a fresh cache.
-    pub(crate) named_spot_meta: std::sync::OnceLock<[String; 2]>,
+    pub(crate) named_spot_meta: std::sync::OnceLock<crate::state_start::NamedSpot>,
     /// Absent while blocks are replayed on a detached engine.
     evm_kv_store: Option<Box<dyn ShardKvStore>>,
     /// Live native RocksDB `Exchange` shard mirror (absent on detached/inspect engines).

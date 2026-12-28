@@ -106,3 +106,50 @@ timeouts, it passed three isolated runs and all three repetitions of
 the 13-test set. The original failure remains unexplained. A separate
 local merge with the five PR heads in the log passed 596 library and
 22 integration tests.
+
+## Interest from the same named spot state
+
+The earlier handler assumed an empty interest store because the local
+engine refuses the action that adds records. A named file already carries
+`scl.meta.ta2`. At 5a9e3cb53 the first populated HTTP regression returned
+`null` after restart. The path now shares the digest-checked metadata cache.
+It keeps the stored dates, values and precision of eligible histories.
+A missing market listing cannot erase unrelated daily records. The
+file-start engine still refuses the actions that could change this store.
+
+[interest.py](interest.py) feeds named states through the same reader
+and expanded writer as the market comparison. It then interprets the
+untimed read at 0x2a37270 with the reconstructed exchange, passing the
+result and its live allocations to selector 0x2f00c30. Tag 55 reaches
+0x2efbad0. The clock, allocator, byte operations and uncontended unlock
+are modeled. The [seven replies](interest.tsv) all have HTTP status 200.
+
+* An ordinary record and the same record with `ie` cleared return the
+  same January 2 row. An absent token record reaches lookup 0x24c9760
+  but skips projection 0x2343d20 and returns `null`.
+* 0x2a37390 rejects token 9 outside a two-token array before checking
+  its class. For a token in `outr.utd`, or linked by `outr.tto` with
+  or without the matching outcome, 0x3c07600 rejects the class. These
+  paths visit 0x29ec3c0 without consulting the record and return `null`.
+  Inverting the class branch only in the interpreter gives the excluded
+  token the normal history and hides the ordinary token.
+* The [day projection](../RE-012-i11361-interest-reply/README.md)
+  supplies additional exact bodies for a present empty history (`[]`),
+  two date orders, precision 25 and the 20/21 and 64/65 boundaries.
+  The HTTP regression reopens each directory. Replacing the start file
+  before first read causes a local error. Restoring it lets the same
+  engine retry. That local error is not attributed to #115.
+
+From the repository root, run the preceding metadata checks plus
+
+```sh
+p=research/work-items/RE-012-i11361-named-spot-meta
+unshare -Urn python3 -B "$p/interest.py"
+unshare -Urn bash -ec 'ip link set lo up
+  export TMPDIR=$(mktemp -d /dev/shm/interest-XXXXXX)
+  CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0 cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test state_file_start --test info_state --test core_info_replies --test wired_info_routes --test info_flags_115 -- --test-threads=2'
+```
+
+This checks stored history on synthetic states. Live accrual, retention,
+synchronization and general service readiness remain open. No acceptance
+gate change.

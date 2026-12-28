@@ -713,18 +713,78 @@ pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> R
 
 mod spot_meta;
 
-pub(crate) fn spot_metadata(engine: &NodeEngine, debug: bool) -> Result<String, String> {
+struct InterestHistory {
+    wei_decimals: u8,
+    days: BTreeMap<
+        node115_abci::state::named_checkpoint_typed::spot_clearing::Day,
+        node115_abci::state::named_checkpoint_typed::spot_clearing::metadata::Aqav2DayHistory,
+    >,
+}
+
+pub(crate) struct NamedSpot {
+    metadata: Result<[String; 2], String>,
+    histories: BTreeMap<u64, InterestHistory>,
+}
+
+fn named_spot(engine: &NodeEngine) -> Result<&NamedSpot, String> {
     let cache = &engine.named_spot_meta;
-    let index = usize::from(debug);
     if let Some(replies) = cache.get() {
-        return Ok(replies[index].clone());
+        return Ok(replies);
     }
-    // Read a digest-checked file once for both views. A failed read can
-    // be retried. The file-start path does not admit metadata changes.
+    // The file-start engine does not admit changes to these stores. Keep
+    // failed reads retryable, and let ta2 stand independently of spot listings.
     let state = original_state(engine, engine.data_dir()).map_err(|_| "spot metadata source unavailable")?;
-    let public = spot_meta::snapshot(&state, false)?.to_json(false);
-    let detailed = spot_meta::snapshot(&state, true)?.to_json(true);
-    Ok(cache.get_or_init(|| [public, detailed])[index].clone())
+    Ok(cache.get_or_init(|| {
+        let metadata = spot_meta::snapshot(&state, false).and_then(|public| {
+            let detailed = spot_meta::snapshot(&state, true)?;
+            Ok([public.to_json(false), detailed.to_json(true)])
+        });
+        let meta = state.locus.scl.meta;
+        // 0x2a37390 checks the token count, then 0x3c07600 rejects
+        // excluded and outcome-linked tokens before the history lookup.
+        let mut hidden = meta.outr.utd;
+        hidden.extend(meta.outr.tto.0.into_iter().map(|(token, _)| token));
+        let histories = meta.ta2.into_iter().filter_map(|(token, info)| {
+            let row = meta.token_infos.get(usize::try_from(token).ok()?)?;
+            if hidden.contains(&token) {
+                return None;
+            }
+            Some((token, InterestHistory {
+                wei_decimals: row.spec.wei_decimals.0,
+                days: info.history,
+            }))
+        }).collect();
+        NamedSpot { metadata, histories }
+    }))
+}
+
+pub(crate) fn spot_metadata(engine: &NodeEngine, debug: bool) -> Result<String, String> {
+    named_spot(engine)?.metadata.as_ref().map(|v| v[usize::from(debug)].clone()).map_err(Clone::clone)
+}
+
+// RE-012-i11361-interest-reply. 0x2a37270 selects the token before
+// 0x2343d20 applies its wei precision to supply and interest, not rate.
+pub(crate) fn interest_history(engine: &NodeEngine, token: u64) -> Result<String, String> {
+    use info_api::response::extended::{Aqav2InterestDay, aqav2_interest_history_json, aqav2_interest_rows};
+    use node115_base::date_time_display::Date;
+
+    let meta = named_spot(engine)?;
+    let Some(info) = meta.histories.get(&token) else {
+        return Ok(aqav2_interest_history_json(None));
+    };
+    let mut days = Vec::with_capacity(info.days.len());
+    for (day, row) in &info.days {
+        let at = unpack((day.packed(), 0, 0)).ok_or("invalid interest date")?;
+        let date = Date::new(at.year(), at.ordinal() as u16).ok_or("invalid interest day")?;
+        days.push(Aqav2InterestDay {
+            date,
+            usdc_supply_wei: row.s.0,
+            effective_rate: f64::from_bits(row.r.0),
+            interest_wei: row.i.0,
+            active: row.a,
+        });
+    }
+    Ok(aqav2_interest_history_json(Some(&aqav2_interest_rows(info.wei_decimals, &days))))
 }
 
 fn original_state(engine: &NodeEngine, data_dir: &Path) -> Result<NamedCheckpoint, String> {

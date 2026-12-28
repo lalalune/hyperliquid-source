@@ -137,13 +137,17 @@ def render(image):
     return "\n".join(lines) + "\n"
 
 
-if __name__ == "__main__":
-    files = [HERE / name for name in ("README.md", "offline.log", "replies.tsv", "verify.py")]
+def check_manifest():
+    files = [HERE / name for name in ("README.md", "interest.py", "interest.tsv", "offline.log", "replies.tsv", "verify.py")]
     manifest = "".join(
         f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(ROOT).as_posix()}\n"
         for f in files
     )
     need((HERE / "MANIFEST.sha256").read_bytes() == manifest.encode(), "evidence manifest")
+
+
+if __name__ == "__main__":
+    check_manifest()
     image = o.live.x.load_image(expected=SHA)
     data = render(image).encode()
     need((HERE / "replies.tsv").read_bytes() == data, "spotMeta replies")

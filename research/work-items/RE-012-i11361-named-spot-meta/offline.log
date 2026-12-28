@@ -100,3 +100,32 @@ test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
 test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
 test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+
+Interest follow-up. Linux x86-64, Rust 1.95.0, isolated loopback, offline.
+New regression on the 5a9e3cb53 implementation before wiring the store
+---- named_interest_history_survives_restart_and_preserves_absence stdout ----
+
+thread 'named_interest_history_survives_restart_and_preserves_absence' panicked at tests/state_file_start.rs:807:13:
+assertion `left == right` failed: example
+  left: "null"
+ right: "[[\"2024-03-09\",{\"usdcSupply\":\"5000000.0\",\"effectiveRate\":\"0.045\",\"interest\":\"616.43\",\"active\":true}]]"
+
+Named state, selector and branch controls, Linux Python 3.12
+named observed token 1 class/lookup/project/error 1 1 1 0 input db10d82fe39d0f03866a2fa0e1ea9ed60cc51c90b5a7fad99e3656f3a08df63c
+disabled observed token 1 class/lookup/project/error 1 1 1 0 input 9bdf2437a1f68f26ad2121d70346586477ec780b78c799a8d053760e46b038fd
+absent observed token 0 class/lookup/project/error 1 1 0 0 input db10d82fe39d0f03866a2fa0e1ea9ed60cc51c90b5a7fad99e3656f3a08df63c
+utd observed token 1 class/lookup/project/error 1 0 0 1 input 28eaffba25f31c6e14b1bab9d152381c1d2509796b6946fae1ec5b093e5c7237
+tto observed token 1 class/lookup/project/error 1 0 0 1 input 824423e3d21aca90c1f1c180bb054b04b37937b94ae5e9ba20db01b7dd3e4459
+outcome observed token 1 class/lookup/project/error 1 0 0 1 input 43e70e40ec76d591f77a252e2776867891f55fee5ece4a4d30589cf310aed3ba
+bad-token observed token 9 class/lookup/project/error 0 0 0 1 input 3fa19c950f32b076ec6d117d245323c9d340573c89a2145536347fcd997e0d22
+utd flipped token 1 class/lookup/project/error 1 1 1 0 input 28eaffba25f31c6e14b1bab9d152381c1d2509796b6946fae1ec5b093e5c7237
+named flipped token 1 class/lookup/project/error 1 0 0 1 input db10d82fe39d0f03866a2fa0e1ea9ed60cc51c90b5a7fad99e3656f3a08df63c
+
+Five integration suites on the corrected source, selected output
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test named_interest_history_survives_restart_and_preserves_absence ... ok
+test named_spot_metadata_and_pair_visibility_survive_a_restart ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
