@@ -1,4 +1,15 @@
 """Extract the selected node 115 configuration-to-command path from ELF bytes."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -627,7 +638,7 @@ def make_name_cases(data, secs, names):
         raise ValueError('changed entry byte shift')
     require(data, secs, 0x155f8e9, bytes.fromhex('48d3e8'))
     packed = struct.unpack('<Q', get(data, secs, 0x155f8e1, 8))[0]
-    by_word = {row['packed_word']: row for row in names}
+    by_word = strict_dict_comp(((row['packed_word']), (row)) for row in (names))
     if len(by_word) != 4:
         raise ValueError('ambiguous selected display words')
     result = []
@@ -664,7 +675,7 @@ def collect(data):
     fde_by_start = {}
     for fde in fdes:
         fde_by_start.setdefault(fde['start'], []).append(fde)
-    index_by_start = {e['start']: e for e in indexed}
+    index_by_start = strict_dict_comp(((e['start']), (e)) for e in (indexed))
     funcs, bodies = [], []
     for role, start, end in FUNCTIONS:
         fs = fde_by_start.get(start, [])
