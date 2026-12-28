@@ -34,6 +34,17 @@ starts from .eh_frame_hdr, a count of direct `call rel32` instructions in
 instructions of each matcher arm. The captured binary is not executed.
 objdump and readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -319,7 +330,7 @@ def callers(data):
     sec = text[0]
     body = data[sec['offset']:sec['offset'] + sec['size']]
     base = sec['address']
-    found = {f: [] for f in CALLERS}
+    found = strict_dict_comp(((f), ([])) for f in (CALLERS))
     pos = body.find(b'\xe8')
     while 0 <= pos <= len(body) - 5:
         target = base + pos + 5 + struct.unpack_from('<i', body, pos + 1)[0]
