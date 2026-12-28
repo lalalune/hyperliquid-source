@@ -59,10 +59,10 @@ def compile_model(src):
     ]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
         tmp = Path(td)
-        (tmp / "rpc.rs").write_text((B7 / "rpc.rs").read_text())
-        (tmp / "request_poll.rs").write_text(REQUEST_POLL.read_text())
-        (tmp / "harness.rs").write_text(src)
-        (tmp / "main.rs").write_text((B10 / "main.rs").read_text())
+        (tmp / "rpc.rs").write_text((B7 / "rpc.rs").read_text(encoding="utf-8"), encoding="utf-8")
+        (tmp / "request_poll.rs").write_text(REQUEST_POLL.read_text(encoding="utf-8"), encoding="utf-8")
+        (tmp / "harness.rs").write_text(src, encoding="utf-8")
+        (tmp / "main.rs").write_text((B10 / "main.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(
             ["rustc", "+1.95.0", "--edition=2021", "--crate-type=rlib", "--crate-name=bytes",
              "--cfg", "feature=\"std\"", "-O", "-C", "overflow-checks=yes", "-C", "codegen-units=16",
@@ -123,9 +123,9 @@ def source_tables(objects, names):
 
 
 def rebuild():
-    base, entry = (B10 / "harness.rs").read_text().split("pub fn entry()")
+    base, entry = (B10 / "harness.rs").read_text(encoding="utf-8").split("pub fn entry()")
     require("send_raw_tx::register as Register" in entry, "Batch 10 entry")
-    src = base + (HERE / "callback.rs").read_text()
+    src = base + (HERE / "callback.rs").read_text(encoding="utf-8")
     objects = compile_model(src)
     funcs = functions(objects)
     names = {va: f[0] for va, f in funcs.items()}
@@ -283,7 +283,7 @@ def main():
                symbols={str(k): v for k, v in names.items()}, tables={str(k): v for k, v in tables.items()},
                records=records)
     if args.write:
-        packet.write_text(json.dumps(doc, indent=2) + "\n")
+        packet.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         blob.write_bytes(bodies)
     require(doc == json.loads(packet.read_bytes()) and bodies == blob.read_bytes(), "packet drift")
     print(f"PASS {len(bodies)} B, {len(mapping)} distinct destinations, 0 non-relocation diffs, "
