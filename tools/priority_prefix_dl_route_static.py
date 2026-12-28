@@ -40,6 +40,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-dl-route'
@@ -185,7 +205,7 @@ def _pin(body,off,hexbytes,what,who):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(off) is not int or type(hexbytes) is not str or type(what) is not str or type(who) is not str:
         raise ValueError('_pin requires exact body/off/hexbytes/what/who')
-    want=bytes.fromhex(hexbytes)
+    want=_fromhex_strict(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{who} {what} changed')
 
@@ -213,7 +233,7 @@ def caller_boundary(data,key,spec,fdes):
     # displacement fields; the ff 15 gate names the shared slot and the E8
     # names this decoder's own alternate.
     lo,hi,hx=SITE2_WINDOW
-    want=bytearray(bytes.fromhex(hx));got=bytearray(body[lo:hi])
+    want=bytearray(_fromhex_strict(hx));got=bytearray(body[lo:hi])
     for mlo,mhi in SITE2_MASKS:
         want[mlo-lo:mhi-lo]=b'\0'*(mhi-mlo);got[mlo-lo:mhi-lo]=b'\0'*(mhi-mlo)
     if bytes(want)!=bytes(got):
@@ -331,7 +351,7 @@ def analyze(data):
               'helper_slot_fn':SLOTS['helper_first']}[name]
         if rela.get(slot)!=(8,a):
             raise ValueError(f'dl route {name} slot binding changed')
-    if read(data,PIECE_VA,len(bytes.fromhex(PIECE_HEX)))[1].hex()!=PIECE_HEX:
+    if read(data,PIECE_VA,len(_fromhex_strict(PIECE_HEX)))[1].hex()!=PIECE_HEX:
         raise ValueError('dl route message piece changed')
     # Reference census over the six FDE starts.
     targets={}
