@@ -161,7 +161,16 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         embedded_new = True
     else:
         try:
-            new_buckets = _allocate_buckets(new_count)
+            # Inline the allocation: resolving it through the
+            # module-level _allocate_buckets helper let a rebound
+            # helper waive the BadAlloc/BadArrayNewLength size
+            # thresholds (and the landing-pad restore below) and
+            # install an array of the wrong length.
+            if new_count >= (1 << 61):
+                raise BadArrayNewLength(new_count)
+            if new_count >= (1 << 60):
+                raise BadAlloc(new_count)
+            new_buckets = [None] * new_count
         except (BadAlloc, BadArrayNewLength, MemoryError):
             # At 0x5f0e63c R12 still points to the caller's saved qword.
             if saved_field_0x28 is not _NO_SNAPSHOT:
