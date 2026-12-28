@@ -1560,7 +1560,7 @@ def fail(msg):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--binary", default=str(ROOT / "artifacts" / "node" / "115" / "hl-node"))
     ap.add_argument("--hex", default=str(PACKET / "handler.hex"))
     ap.add_argument("--records", default=str(PACKET / "records.json"))
