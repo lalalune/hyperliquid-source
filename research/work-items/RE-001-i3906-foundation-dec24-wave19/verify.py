@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 GOT_KINDS, CALL_KINDS = (9, 41, 42), (2, 4)
 TLS_KIND = 22  # R_X86_64_GOTTPOFF: the linker rewrites the load to an immediate, checked byte for byte by byte_progress.compare
 
@@ -223,12 +223,12 @@ def compile_harness(folder):
     place.parent.mkdir(parents=True)
     (folder / 'src').symlink_to(ROOT / 'src')  # the vendored crates, at the depth the harness expects
     shutil.copytree(source, place)
-    need('registry+' not in (place / 'Cargo.lock').read_text(), 'registry dependency')
+    need('registry+' not in (place / 'Cargo.lock').read_text(encoding="utf-8"), 'registry dependency')
     for edit in PLAN['edits']:
         path = place / edit['file']
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         need(text.count(edit['old']) == edit['count'], 'harness edit: ' + edit['why'])
-        path.write_text(text.replace(edit['old'], edit['new']))
+        path.write_text(text.replace(edit['old'], edit['new']), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if not k.startswith(('CARGO', 'RUSTFLAGS'))}
     vendor = ROOT / 'src/node115-risk-spot-hold-reserve/vendor'
     env.update(CARGO_HOME=str(folder / 'empty-cargo-home'), CARGO_INCREMENTAL='0',
@@ -423,7 +423,7 @@ def bind(target, start, row, found):
 
 def registry(cache=[]):
     if not cache:
-        cache.append(json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())['windows'])
+        cache.append(json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))['windows'])
     return cache[0]
 
 
@@ -501,7 +501,7 @@ def register(bodies, document):
             'boundary_basis': 'Complete #115 FDE equal to one compiler function outside its checked operands',
             'evidence': REL + '/records.json',
             'relocations': {'path': REL + '/records.json', 'pointer': ['records', i, 'relocations']}})
-    (HERE / 'proposed-window.json').write_text(json.dumps({'replaces': PLAN['held_by'], 'window': windows[0]}, indent=1) + '\n')
+    (HERE / 'proposed-window.json').write_text(json.dumps({'replaces': PLAN['held_by'], 'window': windows[0]}, indent=1) + '\n', encoding="utf-8")
 
 
 def main():
