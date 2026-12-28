@@ -13,13 +13,13 @@ ENTRY = HERE.parent / "RE-001-node115-foundation-l1map-insert-inlined/src/l1_map
 
 def split_entries(path):
     # Keep the two VecDeque index sites at their existing source positions.
-    entry = ENTRY.read_text()
+    entry = ENTRY.read_text(encoding="utf-8")
     prefix = entry[:entry.index("impl<'a, K: Ord, V> OccupiedEntry")]
     prefix = prefix.replace("    fn row", "    pub(super) fn row")
     new = path.parent / "l1_map/entry.rs"
     new.parent.mkdir()
-    new.write_text(prefix)
-    base = path.read_text()
+    new.write_text(prefix, encoding="utf-8")
+    base = path.read_text(encoding="utf-8")
     left = base.index("/// Entry view into")
     right = base.index("impl<K: Ord, V> L1Map", left)
     base = (base[:left] + '#[path = "l1_map/entry.rs"] mod entry;\n'
@@ -28,7 +28,7 @@ def split_entries(path):
     base = base[:base.index("    /// Compute a value")] + base[base.index("\n}", base.index("    /// Compute a value")):]
     base = B["replace"](base, "&mut map[*idx].1", "Self::row_mut(map, *idx)")
     path.write_text(B["replace"](base, '&map.get(*idx).expect("Out of bounds access").1',
-                                'Self::row(map, *idx)'))
+                                'Self::row(map, *idx)'), encoding="utf-8")
 
 
 def compile_objects(out):
@@ -38,9 +38,9 @@ def compile_objects(out):
     base = cwd / "base/src/lib.rs"
     split_entries(base)
     main = cwd / "src/main.rs"
-    text = main.read_text()
-    main.write_text(B["replace"](text, "fn main() {", "pub fn main() {"))
-    (cwd / "driver.rs").write_text("fn main() { signature_pair_probe::main() }\n")
+    text = main.read_text(encoding="utf-8")
+    main.write_text(B["replace"](text, "fn main() {", "pub fn main() {"), encoding="utf-8")
+    (cwd / "driver.rs").write_text("fn main() { signature_pair_probe::main() }\n", encoding="utf-8")
 
     def rust(edition, *args):
         subprocess.run(["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu",
@@ -58,7 +58,7 @@ def compile_objects(out):
 
     # Retain both ends of the digest iterator in a smaller program.
     alloc = text[text.index("use std::alloc"):text.index("pub mod signer")]
-    (cwd / "iter.rs").write_text("use base::{Digest, L1Map};\n" + alloc + (HERE / "iter.rs").read_text())
+    (cwd / "iter.rs").write_text("use base::{Digest, L1Map};\n" + alloc + (HERE / "iter.rs").read_text(encoding="utf-8"), encoding="utf-8")
     rust(2024, "--crate-type=rlib", "--crate-name=base", "-Ccodegen-units=1", "base/src/lib.rs")
     rust(2021, "-Clinker=true", "--emit=obj", "--crate-name=signature_pair_probe",
          "-Clto=thin", "-Ccodegen-units=3", "--extern", "base=libbase.rlib", "iter.rs")
