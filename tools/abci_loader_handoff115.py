@@ -963,7 +963,7 @@ def emit(out, tables):
     for filename in sorted(tables):
         header, rows = tables[filename]
         with (out / filename).open('w', encoding='utf-8', newline='') as handle:
-            writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+            writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
             writer.writerow(header)
             writer.writerows(rows)
     summary = {'binary_sha256': SHA256, 'coordinate_system': 'linked ELF virtual address',
