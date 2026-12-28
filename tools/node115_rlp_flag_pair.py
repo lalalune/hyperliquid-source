@@ -9,6 +9,26 @@ import struct
 import subprocess
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-rlp-flag-pair"
@@ -52,7 +72,7 @@ def gnu_rows(text):
         if len(parts)>=3 and re.fullmatch(r"\s*[0-9a-f]+:",parts[0]):
             if not re.fullmatch(r"(?:[0-9a-f]{2} +)+",parts[1]+" "):
                 raise ValueError("Malformed GNU byte row")
-            raw=bytes.fromhex(parts[1])
+            raw=_fromhex_strict(parts[1])
             if not raw: raise ValueError("Empty GNU instruction")
             rows.append((int(parts[0].strip()[:-1],16),raw.hex()))
     return rows
