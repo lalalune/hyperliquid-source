@@ -222,6 +222,12 @@ def generate(binary, out):
         win_rows.append((name, hex(start), hex(end), len(raw), raw.hex()))
     write_tsv(out / 'windows.tsv', ['name', 'start_va', 'end_va', 'bytes', 'hex'], win_rows)
     manifest = []
+    _expected_manifest = {'README.md', 'edges.tsv', 'functions.tsv', 'summary.json', 'windows.tsv'}
+    _unexpected_manifest = sorted(p.name for p in out.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     for path in sorted(p for p in out.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'):
         manifest.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}')
     (out / 'MANIFEST.sha256').write_text('\n'.join(manifest) + '\n')
