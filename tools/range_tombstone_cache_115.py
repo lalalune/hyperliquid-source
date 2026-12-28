@@ -739,23 +739,31 @@ class Owner:
                 trace.append("release_claim_ref")
             return it, trace
         # Lazy build: fresh list, fresh cache, install, teardown old.
-        lst = TombstoneList(self.fields)
-        trace.append("build_list")
-        cache = TombstoneCache(key)
-        cache.finalize()
-        trace.append("build_cache")
-        old = obj.cache
-        obj.cache = cache
-        trace.append("install_cache")
-        if not _is_null_qword(old):
-            trace.extend(teardown_cache(old))
-        lst.destroy_via_slot1()
-        trace.append("destroy_list")
-        obj.ready = True
-        obj.mutex_locked = False
-        trace.append("set_ready_unlock")
-        it = iterator_from_cache((obj, ctrl), comparator, seq,
-                                 slice_arg, arg6)
+        try:
+            lst = TombstoneList(self.fields)
+            trace.append("build_list")
+            cache = TombstoneCache(key)
+            cache.finalize()
+            trace.append("build_cache")
+            old = obj.cache
+            obj.cache = cache
+            trace.append("install_cache")
+            if not _is_null_qword(old):
+                trace.extend(teardown_cache(old))
+            lst.destroy_via_slot1()
+            trace.append("destroy_list")
+            obj.ready = True
+            obj.mutex_locked = False
+            trace.append("set_ready_unlock")
+            it = iterator_from_cache((obj, ctrl), comparator, seq,
+                                     slice_arg, arg6)
+        except BaseException:
+            # A failed build must not strand the slot mutex or
+            # the claim reference taken above.
+            obj.mutex_locked = False
+            if ctrl is not None:
+                ctrl.release()
+            raise
         if ctrl is not None:
             ctrl.release()
             trace.append("release_claim_ref")
