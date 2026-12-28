@@ -4,13 +4,14 @@
 //! day are those of `node115-schedule-cancel`. This module runs the cancels,
 //! which `0x2bf9910` makes before the actions of a block, and stores the times.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use action_wire::Address;
 use action_wire::user::orders::OrderId;
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 pub(crate) use exchange::action_dispatch::schedule_cancel::Tracker;
-use exchange::action_dispatch::schedule_cancel::{self, Entry, Moment, Outcome};
+use exchange::action_dispatch::schedule_cancel::{self, Entry, Moment, Outcome, Volume, Volumes};
+use node115_abci::state::named_checkpoint_typed::NamedCheckpoint;
 use node115_assets::PerpAsset;
 use node115_orderbook::Books;
 use node115_orderbook::trigger::TriggerBook;
@@ -54,16 +55,71 @@ pub(crate) fn moment(time_ms: u64) -> Option<Moment> {
     Moment::from_unix_millis(time_ms)
 }
 
+/// The two S fields of each user, in perpetual DEX order and then spot.
+/// None of the actions admitted after a state-file start can change them.
+#[derive(Clone, Debug)]
+pub(crate) struct ScheduleVolumes(pub Volumes);
+
+impl PartialEq for ScheduleVolumes {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.perpetual == other.0.perpetual && self.0.spot == other.0.spot
+    }
+}
+
+impl Eq for ScheduleVolumes {}
+
+type VolumeRow = (Address, (u64, u64));
+
+impl ScheduleVolumes {
+    pub fn read(state: &NamedCheckpoint) -> Self {
+        // 0x556962e reads +0x50/+0x58 in every house. 0x556974c reads
+        // +0x40/+0x48 on spot. Both missing-user defaults are zero.
+        let locus = &state.locus;
+        let entry = |user, scaled, raw| ((scaled, raw) != (0, 0)).then_some((user, Volume { scaled, raw }));
+        let perpetual = locus.cls.0.iter().map(|house| {
+            let rows = &house.user_states.user_to_state.0;
+            rows.iter().filter_map(|(u, v)| entry(u.0, v.volume.scaled, v.volume.raw)).collect()
+        }).collect();
+        let rows = &locus.scl.user_states.0;
+        let spot = rows.iter().filter_map(|(u, v)| entry(u.0, v.volume.scaled, v.volume.raw)).collect();
+        Self(Volumes { perpetual, spot })
+    }
+
+    pub fn encode(&self, out: &mut Vec<u8>) {
+        let rows = |map: &BTreeMap<Address, Volume>| {
+            map.iter().map(|(&user, v)| (user, (v.scaled, v.raw))).collect::<Vec<_>>()
+        };
+        put(out, self.0.perpetual.iter().map(rows).collect::<Vec<_>>());
+        put(out, rows(&self.0.spot));
+    }
+
+    pub fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        let map = |rows: Vec<VolumeRow>| {
+            rows.into_iter().filter_map(|(user, (scaled, raw))| {
+                ((scaled, raw) != (0, 0)).then_some((user, Volume { scaled, raw }))
+            }).collect()
+        };
+        let perpetual = take::<Vec<Vec<VolumeRow>>>(input)?.into_iter().map(map).collect();
+        let spot = map(take(input)?);
+        Ok(Self(Volumes { perpetual, spot }))
+    }
+}
+
 /// Set the time, or remove it. An error is a #115 tag.
 pub(crate) fn request(
     tracker: &mut Tracker,
-    venue: &Venue,
+    volumes: &Volumes,
     user: Address,
     time: Option<u64>,
     now_ms: u64,
 ) -> Result<(), u16> {
+    // The wrapper at 0x5535d67 checks a present time before the volume
+    // lookup at 0x5569580. A smaller, unrepresentable date still gets 0x89.
+    if time.is_some_and(|ms| ms >= 0x0ccc_cccc_cccc_cccc) {
+        return Err(0x154);
+    }
     let now = Moment::from_unix_millis(now_ms).expect("block times are checked in `plan`");
-    match schedule_cancel::request(tracker, &venue.open_orders.volumes, user, time, now) {
+    match schedule_cancel::request(tracker, volumes, user, time, now) {
         Outcome::Accepted => Ok(()),
         refused => Err(refused.native_tag()),
     }

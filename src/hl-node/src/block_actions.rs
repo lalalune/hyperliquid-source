@@ -740,9 +740,10 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                 }
                 _ => return Err(refuse("malformed")),
             },
-            // The volume of an account is part of the state of trades, and the
-            // cancels are begin-block work.
-            ("scheduleCancel", _) if ledgers.perps.trading.is_some() && ledgers.begin_block.bucket_millis != 0 => {
+            // State-file starts keep the volumes separately. check_started
+            // also verifies that the directory includes those rows.
+            ("scheduleCancel", _) if (ledgers.perps.trading.is_some() || ledgers.started.is_some())
+                && ledgers.begin_block.bucket_millis != 0 => {
                 match body.l1_action() {
                     Some(L1Action::ScheduleCancel { time }) => Step::ScheduleCancel(time),
                     _ => return Err(refuse("malformed")),
@@ -851,12 +852,13 @@ impl Plan {
         // 0x54838a6 compares the last word when date and seconds agree.
         // Keep the existing stricter policy of refusing a non-advance.
         let start = ledgers.started.as_ref().ok_or("missing state-file clock")?;
-        start.classes()?;
+        let classes = start.classes()?;
         if (self.time_ms, self.sub_ms_ns) <= (ledgers.replay.time_ms, start.current_ns) {
             return Err("the block time is not after that of the state".into());
         }
         for (index, action) in self.actions.iter().enumerate() {
             let known = match &action.step {
+                Step::ScheduleCancel(_) => action.multi_sig.is_none() && classes.schedules.is_some(),
                 Step::Noop | Step::BigBlocks(_) | Step::DisplayName(_) | Step::ConvertMultiSig(_) | Step::Cancel(_) => true,
                 // A named one needs the volume of the account.
                 Step::ApproveAgent { name, .. } => name.is_none(),
@@ -2030,7 +2032,14 @@ impl Planned {
             Step::IsolatedMargin(request) => isolated_margin::update(state.venue, signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::ScheduleCancel(time) => {
-                schedule_cancel::request(state.scheduled_cancels, state.venue, signer, time, state.time_ms)
+                let volumes = match state.started.as_ref() {
+                    Some(start) => {
+                        let saved = start.classes()?.schedules.as_ref().ok_or("missing schedule volumes")?;
+                        &saved.0
+                    }
+                    None => &state.venue.open_orders.volumes,
+                };
+                schedule_cancel::request(state.scheduled_cancels, volumes, signer, time, state.time_ms)
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             // `0x2ceb570`
@@ -2397,6 +2406,7 @@ mod tests {
     mod spot_orders;
     mod state_clocks;
     mod state_orders;
+    mod state_schedules;
 
     use super::*;
     use crate::fee_tiers::FeeTiers;
@@ -3667,11 +3677,17 @@ mod tests {
             (OWNER, now, set(now + 5_000)),
             (OWNER, now + 1, set(now + 5_001)),
             (OWNER, now + 2, set(u64::MAX)),
+            (OWNER, now + 3, set(0x0ccc_cccc_cccc_cccb)),
             (AGENT, now, set(now + 6_000)),
             (AGENT, now + 1, Step::ScheduleCancel(None)),
+            (AGENT, now + 2, set(0x0ccc_cccc_cccc_cccc)),
+            (AGENT, now + 3, set(0x0ccc_cccc_cccc_cccb)),
         ];
         let rejected = ActionResult::Rejected;
-        let results = [rejected(0x11b), APPLIED, rejected(0x89), rejected(0x11d), rejected(0x11d)];
+        let results = [
+            rejected(0x11b), APPLIED, rejected(0x154), rejected(0x89),
+            rejected(0x11d), rejected(0x11d), rejected(0x154), rejected(0x11d),
+        ];
         assert_eq!(at(&mut ledgers, now, rows), results);
         // Orders 6 and 7 use one client ID, which names the newer of them.
         let cloids = [[6; 16], [6; 16], [8; 16]];

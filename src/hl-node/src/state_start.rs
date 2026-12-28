@@ -2,7 +2,8 @@
 //! of the #115 writer), and write the fields that blocks changed back into one.
 //!
 //! The engine has a home for some of the 58 Exchange and 16 Locus fields only.
-//! [`uses`] says for each what happens with it. Blocks after such a start may
+//! [`uses`] says for each what happens with it. Direct `scheduleCancel` needs
+//! a start that kept account volumes. Apart from that action, blocks may
 //! hold only the actions that read and write nothing else: `noop`,
 //! `evmUserModify`, `setDisplayName`, `approveAgent` without a name,
 //! `convertToMultiSigUser`, `cancel` and `cancelByCloid`. Any other action or
@@ -55,6 +56,7 @@ use crate::cum_ledger::Coverage;
 use crate::engine::{EngineError, NodeEngine, format_hex_32};
 use crate::hardfork::{GENESIS_HARDFORK_VERSION, HardforkStart};
 use crate::ledgers::{Ledgers, put, take};
+use crate::schedule_cancel::ScheduleVolumes;
 use crate::multi_sig_users::{MultiSigUsers, Signers};
 use crate::sub_accounts::SubAccount;
 
@@ -133,6 +135,8 @@ pub(crate) struct Classes {
     closed_pairs: BTreeSet<u64>,
     /// Who may use the markets of the first DEX, if it keeps such a list.
     approved: Option<BTreeSet<Address>>,
+    /// Absent in earlier directories. An empty projection is still known.
+    pub schedules: Option<ScheduleVolumes>,
 }
 
 impl Classes {
@@ -182,7 +186,7 @@ impl Started {
         out
     }
 
-    /// A section of its own at the end. One zero byte for `None`.
+    /// Account classes and optional volume rows. One zero byte for `None`.
     pub fn encode_classes(started: Option<&Self>) -> Vec<u8> {
         let row = |classes: &Classes| -> ClassRow {
             let approved = classes.approved.as_ref().map(|users| users.iter().copied().collect());
@@ -190,14 +194,30 @@ impl Started {
             (users, (classes.closed_pairs.iter().copied().collect(), approved))
         };
         let mut out = Vec::new();
-        put(&mut out, started.and_then(|started| started.classes.as_ref()).map(row));
+        // INFERRED local record. Tags 0 and 1 keep their exact encoding.
+        let classes = started.and_then(|s| s.classes.as_ref());
+        match classes {
+            Some(c @ Classes { schedules: Some(volumes), .. }) => {
+                out.push(2);
+                put(&mut out, row(c));
+                volumes.encode(&mut out);
+            }
+            _ => put(&mut out, classes.map(row)),
+        }
         out
     }
 
     pub fn decode_classes(started: Option<&mut Self>, input: &mut &[u8]) -> Result<(), String> {
-        let Some((users, (pairs, approved))) = take::<Option<ClassRow>>(input)? else { return Ok(()) };
+        let ((users, (pairs, approved)), schedules) = if let Some(rest) = input.strip_prefix(&[2]) {
+            *input = rest;
+            (take::<ClassRow>(input)?, Some(ScheduleVolumes::decode(input)?))
+        } else {
+            let Some(row) = take::<Option<ClassRow>>(input)? else { return Ok(()) };
+            (row, None)
+        };
         let started = started.ok_or("classes of accounts without a state file")?;
         started.classes = Some(Classes {
+            schedules,
             users: users.into_iter().collect(),
             closed_pairs: pairs.into_iter().collect(),
             approved: approved.map(|users| users.into_iter().collect()),
@@ -467,6 +487,7 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
     let meta = &locus.scl.meta;
     let of_outcome = |token: u64| meta.outr.utd.contains(&token) || meta.outr.tto.0.iter().any(|&(key, _)| key == token);
     let classes = Classes {
+        schedules: Some(ScheduleVolumes::read(state)),
         users: locus.ust.rows.iter().filter_map(|(user, row)| Some((user.0, row.s? == Side::V))).collect(),
         closed_pairs: (0..).zip(&meta.spot_infos).filter(|(_, info)| of_outcome(info.tokens.0)).map(|(pair, _)| pair).collect(),
         approved: list.map(|list| list.approved.iter().filter(|(_, row)| row.is_some()).map(|(user, _)| user.0).collect()),
