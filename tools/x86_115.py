@@ -694,6 +694,10 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("movhps register operand at %#x" % va)
             return finish("movhpsout", rm, ("x", reg), 8)
+        if two in (0x7C, 0x7D) and opsize and not (rep or repne):
+            reg, rm = modrm(True)
+            return finish("haddpd" if two == 0x7C else "hsubpd",
+                          ("x", reg), rm, 16)
         if two == 0x7E and opsize and not wide:
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
@@ -1788,6 +1792,12 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("haddpd", "hsubpd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            kind = "add" if op == "haddpd" else "sub"
+            low = sse_arith(kind, left & MASK[8], left >> 64)
+            high = sse_arith(kind, right & MASK[8], right >> 64)
+            self.xmm[row.a[1]] = low | high << 64
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
