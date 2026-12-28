@@ -983,7 +983,7 @@ def reference_rows(data, secs):
 
 def tsv(header, rows):
     buf = io.StringIO(newline='')
-    writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(buf, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return buf.getvalue().encode('utf-8')
