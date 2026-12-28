@@ -117,7 +117,7 @@ def main():
     image=X.load_image()
     evidence=static(image)
     if '--record' not in sys.argv:
-        check(evidence==json.loads((HERE/'static.json').read_text()),'static input drift')
+        check(evidence==json.loads((HERE/'static.json').read_text(encoding="utf-8")),'static input drift')
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as name:
         rows,compiled=compile_and_run(Path(name))
     seen=set()
@@ -148,11 +148,11 @@ def main():
     result=dict(comparisons=len(rows),rust_optimization_levels=[0,3],compiled_candidate=compiled,controls=controls,
                 writer_instruction_addresses=[hex(a) for a in sorted(seen) if ENTRY<=a<0x2cd8368])
     if '--record' in sys.argv:
-        (HERE/'static.json').write_text(json.dumps(evidence,indent=2)+'\n')
-        (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-        (HERE/'vectors.txt').write_text('\n'.join(rows)+'\n')
+        (HERE/'static.json').write_text(json.dumps(evidence,indent=2)+'\n', encoding="utf-8")
+        (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (HERE/'vectors.txt').write_text('\n'.join(rows)+'\n', encoding="utf-8")
     else:
-        check(result==json.loads((HERE/'results.json').read_text()),'result drift')
-        check('\n'.join(rows)+'\n'==(HERE/'vectors.txt').read_text(),'vector drift')
+        check(result==json.loads((HERE/'results.json').read_text(encoding="utf-8")),'result drift')
+        check('\n'.join(rows)+'\n'==(HERE/'vectors.txt').read_text(encoding="utf-8"),'vector drift')
     print(f'PASS: {len(rows)} Rust/target comparisons, two optimization levels; {len(controls)} corruption controls; candidate remains unmatched')
 if __name__=='__main__': main()
