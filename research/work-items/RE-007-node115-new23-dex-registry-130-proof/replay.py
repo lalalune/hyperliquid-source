@@ -46,7 +46,7 @@ def build():
 
 
 crate.mkdir(parents=True, exist_ok=True)
-for dep in set(re.findall(r'path = "../([^/]+)/', (src / "Cargo.toml").read_text())):
+for dep in set(re.findall(r'path = "../([^/]+)/', (src / "Cargo.toml").read_text(encoding="utf-8"))):
     link = crate.parent / dep
     if not link.exists():
         link.symlink_to((src.parent / dep).resolve(), target_is_directory=True)
