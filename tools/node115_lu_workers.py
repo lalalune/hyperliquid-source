@@ -147,7 +147,7 @@ def objdump_body(start, end):
 def have_gnu_objdump():
     try:
         out = subprocess.run(["objdump", "--version"],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, check=True).stdout
     except FileNotFoundError:
         return False
     return out.startswith("GNU objdump")
