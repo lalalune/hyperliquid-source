@@ -93,12 +93,8 @@ changes, and that exactly the signer and the users of the fee routes are marked 
   classes, builders of orders, spot trades and the relationships of vaults. Each is the ledger `full()` of the tests in
   `ledgers.rs`, which has every field but those of a start from a state file. For `main-ledger.bin` a vault got children
   first, as `full()` has none. Both load, and encode to the same bytes.
-- hl-node has no table of these rows. Of the 22 calls that insert one
-  ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)), it records the charges, the counted
-  moves of money and new sub-accounts (`0x285d0bd`,
-  [RE-010-i11358-sub-account-ust](../RE-010-i11358-sub-account-ust/README.md)). A sub-account in a ledger from before that
-  has a row too, and so has an account with the mark of a deposit (`0x2c01127`). The other calls are for users with a
-  perpetual or a spot account, whose row may be missing here.
+- hl-node has no table of these rows. It answers from what it records, and refuses the block if that does not decide. The
+  next section has the reasons.
 - `userRateLimit` reports the reserve. Of the ten calls of the row lookup `0x2a8a600`, only the one in the budget
   `0x2b91990` of this reply reads `+0x28`. The other nine take the byte at `+0x3c` (read). The volume, now with that of spot
   trades, counts for `cumVlm` and `nRequestsCap` only
@@ -106,8 +102,47 @@ changes, and that exactly the signer and the users of the fee routes are marked 
 - Both loaders of `ust` rows now take field `r` ([row +0x28](../RE-012-i11358-state-file-locus-ust/README.md)). A state file
   that is written later keeps the `r` it had.
 
+## Who has a row
+
+105 calls insert a row: 22 of `0x26f6bd0`, and 83 of `0x582c250` in a second copy of the code. Blocks run the second one,
+`0x54848e0` -> `0x55f4d60` -> `0x54a3a00`
+([RE-010-i11358-multi-sig-inner-ledgers](../RE-010-i11358-multi-sig-inner-ledgers/README.md)). `rows.py` finds all of them
+and what each is for, and `rows.tsv` has the result:
+
+| Kind | Words of the row that the caller writes | Calls, first and second copy | Whose row | hl-node |
+| --- | --- | --- | --- | --- |
+| charge | `+0x8`, `+0x30`, `+0x38` | 5 and 10 | the account that pays the weight of an action | records it |
+| move | `+0x10` | 1 and 32 | the user of a counted move, also of 0 | records it |
+| lookup | none | 1 and 1 | the users of `usdSend` and `withdraw3`, and an address in the vote `M` | records it; refuses that vote |
+| sub-account | none | 1 and 2 | a new sub-account | records it |
+| class | `+0x3c` | 1 and 2 | who sets the abstraction | records the charge |
+| mark | `+0x3e` | 5 and 10 | the receiver of a deposit or of a first send, and the sender who pays for it | records the move or the mark |
+| order | `+0x20` | 3 and 8 | the owner of a resting order | recorded a charge, or has its account |
+| debit | `+0x18` alone | 2 and 12 | who pays | recorded a charge, or has its account |
+| genesis | none | 1 and 2 | who gets a new token | has its spot account |
+| vote | none | 2 and 4 | the system address of USDC, in a vote `BB` with an address | refuses that vote |
+
+- The words are observed. A call that writes none has the kind of the function of the first copy that shares most
+  constants, fields and callees with its own, at least twice as much as the next. 30 of the 55 functions of the second copy
+  have such a twin. Their calls have the kinds of the twin, apart from moves whose accrual is inlined there.
+- Whose row it is was read for the 22 calls only
+  ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)). That it is the same for the 83 is
+  inferred: they are taken for copies of the 22, in part with the accrual and the debit inlined.
+- So a user has a row if hl-node recorded one, or if it is a sub-account (one from before
+  [RE-010-i11358-sub-account-ust](../RE-010-i11358-sub-account-ust/README.md) has no record) or has the mark of a deposit
+  (`0x2c01127`). A user with a perpetual or a spot account and none of these may have a row that is not known here, and
+  the block is refused. hl-node never removes an account.
+- Any other user has no row, and gets `0x36` (inferred). This is so also if stake, a validator, the fees of a builder or
+  the EVM name the user, and for a system address: no kind of call is for these. `userRole` does not answer for them, as a
+  precaution of its own. A test has one user of each.
+- hl-node does not record the moves of deposits from the EVM and of sends by CoreWriter. Both leave a spot account. An
+  action of CoreWriter is not charged: `0x5601be0` gives no expiry to `0x55f4d60`, and only an expired action is charged
+  there (`0x3bed1b8`, `0x3bed263`, read). hl-node takes such actions only from users with an account.
+
 ## Limits
 
+- `rows.py` sees direct calls and calls through relocated slots. A search for other inserts of rows found none, with the
+  limits that it lists ([RE-010-i11358-locus-ust-removal](../RE-010-i11358-locus-ust-removal/README.md)).
 - hl-node refuses the block, and does not guess:
   - without a market or the terms of trades, because the price and the fee routes are part of those;
   - if the user who gets the weight has no row here, but has an account, or if the ledger is from an hl-node that did not
@@ -128,19 +163,22 @@ changes, and that exactly the signer and the users of the fee routes are marked 
 
 ## Controls
 
-`verify.py` changes 18 bytes of the interpreted target, one at a time. `mutants.py` changes 25 places of the Rust sources,
-one at a time, and runs the tests of the packet. Each change is detected (`offline.log`). `mutants.py` builds hl-node again
+`verify.py` changes 18 bytes of the interpreted target and `rows.py` 3 bytes of the code that it reads, one at a time.
+`mutants.py` changes 26 places of the Rust sources, one at a time, and runs the tests of the packet. Each change is
+detected (`offline.log`). `mutants.py` builds hl-node again
 for each change, so it takes longer than the rest.
 
 The limit `cost < 0x0ccccccccccccccc` could be `<=` without a visible difference: the limit is not a multiple of 500.
 
 ## Reproduce
 
-From the repository root, Python 3 and Rust 1.95.0. `verify.py` needs about ten seconds on one core.
+From the repository root, Python 3 with capstone and Rust 1.95.0. `verify.py` and `rows.py` need about ten seconds each on
+one core.
 
 ```sh
 p=research/work-items/RE-010-i3924-reserve-request-weight-blocks
 python3 -B "$p/verify.py"
+python3 -B "$p/rows.py"
 python3 -B "$p/mutants.py"
 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- reserve_weight ledgers::tests
 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test reserve_request_weight --test multi_sig_execution_115
@@ -150,7 +188,7 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 ## Evidence
 
 - Change types: non-ui
-- Test results: 6 unit tests and 5 tests of signed blocks for this action, and the other suites of hl-node named in
+- Test results: 7 unit tests and 5 tests of signed blocks for this action, and the other suites of hl-node named in
   [offline.log](offline.log), pass on the merged sources. One test of main took the section of the classes for the last
   one, and fails on the sources of `a4ad5d854b` too. It now takes the two later sections out first. The suites that are for
   Linux only did not run, as the machine was arm64 macOS. The log says how hl-node was built there.

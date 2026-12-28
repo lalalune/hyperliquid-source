@@ -17,11 +17,12 @@ pub(super) struct Request {
     pub beneficiary: Option<Address>,
 }
 
-/// Whether #115 has a row for `user` at `+0x968`, or `None` if that is not known. Of the calls that insert
-/// one (`RE-012-i11361-user-table-role`), hl-node records the charge of an action, each counted move and a
-/// new sub-account (`0x285d0bd`). An older ledger can have a sub-account without its row. An account with the
-/// mark of a deposit has one too (`0x2c01127`). The calls that are not recorded are for users with a perpetual
-/// or a spot account.
+/// Whether #115 has a row for `user` at `+0x968`, or `None` if that is not known. 105 calls insert one: 22 of
+/// `0x26f6bd0`, and 83 of `0x582c250` in the copy of the code that runs the blocks. `rows.tsv` of the packet has
+/// the reason of each. hl-node records the charge of an action, each counted move and a new sub-account
+/// (`0x285d0bd`). An older ledger can have a sub-account without its row. An account with the mark of a deposit
+/// has one too (`0x2c01127`). The calls that are not recorded are for users with a perpetual or a spot account.
+/// None is for stake, a validator, the fees of a builder, the EVM or a system address. Both are inferred.
 fn has_row(state: &State<'_>, user: &Address) -> Result<Option<bool>, String> {
     if state.sub_accounts.owner(user).is_some() || state.l1_validators.unpaid.contains(user) {
         return Ok(Some(true));

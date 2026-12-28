@@ -132,6 +132,28 @@ fn a_user_whose_row_may_be_missing_refuses_the_block() {
     }
 }
 
+/// None of the calls of `rows.tsv` is for what names these users, so #115 has no row for them. `userRole` does not
+/// answer for them (`NodeEngine::is_mentioned`).
+#[test]
+fn a_user_that_something_else_names_has_no_row() {
+    let mut ledgers = world("-", "Z", 1.0);
+    ledgers.perps.balances = [(OWNER, 1_000_000)].into();
+    let [staker, builder, validator, contract] = [1, 2, 3, 4].map(|n| [n; 20]);
+    ledgers.withdrawals.user_balances.insert(staker, 1);
+    ledgers.collected_builder_fees.insert(builder, 1);
+    ledgers.l1_validators.members.insert(validator);
+    ledgers.evm.set_contract(contract, [5; 32], vec![]);
+    for user in [staker, builder, validator, contract, [0x22; 20], [0xff; 20]] {
+        let mut ledgers = restarted(&ledgers);
+        let buy = || Step::ReserveWeight(Request { weight: 1, beneficiary: Some(user) });
+        assert_eq!(at(&mut ledgers, START, vec![(OWNER, START, buy())]), [ActionResult::Rejected(0x36)]);
+        // An action of its own gives it one.
+        let rows = vec![(user, START + 1, Step::Noop), (OWNER, START + 1, buy())];
+        assert_eq!(at(&mut ledgers, START + 1, rows), [ActionResult::Noop, APPLIED]);
+        assert_eq!(restarted(&ledgers).replay.reserved, [(user, 1)].into());
+    }
+}
+
 /// `0x285d0bd` inserts the row of a new sub-account, and a deposit from the bridge marks one (`0x2c01127`).
 #[test]
 fn a_sub_account_and_a_marked_account_have_a_row() {

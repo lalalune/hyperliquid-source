@@ -20,6 +20,8 @@ EDITS = [
     (ROWS, ARM, "None => return Err(\"whether #115 has a row for the user of this weight is not known\".into()),", "None => {}",
      "a row that is not known is taken for one"),
     (ROWS, ARM, ".filter(|&row| row || !has_account)", "", "a user with an account and no row gets 0x36"),
+    (ROWS, ARM, "state.has_account(user)?", "state.has_account(user)? || state.staking.withdrawals.user_balances.contains_key(user)",
+     "a user with stake and no row refuses the block"),
     (ROWS, ARM, "state.sub_accounts.owner(user).is_some() || ", "", "a sub-account of an older ledger has no row"),
     (ROWS, ARM, " || state.l1_validators.unpaid.contains(user)", "", "a marked account has no row"),
     (ROWS, ARM, "ActionResult::Rejected(action_dispatch::checks::MISSING_USER)", "ActionResult::Rejected(if usd::withdrawable("
