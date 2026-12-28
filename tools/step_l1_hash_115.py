@@ -26,6 +26,17 @@ two step sites (layout A 0x5a07ec0, layout B 0x5a08720, #6006):
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 from pathlib import Path
@@ -168,7 +179,7 @@ def bind(data, fdes):
     for va, start in ((0x5a080b9, STEP_A), (0x5a08919, STEP_B), (0x5485b2b, STATE_A)):
         if frame(fdes, va) != start:
             raise ValueError(f'enclosing function of {va:#x} changed')
-    inserts = {hex(f): [hex(v) for v in direct_calls(data, f)] for f in (L1_MAP_INSERT, DIGEST_MAP_INSERT)}
+    inserts = strict_dict_comp(((hex(f)), ([hex(v) for v in direct_calls(data, f)])) for f in ((L1_MAP_INSERT, DIGEST_MAP_INSERT)))
     if inserts != {hex(L1_MAP_INSERT): ['0x5a08267', '0x5a08ac7'],
                    hex(DIGEST_MAP_INSERT): ['0x5a07fe5', '0x5a08845']}:
         raise ValueError('map insert census changed')
