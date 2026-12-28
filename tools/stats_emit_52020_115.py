@@ -104,13 +104,17 @@ def _delete_size(temp):
     return ((temp.capacity & MASK64) + 1) & MASK64
 
 
-def _dispose_temp(temp, events):
+_UNSET=object()
+
+
+def _dispose_temp(temp, events, size=_UNSET):
     # Exact TempString only: a subclass can spell the pointer,
     # capacity or slot address through properties, so disposal
     # would skip (or invent) the free the events report.
     if type(temp) is not TempString:
         raise ValueError("temp must be an exact TempString")
-    size = _delete_size(temp)
+    if size is _UNSET:
+        size = _delete_size(temp)
     if size is not None:
         events.append("delete temp pointer size %d" % size)
     else:
@@ -157,6 +161,11 @@ def stats_emit(obj, produce, emit, events):
     # non-exact spelling and mask a wide one before emit, the
     # same read _delete_size applies at disposal.
     temp_pointer = _pointer(temp.pointer, "temp pointer")
+    # Validate/snapshot the disposal size before emit: a bad
+    # capacity otherwise raised only after emit ran, so a retry
+    # emitted the statistics line twice; an emit mutating the
+    # temp likewise cannot change the size disposed below.
+    delete_size = _delete_size(temp)
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
@@ -166,8 +175,8 @@ def stats_emit(obj, produce, emit, events):
         # the temp, then resume unwinding. The pad runs on every
         # unwind, not only Exception subclasses: a
         # KeyboardInterrupt/SystemExit from emit leaked the temp.
-        _dispose_temp(temp, events)
+        _dispose_temp(temp, events, delete_size)
         raise
     events.append("emit called")
-    _dispose_temp(temp, events)
+    _dispose_temp(temp, events, delete_size)
     return "returned"
