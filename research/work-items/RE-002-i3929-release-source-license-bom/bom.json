@@ -21,10 +21,10 @@
     "missing_component_src_paths": []
   },
   "manifest_inventory": {
-    "total_cargo_manifests": 782,
+    "total_cargo_manifests": 802,
     "top_level_manifests": 404,
     "nested_subcrate_manifests": 131,
-    "vendored_manifests": 247,
+    "vendored_manifests": 267,
     "first_party_license_counts": {
       "MIT": 508,
       "MIT OR Apache-2.0": 5
@@ -32,7 +32,7 @@
     "vendored_license_counts": {
       "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
       "Apache-2.0": 3,
-      "Apache-2.0 OR MIT": 18,
+      "Apache-2.0 OR MIT": 19,
       "Apache-2.0/MIT": 3,
       "BSD-2-Clause OR Apache-2.0 OR MIT": 1,
       "BSD-3-Clause": 2,
@@ -40,11 +40,11 @@
       "CC0-1.0": 3,
       "CC0-1.0 OR MIT-0 OR Apache-2.0": 1,
       "ISC": 1,
-      "MIT": 50,
-      "MIT OR Apache-2.0": 141,
+      "MIT": 52,
+      "MIT OR Apache-2.0": 157,
       "MIT/Apache-2.0": 15,
       "MIT/Apache-2.0/BSD-3-Clause": 1,
-      "Unlicense OR MIT": 5,
+      "Unlicense OR MIT": 6,
       "Zlib": 1
     },
     "first_party_workspace_roots": [
@@ -79,15 +79,15 @@
     "first_party_lock_external_sources": []
   },
   "hl_node_workspace": {
-    "cargo_toml_sha256": "426bc3023c2f7bede99b3034f1b2304147c14acfef2acf6458efed51d075e209",
-    "cargo_lock_sha256": "87ee331f8b92e03dd90a2afc83f5a44bfb27c79668e739741c3cec34125f2675",
-    "direct_dependencies_count": 138,
-    "patched_crates_io_count": 88,
-    "lock_packages_total": 443,
+    "cargo_toml_sha256": "21a9adf3d79995e47e2d6987fa6d5d8dcff0834afb259bebe9e07696418500b1",
+    "cargo_lock_sha256": "0e8b006937501c3292a228306ad404cafb50e7849f93a3a00dab56f63a79a113",
+    "direct_dependencies_count": 142,
+    "patched_crates_io_count": 149,
+    "lock_packages_total": 504,
     "lock_external_sources": [],
     "lock_top_level_first_party_count": 329,
-    "lock_nested_first_party_count": 19,
-    "lock_vendored_third_party_count": 95,
+    "lock_nested_first_party_count": 20,
+    "lock_vendored_third_party_count": 155,
     "lock_unresolved_packages": [],
     "unlinked_top_level_crates_count": 75,
     "unlinked_top_level_crates": [
@@ -737,7 +737,7 @@
         "LICENSE-MIT",
         "UNLICENSE"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "0813b6eb1d993f713d55a0a71d06759969b1fbdec4575173884179e7efc4de6c"
     },
     {
@@ -764,6 +764,62 @@
       "manifest_sha256": "8482d060670a8fccec70b2d50eb34cc994870b04e792a05db324367d2756ead1"
     },
     {
+      "name": "alloy-eip2930",
+      "version": "0.2.3",
+      "path": "src/hl-node/vendor/alloy-eip2930-0.2.3",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "d8487171d794496389103a8bd57d1e53251525d3c3b51cf8c33eb60c6995145e"
+    },
+    {
+      "name": "alloy-eip7702",
+      "version": "0.6.3",
+      "path": "src/hl-node/vendor/alloy-eip7702-0.6.3",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "effe73eaf8d845f054250a4d2355161d26ce8317c3e2476b42cdad0b7c22db1e"
+    },
+    {
+      "name": "alloy-rlp",
+      "version": "0.3.16",
+      "path": "src/hl-node/vendor/alloy-rlp-0.3.16",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "21a59df2a7e431a44ec72807e82aae7f7803552dd356578a158522bc738a2da9"
+    },
+    {
+      "name": "alloy-rlp-derive",
+      "version": "0.3.16",
+      "path": "src/hl-node/vendor/alloy-rlp-derive-0.3.16",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "60977aec1fb86661690c3a0d53de6c7db44ff460c9a9d9aa5de97559b64396ee"
+    },
+    {
+      "name": "alloy-trie",
+      "version": "0.9.8",
+      "path": "src/hl-node/vendor/alloy-trie-0.9.8",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "a34ba205a8911ee5a9f9ba3691357beec15b43e5b5a4c209290cc6c652e49b11"
+    },
+    {
       "name": "arrayvec",
       "version": "0.7.9",
       "path": "src/hl-node/vendor/arrayvec-0.7.9",
@@ -776,6 +832,18 @@
       "manifest_sha256": "38fb51d139118fb227a9fd2c06aa064d288dcdd0fe4f6e5d8d8e2e326962e20f"
     },
     {
+      "name": "bitflags",
+      "version": "2.13.1",
+      "path": "src/hl-node/vendor/bitflags-2.13.1",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "b13b9b7edbbb039205f57f107acdba1840b7c8452c6fdf4e04bc58124f7b5e0c"
+    },
+    {
       "name": "bzip2-sys",
       "version": "0.1.12+1.0.8",
       "path": "src/hl-node/vendor/bzip2-sys-0.1.12+1.0.8",
@@ -786,6 +854,30 @@
       ],
       "in_hl_node_lock": true,
       "manifest_sha256": "75057b707cdd7576036404a1edd03c555293ee712f76b6954d83d5914d2065cc"
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.4",
+      "path": "src/hl-node/vendor/cfg-if-1.0.4",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "281d508beb1fe3927cf03d3f2f8c9a5117b1e4fe97ae21b9026cf318e8c35273"
+    },
+    {
+      "name": "either",
+      "version": "1.17.0",
+      "path": "src/hl-node/vendor/either-1.17.0",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "ece83a8afa697f4be29d0953ab8df176711a789bb337bb6c2a7c473c9795326b"
     },
     {
       "name": "foreign-types",
@@ -824,16 +916,76 @@
       "manifest_sha256": "c0ee4bd5904127f284fff848d01d9e6539e1762e6c1291f55025a9bf0b754827"
     },
     {
-      "name": "log",
-      "version": "0.4.35",
-      "path": "src/hl-node/vendor/log-0.4.35",
+      "name": "futures-task",
+      "version": "0.3.31",
+      "path": "src/hl-node/vendor/futures-task-0.3.31",
       "license": "MIT OR Apache-2.0",
       "license_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
       "in_hl_node_lock": true,
-      "manifest_sha256": "00ae82a037e32cc43c0f0826fb9e72e52b6b19ce109217c2f6f769537bac4145"
+      "manifest_sha256": "25eb5ef7e3dc6c78c1cd32dd91f7bcd01cc81f5c1c2c36cd951e636fbddb1fda"
+    },
+    {
+      "name": "getrandom",
+      "version": "0.2.15",
+      "path": "src/hl-node/vendor/getrandom-0.2.15",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "04a06b1fc3ec2eb14ed81ff2ced28c86cc911805bbbf8b2dd987d3a548f98f73"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.186",
+      "path": "src/hl-node/vendor/libc-0.2.186",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "9a45433b9dc5f1dcd397062608a320c2ab472319e79566ea4646dfff3ca67821"
+    },
+    {
+      "name": "log",
+      "version": "0.4.22",
+      "path": "src/hl-node/vendor/log-0.4.22",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "2161251dd0dfbea680a9d5fd762973e343fc5215794681c5ffd641faab9a4e4c"
+    },
+    {
+      "name": "memchr",
+      "version": "2.7.4",
+      "path": "src/hl-node/vendor/memchr-2.7.4",
+      "license": "Unlicense OR MIT",
+      "license_files": [
+        "COPYING",
+        "LICENSE-MIT",
+        "UNLICENSE"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "8333f270d28547eec87c63083418550a6d9d1de14e9adbcba94ebe0f2a40db61"
+    },
+    {
+      "name": "mio",
+      "version": "1.2.2",
+      "path": "src/hl-node/vendor/mio-1.2.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "db23c5a1f8d359bfd66a5d2f93206ecaa85c9bbb3b2257d7df17b6bd763d2f27"
     },
     {
       "name": "native-tls",
@@ -848,16 +1000,28 @@
       "manifest_sha256": "3a0ce6741b7f6d60d0311de5ea8f709a2f38f55a5e9a0b812ee24917734ca30e"
     },
     {
+      "name": "nybbles",
+      "version": "0.4.8",
+      "path": "src/hl-node/vendor/nybbles-0.4.8",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "1f2a454db18fcab6773b2ed5384fc9c8bd845142e628cee52b3e15212bdf71c2"
+    },
+    {
       "name": "openssl",
-      "version": "0.10.73",
-      "path": "src/hl-node/vendor/openssl-0.10.73",
+      "version": "0.10.72",
+      "path": "src/hl-node/vendor/openssl-0.10.72",
       "license": "Apache-2.0",
       "license_files": [
         "LICENSE",
         "LICENSE-APACHE"
       ],
       "in_hl_node_lock": true,
-      "manifest_sha256": "5c9c1937399944f99877367f820676a26d928c84bb230e5cbd9caa9c386c9f7c"
+      "manifest_sha256": "dbeecf41d830dcf2995e0fd49c8cd292997dd860ce09b79788901751aa939eeb"
     },
     {
       "name": "openssl-macros",
@@ -885,14 +1049,49 @@
     },
     {
       "name": "openssl-sys",
-      "version": "0.9.109",
-      "path": "src/hl-node/vendor/openssl-sys-0.9.109",
+      "version": "0.9.107",
+      "path": "src/hl-node/vendor/openssl-sys-0.9.107",
       "license": "MIT",
       "license_files": [
         "LICENSE-MIT"
       ],
       "in_hl_node_lock": true,
-      "manifest_sha256": "c89c4eaf07ab8093eabc22c851fdfe693303f927cfbd843dafa40a04c2ac8f9a"
+      "manifest_sha256": "a79635ca5ff86bc11a6879e48ac448afe87fa38e0f7f5bb94eab32cca0589015"
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.14",
+      "path": "src/hl-node/vendor/pin-project-lite-0.2.14",
+      "license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "a1581793c17650b9bfd84ced69926b167ce8a6fc8034b4fe95662e11b60a4cea"
+    },
+    {
+      "name": "pin-utils",
+      "version": "0.1.0",
+      "path": "src/hl-node/vendor/pin-utils-0.1.0",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "0f8296bda5b928d57bb84443422f21db3aa35d6873ce651297634d80c183dc6b"
+    },
+    {
+      "name": "ruint",
+      "version": "1.20.0",
+      "path": "src/hl-node/vendor/ruint-1.20.0",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "b1f50860e7558e39f48e2f0c8a596f6e7fc917998104cd8b36db9570af48804a"
     },
     {
       "name": "rust_decimal",
@@ -916,6 +1115,42 @@
       ],
       "in_hl_node_lock": true,
       "manifest_sha256": "596bd9699b610b359a05ffa8a628186d640c1090c13f7b980c4a6552630ecdff"
+    },
+    {
+      "name": "socket2",
+      "version": "0.6.4",
+      "path": "src/hl-node/vendor/socket2-0.6.4",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "89f40d1f5b07191e959ae1d1cc86206fcd30744624e278bcdc4ed95d7fc04f0d"
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.9",
+      "path": "src/hl-node/vendor/thiserror-2.0.9",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "49ebd4149c77f399307ff0b1bf923bc375a1863729bd1fb3c8a486fc3dca69b2"
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.9",
+      "path": "src/hl-node/vendor/thiserror-impl-2.0.9",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": true,
+      "manifest_sha256": "033872c794a401770672c46d6d327b27470078580f4837c455664cc0c0f8305f"
     },
     {
       "name": "tokio-native-tls",
@@ -959,7 +1194,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "d646663ec1bd4e8e795bd6a386cff9c374880d6237bbfa36bbac08b7f26ce65c"
     },
     {
@@ -1019,7 +1254,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "7d9159735fa6a29df379bfff623f6cece41584334ca022ebd34ef56152637fa8"
     },
     {
@@ -1043,7 +1278,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "576822972e2b27310bba42403fb558a59d211733940f689c7c7937a55cffb9bc"
     },
     {
@@ -1055,7 +1290,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "c8e45fe04427917e1bbadf4b628353571c9a0f2574971231814bb71dc6a86f1f"
     },
     {
@@ -1078,7 +1313,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "c652616b6ed01758640c1ad3fcc538c91e72d4ed7ebb8c495c54372b49208ae3"
     },
     {
@@ -1114,7 +1349,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "4ff65ab59960d6ea3eb6d051649ef7a2461d9a528dd6445f1ab555adaa61ae1c"
     },
     {
@@ -1126,7 +1361,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "ad7dfbc77b552b1a3d4a796e684b791bc40a8201f28ba9fea717221f1d7d24f1"
     },
     {
@@ -1222,7 +1457,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "7f4596e646bdc941e4503767c3392cf8bd373a4d90ecdcdb7881ad52ad91261d"
     },
     {
@@ -1461,7 +1696,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "e7ef6daa56f849a07bb27bdb5ad7c9634bc9899976dd4e5a6d93ef859e5759d3"
     },
     {
@@ -1612,7 +1847,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "fdcc1f13a397557e0b05a300e71ea20934c53159be423aab569c37755a1259d3"
     },
     {
@@ -1623,7 +1858,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "afc9fbfaac1fd2a9d290466d9c1e8bfcec9cbe3e98c4ea9ea65470f573646539"
     },
     {
@@ -1656,7 +1891,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "ab3a2561726f816e39a702217165e29215bf587e9091f562b9357b3d2332dc99"
     },
     {
@@ -1667,7 +1902,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "82c69909d504959590f9e6876bd903c0bcd4837477a4a1045ca56099cea2d62b"
     },
     {
@@ -1678,7 +1913,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "290b47a757f56acc4e73a4a408e96dfc01648e32574dbdac3032d419e7b6b568"
     },
     {
@@ -1711,7 +1946,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "fb0eb4c981e4f927aebd0dced4e2f4ea8b6e04ef8900ba96c6bc972d08a739a3"
     },
     {
@@ -1734,7 +1969,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "94877fa204f3e00dd8c5e0ee42552c577a3c743cad874bbe85199a4b51f0bef4"
     },
     {
@@ -1746,7 +1981,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "783acdaf375c9d595d46705a59bbd3c2b6f7857c9db762e662a26562d669afdc"
     },
     {
@@ -1758,7 +1993,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "3e3e708ab250e03bbe987b15c2227e324ea4740f5536cef9cc530dfe08ada4fb"
     },
     {
@@ -1804,7 +2039,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "c76e4bd298cd6223882238449e31939d75613e82757ca87e249df843decf5f9a"
     },
     {
@@ -1816,7 +2051,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "f21191120ab1d04327657b7125f25b0e3f2bce34af5e921d3c66d24de11d5e60"
     },
     {
@@ -1900,7 +2135,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "25160ea4dfa195721d352d42827b882a41f18f4c55fff58e5c3878ecae84ca44"
     },
     {
@@ -1924,7 +2159,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "bc9ea8bd807209d10bd7ab9ecd78f7275723850c3eab962093e1fe6325ce5c4b"
     },
     {
@@ -1936,7 +2171,7 @@
         "LICENSES/Apache-2.0.txt",
         "LICENSES/MIT.txt"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "083323ace7883c5c078bc033f4d5229139a01d5380b59d8d6ae312741c397169"
     },
     {
@@ -1948,7 +2183,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "0d7c931e6a6c24d1b440ba45ae038f396d5356c39d9eff40df8ba224254bd64a"
     },
     {
@@ -1959,7 +2194,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "5ea1b8f4db70207b6d794abe3c22ae90eeac6e4aeca4040796422518526ce66f"
     },
     {
@@ -1970,7 +2205,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "6be744d88a2c998aad4727cf276baeb414166a99dfb4b8fa8715298bee3fc7fa"
     },
     {
@@ -1981,7 +2216,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "4ca907c247ea9d256d93885076b298f4151ba43131f923a8f3db4232f26eb45e"
     },
     {
@@ -1992,7 +2227,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "0a3f738d117944d035979586a44e8b8bec663798facaaae2a620559ff11323fe"
     },
     {
@@ -2003,7 +2238,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "905c42e14b1406b61888db176859a83149a28f856eaf5b111f9336c3a13b5698"
     },
     {
@@ -2014,7 +2249,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "921d0e4bf10de02a9cbae1cc2410d257886ee1af36f71d52c0152d7e8ed1fd0f"
     },
     {
@@ -2026,7 +2261,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "fc2c63c0a8d20c94d64f7f54c233e351b80f3b7d2cb7e02012ac3cef88828461"
     },
     {
@@ -2072,7 +2307,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "986b6282f80042dc16941759c49fc2da47b77f202b775b03f696c50e2bed0e42"
     },
     {
@@ -2096,7 +2331,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "0f4ca21a2707a25425c1b7f8977a7534bd350c0c650cdea4c49497397a5a8aa8"
     },
     {
@@ -2107,7 +2342,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "560eba8d5cf4f2c71cc06ef9145eb8f4c163a616cd6d08b031b1eae3448d8203"
     },
     {
@@ -2119,7 +2354,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "7b2aec83d5afb43fa5788bda468ce1d65df9dd8f406058e2eada3546ef906ea1"
     },
     {
@@ -2143,7 +2378,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "a059fa772f385e2e5929da96fea33916f1f4984e457beaf5919acf42019f076a"
     },
     {
@@ -2527,7 +2762,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "80b73ff61abae8a0e3f5158cc59bd18a3ca8788e7d730386abcedc131cf99922"
     },
     {
@@ -2539,7 +2774,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "aa77bddf3fc375dca8274e253d967c96db991c366a6fe58791788bb0f3740f53"
     },
     {
@@ -2551,7 +2786,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "f5b86209df69360114aaee67a66c3fcd31d8c840b8f34b9ad383aacd63cd15da"
     },
     {
@@ -2598,7 +2833,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "e74cc8f9ab1f8680c26aebab519e3fbda7521eebd1e8fdcebdfc2e1bf138a875"
     },
     {
@@ -2689,7 +2924,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "86f0e8158aae32d3791f182cf50131f678462da65a713b18cab6c0b5638f1a50"
     },
     {
@@ -2713,7 +2948,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "399ea74400a173c02eabe91cb9487d0cf351117857a5d2ebc6231f0efde67681"
     },
     {
@@ -2771,7 +3006,7 @@
       "license_files": [
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "452c09018d3cd93b999cc98e7fc95a020f77b64e3e74409c4e80b52ac5da468a"
     },
     {
@@ -2839,7 +3074,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": true,
+      "in_hl_node_lock": false,
       "manifest_sha256": "562e660adbb084de042fc9ecc5ac7ba32b5f565d53188823bab9159a027b2b44"
     },
     {
@@ -2897,7 +3132,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "8bf4cf0dc14cd346830d2031ce1ae4d2d5abdc59a6af1779dfcb20d4622bb926"
     },
     {
@@ -2944,7 +3179,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "1b47561054dd2fe13246f2f6e19c29eac256269e02c96162fd6efed28247e78a"
     },
     {
@@ -2955,7 +3190,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "f11dd5e6c080995c76e0916fc4e573b57457d145aff5c26e7bdcf243481a014c"
     },
     {
@@ -2966,7 +3201,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "a9c5ce200f3ea3822be272c1af53129a992b9e31f51b08c928ff340740d7c1c5"
     },
     {
@@ -2978,7 +3213,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "59c4f2cba7e34831c87e8f4844718d91d0f276af7bd192de76fda7d5a8978eb9"
     },
     {
@@ -3072,7 +3307,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "b639e399e32159609ed573ffdb1a4edf06fba8aee208d9259e9dba031834aaaa"
     },
     {
@@ -3202,7 +3437,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "a3b114c45311384f0efddf795d5d1c63ce79de6e024ce8d1c5fb7c03f5824454"
     },
     {
@@ -3214,7 +3449,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "c7d1d07fcb4f604eac7c2f9ad1262f93c81f2e45c6be6031de2d83da5ab59ccb"
     },
     {
@@ -3226,7 +3461,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "cf7fb84578260eec81ce5af4bdb176ec590d45fdcb78f06710f0aa13e3078761"
     },
     {
@@ -3262,7 +3497,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "2471a9ad5ccb8f21c4fcaf3ee44ad4568cd413745598b382222b07f80e533820"
     },
     {
@@ -3309,7 +3544,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "00785a81eae34b3298dfdde78a6bd96fe3ec000de46edd509bd13b7cab7a9870"
     },
     {
@@ -3345,7 +3580,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "030ed8e60fcd73b831f174ab2df10e0f913d5d1476909c92aee26849323370f3"
     },
     {
@@ -3500,7 +3735,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "e7ef6daa56f849a07bb27bdb5ad7c9634bc9899976dd4e5a6d93ef859e5759d3"
     },
     {
@@ -3584,7 +3819,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "fd7e5631c06d39846e5e0f5b44f3600bc774e134611c48c60df459610dcd58aa"
     },
     {
@@ -3596,7 +3831,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "a5a3c4f7c5f63081513389dc914e4e04ccd877f442ca3f9621e102606b7611e6"
     },
     {
@@ -3607,7 +3842,7 @@
       "license_files": [
         "LICENSE"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "0a76cc29da1c33f4bdb505f5828ecdc20859c4cb9faa402e000f5f10511a27cc"
     },
     {
@@ -3619,7 +3854,7 @@
         "LICENSE-APACHE",
         "LICENSE-MIT"
       ],
-      "in_hl_node_lock": false,
+      "in_hl_node_lock": true,
       "manifest_sha256": "9a0455dd00e68c6dc1d9e9acd3af92ee9e544d550c82a45c29dd8e087c1bf11f"
     }
   ],
@@ -3664,7 +3899,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -3725,11 +3960,47 @@
     {
       "manifest": "src/hl-node/Cargo.toml",
       "section": "dependencies",
+      "dependency": "alloy-consensus",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=2.1.1",
+        "default-features": false
+      }
+    },
+    {
+      "manifest": "src/hl-node/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "alloy-eips",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=2.1.1",
+        "default-features": false
+      }
+    },
+    {
+      "manifest": "src/hl-node/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "alloy-primitives",
+      "optional": false,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=1.7.3",
+        "default-features": false
+      }
+    },
+    {
+      "manifest": "src/hl-node/Cargo.toml",
+      "section": "dependencies",
       "dependency": "socket2",
       "optional": false,
       "patched_in_hl_node": true,
       "patched_in_manifest": true,
-      "spec": "=0.6.5"
+      "spec": "=0.6.4"
     },
     {
       "manifest": "src/hl-node/Cargo.toml",
@@ -3754,7 +4025,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -3763,7 +4034,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4022,7 +4293,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4078,7 +4349,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4134,7 +4405,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4264,7 +4535,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4316,11 +4587,23 @@
       }
     },
     {
+      "manifest": "src/node115-db/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rand",
+      "optional": true,
+      "patched_in_hl_node": true,
+      "patched_in_manifest": true,
+      "spec": {
+        "version": "=0.8.5",
+        "optional": true
+      }
+    },
+    {
       "manifest": "src/node115-db/archive-block/Cargo.toml",
       "section": "dependencies",
       "dependency": "alloy-consensus",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.1.1",
@@ -4336,7 +4619,7 @@
       "section": "dependencies",
       "dependency": "alloy-eips",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.1.1",
@@ -4351,7 +4634,7 @@
       "section": "dependencies",
       "dependency": "alloy-primitives",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=1.7.3",
@@ -4366,7 +4649,7 @@
       "section": "dependencies",
       "dependency": "alloy-serde",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.6.1",
@@ -4378,7 +4661,7 @@
       "section": "dependencies",
       "dependency": "base64",
       "optional": true,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=0.20.0",
@@ -4411,7 +4694,7 @@
       "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
-        "version": "=1.0.228",
+        "version": ">=1.0.228, <=1.0.229",
         "features": [
           "derive"
         ]
@@ -4508,7 +4791,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4517,7 +4800,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4573,7 +4856,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4629,7 +4912,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4685,7 +4968,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -4710,7 +4993,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -4742,7 +5025,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -4774,7 +5057,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -4783,7 +5066,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -4792,7 +5075,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -4813,7 +5096,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4869,7 +5152,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -4925,7 +5208,7 @@
       "section": "dependencies",
       "dependency": "alloy-primitives",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=1.7.3",
@@ -4961,7 +5244,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5010,7 +5293,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "0.6.0"
     },
@@ -5019,7 +5302,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5028,7 +5311,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5037,7 +5320,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5046,7 +5329,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5055,7 +5338,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5087,7 +5370,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5096,7 +5379,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5128,7 +5411,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5137,7 +5420,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5169,7 +5452,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5178,7 +5461,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": {
         "version": "=2.7.1",
@@ -5201,7 +5484,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5233,7 +5516,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5242,7 +5525,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5251,7 +5534,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5260,7 +5543,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5269,7 +5552,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=2.10.0"
     },
@@ -5296,7 +5579,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5328,7 +5611,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5384,7 +5667,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5411,7 +5694,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5420,7 +5703,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5475,7 +5758,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5525,7 +5808,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5581,7 +5864,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5590,7 +5873,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5599,7 +5882,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5608,7 +5891,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5646,7 +5929,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5684,7 +5967,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5693,7 +5976,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5734,7 +6017,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5772,7 +6055,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5781,7 +6064,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5790,7 +6073,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5799,7 +6082,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -5808,7 +6091,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5817,7 +6100,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5849,7 +6132,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5858,7 +6141,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -5890,7 +6173,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5931,7 +6214,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5981,7 +6264,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -5990,7 +6273,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=2.10.0"
     },
@@ -5999,7 +6282,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -6008,7 +6291,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.7.1"
     },
@@ -6017,7 +6300,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -6049,7 +6332,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -6058,7 +6341,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -6067,7 +6350,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=2.10.0"
     },
@@ -6076,7 +6359,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -6132,7 +6415,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=2.7.1",
@@ -6164,7 +6447,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": "=0.6.0"
     },
@@ -6202,7 +6485,7 @@
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=0.6.0"
     },
@@ -6220,7 +6503,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=2.10.0"
     },
@@ -6258,7 +6541,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=2.10.0"
     },
@@ -6278,7 +6561,7 @@
       "section": "dependencies",
       "dependency": "indexmap",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": false,
       "spec": "=2.10.0"
     },
@@ -6287,7 +6570,7 @@
       "section": "dependencies",
       "dependency": "foldhash",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=0.2.0",
@@ -6301,7 +6584,7 @@
       "section": "dependencies",
       "dependency": "hashbrown",
       "optional": false,
-      "patched_in_hl_node": false,
+      "patched_in_hl_node": true,
       "patched_in_manifest": true,
       "spec": {
         "version": "=0.17.2",
@@ -6319,6 +6602,41 @@
     "prod_artifact_binary_refs": [],
     "test_artifact_refs": [
       {
+        "file": "src/hl-node/src/observe/bootstrap/tests/handoff.rs",
+        "line": 123,
+        "code": "include_bytes!(\"../../../../../../artifacts/node/115/node_metadata.json\").to_vec(),"
+      },
+      {
+        "file": "src/hl-node/tests/bootstrap_gossip.rs",
+        "line": 50,
+        "code": "include_bytes!(\"../../../artifacts/node/115/node_metadata.json\"),"
+      },
+      {
+        "file": "src/hl-node/tests/bootstrap_gossip.rs",
+        "line": 669,
+        "code": "include_bytes!(\"../../../artifacts/node/115/node_metadata.json\"),"
+      },
+      {
+        "file": "src/hl-node/tests/freeze_height.rs",
+        "line": 411,
+        "code": "const METADATA: &[u8] = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
+      },
+      {
+        "file": "src/hl-node/tests/observe_gossip.rs",
+        "line": 198,
+        "code": "let doc = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
+      },
+      {
+        "file": "src/hl-node/tests/sync_metadata.rs",
+        "line": 27,
+        "code": "const DOC: &[u8] = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
+      },
+      {
+        "file": "src/hl-node/tests/verify_gossip.rs",
+        "line": 36,
+        "code": "const DOC: &[u8] = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
+      },
+      {
         "file": "src/node-runtime/tests/indexed_node_metadata.rs",
         "line": 5,
         "code": "let doc = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
@@ -6329,7 +6647,7 @@
         "code": "let sample = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
       }
     ],
-    "forbid_unsafe_code_files": 426,
+    "forbid_unsafe_code_files": 433,
     "prod_unsafe_files_count": 30,
     "prod_unsafe_files": [
       "src/bridge/identity115/support/jemalloc_shim.rs",
