@@ -10,6 +10,26 @@ import sys
 
 from elf_index import sections
 from fde_extents import fde_extents, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -481,7 +501,7 @@ def check_fdes(fdes, selected=SELECTED):
 def immediate(data, secs, va, prefix, width):
     if type(width) is not int or not 1 <= width <= 8:
         raise ValueError('immediate width must be 1..8 bytes')
-    before = bytes.fromhex(prefix)
+    before = _fromhex_strict(prefix)
     raw = read(data, secs, va, len(before) + width)
     if not raw.startswith(before):
         raise ValueError('operand instruction changed')
@@ -663,7 +683,7 @@ def make_records(data):
     for label, va, prefix, width in OPERANDS:
         value = immediate(data, secs, va, prefix, width)
         vals[label] = value
-        size = len(bytes.fromhex(prefix)) + width
+        size = len(_fromhex_strict(prefix)) + width
         operand_rows.append((label, hex(va), hex(file_range(secs, va, size)), read(data, secs, va, size).hex(), width, hex(value)))
     validate_layout(vals)
     rex = read(data, secs, 0x54450c0, 1)[0]
