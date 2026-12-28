@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """List direct node #115 call sites to the Local/Sandbox/Testnet/Mainnet codec copy."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -79,7 +90,7 @@ def extract(data):
         raise ValueError('expected one file-backed .text section')
     text = texts[0]
     _, fdes = eh_frame_records(data, secs)
-    all_hits = {target: [] for target in EXPECTED}
+    all_hits = strict_dict_comp(((target), ([])) for target in (EXPECTED))
     for pos in range(text['offset'], text['offset'] + text['size'] - 4):
         if data[pos] != 0xe8:
             continue
