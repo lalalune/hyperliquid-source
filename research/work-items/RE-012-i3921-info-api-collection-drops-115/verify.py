@@ -105,7 +105,7 @@ def build(control=False):
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         path = Path(tmp)
-        src = (HERE / "src/main.rs").read_text()
+        src = (HERE / "src/main.rs").read_text(encoding="utf-8")
         if control:
             src = src.replace("pub value: f64,", "pub value: [f64; 3],")
             src = src.replace("existing: Vec<[u64; 2]>", "existing: Vec<[u64; 4]>")
@@ -115,7 +115,7 @@ def build(control=False):
             src = src.replace("vault: [u8; 20]", "vault: [u8; 28]")
             src = src.replace("    Normal,", "    Normal, Other,")
         (path / "src").mkdir()
-        (path / "src/main.rs").write_text(src)
+        (path / "src/main.rs").write_text(src, encoding="utf-8")
         subprocess.run(BUILD, cwd=path, check=True)
         for obj in (path / "objects").glob("*.o"):
             elf = ELFFile(io.BytesIO(obj.read_bytes()))
@@ -320,7 +320,7 @@ def main():
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--coverage", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     print(HERE.name, NODE, SHA)
     if args.rebuild:
         print(" ".join(BUILD))
