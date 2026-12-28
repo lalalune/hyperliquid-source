@@ -19,6 +19,8 @@ class TestRevmTimeoutInspectorFrames(unittest.TestCase):
         self.assertIn("verified 2 windows 787 bytes 686 raw-equal", proc.stdout)
 
     def test_manifest_and_shard(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3906-revm-timeout-inspector-frames/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'callees.py', 'census.json', 'census.py', 'offline.log', 'plan.json', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/main.rs'])
         for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
