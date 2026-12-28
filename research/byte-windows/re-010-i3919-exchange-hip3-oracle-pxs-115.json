@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3919-exchange-update-hip3-oracle-pxs-sim-2c4fe30",
+   "label": "Exchange<SimAux>::update_hip3_oracle_pxs: validate HIP-3 schema & collateral_token==0, map assets via asset_to_main, scale fresh main-DEX oracle px with HYPE/PURR vs usdt_usdc_px, convert to Decimal, insert fallback_pxs, invoke apply_oracle_update (0x2c4fe30, perp_dexs +0x7c0) [stand-in callees: Oracle::px_fresh, L1Map::insert, apply_oracle_update]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46464560,
+   "end": 46466785,
+   "target_body_sha256": "49da618c9e3421150b8bb2fb559add550ad3ae65d2c6b5b71699093ebdd855a9",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2225,
+    "body_sha256": "aa465179d3af32e2f94ed33343c272ce78a236409db0092fc66702a12efd2cc7"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness (vendored rust_decimal-1.36.0), release profile, overflow checks, ThinLTO, codegen-units=16, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,225 B), equal CFA program and 14-site LSDA (e3c6d09d201d10ac), all 55 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e3c6d09d201d10ac",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-update-hip3-oracle-pxs-live-55bd810",
+   "label": "Exchange<LiveAux>::update_hip3_oracle_pxs: validate HIP-3 schema & collateral_token==0, map assets via asset_to_main, scale fresh main-DEX oracle px with HYPE/PURR vs usdt_usdc_px, convert to Decimal, insert fallback_pxs, invoke apply_oracle_update (0x55bd810, perp_dexs +0x1330) [stand-in callees: Oracle::px_fresh, L1Map::insert, apply_oracle_update]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89905168,
+   "end": 89907393,
+   "target_body_sha256": "3b57611a1ec2b90a6e3a2843cf8c3b93ce3ec33a224cfb1dd514daf670298a09",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 2225,
+    "length": 2225,
+    "body_sha256": "e2857b844641097282197df6f532c8d2551273cc03dea62f471e352a835850bd"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness (vendored rust_decimal-1.36.0), release profile, overflow checks, ThinLTO, codegen-units=16, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,225 B), equal CFA program and 14-site LSDA (e3c6d09d201d10ac), all 55 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e3c6d09d201d10ac",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-update-hip3-oracle-pxs-sim-55be0d0",
+   "label": "Exchange<SimAux>::update_hip3_oracle_pxs: validate HIP-3 schema & collateral_token==0, map assets via asset_to_main, scale fresh main-DEX oracle px with HYPE/PURR vs usdt_usdc_px, convert to Decimal, insert fallback_pxs, invoke apply_oracle_update (0x55be0d0, perp_dexs +0x7c0) [stand-in callees: Oracle::px_fresh, L1Map::insert, apply_oracle_update]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89907408,
+   "end": 89909633,
+   "target_body_sha256": "37b135c9b39e7455a68231bc95ed65ffaaee13076c0cdeb5dfa4c4e4eb61ab7f",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2225,
+    "body_sha256": "aa465179d3af32e2f94ed33343c272ce78a236409db0092fc66702a12efd2cc7"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness (vendored rust_decimal-1.36.0), release profile, overflow checks, ThinLTO, codegen-units=16, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,225 B), equal CFA program and 14-site LSDA (e3c6d09d201d10ac), all 55 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e3c6d09d201d10ac",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/harness/Cargo.toml"
+   }
+  }
+ ]
+}

@@ -1,0 +1,2665 @@
+{
+ "schema_version": 1,
+ "component": "exchange",
+ "issue": "#3919",
+ "node_path": "artifacts/node/115/hl-node",
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (x86_64-unknown-linux-gnu)",
+ "build_flags": [
+  "cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu -p exch",
+  "-- -C save-temps -C symbol-mangling-version=v0 -C linker=true"
+ ],
+ "bodies_sha256": "f2efdcb262b2d038d12d92b1952a38ebef4a4eb7611d143a60fddacab50b382d",
+ "bodies_bytes": 4450,
+ "records": [
+  {
+   "id": "node115-i3919-exchange-update-hip3-oracle-pxs-sim-2c4fe30",
+   "component": "exchange",
+   "variant": "SimAux",
+   "perp_dexs_offset": "0x7c0",
+   "start": 46464560,
+   "end": 46466785,
+   "start_hex": "0x2c4fe30",
+   "end_hex": "0x2c506e1",
+   "source_offset": 0,
+   "source_body_sha256": "aa465179d3af32e2f94ed33343c272ce78a236409db0092fc66702a12efd2cc7",
+   "target_body_sha256": "49da618c9e3421150b8bb2fb559add550ad3ae65d2c6b5b71699093ebdd855a9",
+   "caller": {
+    "call_site": "0x2c4d618",
+    "function": "0x2c4d2f0"
+   },
+   "comparison": {
+    "bytes": 2225,
+    "raw_equal_bytes": 2012,
+    "relocation_bytes": 220,
+    "non_relocation_bytes": 2005,
+    "equal_non_relocation_bytes": 2005,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e3c6d09d201d10ac",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "e3c6d09d201d10ac",
+    "compiled_digest": "e3c6d09d201d10ac",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 14
+   },
+   "relocations": [
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 431,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 612,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 760,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 809,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 896,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 953,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 975,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1024,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1038,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1112,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1230,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1444,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1452,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1466,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1474,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1555,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 2,
+     "addend": 8
+    },
+    {
+     "offset": 1618,
+     "width": 4,
+     "kind": 2,
+     "addend": 0
+    },
+    {
+     "offset": 1673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1742,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1943,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1979,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1985,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1997,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2003,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2012,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2018,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2034,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2041,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2048,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2064,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2080,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2094,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2125,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2161,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2199,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2207,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x45",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x6b",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x157",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x1af",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458dc8",
+     "data_label": "f64(-1.0)",
+     "data_hex": "000000000000f0bf",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x1b7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x264",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x2c94f00",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x2f8",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::search::NodeRef::search_tree<usize, usize>",
+     "node_va": "0x35bd660",
+     "basis": "compiled callee matches node outside its 0 relocations (146 B)"
+    },
+    {
+     "offset": "0x329",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(usize, usize)>::binary_search_by",
+     "node_va": "0x45547e0",
+     "basis": "compiled callee matches node outside its 0 relocations (289 B)"
+    },
+    {
+     "offset": "0x380",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::Oracle::px_fresh [stand-in]",
+     "got_slot": "0x64e78b0",
+     "node_va": "0x38bb170",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x3b1",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x451210",
+     "data_label": "u64_to_f64_punpckldq",
+     "data_hex": "00003043000030450000000000000000",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x3b9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x450170",
+     "data_label": "u64_to_f64_subpd",
+     "data_hex": "00000000000030430000000000003045",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x3cf",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "round",
+     "got_slot": "0x64e1890",
+     "node_va": "0x63efe40",
+     "basis": "extern C libm round symbol (defined outside build)"
+    },
+    {
+     "offset": "0x400",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459090",
+     "data_label": "f64(u64::MAX)",
+     "data_hex": "000000000000f043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x40e",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459090",
+     "data_label": "f64(u64::MAX)",
+     "data_hex": "000000000000f043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x41a",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459360",
+     "data_label": "f64(2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x443",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458d58",
+     "data_label": "f64(max_lt_2^64)",
+     "data_hex": "ffffffffffffef43",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x458",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458d58",
+     "data_label": "f64(max_lt_2^64)",
+     "data_hex": "ffffffffffffef43",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4ce",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x451210",
+     "data_label": "u64_to_f64_punpckldq",
+     "data_hex": "00003043000030450000000000000000",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4d6",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x450170",
+     "data_label": "u64_to_f64_subpd",
+     "data_hex": "00000000000030430000000000003045",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4ec",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "ext::DECIMAL_DIVISORS",
+     "node_va": "0x5ed748",
+     "data_label": "DECIMAL_DIVISORS[0..7]",
+     "data_hex": "000000000000f03f000000000000244000000000000059400000000000408f40000000000088c34000000000006af8400000000080842e41",
+     "basis": "exact 56-byte [1.0..1e6] f64 divisor table prefix in .rodata"
+    },
+    {
+     "offset": "0x5a4",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(HYPE/PURR)",
+     "node_va": "0x459f10",
+     "data_label": "str(HYPE)",
+     "data_hex": "48595045",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5ac",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5ba",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(HYPE/PURR)",
+     "node_va": "0x45a1e8",
+     "data_label": "str(PURR)",
+     "data_hex": "50555252",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5c2",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x613",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "rust_decimal::decimal::base2_to_decimal",
+     "node_va": "0x5c43c60",
+     "basis": "compiled callee matches node outside its 6 relocations (1453 B)"
+    },
+    {
+     "offset": "0x640",
+     "kind": 2,
+     "addend": 8,
+     "build_symbol": "rust_decimal::Decimal::ZERO",
+     "node_va": "0x4553cc",
+     "data_label": "Decimal::ZERO[12..16]",
+     "data_hex": "00000000",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x652",
+     "kind": 2,
+     "addend": 0,
+     "build_symbol": "rust_decimal::Decimal::ZERO",
+     "node_va": "0x4553c4",
+     "data_label": "Decimal::ZERO[4..12]",
+     "data_hex": "0000000000000000",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x689",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error> [ext]",
+     "node_va": "0x42320d0",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x6ce",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "base_l1map::L1Map<usize, Decimal>::insert [stand-in]",
+     "node_va": "0x2dc25d0",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x75d",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "exch::apply::Exchange<A>::apply_oracle_update [stand-in]",
+     "node_va": "0x2c509b0",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x797",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<usize, Decimal>::dying_next",
+     "node_va": "0x2447830",
+     "basis": "same library function, different length (node 938 B, build 958 B)"
+    },
+    {
+     "offset": "0x7bb",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(asset_info)",
+     "node_va": "0x64768a8",
+     "data_label": "panic_location(l1/src/perp_meta.rs:163:38)",
+     "data_hex": "00000000000000001300000000000000a300000026000000",
+     "basis": "node Location struct (l1/src/perp_meta.rs:163:38 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7c1",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "node_va": "0x1680c10",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7cd",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(pdi)",
+     "node_va": "0x644d990",
+     "data_label": "panic_location(l1/src/asset/pdi.rs:32:14)",
+     "data_hex": "00000000000000001300000000000000200000000e000000",
+     "basis": "node Location struct (l1/src/asset/pdi.rs:32:14 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7d3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "got_slot": "0x64df520",
+     "node_va": "0x1681da0",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7dc",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(pdi)",
+     "node_va": "0x644d990",
+     "data_label": "panic_location(l1/src/asset/pdi.rs:32:14)",
+     "data_hex": "00000000000000001300000000000000200000000e000000",
+     "basis": "node Location struct (l1/src/asset/pdi.rs:32:14 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7e2",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_mul_overflow",
+     "got_slot": "0x64df870",
+     "node_va": "0x1681dc0",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7f2",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(Result::unwrap)",
+     "node_va": "0x7d3212",
+     "data_label": "str(Result::unwrap)",
+     "data_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "basis": "exact 43-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x7f9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "<ext::L1Error as core::fmt::Debug>::vtable",
+     "node_va": "0x648c5f8",
+     "data_label": "vtable(<L1Error as Debug>, size=0x70, align=0x10)",
+     "data_hex": "0000000000000000700000000000000010000000000000000000000000000000",
+     "basis": "node <L1Error as Debug> vtable (drop=0x44e0810, size=0x70, align=0x10, fmt=0x46ef6d0 via .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": "0x800",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(clearinghouses)",
+     "node_va": "0x648b990",
+     "data_label": "panic_location(l1/src/dex_registry/clearinghouses.rs:11:29)",
+     "data_hex": "000000000000000025000000000000000b0000001d000000",
+     "basis": "node Location struct (l1/src/dex_registry/clearinghouses.rs:11:29 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x810",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::result::unwrap_failed",
+     "got_slot": "0x64df6a0",
+     "node_va": "0x1680c30",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x820",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(Result::unwrap)",
+     "node_va": "0x7d3212",
+     "data_label": "str(Result::unwrap)",
+     "data_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "basis": "exact 43-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x827",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "<ext::L1Error as core::fmt::Debug>::vtable",
+     "node_va": "0x648c5f8",
+     "data_label": "vtable(<L1Error as Debug>, size=0x70, align=0x10)",
+     "data_hex": "0000000000000000700000000000000010000000000000000000000000000000",
+     "basis": "node <L1Error as Debug> vtable (drop=0x44e0810, size=0x70, align=0x10, fmt=0x46ef6d0 via .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": "0x82e",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(clearinghouses)",
+     "node_va": "0x648b990",
+     "data_label": "panic_location(l1/src/dex_registry/clearinghouses.rs:11:29)",
+     "data_hex": "000000000000000025000000000000000b0000001d000000",
+     "basis": "node Location struct (l1/src/dex_registry/clearinghouses.rs:11:29 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x83e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::result::unwrap_failed",
+     "got_slot": "0x64df6a0",
+     "node_va": "0x1680c30",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x847",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(px_to_f64)",
+     "node_va": "0x6478258",
+     "data_label": "panic_location(l1/src/perp_meta.rs:287:28)",
+     "data_hex": "000000000000000013000000000000001f0100001c000000",
+     "basis": "node Location struct (l1/src/perp_meta.rs:287:28 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x84d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "got_slot": "0x64df848",
+     "node_va": "0x1681e40",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x85c",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x864",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x871",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x879",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x897",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<usize, Decimal>>",
+     "node_va": "0x2c81bc0",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0x89f",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<usize, Decimal>>",
+     "node_va": "0x2c81bc0",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0x8a7",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0x8ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-update-hip3-oracle-pxs-live-55bd810",
+   "component": "exchange",
+   "variant": "LiveAux",
+   "perp_dexs_offset": "0x1330",
+   "start": 89905168,
+   "end": 89907393,
+   "start_hex": "0x55bd810",
+   "end_hex": "0x55be0c1",
+   "source_offset": 2225,
+   "source_body_sha256": "e2857b844641097282197df6f532c8d2551273cc03dea62f471e352a835850bd",
+   "target_body_sha256": "3b57611a1ec2b90a6e3a2843cf8c3b93ce3ec33a224cfb1dd514daf670298a09",
+   "caller": {
+    "call_site": "0x55b9718",
+    "function": "0x55b93f0"
+   },
+   "comparison": {
+    "bytes": 2225,
+    "raw_equal_bytes": 2032,
+    "relocation_bytes": 220,
+    "non_relocation_bytes": 2005,
+    "equal_non_relocation_bytes": 2005,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e3c6d09d201d10ac",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "e3c6d09d201d10ac",
+    "compiled_digest": "e3c6d09d201d10ac",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 14
+   },
+   "relocations": [
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 431,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 612,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 760,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 809,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 896,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 953,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 975,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1024,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1038,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1112,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1230,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1444,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1452,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1466,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1474,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1555,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 2,
+     "addend": 8
+    },
+    {
+     "offset": 1618,
+     "width": 4,
+     "kind": 2,
+     "addend": 0
+    },
+    {
+     "offset": 1673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1742,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1943,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1979,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1985,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1997,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2003,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2012,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2018,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2034,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2041,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2048,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2064,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2080,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2094,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2125,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2161,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2199,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2207,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x45",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x6b",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x157",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x1af",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458dc8",
+     "data_label": "f64(-1.0)",
+     "data_hex": "000000000000f0bf",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x1b7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x264",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x5630000",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x2f8",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::search::NodeRef::search_tree<usize, usize>",
+     "node_va": "0x35bd660",
+     "basis": "compiled callee matches node outside its 0 relocations (146 B)"
+    },
+    {
+     "offset": "0x329",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(usize, usize)>::binary_search_by",
+     "node_va": "0x45547e0",
+     "basis": "compiled callee matches node outside its 0 relocations (289 B)"
+    },
+    {
+     "offset": "0x380",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::Oracle::px_fresh [stand-in]",
+     "got_slot": "0x64e78b0",
+     "node_va": "0x38bb170",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x3b1",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x451210",
+     "data_label": "u64_to_f64_punpckldq",
+     "data_hex": "00003043000030450000000000000000",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x3b9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x450170",
+     "data_label": "u64_to_f64_subpd",
+     "data_hex": "00000000000030430000000000003045",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x3cf",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "round",
+     "got_slot": "0x64e1890",
+     "node_va": "0x63efe40",
+     "basis": "extern C libm round symbol (defined outside build)"
+    },
+    {
+     "offset": "0x400",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459090",
+     "data_label": "f64(u64::MAX)",
+     "data_hex": "000000000000f043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x40e",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459090",
+     "data_label": "f64(u64::MAX)",
+     "data_hex": "000000000000f043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x41a",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459360",
+     "data_label": "f64(2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x443",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458d58",
+     "data_label": "f64(max_lt_2^64)",
+     "data_hex": "ffffffffffffef43",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x458",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458d58",
+     "data_label": "f64(max_lt_2^64)",
+     "data_hex": "ffffffffffffef43",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4ce",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x451210",
+     "data_label": "u64_to_f64_punpckldq",
+     "data_hex": "00003043000030450000000000000000",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4d6",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x450170",
+     "data_label": "u64_to_f64_subpd",
+     "data_hex": "00000000000030430000000000003045",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4ec",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "ext::DECIMAL_DIVISORS",
+     "node_va": "0x91b7c0",
+     "data_label": "DECIMAL_DIVISORS[0..7]",
+     "data_hex": "000000000000f03f000000000000244000000000000059400000000000408f40000000000088c34000000000006af8400000000080842e41",
+     "basis": "exact 56-byte [1.0..1e6] f64 divisor table prefix in .rodata"
+    },
+    {
+     "offset": "0x5a4",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(HYPE/PURR)",
+     "node_va": "0x459f10",
+     "data_label": "str(HYPE)",
+     "data_hex": "48595045",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5ac",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5ba",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(HYPE/PURR)",
+     "node_va": "0x45a1e8",
+     "data_label": "str(PURR)",
+     "data_hex": "50555252",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5c2",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x613",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "rust_decimal::decimal::base2_to_decimal",
+     "node_va": "0x5c43c60",
+     "basis": "compiled callee matches node outside its 6 relocations (1453 B)"
+    },
+    {
+     "offset": "0x640",
+     "kind": 2,
+     "addend": 8,
+     "build_symbol": "rust_decimal::Decimal::ZERO",
+     "node_va": "0x4553cc",
+     "data_label": "Decimal::ZERO[12..16]",
+     "data_hex": "00000000",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x652",
+     "kind": 2,
+     "addend": 0,
+     "build_symbol": "rust_decimal::Decimal::ZERO",
+     "node_va": "0x4553c4",
+     "data_label": "Decimal::ZERO[4..12]",
+     "data_hex": "0000000000000000",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x689",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error> [ext]",
+     "node_va": "0x42320d0",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x6ce",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "base_l1map::L1Map<usize, Decimal>::insert [stand-in]",
+     "node_va": "0x4dd6150",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x75d",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "exch::apply::Exchange<A>::apply_oracle_update [stand-in]",
+     "node_va": "0x55bef10",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x797",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<usize, Decimal>::dying_next",
+     "node_va": "0x51da3a0",
+     "basis": "same library function, different length (node 938 B, build 958 B)"
+    },
+    {
+     "offset": "0x7bb",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(asset_info)",
+     "node_va": "0x64768a8",
+     "data_label": "panic_location(l1/src/perp_meta.rs:163:38)",
+     "data_hex": "00000000000000001300000000000000a300000026000000",
+     "basis": "node Location struct (l1/src/perp_meta.rs:163:38 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7c1",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "node_va": "0x1680c10",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7cd",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(pdi)",
+     "node_va": "0x64aa638",
+     "data_label": "panic_location(l1/src/asset/pdi.rs:32:14)",
+     "data_hex": "00000000000000001300000000000000200000000e000000",
+     "basis": "node Location struct (l1/src/asset/pdi.rs:32:14 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7d3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "got_slot": "0x64df520",
+     "node_va": "0x1681da0",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7dc",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(pdi)",
+     "node_va": "0x64aa638",
+     "data_label": "panic_location(l1/src/asset/pdi.rs:32:14)",
+     "data_hex": "00000000000000001300000000000000200000000e000000",
+     "basis": "node Location struct (l1/src/asset/pdi.rs:32:14 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7e2",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_mul_overflow",
+     "got_slot": "0x64df870",
+     "node_va": "0x1681dc0",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7f2",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(Result::unwrap)",
+     "node_va": "0x7d3212",
+     "data_label": "str(Result::unwrap)",
+     "data_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "basis": "exact 43-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x7f9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "<ext::L1Error as core::fmt::Debug>::vtable",
+     "node_va": "0x648c5f8",
+     "data_label": "vtable(<L1Error as Debug>, size=0x70, align=0x10)",
+     "data_hex": "0000000000000000700000000000000010000000000000000000000000000000",
+     "basis": "node <L1Error as Debug> vtable (drop=0x44e0810, size=0x70, align=0x10, fmt=0x46ef6d0 via .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": "0x800",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(clearinghouses)",
+     "node_va": "0x648b990",
+     "data_label": "panic_location(l1/src/dex_registry/clearinghouses.rs:11:29)",
+     "data_hex": "000000000000000025000000000000000b0000001d000000",
+     "basis": "node Location struct (l1/src/dex_registry/clearinghouses.rs:11:29 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x810",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::result::unwrap_failed",
+     "got_slot": "0x64df6a0",
+     "node_va": "0x1680c30",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x820",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(Result::unwrap)",
+     "node_va": "0x7d3212",
+     "data_label": "str(Result::unwrap)",
+     "data_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "basis": "exact 43-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x827",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "<ext::L1Error as core::fmt::Debug>::vtable",
+     "node_va": "0x648c5f8",
+     "data_label": "vtable(<L1Error as Debug>, size=0x70, align=0x10)",
+     "data_hex": "0000000000000000700000000000000010000000000000000000000000000000",
+     "basis": "node <L1Error as Debug> vtable (drop=0x44e0810, size=0x70, align=0x10, fmt=0x46ef6d0 via .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": "0x82e",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(clearinghouses)",
+     "node_va": "0x648b990",
+     "data_label": "panic_location(l1/src/dex_registry/clearinghouses.rs:11:29)",
+     "data_hex": "000000000000000025000000000000000b0000001d000000",
+     "basis": "node Location struct (l1/src/dex_registry/clearinghouses.rs:11:29 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x83e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::result::unwrap_failed",
+     "got_slot": "0x64df6a0",
+     "node_va": "0x1680c30",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x847",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(px_to_f64)",
+     "node_va": "0x6478258",
+     "data_label": "panic_location(l1/src/perp_meta.rs:287:28)",
+     "data_hex": "000000000000000013000000000000001f0100001c000000",
+     "basis": "node Location struct (l1/src/perp_meta.rs:287:28 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x84d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "got_slot": "0x64df848",
+     "node_va": "0x1681e40",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x85c",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x864",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x871",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x879",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x897",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<usize, Decimal>>",
+     "node_va": "0x5620510",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0x89f",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<usize, Decimal>>",
+     "node_va": "0x5620510",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0x8a7",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0x8ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-update-hip3-oracle-pxs-sim-55be0d0",
+   "component": "exchange",
+   "variant": "SimAux",
+   "perp_dexs_offset": "0x7c0",
+   "start": 89907408,
+   "end": 89909633,
+   "start_hex": "0x55be0d0",
+   "end_hex": "0x55be981",
+   "source_offset": 0,
+   "source_body_sha256": "aa465179d3af32e2f94ed33343c272ce78a236409db0092fc66702a12efd2cc7",
+   "target_body_sha256": "37b135c9b39e7455a68231bc95ed65ffaaee13076c0cdeb5dfa4c4e4eb61ab7f",
+   "caller": {
+    "call_site": "0x55b8748",
+    "function": "0x55b8420"
+   },
+   "comparison": {
+    "bytes": 2225,
+    "raw_equal_bytes": 2033,
+    "relocation_bytes": 220,
+    "non_relocation_bytes": 2005,
+    "equal_non_relocation_bytes": 2005,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e3c6d09d201d10ac",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-hip3-oracle-pxs-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "e3c6d09d201d10ac",
+    "compiled_digest": "e3c6d09d201d10ac",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 14
+   },
+   "relocations": [
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 431,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 612,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 760,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 809,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 896,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 953,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 975,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1024,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1038,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1112,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1230,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1444,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1452,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1466,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1474,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1555,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 2,
+     "addend": 8
+    },
+    {
+     "offset": 1618,
+     "width": 4,
+     "kind": 2,
+     "addend": 0
+    },
+    {
+     "offset": 1673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1742,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1943,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1979,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1985,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1997,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2003,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2012,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2018,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2034,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2041,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2048,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2064,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2080,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2094,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2125,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2161,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2199,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2207,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x45",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x6b",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x157",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x1af",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458dc8",
+     "data_label": "f64(-1.0)",
+     "data_hex": "000000000000f0bf",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x1b7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x264",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x5630000",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x2f8",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::search::NodeRef::search_tree<usize, usize>",
+     "node_va": "0x35bd660",
+     "basis": "compiled callee matches node outside its 0 relocations (146 B)"
+    },
+    {
+     "offset": "0x329",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(usize, usize)>::binary_search_by",
+     "node_va": "0x45547e0",
+     "basis": "compiled callee matches node outside its 0 relocations (289 B)"
+    },
+    {
+     "offset": "0x380",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::Oracle::px_fresh [stand-in]",
+     "got_slot": "0x64e78b0",
+     "node_va": "0x38bb170",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x3b1",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x451210",
+     "data_label": "u64_to_f64_punpckldq",
+     "data_hex": "00003043000030450000000000000000",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x3b9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x450170",
+     "data_label": "u64_to_f64_subpd",
+     "data_hex": "00000000000030430000000000003045",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x3cf",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "round",
+     "got_slot": "0x64e1890",
+     "node_va": "0x63efe40",
+     "basis": "extern C libm round symbol (defined outside build)"
+    },
+    {
+     "offset": "0x400",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459090",
+     "data_label": "f64(u64::MAX)",
+     "data_hex": "000000000000f043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x40e",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459090",
+     "data_label": "f64(u64::MAX)",
+     "data_hex": "000000000000f043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x41a",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x459360",
+     "data_label": "f64(2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x443",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458d58",
+     "data_label": "f64(max_lt_2^64)",
+     "data_hex": "ffffffffffffef43",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x458",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x458d58",
+     "data_label": "f64(max_lt_2^64)",
+     "data_hex": "ffffffffffffef43",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4ce",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x451210",
+     "data_label": "u64_to_f64_punpckldq",
+     "data_hex": "00003043000030450000000000000000",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4d6",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x450170",
+     "data_label": "u64_to_f64_subpd",
+     "data_hex": "00000000000030430000000000003045",
+     "basis": "exact 16-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x4ec",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "ext::DECIMAL_DIVISORS",
+     "node_va": "0x91b7c0",
+     "data_label": "DECIMAL_DIVISORS[0..7]",
+     "data_hex": "000000000000f03f000000000000244000000000000059400000000000408f40000000000088c34000000000006af8400000000080842e41",
+     "basis": "exact 56-byte [1.0..1e6] f64 divisor table prefix in .rodata"
+    },
+    {
+     "offset": "0x5a4",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(HYPE/PURR)",
+     "node_va": "0x459f10",
+     "data_label": "str(HYPE)",
+     "data_hex": "48595045",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5ac",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5ba",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(HYPE/PURR)",
+     "node_va": "0x45a1e8",
+     "data_label": "str(PURR)",
+     "data_hex": "50555252",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x5c2",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst",
+     "node_va": "0x4592b0",
+     "data_label": "f64(1.0)",
+     "data_hex": "000000000000f03f",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x613",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "rust_decimal::decimal::base2_to_decimal",
+     "node_va": "0x5c43c60",
+     "basis": "compiled callee matches node outside its 6 relocations (1453 B)"
+    },
+    {
+     "offset": "0x640",
+     "kind": 2,
+     "addend": 8,
+     "build_symbol": "rust_decimal::Decimal::ZERO",
+     "node_va": "0x4553cc",
+     "data_label": "Decimal::ZERO[12..16]",
+     "data_hex": "00000000",
+     "basis": "exact 4-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x652",
+     "kind": 2,
+     "addend": 0,
+     "build_symbol": "rust_decimal::Decimal::ZERO",
+     "node_va": "0x4553c4",
+     "data_label": "Decimal::ZERO[4..12]",
+     "data_hex": "0000000000000000",
+     "basis": "exact 8-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x689",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error> [ext]",
+     "node_va": "0x42320d0",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x6ce",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "base_l1map::L1Map<usize, Decimal>::insert [stand-in]",
+     "node_va": "0x4dd6150",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x75d",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "exch::apply::Exchange<A>::apply_oracle_update [stand-in]",
+     "node_va": "0x55c0010",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x797",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<usize, Decimal>::dying_next",
+     "node_va": "0x51da3a0",
+     "basis": "same library function, different length (node 938 B, build 958 B)"
+    },
+    {
+     "offset": "0x7bb",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(asset_info)",
+     "node_va": "0x64768a8",
+     "data_label": "panic_location(l1/src/perp_meta.rs:163:38)",
+     "data_hex": "00000000000000001300000000000000a300000026000000",
+     "basis": "node Location struct (l1/src/perp_meta.rs:163:38 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7c1",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "node_va": "0x1680c10",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7cd",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(pdi)",
+     "node_va": "0x64aa638",
+     "data_label": "panic_location(l1/src/asset/pdi.rs:32:14)",
+     "data_hex": "00000000000000001300000000000000200000000e000000",
+     "basis": "node Location struct (l1/src/asset/pdi.rs:32:14 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7d3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "got_slot": "0x64df520",
+     "node_va": "0x1681da0",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7dc",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(pdi)",
+     "node_va": "0x64aa638",
+     "data_label": "panic_location(l1/src/asset/pdi.rs:32:14)",
+     "data_hex": "00000000000000001300000000000000200000000e000000",
+     "basis": "node Location struct (l1/src/asset/pdi.rs:32:14 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x7e2",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_mul_overflow",
+     "got_slot": "0x64df870",
+     "node_va": "0x1681dc0",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x7f2",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(Result::unwrap)",
+     "node_va": "0x7d3212",
+     "data_label": "str(Result::unwrap)",
+     "data_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "basis": "exact 43-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x7f9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "<ext::L1Error as core::fmt::Debug>::vtable",
+     "node_va": "0x648c5f8",
+     "data_label": "vtable(<L1Error as Debug>, size=0x70, align=0x10)",
+     "data_hex": "0000000000000000700000000000000010000000000000000000000000000000",
+     "basis": "node <L1Error as Debug> vtable (drop=0x44e0810, size=0x70, align=0x10, fmt=0x46ef6d0 via .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": "0x800",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(clearinghouses)",
+     "node_va": "0x648b990",
+     "data_label": "panic_location(l1/src/dex_registry/clearinghouses.rs:11:29)",
+     "data_hex": "000000000000000025000000000000000b0000001d000000",
+     "basis": "node Location struct (l1/src/dex_registry/clearinghouses.rs:11:29 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x810",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::result::unwrap_failed",
+     "got_slot": "0x64df6a0",
+     "node_va": "0x1680c30",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x820",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str(Result::unwrap)",
+     "node_va": "0x7d3212",
+     "data_label": "str(Result::unwrap)",
+     "data_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "basis": "exact 43-byte .rodata constant matching compiled object"
+    },
+    {
+     "offset": "0x827",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "<ext::L1Error as core::fmt::Debug>::vtable",
+     "node_va": "0x648c5f8",
+     "data_label": "vtable(<L1Error as Debug>, size=0x70, align=0x10)",
+     "data_hex": "0000000000000000700000000000000010000000000000000000000000000000",
+     "basis": "node <L1Error as Debug> vtable (drop=0x44e0810, size=0x70, align=0x10, fmt=0x46ef6d0 via .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": "0x82e",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(clearinghouses)",
+     "node_va": "0x648b990",
+     "data_label": "panic_location(l1/src/dex_registry/clearinghouses.rs:11:29)",
+     "data_hex": "000000000000000025000000000000000b0000001d000000",
+     "basis": "node Location struct (l1/src/dex_registry/clearinghouses.rs:11:29 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x83e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::result::unwrap_failed",
+     "got_slot": "0x64df6a0",
+     "node_va": "0x1680c30",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x847",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(px_to_f64)",
+     "node_va": "0x6478258",
+     "data_label": "panic_location(l1/src/perp_meta.rs:287:28)",
+     "data_hex": "000000000000000013000000000000001f0100001c000000",
+     "basis": "node Location struct (l1/src/perp_meta.rs:287:28 via .rela.dyn RELATIVE); build emits local harness Location"
+    },
+    {
+     "offset": "0x84d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "got_slot": "0x64df848",
+     "node_va": "0x1681e40",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x85c",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x864",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x871",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<ext::L1Error>",
+     "node_va": "0x44e0810",
+     "basis": "stand-in enum drop_in_place (node L1Error has full variant set)"
+    },
+    {
+     "offset": "0x879",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0x897",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<usize, Decimal>>",
+     "node_va": "0x5620510",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0x89f",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<usize, Decimal>>",
+     "node_va": "0x5620510",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0x8a7",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0x8ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/core panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  }
+ ]
+}
