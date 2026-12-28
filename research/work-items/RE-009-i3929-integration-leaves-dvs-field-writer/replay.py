@@ -49,9 +49,9 @@ def native():
     record=dict(target_sha256=DIGEST,windows=windows,calls={hex(a):hex(b) for a,b in calls.items()},strings={hex(a):b.hex() for a,b in strings.items()},relocations={hex(a):hex(b) for a,b in joins.items()})
     text='\n'.join(observations)+'\n'
     if '--capture' in sys.argv:
-        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n');(P/'observations.txt').write_text(text)
+        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(P/'observations.txt').write_text(text, encoding="utf-8")
     else:
-        assert record==json.loads((P/'native.json').read_text());assert text==(P/'observations.txt').read_text()
+        assert record==json.loads((P/'native.json').read_text(encoding="utf-8"));assert text==(P/'observations.txt').read_text(encoding="utf-8")
     # No operand masks: a mutation anywhere in the complete new body is rejected.
     raw=read_va(data,0x5afe160,0x1b5)
     for i in range(len(raw)):
@@ -97,7 +97,7 @@ def check():
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}',str(P/'check.rs'),'-o',str(binary)],check=True,cwd=ROOT)
         actual=subprocess.run([str(binary)],input=text,text=True,capture_output=True,check=True).stdout.splitlines()
         assert actual==expected
-    source=(P/'writer.rs').read_text()
+    source=(P/'writer.rs').read_text(encoding="utf-8")
     mutants=[
         ('counter-offset', 'value[0..8]', 'value[8..16]'),
         ('date-low-byte', 'date != 0', 'date as u8 != 0'),
@@ -108,8 +108,8 @@ def check():
     for label,old,new in mutants:
         assert old in source
         directory=work/label;directory.mkdir(exist_ok=True)
-        (directory/'writer.rs').write_text(source.replace(old,new))
-        (directory/'check.rs').write_text((P/'check.rs').read_text())
+        (directory/'writer.rs').write_text(source.replace(old,new), encoding="utf-8")
+        (directory/'check.rs').write_text((P/'check.rs').read_text(encoding="utf-8"), encoding="utf-8")
         binary=directory/'check'
         subprocess.run(['rustc','--edition=2024','-C','opt-level=2',str(directory/'check.rs'),'-o',str(binary)],check=True,capture_output=True)
         actual=subprocess.run([str(binary)],input=text,text=True,capture_output=True,check=True).stdout.splitlines()
@@ -130,7 +130,7 @@ def check():
     print(f'PASS {len(cases)} callback/error comparisons at opt-level 0 and 2; every omission mask and callback failure position; uint boundaries; full date predicate; padding/absent payload controls')
     print('No target execution, native byte-equivalence claim, or Time wire-codec implementation.')
 if __name__=='__main__':
-    for path,digest in json.loads((P/'dependencies.json').read_text()).items():
+    for path,digest in json.loads((P/'dependencies.json').read_text(encoding="utf-8")).items():
         assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,path
     native()
     if '--capture' not in sys.argv:check()
