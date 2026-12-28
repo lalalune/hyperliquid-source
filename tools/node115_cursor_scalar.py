@@ -216,7 +216,7 @@ def render(records):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
