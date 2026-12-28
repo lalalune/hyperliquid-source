@@ -23,16 +23,16 @@ PREFIX = "/home/ubuntu/hl/code_Mainnet/z_vendor/clap"
 
 def build(base, out):
     project = base / WAVE / "w5_cli_chrono_rayon_rdb"
-    manifest = (project / "Cargo.toml").read_text()
+    manifest = (project / "Cargo.toml").read_text(encoding="utf-8")
     profile = "[profile.release]"
     selected = manifest[:manifest.index("chrono = ")] + manifest[manifest.index(profile):]
     require('clap = { version = "=2.34.0", default-features = false }' in selected, "clap features")
-    main = (project / "src/main.rs").read_text().split("fn exercise_chrono_deep()", 1)[0]
+    main = (project / "src/main.rs").read_text(encoding="utf-8").split("fn exercise_chrono_deep()", 1)[0]
     main = main.replace("use std::time::Duration;\n", "") + "fn main(){exercise_clap_nofeat()}\n"
     (out / "src").mkdir(parents=True, exist_ok=True)
-    (out / "Cargo.toml").write_text(selected)
+    (out / "Cargo.toml").write_text(selected, encoding="utf-8")
     (out / "Cargo.lock").write_bytes((SOURCE / "clap.lock").read_bytes())
-    (out / "src/main.rs").write_text(main)
+    (out / "src/main.rs").write_text(main, encoding="utf-8")
     info = subprocess.check_output(["cargo", "+1.95.0", "metadata", "--offline", "--locked",
                                     "--format-version", "1", "--manifest-path", out / "Cargo.toml"])
     crate, = [Path(pkg["manifest_path"]).parent for pkg in json.loads(info)["packages"]
