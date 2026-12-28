@@ -13,6 +13,17 @@ them (grand_a path), and the seven FDEs that hold the twelve
 indirect call sites into the grand_b_caller FDE (grand_b path),
 without executing the captured code.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -340,14 +351,14 @@ def call_census(data, targets):
     base = text['address']
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
         return starts[i] if i >= 0 and starts[i] <= va < ends[starts[i]] else None
 
-    by_va = {va: role for role, va in targets.items()}
-    found = {role: [] for role in targets}
+    by_va = strict_dict_comp(((va), (role)) for role, va in (targets.items()))
+    found = strict_dict_comp(((role), ([])) for role in (targets))
     for opcode in (b'\xe8', b'\xe9'):
         idx = blob.find(opcode)
         while idx != -1:
@@ -425,7 +436,7 @@ def analyze(data):
     if len(data) != TARGET_SIZE:
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
-    by_start = {e['start']: e for e in extents}
+    by_start = strict_dict_comp(((e['start']), (e)) for e in (extents))
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     owners = {}
     bodies = {}
@@ -499,7 +510,7 @@ def analyze(data):
     for role, sites in GB_CALL_SITES.items():
         for site in sites:
             slot_sites[hex(site)] = role
-    got_sites = {r['site']: r for r in slot_refs}
+    got_sites = strict_dict_comp(((r['site']), (r)) for r in (slot_refs))
     if set(got_sites) != set(slot_sites):
         raise ValueError('grand_b_caller slot site set mismatch')
     for site, role in slot_sites.items():
@@ -956,7 +967,7 @@ def generate(binary, output):
     # Native validation: every pinned address and every call site
     # inside an owner must be an instruction start in that owner's
     # decoded extent (per window for the windowed owners).
-    pin_vas = {role: set() for role in OWNERS}
+    pin_vas = strict_dict_comp(((role), (set())) for role in (OWNERS))
     for role, pins in GA_PINS.items():
         pin_vas[role] |= {va for va, _h, _w in pins}
     for role, pins in GB_PINS.items():
