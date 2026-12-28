@@ -127,6 +127,8 @@ def call_sites(data, wanted):
         raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
     base, code = text(data)
     out = {t: [] for t in wanted}
+    if not wanted:
+        return out
     pos = code.find(b'\xe8')
     lo, hi = min(wanted), max(wanted)
     while pos != -1 and pos + 5 <= len(code):
