@@ -124,7 +124,7 @@ def scan_calls(data, target):
                             ["objdump", "-d",
                              f"--start-address={va:#x}",
                              f"--stop-address={va + 6:#x}", str(BIN)],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, check=True).stdout
                         for line in out.splitlines():
                             if (f"{va:x}:" in line
                                     and f"{target:x}" in line
@@ -244,7 +244,7 @@ def main():
         fail("stored qword references found for varint")
     print(f"census for varint 0x61bd410: {len(varint_calls)} sites, as recorded")
     relocs = subprocess.run(["readelf", "-r", str(BIN)],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, check=True).stdout
     global_hits = []
     for ln in relocs.splitlines():
         f = ln.split()
