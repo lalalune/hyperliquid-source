@@ -17,6 +17,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -413,8 +432,8 @@ def decode_location(image, va):
     file_ptr = image.slots.get(va)
     if file_ptr is None:
         raise cpu.ToolError("%#x is not a relocated Location" % va)
-    length = struct.unpack_from("<Q", image.data, image.file_offset(va + 8))[0]
-    line, col = struct.unpack_from("<II", image.data, image.file_offset(va + 16))
+    length = _unpack_from_strict("<Q", image.data, image.file_offset(va + 8))[0]
+    line, col = _unpack_from_strict("<II", image.data, image.file_offset(va + 16))
     if not 0 < length < 200:
         raise cpu.ToolError("Location file length out of range")
     off = image.file_offset(file_ptr)
