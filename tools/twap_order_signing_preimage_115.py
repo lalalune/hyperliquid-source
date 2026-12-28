@@ -218,7 +218,7 @@ def run_case(rig: emu.Rig, row: dict) -> dict:
 
 
 def verify() -> dict:
-    vectors = json.loads(VECTORS.read_text())
+    vectors = json.loads(VECTORS.read_text(encoding="utf-8"))
     require(vectors["targetSha256"] == emu.SHA256, "vector target digest")
     image = emu.load_image()
     rig = emu.Rig(image)
