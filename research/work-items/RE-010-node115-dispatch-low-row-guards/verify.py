@@ -189,8 +189,8 @@ def main():
         check((records,data) == build(), 'two-build mismatch')
         print('Two fresh offline builds agree on all four linked bodies and destinations.')
     else:
-        records = json.loads(path.read_text())['records']
-        data = bytes.fromhex(body.read_text())
+        records = json.loads(path.read_text(encoding="utf-8"))['records']
+        data = bytes.fromhex(body.read_text(encoding="utf-8"))
     blob = v.NODE.read_bytes()
     check(sha(blob) == v.SHA, 'wrong node digest')
     print(HERE.name, v.SHA)
@@ -204,9 +204,9 @@ def main():
     result = dict(target_sha256=v.SHA, build=v.BUILD, inputs=hashes, records=records)
     text = json.dumps(result,indent=2)+'\n'
     if args.write:
-        path.write_text(text)
-        body.write_text(data.hex()+'\n')
-    check(text == path.read_text() and data.hex()+'\n' == body.read_text(), 'packet drift')
+        path.write_text(text, encoding="utf-8")
+        body.write_text(data.hex()+'\n', encoding="utf-8")
+    check(text == path.read_text(encoding="utf-8") and data.hex()+'\n' == body.read_text(encoding="utf-8"), 'packet drift')
 
 
 if __name__ == '__main__':
