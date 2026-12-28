@@ -1,10 +1,10 @@
 """List rel32 call/jmp sites (FDE-attributed) and RELATIVE data pointers that reach each address in node #115."""
 import sys, subprocess, re, bisect
 BIN = "artifacts/node/115/hl-node"
-tx = [l for l in subprocess.run(["readelf", "-SW", BIN], capture_output=True, text=True).stdout.splitlines() if " .text " in l][0].split()
+tx = [l for l in subprocess.run(["readelf", "-SW", BIN], capture_output=True, text=True, check=True).stdout.splitlines() if " .text " in l][0].split()
 i = tx.index(".text"); va, off, size = int(tx[i+2], 16), int(tx[i+3], 16), int(tx[i+4], 16)
 data = open(BIN, "rb").read()[off:off+size]
-RELA = [l for l in subprocess.run(["readelf", "-rW", BIN], capture_output=True, text=True).stdout.splitlines() if "RELATIVE" in l]
+RELA = [l for l in subprocess.run(["readelf", "-rW", BIN], capture_output=True, text=True, check=True).stdout.splitlines() if "RELATIVE" in l]
 fdes = []
 for l in open("work/index/node-115-fde.tsv"):
     p = l.split("\t")
