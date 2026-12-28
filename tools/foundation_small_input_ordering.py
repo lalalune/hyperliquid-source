@@ -161,6 +161,10 @@ def hexdump(label, base, buf, width=16):
     _exact_int(base, "hexdump base")
     _exact_bytes(buf, "hexdump buffer")
     _exact_int(width, "hexdump width", 1, 64)
+    # Addresses are u64: an extent ending past 2**64 printed line
+    # addresses above the top of the space for bytes no address
+    # can name. Ending exactly at 2**64 is the last valid extent.
+    require(base + len(buf) <= _U64, "hexdump extent wraps past the u64 space")
     lines = []
     for offset in range(0, len(buf), width):
         chunk = buf[offset:offset + width]
