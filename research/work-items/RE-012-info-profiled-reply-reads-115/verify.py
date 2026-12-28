@@ -78,7 +78,7 @@ def measure(sources):
 
 
 def committed():
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     body, sources, pos = (HERE / 'bodies.bin').read_bytes(), {}, 0
     for row in records['windows']:
         size = row['end'] - row['start']
@@ -110,11 +110,11 @@ def variants(temp):
         work = temp / label.replace(' ', '-')
         shutil.copytree(HERE / 'harness', work)
         path = work / 'src/lock.rs'
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         for old, new in edits:
             base.check(text.count(old) == 1, 'variant anchor: ' + label)
             text = text.replace(old, new)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
         sources = build(work, temp / 'target')
         sizes = []
         for name in ('r_2a46780', 'r_2a5b250', 'r_2a3f080'):
@@ -168,7 +168,7 @@ def main():
             result = measure(sources)
             if args.write:
                 (HERE / 'bodies.bin').write_bytes(result[0])
-                (HERE / 'records.json').write_text(json.dumps(result[1], indent=1) + '\n')
+                (HERE / 'records.json').write_text(json.dumps(result[1], indent=1) + '\n', encoding="utf-8")
         else:
             sources = committed()[2]
             result = measure(sources)
