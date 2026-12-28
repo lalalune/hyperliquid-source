@@ -381,3 +381,50 @@ bash "$d/rows_build.sh" "$out"
 python3 -B "$d/rows.py" "$out"
 python3 -B -m unittest tests.test_l1_shared_writer_fields_115
 ```
+
+## Checkpoint and exchange Context writers
+
+RE-001 #3914, base 73a80c379a0, same Linux x86-64 #115 digest. The four
+[owned writers](checkpoint.tsv) account for 54 previously unrecorded data
+operands. They cover 3,971 bytes, 3,439 raw equal, all 3,387 outside compiler
+fields equal, with equal unwind records. No registration or ownership changes.
+
+[checkpoint.py](checkpoint.py) checks the thirteen keys in emission order,
+following the nonce key into the field helper in each build. In the 901-byte
+MessagePack body at 0x4d93030 the helper reached at +210 also supplies
+hardfork, version and round. The two 1,129-byte bodies contain these keys
+directly. Both models match both outer functions, so the verifier uses the
+actual calls at +765 and +805 to tell them apart.
+
+* At 0x276a2d0 both target 0x282f170, the 105-byte time field.
+* At 0x421d2c0 both target 0x4309920, a 93-byte field referencing Time.
+  [An additional dynamic caller](checkpoint_time.rs) keeps the name
+  argument visible. The target continues to 0x41a0380, where the 189-byte
+  model exceeds the target by 17 bytes.
+
+The exchange JSON body at 0x421d730 loads the nonce at +556. Forwarding
+[the nonce by value and the round by reference](checkpoint.rs) reproduces
+the caller and all 20 immediate Rust calls, including the 193-byte nonce
+field, 142-byte Round entry and its use inside the 661-byte Hardfork writer.
+The previous Context model still differs at +556. Both JSON models emit
+the same 60 [boundary vectors](vectors.jsonl.xz).
+
+[Field destinations](checkpoint-fields.tsv) and [replay output](checkpoint.log)
+cover 52 distinct matching addresses through depth three. Nineteen distinct
+callee extents disagree, including the MessagePack primitives and boolean
+field, both JSON integer helpers and the JSON time formatter. Terminal
+records with dashes in the data column compare fixed code and unwind only.
+No behavior of the captured binary was executed.
+
+The MessagePack models use the [ABCI harness](../RE-008-node115-abci-context-rmp/)
+and [checkpoint layout](../RE-009-i3923-abci-checkpoint-context/). Rust type
+names, including Mac, and source-level boundaries remain hypotheses.
+Two clean builds reproduced the compiler records and vector bytes.
+
+```sh
+p=research/work-items/RE-001-i3914-writer-fields-115
+d=$(mktemp -d "$PWD/work/checkpoint.XXXXXX")
+python3 -B "$p/checkpoint_build.py" "$d"
+python3 -B "$p/checkpoint.py" "$d" | diff -u "$p/checkpoint.log" -
+python3 -B -m unittest tests.test_l1_shared_writer_fields_115
+```

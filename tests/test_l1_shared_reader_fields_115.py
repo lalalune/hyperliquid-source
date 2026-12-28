@@ -260,3 +260,54 @@ class ReaderFields(unittest.TestCase):
                 path[1], path[2] = path[2], path[1]
         with self.assertRaisesRegex(ValueError, 'visitor crosses'):
             k['check_paths'](group, nd, t)
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_nested_time_and_action_routes(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'nested.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'nested.log').read_bytes())
+        with (PACKET/'nested.tsv').open() as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        owned = [r for r in rows if r['role'] == 'owned']
+        self.assertEqual(len({r['start'] for r in owned}), 5)
+        self.assertEqual([sum(int(r[k]) for r in owned) for k in ('bytes', 'fixed', 'data', 'calls', 'sites')],
+                         [15155, 13939, 74, 230, 118])
+        with (PACKET/'nested-time.tsv').open() as f:
+            routes = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual([r['result'] for r in routes if r['destination'] == '0x375a7c0'],
+                         ['extent', 'key-literal', 'key-literal', 'match'])
+        self.assertEqual({r['destination'] for r in routes
+                          if r['build'] == 'signerio' and r['result'] != 'match'}, {'0x3cc5490', '0x37312e0'})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_nested_equal_code_different_key(self):
+        import json
+        import runpy
+        n = runpy.run_path(str(PACKET/'nested.py'))
+        nd = n['R']['N'].Node(n['R']['E'].Image())
+        t = n['uc'].load_target()
+        doc = json.loads(lzma.decompress(n['ARCHIVE'].read_bytes()))
+        g = doc['timewrapio']
+        root, = g['parent']['functions'].values()
+        g['map_key'] = 'CSigner'
+        with self.assertRaisesRegex(ValueError, 'key control'):
+            n['trace'](nd, t, 'timewrapio', g, {n['TIME']: root}, [])
+        g = doc['signerio']
+        root, = g['parent']['functions'].values()
+        g['links'][0], g['links'][2] = g['links'][2], g['links'][0]
+        with self.assertRaisesRegex(ValueError, 'time route'):
+            n['trace'](nd, t, 'signerio', g, {n['TIME']: root}, [])
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_nested_frame_padding_is_not_a_match(self):
+        import json
+        import runpy
+        n = runpy.run_path(str(PACKET/'nested.py'))
+        t = n['uc'].load_target()
+        group = json.loads(lzma.decompress(n['ARCHIVE'].read_bytes()))['keyd']
+        _, h = n['callee'](group, 0x3678140, 356)
+        self.assertEqual(n['C']['compare'](t, 0x2943460, h), ('match', []))
+        with self.assertRaisesRegex(ValueError, 'callee frame'):
+            n['C']['compare'](t, 0x4730610, h)
+        h['unwind']['cfa'] += '00'
+        with self.assertRaisesRegex(ValueError, 'callee frame'):
+            n['C']['compare'](t, 0x4730610, h)

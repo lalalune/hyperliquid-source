@@ -1,0 +1,17 @@
+running 14 tests
+test block_actions::tests::global_votes_stop_withdrawals ... ok
+test block_actions::tests::transfer_switch_vote::first_ee_vote_for_false_records_the_switch_and_preserves_the_stop ... ok
+test block_actions::tests::transfer_switch_vote::ee_gates_even_an_absent_choice_and_leaves_the_contract_switch_alone ... ok
+test block_actions::tests::transfer_switch_vote::missing_records_are_required_only_when_the_vote_decides ... ok
+test block_actions::tests::transfer_switch_vote::selection_and_restore_control_contract_requests_on_chain_three_only ... ok
+test block_actions::tests::transfer_switch_vote::only_a_present_choice_creates_a_checkpoint_row ... ok
+test client_block_sync::tests::exact_reply_decoder_decodes_peer_errors_and_rejects_trailing_bytes ... ok
+test client_block_sync::tests::qc_normalization_keeps_last_row_per_signer_and_selects_ring_or_tree_at_64 ... ok
+test client_block_sync::tests::signature_wire_conversion_round_trips_all_65_bytes ... ok
+test client_block_sync::tests::timestamp_millis_round_trips_and_rejects_corrupt_packed_date ... ok
+test global_votes::tests::a_node_is_disabled_by_the_stake_and_one_listed_address ... ok
+test client_block_sync::bundle_errors::bundle_and_inner_error_precedence ... ok
+test l1_to_evm::tests::evm_blocks_are_due_as_in_0x2c71eb0 ... ok
+test l1_to_evm::tests::transfers_to_the_evm_follow_0x2bfd360 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 593 filtered out; finished in 0.20s

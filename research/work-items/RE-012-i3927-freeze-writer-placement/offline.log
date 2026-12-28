@@ -1,0 +1,256 @@
+RE-012 #3927 Linux x86-64 node #115 freeze writer. Static checks only.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Preflight ff132e2bf930460332607f20f20cb43be465d77e, builds, recount and focused tests 73a80c379a04b3facde68482359ea625e48d5e38, final catalogue 00d6f5c659f30116f76e65fe554675c914b49ef8 with this change
+Linux 7.3.10-5-omarchy x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+  "captured_binaries_executed": false
+}
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B research/work-items/RE-012-i3927-freeze-writer-placement/verify.py --write
+Initial decoder rejected a Capstone SSE disp_size (excerpt)
+ValueError: RIP displacement
+Corrected decode using signed disp32 at disp_offset, build summary
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `rayon-core` (lib) generated 2 warnings
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Both builds reproduced 13 cleanup bodies, 2276 placed bytes and unwind records
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4fcb590 raw equal 1980 fixed equal 1968 placed equal 2248 unwind equal, 70 fields, 46 calls
+return projections, first failures, nested failures [168, 60, 188]
+$ python3 -B research/work-items/RE-012-i3927-freeze-writer-placement/verify.py
+Both builds reproduced 13 cleanup bodies, 2276 placed bytes and unwind records
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4fcb590 raw equal 1980 fixed equal 1968 placed equal 2248 unwind equal, 70 fields, 46 calls
+return projections, first failures, nested failures [168, 60, 188]
+$ python3 -B research/work-items/RE-012-i3927-freeze-writer-placement/verify.py (with caller checks, build summary)
+Both builds reproduced 13 cleanup bodies, 2276 placed bytes and unwind records
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4fcb590 raw equal 1980 fixed equal 1968 placed equal 2248 unwind equal, 70 fields, 46 calls
+return projections, first failures, nested failures [168, 60, 188]
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_freeze_writer_placement_115.py test_node_runtime_freeze_writer_unwind_115.py test_node_runtime_freeze_writer_layout_115.py test_node_runtime_freeze_cleanups_115.py test_node_runtime_profiled_locks_wave34_115.py test_node_runtime_function_inventory_115.py test_node_runtime_call_target_closure_115.py test_node_runtime_relocation_audit_115.py
+
+[1/8] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<tmp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 39.175s
+
+OK
+
+[2/8] test_node_runtime_freeze_cleanups_115.py
+test_bad_field_and_code (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_bad_field_and_code) ... ok
+test_nested_rows (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_nested_rows) ... ok
+test_replay (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_replay) ... ok
+test_swapped_history_vectors (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_swapped_history_vectors) ... ok
+test_wrong_writer_edge (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_wrong_writer_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.332s
+
+OK
+
+[3/8] test_node_runtime_freeze_writer_layout_115.py
+test_distinct_header_words (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_distinct_header_words) ... ok
+test_manifest (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_manifest) ... ok
+test_reject_old_tuple_and_changed_copies (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_reject_old_tuple_and_changed_copies) ... ok
+test_two_observations (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_two_observations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.677s
+
+OK
+
+[4/8] test_node_runtime_freeze_writer_placement_115.py
+test_bindings_unwind_and_replay (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_bindings_unwind_and_replay) ... ok
+test_each_relocation_and_report_member (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_each_relocation_and_report_member) ... ok
+test_non_relocation_and_cleanup_controls (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_non_relocation_and_cleanup_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.958s
+
+OK
+
+[5/8] test_node_runtime_freeze_writer_unwind_115.py
+test_first_and_second_failures (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_first_and_second_failures) ... ok
+test_wrong_cleanup_edges (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_wrong_cleanup_edges) ... ok
+test_wrong_symbol_or_exception_table (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_wrong_symbol_or_exception_table) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.030s
+
+OK
+
+[6/8] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.361s
+
+OK
+
+[7/8] test_node_runtime_profiled_locks_wave34_115.py
+test_changed_model_rejected (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_changed_model_rejected) ... ok
+test_freeze_references_in_instruction_order (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_freeze_references_in_instruction_order) ... ok
+test_manifest (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_manifest) ... ok
+test_numbers (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_numbers) ... ok
+test_rebuild_checks_pool_contents_and_anonymous_destinations (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_rebuild_checks_pool_contents_and_anonymous_destinations) ... ok
+test_rebuild_checks_the_symbol_mapping_and_the_full_model (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_rebuild_checks_the_symbol_mapping_and_the_full_model) ... ok
+test_registered_as_candidate (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_registered_as_candidate) ... ok
+test_replay (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.985s
+
+OK
+
+[8/8] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.117s
+
+OK
+
+Isolated unittest discovery: 8 files attempted; 0 failed.
+$ python3 -B tools/run_tests.py --only test_node_runtime_freeze_writer_placement_115.py
+
+[1/1] test_node_runtime_freeze_writer_placement_115.py
+test_bindings_unwind_and_replay (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_bindings_unwind_and_replay) ... ok
+test_each_relocation_and_report_member (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_each_relocation_and_report_member) ... ok
+test_non_relocation_and_cleanup_controls (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_non_relocation_and_cleanup_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.980s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+On 00d6f5c659f30116f76e65fe554675c914b49ef8 with this change
+$ python3 -B tools/run_tests.py --only test_node_runtime_freeze_writer_placement_115.py test_node_runtime_function_inventory_115.py test_node_runtime_relocation_audit_115.py
+
+[1/3] test_node_runtime_freeze_writer_placement_115.py
+test_bindings_unwind_and_replay (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_bindings_unwind_and_replay) ... ok
+test_each_relocation_and_report_member (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_each_relocation_and_report_member) ... ok
+test_non_relocation_and_cleanup_controls (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_non_relocation_and_cleanup_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.916s
+
+OK
+
+[2/3] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.641s
+
+OK
+
+[3/3] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.839s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.py (tail)
+ },
+ "total_function_windows": {
+  "functions": 898,
+  "bytes": 1073517,
+  "compared": 869,
+  "raw_equal": 869,
+  "normalized_only": 0,
+  "compared_bytes": 694166
+ }
+}
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

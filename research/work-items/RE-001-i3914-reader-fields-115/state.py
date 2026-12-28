@@ -78,7 +78,7 @@ def check(doc, nd, t):
     return '\n'.join(rows)+'\n', edges
 
 
-def methods(nd, t, a, f, data):
+def methods(nd, t, a, f, data, label=None):
     labels = []
     for off, _, _, d in f['fields']:
         if d[0] != 'obj':
@@ -95,7 +95,7 @@ def methods(nd, t, a, f, data):
             require(sub[5]['name'].encode() == nd.i.read(va, n), 'fmt literal')
             labels.append(sub[5]['name'])
     expected = 'struct RawSignatureTracker' if a in TRACKERS else 'struct ValueState'
-    require(labels == ([] if a in SCOPE[-2:] else [expected]), 'visitor name')
+    require(labels == ([] if a in SCOPE[-2:] else [label or expected]), 'visitor name')
 
 
 def controls(groups, nd, t, a, f, copies):

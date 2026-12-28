@@ -118,6 +118,13 @@ fn deposit_dusting_and_validator_rebalance_match_both_native_writers() {
     assert_eq!(compare_forms(vectors), [219, 285]);
 }
 
+#[test]
+fn perp_registration_matches_both_native_writers() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-perp-registration-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [639, 805]);
+}
+
 fn compare_forms(vectors: &str) -> [usize; 2] {
     let mut counts = [0; 2];
     for line in vectors.lines().skip(1) {

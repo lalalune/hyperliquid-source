@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main e25807286b plus
-[the request builder](../RE-012-i3927-request-builder/README.md).
+Static analysis only. The snapshot uses main 73a80c379a plus
+[the freeze writer](../RE-012-i3927-freeze-writer-placement/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -69,19 +69,23 @@ cases but its table at 0x938ee8 already has a window. It adds no bytes here.
 
 [verify.py](verify.py) compares first-party runtime bodies using the
 [serialization audit](../RE-005-node115-serialization-relocation-audit/README.md)
-ELF and unwind reader. All 868 same-size bodies agree after placement
-(691,918 bytes). Of 17,156 fields, 15,950 have a type and 1,206 have only
-an offset. All 4,200 recorded addresses agree. The 124 tracked global symbols
+ELF and unwind reader. All 869 same-size bodies agree after placement
+(694,166 bytes). Of 17,226 fields, 16,020 have a type and 1,206 have only
+an offset. All 4,270 recorded addresses agree. The 126 tracked global symbols
 each resolve consistently. Placed operands may use #115 addresses. The audit
 does not establish independent linking, private symbol identity or unwind
 equivalence.
 
-| Destinations from these 868 bodies | Distinct | Registered | Uncovered |
+| Destinations from these 869 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 2,054 | 2,048 | 6 |
-| .data.rel.ro | 516 | 513 | 3 |
-| .rodata | 965 | 965 | 0 |
+| Functions including GOT references | 2,061 | 2,055 | 6 |
+| .data.rel.ro | 520 | 517 | 3 |
+| .rodata | 966 | 966 | 0 |
 | .data | 17 | 17 | 0 |
+
+The [freeze writer](freeze-writer.log) adds 21 PLT32, 26 GOTPCREL
+and 23 PC32 fields. All seven additional function destinations have
+windows. Both direct-call decoders still agree on 8,673 sites.
 
 The [request builder](request-builder.log) closes the reference through
 slot 0x64e6c60. It adds four PLT32 and eight GOTPCREL fields. The three
@@ -132,8 +136,7 @@ The [thread launch tables](../RE-012-i3927-thread-closure-tables/offline.log) co
 [records.json](records.json) lists three remaining addresses, 0x6400200, 0x64a2048
 and 0x64b7070. Their pointer slots alone cannot qualify as data windows.
 
-The lock at 0x4fcb590 has 2,261 against 2,248 in the registry.
-Another 29 counted functions lack a window. Identity remains open.
+All registered extents now agree. Another 29 counted functions lack a window. Identity remains open.
 
 ## Reproduce
 

@@ -115,8 +115,12 @@ def check(nd, t, doc, data, *, tracker=None, expected=None):
                             # Only a four-byte CFA padding discrepancy is recorded here.
                             # It is a negative result even when the instructions agree.
                             node = C['V']['frame'](t.frame(dest))
-                            require(size in (19, 938) and
-                                    record['unwind'] == dict(node, cfa=node['cfa']+'00000000'), 'callee frame')
+                            frame = record['unwind']
+                            if (a, off, dest, size) == (0x3678140, 356, 0x4730610, 6707):
+                                require(node == dict(frame, cfa=frame['cfa']+'00000000'), 'action frame')
+                            else:
+                                require(size in (19, 938) and
+                                        frame == dict(node, cfa=node['cfa']+'00000000'), 'callee frame')
                             status = 'unwind'
                     if status == 'match':
                         spans.add((size, len(record['fields']), len(record['unwind']['sites'] or [])))
