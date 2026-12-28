@@ -31,10 +31,10 @@ def variant(name, edit_src, edit_toml, args, func="book..OutcomeSpec$GT$9seriali
     with tempfile.TemporaryDirectory(prefix="or-neg-") as temp:
         crate = Path(temp) / "crate"
         shutil.copytree(CRATE, crate, ignore=shutil.ignore_patterns("target"))
-        toml = (crate / "Cargo.toml").read_text().replace('path = "../', f'path = "{ROOT / "src"}/')
-        (crate / "Cargo.toml").write_text(edit_toml(toml))
+        toml = (crate / "Cargo.toml").read_text(encoding="utf-8").replace('path = "../', f'path = "{ROOT / "src"}/')
+        (crate / "Cargo.toml").write_text(edit_toml(toml), encoding="utf-8")
         main = crate / "src" / "main.rs"
-        main.write_text(edit_src(main.read_text()))
+        main.write_text(edit_src(main.read_text(encoding="utf-8")), encoding="utf-8")
         subprocess.check_call(["cargo", "+1.95.0", "rustc", "--manifest-path", str(crate / "Cargo.toml"),
                                "--target-dir", str(Path(temp) / "t"), "--offline", "--release",
                                "--bin", "risk_outcome_rmp", "-q", "--", *args])
