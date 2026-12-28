@@ -23,6 +23,17 @@ list in 0x268-byte steps. This tool binds, in sampler 0x5b2a130:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -286,7 +297,7 @@ def bind(data, fdes):
             'len_ge_3': '%s call %s; 8-byte-element result freed at %s' % (hex(0x5b2a51a), hex(COLLECT), hex(0x5b2a534)),
             'len_ge_2_and_minute_ge_6': '%s call %s; result freed at %s' % (hex(0x5b2a662), hex(COLLECT), hex(0x5b2a67c)),
             'minute_of_day': 'floor(seconds of day / 60) from [rsp+0x130] (clock result at rsp+0x12c)',
-            'minute_samples': {str(k): v for k, v in samples.items()},
+            'minute_samples': strict_dict_comp(((str(k)), (v)) for k, v in (samples.items())),
         },
         'census': census,
         'gates_changed': False,
