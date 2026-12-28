@@ -4,6 +4,17 @@
 Byte reads only; never executes the node binary. ROOT is the worktree root
 (tools/ sits one level below it).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -901,7 +912,7 @@ def main(argv=()):
         "objdump exhibit"), "objdump exhibit").splitlines()
     strict = _strict_tuples(txt)
     check("strict count 106", len(strict) == 106, "got %d" % len(strict))
-    by_addr = {a: (mn, op) for a, b, mn, op in strict}
+    by_addr = strict_dict_comp(((a), ((mn, op))) for a, b, mn, op in (strict))
 
     def has(addr, mn=None, op_sub=None):
         if type(addr) is not str or not re.fullmatch(r"[0-9a-f]+", addr):
