@@ -209,6 +209,10 @@ def build_s2(elements):
     for slot18 in elements:
         if not callable(slot18):
             raise ValueError("slot +0x18 must be callable")
+    # Snapshot before any callback runs: a slot that appends
+    # to the live list must not extend the encoded range past
+    # the count the message header already committed to.
+    elements = list(elements)
     out = bytearray()
     for slot18 in elements:
         value = _dword(slot18(), "slot +0x18 return")
