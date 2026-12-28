@@ -127,12 +127,14 @@ class FragmentList:
         self.fragments = list(fragments)
         self.seqnums = list(seqnums)
         self.keys = list(keys)
-        assert len(self.keys) == len(self.seqnums)
+        if not (len(self.keys) == len(self.seqnums)):
+            raise AssertionError
         for f in self.fragments:
-            assert 0 <= f.seq_begin <= f.seq_end <= len(self.seqnums)
+            if not (0 <= f.seq_begin <= f.seq_end <= len(self.seqnums)):
+                raise AssertionError
             for i in range(f.seq_begin, f.seq_end - 1):
-                assert (self.seqnums[i] & _MASK64) >= (self.seqnums[i + 1] & _MASK64), (
-                    "seqnums must descend within a fragment range")
+                if not ((self.seqnums[i] & _MASK64) >= (self.seqnums[i + 1] & _MASK64)):
+                    raise AssertionError("seqnums must descend within a fragment range")
 
     def __len__(self):
         return len(self.fragments)
