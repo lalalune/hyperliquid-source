@@ -765,7 +765,7 @@ def main(argv=()):
     check("site mov rdi",
           "mov" in by_addr[0x63633F5] and "%rbx,%rdi" in by_addr[0x63633F5])
     check("site rejoin jmp 0x636329d",
-          "jmp" in by_addr[0x63633FD] and "636329d" in by_addr[0x63633FD])
+          "jmp" in by_addr[0x63633FD] and (re.search(r"(?<![A-Za-z0-9_])636329d(?![0-9a-fA-F])", by_addr[0x63633FD]) is not None))
 
     jmps = []
     for l in lines:
@@ -783,14 +783,14 @@ def main(argv=()):
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x636328A])
     check("canary check sub fs",
-          "sub" in by_addr[0x6363352] and "%fs:0x28" in by_addr[0x6363352])
+          "sub" in by_addr[0x6363352] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x6363352]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x636335B and t == 0x636354D for a, t in jmps))
 
     check("walk lea 0x1b0",
           "lea" in by_addr[0x6363273] and "0x1b0(%rdi)" in by_addr[0x6363273])
     check("no 0x6727a00 table read",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("call 0x63aefe0 cited candidate",
           (0x636330C, 0x63AEFE0) in ct)
     check("helper call 0x63eb870",
@@ -807,7 +807,7 @@ def main(argv=()):
     check("move-to-front block",
           "mov" in by_addr[0x6363467] and "%r8d,%r9d" in by_addr[0x6363467])
     check("lu-miss lea 0x6511a00",
-          "lea" in by_addr[0x6363520] and "6511a00" in by_addr[0x6363520])
+          "lea" in by_addr[0x6363520] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x6363520]) is not None))
 
     # rela counts through the validated sections() reader.
     secs = sections(node)
