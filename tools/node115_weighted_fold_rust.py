@@ -73,7 +73,8 @@ def oracle(binary=native.TARGET):
  inputs=[];expected=[];seen=set()
  for status,basis,split,values in sorted(stimuli):
   first,second=values[:split],values[split:];result,trace=evaluate(image,status,basis,first,second)
-  assert result==model(status,basis,first,second),(status,basis,split,values,result)
+  if not (result==model(status,basis,first,second)):
+      raise AssertionError((status,basis,split,values,result))
   inputs.append(f'{status}\t{basis}\t{split}\t'+(','.join(map(str,values)) or '-')+'\n');expected.append(result+'\n');seen.update(trace)
  controls=[]
  for name,va,new,args in [('carry-bypass',0x422e2f9,0,(1,1,(cpu.U64,1),())),('right-factor',0x422e3de,2,(1,1,(1,),())),('wide-condition',0x422e3ef,0x93,(1,2,(3,),())),('first-status',0x422e3d0,2,(1,1,(),()))]:
