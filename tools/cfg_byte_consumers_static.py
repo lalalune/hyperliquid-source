@@ -56,6 +56,17 @@ the bcfg stack slot for unrelated values; those later stores
 are recorded separately and cannot reach the build.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 from pathlib import Path
@@ -490,7 +501,7 @@ def analyze(data):
                   if r['kind'] == 'store']
     require(not covering(store_rows, 0x8, 0x10),
             'cfg_ctor never writes the [bcfg+0x8] slot')
-    by_disp = {int(r['disp'], 16): r for r in store_rows}
+    by_disp = strict_dict_comp(((int(r['disp'], 16)), (r)) for r in (store_rows))
     require(by_disp.get(0x0, {}).get('text') == 'movq $0x0,(%rbx)',
             'cfg_ctor stores 0 at [bcfg+0x0]')
     require(by_disp.get(0xe4, {}).get('text')
