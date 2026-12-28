@@ -27,32 +27,32 @@ def sources(out, j):
     qc = WI/(PREFIX+'qc-inline-votes')
     app = ['maps.rs', 'pair.rs', 'node.rs'][j]
     if j == 2:
-        unit = (qc/'qc.rs').read_text().split('fn main()')[0]
+        unit = (qc/'qc.rs').read_text(encoding="utf-8").split('fn main()')[0]
         unit = unit.replace('impl Decode for Votes {', 'impl Decode for Votes {\n        #[inline(never)]')
-        unit += (WI/(PREFIX+'qc-outlined-votes')/'host.rs').read_text()
+        unit += (WI/(PREFIX+'qc-outlined-votes')/'host.rs').read_text(encoding="utf-8")
     else:
-        unit = (pair/'pair.rs').read_text()
+        unit = (pair/'pair.rs').read_text(encoding="utf-8")
     unit = unit.replace('jem_shim::JemShim', 'tikv_jemallocator::Jemalloc')
     unit = unit.replace('let n = usize::decode(d)?;', 'let n = u64::decode(d)? as usize;')
     a = unit.index('        if d.config.limit().is_some()', unit.index('let stride'))
     b = unit.index('        let mut rows', a)
-    unit = unit[:a]+(HERE/'claim.rs').read_text()+unit[b:]
+    unit = unit[:a]+(HERE/'claim.rs').read_text(encoding="utf-8")+unit[b:]
     if j == 0:
-        (out/'pair.rs').write_text(unit)
+        (out/'pair.rs').write_text(unit, encoding="utf-8")
         shutil.copyfile(pair/'support.rs', out/'signatures.rs')
-        unit = (greeting/app).read_text().replace('jem_shim::JemShim', 'tikv_jemallocator::Jemalloc')
+        unit = (greeting/app).read_text(encoding="utf-8").replace('jem_shim::JemShim', 'tikv_jemallocator::Jemalloc')
         unit = unit.replace('let n = usize::decode(d)?;', 'let n = u64::decode(d)? as usize;')
-    support = ([greeting, pair, qc][j]/'support.rs').read_text()
+    support = ([greeting, pair, qc][j]/'support.rs').read_text(encoding="utf-8")
     value = 'Vote' if j == 2 else 'Proof'
     support += f'\ntype Value = {value};\ntype Row96 = ([u8; 20], Value);\n'
-    support += (HERE/'consumer.rs').read_text()
+    support += (HERE/'consumer.rs').read_text(encoding="utf-8")
     roots = ['support::push', 'support::tree']
     if j != 2:
         roots.append(('pair::' if j == 0 else '')+'vecs::read_vec::<SliceReader,([u8;20],support::Proof)>')
     for name in roots:
         unit = unit.replace('fn main() {', 'fn main() {std::hint::black_box('+name+' as *const ());')
-    (out/'support.rs').write_text(support)
-    (out/app).write_text(unit)
+    (out/'support.rs').write_text(support, encoding="utf-8")
+    (out/app).write_text(unit, encoding="utf-8")
     return app
 
 
@@ -61,19 +61,19 @@ def build(out, j, jem, probe=False):
     src = WI/(PREFIX+'addr20-u64-decode')/'harness/bincode-fork/src'
     shutil.copytree(src, out/'fork')
     lib = out/'fork/lib.rs'
-    lib.write_text(lib.read_text()+(CHAIN/'roots.rs').read_text())
+    lib.write_text(lib.read_text(encoding="utf-8")+(CHAIN/'roots.rs').read_text(encoding="utf-8"), encoding="utf-8")
     env = os.environ.copy()
     if probe:
         # Deliberately test a local codegen hypothesis. Never use it as a
         # contract for arbitrary Rust Reader implementations.
         env['RUSTC_BOOTSTRAP'] = 'bincode_fork'
-        lib.write_text('#![feature(rustc_attrs)]\n'+lib.read_text())
+        lib.write_text('#![feature(rustc_attrs)]\n'+lib.read_text(encoding="utf-8"), encoding="utf-8")
         de = out/'fork/de.rs'
-        de.write_text(de.read_text().replace('impl Decode for u64 {',
-                                            'impl Decode for u64 { #[rustc_nounwind]'))
+        de.write_text(de.read_text(encoding="utf-8").replace('impl Decode for u64 {',
+                                            'impl Decode for u64 { #[rustc_nounwind]'), encoding="utf-8")
     path = out/app
-    path.write_text(path.read_text().replace('fn main() {',
-                    'fn main() {std::hint::black_box(bincode_fork::slow_paths());'))
+    path.write_text(path.read_text(encoding="utf-8").replace('fn main() {',
+                    'fn main() {std::hint::black_box(bincode_fork::slow_paths());'), encoding="utf-8")
     flags = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=yes',
              '-Csymbol-mangling-version=v0', '-Clto=thin']
 
