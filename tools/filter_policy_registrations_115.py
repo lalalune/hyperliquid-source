@@ -242,8 +242,8 @@ def parse_double(text):
     body = text[1:] if text[:1] in ("+", "-") else text
     mantissa, sep, exponent = body.lower().partition("e")
     if sep and (not exponent or exponent in ("+", "-")
-                or not exponent.lstrip("+-").isascii()
-                or not exponent.lstrip("+-").isdigit()):
+                or not (exponent[1:] if exponent[:1] in "+-" else exponent).isascii()
+                or not (exponent[1:] if exponent[:1] in "+-" else exponent).isdigit()):
         raise ValueError("bad double %r" % text)
     whole, dot, frac = mantissa.partition(".")
     if (not whole and not frac) or (whole and not whole.isascii()) \
