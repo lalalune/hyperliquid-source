@@ -71,7 +71,7 @@ def confirmed(raw, target):
 def fde_ranges():
     text = subprocess.run(
         ["readelf", "--debug-dump=frames-interp", str(BIN)],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     ranges = sorted(
         (int(a, 16), int(b, 16))
         for a, b in re.findall(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", text))
