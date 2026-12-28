@@ -370,6 +370,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x65:
+        # AVX512F VBLENDMPD, the plain unmasked
+        # register EVEX.128 form only
+        # (EVEX.NDS.128.66.0F38.W1 65 /r, pp=66,
+        # m-mmmm=0F38; P1 masked with 0x87 equals
+        # 0x85 fixes W=1, EVEX.U=1 and pp=66 while
+        # EVEX.vvvv carries src1 inverted, P2
+        # exactly 0x08 fixes z=0, L'L=00, EVEX.b=0,
+        # EVEX.V'=1 (src1 in xmm0-15), aaa=0):
+        # dest is the ModRM reg field, src2 the
+        # r/m field, an xmm register (mod=3 only),
+        # and cc carries the src1 xmm index.
+        # Registers above xmm15 (EVEX.R/R' or B/X
+        # extension, or EVEX.V'=0 for src1) are
+        # rejected, as only xmm0-15 are modelled.
+        # Masked, memory/broadcast source,
+        # EVEX.256/512, W=0 (vblendmps) and
+        # xmm16-31 forms execute natively as
+        # separate variants; EVEX.b with a
+        # register operand, pp other than 66,
+        # m-mmmm 00/0F3A, L'L=11, z without a
+        # mask, and a legacy prefix or REX before
+        # EVEX are native #UD (m-mmmm 0F is
+        # vpcmpgtw, a different instruction).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vblendmpd register at %#x" % va)
+        src2 = rm | evex_b | (evex_x << 1)
+        if src2 > 15:
+            raise EvidenceError("vblendmpd register at %#x" % va)
+        return finish("vblendmpd", ("x", dest), ("x", src2), 16,
+                      cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1429,6 +1470,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vblendmpd":
+            # AVX512F VBLENDMPD (EVEX.NDS.128.66.
+            # 0F38.W1 65 /r, unmasked register
+            # form): with a writemask each packed
+            # f64 lane comes from src2 (row.b)
+            # where the mask bit is set and from
+            # src1 (the EVEX.vvvv register in cc)
+            # where it is clear, verified natively
+            # with masks 01 and 10; the plain
+            # unmasked form here has aaa=0, all
+            # lanes enabled, so dest is src2
+            # copied bit-exactly, whatever src1
+            # holds (NaN, infinity, zero and
+            # denormal patterns included), fully
+            # overwriting the old dest. Src2 is
+            # read before dest is written, so a
+            # dest aliasing either source still
+            # receives src2.
+            self.xmm[row.a[1]] = self.vector(row.b)
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
