@@ -100,8 +100,8 @@ def build():
     work.mkdir(parents=True, exist_ok=True)
     for name in ('Cargo.toml', 'Cargo.lock', 'main.rs'):
         shutil.copy(HERE / name, work / name)
-    code = (shared.BASE / 'entry_insert.rs').read_text()
-    (work / 'entry_insert.rs').write_text(code.replace('    pub fn insert_entry', '    #[inline(never)]\n    pub fn insert_entry'))
+    code = (shared.BASE / 'entry_insert.rs').read_text(encoding="utf-8")
+    (work / 'entry_insert.rs').write_text(code.replace('    pub fn insert_entry', '    #[inline(never)]\n    pub fn insert_entry'), encoding="utf-8")
     path = work / shared.PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     entry = (PACKETS / 'RE-001-node115-foundation-l1map-insert-calls/src/l1_map/entry.rs').read_bytes()
@@ -130,7 +130,7 @@ def main():
     args = ap.parse_args()
     node = Image(ROOT / 'artifacts/node/115/hl-node', True)
     if args.static:
-        record, = json.loads((HERE / 'records.json').read_text())['records']
+        record, = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
         verify_node(node, (HERE / 'body.bin').read_bytes(), record)
         print('target, source, full extents, operands, data and unwind pins pass; candidate UNMATCHED')
         return
