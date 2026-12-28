@@ -144,6 +144,14 @@ def _last_writer(rows, reg, before, window=16):
             else:
                 out.update(form='lea_other', src=src)
             return out
+        if match.group(1) == 'xor' and src == '%' + dst:
+            # xor-self is the zeroing idiom, not a register copy: the
+            # 32/64-bit forms zero the whole register, while the 8/16-bit
+            # forms only clear the low part and keep the upper bits.
+            if dst in {alias[i] for alias in _ALIASES.values()
+                       for i in (0, 1)}:
+                return dict(out, form='imm', value=0)
+            return dict(out, form='other', src=src)
         if src.startswith('%'):
             return dict(out, form='reg', reg=src[1:])
         found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
@@ -152,8 +160,6 @@ def _last_writer(rows, reg, before, window=16):
         found = re.match(r'^\$(-?0x[0-9a-f]+|\d+)$', src)
         if found:
             return dict(out, form='imm', value=int(found.group(1), 0))
-        if match.group(1) == 'xor' and src == '%' + dst:
-            return dict(out, form='imm', value=0)
         return dict(out, form='other', src=src)
     return None
 
