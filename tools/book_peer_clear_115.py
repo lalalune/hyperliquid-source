@@ -2976,7 +2976,7 @@ def integrity_controls(image):
 
 def write_table(path, header, rows):
     with pathlib.Path(path).open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
         writer.writerow(header)
         for row in rows:
             writer.writerow(row)
@@ -3056,8 +3056,8 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
                  for slot, kind, index, addend, symbol in checked_relocations(image)))
     with ((folder / "cases.tsv").open("w", encoding="utf-8", newline="") as handle,
           (folder / "witnesses.tsv").open("w", encoding="utf-8", newline="") as witness_file):
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-        witness_writer = csv.writer(witness_file, delimiter="\t", lineterminator="\n")
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
+        witness_writer = csv.writer(witness_file, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
         writer.writerow(("body", "entry", "case", "seed", "user_key", "order_id",
                          "users_mode", "selected_user_orders_mode", "probe", "fault", "calls", "writes",
                          "panic", "steps", "first_tag", "first_peer", "expected_tag", "actual_tag",
