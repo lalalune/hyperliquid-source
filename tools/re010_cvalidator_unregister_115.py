@@ -432,7 +432,7 @@ def followup_representation_route(representation, count, lookup_missing):
 
 def rows_tsv(columns, rows):
     output = io.StringIO(newline='')
-    writer = csv.writer(output, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(output, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(columns)
     writer.writerows(rows)
     return output.getvalue().encode('utf-8')
