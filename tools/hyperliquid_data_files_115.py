@@ -185,7 +185,12 @@ def call_target(data, va):
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
-    return va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    target = va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    if not 0 <= target < 1 << 64:
+        # The destination is a qword address: one past the top
+        # (or below zero) names no call target at all.
+        raise ValueError(f'call at {va:#x} target wraps past the qword')
+    return target
 
 
 def bind(data, fdes):
