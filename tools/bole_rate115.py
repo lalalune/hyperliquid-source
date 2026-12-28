@@ -1671,7 +1671,7 @@ def high(value):
 
 
 def ceil_total(a, ia, div, m):
-    if type(a) is not int or type(ia) is not int or type(m) is not frozenset or not callable(div):
+    if type(a) is not int or type(ia) is not int or not 0 <= a <= TOP or not 0 <= ia <= TOP or type(m) is not frozenset or not callable(div):
         raise ValueError("ceil_total requires exact int words, a callable div and a frozenset variant set")
     product = a * ia
     q = div(product, E14)
