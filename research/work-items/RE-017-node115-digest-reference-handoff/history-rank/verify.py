@@ -134,7 +134,7 @@ def build(tmp):
 with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
     links,records=build(a)
     assert (links,records)==build(b)
-assert bytes.fromhex((here/"partition.hex").read_text()).hex()==records[0]["compiler_hex"]
+assert bytes.fromhex((here/"partition.hex").read_text(encoding="utf-8")).hex()==records[0]["compiler_hex"]
 print(json.dumps(dict(target=target,build=cmd,compiler=run("rustc","-vV"),
                       cargo=run("cargo","-V").strip(),capstone=cs.__version__,
                       sources=sources,native_calls=edges,compiler_calls=links,
