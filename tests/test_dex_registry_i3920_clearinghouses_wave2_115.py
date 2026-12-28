@@ -49,6 +49,8 @@ class DexRegistryI3920ClearinghousesWave2Test(unittest.TestCase):
 
     def test_manifest_sha256_and_forbid_unsafe(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3920-dex-registry-clearinghouses-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'app/Cargo.toml', 'app/src/main.rs', 'bodies.bin', 'ext/Cargo.toml', 'ext/src/lib.rs', 'verify.py', 'windows.json'])
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 10)
         for line in lines:
