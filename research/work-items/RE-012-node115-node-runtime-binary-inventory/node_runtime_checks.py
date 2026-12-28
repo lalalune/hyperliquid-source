@@ -75,7 +75,7 @@ def main():
     need(all(a in listed for a in d.old if a in f.end), 'every function of the first function list (RE-012-node115-node-runtime-function-inventory) is in the table')
     hand(f, d)
     for name, content in I.tables(saved).items():
-        need((I.HERE / name).read_text() == content, name + ' follows from inventory.tsv')
+        need((I.HERE / name).read_text(encoding="utf-8") == content, name + ' follows from inventory.tsv')
     need(all(r['strength'] != 'weak' for r in I.read('moves.tsv')), 'no weak row asks for another owner')
     need(all('decides it' in r['evidence'] for r in saved if r['decision'] == 'undecided'), 'every undecided function names what would decide it')
 
@@ -105,7 +105,7 @@ def measured():
     unwind = [list(r.values()) for r in I.read('unwind.tsv')]
     need([r[:5] for r in M.M.data_table(b, found[0], M.M.Cover([]))] == [r[:5] for r in data], '%d addresses in %s are reproduced' % (len(data), ', '.join(M.M.PARTS)))
     need([r[:4] for r in M.M.call_table(found[1], found[4], {})] == [r[:4] for r in calls], '%d called or referenced functions are reproduced' % len(calls))
-    want = json.loads((I.HERE / 'measure.json').read_text())
+    want = json.loads((I.HERE / 'measure.json').read_text(encoding="utf-8"))
     need(M.numbers(unwind, data, calls, fields, M.M.extras(found, data)) == want, 'measure.json follows from the four tables and the binary')
     need([int(r[0], 16) for r in unwind] == starts == [int(r[0], 16) for r in fields], 'every owned function has an unwind row and a field row')
     live = {w[2]: w for w in M.M.windows()}
