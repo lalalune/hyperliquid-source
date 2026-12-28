@@ -295,7 +295,7 @@ def crate_path(path):
 def occupied(prefix):
     rows = []
     for p in [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]:
-        rows += [(w["start"], w["end"]) for w in json.loads(p.read_text()).get("windows", [])
+        rows += [(w["start"], w["end"]) for w in json.loads(p.read_text(encoding="utf-8")).get("windows", [])
                  if w.get("target") == "node115" and not w["id"].startswith(prefix)]
     return sorted(rows)
 
@@ -338,7 +338,7 @@ def candidates(conf, t):
 
 
 def generate(deps, here):
-    conf = json.loads((here / "packet.json").read_text())
+    conf = json.loads((here / "packet.json").read_text(encoding="utf-8"))
     t = Target()
     sizes = candidates(conf, t)
     best, refused = dict(), dict()
@@ -425,7 +425,7 @@ def write(here, conf, t, best, refused):
         refused=[dict(start=hex(a), symbol=n, examples=listing(r)) for a, (_, n, r) in sorted(refused.items())
                  if a not in best],
         records=records)
-    (here / "census.json").write_text(json.dumps(doc, indent=None, separators=(",", ":")) + "\n")
+    (here / "census.json").write_text(json.dumps(doc, indent=None, separators=(",", ":")) + "\n", encoding="utf-8")
     report(doc)
 
 
@@ -441,8 +441,8 @@ def report(doc):
 
 
 def verify(here, target=None):
-    conf = json.loads((here / "packet.json").read_text())
-    doc = json.loads((here / "census.json").read_text())
+    conf = json.loads((here / "packet.json").read_text(encoding="utf-8"))
+    doc = json.loads((here / "census.json").read_text(encoding="utf-8"))
     bodies = (here / "bodies.bin").read_bytes()
     t = target or Target()
     assert sha(bodies) == doc["bodies_sha256"] and doc["target_sha256"] == TARGET_SHA256
