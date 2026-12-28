@@ -55,8 +55,10 @@ def _loads(raw):
     # Exact buffer types only: a bytes/bytearray subclass can
     # override __bytes__ and substitute a different accounting
     # document than the buffer it was constructed with.
-    if isinstance(raw, (bytes, bytearray)) and type(raw) not in (bytes, bytearray):
-        raise ValueError("peer-comparison input must be exact bytes/bytearray")
+    # Exact text/buffer only: a str subclass can substitute a different
+    # document, and a non-text input crashed raw in json.loads.
+    if type(raw) not in (str, bytes, bytearray):
+        raise ValueError("peer-comparison input must be exact str/bytes/bytearray")
     if type(raw) in (bytes, bytearray):
         raw = bytes(raw).decode("utf-8")
     return json.loads(
