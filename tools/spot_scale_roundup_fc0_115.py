@@ -169,7 +169,10 @@ def _cvtt_bits(x):
     truncation toward zero, or the integer-indefinite pattern
     when x is NaN or outside the i64 range."""
     x = _f64("cast input", x)
-    if math.isnan(x):
+    # Infinities are outside the i64 range too: unguarded they
+    # reached int() and raised OverflowError raw instead of
+    # the indefinite pattern NaN already took.
+    if math.isnan(x) or math.isinf(x):
         return _INT_INDEFINITE
     t = int(x)  # int() truncates toward zero
     if t >= (1 << 63) or t < -(1 << 63):
