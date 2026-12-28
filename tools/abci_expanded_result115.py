@@ -4,6 +4,17 @@
 The x86 windows are explicitly selected, not a general disassembler. The shared
 ELF and unwind readers are the repository's tools, and no target is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -400,8 +411,8 @@ def select_fdes(data, sec_rows):
     if parsed_sections != sec_rows:
         raise ValueError('ELF section views disagree')
     _, records = eh_frame_records(data, sec_rows)
-    by_record = {f['fde']: f for f in records}
-    by_start = {r['start']: r for r in index}
+    by_record = strict_dict_comp(((f['fde']), (f)) for f in (records))
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (index))
     if len(by_record) != len(records) or len(by_start) != len(index):
         raise ValueError('duplicate unwind record or start')
     result = []
@@ -619,7 +630,7 @@ def lsda_rows(data, sec_rows, fde):
 
 
 def link_unwind(transfers, rows, fdes):
-    by_role = {f['role']: f for f in fdes}
+    by_role = strict_dict_comp(((f['role']), (f)) for f in (fdes))
     result = []
     for role, site, _, raw, kind, target, _condition in transfers:
         if role == 'context' or kind not in ('rel', 'slot', 'reg'):
@@ -735,7 +746,7 @@ def verify_joins(values, transfer_records):
         raise ValueError('supplied nested flag differs from compared flag')
     if values['nested_result_code'] != values['handler_return_code']:
         raise ValueError('selected result codes differ')
-    edges = {int(row[1], 16): int(row[5], 16) for row in transfer_records}
+    edges = strict_dict_comp(((int(row[1], 16)), (int(row[5], 16))) for row in (transfer_records))
     expected = {0x5a6e743: 0x5a6e7ef, 0x5a6e870: 0x5a6e8fe,
                 0x5a6ea10: 0x4f122c0, 0x5a6ead6: 0x4f1ec10, 0x5a6eaf6: 0x5a6ebb5,
                 0x5b3255c: 0x5865d80, 0x5866042: 0x54851a0,
