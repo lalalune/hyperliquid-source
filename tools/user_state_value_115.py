@@ -27,6 +27,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -183,13 +208,13 @@ def bind(data):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'value_serializer': hex(VALUE),
+        'value_serializer': _hex_strict(VALUE),
         'fields': {
-            'u': {'offset': '+0x48', 'type': 'i64', 'writer': hex(I64_WRITER), 'skip': 'value == 0'},
-            'p': {'offset': '+0x0', 'type': 'struct {p, n}', 'writer': hex(P_STRUCT), 'skip': 'p.p empty and n == 0'},
-            'D': {'offset': '+0x28', 'type': 'two-slice sequence of 0x18-byte items', 'writer': hex(D_SEQ), 'skip': 'empty'},
-            'l': {'offset': '+0x68', 'type': 'date-time (date, then T, then time)', 'writer': hex(L_WRITER), 'skip': 'date 0xf6401a and +0x6c == 0 and +0x70 == 0'},
-            'S': {'offset': '+0x50', 'type': 'struct {s: u64 +0x0, r: u64 +0x8}', 'writer': hex(S_STRUCT), 'skip': 'both words 0'},
+            'u': {'offset': '+0x48', 'type': 'i64', 'writer': _hex_strict(I64_WRITER), 'skip': 'value == 0'},
+            'p': {'offset': '+0x0', 'type': 'struct {p, n}', 'writer': _hex_strict(P_STRUCT), 'skip': 'p.p empty and n == 0'},
+            'D': {'offset': '+0x28', 'type': 'two-slice sequence of 0x18-byte items', 'writer': _hex_strict(D_SEQ), 'skip': 'empty'},
+            'l': {'offset': '+0x68', 'type': 'date-time (date, then T, then time)', 'writer': _hex_strict(L_WRITER), 'skip': 'date 0xf6401a and +0x6c == 0 and +0x70 == 0'},
+            'S': {'offset': '+0x50', 'type': 'struct {s: u64 +0x0, r: u64 +0x8}', 'writer': _hex_strict(S_STRUCT), 'skip': 'both words 0'},
             'r': {'offset': '+0x60', 'type': 'u64', 'writer': '0x465f980', 'skip': 'value == 0'},
         },
         'p_struct': {
@@ -197,10 +222,10 @@ def bind(data):
             'n': {'offset': '+0x20', 'type': 'u64', 'writer': '0x4648c20 -> 0x46ef580'},
         },
         'integer_writers': {
-            hex(I64_WRITER): 'signed: neg rcx / cmovs at 0x41d5391',
-            hex(U64_FORMAT): 'unsigned: no neg in the first 0x10 bytes',
+            _hex_strict(I64_WRITER): 'signed: neg rcx / cmovs at 0x41d5391',
+            _hex_strict(U64_FORMAT): 'unsigned: no neg in the first 0x10 bytes',
         },
-        'l_display': hex(L_DISPLAY) + ': date slot 0x64e1158, then mov esi,0x54 (T)',
+        'l_display': _hex_strict(L_DISPLAY) + ': date slot 0x64e1158, then mov esi,0x54 (T)',
         'gates_changed': False,
     }
 
