@@ -237,7 +237,7 @@ def main():
     a = p.parse_args()
     assert __debug__
     t = Node()
-    cases = json.loads((a.packet / 'cases.json').read_text())
+    cases = json.loads((a.packet / 'cases.json').read_text(encoding="utf-8"))
     pool, doc = run(t, cases, a.dirs[0])
     norm = lambda d: re.sub(r'(17h[0-9a-f]{16}E|\.llvm\.\d+|Cs[0-9A-Za-z]{8,13}_|anon\.[0-9a-f]+\.)', '', json.dumps(d))
     for d in a.dirs[1:]:
@@ -246,8 +246,8 @@ def main():
     text = json.dumps(doc, indent=1) + '\n'
     if a.write:
         (a.packet / 'bodies.bin').write_bytes(pool)
-        (a.packet / 'census.json').write_text(text)
-    assert (a.packet / 'bodies.bin').read_bytes() == pool and norm(json.loads((a.packet / 'census.json').read_text())) == norm(doc)
+        (a.packet / 'census.json').write_text(text, encoding="utf-8")
+    assert (a.packet / 'bodies.bin').read_bytes() == pool and norm(json.loads((a.packet / 'census.json').read_text(encoding="utf-8"))) == norm(doc)
     for w in doc['windows']:
         n = w['end'] - w['start']
         print(f"{w['start']:#x}-{w['end']:#x} {n} B, {w['raw_equal_bytes']} raw equal, {w['equal_non_relocation_bytes']}/{n - 4 * len(w['relocations'])}"
