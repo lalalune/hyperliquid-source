@@ -108,8 +108,8 @@ def ensure_deps() -> Path:
 
 def make_source() -> str:
     """Replace exactly the old deploy root with this packet's authored Rust."""
-    original = (AW_DIR / "main.rs").read_text()
-    authored = (HERE / "outcome_deploy.rs").read_text().rstrip() + "\n"
+    original = (AW_DIR / "main.rs").read_text(encoding="utf-8")
+    authored = (HERE / "outcome_deploy.rs").read_text(encoding="utf-8").rstrip() + "\n"
     begin_marker = "#[inline(never)]\npub fn e2b_deploy"
     end_marker = "\n#[inline(never)]\nfn reserve"
     begin = original.index(begin_marker)
@@ -137,7 +137,7 @@ def compile_profile(aw, target: Path, profile: str, run_rust_tests: bool = False
             directory = Path(temporary)
             injection = directory / "authored-root"
             injection.mkdir()
-            (injection / "main.rs").write_text(make_source())
+            (injection / "main.rs").write_text(make_source(), encoding="utf-8")
             # aw.build still pins and copies the shared other.rs and locked
             # dependencies; only its comparison-root source directory changes.
             aw.HERE = injection
@@ -402,16 +402,16 @@ def main() -> None:
     for name, text in outputs.items():
         path = HERE / name
         if args.write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         elif name == "records.json":
             verify_report(path.read_bytes(), document)
         else:
-            require(path.is_file() and path.read_text() == text, f"{name} drift")
+            require(path.is_file() and path.read_text(encoding="utf-8") == text, f"{name} drift")
     if args.write:
         names = ["README.md", "outcome_deploy.rs", "verify.py", *outputs]
         (HERE / "MANIFEST.sha256").write_text("".join(
             f"{sha256((HERE / name).read_bytes())}  {name}\n" for name in names
-        ))
+        ), encoding="utf-8")
     for line in summary:
         print(line)
 
