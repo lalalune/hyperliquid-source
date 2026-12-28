@@ -60,6 +60,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TOOL = Path(__file__).resolve()
 ROOT = TOOL.parents[1]
@@ -1022,7 +1042,7 @@ def _hex_bytes(raw, what="hex exhibit"):
     line = text[:-1]
     if not re.fullmatch(r"[0-9a-f]+", line) or len(line) % 2:
         raise ValueError("%s is not exact single-line hex" % what)
-    return bytes.fromhex(line)
+    return _fromhex_strict(line)
 
 
 def _packet_dir(packet_dir):
@@ -1633,7 +1653,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
                  "%s lock sites are not exact: %s" % (name, lock_counts))
         exhibits[name] = (claimed, lines)
     for addr, hexs in BYTE_CHECKS:
-        want = bytes.fromhex(hexs)
+        want = _fromhex_strict(hexs)
         inside = [n for n in EXHIBIT_NAMES
                   if EXHIBITS[n][0] <= addr
                   and addr + len(want) <= EXHIBITS[n][1]]
