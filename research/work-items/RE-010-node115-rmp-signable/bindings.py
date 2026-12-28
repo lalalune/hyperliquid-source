@@ -81,7 +81,7 @@ def data(image, obj, va, sec, dest):
     ref, = refs
     n, line, col = struct.unpack("<QII", raw[8:])
     file = obj.bytes(ref["section"])[ref["addend"]:][:n].decode()
-    text = (HERE/"driver.rs").read_text().splitlines()[line-1]
+    text = (HERE/"driver.rs").read_text(encoding="utf-8").splitlines()[line-1]
     require(ref["offset"] == 0 and file == str((HERE/"driver.rs").relative_to(ROOT))
             and text[col-1:].startswith("unwrap()"), "source call site")
     return dict(target_location=origin, source_location=(file, line, col))
@@ -154,7 +154,7 @@ def extract(image, folder, tabs, deps):
         source += obj.bytes(name)
         helpers.update(r["callee"] for r in row["relocations"] if "callee" in r)
     require(helpers == PRIOR.keys(), "dependency coverage")
-    packages = tomllib.loads(LOCK.read_text())["package"]
+    packages = tomllib.loads(LOCK.read_text(encoding="utf-8"))["package"]
     versions = {p["name"]: [p["version"], p["checksum"]] for p in packages
                 if p["name"] in ("ethers-core", "serde", "rmp-serde", "tikv-jemallocator", "tiny-keccak")}
     meta = dict(target_sha256=TARGET, lock_sha256=sha(LOCK.read_bytes()), packages=versions, records=records)
@@ -170,8 +170,8 @@ def main():
     for name, data in one.items():
         file = HERE/name
         if sys.argv[1:] == ["--write"]:
-            file.write_text(data)
-        require(portable(data) == portable(file.read_text()), "stale "+name)
+            file.write_text(data, encoding="utf-8")
+        require(portable(data) == portable(file.read_text(encoding="utf-8")), "stale "+name)
         print(name, sha(file.read_bytes()))
     for r in json.loads(one["records.json"])["records"]:
         c = r["comparison"]
