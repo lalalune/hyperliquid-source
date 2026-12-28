@@ -340,7 +340,7 @@ def _decode(sections_, data, start, end):
     _foundation_decode(out, start, end, body)
     rows = {}
     for line in out.splitlines():
-        m = _LINE.match(line)
+        m = _LINE.fullmatch(line)
         if m:
             rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip())
     return rows
@@ -395,7 +395,7 @@ def _slot_reads(rows, slot):
     for addr, (_raw, text) in sorted(rows.items()):
         if needle not in text or text.startswith('lea'):
             continue
-        if _STORE_RE.match(text):
+        if _STORE_RE.fullmatch(text):
             continue
         hits.append(addr)
     return hits
@@ -420,7 +420,7 @@ def analyze(data):
     for addr, (_raw, text) in rows.items():
         if text.startswith('call'):
             raise PacketError(f'u32 twin body is not call-free: call at {addr:#x}')
-        m = re.match(r'^(?:jmp|j\w+)\s+(0x[0-9a-f]+)$', text)
+        m = re.fullmatch(r'^(?:jmp|j\w+)\s+(0x[0-9a-f]+)$', text)
         if m and not (U32TWIN_START <= int(m.group(1), 16) < U32TWIN_END):
             raise PacketError(f'u32 twin body branches outside itself at {addr:#x}')
 
