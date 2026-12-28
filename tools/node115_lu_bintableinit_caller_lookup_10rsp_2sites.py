@@ -832,7 +832,10 @@ def main(argv=()):
     pskipped = []
     for d in prior_corpus.paths(ROOT, os.path.join('*', 'records.json')):
         dnorm = os.path.normpath(d)
-        if os.path.normpath(PACKET) in dnorm or SLUG in dnorm:
+        if os.path.commonpath(
+                [dnorm, os.path.normpath(PACKET)]) \
+                == os.path.normpath(PACKET) \
+                or SLUG in dnorm.split(os.sep):
             continue
         try:
             with open(d, "rb") as f:
@@ -865,7 +868,9 @@ def main(argv=()):
     if not slug_hit:
         for d in prior_corpus.paths(ROOT, SLUG):
             dnorm = os.path.normpath(d)
-            if os.path.normpath(PACKET) in dnorm:
+            if os.path.commonpath(
+                    [dnorm, os.path.normpath(PACKET)]) \
+                    == os.path.normpath(PACKET):
                 continue
             same_window = False
             try:
