@@ -112,13 +112,13 @@ def verify(data, packet=PACKET):
     total=0
     for label,start,end,_ in FUNCTIONS:
         expected=decoded(data,secs,start,end)
-        stored=json.loads((packet/(label+".capstone.json")).read_text())
+        stored=json.loads((packet/(label+".capstone.json")).read_text(encoding="utf-8"))
         if stored!=expected: raise ValueError("Capstone rows changed: "+label)
         native=gnu_rows((packet/(label+".objdump")).read_text(encoding="utf-8"))
         if native!=[(int(r["address"],16),r["bytes"]) for r in expected]:
             raise ValueError("Independent GNU partition mismatch: "+label)
         total+=len(expected)
-    recorded=json.loads((packet/"records.json").read_text())
+    recorded=json.loads((packet/"records.json").read_text(encoding="utf-8"))
     if (recorded["targetSha256"]!=TARGET or recorded["relocations"]!=slots
         or recorded["directCalls"]!=[[hex(a),hex(t)] for a,t in CALLS]
         or recorded["sourceBase"]!="05bc2de303c05525b71e7e257426e741bc66a390"
