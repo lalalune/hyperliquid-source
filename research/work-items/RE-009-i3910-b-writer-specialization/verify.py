@@ -56,7 +56,7 @@ def target():
 
 
 def verify(report):
-    for line in (HERE / 'inputs.sha256').read_text().splitlines():
+    for line in (HERE / 'inputs.sha256').read_text(encoding="utf-8").splitlines():
         expected, name = line.split('  ', 1)
         if v.sha((ROOT / name).read_bytes()) != expected:
             raise ValueError('input source digest differs: ' + name)
@@ -77,10 +77,10 @@ if __name__ == '__main__':
     args=p.parse_args()
     path=HERE/'records.json'
     if args.capture:
-        report=json.loads(path.read_text()) if path.exists() else dict(target_sha256=v.SHA, targets=target(),builds={})
+        report=json.loads(path.read_text(encoding="utf-8")) if path.exists() else dict(target_sha256=v.SHA, targets=target(),builds={})
         report['builds'][args.variant]=capture(args.capture)
-        path.write_text(json.dumps(report,indent=2)+'\n')
-    report=verify(json.loads(path.read_text()))
+        path.write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+    report=verify(json.loads(path.read_text(encoding="utf-8")))
     print(v.SHA)
     print('target lengths', [(hex(r['start']),r['length']) for r in report['targets']])
     for variant,rows in report['builds'].items():
