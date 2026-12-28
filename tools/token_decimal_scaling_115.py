@@ -418,8 +418,12 @@ def _exact_int(value):
 
 def scale_of(d48, d49, mut=()):
     """10 ** (d49 - d48) as the bytes build it; None when the body refuses (underflow, > u64)."""
-    _exact_int(d48)
-    _exact_int(d49)
+    # d48/d49 are single record bytes: masking an unchecked
+    # difference to a byte wrapped a 256-step gap to diff 0
+    # (scale 1), a difference no byte pair can spell.
+    if type(d48) is not int or type(d49) is not int \
+            or not 0 <= d48 <= 0xff or not 0 <= d49 <= 0xff:
+        raise ValueError("decimals must be exact bytes")
     m = lambda name: name in mut  # noqa: E731
     if d49 < d48 and not m("no_underflow"):
         return None
