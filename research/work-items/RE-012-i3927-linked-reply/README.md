@@ -103,6 +103,60 @@ cover calls, guard order, reset epoch, reply fields and double throws.
 They model the callee under its inferred ABI. They do not interpret
 the entire RPC task from the socket.
 
+## Cache and formatter in the caller's own link
+
+The original link and [59-row table](functions.tsv) are still required.
+[owners.py](owners.py) then changes two compilation conditions in the
+private harness. A second user keeps the drop of the cache's consuming
+iterator out of line. The other retained users include iteration over
+the signature map, the timeout certificate drop and a vector of quorum
+certificates. The formatter build partitions vendored anyhow 1.0.86
+into eight codegen units. These are compiler experiments. They do not
+identify the source partition of the release.
+
+The two controls rebuild one change at a time. The extra ownership
+uses give 381 bytes for the cache release while the formatter remains
+311. The partition change gives eight bytes for the formatter and
+leaves the cache at 299. Both together preserve all 48 previous
+matches and add two on the same set of 59. The direct subset rises
+from 37/46 to 38/46. [The new table](owners.tsv) follows a further
+16 distinct functions. Of the resulting 75, 63 agree outside compiler
+fields and on unwind. The link uses the very same freshly compiled
+reply object. Its full linked replay runs again.
+
+The formatter at 0x1457050 has two incoming task references and jumps
+to 0x1456ae0. Both site offsets and the three format streams are
+checked. The cache path starts at the context release at 0x5a4c110,
+field +21. Through 0x5a8eef0 the two arms reach the tree iterator drop
+at 0x5250480 and the two ring slices at 0x57d76b0. Both reach the same
+two Arc owners. The first calls 0x5a4fc50 on the parent at +40 and
+0x5a59df0 on the optional proof at +392. The latter contains a second
+parent and a final certificate. See the earlier [allocation comparison](../RE-001-node115-alloc-arc-drop-slow-payloads/),
+[block release](../RE-008-node115-block-certificate-caller/block-release/)
+and [tree model](../RE-008-node115-block-certificate-caller/tree-release/).
+This is a linked ownership comparison. No duplicate window credit.
+
+[cache_release.py](cache_release.py) interprets each release graph
+at its own ELF addresses, on synthetic memory. The first 1,494 inputs
+vary empty, contiguous and wrapped rings, allocated and absent tree
+roots, one- and two-level caches, shared strong owners and weak counts.
+Another 288 vary the simple and timeout parents, optional proofs and
+storage of signature maps. For every input each graph must satisfy the
+independently enumerated deallocation order, sizes, flags and final
+counters. Child keys and signatures are opaque. Only ownership metadata
+is needed. The allocator is a recorder at the verified imported slot.
+There is no signature check or concurrent execution. Seven changes in
+the interpreter's private view of the compiled probe must fail through
+event or counter mismatches. Decoder errors cannot qualify.
+
+Three new functions remain different. At 0x51da3a0 and 0x51dda90 the
+iterators are 942 and 922 bytes versus 938. At 0x524e570 the timeout
+tree drop has the same length but differs at 14 fixed positions. The
+release runs exercise these three routines, including tree ascent,
+without giving them byte credit. The continued difference at 0x51e8720
+belongs to the other iterator. The linked allocator and six reply
+delegates remain external. No claim about the rest of the executable.
+
 ## Reproduce
 
 Linux x86-64, Rust 1.95.0 with its bundled LLVM 22.1.2, LLVM MC

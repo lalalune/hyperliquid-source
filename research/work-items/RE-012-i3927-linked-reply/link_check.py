@@ -61,7 +61,7 @@ def hit(p, va):
     return result
 
 
-def audit(v, elf, image, native, prior, report):
+def audit(v, elf, image, native, prior, report, *, expanded=False):
     p = Probe(v, elf, image, native)
     direct = p.direct(False)
     with (OWNER / "direct.tsv").open() as f:
@@ -69,7 +69,11 @@ def audit(v, elf, image, native, prior, report):
     old = {int(r["target"], 16) for r in rows if r["fixed"] != "-" and r["fixed_equal"] == r["fixed"]}
     need({int(r["target"], 16) for r in rows} == set(direct), "different direct graph")
     need(len(old) == 36 and sum(map(len, p.sites.values())) == 95, "direct references")
-    need({va for va, rec in direct.items() if rec.matched} == old | {prior["ENTRY"]},
+    expected = old | {prior["ENTRY"]}
+    if expanded:
+        import owners
+        expected.add(owners.DISPLAY)
+    need({va for va, rec in direct.items() if rec.matched} == expected,
          "different direct match set")
     need(sum(map(len, p.outside.values())) == 22, "allocator references")
     start = p.nodes[prior["ENTRY"]]
@@ -106,7 +110,7 @@ def audit(v, elf, image, native, prior, report):
         p.slots[a], p.slots[b] = p.slots[b], p.slots[a]
     print(len(got), "unbound references and switched clock / unlock rejected")
     print("reply references", dict(Counter(roles)))
-    print("RPC direct", len(old), "->", len(old) + 1, "of", len(direct))
+    print("RPC direct", len(old), "->", len(expected), "of", len(direct))
     print("linked reply raw", body.raw, "fixed", body.fixed, "unwind", body.unwind)
     need(body.fixed == 1653, "wrong field width")
 
@@ -121,6 +125,8 @@ def audit(v, elf, image, native, prior, report):
     need(required <= dests, "missing owner or formatter")
     for va in required:
         hit(p, va)
+    if expanded:
+        dests.update(owners.inspect(p, checked_import))
     text = io.StringIO()
     w = csv.writer(text, delimiter="\t", lineterminator="\n")
     w.writerow(["target", "sites", "length", "target_length", "fixed_equal", "fixed", "unwind"])

@@ -94,3 +94,44 @@ class LinkedReplyTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=hex(i)):
                 exact(dict(report, compiler={"body": changed.hex()}))
             changed[i] ^= 1
+
+    def test_cache_link_extends_the_original_graph(self):
+        before = sys.path[:]
+        try:
+            sys.path.insert(0, str(PACKET))
+            inspect = runpy.run_path(str(PACKET / "owners.py"))
+        finally:
+            sys.path[:] = before
+        first = (PACKET / "functions.tsv").read_bytes()
+        second = (PACKET / "owners.tsv").read_bytes()
+        inspect["compare"](first, second)
+        graph = inspect["rows"](second)
+        for address, size, fixed in (
+            (0x1457050, 8, 4), (0x1456AE0, 306, 270), (0x5A8EEF0, 381, 341),
+            (0x5250480, 209, 173), (0x57D76B0, 180, 152),
+            (0x5A4FC50, 443, 415), (0x5A59DF0, 283, 255), (0x5A4C3B0, 272, 244),
+        ):
+            row = graph[address]
+            self.assertEqual(self.image.frame(address)["range"], size)
+            self.assertEqual((int(row["length"]), int(row["fixed"]), int(row["fixed_equal"])),
+                             (size, fixed, fixed))
+            self.assertEqual(row["unwind"], "equal")
+        self.assertEqual(graph[0x1457050]["sites"], "task+1942,task+2321")
+        self.assertEqual(graph[0x5A8EEF0]["sites"], "5a4c110+21")
+        self.assertEqual(graph[0x524E570]["fixed_equal"], "811")
+        self.assertEqual(graph[0x524E570]["fixed"], "825")
+        for va in (0x51DA3A0, 0x51DDA90):
+            self.assertEqual(graph[va]["target_length"], "938")
+            self.assertEqual(graph[va]["fixed"], "-")
+        for original, wrong in (
+            (b"task+1942,task+2321", b"task+1941,task+2321"),
+            (b"5a8eef0\t5a4c110+21\t381\t381\t341\t341\tequal",
+             b"5a8eef0\t5a4c110+21\t381\t381\t340\t341\tequal"),
+            (b"\t811\t825\tequal", b"\t825\t825\tequal"),
+        ):
+            self.assertEqual(second.count(original), 1)
+            with self.assertRaises(ValueError):
+                inspect["compare"](first, second.replace(original, wrong))
+        duplicate = second + second.splitlines(keepends=True)[1]
+        with self.assertRaisesRegex(ValueError, "repeated address"):
+            inspect["rows"](duplicate)

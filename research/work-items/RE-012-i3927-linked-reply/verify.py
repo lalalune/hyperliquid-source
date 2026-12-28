@@ -19,7 +19,8 @@ import unwind_compare_115 as uw  # noqa: E402
 def manifest():
     names = {"README.md", "backend.py", "stage.py", "schedule.py", "compile_probe.py",
              "linked.rs", "link_check.py", "local_replay.py", "verify.py", "Cargo.lock",
-             "replay.sh", "functions.tsv", "reply.bin", "offline.log"}
+             "replay.sh", "functions.tsv", "reply.bin", "offline.log",
+             "cache_release.py", "owners.py", "owners.tsv"}
     rows = (HERE / "MANIFEST.sha256").read_text().splitlines()
     hashes = {name: h for h, name in (s.split("  ") for s in rows)}
     need(len(rows) == len(names) and hashes.keys() == names, "manifest membership")
@@ -75,7 +76,7 @@ def compare_object(name, data, prior, target, machine):
     return report
 
 
-def compare(v, elf, rust, scheduled, negatives):
+def compare(out, v, elf, rust, scheduled, negatives):
     prior = runpy.run_path(str(OLD / "verify.py"))
     target = uw.load_target()
     machine = prior["X"].load_image()
@@ -87,7 +88,20 @@ def compare(v, elf, rust, scheduled, negatives):
     need(set(negatives) == {"borrow", "span", "edge", "addresses", "order"}, "missing control")
     for key in sorted(negatives):
         compare_object(key, negatives[key], prior, target, machine)
-    return link_check.audit(v, elf, target, native, prior, result)
+    baseline = link_check.audit(v, elf, target, native, prior, result)
+    (out / "functions.tsv").write_bytes(baseline)
+    need(baseline == (HERE / "functions.tsv").read_bytes(), "linked report drift")
+    print("function table", sha256(baseline).hexdigest())
+
+    # Preserve the original link and controls. Only the extra users of
+    # the map operations and one dependency's partition change here.
+    import owners
+    for with_cache in (True, False):
+        owners.control(out, v, target, native, with_cache)
+    extended = owners.build(out, v, True, True)
+    table = link_check.audit(v, extended, target, native, prior, result, expanded=True)
+    owners.compare(baseline, table)
+    return table
 
 
 def main():
@@ -99,10 +113,10 @@ def main():
     manifest()
     out = ns.output.resolve()
     out.mkdir(parents=True)
-    results = compare(*compiler.compile_probe(out, controls=True))
-    (out / "functions.tsv").write_bytes(results)
-    need(results == (HERE / "functions.tsv").read_bytes(), "linked report drift")
-    print("function table", sha256(results).hexdigest())
+    results = compare(out, *compiler.compile_probe(out, controls=True))
+    (out / "owners.tsv").write_bytes(results)
+    need(results == (HERE / "owners.tsv").read_bytes(), "owner report drift")
+    print("owner table", sha256(results).hexdigest())
 
 
 if __name__ == "__main__":
