@@ -257,10 +257,15 @@ def va_bytes(data, secs, va, size):
                    or type(s.get('size')) is not int
                    or type(s.get('offset')) is not int for s in secs)):
         raise ValueError('exact bytes data, section entries and int va/size required')
+    if size < 0:
+        raise ValueError(f'va {va:#x} read size {size} is negative')
     for s in secs:
         if (s['type'] != 8 and s['address'] <= va
-                < s['address'] + s['size']):
+                and va + size <= s['address'] + s['size']):
             off = s['offset'] + (va - s['address'])
+            if off < 0 or off + size > len(data):
+                raise ValueError(
+                    f'va {va:#x} read of {size} bytes overruns the file')
             return data[off:off + size]
     raise ValueError(f'va {va:#x} not in a file-backed section')
 
