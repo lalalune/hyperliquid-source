@@ -1060,7 +1060,7 @@ def _range_sync_member(state, offset, nbytes):
                              "name": "WritableFileWriter::RangeSync:0",
                              "helper": hex(SYNC_POINT_HELPER_ADDR)})
     # 3. IOSTATS_TIMER_GUARD(range_sync_nanos) (0x604d805).
-    guard_start = 0
+    guard_start = None
     guard_wall = state.perf_level > 2
     if guard_wall and state.clock is not None:
         guard_start = state.clock.now_nanos()
@@ -1099,7 +1099,7 @@ def _range_sync_member(state, offset, nbytes):
     state.events.append({"op": "io_options_destroyed",
                          "callee": hex(HASHTABLE_DTOR_ADDR)})
     # 9. Guard stop (0x604dca8): elapsed -> range_sync_nanos.
-    if guard_start:
+    if guard_start is not None:
         now = state.clock.now_nanos() if state.clock is not None else 0
         elapsed = now - guard_start
         if guard_wall:
