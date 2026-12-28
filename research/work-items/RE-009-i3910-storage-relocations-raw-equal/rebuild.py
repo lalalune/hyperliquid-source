@@ -155,18 +155,18 @@ def load_source(root: Path, w: dict) -> bytes:
     if enc == "binary":
         return (root / src["path"]).read_bytes()[off : off + length]
     if "pointer" in src:
-        obj = json.loads((root / src["path"]).read_text())
+        obj = json.loads((root / src["path"]).read_text(encoding="utf-8"))
         for k in src["pointer"]:
             obj = obj[k]
         return bytes.fromhex(obj)[off : off + length]
     if enc == "hex":
-        return bytes.fromhex("".join((root / src["path"]).read_text().split()))[off : off + length]
+        return bytes.fromhex("".join((root / src["path"]).read_text(encoding="utf-8").split()))[off : off + length]
     raise ValueError(f"Unsupported source encoding: {src}")
 
 
 def load_relocs(root: Path, w: dict) -> list[dict]:
     rel = _prior_view(w)["relocations"]
-    obj = json.loads((root / rel["path"]).read_text())
+    obj = json.loads((root / rel["path"]).read_text(encoding="utf-8"))
     for k in rel["pointer"]:
         obj = obj[k]
     return obj
@@ -438,13 +438,13 @@ def main() -> int:
 
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_blob)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     if args.verify:
         committed_bin = (PACKET_DIR / "placed.bin").read_bytes()
         if committed_bin != placed_blob:
             raise SystemExit("placed.bin does not match rebuilt zero-peeking placements")
-        committed_json = json.loads((PACKET_DIR / "comparison.json").read_text())
+        committed_json = json.loads((PACKET_DIR / "comparison.json").read_text(encoding="utf-8"))
         if committed_json != summary:
             raise SystemExit("comparison.json does not match rebuilt summary")
 
