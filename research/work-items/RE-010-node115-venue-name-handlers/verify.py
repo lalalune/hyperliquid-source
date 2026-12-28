@@ -215,9 +215,9 @@ def negative():
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as temp:
         src = Path(temp) / "main.rs"
-        text = (HERE / "main.rs").read_text()
+        text = (HERE / "main.rs").read_text(encoding="utf-8")
         require(text.count(NEGATIVE[0]) == 1, "negative anchor")
-        src.write_text(text.replace(*NEGATIVE))
+        src.write_text(text.replace(*NEGATIVE), encoding="utf-8")
         name, body, rel, arms, lits = build(source=src)["a"]
     start = COPIES[0][0]
     native = target(image, start)
@@ -241,13 +241,13 @@ def main(argv=None):
     record, bodies = run()
     text = json.dumps(record, indent=1) + "\n"
     if args.write:
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
         for k, body in bodies.items():
-            (HERE / ("rebuilt-%s.hex" % k)).write_text(body.hex() + "\n")
+            (HERE / ("rebuilt-%s.hex" % k)).write_text(body.hex() + "\n", encoding="utf-8")
     else:
-        require((HERE / "records.json").read_text() == text, "records.json is stale")
+        require((HERE / "records.json").read_text(encoding="utf-8") == text, "records.json is stale")
         for k, body in bodies.items():
-            require(bytes.fromhex((HERE / ("rebuilt-%s.hex" % k)).read_text()) == body, "rebuilt-%s.hex is stale" % k)
+            require(bytes.fromhex((HERE / ("rebuilt-%s.hex" % k)).read_text(encoding="utf-8")) == body, "rebuilt-%s.hex is stale" % k)
     for c in record["copies"]:
         print(json.dumps(dict(start=hex(c["start"]), router=c["router"], layout=c["layout"], raw_equal=c["raw_equal_bytes"], size=SIZE,
                               relocation_bytes=c["relocation_bytes"],
