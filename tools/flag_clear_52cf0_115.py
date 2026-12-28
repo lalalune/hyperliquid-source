@@ -118,7 +118,7 @@ class Chunk:
         index = (address - self.base) // ENTRY_SIZE
         if address < self.base or (address - self.base) % ENTRY_SIZE:
             raise ValueError("cursor %#x is not an entry start" % address)
-        if index >= len(self.entries):
+        if index >= CHUNK_SIZE // ENTRY_SIZE or index >= len(self.entries):
             raise ValueError("cursor %#x past chunk end" % address)
         entry = self.entries[index]
         if type(entry) is not Entry:
