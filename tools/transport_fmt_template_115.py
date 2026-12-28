@@ -14,6 +14,31 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -1311,17 +1336,17 @@ def build(binary, out):
             text = esc(bytes(binary.img.read(va, ln)))
         else:
             text = render_template(parse_template(binary, va)['pieces'])
-        arm_rows.append((hex(tag), idx, hex(table[idx]), kind, hex(va),
-                         ','.join('%s+%s' % (hex(fn), hex(off)) for fn, off in fields) or '-', text))
+        arm_rows.append((_hex_strict(tag), idx, _hex_strict(table[idx]), kind, _hex_strict(va),
+                         ','.join('%s+%s' % (_hex_strict(fn), _hex_strict(off)) for fn, off in fields) or '-', text))
     records = dict(
         target=dict(binary=BINARY, size=len(binary.data), sha256=SHA256),
-        interpreter=dict(start=hex(FMT_VA), end=hex(binary.fmt_end), instructions=len(binary.fmt_code),
-                         bytes_sha256=function_digest(binary.fmt_bytes()), slot=hex(SLOT_FMT),
-                         slot_addend=hex(binary.slots[SLOT_FMT]), default_flags=hex(DEFAULT_FLAGS)),
-        display=dict(start=hex(DISP_VA), end=hex(binary.disp_end), instructions=len(binary.disp_code),
-                     bytes_sha256=function_digest(binary.disp_bytes()), jump_table=hex(JUMP_TABLE),
-                     jump_entries=JUMP_ENTRIES, tag_base=hex(TAG_BASE), max_tag=hex(MAX_TAG),
-                     printers=[hex(p) for p in PRINTERS]),
+        interpreter=dict(start=_hex_strict(FMT_VA), end=_hex_strict(binary.fmt_end), instructions=len(binary.fmt_code),
+                         bytes_sha256=function_digest(binary.fmt_bytes()), slot=_hex_strict(SLOT_FMT),
+                         slot_addend=_hex_strict(binary.slots[SLOT_FMT]), default_flags=_hex_strict(DEFAULT_FLAGS)),
+        display=dict(start=_hex_strict(DISP_VA), end=_hex_strict(binary.disp_end), instructions=len(binary.disp_code),
+                     bytes_sha256=function_digest(binary.disp_bytes()), jump_table=_hex_strict(JUMP_TABLE),
+                     jump_entries=JUMP_ENTRIES, tag_base=_hex_strict(TAG_BASE), max_tag=_hex_strict(MAX_TAG),
+                     printers=[_hex_strict(p) for p in PRINTERS]),
         census=dict(call_sites=len(sites), sites_with_template=sum(1 for s in sites if s[3]),
                     functions=len({s[1] for s in sites}), distinct_templates=len(templates),
                     skipped_wide=skipped, piece_kinds=dict(sorted(kinds.items()))),
@@ -1335,14 +1360,14 @@ def build(binary, out):
         'measure.json': json.dumps(measure, indent=2, sort_keys=True) + '\n',
         'display-arms.tsv': lines([('tag', 'arm', 'arm_va', 'kind', 'data_va', 'printers', 'rendered')] + arm_rows),
         'templates.tsv': lines([('template_va', 'bytes', 'nargs', 'sites', 'signature', 'rendered')] + [
-            (hex(va), t['length'], t['nargs'], t['sites'], spec_signature(t['pieces']), render_template(t['pieces']))
+            (_hex_strict(va), t['length'], t['nargs'], t['sites'], spec_signature(t['pieces']), render_template(t['pieces']))
             for va, t in sorted(templates.items())]),
         'call-sites.tsv': lines([('call_va', 'function_start', 'function_end', 'template_va')] + [
-            (hex(va), hex(fs), hex(fe), hex(t) if t else '-') for va, fs, fe, t in sites]),
+            (_hex_strict(va), _hex_strict(fs), _hex_strict(fe), _hex_strict(t) if t else '-') for va, fs, fe, t in sites]),
         'census-cases.tsv': lines([('template_va', 'nargs', 'fail_at', 'status', 'digest')] + [
-            (hex(a), b, c if c is not None else '-', d, e) for a, b, c, d, e in census_rows]),
+            (_hex_strict(a), b, c if c is not None else '-', d, e) for a, b, c, d, e in census_rows]),
         'display-cases.tsv': lines([('tag', 'arm', 'fail_at', 'status', 'digest')] + [
-            (hex(a), b, c if c is not None else '-', d, e) for a, b, c, d, e in display_rows]),
+            (_hex_strict(a), b, c if c is not None else '-', d, e) for a, b, c, d, e in display_rows]),
         'printer-cases.tsv': lines([('printer', 'input', 'digest')] + printer_rows[:PRINTER_SAMPLE]),
         'random-cases.tsv': lines([('case', 'template_bytes', 'fail_at', 'status', 'digest')] + [
             (a, b, c if c is not None else '-', d, e) for a, b, c, d, e in random_rows[:RANDOM_SAMPLE]]),
