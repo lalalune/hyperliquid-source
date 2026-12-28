@@ -579,10 +579,12 @@ def gen_cases():
                       "sync_result": sync_result}
             rows.append(("checks", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 100, len(rows)
+    if not (len(rows) == 100):
+        raise AssertionError(len(rows))
     # edge: 10 base combos x 10 conditions.
     edge_bases = CHECK_COMBOS[::5]
-    assert len(edge_bases) == 10, len(edge_bases)
+    if not (len(edge_bases) == 10):
+        raise AssertionError(len(edge_bases))
     for tracer, safe, use_fsync, sync_result in edge_bases:
         for is_throws, sy_throws, new_throws, canary_ok in \
                 EDGE_CONDITIONS:
@@ -606,7 +608,8 @@ def gen_cases():
                 inputs["sync_result"] = _status(5, message="")
             rows.append(("edge", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 200, len(rows)
+    if not (len(rows) == 200):
+        raise AssertionError(len(rows))
     # bindings: 25 (writer, use_fsync) pairs x 4 invariants.
     bind_pairs = []
     for seen_error in (False, True):
@@ -628,7 +631,8 @@ def gen_cases():
                       "sync_result": sync_result}
             rows.append(("bindings", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 300, len(rows)
+    if not (len(rows) == 300):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -650,7 +654,8 @@ def verify_cases(path=CASES):
     mismatches = []
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t"), header
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError(header)
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
@@ -727,13 +732,16 @@ def _lsda_at(addr):
     pos = addr
     lpstart_enc = data[pos]
     pos += 1
-    assert lpstart_enc == 0xFF, hex(lpstart_enc)  # omit
+    if not (lpstart_enc == 0xFF):
+        raise AssertionError(hex(lpstart_enc))  # omit
     ttype_enc = data[pos]
     pos += 1
-    assert ttype_enc == 0xFF, hex(ttype_enc)  # omit
+    if not (ttype_enc == 0xFF):
+        raise AssertionError(hex(ttype_enc))  # omit
     cs_enc = data[pos]
     pos += 1
-    assert cs_enc == 0x01, hex(cs_enc)  # uleb128
+    if not (cs_enc == 0x01):
+        raise AssertionError(hex(cs_enc))  # uleb128
     cs_len, pos = _uleb(data, pos)
     end = pos + cs_len
     entries = []
@@ -743,7 +751,8 @@ def _lsda_at(addr):
         pad, pos = _uleb(data, pos)
         action, pos = _uleb(data, pos)
         entries.append((start, length, pad, action))
-    assert pos == end, (pos, end)
+    if not (pos == end):
+        raise AssertionError((pos, end))
     return entries
 
 
@@ -756,7 +765,8 @@ def _fde_lsda_addr(fde_section_offset):
     pos = fde_section_offset
     (length,) = struct.unpack_from("<I", eh, pos)
     aug_len = eh[pos + 16]
-    assert aug_len == 4, aug_len
+    if not (aug_len == 4):
+        raise AssertionError(aug_len)
     field_va = eh_va + pos + 17
     (raw,) = struct.unpack_from("<i", eh, pos + 17)
     target = field_va + raw
