@@ -13,6 +13,17 @@ evaluator runs the real bytes of each body, its header writer, its chain writer,
 its Compound::end on generated cases, compares written bytes, the result record, the cursor/counter state and
 the ordered event list. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import itertools
 import argparse
 import hashlib
@@ -1728,7 +1739,7 @@ def all_cases(per_body=PER_BODY, per_chain=CHAIN_PER, locs=None):
 # ---------------------------------------------------------------- static checks
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(BODIES) + list(CHAINS) + list(ENDS.values()):
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1800,7 +1811,7 @@ def static_rows(image, ext):
     for va in sorted(BODIES):
         r = facts(image, ext, va)
         rows[va] = r
-    crows = {va: chain_facts(image, ext, va) for va in sorted(CHAINS)}
+    crows = strict_dict_comp(((va), (chain_facts(image, ext, va))) for va in (sorted(CHAINS)))
     for va, r in rows.items():
         if r["chain"] not in crows:
             fail("body chain missing")
