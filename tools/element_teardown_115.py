@@ -102,7 +102,10 @@ def destroy_loop_vector(vector, step, element_strings):
     # without being it.
     if type(step) is not int or step <= 0:
         raise ValueError("loop vector step is not a positive stride")
-    if type(element_strings) not in (list, tuple) or any(
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(element_strings) is not list and type(element_strings) is not tuple or any(
             type(key) is not str for key in element_strings) or len(
             set(element_strings)) != len(element_strings):
         raise ValueError(
