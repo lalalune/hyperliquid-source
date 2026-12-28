@@ -14,6 +14,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -40,7 +60,7 @@ def parameters(data):
                 0x1692d4a: '440fb64410', 0x1692d61: '4180f8',
                 0x1692d83: '4883e9', 0x1692d8d: '488b44d0', 0x1692d97: '488b6cd0'}
     for pc, raw in patterns.items():
-        if read(pc, len(bytes.fromhex(raw)))[1] != bytes.fromhex(raw):
+        if read(pc, len(_fromhex_strict(raw)))[1] != _fromhex_strict(raw):
             raise ValueError('lookup opcode changed')
     result = {name: read(address, 1)[1][0] for name, address in
               [('root_offset', 0x1692d12), ('height_offset', 0x1692d1f),
