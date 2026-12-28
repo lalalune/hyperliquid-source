@@ -132,7 +132,12 @@ def _freed_bytes(obj):
         raise ValueError("buffer_present must be a bool")
     if not buffer_present:
         return None
-    return _qword(_field(obj, "capacity_bytes"), "capacity_bytes")
+    size = _qword(_field(obj, "capacity_bytes"), "capacity_bytes")
+    # The buffer holds 16-byte pairs, so its byte size is a
+    # multiple of 16: 8 reported a half-element sized delete.
+    if size % 16:
+        raise ValueError("capacity_bytes is not a whole number of pairs")
+    return size
 
 
 def clear_container(obj, tracker):
