@@ -76,7 +76,10 @@ def _chunk(name, value):
     """
     if value is None:
         return []
-    if type(value) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(value) is not list and type(value) is not tuple:
         raise ValueError("%s is not a list/tuple" % name)
     return list(value)
 
