@@ -129,6 +129,11 @@ def scan_template(stream):
             if i+2>len(stream):
                 raise ValueError('template stream is truncated')
             n=struct.unpack_from('<H',stream,i)[0]
+            if n<0x80:
+                # The short form already spells this run; the
+                # u16 form is a second, non-canonical encoding
+                # of the same template.
+                raise ValueError('template literal run is not canonical')
             literal+=n;i+=n+2
         else:
             if literal==0:
