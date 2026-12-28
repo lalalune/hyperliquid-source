@@ -149,14 +149,14 @@ def write(objdir):
     (HERE / "bodies.bin").write_bytes(pool)
     doc = {"work_item": HERE.name, "issue": 3928, "component": "exchange", "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
            "target_binary": SHA, "bodies_sha256": hashlib.sha256(pool).hexdigest(), "records": records}
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def register():
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     rel = HERE.relative_to(ROOT).as_posix()
     index_path = ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     shard = [s for s in index["shards"] if re.fullmatch(r"fp-exchange(-\d+)?\.json", s.rsplit("/", 1)[1])][-1]
     rows = []
     for i, w in enumerate(doc["records"]):
@@ -172,20 +172,20 @@ def register():
             "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
             "evidence": rel + "/records.json",
             "relocations": {"path": rel + "/records.json", "pointer": ["records", i, "relocations"]}})
-    text = (ROOT / shard).read_text()
+    text = (ROOT / shard).read_text(encoding="utf-8")
     data = json.loads(text)
     data["windows"] = [w for w in data["windows"] if not w["id"].startswith(PREFIX)] + rows
     pretty = text.startswith("{\n")
-    (ROOT / shard).write_text((json.dumps(data, indent=2) if pretty else json.dumps(data, separators=(",", ":"))) + "\n")
+    (ROOT / shard).write_text((json.dumps(data, indent=2) if pretty else json.dumps(data, separators=(",", ":"))) + "\n", encoding="utf-8")
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][rel + "/" + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "windows in", shard)
 
 
 def check(objdir=None):
     read = target()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     pool = (HERE / "bodies.bin").read_bytes()
     assert hashlib.sha256(pool).hexdigest() == doc["bodies_sha256"]
     assert len(doc["records"]) == len(WINDOWS)
@@ -227,12 +227,12 @@ def variants(workdir):
         d = Path(workdir).resolve() / re.sub(r"[^a-z0-9]+", "-", title.lower())
         shutil.rmtree(d, ignore_errors=True)
         shutil.copytree(HERE / "harness", d / "harness")
-        toml = (d / "harness/Cargo.toml").read_text().replace("../../../../", str(ROOT) + "/")
-        (d / "harness/Cargo.toml").write_text(toml)
+        toml = (d / "harness/Cargo.toml").read_text(encoding="utf-8").replace("../../../../", str(ROOT) + "/")
+        (d / "harness/Cargo.toml").write_text(toml, encoding="utf-8")
         f = d / "harness" / rel
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         assert text.count(old) == 1, title
-        f.write_text(text.replace(old, new))
+        f.write_text(text.replace(old, new), encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=str(d / "t"), CARGO_INCREMENTAL="0", RUSTFLAGS="-C save-temps")
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--quiet", "--manifest-path",
                         str(d / "harness/Cargo.toml")], env=env, check=True, stderr=subprocess.DEVNULL)
