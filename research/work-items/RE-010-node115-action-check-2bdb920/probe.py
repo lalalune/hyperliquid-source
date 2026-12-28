@@ -94,8 +94,8 @@ def main(argv=None):
         require(body == again, "repeat build")
         print("rustc +1.95.0", *FLAGS, "main.rs; two builds agree")
     else:
-        body = bytes.fromhex(code.read_text())
-        relocs = json.loads(out.read_text())["relocations"]
+        body = bytes.fromhex(code.read_text(encoding="utf-8"))
+        relocs = json.loads(out.read_text(encoding="utf-8"))["relocations"]
     stats = metrics(body, tbody)
     packet = dict(target_sha256=d.SHA, start=hex(START), end=hex(END), target_body_sha256=d.digest(tbody),
                   table=hex(TABLE), table_entries=ARMS,
@@ -106,9 +106,9 @@ def main(argv=None):
     data = json.dumps(packet, indent=2) + "\n"
     hexed = "\n".join(body[i:i + 64].hex() for i in range(0, len(body), 64)) + "\n"
     if args.rebuild:
-        out.write_text(data)
-        code.write_text(hexed)
-    require(out.read_text() == data and code.read_text() == hexed, "committed probe results")
+        out.write_text(data, encoding="utf-8")
+        code.write_text(hexed, encoding="utf-8")
+    require(out.read_text(encoding="utf-8") == data and code.read_text(encoding="utf-8") == hexed, "committed probe results")
     print("node115", d.SHA, f"{hex(START)}..{hex(END)}", "table", hex(TABLE), len(groups), "distinct arm blocks")
     print("probe", json.dumps(stats, sort_keys=True))
     print("partial: same instruction multiset except branch sense, block layout differs" if not stats["byte_identical"]
