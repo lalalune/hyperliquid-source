@@ -67,7 +67,7 @@ def main():
     b = target.read_bytes()
     check(digest(b) == pin, "target")
     print(pin, run("rustc", "+1.95.0", "--version").strip())
-    w = {x["start"]: x for x in json.loads(Path("research/byte-windows.json").read_text())["windows"]
+    w = {x["start"]: x for x in json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
          if x["start"] in (*V, *ctors, env, lookup, free)}
     extents(w)
     first = build()
@@ -79,9 +79,9 @@ def main():
 def compare(b, w, obj):
     home = here.parent.parent
     census = home / "RE-002-node115-thinlto-std-vendor-census"
-    records = {x["start"]: x for x in json.loads((census/"census.json").read_text())["records"]}
+    records = {x["start"]: x for x in json.loads((census/"census.json").read_text(encoding="utf-8"))["records"]}
     old = home / "RE-002-node115-thinlto-constant-references"
-    partial = json.loads((old/"linked-comparison.json").read_text())["records"]
+    partial = json.loads((old/"linked-comparison.json").read_text(encoding="utf-8"))["records"]
     def native(a):
         code = b[a-4096:w[a]["end"]-4096]
         check(digest(code) == w[a]["target_body_sha256"], "target body")
