@@ -905,7 +905,7 @@ def compare_old(new_data, old_data):
                           'node115_slot':hx(new_slot),'node115_index':(new_slot-0x63f8788)//16}}
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--compare-94',type=Path)
     args = p.parse_args()
