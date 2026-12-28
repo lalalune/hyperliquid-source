@@ -426,6 +426,59 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0xFE and window[pos + 2] == 0x08 and window[pos + 3] == 0x29:
+        # AVX512BW/VL VPMOVW2M, the
+        # EVEX.128 form (EVEX.128.F3
+        # .0F38.W1 29 /r, pp=F3, m-mmmm
+        # =0F38; P0 low nibble 0010 fixes
+        # the reserved bits and m-mmmm
+        # =0F38, P1=0xFE fixes EVEX.W=1,
+        # EVEX.vvvv=1111 reserved,
+        # EVEX.U=1 and pp=F3, P2=0x08
+        # fixes z=0, L'L=00, EVEX.b=0,
+        # EVEX.V'=1 and aaa=000: there
+        # is no writemask and no zeroing
+        # form, aaa or z nonzero is #UD):
+        # the destination is the k
+        # register in the ModRM reg field
+        # (k0-k7, EVEX.R/R' extension is
+        # #UD) and the source the r/m
+        # field, an xmm register only
+        # (mod must be 3, a memory form
+        # is #UD). Registers above xmm15
+        # (EVEX.B/X extension) are
+        # rejected, as only xmm0-15 are
+        # modelled. The wider EVEX.256
+        # /512 forms, EVEX.W=0 vpmovb2m,
+        # pp=66 vpcmpeqq, opcode 28
+        # vpmovm2w and xmm16-31 forms
+        # execute natively as separate
+        # variants; aaa or z nonzero,
+        # EVEX.vvvv other than 1111,
+        # EVEX.V'=0, EVEX.b=1, L'L=11,
+        # pp other than F3/66, EVEX.U=0,
+        # m-mmmm 00, 0F or 0F3A, the
+        # reserved EVEX P0 bit, a memory
+        # source, k-destination
+        # extension, and a legacy prefix
+        # or REX before the EVEX prefix
+        # are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if mod != 3 or dest > 7:
+            raise EvidenceError("vpmovw2m register at %#x" % va)
+        operand = ("x", rm | evex_b | (evex_x << 1))
+        if operand[1] > 15:
+            raise EvidenceError("vpmovw2m register at %#x" % va)
+        return finish("vpmovw2m", ("k", dest), operand, 16,
+                      cc=0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -860,6 +913,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1498,6 +1552,25 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovw2m":
+            # AVX512BW/VL VPMOVW2M
+            # (EVEX.128.F3.0F38.W1 29 /r,
+            # destination k, no writemask):
+            # bit i of the result is the
+            # most significant bit of word
+            # lane i of the source xmm
+            # (8 word lanes); upper
+            # destination k bits are
+            # zeroed. Decode rejects any
+            # aaa/z/vvvv/V'/b deviation.
+            # Native-verified.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(8):
+                if src >> (16 * lane + 15) & 1:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
