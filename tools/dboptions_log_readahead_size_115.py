@@ -66,6 +66,34 @@ The model keeps observations, inferred names and unknowns separate: the
 +0x21b slot and the three OptionTypeInfo offsets that do not match the
 ImmutableDBOptions layout are recorded under OPEN_UNKNOWNS, not as facts.
 """
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 LOG_READAHEAD_SIZE_OFFSET = 0x220
 LOG_READAHEAD_SIZE_IMMUTABLE_OFFSET = 0x1A0
@@ -522,7 +550,7 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
         if not line or line.startswith("#"):
             continue
         if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1].split()[0]
+            section = _split_strict(line[1:-1])[0]
             continue
         if "=" not in line:
             raise ValueError("not a statement: %r" % raw)
