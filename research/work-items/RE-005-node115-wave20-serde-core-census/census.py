@@ -210,7 +210,7 @@ def location_proof(data, text, loc, start, rels):
 
 
 def occupied_intervals():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted((w['start'], w['end']) for w in bw['windows'] if not w['id'].startswith(WAVE20_PREFIX))
     merged = []
     for s, e in iv:
@@ -360,7 +360,7 @@ def generate(deps_dir: Path):
         'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(buf))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total:,} B ({raw:,} raw-equal), {len(index)} bodies, '
           f'{len(templates)} templates, rejected={dict(rejected)}')
     for k in sorted(fam_w):
@@ -394,7 +394,7 @@ def verify(rebuild=False):
     text, loc, _, fde_by_start = load_node115(data)
     t_va, t_off = text['address'], text['offset']
     occ = occupied_intervals()
-    doc = json.loads((HERE / 'windows.json').read_text())
+    doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     summ = doc['summary']
     if sha(bodies) != summ['bodies_bin_sha256'] or len(bodies) != summ['bodies_bin_bytes']:
