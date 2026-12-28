@@ -187,6 +187,10 @@ class Cache:
 def dispose(cache, flag_set):
     """The 0x5f061b0 dispose. Returns the trace of observable steps."""
     trace = []
+    if _byte_flag("freed", _field(cache, "freed", "cache")):
+        # Repeat dispose of an already-freed cache must not
+        # re-invoke entry dtors / cleanables (double free).
+        return ["already_freed"]
     if _is_null_pointer(_field(cache, "entries", "cache")):
         return ["return_null_list"]  # flag byte unread on this arm
     # Snapshot every slot this arm reads before mutating: a
