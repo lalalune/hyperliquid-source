@@ -18,6 +18,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -255,7 +275,7 @@ def element0_origin(body, base):
         ('store_element0', 0x232, '4c893c01'),
     )
     for name, offset, encoded in sites:
-        require(body[offset:offset + len(encoded) // 2] == bytes.fromhex(encoded),
+        require(body[offset:offset + len(encoded) // 2] == _fromhex_strict(encoded),
                 f'Element0 source flow changed at {hx(base + offset)} ({name})')
     source_offset = struct.unpack_from('<I', body, 0x045)[0]
     saved_offset = body[0x0F4]
@@ -270,7 +290,7 @@ def element0_origin(body, base):
 
 def owner_trace(body, base, spec):
     for offset, expected in EXACT_SITES:
-        want = bytes.fromhex(expected)
+        want = _fromhex_strict(expected)
         require(body[offset:offset + len(want)] == want,
                 f'Pinned instruction changed at {hx(base + offset)}')
     require(body[0x24:0x26] == b'\x0f\x88', 'Entry guard branch opcode changed')
