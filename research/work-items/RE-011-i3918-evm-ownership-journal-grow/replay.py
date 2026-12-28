@@ -13,8 +13,8 @@ def run(cmd,**kw):
     return p.stdout
 
 def build(folder,source):
-    folder.mkdir();(folder/'grow.rs').write_text(source)
-    (folder/'driver.rs').write_text((HERE/'driver.rs').read_text())
+    folder.mkdir();(folder/'grow.rs').write_text(source, encoding="utf-8")
+    (folder/'driver.rs').write_text((HERE/'driver.rs').read_text(encoding="utf-8"), encoding="utf-8")
     flags=['rustc','--edition=2024','-O','-C','codegen-units=1','--remap-path-prefix',str(folder)+'=journal-packet']
     obj=folder/'grow.o';exe=folder/'driver'
     run(flags+['--crate-type=lib','--emit=obj',str(folder/'grow.rs'),'-o',str(obj)])
@@ -51,7 +51,7 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     version=run(['rustc','--version']).strip();assert version.startswith('rustc 1.95.0 ')
     cases,errors=fixtures();data=encode(cases);wanted=''.join(map(expected,cases))
-    source=(HERE/'grow.rs').read_text();(ROOT/'work').mkdir(exist_ok=True)
+    source=(HERE/'grow.rs').read_text(encoding="utf-8");(ROOT/'work').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT/'work',prefix='journal33-') as tmp:
         tmp=Path(tmp);obj,exe=build(tmp/'one',source);obj2,exe2=build(tmp/'two',source)
         assert obj.read_bytes()==obj2.read_bytes();assert exe.read_bytes()==exe2.read_bytes()
@@ -96,9 +96,9 @@ def main():
             static_controls=rejected,semantic_controls=semantic)
         formatted=json.dumps(report,indent=2,sort_keys=True)+'\n'
         if '--record' in sys.argv:
-            (HERE/'results.json').write_text(formatted);(HERE/'disassembly.txt').write_text(raw)
+            (HERE/'results.json').write_text(formatted, encoding="utf-8");(HERE/'disassembly.txt').write_text(raw, encoding="utf-8")
         else:
-            assert formatted==(HERE/'results.json').read_text()
-            assert raw==(HERE/'disassembly.txt').read_text()
+            assert formatted==(HERE/'results.json').read_text(encoding="utf-8")
+            assert raw==(HERE/'disassembly.txt').read_text(encoding="utf-8")
         print(f'PASS: {len(cases)} success cases, {len(errors)} failure cases; 8 static and 8 compiled controls rejected; 27/26 target/source instructions accounted for; two builds identical')
 if __name__=='__main__':main()
