@@ -9,6 +9,38 @@ import shutil
 import struct
 import subprocess
 import sys
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -188,7 +220,7 @@ def _checked_rows(rows):
 def objdump_rows(text):
     """Yield address, bytes, and whether a row contains decoded instruction text."""
     rows = []
-    for line in text.splitlines():
+    for line in _splitlines_strict(text):
         if (not line or line.startswith('Disassembly of section ')
                 or _LABEL.match(line) or 'file format elf64-x86-64' in line):
             continue
@@ -200,7 +232,7 @@ def parse_objdump(text):
     """Count mnemonic-bearing address rows; byte-only continuation rows are not instructions."""
     if not text.endswith('\n') or '\r' in text:
         raise AssertionError('objdump rows must be newline-terminated')
-    lines = text.splitlines()
+    lines = _splitlines_strict(text)
     if any(not line for line in lines):
         raise AssertionError('blank line inside objdump rows')
     rows = _checked_rows([_read_row(line) for line in lines])
@@ -212,7 +244,7 @@ def _read_objdump_output(text, start, end, display_path=None, text_address=None)
     """Read one whole objdump invocation: banner, .text label, contiguous rows."""
     if not text.endswith('\n') or '\r' in text:
         raise AssertionError('objdump output must be newline-terminated')
-    lines = text.splitlines()
+    lines = _splitlines_strict(text)
     banners = []
     if display_path is not None:
         banners = ['%s:\tfile format elf64-x86-64' % display_path,
@@ -311,7 +343,7 @@ def derive(target):
     offset = text['offset'] + start - text['address']
     prologue = data[offset:offset + window_bytes]
     window_output, _, _ = disassemble(target, start, min(end, start + 64))
-    version_line = run([shutil.which('objdump') or 'objdump', '--version']).splitlines()[0]
+    version_line = _splitlines_strict(run([shutil.which('objdump') or 'objdump', '--version']))[0]
     if not _OBJDUMP_VERSION.match(version_line):
         raise AssertionError('unrecognised objdump version banner: %r' % version_line)
     evidence = {
@@ -467,7 +499,7 @@ def verify_manifest(packet):
         raise AssertionError('manifest must be newline-terminated')
     listed = {}
     order = []
-    for line in text.splitlines():
+    for line in _splitlines_strict(text):
         digest, separator, name = line.partition('  ')
         if not separator or not re.fullmatch(r'[0-9a-f]{64}', digest) or not name:
             raise AssertionError('malformed manifest line: %r' % line)
