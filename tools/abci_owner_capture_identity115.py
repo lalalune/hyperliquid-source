@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify the two node-115 ABCI task owner capture origins without running it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -110,7 +121,7 @@ def analyze(data):
             or type(frame.get('end')) is not int
             or not 0 <= frame['start'] < frame['end'] for frame in frames):
         raise ValueError('FDE rows must carry exact non-empty ranges')
-    by_start = {frame['start']: frame for frame in frames}
+    by_start = strict_dict_comp(((frame['start']), (frame)) for frame in (frames))
     require(len(by_start) == len(frames), 'duplicate FDE starts')
 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
