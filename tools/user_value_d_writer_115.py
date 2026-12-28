@@ -31,6 +31,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -187,73 +212,73 @@ def bind(data):
     for va, target in CALLS.items():
         if rel_target(data, va, b'\xe8', 5) != target:
             raise ValueError(f'call at {va:#x} changed')
-        calls[hex(va)] = hex(target)
+        calls[_hex_strict(va)] = _hex_strict(target)
     jumps = {}
     for va, (op, target, meaning) in JUMPS.items():
         prefix = bytes.fromhex(op)
         length = len(prefix) + (1 if len(prefix) == 1 else 4)
         if rel_target(data, va, prefix, length) != target:
             raise ValueError(f'jump at {va:#x} changed')
-        jumps[hex(va)] = {'target': hex(target), 'meaning': meaning}
+        jumps[_hex_strict(va)] = {'target': _hex_strict(target), 'meaning': meaning}
     refs = {}
     for va, prefix, length, target in RIP:
         if rel_target(data, va, prefix, length) != target:
             raise ValueError(f'reference at {va:#x} changed')
-        refs[hex(va)] = hex(target)
+        refs[_hex_strict(va)] = _hex_strict(target)
     names = {}
     for va, name in NAMES.items():
         if read_va(data, va, 1) != name:
             raise ValueError(f'field name at {va:#x} changed')
-        names[hex(va)] = name.decode()
+        names[_hex_strict(va)] = name.decode()
     imms = {}
     for va, prefix, width, expect, meaning in IMMEDIATES:
         if immediate(data, va, prefix, width) != expect:
             raise ValueError(f'immediate at {va:#x} changed')
-        imms[hex(va)] = {'value': hex(expect), 'meaning': meaning}
+        imms[_hex_strict(va)] = {'value': _hex_strict(expect), 'meaning': meaning}
     punct = {}
     for va, prefix, byte, meaning in PUNCT:
         if immediate(data, va, prefix, 1) != byte:
             raise ValueError(f'punctuation at {va:#x} changed')
-        punct[hex(va)] = {'byte': chr(byte), 'meaning': meaning}
+        punct[_hex_strict(va)] = {'byte': chr(byte), 'meaning': meaning}
     va, prefix, word = SEPARATOR
     if immediate(data, va, prefix, 2) != word:
         raise ValueError(f'separator at {va:#x} changed')
-    punct[hex(va)] = {'byte': ',\\n', 'meaning': 'between key and value'}
+    punct[_hex_strict(va)] = {'byte': ',\\n', 'meaning': 'between key and value'}
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
         'task': 'RE-008',
         'component': 'abci',
-        'd_writer': hex(D_SEQ),
+        'd_writer': _hex_strict(D_SEQ),
         'forms': {
             'test': 'neg of the first word overflows only for 0x8000000000000000',
             'large': {'tag_word': '+0x0 == 0x8000000000000000', 'root': '+0x8',
-                      'height': '+0x10', 'length': '+0x18', 'iterator': hex(BTREE_NEXT)},
+                      'height': '+0x10', 'length': '+0x18', 'iterator': _hex_strict(BTREE_NEXT)},
             'small': {'cap': '+0x0', 'ptr': '+0x8', 'head': '+0x10', 'length': '+0x18',
                       'iterator_tag': 2, 'entry_size': '0x18'},
         },
         'pairs_writer': {
-            'function': hex(PAIRS),
+            'function': _hex_strict(PAIRS),
             'shape': '[ [key, value], ... ]',
             'key_pointer': 'entry + 0x0',
             'value_pointer': 'entry + 0x8',
-            'key_writer': hex(KEY),
-            'value_writer': hex(VALUE),
+            'key_writer': _hex_strict(KEY),
+            'value_writer': _hex_strict(VALUE),
         },
         'key_writer': {
-            'function': hex(KEY),
+            'function': _hex_strict(KEY),
             'shape': 'quoted string through core::fmt::write',
-            'closure': hex(KEY_CLOSURE),
-            'date_slot': hex(DATE_SLOT),
-            'same_slot_as_l_date': hex(L_DISPLAY_DATE_CALL),
+            'closure': _hex_strict(KEY_CLOSURE),
+            'date_slot': _hex_strict(DATE_SLOT),
+            'same_slot_as_l_date': _hex_strict(L_DISPLAY_DATE_CALL),
         },
         'value_writer': {
-            'function': hex(VALUE),
+            'function': _hex_strict(VALUE),
             'order': ['a', 'c'],
             'a': {'value_offset': '+0x0', 'entry_offset': '+0x8', 'skip': 'value == 0'},
             'c': {'value_offset': '+0x8', 'entry_offset': '+0x10', 'skip': 'value == 0'},
             'both_zero': '{}',
-            'field_writer': hex(FIELD),
-            'integer_format': hex(U64_FORMAT) + ' (unsigned, per #6223)',
+            'field_writer': _hex_strict(FIELD),
+            'integer_format': _hex_strict(U64_FORMAT) + ' (unsigned, per #6223)',
         },
         'link_6319': {'decoder': '0x18d4f40', 'item_decoder': '0x1be12b0',
                       'entry_size': '0x18', 'key': '+0x0', 'a': '+0x8', 'c': '+0x10',
