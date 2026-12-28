@@ -132,7 +132,17 @@ def run_getter(outer, slot_offset, out):
                 raise ValueError("out must be an exact one-element list")
             if not callable(node["handler"]):
                 raise ValueError("handler must be callable")
-            result = node["handler"](node)
+            _saved_out = out[0]
+            try:
+                result = node["handler"](node)
+            except BaseException:
+                # A handler that wrote *out and then raised (or
+                # returned a malformed result, refused below)
+                # left its write behind despite the untouched
+                # promise; restore the saved qword.
+                if type(out) is list and len(out) == 1:
+                    out[0] = _saved_out
+                raise
             # The store is a qword write: bool/float/complex and
             # Decimal/Fraction results are malformed qwords and
             # refuse with out untouched (Decimal(0)/Fraction(0)
