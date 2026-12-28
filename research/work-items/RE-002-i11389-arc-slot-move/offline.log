@@ -1,0 +1,39 @@
+Linux x86-64, network namespace without interfaces up. Selected stdout and stderr.
+The vendored tikv-jemallocator emitted unexpected cfg warnings for mipsel and powerpc64le.
+Run 1. Separate --mode calls with fresh output directories, saved compiler objects and IR.
+building move
+    Finished `release` profile [optimized] target(s) in 28.32s
+    Finished `release` profile [optimized] target(s) in 10.57s
+test one_owner_per_queue_entry_and_none_after_drop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+building original
+    Finished `release` profile [optimized] target(s) in 37.92s
+building overlap
+    Finished `release` profile [optimized] target(s) in 24.87s
+Windows Python 3.12, verify.py on those Linux outputs
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x581aab0..0x581aca9, two callers, seven destinations
+original memmove 900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c raw 472/505 unwind padding CFA 68/64 14 aliases, 7 fields, block.rs:361:36
+move memcpy 35dd12dfe844aa6bcd0c5d569bceb180376086572946898a29a26ba2201bafe5 raw 484/505 unwind padding CFA 68/64 14 aliases, 7 fields, block.rs:361:36
+rejected 505 byte flips, 28 relocation mutations and 3 unwind mutations
+overlap memmove 900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c raw 472/505 unwind padding CFA 68/64 14 aliases, 7 fields, block.rs:361:36
+
+Intermediate three-build attempt. Ownership passed. Local input staging omitted tools/reproduce.py.
+ModuleNotFoundError: No module named 'reproduce'
+
+Run 2. Fresh Linux builds and verification with the repository imports present.
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+building original
+    Finished `release` profile [optimized] target(s) in 30.24s
+building move
+    Finished `release` profile [optimized] target(s) in 24.47s
+    Finished `release` profile [optimized] target(s) in 2.84s
+test one_owner_per_queue_entry_and_none_after_drop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+building overlap
+    Finished `release` profile [optimized] target(s) in 26.14s
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x581aab0..0x581aca9, two callers, seven destinations
+original memmove 900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c raw 472/505 unwind padding CFA 68/64 14 aliases, 7 fields, block.rs:361:36
+move memcpy 35dd12dfe844aa6bcd0c5d569bceb180376086572946898a29a26ba2201bafe5 raw 484/505 unwind padding CFA 68/64 14 aliases, 7 fields, block.rs:361:36
+rejected 505 byte flips, 28 relocation mutations and 3 unwind mutations
+overlap memmove 900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c raw 472/505 unwind padding CFA 68/64 14 aliases, 7 fields, block.rs:361:36
