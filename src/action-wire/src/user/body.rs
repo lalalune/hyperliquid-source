@@ -798,7 +798,9 @@ impl<'a> Pack<'a> {
                 return None;
             }
         }
-        Some(entries.into_iter().collect())
+        // Like record_fields, the map must be the whole remaining value:
+        // trailing bytes after it are not part of the action.
+        self.0.is_empty().then(|| entries.into_iter().collect())
     }
 
     fn deploy_map(&mut self, index: usize, mode: ContainerMode) -> Option<Vec<u8>> {
