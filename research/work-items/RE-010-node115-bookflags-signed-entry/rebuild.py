@@ -46,16 +46,16 @@ def sha(data):
 
 
 def replace(path, old, new):
-    s = path.read_text()
+    s = path.read_text(encoding="utf-8")
     require(s.count(old) == 1, f'expected one {old!r} in {path.name}')
-    path.write_text(s.replace(old, new))
+    path.write_text(s.replace(old, new), encoding="utf-8")
 
 
 def prepare(tmp, variant):
     h = tmp / 'harness'
     shutil.copytree(OLD / 'harness', h)
     manifest = h / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('../../../../src/', str(ROOT / 'src') + '/'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../../../src/', str(ROOT / 'src') + '/'), encoding="utf-8")
     if variant == 'caller':
         shutil.copytree(JSON, tmp / 'serde_json')
         replace(manifest, str(JSON), '../serde_json')
@@ -66,7 +66,7 @@ def prepare(tmp, variant):
         replace(h / 'Cargo.lock', 'version = "1.0.19"', 'version = "1.0.11"')
         lib = h / 'l/src/lib.rs'
         replace(lib, 'pub struct Others2 {', 'pub struct Others2 {\n    pub amount: Signed,')
-        lib.write_text(lib.read_text() + EXTRA)
+        lib.write_text(lib.read_text(encoding="utf-8") + EXTRA, encoding="utf-8")
     else:
         raise ValueError('variant')
     return h
@@ -200,7 +200,7 @@ def main():
         verify(image, *first)
         require(first == rebuild(image, base), 'repeated builds disagree')
         if args.write:
-            record.write_text(json.dumps(first[0], indent=2) + '\n')
+            record.write_text(json.dumps(first[0], indent=2) + '\n', encoding="utf-8")
             binary.write_bytes(first[1])
         require(first == (json.loads(record.read_bytes()), binary.read_bytes()), 'committed extracts')
         print('Both variants reproduced twice from empty Cargo homes.')
