@@ -91,6 +91,14 @@ class IPPermitStateTests(unittest.TestCase):
             fde=int(owner['frames']['fde']['va'],16)
             with self.assertRaisesRegex(ValueError,'FDE'):subject.analyze(self.mutate(fde+12))
 
+    def test_source_lea_must_be_rip_relative(self):
+        # 48 8d 00 is lea rax,[rax]: the disp32 bytes are the
+        # following instructions, not a rip-relative displacement,
+        # even though they still spell the Location slot target.
+        for site in (0x4770fd4,0x4771264):
+            with self.assertRaisesRegex(ValueError,'LEA opcode'):
+                subject.analyze(self.mutate(site+2,0x00))
+
     def test_duplicate_relocation_record_is_not_shadowed(self):
         # Rewrite an earlier .rela.dyn record onto a checked
         # binding slot with a bogus addend: the genuine later
