@@ -309,6 +309,7 @@ def parse_memory(operand):
     inside = m.group(2).replace(" ", "")
     base = None
     index = None
+    scale = 1
     disp = 0
     for term in re.findall(r"[+-]?[^+-]+", inside):
         sign = -1 if term.startswith("-") else 1
@@ -321,7 +322,10 @@ def parse_memory(operand):
         elif "*" in term:
             reg, _, _scale = term.partition("*")
             if reg in REG64:
+                if _scale not in ("1", "2", "4", "8"):
+                    raise ValueError("invalid index scale: %r" % (operand,))
                 index = REG64[reg]
+                scale = int(_scale)
         elif term == "rip":
             base = "rip"
         elif re.fullmatch(r"0x[0-9a-fA-F]+", term):
@@ -330,7 +334,7 @@ def parse_memory(operand):
             disp += sign * int(term)
         else:
             return None
-    return {"size": size, "base": base, "index": index, "disp": disp}
+    return {"size": size, "base": base, "index": index, "scale": scale, "disp": disp}
 
 
 def parse_operand(operand):
