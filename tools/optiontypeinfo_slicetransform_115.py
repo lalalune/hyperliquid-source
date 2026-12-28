@@ -40,6 +40,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
@@ -55,7 +58,7 @@ def _bytes(value, name):
     # Exact buffer types only: a bytes/bytearray subclass can
     # override __bytes__ and substitute a different registry/id/name buffer
     # than the buffer it was constructed with.
-    if type(value) in (bytes, bytearray):
+    if (type(value) is bytes or type(value) is bytearray):
         return bytes(value)
     if type(value) is memoryview:
         if value.ndim != 1 or not value.c_contiguous:
@@ -190,7 +193,7 @@ class Status:
         self.subcode = _exact(subcode, "status subcode", 0xFF)
         if _is_null_qword(state):
             state = None
-        elif type(state) not in (str, bytes):
+        elif (type(state) is not str and type(state) is not bytes):
             raise ValueError("status state must be exact text/bytes")
         self.state = state
 
@@ -217,7 +220,7 @@ def status_move(dst, src):
     code = _exact(src.code, "status code", 0xFF)
     subcode = _exact(src.subcode, "status subcode", 0xFF)
     moved_state = None if _is_null_qword(src.state) else src.state
-    if moved_state is not None and type(moved_state) not in (str, bytes):
+    if moved_state is not None and (type(moved_state) is not str and type(moved_state) is not bytes):
         raise ValueError("status state must be exact text/bytes")
     dst.code = code
     dst.subcode = subcode
