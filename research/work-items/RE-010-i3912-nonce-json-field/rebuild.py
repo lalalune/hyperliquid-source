@@ -190,22 +190,22 @@ def build(directory):
 def write_evidence(image, path, target, candidate, data):
     (HERE / 'target.bin').write_bytes(target)
     (HERE / 'candidate.bin').write_bytes(candidate)
-    (HERE / 'comparison.json').write_text(json.dumps(data, indent=2) + '\n')
+    (HERE / 'comparison.json').write_text(json.dumps(data, indent=2) + '\n', encoding="utf-8")
     (HERE / 'target-disassembly.txt').write_text(subprocess.check_output([
-        'objdump', '-d', f'--start-address={START}', f'--stop-address={END}', str(NODE)], text=True))
+        'objdump', '-d', f'--start-address={START}', f'--stop-address={END}', str(NODE)], text=True), encoding="utf-8")
     (HERE / 'candidate-disassembly.txt').write_text(subprocess.check_output([
-        'objdump', '-drC', str(path)], text=True))
+        'objdump', '-drC', str(path)], text=True), encoding="utf-8")
     frames = subprocess.check_output(['readelf', '--debug-dump=frames', str(NODE)], text=True)
     line = next(line for line in frames.splitlines() if 'pc=0000000004718d40..0000000004718e01' in line)
-    (HERE / 'target-fde.txt').write_text(line + '\n')
+    (HERE / 'target-fde.txt').write_text(line + '\n', encoding="utf-8")
     (HERE / 'target-data-relocations.txt').write_text(
-        ''.join(row + '\n' for _, row in sorted(data_relocations().values())))
+        ''.join(row + '\n' for _, row in sorted(data_relocations().values())), encoding="utf-8")
 
 
 def replay(image):
     target = (HERE / 'target.bin').read_bytes()
     candidate = (HERE / 'candidate.bin').read_bytes()
-    data = json.loads((HERE / 'comparison.json').read_text())
+    data = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     expected_target, target_fields = target_record(image)
     require(target == expected_target, 'saved target body differs')
     require(data['comparison_mode'] == 'extent-mismatch' and data['status'] == 'unmatched-negative-evidence',
@@ -222,7 +222,7 @@ def replay(image):
 def check_manifest():
     manifest = HERE / 'MANIFEST.sha256'
     expected = {}
-    for line in manifest.read_text().splitlines():
+    for line in manifest.read_text(encoding="utf-8").splitlines():
         checksum, name = line.split('  ', 1)
         expected[name] = checksum
     actual = {str(path.relative_to(HERE)): digest(path.read_bytes())
@@ -253,7 +253,7 @@ def main():
     data['corruption_controls'] = controls(image, path, name, body, linked)
     if args.write:
         write_evidence(image, path, target, body, data)
-        (HERE / 'comparison.json').write_text(json.dumps(data, indent=2) + '\n')
+        (HERE / 'comparison.json').write_text(json.dumps(data, indent=2) + '\n', encoding="utf-8")
     print(json.dumps({'status': data['status'], 'target_bytes': 193, 'candidate_bytes': len(body),
                       'target_sha256': data['target']['body_sha256'],
                       'candidate_sha256': data['candidate']['body_sha256'],
