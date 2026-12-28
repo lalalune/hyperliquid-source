@@ -1683,6 +1683,7 @@ def spec_insert(case, variant=""):
     element = bytearray(ring[index] if index < len(ring) else ELEMENT_SIZE)
     struct.pack_into("<Q", element, 0, case.f0)
     struct.pack_into("<I", element, 8, case.dc & MASK[4])
+    if len(patch) != 16: raise ValueError('strict-slice-assign: value must be exactly 16 bytes')
     element[0xC:0x1C] = patch
     if index < len(ring):
         ring[index] = bytes(element)
