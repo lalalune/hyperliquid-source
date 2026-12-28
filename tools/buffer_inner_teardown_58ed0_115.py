@@ -33,7 +33,9 @@ def buffer_inner_teardown(holder):
     # spells buffer_begin/buffer_cap_end through __getitem__, a
     # list/string/bool crashes raw on the field read, and a
     # missing field crashed with KeyError instead of refusing.
-    if type(holder) is not dict or not any(
+    if type(holder) is not dict or any(
+            type(key) is not str or key not in ("buffer_begin", "buffer_cap_end")
+            for key in holder) or not any(
             type(key) is str and key == "buffer_begin" for key in holder):
         raise ValueError("holder must be an exact dict with buffer_begin")
     ops = []
