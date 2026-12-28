@@ -656,7 +656,7 @@ def main():
           str(tgt.get(0x63BF680, 0)))
     check("lock-wait site is 0x63a02a4",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bf680" in l) == [0x63A02A4])
+                 if (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None)) == [0x63A02A4])
     check("resolver 0x6365150 called 0 times", tgt.get(0x6365150, 0) == 0,
           str(tgt.get(0x6365150, 0)))
     check("count call 0x634eba0 NOT called (0 times)",
@@ -672,7 +672,7 @@ def main():
           tgt.get(0x63F17B0, 0) == 1, str(tgt.get(0x63F17B0, 0)))
     check("unlock plt call 1 at 0x63a023e",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63f0b70" in l) == [0x63A023E])
+                 if (re.search(r"(?<![A-Za-z0-9_])63f0b70(?![0-9a-fA-F])", l) is not None)) == [0x63A023E])
     check("no #321 window call", tgt.get(0x63C9650, 0) == 0,
           str(tgt.get(0x63C9650, 0)))
     plt_calls = [l for l in calls if "@plt" in l]
@@ -682,7 +682,7 @@ def main():
           len({re.search(r"\tcall\s+([0-9a-f]+)", l).group(1)
                for l in plt_calls}) == 3)
     check("no internal .text call is counted as PLT",
-          not any(("6388310" in l or "63bf680" in l)
+          not any(("6388310" in l or (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None))
                   and "@plt" in l for l in calls))
     for _w, _a in (("#314", 0x63495B0), ("#315", 0x6353A70),
                   ("#316", 0x6355900), ("#317", 0x63577F0),
@@ -770,11 +770,11 @@ def main():
            0x63A044D, 0x63A0462, 0x63A0473],
           str(sorted(jump_target(l) for l in jmps)))
     check("endbr64 count 1",
-          sum(1 for l in lines if "endbr64" in l) == 1)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", l) is not None)) == 1)
     check("entry is endbr64 at 0x63a01c0",
-          "endbr64" in by_addr[START])
+          (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", by_addr[START]) is not None))
     check("canary present: 2 fs:0x28 lines",
-          sum(1 for l in lines if "%fs:0x28" in l) == 2)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", l) is not None)) == 2)
     check("canary load at 0x63a01eb",
           "mov" in by_addr[0x63A01EB] and "%fs:0x28,%rax" in by_addr[0x63A01EB])
     check("canary save to 0x8(%rsp) at 0x63a01f4",
@@ -782,15 +782,15 @@ def main():
     check("canary check sub at 0x63a0248",
           "sub" in by_addr[0x63A0248] and "%fs:0x28,%rax" in by_addr[0x63A0248])
     check("canary fail jne to stack_chk_fail at 0x63a0251",
-          "jne" in by_addr[0x63A0251] and "63a0473" in by_addr[0x63A0251])
+          "jne" in by_addr[0x63A0251] and (re.search(r"(?<![A-Za-z0-9_])63a0473(?![0-9a-fA-F])", by_addr[0x63A0251]) is not None))
     check("TLS flag check absent: 0 fs:0x330 lines",
-          sum(1 for l in lines if "%fs:0x330" in l) == 0)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", l) is not None)) == 0)
     check("no prefetch instructions",
           not any("prefetch" in l for l in lines))
     check("tzcnt 0",
           [l for l in lines if mnemonic_of(l) == "tzcnt"] == [])
     check('entry endbr64 at 0x63a01c0',
-          'endbr64' in by_addr[0x63A01C0])
+          (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", by_addr[0x63A01C0]) is not None))
     check('push %r15 at 0x63a01c4',
           'push' in by_addr[0x63A01C4] and '%r15' in by_addr[0x63A01C4])
     check('mutex lea 0x67121a0 at 0x63a01c6',
@@ -830,13 +830,13 @@ def main():
     check('trylock test %eax,%eax at 0x63a0200',
           'test' in by_addr[0x63A0200] and '%eax,%eax' in by_addr[0x63A0200])
     check('trylock-fail jne lock-wait setup at 0x63a0202',
-          'jne' in by_addr[0x63A0202] and '63a02a0' in by_addr[0x63A0202])
+          'jne' in by_addr[0x63A0202] and (re.search(r"(?<![A-Za-z0-9_])63a02a0(?![0-9a-fA-F])", by_addr[0x63A0202]) is not None))
     check('acq-count addq $0x1,0x371f88(%rip) at 0x63a0208',
           'addq' in by_addr[0x63A0208] and '$0x1,0x371f88(%rip)' in by_addr[0x63A0208])
     check('owner cmp 0x6712190,%rbp at 0x63a0210',
           'cmp' in by_addr[0x63A0210] and '0x371f79(%rip),%rbp' in by_addr[0x63A0210])
     check('owner-unchanged je exit-1 at 0x63a0217',
-          'je' in by_addr[0x63A0217] and '63a0228' in by_addr[0x63A0217])
+          'je' in by_addr[0x63A0217] and (re.search(r"(?<![A-Za-z0-9_])63a0228(?![0-9a-fA-F])", by_addr[0x63A0217]) is not None))
     check('counter addq $0x1,0x371f67(%rip) at 0x63a0219',
           'addq' in by_addr[0x63A0219] and '$0x1,0x371f67(%rip)' in by_addr[0x63A0219])
     check('owner store mov %rbp,0x371f68(%rip) at 0x63a0221',
@@ -846,7 +846,7 @@ def main():
     check('caller-cond or 0x50(%rsp),%rbx at 0x63a022d',
           'or' in by_addr[0x63A022D] and '0x50(%rsp),%rbx' in by_addr[0x63A022D])
     check('caller-cond je resolver path at 0x63a0232',
-          'je' in by_addr[0x63A0232] and '63a0270' in by_addr[0x63A0232])
+          'je' in by_addr[0x63A0232] and (re.search(r"(?<![A-Za-z0-9_])63a0270(?![0-9a-fA-F])", by_addr[0x63A0232]) is not None))
     check('waited-flag clear movb $0x0,0x371f8d(%rip) at 0x63a0234',
           'movb' in by_addr[0x63A0234] and '$0x0,0x371f8d(%rip)' in by_addr[0x63A0234])
     check('unlock rdi mov %r15,%rdi at 0x63a023b',
@@ -858,7 +858,7 @@ def main():
     check('canary check sub %fs:0x28,%rax at 0x63a0248',
           'sub' in by_addr[0x63A0248] and '%fs:0x28,%rax' in by_addr[0x63A0248])
     check('canary fail jne stack_chk_fail at 0x63a0251',
-          'jne' in by_addr[0x63A0251] and '63a0473' in by_addr[0x63A0251])
+          'jne' in by_addr[0x63A0251] and (re.search(r"(?<![A-Za-z0-9_])63a0473(?![0-9a-fA-F])", by_addr[0x63A0251]) is not None))
     check('rsp restore add $0x18,%rsp at 0x63a0257',
           'add' in by_addr[0x63A0257] and '$0x18,%rsp' in by_addr[0x63A0257])
     check('exit mov %ebp,%eax at 0x63a025b',
@@ -888,31 +888,31 @@ def main():
     check('rcx==0 test %r12,%r12 at 0x63a0281',
           'test' in by_addr[0x63A0281] and '%r12,%r12' in by_addr[0x63A0281])
     check('rcx==0 je exit-0 at 0x63a0284',
-          'je' in by_addr[0x63A0284] and '63a0299' in by_addr[0x63A0284])
+          'je' in by_addr[0x63A0284] and (re.search(r"(?<![A-Za-z0-9_])63a0299(?![0-9a-fA-F])", by_addr[0x63A0284]) is not None))
     check('r8==0 test %r13,%r13 at 0x63a0286',
           'test' in by_addr[0x63A0286] and '%r13,%r13' in by_addr[0x63A0286])
     check('r8==0 je exit-0 at 0x63a0289',
-          'je' in by_addr[0x63A0289] and '63a0299' in by_addr[0x63A0289])
+          'je' in by_addr[0x63A0289] and (re.search(r"(?<![A-Za-z0-9_])63a0299(?![0-9a-fA-F])", by_addr[0x63A0289]) is not None))
     check('len load mov 0x0(%r13),%rdx at 0x63a028b',
           'mov' in by_addr[0x63A028B] and '0x0(%r13),%rdx' in by_addr[0x63A028B])
     check('len cmp $0x8,%rdx at 0x63a028f',
           'cmp' in by_addr[0x63A028F] and '$0x8,%rdx' in by_addr[0x63A028F])
     check('len!=8 jne Duff path at 0x63a0293',
-          'jne' in by_addr[0x63A0293] and '63a02b8' in by_addr[0x63A0293])
+          'jne' in by_addr[0x63A0293] and (re.search(r"(?<![A-Za-z0-9_])63a02b8(?![0-9a-fA-F])", by_addr[0x63A0293]) is not None))
     check('len==8 qword store mov %rax,(%r12) at 0x63a0295',
           'mov' in by_addr[0x63A0295] and '%rax,(%r12)' in by_addr[0x63A0295])
     check('exit-0 xor %ebp,%ebp at 0x63a0299',
           'xor' in by_addr[0x63A0299] and '%ebp,%ebp' in by_addr[0x63A0299])
     check('exit-0 jmp flag-clear at 0x63a029b',
-          'jmp' in by_addr[0x63A029B] and '63a0234' in by_addr[0x63A029B])
+          'jmp' in by_addr[0x63A029B] and (re.search(r"(?<![A-Za-z0-9_])63a0234(?![0-9a-fA-F])", by_addr[0x63A029B]) is not None))
     check('lock-wait setup lea -0x40(%r15),%rdi at 0x63a02a0',
           'lea' in by_addr[0x63A02A0] and '-0x40(%r15),%rdi' in by_addr[0x63A02A0])
     check('lock-wait call at 0x63a02a4',
-          'call' in by_addr[0x63A02A4] and '63bf680' in by_addr[0x63A02A4])
+          'call' in by_addr[0x63A02A4] and (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", by_addr[0x63A02A4]) is not None))
     check('waited-flag set movb $0x1,0x371f18(%rip) at 0x63a02a9',
           'movb' in by_addr[0x63A02A9] and '$0x1,0x371f18(%rip)' in by_addr[0x63A02A9])
     check('lock-wait rejoin jmp trylock-success (NO retry) at 0x63a02b0',
-          'jmp' in by_addr[0x63A02B0] and '63a0208' in by_addr[0x63A02B0])
+          'jmp' in by_addr[0x63A02B0] and (re.search(r"(?<![A-Za-z0-9_])63a0208(?![0-9a-fA-F])", by_addr[0x63A02B0]) is not None))
     check('Duff cap mov $0x8,%ecx at 0x63a02b8',
           'mov' in by_addr[0x63A02B8] and '$0x8,%ecx' in by_addr[0x63A02B8])
     check('Duff src mov %rsp,%r9 at 0x63a02bd',
@@ -924,7 +924,7 @@ def main():
     check('Duff cmp $0x8,%edx at 0x63a02c7',
           'cmp' in by_addr[0x63A02C7] and '$0x8,%edx' in by_addr[0x63A02C7])
     check('Duff n<8 jb small tail at 0x63a02ca',
-          'jb' in by_addr[0x63A02CA] and '63a0428' in by_addr[0x63A02CA])
+          'jb' in by_addr[0x63A02CA] and (re.search(r"(?<![A-Za-z0-9_])63a0428(?![0-9a-fA-F])", by_addr[0x63A02CA]) is not None))
     check('Duff n mov %edx,%r14d at 0x63a02d0',
           'mov' in by_addr[0x63A02D0] and '%edx,%r14d' in by_addr[0x63A02D0])
     check('Duff first qword mov %rax,(%r12) at 0x63a02d3',
@@ -948,7 +948,7 @@ def main():
     check('Duff cmp $0x8,%r12d at 0x63a02f7',
           'cmp' in by_addr[0x63A02F7] and '$0x8,%r12d' in by_addr[0x63A02F7])
     check('Duff loop-entry jb writeback at 0x63a02fb',
-          'jb' in by_addr[0x63A02FB] and '63a043f' in by_addr[0x63A02FB])
+          'jb' in by_addr[0x63A02FB] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A02FB]) is not None))
     check('Duff loop first mov (%r9,%rbx,1),%rdi at 0x63a0301',
           'mov' in by_addr[0x63A0301] and '(%r9,%rbx,1),%rdi' in by_addr[0x63A0301])
     check('Duff lea -0x1(%r12),%esi at 0x63a0305',
@@ -964,39 +964,39 @@ def main():
     check('Duff cmp %r12d,%r10d at 0x63a031a',
           'cmp' in by_addr[0x63A031A] and '%r12d,%r10d' in by_addr[0x63A031A])
     check('Duff jae writeback at 0x63a031d',
-          'jae' in by_addr[0x63A031D] and '63a043f' in by_addr[0x63A031D])
+          'jae' in by_addr[0x63A031D] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A031D]) is not None))
     check('Duff test %esi,%esi at 0x63a0323',
           'test' in by_addr[0x63A0323] and '%esi,%esi' in by_addr[0x63A0323])
     check('Duff esi==0 je 8x body at 0x63a0325',
-          'je' in by_addr[0x63A0325] and '63a03ba' in by_addr[0x63A0325])
+          'je' in by_addr[0x63A0325] and (re.search(r"(?<![A-Za-z0-9_])63a03ba(?![0-9a-fA-F])", by_addr[0x63A0325]) is not None))
     check('Duff cmp $0x1,%esi at 0x63a032b',
           'cmp' in by_addr[0x63A032B] and '$0x1,%esi' in by_addr[0x63A032B])
     check('Duff esi==1 je tail at 0x63a032e',
-          'je' in by_addr[0x63A032E] and '63a03a2' in by_addr[0x63A032E])
+          'je' in by_addr[0x63A032E] and (re.search(r"(?<![A-Za-z0-9_])63a03a2(?![0-9a-fA-F])", by_addr[0x63A032E]) is not None))
     check('Duff cmp $0x2,%esi at 0x63a0330',
           'cmp' in by_addr[0x63A0330] and '$0x2,%esi' in by_addr[0x63A0330])
     check('Duff esi==2 je tail at 0x63a0333',
-          'je' in by_addr[0x63A0333] and '63a0393' in by_addr[0x63A0333])
+          'je' in by_addr[0x63A0333] and (re.search(r"(?<![A-Za-z0-9_])63a0393(?![0-9a-fA-F])", by_addr[0x63A0333]) is not None))
     check('Duff cmp $0x3,%esi at 0x63a0335',
           'cmp' in by_addr[0x63A0335] and '$0x3,%esi' in by_addr[0x63A0335])
     check('Duff esi==3 je tail at 0x63a0338',
-          'je' in by_addr[0x63A0338] and '63a0384' in by_addr[0x63A0338])
+          'je' in by_addr[0x63A0338] and (re.search(r"(?<![A-Za-z0-9_])63a0384(?![0-9a-fA-F])", by_addr[0x63A0338]) is not None))
     check('Duff cmp $0x4,%esi at 0x63a033a',
           'cmp' in by_addr[0x63A033A] and '$0x4,%esi' in by_addr[0x63A033A])
     check('Duff esi==4 je tail at 0x63a033d',
-          'je' in by_addr[0x63A033D] and '63a0375' in by_addr[0x63A033D])
+          'je' in by_addr[0x63A033D] and (re.search(r"(?<![A-Za-z0-9_])63a0375(?![0-9a-fA-F])", by_addr[0x63A033D]) is not None))
     check('Duff cmp $0x5,%esi at 0x63a033f',
           'cmp' in by_addr[0x63A033F] and '$0x5,%esi' in by_addr[0x63A033F])
     check('Duff esi==5 je tail at 0x63a0342',
-          'je' in by_addr[0x63A0342] and '63a0366' in by_addr[0x63A0342])
+          'je' in by_addr[0x63A0342] and (re.search(r"(?<![A-Za-z0-9_])63a0366(?![0-9a-fA-F])", by_addr[0x63A0342]) is not None))
     check('Duff cmp $0x6,%esi at 0x63a0344',
           'cmp' in by_addr[0x63A0344] and '$0x6,%esi' in by_addr[0x63A0344])
     check('Duff esi==6 je tail at 0x63a0347',
-          'je' in by_addr[0x63A0347] and '63a0357' in by_addr[0x63A0347])
+          'je' in by_addr[0x63A0347] and (re.search(r"(?<![A-Za-z0-9_])63a0357(?![0-9a-fA-F])", by_addr[0x63A0347]) is not None))
     check('Duff tail-end cmp %r12d,%r10d at 0x63a03b1',
           'cmp' in by_addr[0x63A03B1] and '%r12d,%r10d' in by_addr[0x63A03B1])
     check('Duff tail-end jae writeback at 0x63a03b4',
-          'jae' in by_addr[0x63A03B4] and '63a043f' in by_addr[0x63A03B4])
+          'jae' in by_addr[0x63A03B4] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A03B4]) is not None))
     check('8x body mov %r10d,%eax at 0x63a03ba',
           'mov' in by_addr[0x63A03BA] and '%r10d,%eax' in by_addr[0x63A03BA])
     check('8x body add $0x40,%r10d at 0x63a03fd',
@@ -1004,17 +1004,17 @@ def main():
     check('8x body cmp %r12d,%r10d at 0x63a041d',
           'cmp' in by_addr[0x63A041D] and '%r12d,%r10d' in by_addr[0x63A041D])
     check('8x body back-edge jb 0x63a03ba at 0x63a0420',
-          'jb' in by_addr[0x63A0420] and '63a03ba' in by_addr[0x63A0420])
+          'jb' in by_addr[0x63A0420] and (re.search(r"(?<![A-Za-z0-9_])63a03ba(?![0-9a-fA-F])", by_addr[0x63A0420]) is not None))
     check('8x body jmp writeback at 0x63a0422',
-          'jmp' in by_addr[0x63A0422] and '63a043f' in by_addr[0x63A0422])
+          'jmp' in by_addr[0x63A0422] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A0422]) is not None))
     check('small tail test $0x4,%dl at 0x63a0428',
           'test' in by_addr[0x63A0428] and '$0x4,%dl' in by_addr[0x63A0428])
     check('small tail jne 4-byte at 0x63a042b',
-          'jne' in by_addr[0x63A042B] and '63a044d' in by_addr[0x63A042B])
+          'jne' in by_addr[0x63A042B] and (re.search(r"(?<![A-Za-z0-9_])63a044d(?![0-9a-fA-F])", by_addr[0x63A042B]) is not None))
     check('small tail test %edx,%edx at 0x63a042d',
           'test' in by_addr[0x63A042D] and '%edx,%edx' in by_addr[0x63A042D])
     check('small tail je writeback at 0x63a042f',
-          'je' in by_addr[0x63A042F] and '63a043f' in by_addr[0x63A042F])
+          'je' in by_addr[0x63A042F] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A042F]) is not None))
     check('small tail movzbl (%rsp),%r10d at 0x63a0431',
           'movzbl' in by_addr[0x63A0431] and '(%rsp),%r10d' in by_addr[0x63A0431])
     check('small tail mov %r10b,(%r12) at 0x63a0436',
@@ -1022,13 +1022,13 @@ def main():
     check('small tail test $0x2,%dl at 0x63a043a',
           'test' in by_addr[0x63A043A] and '$0x2,%dl' in by_addr[0x63A043A])
     check('small tail jne 2-byte at 0x63a043d',
-          'jne' in by_addr[0x63A043D] and '63a0462' in by_addr[0x63A043D])
+          'jne' in by_addr[0x63A043D] and (re.search(r"(?<![A-Za-z0-9_])63a0462(?![0-9a-fA-F])", by_addr[0x63A043D]) is not None))
     check('writeback mov %rdx,0x0(%r13) at 0x63a043f',
           'mov' in by_addr[0x63A043F] and '%rdx,0x0(%r13)' in by_addr[0x63A043F])
     check('exit-22 mov $0x16,%ebp at 0x63a0443',
           'mov' in by_addr[0x63A0443] and '$0x16,%ebp' in by_addr[0x63A0443])
     check('exit-22 jmp flag-clear at 0x63a0448',
-          'jmp' in by_addr[0x63A0448] and '63a0234' in by_addr[0x63A0448])
+          'jmp' in by_addr[0x63A0448] and (re.search(r"(?<![A-Za-z0-9_])63a0234(?![0-9a-fA-F])", by_addr[0x63A0448]) is not None))
     check('4-byte mov (%rsp),%esi at 0x63a044d',
           'mov' in by_addr[0x63A044D] and '(%rsp),%esi' in by_addr[0x63A044D])
     check('4-byte mov %esi,(%r12) at 0x63a0452',
@@ -1036,11 +1036,11 @@ def main():
     check('4-byte last mov -0x4(%r9,%rdi,1),%r8d at 0x63a0456',
           'mov' in by_addr[0x63A0456] and '-0x4(%r9,%rdi,1),%r8d' in by_addr[0x63A0456])
     check('4-byte jmp writeback at 0x63a0460',
-          'jmp' in by_addr[0x63A0460] and '63a043f' in by_addr[0x63A0460])
+          'jmp' in by_addr[0x63A0460] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A0460]) is not None))
     check('2-byte movzwl -0x2(%r9,%r11,1),%ebp at 0x63a0465',
           'movzwl' in by_addr[0x63A0465] and '-0x2(%r9,%r11,1),%ebp' in by_addr[0x63A0465])
     check('2-byte jmp writeback at 0x63a0471',
-          'jmp' in by_addr[0x63A0471] and '63a043f' in by_addr[0x63A0471])
+          'jmp' in by_addr[0x63A0471] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A0471]) is not None))
     check('stack_chk_fail call at 0x63a0473',
           'call' in by_addr[0x63A0473] and '63f0d70 <__stack_chk_fail@plt>' in by_addr[0x63A0473])
     # Instruction spot checks: (address, mnemonic, operand substring).
@@ -1194,7 +1194,7 @@ def main():
     check("Duff min is cmova %rcx,%rdx at 0x63a02c3",
           "cmova" in by_addr[0x63A02C3] and "%rcx,%rdx" in by_addr[0x63A02C3])
     check("Duff n<8 jb small tail at 0x63a02ca",
-          "jb" in by_addr[0x63A02CA] and "63a0428" in by_addr[0x63A02CA])
+          "jb" in by_addr[0x63A02CA] and (re.search(r"(?<![A-Za-z0-9_])63a0428(?![0-9a-fA-F])", by_addr[0x63A02CA]) is not None))
     check("Duff n==8 path entry is the jb fall-through only",
           preds[0x63A02D0] == {0x63A02CA}, str(preds[0x63A02D0]))
     check("Duff r12 chain: sub %rcx,%r12 at 0x63a02ea",
@@ -1206,7 +1206,7 @@ def main():
     check("Duff loop-entry cmp $0x8,%r12d at 0x63a02f7",
           "cmp" in by_addr[0x63A02F7] and "$0x8,%r12d" in by_addr[0x63A02F7])
     check("Duff loop-entry jb writeback at 0x63a02fb",
-          "jb" in by_addr[0x63A02FB] and "63a043f" in by_addr[0x63A02FB])
+          "jb" in by_addr[0x63A02FB] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A02FB]) is not None))
     check("Duff loop sole entry is the loop-entry jb fall-through",
           preds[0x63A0301] == {0x63A02FB}, str(preds[0x63A0301]))
     check("Duff dispatch tail entries are the six je targets for esi in 1..6",
@@ -1218,18 +1218,18 @@ def main():
                (0x63A032E, 0x63A0333, 0x63A0338, 0x63A033D, 0x63A0342,
                 0x63A0347)]))
     check("Duff 8x-body entry je at 0x63a0325 fires only when esi==0",
-          "je" in by_addr[0x63A0325] and "63a03ba" in by_addr[0x63A0325]
+          "je" in by_addr[0x63A0325] and (re.search(r"(?<![A-Za-z0-9_])63a03ba(?![0-9a-fA-F])", by_addr[0x63A0325]) is not None)
           and "test" in by_addr[0x63A0323]
           and "%esi,%esi" in by_addr[0x63A0323])
     check("Duff shr $0x3 at 0x63a0310 and and $0x7 at 0x63a0317",
           "shr" in by_addr[0x63A0310] and "$0x3,%esi" in by_addr[0x63A0310]
           and "and" in by_addr[0x63A0317] and "$0x7,%esi" in by_addr[0x63A0317])
     check("Duff tail-end jae writeback at 0x63a03b4",
-          "jae" in by_addr[0x63A03B4] and "63a043f" in by_addr[0x63A03B4])
+          "jae" in by_addr[0x63A03B4] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A03B4]) is not None))
     check("8x body back-edge jb 0x63a03ba at 0x63a0420",
-          "jb" in by_addr[0x63A0420] and "63a03ba" in by_addr[0x63A0420])
+          "jb" in by_addr[0x63A0420] and (re.search(r"(?<![A-Za-z0-9_])63a03ba(?![0-9a-fA-F])", by_addr[0x63A0420]) is not None))
     check("8x body exit jmp writeback at 0x63a0422",
-          "jmp" in by_addr[0x63A0422] and "63a043f" in by_addr[0x63A0422])
+          "jmp" in by_addr[0x63A0422] and (re.search(r"(?<![A-Za-z0-9_])63a043f(?![0-9a-fA-F])", by_addr[0x63A0422]) is not None))
     check("small tail entry is the n<8 jb and the padding nopl",
           preds[0x63A0428] == {0x63A02CA, 0x63A0424}, str(preds[0x63A0428]))
     check("backward jumps are the exit-0 jmp, the lock-wait rejoin, "
