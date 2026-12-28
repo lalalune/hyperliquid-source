@@ -46,6 +46,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -904,7 +924,7 @@ def check_pins(data):
                        int(OWNERS[role][0], 16))
         for va, expected, _ in rows:
             rel = va - int(OWNERS[role][0], 16)
-            got = body[rel:rel + len(bytes.fromhex(expected))]
+            got = body[rel:rel + len(_fromhex_strict(expected))]
             check(got.hex() == expected,
                   f'gate pin mismatch {role} at {va:#x}')
         records[role] = {hex(va): expected
@@ -915,11 +935,11 @@ def check_pins(data):
                        int(OWNERS[role][0], 16))
         for va, expected, _ in rows:
             rel = va - int(OWNERS[role][0], 16)
-            got = body[rel:rel + len(bytes.fromhex(expected))]
+            got = body[rel:rel + len(_fromhex_strict(expected))]
             check(got.hex() == expected,
                   f'emb pin mismatch {role} at {va:#x}')
     for va, expected, _ in LOOKUP_PINS + HELPER_PINS:
-        got = read(va, data, len(bytes.fromhex(expected)))[1]
+        got = read(va, data, len(_fromhex_strict(expected)))[1]
         check(got.hex() == expected, f'pin mismatch at {va:#x}')
     return records
 
