@@ -109,8 +109,8 @@ def register(s, name, key, expected, context):
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
-        (path / "order.rs").write_text((here / "order.rs").read_text())
+        (path / "probe.rs").write_text(source, encoding="utf-8")
+        (path / "order.rs").write_text((here / "order.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(["rustc","+1.95.0","--target","x86_64-unknown-linux-gnu","--crate-type=rlib","-O","-Coverflow-checks=true","-Cembed-bitcode=yes","order.rs"],cwd=tmp,check=True)
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--extern","order=liborder.rlib","--crate-type", "bin", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
@@ -123,7 +123,7 @@ def build(source):
         return funcs
 
 
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 funcs = build(source)
 control = build(source.replace("> 64", "> 63"))
 name, = [k for k in funcs if k.endswith("9normalize")]
