@@ -46,6 +46,17 @@ guess. Whether the dispatcher that reaches wrapper a ever
 selects its kind-1 arm at run time was already left open by
 PR #2969 and stays open here.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -318,10 +329,8 @@ def static_records(data, by_offset):
             'cell file bytes are not all zero')
     require(state == 3, 'once state file value is not INCOMPLETE(3)')
     require(tail == 0, 'dword after the once state is not zero')
-    touching = {hex(k): (v[0], hex(v[1]) if isinstance(v[1], int)
-                         else v[1])
-                for k, v in by_offset.items()
-                if CELL <= k < RANGE_HI}
+    touching = strict_dict_comp(((hex(k)), ((v[0], hex(v[1]) if isinstance(v[1], int)
+                         else v[1]))) for k, v in (by_offset.items()) if (CELL <= k < RANGE_HI))
     require(touching == {hex(CELL): ('RELATIVE', hex(INIT_FN))},
             'relocations touching the cell/state range changed')
     return {
@@ -562,7 +571,7 @@ def text_census(data):
             wrapper_hits.append({'field': hex(fva),
                                  'target': hex(target),
                                  'opcode': hex(op)})
-    require({(k[0], k[1]): v for k, v in by_target_op.items()} == {
+    require(strict_dict_comp((((k[0], k[1])), (v)) for k, v in (by_target_op.items())) == {
      (hex(CELL), '0x8d'): 569, (hex(ONCE), '0x8b'): 572,
      (hex(ONCE), '0x8d'): 568, (hex(CELL + 8), '0x8b'): 2,
      (hex(CELL + 0x10), '0x8b'): 2},
@@ -611,8 +620,7 @@ def text_census(data):
     return {
      'range': {'lo': hex(CELL), 'hi': hex(RANGE_HI),
                'validated_references': len(range_hits),
-               'by_target_opcode': {f'{t}/{o}': c for (t, o), c
-                                    in sorted(by_target_op.items())},
+               'by_target_opcode': strict_dict_comp(((f'{t}/{o}'), (c)) for (t, o), c in (sorted(by_target_op.items()))),
                'store_opcodes': 0,
                'distinct_bodies': len({containing(f)
                                        for f, _, _ in range_hits}),
@@ -648,7 +656,7 @@ def analyze(data):
     by_offset = relocations(data)
     owners = []
     _, rows, _ = fde_extents(data)
-    by_start = {r['start']: r for r in rows}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (rows))
     for role, (a, b, want) in sorted(OWNERS.items()):
         row = by_start.get(a)
         require(row is not None and row['end'] == b,
