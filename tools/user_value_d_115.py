@@ -35,6 +35,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -199,7 +224,7 @@ def markers(data):
         got = MARKER_TABLE + struct.unpack('<i', read_va(data, MARKER_TABLE + 4 * byte, 4))[0]
         if got != arm:
             raise ValueError(f'marker {byte:#x} goes to {got:#x}, not {arm:#x}')
-        out[hex(byte)] = {'arm': hex(arm), 'path': path}
+        out[_hex_strict(byte)] = {'arm': _hex_strict(arm), 'path': path}
     for site, path in JOINS.items():
         if read_va(data, site, 1) != b'\xe9' or rel32(data, site, 5) != PATHS[path]:
             raise ValueError(f'jump at {site:#x} does not join the {path} path')
@@ -211,11 +236,11 @@ def calls(data, ext):
     for site, target in CALLS.items():
         if read_va(data, site, 1) != b'\xe8' or rel32(data, site, 5) != target:
             raise ValueError(f'call at {site:#x} is not to {target:#x}')
-        out[hex(site)] = {'in': hex(owner(ext, site)), 'target': hex(target)}
+        out[_hex_strict(site)] = {'in': _hex_strict(owner(ext, site)), 'target': _hex_strict(target)}
     for site, (slot, field) in SLOT_CALLS.items():
         if read_va(data, site, 2) != b'\xff\x15' or rel32(data, site, 6) != slot:
             raise ValueError(f'slot call at {site:#x} is not through {slot:#x}')
-        out[hex(site)] = {'in': hex(owner(ext, site)), 'slot': hex(slot), 'field': field}
+        out[_hex_strict(site)] = {'in': _hex_strict(owner(ext, site)), 'slot': _hex_strict(slot), 'field': field}
     return out
 
 
@@ -227,7 +252,7 @@ def strings(data):
         got = read_va(data, addr, length).decode('ascii', 'replace')
         if got != text:
             raise ValueError(f'string at {addr:#x} is {got!r}, not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'length': length, 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'length': length, 'text': text}
     return out
 
 
@@ -250,8 +275,8 @@ def key_names(data, ext):
     pcmpeqb = {}
     for fn in FUNCTIONS:
         code = read_va(data, fn, ext[fn] - fn)
-        pcmpeqb[hex(fn)] = sum(1 for i in range(len(code) - 3) if code[i:i + 4] == b'\x66\x0f\x74\x05')
-        if pcmpeqb[hex(fn)]:
+        pcmpeqb[_hex_strict(fn)] = sum(1 for i in range(len(code) - 3) if code[i:i + 4] == b'\x66\x0f\x74\x05')
+        if pcmpeqb[_hex_strict(fn)]:
             raise ValueError(f'{fn:#x} has a 16-byte constant compare')
     code = read_va(data, VALUE_DECODER, ext[VALUE_DECODER] - VALUE_DECODER)
     letters = {VALUE_DECODER + i: chr(code[i + 1]) for i in range(len(code) - 1)
@@ -265,10 +290,10 @@ def key_names(data, ext):
         raise ValueError('value decoder length-1 guard changed')
     return {
         'value_decoder_key_index': {'a': 0, 'c': 1, 'other': 2},
-        'key_compares': {hex(k): v for k, v in KEY_COMPARES.items()},
-        'length_guards': {hex(k): v for k, v in LENGTH_GUARDS.items()},
+        'key_compares': {_hex_strict(k): v for k, v in KEY_COMPARES.items()},
+        'length_guards': {_hex_strict(k): v for k, v in LENGTH_GUARDS.items()},
         'pcmpeqb_rip_sites': pcmpeqb,
-        'lea_targets': {hex(fn): {hex(t): n for t, n in sorted(w.items())} for fn, w in LEA_TARGETS.items()},
+        'lea_targets': {_hex_strict(fn): {_hex_strict(t): n for t, n in sorted(w.items())} for fn, w in LEA_TARGETS.items()},
         'long_key_names': [],
     }
 
@@ -308,9 +333,9 @@ def entry_layout(data):
         raise ValueError('map visitor value copy changed')
     return {
         'entry_size': '0x18',
-        'map_form': {'key': '+0x0 (dword)', 'value': hex(map_off), 'a': hex(map_off), 'c': hex(map_off + 8)},
+        'map_form': {'key': '+0x0 (dword)', 'value': _hex_strict(map_off), 'a': _hex_strict(map_off), 'c': _hex_strict(map_off + 8)},
         'array_form': {'key': '+0x0 (dword)', 'rest': f'{seq_off:#x}..0x18 (20 bytes, value at +0x8)'},
-        'value_result': {'tag': '+0x0 (9 = ok)', 'a': hex(a_slot - base), 'c': hex(c_slot - base)},
+        'value_result': {'tag': '+0x0 (9 = ok)', 'a': _hex_strict(a_slot - base), 'c': _hex_strict(c_slot - base)},
         'defaults_when_missing': {'a': 0, 'c': 0},
         'prealloc_cap': '0xaaaa',
     }
@@ -329,11 +354,11 @@ def collector(data):
     if dup_tag != check_tag or dup_tag != 0x8000000000000001 or big_tag != 0x8000000000000000:
         raise ValueError('collector tags changed')
     return {
-        'function': hex(COLLECTOR),
+        'function': _hex_strict(COLLECTOR),
         'sort': f'insertion sort below {SORT_LIMIT:#x} entries (0x26cb7a0), else slot 0x64e85a8',
-        'duplicate_key': {'compare': 'dword key at entry+0x0 with entry+0x18', 'tag': hex(dup_tag),
+        'duplicate_key': {'compare': 'dword key at entry+0x0 with entry+0x18', 'tag': _hex_strict(dup_tag),
                           'message': 'duplicate key'},
-        'small_form_max_entries': hex(SMALL_LIMIT),
+        'small_form_max_entries': _hex_strict(SMALL_LIMIT),
         'small_form': '(cap, ptr, 0, len) through 0x24d5580',
         'large_form': 'tag 0x8000000000000000, then 24 bytes from 0x23b17f0',
     }
@@ -344,14 +369,14 @@ def bind(data):
     ext = extents(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'functions': {hex(k): hex(v) for k, v in sorted(ext.items())},
+        'functions': {_hex_strict(k): _hex_strict(v) for k, v in sorted(ext.items())},
         'markers': markers(data),
         'calls': calls(data, ext),
         'strings': strings(data),
         'entry': entry_layout(data),
         'collector': collector(data),
         'keys': key_names(data, ext),
-        'link_6239': {'visitor_call': '0x1a22158', 'decoder': hex(D_DECODER),
+        'link_6239': {'visitor_call': '0x1a22158', 'decoder': _hex_strict(D_DECODER),
                       'output_offset': '0x28', 'item_size': '0x18'},
         'pins': len(PINS),
         'gates_changed': False,
