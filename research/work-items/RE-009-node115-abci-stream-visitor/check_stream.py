@@ -23,14 +23,14 @@ DEST = {STREAM: [*TABLES, THREE], THREE: [a.DROP]*3+[a.RESUME]}
 
 
 def source():
-    return (HERE/"stream.rs").read_text().replace("../RE-002-node115-elf-root-groups/groups.rs", str(a.GROUPS))
+    return (HERE/"stream.rs").read_text(encoding="utf-8").replace("../RE-002-node115-elf-root-groups/groups.rs", str(a.GROUPS))
 
 
 def build(text, tests=False):
     functions = {}
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         path = Path(tmp)
-        (path/"fixed.rs").write_text(text)
+        (path/"fixed.rs").write_text(text, encoding="utf-8")
         if tests:
             for opt in ["0","3"]:
                 subprocess.run(["rustc","+1.95.0","--edition=2024","--test","-Coverflow-checks=true",
