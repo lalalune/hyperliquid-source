@@ -1685,8 +1685,8 @@ class Stream:
 
 
 def addr_of(value):
-    if type(value) is not int:
-        raise ValueError('addr_of requires exact int value')
+    if type(value) is not int or not 0 <= value <= 0xFFFF:
+        raise ValueError('addr_of requires exact int value in [0, 65535]')
     """A 20 byte address ordered like its integer: 2 big-endian bytes then a hash tail."""
     return value.to_bytes(2, "big") + hashlib.sha256(b"a%d" % value).digest()[:KEY - 2]
 
