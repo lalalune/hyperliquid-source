@@ -228,6 +228,13 @@ class Holder:
         if not _is_null_pointer(control) \
                 and type(control) is not ControlBlock:
             raise ValueError("control must be an exact ControlBlock")
+        # Validate the incoming control too, else a malformed
+        # cipher is installed that no later store can release.
+        new_control = _field(new, "control")
+        _is_null_pointer(_field(new, "ptr"))
+        if not _is_null_pointer(new_control) \
+                and type(new_control) is not ControlBlock:
+            raise ValueError("control must be an exact ControlBlock")
         self.cipher = new
         if not _is_null_pointer(control):
             control.release()
