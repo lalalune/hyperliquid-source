@@ -259,6 +259,22 @@ def instruction_value(digits, params):
             'second_max', 'third_limit', 'hundreds', 'tens_scale',
             'tens_adjust', 'pack_shift', 'invalid_return')),
         'expected exact dict of exact int parameters')
+    # Each parameter is one decoded immediate: byte adjusts and
+    # maxima, a 5-bit shift count and a dword return. A word
+    # outside its instruction width (or an extra key) is not a
+    # parameter set this body can carry.
+    require(set(params) == {
+        'first_adjust', 'second_adjust', 'third_adjust', 'first_max',
+        'second_max', 'third_limit', 'hundreds', 'tens_scale',
+        'tens_adjust', 'pack_shift', 'invalid_return'}
+        and all(-128 <= params[key] <= 255 for key in (
+            'first_adjust', 'second_adjust', 'third_adjust'))
+        and all(0 <= params[key] <= 255 for key in (
+            'first_max', 'second_max', 'third_limit', 'hundreds',
+            'tens_scale', 'tens_adjust'))
+        and 0 <= params['pack_shift'] <= 31
+        and 0 <= params['invalid_return'] <= 0xffffffff,
+        'parameter outside its decoded instruction width')
     a, b, c = digits
     p = params
     first = (a + p['first_adjust']) & 255
