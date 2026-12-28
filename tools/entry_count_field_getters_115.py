@@ -38,7 +38,10 @@ def _exact(value, name="field"):
 
 
 def _wrap64(value):
-    return _exact(value) & MASK
+    value = _exact(value)
+    if value < 0 or value > MASK:
+        raise ValueError("field outside u64 range")
+    return value
 
 
 def _signed64(value):
@@ -60,7 +63,10 @@ def _exact_dict(value, name, allowed):
 
 
 def _sign_extend32(value):
-    value = _exact(value) & 0xFFFFFFFF
+    value = _exact(value)
+    if value < 0 or value > 0xFFFFFFFF:
+        raise ValueError("field outside dword range")
+    value = value & 0xFFFFFFFF
     return value - (1 << 32) if value & 0x80000000 else value
 
 
