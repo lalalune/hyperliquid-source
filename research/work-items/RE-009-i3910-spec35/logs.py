@@ -39,7 +39,7 @@ def main():
     for key, data in c.read(dest, 'links').items():
         case = out/key
         frame = tail(case, data['links'][2]['et_rel'])
-        (log_folder/(key+'.fde.json')).write_text(json.dumps(frame)+'\n')
+        (log_folder/(key+'.fde.json')).write_text(json.dumps(frame)+'\n', encoding="utf-8")
         for name, digest in data['logs'].items():
             raw = (case / name).read_bytes()
             c.require(c.sha(raw) == digest, 'changed log')
