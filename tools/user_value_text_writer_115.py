@@ -36,6 +36,17 @@ call targets, string bytes and a direct-call census. The captured binary is
 not executed. objdump and readelf are not started. Addresses are ELF
 virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -165,7 +176,7 @@ def strings(data):
             raise ValueError(f'lea at {site:#x} is not {target:#x}')
     if read_va(data, 0x422ee2f, 5) != b'\xb9\x03\x00\x00\x00':
         raise ValueError('extension length is not 3')
-    return {hex(k): v.decode() for k, v in STRINGS.items()}
+    return strict_dict_comp(((hex(k)), (v.decode())) for k, v in (STRINGS.items()))
 
 
 def position_keys(data):
