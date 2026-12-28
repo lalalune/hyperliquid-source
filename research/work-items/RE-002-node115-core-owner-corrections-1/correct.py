@@ -32,7 +32,7 @@ def registries():
 
 def scan():
     for path in registries():
-        for w in json.loads(path.read_text()).get("windows", []):
+        for w in json.loads(path.read_text(encoding="utf-8")).get("windows", []):
             if w.get("target") != "node115" or w.get("dependency") != "rust-core":
                 continue
             crate, sym = impl_crate(w["label"])
@@ -44,14 +44,14 @@ def scan():
 def main(argv):
     if "--scan" in argv:
         return scan()
-    doc_rows = json.loads((PACKET / "owners.json").read_text())
+    doc_rows = json.loads((PACKET / "owners.json").read_text(encoding="utf-8"))
     rows = doc_rows["corrections"]
     wanted = {r["id"]: r for r in rows}
     if len(wanted) != len(rows):
         raise ValueError("duplicate id")
     seen, changed, size = set(), 0, 0
     for path in registries():
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         doc = json.loads(text)
         tail = text[len(text.rstrip()):]
         style = next((s for s in STYLES if json.dumps(doc, **s) + tail == text), None)
@@ -80,7 +80,7 @@ def main(argv):
                 dirty = True
                 changed += 1
         if dirty:
-            path.write_text(json.dumps(doc, **style) + tail)
+            path.write_text(json.dumps(doc, **style) + tail, encoding="utf-8")
     missing = sorted(set(wanted) - seen)
     if missing:
         raise ValueError("not registered: " + ", ".join(missing))
