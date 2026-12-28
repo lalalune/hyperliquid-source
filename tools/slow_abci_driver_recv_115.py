@@ -167,6 +167,11 @@ def gap_seconds(secs, nanos):
         raise ValueError('duration fields must be exact integers')
     secs = ((secs + (1 << 63)) & ((1 << 64) - 1)) - (1 << 63)
     nanos &= (1 << 32) - 1
+    # The sub-second field of a Duration is < 1e9 by invariant:
+    # nanos >= 1e9 spells whole seconds in the wrong field and
+    # recorded a gap no stored duration ever held.
+    if nanos >= 1000000000:
+        raise ValueError('duration nanos must be below 1000000000')
     x = max(float(secs) + float(nanos) / 1e9, 0.0)
     x = 0.0 if x == float('inf') else x
     return min(60.0, x)
