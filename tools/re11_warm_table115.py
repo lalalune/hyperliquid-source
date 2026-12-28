@@ -16,6 +16,17 @@ real machine code with a small concrete x86-64 evaluator (no external programs, 
 is never executed) and compares every case with one pure-Python reconstruction.  Negative
 controls show that wrong reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -928,7 +939,7 @@ class Machine:
             if a == 0:
                 fail(f"bsr of zero at {va:#x}")
             self.zf = False
-            self.put(("r", f["reg"]), size, a.bit_length() - 1, f, va)
+            self.put(("r", f["reg"]), size, strict_bit_length((a)) - 1, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
         else:
@@ -1079,7 +1090,7 @@ def buckets_for(cap, kind, mut=frozenset()):
     if cap >> 61 and "no_cap_check" not in mut:
         return None
     adj = ((cap << 3) & M64) // 7
-    b = 1 << (adj - 1).bit_length()
+    b = 1 << strict_bit_length((adj - 1))
     if "pow2_up" in mut:
         b <<= 1
     if kind == "set" and b - 1 > 0x7fffffffffffffe:
