@@ -28,7 +28,7 @@ def off(va):
 def objdump_lines(lo, hi):
     out = subprocess.run(
         ["objdump", "-d", "--start-address=" + hex(lo), "--stop-address=" + hex(hi), NODE],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     lines = []
     for line in out.splitlines():
         m = re.match(r"\s+([0-9a-f]+):\t([0-9a-f ]+)\t(\S.*)", line)
