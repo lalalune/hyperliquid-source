@@ -16,6 +16,17 @@ writes evidence.json, instructions.tsv, vectors.tsv, controls.tsv and measure.js
 used: no objdump, readelf or other external program runs, so the results cannot depend on a binutils version.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import bisect
 import hashlib
@@ -971,14 +982,14 @@ class Machine:
                 self.wr(ops[0], res)
             elif op == 'lzcnt':
                 a = self.rd(ops[1])
-                res = ins.width - a.bit_length()
+                res = ins.width - strict_bit_length((a))
                 self.cf = a == 0
                 self.zf = res == 0
                 self.wr(ops[0], res)
             elif op == 'bsr':
                 a = self.rd(ops[1])
                 if a:
-                    self.wr(ops[0], a.bit_length() - 1)
+                    self.wr(ops[0], strict_bit_length((a)) - 1)
                 self.zf = a == 0
             elif op in ('shl', 'shr', 'sar', 'rol'):
                 n = self.rd(ops[1]) & (63 if ins.width == 64 else 31)
@@ -1239,7 +1250,7 @@ def buckets_for(cap):
         raise ValueError('buckets_for requires an exact u64 capacity')
     if cap < 8:
         return 4 if cap < 4 else 8
-    return 1 << (cap * 8 // 7 - 1).bit_length()
+    return 1 << strict_bit_length((cap * 8 // 7 - 1))
 
 
 # ---------------------------------------------------------------------------------------------------------
