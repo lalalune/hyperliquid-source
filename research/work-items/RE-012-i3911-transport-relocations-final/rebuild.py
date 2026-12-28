@@ -21,8 +21,8 @@ def addends():
     TLS field holds no address at all; the operand itself is decoded by the engine.
     """
     image, count = engine.Image(), Counter()
-    rows = {r["id"]: r for r in json.loads((HERE / "previous.json").read_text())["windows"]}
-    for r in json.loads((HERE / "comparison.json").read_text())["records"]:
+    rows = {r["id"]: r for r in json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]}
+    for r in json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))["records"]:
         for x in engine.Files().fields(rows[r["id"]]["relocations"])[0]:
             at = r["start"] + x["offset"]
             naive = at - x["addend"] + struct.unpack("<i", image.read(at, 4))[0]
@@ -38,9 +38,9 @@ def addends():
 def blind(base):
     """Fields that waves 7 and 8 of RE-006-node115-transport-4of4-dec24 placed without reading the windows."""
     image, count = engine.Image(), Counter()
-    mine = {r["start"]: r for r in json.loads((HERE / "comparison.json").read_text())["records"]}
+    mine = {r["start"]: r for r in json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))["records"]}
     for wave in (7, 8):
-        for r in json.loads((base / ("RE-006-node115-transport-4of4-dec24-raw-equal-wave%d" % wave) / "records.json").read_text()):
+        for r in json.loads((base / ("RE-006-node115-transport-4of4-dec24-raw-equal-wave%d" % wave) / "records.json").read_text(encoding="utf-8")):
             start, body = int(r["start"], 16), bytearray.fromhex(r["body"])
             for x in r["fields"]:
                 at = start + x["offset"]
