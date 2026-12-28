@@ -83,15 +83,15 @@ def main():
         target_helper=dict(plt='0x63f0ff0',got=hex(got),symbol=helper_name),normalization='none',captured_execution=False)
     output=json.dumps(record,indent=2)+'\n'
     if '--record' in sys.argv:
-        (P/'observations.json').write_text(output); (P/'target.asm').write_text('\n'.join(assembly)+'\n')
+        (P/'observations.json').write_text(output, encoding="utf-8"); (P/'target.asm').write_text('\n'.join(assembly)+'\n', encoding="utf-8")
     else:
-        assert (P/'observations.json').read_text()==output
-        assert (P/'target.asm').read_text()=='\n'.join(assembly)+'\n'
+        assert (P/'observations.json').read_text(encoding="utf-8")==output
+        assert (P/'target.asm').read_text(encoding="utf-8")=='\n'.join(assembly)+'\n'
     for opt in ['0','3']:
         executable=W/f'checks-{opt}'
         run(['rustc','--edition','2024','--test',P/'checks.rs','-C',f'opt-level={opt}','-C','overflow-checks=yes','-o',executable])
         print(run([executable]).strip())
-    text=SRC.read_text()
+    text=SRC.read_text(encoding="utf-8")
     mutations=[('successor-ff','byte != u8::MAX','byte != 254'),
       ('limit-equality','+ 1 < u16::from(limit[at])','+ 1 <= u16::from(limit[at])'),
       ('limit-suffix','at + 1 < limit.len()','at + 1 > limit.len()'),
@@ -100,8 +100,8 @@ def main():
       ('tail-ff','byte != u8::MAX','byte == u8::MAX')]
     for name,old,new in mutations:
         assert old in text
-        mutated=W/'mutant.rs'; mutated.write_text(text.replace(old,new))
-        harness=W/'mutant-checks.rs'; harness.write_text((P/'checks.rs').read_text().replace('../../../src/node115-db/src/block_reader/key_separator.rs',str(mutated)))
+        mutated=W/'mutant.rs'; mutated.write_text(text.replace(old,new), encoding="utf-8")
+        harness=W/'mutant-checks.rs'; harness.write_text((P/'checks.rs').read_text(encoding="utf-8").replace('../../../src/node115-db/src/block_reader/key_separator.rs',str(mutated)), encoding="utf-8")
         executable=W/'mutant-test'
         run(['rustc','--edition','2024','--test',harness,'-C','opt-level=3','-C','overflow-checks=yes','-o',executable])
         result=subprocess.run([str(executable)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
