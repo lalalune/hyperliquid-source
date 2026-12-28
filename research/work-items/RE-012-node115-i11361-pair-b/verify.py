@@ -261,7 +261,7 @@ for span in ranges.split():
         raw.append(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
         pc += i.size
     assert pc == end
-(w/"target.txt").write_text("\n".join(dict.fromkeys(raw))+"\n")
+(w/"target.txt").write_text("\n".join(dict.fromkeys(raw))+"\n", encoding="utf-8")
 
 # Compare top-level keys separately from order. Never infer matching values
 # from matching names. Keep the empty array distinct from null and omission.
@@ -275,7 +275,7 @@ assert missing(dict.fromkeys(source_order), required) == gap
 assert [k for k in present if k in source_order] == [
     "hash", "parentHash", "number", "gasLimit", "gasUsed", "timestamp", "baseFeePerGas", "transactions"]
 responses = {}
-for line in (w/"payloads.tsv").read_text().splitlines():
+for line in (w/"payloads.tsv").read_text(encoding="utf-8").splitlines():
     text, full, payload = line.split("\t")
     value = json.loads(payload)
     assert (text, full) not in responses
