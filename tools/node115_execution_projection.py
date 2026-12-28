@@ -144,8 +144,14 @@ def produce(data=None):
 
 def canonical_export(raw):
     _exact_bytes(raw, 'export input')
-    # Text-only trailing whitespace; original instruction bytes remain unchanged.
-    return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
+    # Text-only trailing whitespace; original instruction bytes
+    # remain unchanged. splitlines() also breaks on form-feed,
+    # vertical-tab and CR bytes, rewriting one retained line
+    # into several; only LF is a line boundary here.
+    lines = raw.split(b'\n')
+    if lines and lines[-1] == b'':
+        lines.pop()
+    return b'\n'.join(line.rstrip() for line in lines) + b'\n'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
