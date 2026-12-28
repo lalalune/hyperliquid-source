@@ -47,9 +47,9 @@ MAX_STRING_SIZE = 0x3FFFFFFFFFFFFFFF  # movabs $0x3fffffffffffffff,%rax (0x5ef08
 
 
 def _exact(value, name):
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value <= MASK:
         raise ValueError("%s must be an exact integer" % name)
-    return value & MASK
+    return value
 
 
 def _field(mapping, name):
