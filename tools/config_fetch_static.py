@@ -97,6 +97,17 @@ Answers, all static and re-derived by analyze() below:
 This is not a call graph, a type recovery or a field naming.
 Captured code is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import hashlib
 import json
@@ -1153,7 +1164,7 @@ def owners(data):
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
-    extents = {(f['start'], f['end']): f for f in fdes}
+    extents = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fdes))
     records = {}
     for role, (start, end, digest) in OWNERS.items():
         start, end = int(start, 16), int(end, 16)
@@ -1184,8 +1195,7 @@ def check_pins(data):
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
-                             for rel, expected, _ in rows}
+            records[role] = strict_dict_comp(((hex(int(OWNERS[role][0], 16) + rel)), (expected)) for rel, expected, _ in (rows))
     for va, expected, _ in SITE_PINS:
         got = read(va, data, len(bytes.fromhex(expected)))[1]
         check(got.hex() == expected,
@@ -1313,8 +1323,7 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
-                  for off, vas in sorted(offs.items())}
+    return {reg: strict_dict_comp(((off.lstrip('+')), ([hex(va) for va in vas])) for off, vas in (sorted(offs.items())))
             for reg, offs in sorted(table.items())}
 
 
@@ -1438,7 +1447,7 @@ def config_slot_census(data):
         return None
 
     refs = [hex(va) for va in rip_references(data, CONFIG_SLOT)]
-    records = {site: containing(int(site, 16)) for site in refs}
+    records = strict_dict_comp(((site), (containing(int(site, 16)))) for site in (refs))
     check(records == CONFIG_SLOT_REFS,
           f'config slot reference census mismatch: {records}')
     # No direct or tail call anywhere targets the callee.
