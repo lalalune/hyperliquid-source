@@ -247,7 +247,12 @@ verify three more unwind records and trace the result branches at 23 call
 sites. The date caller and the startup grace check share a date addition
 helper.
 
-Across the full list, 5,038 unwind records match exactly and 209 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Checkpoint file handling](research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/)
+adds four exact unwind records. The node and ABCI readers match one compiler
+object at two addresses. Each calls its own JSON and MessagePack decoders.
+All four decoders check the eight-byte field name `exchange`.
+
+Across the full list, 5,042 unwind records match exactly and 205 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
