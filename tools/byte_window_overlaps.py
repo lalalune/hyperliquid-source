@@ -10,7 +10,7 @@ node115 windows overlap. Exit status is 1 when an overlap is printed and 2
 when a registry is unreadable or malformed -- a malformed registry is never
 a clean report.
 """
-import json, subprocess, sys
+import json, subprocess, sys, unicodedata
 from pathlib import PurePosixPath, PureWindowsPath
 
 REG = 'research/byte-windows.json'
@@ -85,18 +85,30 @@ def _shards(path, registry, seen):
         # canonical path (or aliasing an index itself, e.g.
         # "./research/byte-windows.json") slipped past the
         # listed-once and index checks below and was read twice.
+        # A segment Windows strips trailing dots/spaces from, or an
+        # ADS/drive colon, spells the same file as the unstripped
+        # path (register_census_delta's evidence paths already
+        # refuse these spellings): "s.json." / "s.json " /
+        # "s.json:stream" listed beside "s.json" slipped past the
+        # listed-once check and was read twice.
         if (not shard or not parts
                 or PurePosixPath(shard).as_posix() != shard
                 or shard in (REG, DATA_REG) or '..' in parts
                 or PurePosixPath(shard).is_absolute()
                 or PureWindowsPath(shard).drive
                 or PureWindowsPath(shard).anchor
-                or '\\' in shard
+                or '\\' in shard or ':' in shard
+                or any(part != part.strip()
+                       or part != part.rstrip('.') for part in parts)
                 or any(ord(c) < 32 or ord(c) == 127 for c in shard)):
             malformed(path, f'shard path escapes the repository: {shard!r}')
-        if shard.casefold() in seen:
+        # Case-folded and NFC/NFD spellings are one file on a
+        # case-/normalization-insensitive host: key the listed-once
+        # set by the NFC case-fold, as the census evidence pins do.
+        key = unicodedata.normalize('NFC', shard.casefold())
+        if key in seen:
             malformed(path, f'duplicate shard: {shard}')
-        seen.add(shard.casefold())
+        seen.add(key)
     return shards
 
 
@@ -158,7 +170,8 @@ def collect(read):
     index_text = read(REG)
     if index_text is None:
         return None
-    seen = {REG.casefold(), DATA_REG.casefold()}
+    seen = {unicodedata.normalize('NFC', REG.casefold()),
+            unicodedata.normalize('NFC', DATA_REG.casefold())}
     queue = []
     ids = set()
     ws = []
