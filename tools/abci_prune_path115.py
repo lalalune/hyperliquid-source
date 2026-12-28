@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Extract a bounded #115 loader-linked result-to-path selection trace."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -465,7 +476,7 @@ def selected_fields(data, secs, fields=None, windows=None):
 
 def selected_relocations(data, secs, specs=None):
     specs = RELOCATIONS if specs is None else specs
-    wanted = {slot: (label, typ, symbol, addend) for label, slot, typ, symbol, addend in specs}
+    wanted = strict_dict_comp(((slot), ((label, typ, symbol, addend))) for label, slot, typ, symbol, addend in (specs))
     require(len(wanted) == len(specs), 'duplicate selected relocation specification')
     sec = named_section(secs, '.rela.dyn')
     require(sec['size'] % 24 == 0, 'invalid RELA section size')
@@ -572,7 +583,7 @@ def lsda_rows(data, secs, fde):
 
 
 def collect_exception_rows(data, secs, fdes):
-    by_start = {f['start']: f for f in fdes}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
     rows = []
     for label, start, _, _ in NEW_FUNCTIONS:
         fde = by_start[start]
