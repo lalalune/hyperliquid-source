@@ -233,8 +233,8 @@ def main():
         counts[res[0]]=counts.get(res[0],0)+1
         if res[0]=="no-dex": nodex.add(res[3].nodex_at)
     text="\n".join(lines)+"\n"
-    if "--save" in sys.argv: VECTORS.write_text(text)
-    elif "--check" in sys.argv: require(VECTORS.read_text()==text,"vectors drift")
+    if "--save" in sys.argv: VECTORS.write_text(text, encoding="utf-8")
+    elif "--check" in sys.argv: require(VECTORS.read_text(encoding="utf-8")==text,"vectors drift")
     named=dict(all_cases); index={c[0]:i for i,c in enumerate(all_cases)}
     def changed(case,patches,runner=run,*extra):
         try: res=runner(image,named[case],*extra,patches=patches)
