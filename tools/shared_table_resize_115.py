@@ -252,6 +252,11 @@ def free_size(header_count):
         # An int subclass overrides __and__ and spells the
         # header count the sized delete is computed from.
         raise ValueError("header_count is not a qword")
+    # Same guard as allocation_bytes: at 2**60 entries the
+    # 16*n+8 byte count wrapped to 8, reporting a tiny sized
+    # delete for a table the allocation guard refuses.
+    if header_count < 0 or header_count >> 59:
+        raise AllocationError("header count overflows the size guard")
     return (16 * (header_count & MASK64) + 8) & MASK64
 
 
