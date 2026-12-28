@@ -77,7 +77,7 @@ def writers():
     """Address of each map writer on record, with the JSON form, key and value of its iterator."""
     out = {}
     for packet in WRITERS:
-        for r in json.loads((HERE.parent / packet / 'comparison.json').read_text())['records']:
+        for r in json.loads((HERE.parent / packet / 'comparison.json').read_text(encoding="utf-8"))['records']:
             text = plain(r['symbol'])
             found = re.search(r'::collect_seq::<json_collect_seq::Iter<(\w+), (.*)>>$', text)
             if found:
@@ -119,12 +119,12 @@ def main():
         text = B.lines(report)
         if args.write:
             (HERE / 'bodies.bin').write_bytes(code)
-            (HERE / 'comparison.json').write_text(text)
+            (HERE / 'comparison.json').write_text(text, encoding="utf-8")
             B.register(report)
         else:
-            B.require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text() == text, 'rebuild differs')
+            B.require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'rebuild differs')
             print('rebuild equals the stored record')
-    report = json.loads((HERE / 'comparison.json').read_text())
+    report = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     verify(report)
     B.replay(image, (HERE / 'bodies.bin').read_bytes(), report)
 
