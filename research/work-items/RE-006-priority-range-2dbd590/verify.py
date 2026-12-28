@@ -112,7 +112,7 @@ def extract(files):
 
 
 def build(derived=False):
-    main, roots, source, method = [p.read_text() for p in INPUTS]
+    main, roots, source, method = [p.read_text(encoding="utf-8") for p in INPUTS]
     main = ('#[path = "roots.rs"] mod r;\nuse std::hint::black_box as b;\n\n\nfn main()'
             + main.split('fn main()')[1])
     if not derived:
@@ -129,7 +129,7 @@ impl PartialEq for PriorityKey {
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         out = Path(tmp)
         for name, text in zip(('main.rs', 'roots.rs', 'mymap.rs'), (main, roots, source)):
-            (out / name).write_text(text)
+            (out / name).write_text(text, encoding="utf-8")
         subprocess.run(FLAGS, cwd=out, check=True)
         files = [p.open('rb') for p in sorted(out.glob('main.main*.o'))]
         try:
@@ -289,7 +289,7 @@ def main():
         check(objects == build(), 'double build')
         control = build(derived=True)['tree']
     else:
-        saved = json.loads((HERE/'windows.json').read_text())
+        saved = json.loads((HERE/'windows.json').read_text(encoding="utf-8"))
         objects, control = saved['objects'], saved['control']
     v.windows = {w['start']: w for w in json.loads(
         (ROOT / 'research/catalogue/byte-coverage.json').read_bytes())['windows']}
