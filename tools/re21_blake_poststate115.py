@@ -760,7 +760,7 @@ def cross_release_check(current, legacy):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--legacy', type=Path, help='optionally verify historical cross-release anchors')
     args = parser.parse_args()
