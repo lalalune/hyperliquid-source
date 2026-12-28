@@ -122,15 +122,19 @@ def predicate_getter(outer, out):
     try:
         result = _exact_int(slot(obj, arg), "override return") & 0xFF
     except BaseException:
-        # An override that wrote *out and then raised or
-        # returned a malformed result left its write behind
-        # on a refused getter; restore the saved value.
-        if type(out) is list and len(out) == 1:
-            out[0] = _saved_out
+        # An override that wrote/resized *out and then raised or
+        # returned a malformed result left its mutation behind
+        # on a refused getter; restore the saved contents.
+        out[:] = [_saved_out]
         raise
     # The override may have resized ``out`` while it ran; refuse a
     # store target that is no longer the one-element list instead of
-    # crashing raw or storing into a slot the caller did not spell.
-    _check_out(out)
+    # crashing raw or storing into a slot the caller did not spell,
+    # restoring the original contents on the refusal.
+    try:
+        _check_out(out)
+    except BaseException:
+        out[:] = [_saved_out]
+        raise
     out[0] = result
     return 1
