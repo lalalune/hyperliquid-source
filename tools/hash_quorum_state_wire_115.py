@@ -80,6 +80,11 @@ class Image:
 
     def read(self, va, n):
         _require_fields('Reject')
+        # A negative length used to slice-wrap (read(va, -1) returned all
+        # but the last section byte) and bool/subclass lengths were
+        # silently accepted; refuse anything but an exact non-negative int.
+        if type(va) is not int or type(n) is not int or n < 0:
+            raise ValueError('read requires exact int va and non-negative exact int length')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -357,6 +362,10 @@ class Machine:
 
     def load(self, addr, n):
         _require_fields('Reject')
+        # Non-positive/inexact sizes used to fail open: load(addr, -1)
+        # and load(addr, 0) both returned 0 without touching memory.
+        if type(addr) is not int or type(n) is not int or not 1 <= n <= 16:
+            raise ValueError('load requires exact int addr and exact int size in 1..16')
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -370,6 +379,10 @@ class Machine:
 
     def store(self, addr, value, n):
         _require_fields('Reject')
+        # store(addr, value, 0) used to be a silent no-op and a negative
+        # size leaked a raw negative-shift ValueError.
+        if type(addr) is not int or type(value) is not int or type(n) is not int or not 1 <= n <= 16:
+            raise ValueError('store requires exact int addr/value and exact int size in 1..16')
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
