@@ -40,8 +40,8 @@ def ours(field, census):
 
 def table():
     out = []
-    for record in json.loads((HERE / 'comparison.json').read_text())['records']:
-        rows = json.loads((HERE.parent / MATCH[record['start']] / 'census.json').read_text())['records'][0]['relocations']
+    for record in json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))['records']:
+        rows = json.loads((HERE.parent / MATCH[record['start']] / 'census.json').read_text(encoding="utf-8"))['records'][0]['relocations']
         census = {r['offset']: r for r in rows}
         engine.need({f[0] for f in record['fields']} == set(census), 'fields of the census')
         for f in record['fields']:
@@ -55,8 +55,8 @@ def main():
     rows = table()
     text = '\t'.join(COLUMNS) + '\n' + ''.join('\t'.join(r) + '\n' for r in rows)
     if '--write' in sys.argv:
-        (HERE / 'operands.tsv').write_text(text)
-    engine.need((HERE / 'operands.tsv').read_text() == text, 'operands.tsv is not reproduced')
+        (HERE / 'operands.tsv').write_text(text, encoding="utf-8")
+    engine.need((HERE / 'operands.tsv').read_text(encoding="utf-8") == text, 'operands.tsv is not reproduced')
     for window in map(hex, MATCH):
         part = [r for r in rows if r[0] == window]
         print(window, len(part), 'fields:', dict(sorted(collections.Counter(r[4].split(':')[0] for r in part).items())), 'of the read ones our object is',
