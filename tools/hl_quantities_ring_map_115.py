@@ -9,6 +9,17 @@ of the five bodies (ring-representation instructions only) are the negative cont
     python3 tools/hl_quantities_ring_map_115.py --out research/work-items/RE-009-quantities-ring-map-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -64,7 +75,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -103,7 +114,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -905,7 +916,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -3183,7 +3194,7 @@ def evidence(image, out):
     global _MUTANTS
     mutants = _MUTANTS = mutant_list(image)
     wanted = {patch[0] for patch in mutants}
-    case_sets = {kind: [] for kind in CASES}
+    case_sets = strict_dict_comp(((kind), ([])) for kind in (CASES))
     holders = {}
     seen_all = set()
     for offset, kind in enumerate(CASES):
@@ -3257,8 +3268,8 @@ def evidence(image, out):
         table.write("va\tbyte\tnew\tkind\treason\n")
         for patch in missed:
             table.write("%#x\t%d\t%#x\t%s\t%s\n" % (patch[0], patch[1], patch[2], patch[3], equivalent_reason(patch, seen_all, tried.get((patch[0], patch[1])))))
-    summary = dict(binary_sha256=SHA256, functions={name: hex(start) for start, name in FUNCTIONS}, cases=CASES, detect_cases=DETECT,
-                   ring_ranges=[[hex(a), hex(b)] for a, b in REMOVE_RING], routes={"%s/%s" % key: value for key, value in sorted(routes.items())})
+    summary = dict(binary_sha256=SHA256, functions=strict_dict_comp(((name), (hex(start))) for start, name in (FUNCTIONS)), cases=CASES, detect_cases=DETECT,
+                   ring_ranges=[[hex(a), hex(b)] for a, b in REMOVE_RING], routes=strict_dict_comp((("%s/%s" % key), (value)) for key, value in (sorted(routes.items()))))
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(missed))
 
