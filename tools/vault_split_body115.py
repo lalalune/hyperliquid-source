@@ -16,6 +16,7 @@ Standard library only.
 
 import argparse
 import collections
+import copy
 import hashlib
 import json
 import math
@@ -736,7 +737,10 @@ def named_cases():
                 default_amount=0, balances=(1000000, 1000000), lazy=0, effect="none", rewrite=(0, 0), counter=10 ** 9)
 
     def make(name, **changes):
-        fields = dict(base)
+        # Deep-copy: dict(base) shared the nested items/amounts
+        # dicts and chunks/set_keys lists across every case, so
+        # mutating one case silently changed the others.
+        fields = copy.deepcopy(base)
         fields.update(changes)
         return Case(name=name, **fields)
 
