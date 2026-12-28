@@ -88,9 +88,13 @@ def _entry_list(entries):
         materialized = list(entries)
     except TypeError:
         raise ValueError("entries must be a sequence of entry dicts") from None
+    seen_entry_ids = set()
     for entry in materialized:
         if type(entry) is not dict:
             raise ValueError("entry must be an exact dict")
+        if id(entry) in seen_entry_ids:
+            raise ValueError("aliased entry dict in entry range")
+        seen_entry_ids.add(id(entry))
     return materialized
 
 
