@@ -2681,7 +2681,7 @@ ROWS_EVERY = dict(plain=5, serde=10, trim=36, missing=3, endcheck=4, quoted=4, s
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--scale", type=int, default=1, help="divide the random case counts")
     parser.add_argument("--stride", type=int, default=3, help="mutate every Nth return immediate of the plain classifier")
