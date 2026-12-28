@@ -136,6 +136,25 @@ from pathlib import Path
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -1098,7 +1117,7 @@ def caller_census(data):
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
-        target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
+        target = va + 5 + _unpack_from_strict('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
             calls[CENSUS_SUBJECTS[target]].append(
                 {'site': hex(va), 'containing_fde': containing(va)})
@@ -1107,7 +1126,7 @@ def caller_census(data):
     i = body.find(b'\xe9')
     while i != -1:
         va = base + i
-        target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
+        target = va + 5 + _unpack_from_strict('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
             tails[CENSUS_SUBJECTS[target]].append(hex(va))
         i = body.find(b'\xe9', i + 1)
@@ -1118,7 +1137,7 @@ def caller_census(data):
             if j + 7 <= size and body[j + 1] == 0x8D \
                     and (body[j + 2] & 0xC7) == 0x05:
                 target = (base + j + 7 +
-                          struct.unpack_from('<i', body, j + 3)[0])
+                          _unpack_from_strict('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(
                         hex(base + j))
@@ -1141,7 +1160,7 @@ def rela_entries(data):
             continue
         for i in range(section['offset'],
                        section['offset'] + section['size'], 24):
-            off, info, addend = struct.unpack_from('<QQq', data, i)
+            off, info, addend = _unpack_from_strict('<QQq', data, i)
             entries[off] = (info & 0xFFFFFFFF, addend)
     return entries
 
@@ -1161,11 +1180,11 @@ def rip_references(data, target):
                                       0x3B, 0x03, 0x2B, 0x85, 0x63) \
                 and (body[idx + 2] & 0xC7) == 0x05:
             if base + idx + 7 + \
-                    struct.unpack_from('<i', body, idx + 3)[0] == target:
+                    _unpack_from_strict('<i', body, idx + 3)[0] == target:
                 refs.add(base + idx)
         elif word == 0xFF and body[idx + 1] in (0x15, 0x25):
             if base + idx + 6 + \
-                    struct.unpack_from('<i', body, idx + 2)[0] == target:
+                    _unpack_from_strict('<i', body, idx + 2)[0] == target:
                 refs.add(base + idx)
     return sorted(refs)
 
@@ -1204,20 +1223,20 @@ def _window_raw_scan(data):
                 and body[idx + 1] in (0x8D, 0x8B, 0x89, 0x88, 0x39,
                                       0x3B, 0x03, 0x2B, 0x85, 0x63) \
                 and (body[idx + 2] & 0xC7) == 0x05:
-            target = va + 7 + struct.unpack_from('<i', body, idx + 3)[0]
+            target = va + 7 + _unpack_from_strict('<i', body, idx + 3)[0]
             if TABLE_BASE <= target < TABLE_END:
                 candidates[va] = ('rip-relative instruction', target)
         elif word == 0xC7 and body[idx + 1] == 0x05:
-            target = va + 11 + struct.unpack_from('<i', body, idx + 2)[0]
+            target = va + 11 + _unpack_from_strict('<i', body, idx + 2)[0]
             if TABLE_BASE <= target < TABLE_END:
                 candidates[va] = ('rip-relative immediate store',
                                   target)
         elif word == 0xFF and body[idx + 1] in (0x15, 0x25):
-            target = va + 6 + struct.unpack_from('<i', body, idx + 2)[0]
+            target = va + 6 + _unpack_from_strict('<i', body, idx + 2)[0]
             if TABLE_BASE <= target < TABLE_END:
                 candidates[va] = ('indirect call/jump', target)
         elif word in (0x8D, 0x8B) and (body[idx + 1] & 0xC7) == 0x05:
-            target = va + 6 + struct.unpack_from('<i', body, idx + 2)[0]
+            target = va + 6 + _unpack_from_strict('<i', body, idx + 2)[0]
             if TABLE_BASE <= target < TABLE_END:
                 candidates[va] = ('rip-relative, no REX', target)
     for addr in range(TABLE_BASE, TABLE_END, 8):
