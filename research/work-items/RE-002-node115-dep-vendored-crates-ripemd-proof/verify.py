@@ -135,10 +135,10 @@ def build(root, filename, expected):
     with tarfile.open(archive) as tar:
         tar.extractall(root, filter="data")
     (root / "probe.rs").write_bytes((HERE / "probe.rs").read_bytes())
-    manifest = (HERE / "probe.toml").read_text().replace("0.2.0", version)
-    (root / "Cargo.toml").write_text(manifest)
+    manifest = (HERE / "probe.toml").read_text(encoding="utf-8").replace("0.2.0", version)
+    (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
     lock = "v1.lock" if version.startswith("0.1.") else "v2.lock"
-    (root / "Cargo.lock").write_text((HERE / lock).read_text().replace('"0.1.3"', f'"{version}"'))
+    (root / "Cargo.lock").write_text((HERE / lock).read_text(encoding="utf-8").replace('"0.1.3"', f'"{version}"'), encoding="utf-8")
     cargo = ["cargo", "+1.95.0"]
     if "--fetch" in sys.argv:
         subprocess.run(cargo + ["fetch", "--locked"], cwd=root, check=True)
@@ -169,7 +169,7 @@ def main():
     core, location = target()
     results = {}
     with tempfile.TemporaryDirectory(dir=CACHE) as temp:
-        for row in (HERE / "archives.sha256").read_text().splitlines():
+        for row in (HERE / "archives.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = row.split()
             loc, caller, code = build(Path(temp), name, digest)
             print(name, *loc, "probe", len(caller), sha(caller), "core", len(code),
