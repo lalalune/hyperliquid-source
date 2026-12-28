@@ -99,7 +99,7 @@ def main():
         test=subprocess.run([str(td/'tests'),'--nocapture','--test-threads=1'],text=True,capture_output=True)
         check(test.returncode==0,test.stdout+test.stderr)
         print(test.stdout.strip())
-        source=(HERE/'predicate.rs').read_text()
+        source=(HERE/'predicate.rs').read_text(encoding="utf-8")
         changes={
             'force_before_clock':('    let now = clock();\n',''),
             'skip_force':('!= 0 {','== 0 {'),
@@ -115,7 +115,7 @@ def main():
             check(source.count(old)==1,'mutation location '+name)
             changed=source.replace(old,new)
             if name=='force_before_clock': changed=changed.replace('    let start =','    let now = clock();\n    let start =')
-            (td/'predicate.rs').write_text(changed); (td/'tests.rs').write_text((HERE/'tests.rs').read_text())
+            (td/'predicate.rs').write_text(changed, encoding="utf-8"); (td/'tests.rs').write_text((HERE/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
             subprocess.run(options+['--test',str(td/'tests.rs'),'-o',str(td/'mutant')],check=True,capture_output=True)
             result=subprocess.run([str(td/'mutant'),'--test-threads=1'],capture_output=True)
             (rejected if result.returncode else undetected).append(name)
@@ -134,13 +134,13 @@ def main():
             target_mutations_rejected=len(mutants),rust_mutations_rejected=rejected,
             rust_mutations_undetected=undetected,contract_cases=584)
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
-        (HERE/'target-disassembly.txt').write_text(raw_text)
-        (HERE/'compiler-disassembly.txt').write_text(compiled_text)
+        (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+        (HERE/'target-disassembly.txt').write_text(raw_text, encoding="utf-8")
+        (HERE/'compiler-disassembly.txt').write_text(compiled_text, encoding="utf-8")
     else:
-        check(record==json.loads((HERE/'observations.json').read_text()),'saved observation mismatch')
-        check(raw_text==(HERE/'target-disassembly.txt').read_text(),'raw disassembly mismatch')
-        check(compiled_text==(HERE/'compiler-disassembly.txt').read_text(),'compiler disassembly mismatch')
+        check(record==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'saved observation mismatch')
+        check(raw_text==(HERE/'target-disassembly.txt').read_text(encoding="utf-8"),'raw disassembly mismatch')
+        check(compiled_text==(HERE/'compiler-disassembly.txt').read_text(encoding="utf-8"),'compiler disassembly mismatch')
     print(f"PASS: full target FDE {len(raw)} bytes; Rust {record['compiled']['length']} bytes; {record['comparison']}; no identity credit")
     print('Versions:',sys.version.split()[0],capstone.__version__,subprocess.check_output(['rustc','--version'],text=True).strip())
 if __name__=='__main__': main()
