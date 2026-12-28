@@ -78,3 +78,16 @@ After an independent review:
   settledOutcome 7 and settledQuestion 3      null      as #115 does for one that is open
   (RE-012-i11361-outcome-and-star-replies/observations.txt).
 - The runs above are of the tree with the changed comments of refused_writers.rs. No other Rust source was changed.
+
+After the merges with origin/main 890fa24b30 and d6aa309b71, tree 2ae08801ba. 2026-12-28, 08:24 to 08:34 UTC.
+
+$ halts.py and votes.py against halts.txt and votes.txt (on the merge with 890fa24b30; neither reads the Rust sources)
+same, both
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml -- --test-threads=4
+166 suites: 1325 passed, 8 failed, 2 ignored
+- block_actions::tests::state_clocks::only_the_canonical_classes_decode: fails on main too, whose ledgers.rs and test are those of this tree.
+- 2 tests of tests/observe_gossip.rs and 5 of tests/verify_gossip.rs: outside of Linux the tests of these files share 127.0.0.1 and its ports,
+  and four of them ran at once. One at a time (--test-threads=1) all pass: 4 and 13.
+The step for doc tests did not build in that run: the libc that the rustc wrapper adds on macOS was not on the path of rustdoc. With
+RUSTDOCFLAGS="-L dependency=<its folder>" the step passes. hl-node has no doc tests.
