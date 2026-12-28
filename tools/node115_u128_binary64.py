@@ -72,6 +72,8 @@ def verify():
     if len(mapped) != 1:
         raise ValueError('Ambiguous executable mapping')
     offset = mapped[0]['offset'] + START - mapped[0]['address']
+    if record['file_offset'] != offset:
+        raise ValueError('Migration record file_offset changed')
     body = data[offset:offset + END - START]
     if body != (PACKET / 'official-body.bin').read_bytes() or digest(body) != record['body_sha256']:
         raise ValueError('Full body correspondence changed')
