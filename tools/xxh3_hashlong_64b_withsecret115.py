@@ -452,7 +452,7 @@ def verify():
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
