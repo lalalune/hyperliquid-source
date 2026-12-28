@@ -13,7 +13,7 @@ from relnode import Node  # noqa: E402
 
 
 def main():
-    P.check(PACKET, json.loads((PACKET / "packet.json").read_text()))
+    P.check(PACKET, json.loads((PACKET / "packet.json").read_text(encoding="utf-8")))
     node = Node(); s = node.at
     rel = lambda at, n, d: at + n + struct.unpack_from("<i", s(at, n), d)[0]
     sdallocx = node.ptr[0x64df4a0]
