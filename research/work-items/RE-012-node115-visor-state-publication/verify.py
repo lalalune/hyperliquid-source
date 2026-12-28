@@ -131,8 +131,8 @@ def main():
     for name,data in [('records.json',json.dumps(packet,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n'),
                       ('cases.tsv',files)]:
         if args.write:
-            (HERE/name).write_text(data)
-        require((HERE/name).read_text()==data,f'drift {name}')
+            (HERE/name).write_text(data, encoding="utf-8")
+        require((HERE/name).read_text(encoding="utf-8")==data,f'drift {name}')
     print(json.dumps(info,sort_keys=True))
 
 
