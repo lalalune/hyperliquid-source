@@ -16,7 +16,7 @@ sha=lambda b:hashlib.sha256(b).hexdigest()
 def run(args,cwd=ROOT,**kw):return subprocess.run(args,cwd=cwd,text=True,capture_output=True,check=True,**kw)
 
 def main():
-    pins=json.loads((P/'inputs.json').read_text())
+    pins=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     for name,digest in pins['sources'].items():assert sha((ROOT/name).read_bytes())==digest,name
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==c.SHA115==pins['target_sha256']
     image=c.Image(data);leaf=d.Image(data)
@@ -128,8 +128,8 @@ def main():
         for name in ['lib.rs','envelope.rs']:shutil.copyfile(ROOT/'src/node115-read-precompile-result/src'/name,dest/name)
         for name in ['result_human.rs','result_hex.rs']:shutil.copyfile(ROOT/'src/evm/src'/name,dest/name)
         if label in mutants:
-            name,old,new=mutants[label];p=dest/name;s=p.read_text();assert s.count(old)==1;(dest/name).write_text(s.replace(old,new))
-        (dest/'human.rs').write_text('pub mod result_hex;\npub mod result_human;\n')
+            name,old,new=mutants[label];p=dest/name;s=p.read_text(encoding="utf-8");assert s.count(old)==1;(dest/name).write_text(s.replace(old,new), encoding="utf-8")
+        (dest/'human.rs').write_text('pub mod result_hex;\npub mod result_human;\n', encoding="utf-8")
         flags=['--edition=2021','-C','opt-level='+('0' if label=='debug' else '3'),'--remap-path-prefix',f'{dest}=/recovered']
         lib=dest/'libnode115_read_precompile_result.rlib'
         run(['rustc',*flags,'--crate-type=rlib','--crate-name=node115_read_precompile_result','lib.rs','-o',str(lib)],cwd=dest)
@@ -149,9 +149,9 @@ def main():
     assert wrong!=oracle((0,0,0,15,0,100))[0]
     for r in records:r['reached']=sum(i.address in normal for i in decoded[int(r['start'],16)])
     raw='\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for ins in decoded.values() for i in ins if i.mnemonic=='call')+'\n'
-    (W/'observations.txt').write_text(raw)
-    if (P/'observations.txt').exists():assert (P/'observations.txt').read_text()==raw
+    (W/'observations.txt').write_text(raw, encoding="utf-8")
+    if (P/'observations.txt').exists():assert (P/'observations.txt').read_text(encoding="utf-8")==raw
     records_out=[dict(case=case,capacity=int(row[0].split('\t')[0]),output_sha256=sha(bytes.fromhex(row[0].split('\t')[1])),events=row[1]) for case,row in zip(cases,rows)]
-    (W/'cases.json').write_text(json.dumps(records_out,indent=2)+'\n')
+    (W/'cases.json').write_text(json.dumps(records_out,indent=2)+'\n', encoding="utf-8")
     print(json.dumps(dict(target_sha256=c.SHA115,cases=len(cases),cases_sha256=sha(json.dumps(records_out,sort_keys=True).encode()),bodies=records,relocations=rels,builds=builds,target_corruption_rejected=True,compiler=run(['rustc','--version']).stdout.strip(),capstone=capstone.__version__),indent=2))
 if __name__=='__main__':main()
