@@ -809,6 +809,15 @@ def model_three_key_writes(key, joins):
             or any(type(offset) is not int or offset < 0
                    for offset in joins['simple_precheck_key_offsets'])):
         raise ValueError('key write joins must be exact bounded int')
+    spans = [(0, 2),
+             (joins['simple_precheck_flag_offset'],
+              joins['simple_precheck_flag_offset'] + 1)]
+    spans += [(offset, offset + 20)
+              for offset in joins['simple_precheck_key_offsets']]
+    if any(start < other_end and other_start < end
+           for i, (start, end) in enumerate(spans)
+           for other_start, other_end in spans[i + 1:]):
+        raise ValueError('key write joins must not overlap')
     writes = {0: joins['prepared_tag'].to_bytes(2, 'little'),
               joins['simple_precheck_flag_offset']: bytes([joins['simple_precheck_flag_value']])}
     for offset in joins['simple_precheck_key_offsets']:
