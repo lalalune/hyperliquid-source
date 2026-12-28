@@ -73,9 +73,16 @@ def load_segments(data):
 
 
 def va_bytes(data, segs, va, size):
+    if type(va) is not int or type(size) is not int or size < 0:
+        raise ValueError('va_bytes requires exact int va and size >= 0')
     for vaddr, offset, filesz in segs:
         if vaddr <= va and va + size <= vaddr + filesz:
-            return data[offset + (va - vaddr): offset + (va - vaddr) + size]
+            start = offset + (va - vaddr)
+            raw = data[start:start + size]
+            if start < 0 or len(raw) != size:
+                raise ValueError(
+                    'va %#x read of %d bytes overruns the file' % (va, size))
+            return raw
     raise ValueError('unmapped va %#x' % va)
 
 
