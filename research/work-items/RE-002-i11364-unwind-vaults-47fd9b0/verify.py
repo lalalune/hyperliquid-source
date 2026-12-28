@@ -112,10 +112,10 @@ def main():
     if args.objects:
         text = json.dumps(bind(args.objects), indent=1, sort_keys=True) + '\n'
         if args.write:
-            path.write_text(text)
-        unwind.require(path.read_text() == text, 'record.json differs from the build')
+            path.write_text(text, encoding="utf-8")
+        unwind.require(path.read_text(encoding="utf-8") == text, 'record.json differs from the build')
         print('OBJECTS PASS: the code is the registered body, the record is record.json')
-    rec = json.loads(path.read_text())
+    rec = json.loads(path.read_text(encoding="utf-8"))
     window()
     fde, lsda = check(target, rec)
     print(f'CHECK PASS: 0x{START:x} equal, FDE {fde} bytes, LSDA {lsda} bytes')
