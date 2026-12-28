@@ -142,7 +142,10 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     overflow = full > M64
     p = full & M64
     limit = (GUARD_BASE - align) & M64
-    if overflow or p > limit:
+    # align above GUARD_BASE wraps (GUARD_BASE - align) to a
+    # near-2**64 limit, so the guard compared p against a limit
+    # no request can exceed and let huge allocations through.
+    if overflow or align > GUARD_BASE or p > limit:
         struct.pack_into("<Q", out, 0, 1)
         struct.pack_into("<Q", out, 8, 0)
         return bytes(out), calls
