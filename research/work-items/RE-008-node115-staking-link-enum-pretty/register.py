@@ -25,15 +25,15 @@ def rows(doc):
 
 
 def main():
-    doc = json.loads((PACKET / "records.json").read_text())
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows(doc)}, separators=(",", ":")) + "\n")
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows(doc)}, separators=(",", ":")) + "\n", encoding="utf-8")
     reg = ROOT / "research/byte-windows.json"
-    d = json.loads(reg.read_text())
+    d = json.loads(reg.read_text(encoding="utf-8"))
     if SHARD not in d["shards"]:
         d["shards"].append(SHARD)
     for name in ("body.bin", "records.json"):
         d["evidence_sha256"][REL + "/" + name] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
-    reg.write_text(json.dumps(d, separators=(",", ":")) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":")) + "\n", encoding="utf-8")
     return 0
 
 
