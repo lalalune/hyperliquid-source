@@ -54,17 +54,17 @@ def normalized_excerpt(text):
 
 
 def main():
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     digest = records["artifact"]["sha256"]
     prov = json.loads((ROOT / "provenance" / "artifacts.json")
-                      .read_text())
+                      .read_text(encoding="utf-8"))
     match = any(digest in json.dumps(v) for v in prov.values()) \
         or digest in json.dumps(prov)
     check("artifact digest in provenance/artifacts.json", match, digest[:16])
 
     # 2. Manifest.
     manifest_ok = True
-    for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+    for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         want, name = line.split(None, 1)
@@ -83,7 +83,7 @@ def main():
             out = run(["objdump", "-d",
                        f"--start-address=0x{start:x}",
                        f"--stop-address=0x{stop:x}", "work/hl-node-115.bin"])
-            if normalized_excerpt(out.stdout) != normalized_excerpt((HERE / name).read_text()):
+            if normalized_excerpt(out.stdout) != normalized_excerpt((HERE / name).read_text(encoding="utf-8")):
                 regen_ok = False
                 print("  excerpt mismatch:", name)
         check("excerpts regenerate byte-for-byte", regen_ok)
@@ -91,7 +91,7 @@ def main():
         # 5. Three seeded random gate spots.
         lines = []
         for name, _, _ in export_excerpts.EXCERPTS:
-            for line in (HERE / name).read_text().splitlines():
+            for line in (HERE / name).read_text(encoding="utf-8").splitlines():
                 m = re.match(r"\s*([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$", line)
                 if m:
                     lines.append((int(m.group(1), 16), m.group(2).strip(),
@@ -131,15 +131,15 @@ def main():
         with redirect_stdout(io.StringIO()):
             census.main()
         census.HERE = saved
-        regen = (Path(tmp) / "registries.tsv").read_text()
+        regen = (Path(tmp) / "registries.tsv").read_text(encoding="utf-8")
         check("census reproduces registries.tsv",
-              regen == (HERE / "registries.tsv").read_text())
+              regen == (HERE / "registries.tsv").read_text(encoding="utf-8"))
 
     # 6. Parse-helper and serialize-case claims.
     parse_ok = True
     for option_type, helper in records["parse"]["helpers"].items():
         text = (HERE / f"parse-{helper['helper'][2:]}.objdump.txt") \
-            .read_text()
+            .read_text(encoding="utf-8")
         for needle in ["cmpq   $0x14,0x18(%rdi)", "_Hash_bytes", "memcmp"]:
             if needle not in text:
                 parse_ok = False
@@ -155,7 +155,7 @@ def main():
           parse_ok)
 
     ser_ok = True
-    fn = (HERE / "fn-60ba600.objdump.txt").read_text()
+    fn = (HERE / "fn-60ba600.objdump.txt").read_text(encoding="utf-8")
     for option_type, case in records["serialize"]["cases"].items():
         i = fn.find(case["case"][2:] + ":")
         seg = fn[i:i + 1500]
@@ -172,7 +172,7 @@ def main():
                   rel)
     check(".init_array slot 96 RELATIVE -> thunk 0x60c8710",
           m is not None and int(m.group(1), 16) == 0x60C8710)
-    thunk = (HERE / "init-thunk-60c8710.objdump.txt").read_text()
+    thunk = (HERE / "init-thunk-60c8710.objdump.txt").read_text(encoding="utf-8")
     check("thunk jumps to the initializer 0x60c78a0",
           "jmp    60c78a0" in thunk)
 
