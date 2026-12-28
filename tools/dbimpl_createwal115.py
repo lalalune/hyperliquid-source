@@ -680,14 +680,20 @@ def live_engine_check():
             state = DBState(dbname="db", wal_dir="",
                             fs=fs)
             s = create_wal(state, 7, 0, 1048576)
-            assert s.is_ok(), s
-            assert state.new_log[0] is not None
+            if not (s.is_ok()):
+                raise AssertionError(s)
+            if not (state.new_log[0] is not None):
+                raise AssertionError
             img = fs.image()
-            assert img == {"db/000007.log": b""}, img
+            if not (img == {"db/000007.log": b""}):
+                raise AssertionError(img)
             w = state.new_log[0]
-            assert w.params["perform_data_verification"] is False
-            assert w.params["buffered_data_with_checksum"] is False
-            assert w.params["recycle"] is False
+            if not (w.params["perform_data_verification"] is False):
+                raise AssertionError
+            if not (w.params["buffered_data_with_checksum"] is False):
+                raise AssertionError
+            if not (w.params["recycle"] is False):
+                raise AssertionError
             report["legs"].append({"leg": "new_wal", "ok": True})
         # Leg 2: recycle -- the old file is renamed to the new
         # name, its bytes preserved; the old name is gone.
@@ -699,21 +705,28 @@ def live_engine_check():
             old.write_bytes(b"old-wal-bytes")
             state = DBState(dbname="db", wal_dir="", fs=fs)
             s = create_wal(state, 9, 3, 0)
-            assert s.is_ok(), s
-            assert fs.image() == {"db/000009.log": b"old-wal-bytes"}
-            assert not old.exists()
+            if not (s.is_ok()):
+                raise AssertionError(s)
+            if not (fs.image() == {"db/000009.log": b"old-wal-bytes"}):
+                raise AssertionError
+            if not (not old.exists()):
+                raise AssertionError
             report["legs"].append({"leg": "recycle_rename", "ok": True})
         # Leg 3: empty wal_dir falls back to dbname.
         with tempfile.TemporaryDirectory() as root:
             fs = RealFS(root)
             state = DBState(dbname="mydb", wal_dir="wal", fs=fs)
             s = create_wal(state, 42, 0, 0)
-            assert s.is_ok(), s
-            assert fs.image() == {"wal/000042.log": b""}
+            if not (s.is_ok()):
+                raise AssertionError(s)
+            if not (fs.image() == {"wal/000042.log": b""}):
+                raise AssertionError
             state = DBState(dbname="mydb", wal_dir="", fs=fs)
             s = create_wal(state, 43, 0, 0)
-            assert s.is_ok(), s
-            assert fs.image()["mydb/000043.log"] == b""
+            if not (s.is_ok()):
+                raise AssertionError(s)
+            if not (fs.image()["mydb/000043.log"] == b""):
+                raise AssertionError
             report["legs"].append({"leg": "wal_dir_fallback",
                                   "ok": True})
         # Leg 4: NewWritableFile failure -- the status is
@@ -724,9 +737,12 @@ def live_engine_check():
                 "new_writable_file": IOStatus.io_error("disk full")})
             state = DBState(dbname="db", wal_dir="", fs=fs)
             s = create_wal(state, 5, 0, 0)
-            assert not s.is_ok() and s.code == 5, s
-            assert state.new_log[0] is None
-            assert fs.image() == {}
+            if not (not s.is_ok() and s.code == 5):
+                raise AssertionError(s)
+            if not (state.new_log[0] is None):
+                raise AssertionError
+            if not (fs.image() == {}):
+                raise AssertionError
             report["legs"].append({"leg": "create_failure", "ok": True})
         # Leg 5: reuse of a missing old log -- IOError, nothing
         # created, *new_log untouched.
@@ -734,9 +750,12 @@ def live_engine_check():
             fs = RealFS(root)
             state = DBState(dbname="db", wal_dir="", fs=fs)
             s = create_wal(state, 8, 3, 0)
-            assert not s.is_ok() and s.code == 5, s
-            assert state.new_log[0] is None
-            assert fs.image() == {}
+            if not (not s.is_ok() and s.code == 5):
+                raise AssertionError(s)
+            if not (state.new_log[0] is None):
+                raise AssertionError
+            if not (fs.image() == {}):
+                raise AssertionError
             report["legs"].append({"leg": "reuse_missing_old",
                                   "ok": True})
         # Leg 6: AddCompressionTypeRecord failure -- the status
@@ -750,12 +769,16 @@ def live_engine_check():
                                     IOStatus.io_error(
                                         "compression record failed")})
             s = create_wal(state, 11, 0, 0)
-            assert not s.is_ok() and s.code == 5, s
-            assert state.new_log[0] is not None
-            assert fs.image() == {"db/000011.log": b""}
-            assert not any(e.get("op") == "close_guard"
+            if not (not s.is_ok() and s.code == 5):
+                raise AssertionError(s)
+            if not (state.new_log[0] is not None):
+                raise AssertionError
+            if not (fs.image() == {"db/000011.log": b""}):
+                raise AssertionError
+            if not (not any(e.get("op") == "close_guard"
                            and e.get("taken")
-                           for e in state.trace)
+                           for e in state.trace)):
+                raise AssertionError
             report["legs"].append(
                 {"leg": "compression_record_failure", "ok": True})
         # Leg 7: 7-digit log numbers print in full; the
@@ -764,12 +787,15 @@ def live_engine_check():
             fs = RealFS(root)
             state = DBState(dbname="db", wal_dir="", fs=fs)
             s = create_wal(state, 1000001, 0, 4096)
-            assert s.is_ok(), s
-            assert fs.image() == {"db/1000001.log": b""}
+            if not (s.is_ok()):
+                raise AssertionError(s)
+            if not (fs.image() == {"db/1000001.log": b""}):
+                raise AssertionError
             handle_calls = [c for c in state.trace
                             if c["op"] == "set_preallocation_block_size"]
-            assert handle_calls == [
-                {"op": "set_preallocation_block_size", "size": 4096}]
+            if not (handle_calls == [
+                {"op": "set_preallocation_block_size", "size": 4096}]):
+                raise AssertionError
             report["legs"].append({"leg": "big_number", "ok": True})
         # Leg 8: checksum-handoff bit set -- both writer bools
         # follow it; recycle_log_file_num > 0 sets the
@@ -782,14 +808,21 @@ def live_engine_check():
                             recycle_log_file_num=3,
                             manual_wal_flush=True, wal_compression=1)
             s = create_wal(state, 12, 0, 0)
-            assert s.is_ok(), s
+            if not (s.is_ok()):
+                raise AssertionError(s)
             w = state.new_log[0]
-            assert w.params["perform_data_verification"] is True
-            assert w.params["buffered_data_with_checksum"] is True
-            assert w.params["recycle"] is True
-            assert w.params["manual_wal_flush"] is True
-            assert w.params["wal_compression"] == 1
-            assert fs.image() == {"db/000012.log": b""}
+            if not (w.params["perform_data_verification"] is True):
+                raise AssertionError
+            if not (w.params["buffered_data_with_checksum"] is True):
+                raise AssertionError
+            if not (w.params["recycle"] is True):
+                raise AssertionError
+            if not (w.params["manual_wal_flush"] is True):
+                raise AssertionError
+            if not (w.params["wal_compression"] == 1):
+                raise AssertionError
+            if not (fs.image() == {"db/000012.log": b""}):
+                raise AssertionError
             report["legs"].append({"leg": "writer_params", "ok": True})
         report["ok"] = True
     except Exception as exc:  # noqa: BLE001 - report, do not raise
