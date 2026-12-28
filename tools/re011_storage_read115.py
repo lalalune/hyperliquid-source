@@ -1146,7 +1146,7 @@ def records(image):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, help='directory for generated evidence')
     args = parser.parse_args(argv)
     data = TARGET.read_bytes()
