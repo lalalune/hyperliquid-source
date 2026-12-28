@@ -1,0 +1,158 @@
+RE-012 #3927 Linux x86-64 node #115 synchronous gossip reply. Offline.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Preflight a88b02be161, reply checks 289d42beebe64ece83bb22b4fec5e071d30f859b with this change
+Linux 7.3.10-5-omarchy x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B research/work-items/RE-012-i3927-rpc-reply/verify.py
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5a5dbc0 [410, 410] instructions, raw equal 317 of 1729, 19 references, unwind equal False
+{'cases': 928, 'target': {'reached': 388, 'bytes': 1657, 'unseen': [[1657, 1729]]}, 'model': {'reached': 388, 'bytes': 1664, 'unseen': [[1664, 1738]]}}
+30 fault cases, no unvisited instructions across both sets
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_rpc_reply_115.py test_storage_i3910_dec25_gossip_rpc_115.py test_node_runtime_gossip_dispatch_115.py test_gossip_rpc_request_115.py test_node115_gossip_cache_static.py test_node_runtime_relocation_audit_115.py
+
+[1/6] test_gossip_rpc_request_115.py
+test_exact_operands (test_gossip_rpc_request_115.ExactTypeControls.test_exact_operands) ... ok
+test_native_width_bounds (test_gossip_rpc_request_115.ExactTypeControls.test_native_width_bounds) ... ok
+test_exact_operands (test_gossip_rpc_request_115.ExactTypeControls_pr13328.test_exact_operands) ... ok
+test_frame_entries_exact (test_gossip_rpc_request_115.FrameEntryExactTypeControls.test_frame_entries_exact) ... ok
+test_render_requires_exact_nested_evidence (test_gossip_rpc_request_115.GossipRpcRequestRenderExactTest.test_render_requires_exact_nested_evidence) ... ok
+test_caller_store_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_caller_store_rejected) ... ok
+test_committed_packet_matches (test_gossip_rpc_request_115.GossipRpcRequestTests.test_committed_packet_matches) ... ok
+test_limit_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_limit_rejected) ... ok
+test_name_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_name_rejected) ... ok
+test_pending_tag_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_pending_tag_rejected) ... ok
+test_port_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_port_rejected) ... ok
+test_retry_count_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_retry_count_rejected) ... ok
+test_send_limit_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_send_limit_rejected) ... ok
+test_summary (test_gossip_rpc_request_115.GossipRpcRequestTests.test_summary) ... ok
+test_timeout_tag_rejected (test_gossip_rpc_request_115.GossipRpcRequestTests.test_timeout_tag_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.176s
+
+OK
+caller_loads=8 gossip_calls=3
+
+[2/6] test_node115_gossip_cache_static.py
+test_both_actual_unsigned_retention_branches_agree_at_boundaries (test_node115_gossip_cache_static.CacheStaticTests.test_both_actual_unsigned_retention_branches_agree_at_boundaries) ... ok
+test_four_complete115_bodies_and_fresh_source_location (test_node115_gossip_cache_static.CacheStaticTests.test_four_complete115_bodies_and_fresh_source_location) ... ok
+test_semantic_corruption_rejected_without_hash_shortcuts (test_node115_gossip_cache_static.CacheStaticTests.test_semantic_corruption_rejected_without_hash_shortcuts) ... ok
+test_wrong_artifact_rejected_before_parsing (test_node115_gossip_cache_static.CacheStaticTests.test_wrong_artifact_rejected_before_parsing) ... ok
+test_need_exact (test_node115_gossip_cache_static.NeedExactTests.test_need_exact) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.701s
+
+OK
+
+[3/6] test_node_runtime_gossip_dispatch_115.py
+test_address_family_and_handler_fields (test_node_runtime_gossip_dispatch_115.Dispatch.test_address_family_and_handler_fields) ... ok
+test_callback_table_swap_and_header_shift (test_node_runtime_gossip_dispatch_115.Dispatch.test_callback_table_swap_and_header_shift) ... ok
+test_registry_length_and_rejection_discriminants (test_node_runtime_gossip_dispatch_115.Dispatch.test_registry_length_and_rejection_discriminants) ... ok
+test_replay (test_node_runtime_gossip_dispatch_115.Dispatch.test_replay) ... ok
+test_timer_copies_and_flag_origin (test_node_runtime_gossip_dispatch_115.Dispatch.test_timer_copies_and_flag_origin) ... ok
+test_writer_aliases (test_node_runtime_gossip_dispatch_115.Dispatch.test_writer_aliases) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.637s
+
+OK
+
+[4/6] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.932s
+
+OK
+
+[5/6] test_node_runtime_rpc_reply_115.py
+test_all_schedules (test_node_runtime_rpc_reply_115.ReplyTests.test_all_schedules) ... ok
+test_boundaries_and_relocations (test_node_runtime_rpc_reply_115.ReplyTests.test_boundaries_and_relocations) ... ok
+test_missing_unwind_region (test_node_runtime_rpc_reply_115.ReplyTests.test_missing_unwind_region) ... ok
+test_target_boundaries_change_when_mutated (test_node_runtime_rpc_reply_115.ReplyTests.test_target_boundaries_change_when_mutated) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.021s
+
+OK
+
+[6/6] test_storage_i3910_dec25_gossip_rpc_115.py
+test_changed_body_is_rejected (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_changed_body_is_rejected) ... ok
+test_changed_literal_and_case_are_rejected (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_changed_literal_and_case_are_rejected) ... ok
+test_lockfile_has_no_registry_entry (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_lockfile_has_no_registry_entry) ... ok
+test_window_matches_and_controls_reject (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_window_matches_and_controls_reject) ... ok
+test_wrong_known_callee_is_rejected (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_wrong_known_callee_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.148s
+
+OK
+
+Isolated unittest discovery: 6 files attempted; 0 failed.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
