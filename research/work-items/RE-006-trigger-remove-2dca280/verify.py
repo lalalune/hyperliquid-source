@@ -45,7 +45,7 @@ def replace(text, orig, new):
 
 
 def build(upper, penalty=50):
-    allocator, main, roots, mymap = [p.read_text() for p in option.INPUTS]
+    allocator, main, roots, mymap = [p.read_text(encoding="utf-8") for p in option.INPUTS]
     first = '    pub ring: VecDeque<RingEntry>,\n'
     second = '    pub priorities: L1Map<PriorityKey, usize>,\n'
     roots = replace(roots, first + second, second + first)
@@ -61,7 +61,7 @@ def build(upper, penalty=50):
                     '\n            *self = Self::Small(rows);')
     roots = replace(roots, 'pub fn lremove(m: &mut L1Map<i64, Level>, k: &i64) -> Option<Level>',
                     'pub fn lremove(m: &mut L1Map<u64, Trigger>, k: &u64) -> Option<Trigger>')
-    roots += (HERE / 'row.rs').read_text()
+    roots += (HERE / 'row.rs').read_text(encoding="utf-8")
     if upper:
         mymap = replace(mymap, 'Self::Large(tree) => tree.remove(key),',
                         'Self::Large(tree) => remove_tree(tree, key),')
@@ -74,7 +74,7 @@ fn remove_tree<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: &K) -> Option<V> {
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
         for name, source in [('main', main), ('roots', roots), ('mymap', mymap)]:
-            (out / (name + '.rs')).write_text(source)
+            (out / (name + '.rs')).write_text(source, encoding="utf-8")
         flags = option.FLAGS + ['-Ccodegen-units=4']
         rlib = flags + ['-Cllvm-args=-inline-call-penalty=25', '-Crelocation-model=pie']
         subprocess.run(rlib + ['--crate-type=rlib', '--crate-name=foundation_map_replay', 'roots.rs'],
