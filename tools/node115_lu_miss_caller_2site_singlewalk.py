@@ -442,11 +442,11 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 1521", END - START == 1521)
-    prev = fdes[i - 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
     check("prev FDE 0x63d17e0..0x63d2a80",
           prev == (0x63D17E0, 0x63D2A80), str(prev))
     check("prev gap 0", START - prev[1] == 0)
-    nxt = fdes[i + 1]
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("next FDE 0x63d3080..0x63d379c",
           nxt == (0x63D3080, 0x63D379C), str(nxt))
     check("next padding 15", nxt[0] - END == 15)
