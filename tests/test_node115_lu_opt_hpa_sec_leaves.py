@@ -106,7 +106,7 @@ def main():
                  ["objdump", "-d",
                   "--start-address=%#x" % e["start"],
                   "--stop-address=%#x" % e["end"], BINARY],
-                 capture_output=True, text=True).stdout.splitlines())
+                 capture_output=True, text=True, check=True).stdout.splitlines())
              == strip_header(lines))
         test("strict recount %s" % e["name"],
              sum(1 for l in lines if STRICT.match(l)) ==
