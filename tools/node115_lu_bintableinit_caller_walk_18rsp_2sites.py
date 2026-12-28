@@ -14,6 +14,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -379,7 +398,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -522,7 +541,7 @@ def call_target(addr, data):
     off = toff(addr)
     if off + 5 > len(data) or data[off] != 0xE8:
         raise ValueError("call site is not a direct rel32 call: %#x" % addr)
-    rel = struct.unpack_from("<i", data, off + 1)[0]
+    rel = _unpack_from_strict("<i", data, off + 1)[0]
     return addr + 5 + rel
 
 
@@ -575,7 +594,7 @@ def parse_eh_frame(eh, base_off):
     while p < len(eh):
         if p + 4 > len(eh):
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", eh, p)[0]
+        length = _unpack_from_strict("<I", eh, p)[0]
         if length == 0:
             if any(eh[p:]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -585,7 +604,7 @@ def parse_eh_frame(eh, base_off):
         if length < 4 or p + 4 + length > len(eh):
             raise ValueError(".eh_frame record escapes the section")
         rec_end = p + 4 + length
-        cie_id = struct.unpack_from("<I", eh, p + 4)[0]
+        cie_id = _unpack_from_strict("<I", eh, p + 4)[0]
         if cie_id == 0:
             q = p + 8
             if q >= rec_end:
@@ -656,8 +675,8 @@ def parse_eh_frame(eh, base_off):
             if p + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             init = base_off + (p + 8) \
-                + struct.unpack_from("<i", eh, p + 8)[0]
-            rng = struct.unpack_from("<I", eh, p + 12)[0]
+                + _unpack_from_strict("<i", eh, p + 8)[0]
+            rng = _unpack_from_strict("<I", eh, p + 12)[0]
             _range_pair(init, init + rng, "FDE range")
             fdes.append((init, rng))
         p = rec_end
@@ -953,7 +972,7 @@ def main(argv=()):
     base = toff(WIN_START)
     for i in range(base, toff(WIN_END) - 4):
         if data[i] == 0xE8:
-            rel = struct.unpack_from("<i", data, i + 1)[0]
+            rel = _unpack_from_strict("<i", data, i + 1)[0]
             if (WIN_START + (i - base)) + 5 + rel == 0x63D9880:
                 hits.append(WIN_START + (i - base))
     check("raw e8 sites match objdump sites",
@@ -997,7 +1016,7 @@ def main(argv=()):
         tb = data[text_off:text_off + text_size]
         for j in range(len(tb) - 4):
             if tb[j] == 0xE8:
-                rel = struct.unpack_from("<i", tb, j + 1)[0]
+                rel = _unpack_from_strict("<i", tb, j + 1)[0]
                 va = text_va + j
                 if va + 5 + rel == 0x63D9880:
                     total += 1
@@ -1024,7 +1043,7 @@ def main(argv=()):
         dyn_total = rela_size // rela_entsize
         rel_total = 0
         for off in range(rela_off, rela_off + rela_size, rela_entsize):
-            _r_off, r_info, _add = struct.unpack_from("<QQq", data, off)
+            _r_off, r_info, _add = _unpack_from_strict("<QQq", data, off)
             if (r_info & 0xFFFFFFFF) == 8:  # R_X86_64_RELATIVE
                 rel_total += 1
         _plt_addr, _plt_off, plt_size, plt_entsize = sections[".rela.plt"]
