@@ -103,3 +103,34 @@ python -B tests/test_clearinghouse_clone_owner_115.py -v
 [Offline log](offline.log). The next comparison is the compiler's
 per-row control flow, particularly the transition between the two
 `moh` variants.
+
+## Repeated schemas and representation changes
+
+A separate six-row checkpoint starts with two identical Hip3 rows and
+ends with a third. Its three Main rows have 0, 64 and 65 recent open
+interest entries, with 0, 11 and 12 capped assets respectively. This is
+a synthetic ownership test. The reader and both generations produce
+the following shapes.
+
+| Main entries | Recent OI at row +0x380 | Storage at +0x388 | Cap set root at +0x3d0 |
+| ---: | --- | ---: | ---: |
+| 0 | empty | no allocation | no allocation |
+| 64 | contiguous | 1,024 bytes | 104 bytes |
+| 65 | tree | 288-byte root | 200-byte root |
+
+The compare at 0x5b4722c reads the word at +0x378. The high-bit
+sentinel takes the Main path through 0x5b4723f, where the next word
+selects the map representation. For the 65-entry case 0x5b47276
+calls 0x52165b0. Both clone generations follow that edge. Hip3 goes
+to 0x5b47283. Each of the three Hip3 rows has a separate 176-byte
+schema at +0x4a0, with distinct name and full-name storage.
+
+Substituting a sibling's identical name pointer in the first copy is
+invisible in the complete serialized file. The ownership check rejects
+it. After restoring the pointer, changing the first name from abc to
+xyz changes precisely that member in the whole-file comparison. The
+original schema names and the detached second file stay unchanged.
+The first Hip3 row has no universe allocation, so the old-source
+control targets its schema box. The 21-row case still tests the
+universe pointer. These paths establish the observed shapes for
+the fixtures only.

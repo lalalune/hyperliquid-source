@@ -50,6 +50,9 @@ def edges(im):
     for pc, opcode in ((0x5B45E45, "4d69f4"), (STEP, "4981c7"), (STORE, "4869db")):
         check(site(im, pc, 7) == bytes.fromhex(opcode) + struct.pack("<I", STRIDE), "row stride")
     check(site(im, 0x5B47044, 8) == bytes.fromhex("450fb6af09050000"), "leverage load")
+    call = site(im, 0x5B47276, 5)
+    check(call[0] == 0xE8 and 0x5B4727B + struct.unpack_from("<i", call, 1)[0] == 0x52165B0,
+          "recent OI tree clone")
     return field
 
 
@@ -87,9 +90,52 @@ def make():
     return keys, empty, single, o.mp.dump(full)
 
 
+def variants(mixed):
+    state = o.mp.load(mixed)
+    locus = state["exchange"]["locus"]
+    a, b = locus["cls"][:2]
+    rows = [b, b]
+    for recent, capped in ((0, 0), (64, 11), (65, 12)):
+        row = o.mp.load(o.mp.dump(a))
+        main = row["moh"]["Main"]
+        main.put("asset_to_recent_oi", [[i, i * 11] for i in range(1, recent + 1)])
+        main.put("assets_at_open_interest_cap", list(range(1, capped + 1)))
+        rows.append(row)
+    locus.put("cls", rows + [b])
+    return o.mp.dump(state)
+
+
+def check_shapes(w, base, heap):
+    # Row 2 has empty collections. Rows 3 and 4 cross two independent
+    # representation boundaries in the first Main map and the cap set.
+    for i, entries, map_bytes, set_bytes in ((2, 0, 0, 0), (3, 64, 1024, 104), (4, 65, 288, 200)):
+        row = base + STRIDE * i
+        check(w.q(row + 0x378) == 1 << 63, "Main variant")
+        check(w.q(row + 0x380) == (entries if entries <= 64 else 1 << 63), "recent OI tag")
+        check(w.q(row + 0x398) == entries, "recent OI length")
+        check(heap.get(w.q(row + 0x388), 0) == map_bytes, "recent OI storage")
+        check(heap.get(w.q(row + 0x3D0), 0) == set_bytes, "capped set root")
+    boxes, names = [], []
+    for i in (0, 1, 5):
+        row = base + STRIDE * i
+        check(w.q(row + 0x378) != 1 << 63, "Hip3 variant")
+        schema = w.q(row + 0x4A0)
+        check(heap.get(schema) == 176, "Hip3 schema box")
+        boxes.append(schema)
+        for off, expected in ((0, b"abc"), (24, b"abc def")):
+            data = w.q(schema + off + 8)
+            check(w.q(schema + off + 16) == len(expected), "Hip3 string length")
+            check(data in heap and w.b(data, len(expected)) == expected, "Hip3 schema text")
+            names.append(data)
+    check(len(set(boxes + names)) == 9, "shared Hip3 schema storage")
+    return boxes, names
+
+
 class Trace(o.live.Live):
     def step(self, ins):
         self.pc = ins.va
+        if ins.va in (0x5B47283, 0x5B4723F, 0x5B4739D, 0x5B4724C, 0x5B47276):
+            self.branches.append(ins.va)
         if ins.va == clearing.WRITE:
             self.in_cls = True
         if ins.va == clearing.WRITERS["compact"][1] + 5:
@@ -131,6 +177,7 @@ def replay(image, raw, count, field, keys, change=False):
     loaded = o.live.Loaded(image, raw)
     w = Trace(image, loaded, {0x5B47048: 8} if change else None)
     w.cursor, w.index, w.write_rows, w.writes = [], [], [], []
+    w.branches = []
     src, out = w.S + field, w.zero(24)
     ptr = w.q(src + 8)
     check(w.q(src + 16) == count, "row count")
@@ -184,10 +231,10 @@ def replay(image, raw, count, field, keys, change=False):
     w.memory.put_bytes(src, w.b(out, 24))
     actual, seen = write(dst, old, new)
     missing = set(new) - seen
-    blocks = {0: 0, 1: 42, 21: 808}[count]
+    blocks = {0: 0, 1: 42, 6: 172, 21: 808}[count]
     check(len(touched) == len(new) == blocks, "allocation count")
     check(all(new[p] == 52 for p in missing), "unread block size")
-    check(len(missing) == {0: 0, 1: 3, 21: 61}[count], "writer allocation coverage")
+    check(len(missing) == {0: 0, 1: 3, 6: 15, 21: 61}[count], "writer allocation coverage")
     visits = len(w.writes)
 
     # Some allocations are not needed for serialization. Clone again
@@ -207,16 +254,49 @@ def replay(image, raw, count, field, keys, change=False):
     again, visited = write(w.q(out2 + 8), old | new, fresh)
     check(again == actual and len(visited) == len(seen), "second detached write")
 
+    if count == 6:
+        # Compare both branch decisions per generation, including the tree helper call.
+        main = [0x5B4723F, 0x5B4739D]
+        path = [0x5B47283] * 2 + main * 2 + [0x5B4723F, 0x5B4724C, 0x5B47276, 0x5B47283]
+        check(w.branches == path * 2, "variant and map branches")
+        last = w.q(out2 + 8)
+        check_shapes(w, ptr, old)
+        boxes, names = check_shapes(w, dst, new)
+        check_shapes(w, last, fresh)
+
+        # Same name, different owner. Substitution is byte-invisible.
+        w.memory.put_bytes(src, w.b(out, 24))
+        w.words(boxes[0] + 8, names[2])
+        check(write(dst, old, new)[0] == raw, "alias should serialize identically")
+        try:
+            check_shapes(w, dst, new)
+        except ValueError as err:
+            check(str(err) == "shared Hip3 schema storage", "wrong alias failure")
+        else:
+            raise ValueError("sibling alias missed")
+        w.words(boxes[0] + 8, names[0])
+        w.memory.put_bytes(names[0], b"xyz")
+        expected = o.mp.load(raw)
+        expected["exchange"]["locus"]["cls"][0]["moh"]["Hip3"]["schema"].put("name", "xyz")
+        check(write(dst, old, new)[0] == o.mp.dump(expected), "sibling name changed")
+        w.memory.put_bytes(src, w.b(out2, 24))
+        check(write(last, old | new, fresh)[0] == raw, "second copy changed")
+        check_shapes(w, ptr, old)
+        print("Main 0/64/65 and cap sets 0/11/12, Hip3 sibling alias rejected, one name changed")
+
     if count:
         # Challenge the guard at the root and separately one pointer
         # deeper, after both complete writes have succeeded.
         if change:
             w.memory.put_bytes(src, original)
         else:
-            alias = w.q(ptr + 8)
-            check(alias in old and w.q(dst + 8) in new, "nested alias input")
+            # The first Hip3 row has an empty universe. Challenge its
+            # schema box instead of the Main row's universe buffer.
+            offset = 0x4A0 if count == 6 else 8
+            alias = w.q(ptr + offset)
+            check(alias in old and w.q(dst + offset) in new, "nested alias input")
             w.memory.put_bytes(src, w.b(out, 24))
-            w.words(dst + 8, alias)
+            w.words(dst + offset, alias)
         try:
             write(ptr if change else dst, old, {})
         except SourceRead as exc:
@@ -258,6 +338,7 @@ def report():
     keys, empty, single, mixed = make()
     replay(image, empty, 0, field, keys)
     replay(image, single, 1, field, keys, True)
+    replay(image, variants(mixed), 6, field, keys)
     lines = replay(image, mixed, 21, field, keys)
     check(len(lines) == 19, "read spans")
     return ("member\toffset\twriter_call\tsample_read\tbytes\treading_pc\n" + "\n".join(lines) + "\n").encode()
