@@ -1587,9 +1587,15 @@ def main(argv=()):
     # The optional HL_PRIORS_CACHE must track edits to local claims
     # even when they preserve both path and file length.
     cand = sorted(prior_corpus.paths(ROOT, os.path.join('*', 'records.json')))
+    # Exclude this packet's own records.json by exact parent-directory
+    # name, not by substring: `SLUG not in normpath(d)` also dropped
+    # every prior whose slug merely contains SLUG (e.g. <SLUG>-extra)
+    # -- and every prior at all when the checkout path contains SLUG --
+    # blinding the disjointness scan below. Canonical candidates (own
+    # packet excluded, ordinary priors kept) are unchanged.
     cand = [os.path.normpath(d) for d in cand
-            if SLUG not in os.path.normpath(d)
-            and os.path.normpath(PACKET) not in os.path.normpath(d)]
+            if os.path.basename(os.path.dirname(
+                os.path.normpath(d))) != SLUG]
 
     def fingerprint(path, raw):
         return [os.path.relpath(path, os.path.dirname(ROOT)),
