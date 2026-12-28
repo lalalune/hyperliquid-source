@@ -453,14 +453,26 @@ def _exact_section_rows(rows):
 
 def _exact_tsv(headers, rows):
     if type(headers) not in (list, tuple) or not headers \
-            or any(type(h) is not str for h in headers):
+            or any(type(h) is not str or not h for h in headers) \
+            or len(set(headers)) != len(headers):
+        raise ValueError('invalid TSV header')
+    # A tab/CR/LF inside a header or cell is csv-quoted on the
+    # way out, but a TSV reader splitting on those bytes sees
+    # columns/rows the evidence never had; a lone surrogate
+    # cannot encode as UTF-8 at all. Refuse both shapes here.
+    def _cell_ok(cell):
+        return type(cell) is int or not any(
+            ch in '\t\r\n' or 0xD800 <= ord(ch) <= 0xDFFF
+            for ch in cell)
+    if any(not _cell_ok(h) for h in headers):
         raise ValueError('invalid TSV header')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid TSV rows')
     for row in rows:
         if type(row) not in (list, tuple) or len(row) != len(headers):
             raise ValueError('invalid TSV rows')
-        if any(type(cell) not in (str, int) for cell in row):
+        if any(type(cell) not in (str, int) or not _cell_ok(cell)
+               for cell in row):
             raise ValueError('invalid TSV rows')
     return rows
 
