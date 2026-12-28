@@ -25,6 +25,14 @@ addresses, jump-table entries, branch and call targets, relocation values
 and strings. The captured binary is not executed. objdump and readelf are
 not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -199,7 +207,7 @@ def relative_relocations(data):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -207,7 +215,7 @@ def pin_check(data):
 def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
-        if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+        if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
         out[hex(site)] = hex(target)
     return out
@@ -241,7 +249,7 @@ def slots(data):
 
 
 def branch(data, site, op, length, jmp, error):
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op):
+    if read_va(data, site, len(op) // 2) != strict_fromhex(op):
         return False
     got = rel_target(data, site, length)
     if jmp is None:
@@ -254,7 +262,7 @@ def zero_rejected(data):
     for marker, (arm, test_site, test, br, op, length, jmp, error) in ZERO_TESTS.items():
         if table(data, MARKER_TABLE, marker - 0xc0) != arm:
             raise ValueError(f'marker {marker:#x} does not go to {arm:#x}')
-        if read_va(data, test_site, len(test) // 2) != bytes.fromhex(test):
+        if read_va(data, test_site, len(test) // 2) != strict_fromhex(test):
             raise ValueError(f'marker {marker:#x}: zero test changed at {test_site:#x}')
         if not branch(data, br, op, length, jmp, error):
             raise ValueError(f'marker {marker:#x}: zero does not reach the error {error:#x}')
@@ -271,13 +279,13 @@ def zero_rejected(data):
     test_site, test, br, jmp, error = FIXINT
     if read_va(data, 0x3486230, 3) != bytes.fromhex('4585c0'):
         raise ValueError('positive fixint path changed')
-    if read_va(data, test_site, 2) != bytes.fromhex(test) or read_va(data, br, 2) != b'\x0f\x85':
+    if read_va(data, test_site, 2) != strict_fromhex(test) or read_va(data, br, 2) != b'\x0f\x85':
         raise ValueError('positive fixint zero test changed')
     if read_va(data, jmp, 1) != b'\xe9' or rel_target(data, jmp, 5) != error:
         raise ValueError('positive fixint 0 does not reach the error')
     out['fixint'] = {'arm': '0x3486230', 'error': hex(error)}
     for error, (site, raw, meaning) in ERROR_TAGS.items():
-        if read_va(data, site, len(raw) // 2) != bytes.fromhex(raw):
+        if read_va(data, site, len(raw) // 2) != strict_fromhex(raw):
             raise ValueError(f'error entry {site:#x} ({meaning}) changed')
     return out
 
