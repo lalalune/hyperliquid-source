@@ -54,6 +54,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SLUG = "RE-001-node115-lu-giveback-drivers"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1446,7 +1466,7 @@ def _hex_exhibit(raw, name, lo, hi):
             or (len(lines) > 1 and len(lines[-1]) == 32
                 and (hi - lo) * 2 % 32 != 0):
         raise ValueError("%s wrapping is not exact" % what)
-    claimed = bytes.fromhex("".join(lines))
+    claimed = _fromhex_strict("".join(lines))
     if len(claimed) != hi - lo:
         raise ValueError("%s length is not exact" % what)
     return claimed
@@ -1969,7 +1989,7 @@ def main():
 
         # key flag-store bytes (post-call +0x13 writes)
         for site, hx in KEY_BYTES.items():
-            want = bytes.fromhex(hx)
+            want = _fromhex_strict(hx)
             off = _va_offset(sections, site, len(want), 0x1000,
                              "flag store")
             got = data[off:off + len(want)]
