@@ -102,8 +102,8 @@ mutations=[
 ]
 for name,old,new in mutations:
     folder=W/name;folder.mkdir(exist_ok=True)
-    text=source.read_text();assert old in text,(name,old)
-    (folder/'recovery.rs').write_text(text.replace(old,new))
+    text=source.read_text(encoding="utf-8");assert old in text,(name,old)
+    (folder/'recovery.rs').write_text(text.replace(old,new), encoding="utf-8")
     shutil.copyfile(P/'check.rs',folder/'check.rs')
     binary=folder/'check'
     run(['rustc','--edition=2021','-O',str(folder/'check.rs'),'-o',str(binary)])
@@ -122,14 +122,14 @@ report={'target_sha256':sha(raw),'target_start':hex(start),'target_end':hex(end)
  'source_relocations':relocations,'target_semantic_facts':len(facts),
  'target_instruction_mutations_rejected':len(facts),'source_mutations_rejected':[m[0] for m in mutations],
  'test_output':outputs}
-(W/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-(W/'target.hex').write_text(body.hex()+'\n')
-(W/'compiler.hex').write_text(compiled.hex()+'\n')
+(W/'report.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+(W/'target.hex').write_text(body.hex()+'\n', encoding="utf-8")
+(W/'compiler.hex').write_text(compiled.hex()+'\n', encoding="utf-8")
 # Compact original observations, with original bytes and no trailing spaces.
 selected=set(facts)|{i.address for i in instructions if i.mnemonic=='call'}
 lines=[f'{i.address:08x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()
        for i in instructions+[xref] if i.address in selected or i.address==xref.address]
-(W/'observations.tsv').write_text('\n'.join(lines)+'\n')
+(W/'observations.tsv').write_text('\n'.join(lines)+'\n', encoding="utf-8")
 print(outputs[0]+' at opt-level 0 and 3')
 print(f'{len(facts)} target fact corruptions and {len(mutations)} compiled source controls rejected')
 print(f'complete extent mismatch: target {len(body)} bytes, Rust {len(compiled)} bytes; zero identity credit')
