@@ -20,6 +20,8 @@ import verify_packets  # noqa: E402
 
 class TestFoundationCoreLogicWave2115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-core-logic-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/ext/Cargo.toml', 'harness/ext/src/lib.rs', 'records.json', 'verify.py'])
         rows = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertEqual(len(rows), 10)
         for want, rel in rows:
