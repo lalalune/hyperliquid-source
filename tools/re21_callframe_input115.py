@@ -10,6 +10,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
@@ -321,7 +340,7 @@ def relative_branch(data, sec, va):
     else:
         raise ValueError('unsupported relative branch at ' + hex(va))
     raw = read_va(data, sec, va, size, True)
-    return raw, va + size + struct.unpack_from(fmt, raw, disp_off)[0]
+    return raw, va + size + _unpack_from_strict(fmt, raw, disp_off)[0]
 
 
 def indirect_slot(data, sec, va):
@@ -347,7 +366,7 @@ def relocation_rows(data, sec, requests):
         raise ValueError('duplicate relocation request')
     hits = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
-        va, info, addend = struct.unpack_from('<QQq', data, off)
+        va, info, addend = _unpack_from_strict('<QQq', data, off)
         if va in wanted:
             if va in hits:
                 raise ValueError('ambiguous relocation')
@@ -361,7 +380,7 @@ def relocation_rows(data, sec, requests):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(sec) or sec[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         dynstr = sec[_sh_link]
@@ -383,7 +402,7 @@ def relocation_rows(data, sec, requests):
             symoff = dynsym['offset'] + symidx * 24
             if symoff + 24 > dynsym['offset'] + dynsym['size']:
                 raise ValueError('dynamic symbol outside section')
-            name = struct.unpack_from('<I', data, symoff)[0]
+            name = _unpack_from_strict('<I', data, symoff)[0]
             if name >= dynstr['size']:
                 raise ValueError('dynamic symbol name outside section')
             nameoff = dynstr['offset'] + name
@@ -732,7 +751,7 @@ def generate(data, out):
         if label.startswith('schedule_'):
             raw = bytes.fromhex(expected)
             imm_offset = 7 if label == 'schedule_stipend' else 4
-            immediate = struct.unpack_from('<i', raw, imm_offset)[0]
+            immediate = _unpack_from_strict('<i', raw, imm_offset)[0]
             _, off = file_offset(sec, va + imm_offset, 4, True)
             literal_rows.append([label, hex(va + imm_offset), hex(off),
                                  raw[imm_offset:imm_offset + 4].hex(), str(immediate)])
