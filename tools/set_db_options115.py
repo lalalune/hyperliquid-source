@@ -106,6 +106,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -1769,14 +1770,14 @@ def _engine_calls(data, secs):
                          got == count, got))
         legs.append(("%s endbr64 x%d"
                      % (label, 16 if label == "main" else 0),
-                     dis.count("endbr64") ==
+                     len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis)) ==
                      (16 if label == "main" else 0),
-                     dis.count("endbr64")))
+                     len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis))))
         legs.append(("%s canary refs %%fs:0x28 x%d"
                      % (label, 2 if label == "main" else 1),
-                     dis.count("%fs:0x28") ==
+                     len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis)) ==
                      (2 if label == "main" else 1),
-                     dis.count("%fs:0x28")))
+                     len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis))))
     return legs
 
 
@@ -1829,27 +1830,27 @@ def _field_cmps(data, secs):
         ("OptimizeForCompactionTableRead slot 0x1b0",
          "call   *0x1b0(%rax)" in dis),
         ("message file lea 0x4451b9 x4",
-         dis.count("# 4451b9") == 4, dis.count("# 4451b9")),
+         len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4451b9(?![0-9a-fA-F])", dis)) == 4, len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4451b9(?![0-9a-fA-F])", dis))),
         ("empty-input msg lea 0x43b417",
-         "# 43b417" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 43b417(?![0-9a-fA-F])", dis) is not None)),
         ("log-empty-input fmt lea 0x95ec48",
-         "# 95ec48" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 95ec48(?![0-9a-fA-F])", dis) is not None)),
         ("log-not-changed fmt lea 0x95f650",
-         "# 95f650" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 95f650(?![0-9a-fA-F])", dis) is not None)),
         ("log-purge-wal fmt lea 0x960198",
-         "# 960198" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 960198(?![0-9a-fA-F])", dis) is not None)),
         ("log-inputs fmt lea 0x964798",
-         "# 964798" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 964798(?![0-9a-fA-F])", dis) is not None)),
         ("log-input-entry fmt lea 0x43f81d",
-         "# 43f81d" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 43f81d(?![0-9a-fA-F])", dis) is not None)),
         ("log-succeeded fmt lea 0x9669a8",
-         "# 9669a8" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 9669a8(?![0-9a-fA-F])", dis) is not None)),
         ("ioerror-persist msg lea 0x967de8",
-         "# 967de8" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 967de8(?![0-9a-fA-F])", dis) is not None)),
         ("log-persist fmt lea 0x957910",
-         "# 957910" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 957910(?![0-9a-fA-F])", dis) is not None)),
         ("log-failed fmt lea 0x431ff4",
-         "# 431ff4" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 431ff4(?![0-9a-fA-F])", dis) is not None)),
     ]
     for name, ok, *rest in checks:
         legs.append((name, ok, rest[0] if rest else None))
