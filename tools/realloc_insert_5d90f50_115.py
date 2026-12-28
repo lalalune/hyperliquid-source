@@ -105,7 +105,10 @@ def insert_grow(elements, index, value, old_begin_null=True):
     # keys as the elements, bytes spell their byte values, a
     # set spells an unordered range, and a generator died raw
     # on len(). Refuse anything but an exact list/tuple.
-    if type(elements) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(elements) is not list and type(elements) is not tuple:
         raise ReallocInsertError("elements must be an exact list/tuple")
     # Exact index only: an int subclass can lie through its
     # comparisons/slicing about the insert position.
