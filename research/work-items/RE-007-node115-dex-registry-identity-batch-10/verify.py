@@ -70,7 +70,7 @@ def reached(t, objdir, plan):
 
 
 def write(objdir):
-    plan = json.loads((HERE / 'plan.json').read_text())
+    plan = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
     t = census.Target()
     link = reached(t, objdir, plan)
     check, attribute, current = census.operand_check, census.attribution, []
@@ -87,14 +87,14 @@ def write(objdir):
     census.operand_check, census.attribution = operand_check, attribution
     census.write(objdir)
     census.operand_check, census.attribution = check, attribute
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     by = {}
     for (a, _), where in link.items():
         by.setdefault(a, where)
     for w in doc['windows']:
         if w['component'] == 'dex-registry' and w['start'] in by:
             w['called_from'] = by[w['start']]
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
