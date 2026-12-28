@@ -25,6 +25,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -595,7 +614,7 @@ def family_scan(image, recs):
         got = set()
         for o in range(len(body) - 6):
             if body[o] in (0x33, 0x31, 0x3b) and body[o + 1] & 0xc7 == 0x05:
-                tgt = r['start'] + o + 6 + struct.unpack_from('<i', body, o + 2)[0]
+                tgt = r['start'] + o + 6 + _unpack_from_strict('<i', body, o + 2)[0]
                 try:
                     word = image.read(tgt, 4)
                 except Reject:
