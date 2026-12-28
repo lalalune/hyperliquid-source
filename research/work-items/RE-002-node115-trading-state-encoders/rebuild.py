@@ -35,8 +35,8 @@ FIRST_PARTY_CODE_BYTES = 256
 SLUG = 'trading-state-encode'
 LABEL = 'trading state'
 STYLE = dict(separators=(',', ':'))
-SCOPE = {int(start, 16): int(end, 16) for start, end in map(str.split, (HERE / 'scope.txt').read_text().splitlines())}
-COMPONENTS = json.loads((HERE / 'components.json').read_text())
+SCOPE = {int(start, 16): int(end, 16) for start, end in map(str.split, (HERE / 'scope.txt').read_text(encoding="utf-8").splitlines())}
+COMPONENTS = json.loads((HERE / 'components.json').read_text(encoding="utf-8"))
 base.CRATE = CRATE
 OTHER = ('vec_deque..iter..Iter', 'VecDeque$LT$T$C$A$GT$$u20$as$u20$core..cmp..PartialEq', 'ops..function..FnMut', 'defaults10is_default')
 
@@ -252,16 +252,16 @@ def windows(image, stored):
 
 def register(image, stored):
     rows = windows(image, stored)
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n', encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     index = json.loads(text)
     style = dict(indent=2) if text.startswith("{\n") else STYLE  # keep the format the index has
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('bodies.bin', 'comparison.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, **style) + '\n')
+    path.write_text(json.dumps(index, **style) + '\n', encoding="utf-8")
     return len(rows), sum(w['end'] - w['start'] for w in rows)
 
 
@@ -279,11 +279,11 @@ def main():
             r['types'] = names[r['start']]
         text = json.dumps(dict(target_sha256=base.SHA, records=found), separators=(',', ':')) + '\n'
         if args.write:
-            document.write_text(text)
+            document.write_text(text, encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
-    stored, data = json.loads(document.read_text())['records'], bodies.read_bytes()
+            require(document.read_text(encoding="utf-8") == text and bodies.read_bytes() == data, 'build differs from stored result')
+    stored, data = json.loads(document.read_text(encoding="utf-8"))['records'], bodies.read_bytes()
     print(json.dumps(measure(image, stored, data)))
     print('rejected controls:', json.dumps(controls(image, stored, data)))
     if args.write:
