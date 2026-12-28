@@ -154,8 +154,8 @@ def main():
     blob = json.dumps(dict(target_sha256=u.SHA256, records=items), indent=2) + '\n'
     result = HERE / 'frames.json'
     if args.write:
-        result.write_text(blob)
-    require(result.read_text() == blob, 'record drift')
+        result.write_text(blob, encoding="utf-8")
+    require(result.read_text(encoding="utf-8") == blob, 'record drift')
     print('bytes', sum(i['common']['range'] for i in items), 'sites', sum(len(i['sites']) for i in items))
 
 
