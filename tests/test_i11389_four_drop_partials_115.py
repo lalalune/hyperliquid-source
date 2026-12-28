@@ -28,6 +28,8 @@ def _load_verifier():
 class TestI11389FourDropPartials115(unittest.TestCase):
     def test_manifest_digests(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-four-drop-partials/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'src/allocator.rs', 'src/codec.rs', 'src/evm.rs', 'src/h2conn.rs', 'src/signed7702.rs', 'verify.py'])
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
