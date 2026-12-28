@@ -12,6 +12,17 @@ all caller-saved registers).  Every case is compared with the pure-Python layout
 the exact symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.
 Role names (state value, hash block, materializer) are inferences, not proven by any string.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -1013,7 +1024,7 @@ class Machine:
             self.zf = a == 0
             self.cf = self.of = None
             if a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                self.set_reg(f["reg"], size, strict_bit_length((a)) - 1, f)
         elif op == 0x0feb:  # por
             if not f["p66"]:
                 fail(f"unsupported 0feb form at {va:#x}")
