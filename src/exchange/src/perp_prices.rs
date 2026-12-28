@@ -34,6 +34,8 @@ use std::{collections::BTreeMap, time::Duration};
 /// What the clearinghouse keeps of its prices besides the prices themselves.
 #[derive(Clone, Debug, Default)]
 pub struct PerpPriceState {
+    /// Main clearinghouse +0x1a0. Common and per-key changes from TT.
+    pub reference: crate::global_actions::ReferenceOracleSettings,
     /// `(+0x08, +0x10)` of the three price slots of an asset row: the price at the start of the
     /// day and the time of the last write.
     pub slots: BTreeMap<PerpAsset, [(u64, [u32; 3]); 3]>,

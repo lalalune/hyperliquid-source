@@ -17,6 +17,8 @@ use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 
 mod quote_flags;
+mod reference_oracle;
+pub use reference_oracle::ReferenceOracleSettings;
 
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 const MAX_SECONDS: u64 = 172_800;
@@ -491,6 +493,7 @@ impl Exchange {
             V::AA(v) => settings.hip3_no_cross = v,
             V::CC(v) => settings.dex_abstraction_enabled = v,
             V::KK(v) => self.outcome.flagged = v,
+            V::TT(ref vote) => self.main_for_vote()?.apply_reference_settings(vote)?,
             V::UU(ref change) => settings.outcome_constants.apply(change)?,
             V::VV(v) => settings.upper_vv = v,
             V::jjj(v) => settings.tde = v,
