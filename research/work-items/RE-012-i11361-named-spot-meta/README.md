@@ -153,3 +153,50 @@ unshare -Urn bash -ec 'ip link set lo up
 This checks stored history on synthetic states. Live accrual, retention,
 synchronization and general service readiness remain open. No acceptance
 gate change.
+
+## Gossip auction status from the named tracker
+
+The consumer of spot precision at 0x2a57250 also needs state that
+predates the first admitted block. It reads the optional auction vector
+in Exchange field 53, `pt.gpa`. A fresh directory has no such vector.
+A directory reopened from a file can have a present vector even when
+no supported action creates one. The original handler returned null for
+both. In the present empty case the #115 response is `[[],[]]`.
+
+[auction.py](auction.py) checks both calls to the field writer 0x5676590.
+The argument starts at +0x3858 in the compact form and +0x43c8 in the
+expanded form. The writer takes the vector at +0x88, giving +0x38e0
+and +0x4450. The timed and untimed reads both compare the first word
+at +0x4450. The full read spans 0x2a57250..0x2a58032. Both paths
+call 0x2f055b0 and use the quote at 0x3be5790 for populated rows.
+Tag 53 selects arm 51, which calls 0x2f003b0.
+
+* The addresses come from the previous winners at +0x45 within the
+  80-byte rows. Switching the scalar load to +0x40 in the interpreter
+  gives the swapped input's response on both paths. The five-row case
+  reaches the four-row copy and the tail and preserves slot order.
+* At 678,499,999 ns the second quote is 32.20677999. At 678,500,000 ns
+  it is 32.10678999. The settled first row has an end price and no
+  current quote. Moving the auction start into the future hides the
+  current quote on the unpaid row as well.
+* The [Rust handler](../../../src/hl-node/src/state_start/gossip_auction.rs)
+  retains the immutable slots and token units in the same digest-checked
+  cache as the other spot replies. It calls the existing bid quote with
+  the engine clock and its sub-millisecond remainder on each read.
+  An empty block advances the fixture to 800 ms. The HTTP reply changes
+  to 20.00799999 and matches again after a restart.
+
+The synthetic fixture originally has token indices 9 and 5 for only
+two tokens. The [12 interpreted replies](auctions.tsv) use indices
+0 and 1. The Rust regression separately checks local refusals for a
+missing token and a bucket whose product overflows. These two local
+errors are outside the target comparison. The interpreter models the
+clock and the uncontended release. Bidding, changes of the stored
+winner, contention and the synchronized node remain unproved.
+
+Run the same offline integration command above and this additional
+replay from the repository root.
+
+```sh
+unshare -Urn python3 -B research/work-items/RE-012-i11361-named-spot-meta/auction.py
+```

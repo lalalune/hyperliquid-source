@@ -832,3 +832,95 @@ fn named_interest_history_survives_restart_and_preserves_absence() {
         server.stop();
     }
 }
+
+#[test]
+fn named_gossip_auctions_follow_the_block_clock_after_restart() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use std::sync::{Arc, RwLock};
+
+    const REPLIES: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-named-spot-meta/auctions.tsv"
+    );
+    let expected = |case: &str| REPLIES.lines().filter_map(|s| s.split_once('\t'))
+        .find_map(|(key, body)| (key == case).then_some(body)).unwrap();
+    for case in ["empty", "nil", "rows", "active", "swap", "future", "five", "before-half",
+                 "at-half", "precision", "missing-token", "overflow", "advance"] {
+        let dir = Dir::new(&format!("gossip-auction-{case}"));
+        let mut state = decode_named_checkpoint(ORDERS).unwrap();
+        let auctions = &mut state.priority_tracker.gpa;
+        let rows = auctions.as_mut().unwrap();
+        for (i, row) in rows.iter_mut().enumerate() {
+            let a = &mut row.auction.0;
+            a.token = i as u64;
+            if case != "rows" {
+                a.bucket_guard.bucket_millis = 1000.try_into().unwrap();
+                a.bucket_guard.last_bucket = 1_704_164_645 + u64::from(case == "future");
+                a.start_gas_wei = 5_000_000_000 * (1 + i as u64);
+                a.min_gas = 1_000_000;
+            }
+            if case == "swap" {
+                std::mem::swap(&mut row.pw, &mut row.cw);
+            }
+        }
+        match case {
+            "nil" => *auctions = None,
+            "empty" => rows.clear(),
+            "five" => {
+                rows.extend_from_within(..);
+                rows.push(rows[0].clone());
+            }
+            "before-half" => state.locus.ctx.time.nanos = 678_499_999,
+            "at-half" => state.locus.ctx.time.nanos = 678_500_000,
+            "precision" => state.locus.scl.meta.token_infos[1].spec.wei_decimals.0 = 6,
+            "missing-token" => rows[1].auction.0.token = 2,
+            "overflow" => rows[0].auction.0.bucket_guard.last_bucket = u64::MAX,
+            "advance" => {
+                // Admit an empty block with no unrelated deadlines in this fixture.
+                set(&mut state, 13, Scalar::None);
+                state.locus.ctx.hardfork.version = 1;
+                state.maps.user_to_scheduled_cancel.as_mut().unwrap().clear();
+                let guard = state.guards.bucket.iter_mut().flatten()
+                    .find(|g| g.bucket_millis.get() == 10_000_000_000_000).unwrap();
+                guard.bucket_millis = 1.try_into().unwrap();
+            }
+            _ => {}
+        }
+        dir.file(&state.encode().unwrap());
+        drop(dir.open().unwrap());
+        let engine = Arc::new(RwLock::new(dir.open().unwrap()));
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(engine.clone(), config).unwrap();
+        let request = || http_post(server.local_addr(), "/info", r#"{"type":"gossipPriorityAuctionStatus"}"#).unwrap();
+        let reply = request();
+        if matches!(case, "missing-token" | "overflow") {
+            assert_eq!(reply.status_code, 500, "{case}");
+        } else {
+            assert_eq!(reply.status_code, 200, "{case}");
+            let key = if case == "advance" { "active" } else { case };
+            assert_eq!(reply.body, expected(key), "{case}");
+        }
+        if case == "advance" {
+            let mut live = engine.write().unwrap();
+            run(&mut live, 1_704_164_645_800, &[]).unwrap();
+            live.persist_checkpoint().unwrap();
+            drop(live);
+            let later = request();
+            assert_eq!(later.status_code, 200);
+            assert_ne!(reply.body, later.body);
+            assert_eq!(later.body, expected("later"));
+        }
+        server.stop();
+        if case == "advance" {
+            drop(engine);
+            let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open().unwrap())), config).unwrap();
+            let later = http_post(server.local_addr(), "/info", r#"{"type":"gossipPriorityAuctionStatus"}"#).unwrap();
+            assert_eq!(later.status_code, 200);
+            assert_eq!(later.body, expected("later"));
+            server.stop();
+        }
+    }
+}

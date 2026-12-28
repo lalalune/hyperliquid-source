@@ -712,6 +712,7 @@ pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> R
 }
 
 mod spot_meta;
+pub(crate) mod gossip_auction;
 
 struct InterestHistory {
     wei_decimals: u8,
@@ -724,6 +725,7 @@ struct InterestHistory {
 pub(crate) struct NamedSpot {
     metadata: Result<[String; 2], String>,
     histories: BTreeMap<u64, InterestHistory>,
+    auctions: gossip_auction::Auctions,
 }
 
 fn named_spot(engine: &NodeEngine) -> Result<&NamedSpot, String> {
@@ -739,6 +741,7 @@ fn named_spot(engine: &NodeEngine) -> Result<&NamedSpot, String> {
             let detailed = spot_meta::snapshot(&state, true)?;
             Ok([public.to_json(false), detailed.to_json(true)])
         });
+        let auctions = gossip_auction::from_state(&state);
         let meta = state.locus.scl.meta;
         // 0x2a37390 checks the token count, then 0x3c07600 rejects
         // excluded and outcome-linked tokens before the history lookup.
@@ -754,7 +757,7 @@ fn named_spot(engine: &NodeEngine) -> Result<&NamedSpot, String> {
                 days: info.history,
             }))
         }).collect();
-        NamedSpot { metadata, histories }
+        NamedSpot { metadata, histories, auctions }
     }))
 }
 

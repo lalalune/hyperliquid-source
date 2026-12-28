@@ -9,9 +9,11 @@ UNLOCK = 0x2A3764B
 
 
 class History(o.live.Live):
+    unlock = UNLOCK
+
     # Same uncontended unlock as RE-012-i11361-interest-reply/projection.py.
     def step(self, row):
-        if row.va == UNLOCK:
+        if row.va == self.unlock:
             at = self.regs[x.RDI]
             need(at == self.lock and self.q(at) == 16 and self.regs[x.RAX] == (1 << 64) - 16, "unlock")
             self.words(at, 0)

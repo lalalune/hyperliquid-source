@@ -138,7 +138,9 @@ def render(image):
 
 
 def check_manifest():
-    files = [HERE / name for name in ("README.md", "interest.py", "interest.tsv", "offline.log", "replies.tsv", "verify.py")]
+    names = ("README.md", "auction.py", "auctions.tsv", "interest.py", "interest.tsv",
+             "offline.log", "replies.tsv", "verify.py")
+    files = [HERE / name for name in names]
     manifest = "".join(
         f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(ROOT).as_posix()}\n"
         for f in files

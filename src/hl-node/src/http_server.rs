@@ -705,13 +705,18 @@ pub(crate) fn handle_info_request(
         return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
     }
     // Refusing the action that updates a store does not make an imported store empty.
-    if let InfoRequest::Aqav2InterestHistory { token } = request
-        && eng.is_from_state_file()
-    {
-        return match crate::state_start::interest_history(&eng, *token) {
-            Ok(json) => (200, "OK", json),
-            Err(reason) => unanswered(kind.as_wire_name(), &reason),
+    if eng.is_from_state_file() {
+        let stored = match request {
+            InfoRequest::Aqav2InterestHistory { token } => Some(crate::state_start::interest_history(&eng, *token)),
+            InfoRequest::GossipPriorityAuctionStatus => Some(crate::state_start::gossip_auction::json(&eng)),
+            _ => None,
         };
+        if let Some(result) = stored {
+            return match result {
+                Ok(json) => (200, "OK", json),
+                Err(reason) => unanswered(kind.as_wire_name(), &reason),
+            };
+        }
     }
     if let Some(json) = refused_writers::json(request, eng.deployment()) {
         return (200, "OK", json);
