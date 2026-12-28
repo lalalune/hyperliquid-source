@@ -21,6 +21,17 @@ limit each read is charged against are established upstream of
 these functions and only read here, by the inline charge blocks
 (amounts 1 and 0x800) and by the helper.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -609,7 +620,7 @@ def census(data):
                U64_B: 'u64_copy_b', HELPER[0]: 'bulk_helper'}
     for role, (a, _, _) in OWNERS.items():
         targets[a] = role
-    calls = {name: [] for name in targets.values()}
+    calls = strict_dict_comp(((name), ([])) for name in (targets.values()))
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
@@ -620,7 +631,7 @@ def census(data):
              {'site': hex(va),
               'containing_fde': (f'{c[0]:#x}..{c[1]:#x}' if c else None)})
         i = body.find(b'\xe8', i + 1)
-    lea_refs = {hex(OWNERS[r][0]): [] for r in ('twin_a', 'twin_b')}
+    lea_refs = strict_dict_comp(((hex(OWNERS[r][0])), ([])) for r in (('twin_a', 'twin_b')))
     for pat in (b'\x48\x8d', b'\x4c\x8d'):
         j = body.find(pat)
         while j != -1:
@@ -708,7 +719,7 @@ def analyze(data):
     reg_a = containing(0x2dd298e)
     reg_b = containing(0x4de621e)
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     owners = []
     frame_records = {}
     ranges = dict(OWNERS)
