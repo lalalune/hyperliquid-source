@@ -16,6 +16,17 @@ directories) overrides the prior-record scan roots; without it the
 verifier scans the merged tree plus packets #183-#263 worktrees.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -273,7 +284,7 @@ def main():
         0x636f7c0: 0, 0x636efa0: 0, 0x636f1c0: 0, 0x636f3e0: 0,
         0x636f600: 0, 0x6352fc0: 23, 0x63e91c0: 2, 0x6365150: 29,
     }
-    counts = {t: 0 for t in targets}
+    counts = strict_dict_comp(((t), (0)) for t in (targets))
     e91c0_sites = []
     pos = text.find(b"\xe8")
     while pos != -1 and pos + 5 <= len(text):
