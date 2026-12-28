@@ -306,7 +306,7 @@ def main():
     if args.save and not args.objects:
         parser.error('saving requires fresh worker objects')
     archived = HERE / 'templates.json'
-    templates = extract(args.objects) if args.objects else json.loads(archived.read_text())
+    templates = extract(args.objects) if args.objects else json.loads(archived.read_text(encoding="utf-8"))
     print('Node #115', SHA256)
     report, placed = measure(load_image(), templates)
     for name, data in [('templates.json', templates), ('compiler.bin', compiler_bytes(templates)),
