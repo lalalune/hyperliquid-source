@@ -15,6 +15,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -282,7 +302,7 @@ def validate_body(body):
         if name != 'ret':
             if name in ('ja', 'jae'):
                 successors.append(row['operands'][0]['target'])
-            successors.append(va + len(bytes.fromhex(row['bytes'])))
+            successors.append(va + len(_fromhex_strict(row['bytes'])))
         require(all(dst in boundaries and dst > va for dst in successors), 'invalid forward CFG')
         edges.append({'va': va, 'successors': successors})
     graph = {r['va']: r['successors'] for r in edges}
@@ -400,7 +420,7 @@ def inspect_static(data):
     matches = [r for r in fdes if r['start'] <= START < r['end'] or r['start'] == START]
     require(matches == [FDE], 'selected FDE changed')
     for key, expected in FRAME_BYTES.items():
-        require(read(data, secs, FDE[key], len(bytes.fromhex(expected))).hex() == expected,
+        require(read(data, secs, FDE[key], len(_fromhex_strict(expected))).hex() == expected,
                 'selected frame bytes changed')
     body = read(data, secs, START, END - START)
     rows, graph, params = validate_body(body)
@@ -446,7 +466,7 @@ def inspect_static(data):
             'source Location relocation changed')
     vectors = [{'case': label, 'buffer_hex': data_hex, 'cursor': cur, 'end': end,
                 'rax': rax, 'cursor_after': after} for label, data_hex, cur, end, rax, after in VECTORS]
-    require(all(model(bytes.fromhex(r['buffer_hex']), r['cursor'], r['end']) == (r['rax'], r['cursor_after'])
+    require(all(model(_fromhex_strict(r['buffer_hex']), r['cursor'], r['end']) == (r['rax'], r['cursor_after'])
                 for r in vectors), 'frozen vector disagreement')
     counts = {'body_bytes': len(body), 'instructions': len(rows), 'padding_bytes': len(pad),
               'callees': sum(r['mnemonic'] == 'call' for r in rows),
