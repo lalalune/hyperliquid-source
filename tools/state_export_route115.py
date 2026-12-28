@@ -632,7 +632,8 @@ def environment_controls(binary):
     finally:
         binary.patch(COPIES[3], old)
         binary.copy_info.pop(COPIES[3], None)
-    assert saved == binary.text_bytes(COPIES[3], len(PROLOGUE))
+    if not (saved == binary.text_bytes(COPIES[3], len(PROLOGUE))):
+        raise AssertionError
     return results
 
 
