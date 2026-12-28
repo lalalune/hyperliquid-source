@@ -470,6 +470,12 @@ def export_bodies(records: dict) -> dict[str, tuple[int, int]]:
 
 def manifest(packet: Path) -> str:
     lines = []
+    _expected_manifest = {'README.md', 'records.json', 'slot_38_type_id.objdump.txt', 'slot_40_description.objdump.txt', 'slot_50_provide.objdump.txt', 'forwarder_30_source.objdump.txt', 'forwarder_48_cause.objdump.txt', 'wrapper_discriminator.objdump.txt'}
+    _unexpected_manifest = sorted(p.name for p in packet.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     for path in sorted(packet.iterdir()):
         if path.name == "MANIFEST.sha256" or not path.is_file():
             continue
