@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-runtime-tag'
@@ -126,8 +151,8 @@ def analyze(data):
         raw={}
         for kind in ['fde','cie']:
             va=frames[a,b][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            raw[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'start':hex(a),'end':hex(b),'bytes':b-a,'instructions':o['instructions'],'file_offset':hex(off),'sha256':o['sha256'],'frames':raw})
+            raw[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'start':_hex_strict(a),'end':_hex_strict(b),'bytes':b-a,'instructions':o['instructions'],'file_offset':_hex_strict(off),'sha256':o['sha256'],'frames':raw})
     return {'target_sha256':SHA,'spec_sha256':SPEC_SHA,'owners':owners,'parameters':p,
             'stable_nonzero_cache':'bits19 and25 ->4, else bit15 ->3, else bit10 ->2, else1; only under stable nonzero cache across repeated reads',
             'normal_return_domain':[1,2,3,4],
