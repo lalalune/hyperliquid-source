@@ -140,6 +140,17 @@ Section mapping via the section table
 artifact was not executed.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -649,7 +660,7 @@ def xchg3_census(data, extents):
 
 
 def parse_rela(data):
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     entries = []
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs.get(name)
@@ -783,8 +794,7 @@ def analyze(data):
         'rela_refs': {'unpark_relative_addend_hits': [],
                       'unpark_raw_pointer_hits': []},
         'old_value_switch': table,
-        'pins': {hex(va): expect for va, expect in
-                 sorted(PINS.items())},
+        'pins': strict_dict_comp(((hex(va)), (expect)) for va, expect in (sorted(PINS.items()))),
         'findings': FINDINGS,
         'open_edges': OPEN_EDGES,
     }
