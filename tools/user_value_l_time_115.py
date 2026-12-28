@@ -31,6 +31,17 @@ targets, RIP-relative references, relocations, function extents from
 .eh_frame_hdr, and strings. The captured binary is not executed. objdump and
 readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -196,7 +207,7 @@ def extents(data):
     for site, (func, _) in CALLS.items():
         if not func <= site < func + size[func]:
             raise ValueError(f'site {site:#x} is not in function {func:#x}')
-    return {hex(f): hex(s) for f, s in size.items()}
+    return strict_dict_comp(((hex(f)), (hex(s))) for f, s in (size.items()))
 
 
 def bind(data):
@@ -208,7 +219,7 @@ def bind(data):
         'callers': calls(data),
         'newtype_name': 'Time',
         'decoders': {hex(FIRST_L): '#6239', hex(SECOND_L): '#6582'},
-        'decoder_checks': {hex(off): m for off, (_, m) in sorted(DECODER_PINS.items())},
+        'decoder_checks': strict_dict_comp(((hex(off)), (m)) for off, (_, m) in (sorted(DECODER_PINS.items()))),
         'value_read': {'slot': hex(SLOT), 'reader': hex(READER), 'offset_in_decoder': '0x150'},
         'f32': {'table': hex(TABLE), 'arm': hex(F32_ARM), 'visit': hex(F32_VISIT),
                 'unexpected_tag': 3, 'expected_vtable': hex(EXPECTED_VTABLE),
