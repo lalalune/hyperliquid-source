@@ -42,6 +42,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -202,7 +227,7 @@ def jumps(data):
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -215,7 +240,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if text is not None and read_va(data, addr, len(text)) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'text': text}
     return out
 
 
@@ -236,7 +261,7 @@ def relocations(data):
     for off, target in RELOCS.items():
         if found.get(off) != target:
             raise ValueError(f'relocation at {off:#x} is not to {target:#x}')
-        out[hex(off)] = hex(target)
+        out[_hex_strict(off)] = _hex_strict(target)
     return out
 
 
@@ -248,7 +273,7 @@ def tables(data):
         got = table_entry(data, table, index)
         if got != target:
             raise ValueError(f'table {table:#x} entry {index} is {got:#x}, not {target:#x}')
-        out[f'{table:#x}[{index}]'] = hex(target)
+        out[f'{table:#x}[{index}]'] = _hex_strict(target)
     return out
 
 
@@ -292,7 +317,7 @@ def keys(data):
             raise ValueError(f'arm {start:#x} matches {got!r}, not {name!r}')
         if got_index != index:
             raise ValueError(f'arm {start:#x} gives index {got_index}, not {index}')
-        out.setdefault(hex(matcher), {})[name] = index
+        out.setdefault(_hex_strict(matcher), {})[name] = index
     return out
 
 
@@ -306,7 +331,7 @@ def holders(data):
         i = bisect.bisect_right(starts, site) - 1
         if i < 0 or starts[i] != func or not site < entries[i]['next_index_upper_bound']:
             raise ValueError(f'call site {site:#x} is not in function {func:#x}')
-        out[hex(site)] = hex(func)
+        out[_hex_strict(site)] = _hex_strict(func)
     return out
 
 
@@ -330,8 +355,8 @@ def callers(data):
     for func, want in CALLERS.items():
         if tuple(found[func]) != want:
             raise ValueError(f'direct callers of {func:#x} are '
-                             f'{[hex(x) for x in found[func]]}, not {[hex(x) for x in want]}')
-        out[hex(func)] = [hex(x) for x in want]
+                             f'{[_hex_strict(x) for x in found[func]]}, not {[_hex_strict(x) for x in want]}')
+        out[_hex_strict(func)] = [_hex_strict(x) for x in want]
     return out
 
 
@@ -342,17 +367,17 @@ def bind(data):
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
         'chain': [
-            {'function': hex(CLEARINGHOUSE), 'key': 'user_states', 'index': 1,
-             'calls': hex(USER_STATES)},
-            {'function': hex(USER_STATES), 'key': 'user_to_state', 'index': 0,
-             'calls': hex(SEQ_MAP)},
-            {'function': hex(SEQ_MAP), 'array_form': hex(SEQUENCE),
-             'map_form': hex(MAP_ERROR), 'map_form_error': 'a sequenced map'},
-            {'function': hex(SEQUENCE), 'element': hex(TUPLE),
+            {'function': _hex_strict(CLEARINGHOUSE), 'key': 'user_states', 'index': 1,
+             'calls': _hex_strict(USER_STATES)},
+            {'function': _hex_strict(USER_STATES), 'key': 'user_to_state', 'index': 0,
+             'calls': _hex_strict(SEQ_MAP)},
+            {'function': _hex_strict(SEQ_MAP), 'array_form': _hex_strict(SEQUENCE),
+             'map_form': _hex_strict(MAP_ERROR), 'map_form_error': 'a sequenced map'},
+            {'function': _hex_strict(SEQUENCE), 'element': _hex_strict(TUPLE),
              'first_capacity_cap': hex(0x1c71), 'entry_bytes': hex(0x98)},
-            {'function': hex(TUPLE), 'expected': 'a tuple of size 2',
+            {'function': _hex_strict(TUPLE), 'expected': 'a tuple of size 2',
              'element_0': {'reader': '0x32e36c0', 'length': hex(0x14)},
-             'element_1': {'reader': hex(VISITOR)}},
+             'element_1': {'reader': _hex_strict(VISITOR)}},
         ],
         'keys': keys(data),
         'other_key_index': {'0x445d0d0': hex(0x13), '0x4458570': 6},
@@ -362,7 +387,7 @@ def bind(data):
         'relocations': relocations(data),
         'holders': holders(data),
         'direct_callers': callers(data),
-        'upper_boundary': {'function': hex(UPPER), 'call_site': '0x389a09e', 'mapped': False},
+        'upper_boundary': {'function': _hex_strict(UPPER), 'call_site': '0x389a09e', 'mapped': False},
         'links': {'second_user_value_visitor': '#6582', 'first_chain': '#6577'},
         'pins': len(PINS),
         'gates_changed': False,
