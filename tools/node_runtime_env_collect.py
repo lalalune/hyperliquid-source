@@ -1226,7 +1226,7 @@ def write(out_dir, name, text):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True)
     parser.add_argument('--binary', default=os.path.join(ROOT, 'artifacts', 'node', '115', 'hl-node'))
     args = parser.parse_args()
