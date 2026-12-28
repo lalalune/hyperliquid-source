@@ -118,6 +118,13 @@ def lower_bound(records, key):
     # leaves the key itself unread.
     if type(records) is not list:
         raise ValueError("records must be an exact list")
+    # The descent assumes the range is ordered by the record
+    # comparison: an out-of-order range walks past a present
+    # record and reports it absent. Refuse a range whose
+    # adjacent records decrease.
+    for i in range(len(records) - 1):
+        if record_less(records[i + 1], records[i]):
+            raise ValueError("records are not in sorted order")
     # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
