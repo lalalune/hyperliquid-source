@@ -28,6 +28,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-varint-reader'
@@ -160,7 +180,7 @@ def copy_semantics(data, role, base, table_va):
      (0xd0, 'be05000000', 'marker 255 error field1 5'),
      (0xd5, 'ba0c000000', 'marker 255 error field2 12')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, _fromhex_strict(hexs), f'{role} {message}')
     disp = struct.unpack_from('<i', body, 0x59)[0]
     require(base + 0x5d + disp == table_va,
             f'{role} dispatch table reference changed')
@@ -236,7 +256,7 @@ def slow_semantics(data):
      (0x127, 'be05000000', 'marker 255 error field1 5'),
      (0x12c, 'ba0c000000', 'marker 255 error field2 12')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'slow {message}')
+        pin(body, rel, _fromhex_strict(hexs), f'slow {message}')
     disp = struct.unpack_from('<i', body, 0x59)[0]
     require(SLOW + 0x5d + disp == SLOW_TABLE,
             'slow dispatch table reference changed')
