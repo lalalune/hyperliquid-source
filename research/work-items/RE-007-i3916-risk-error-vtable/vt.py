@@ -81,7 +81,7 @@ def build():
             if run.returncode:
                 sys.exit(run.stderr)
             res[feat] = extract(tmp)
-    (HERE / 'ours.json').write_text(json.dumps(res, indent=1) + '\n')
+    (HERE / 'ours.json').write_text(json.dumps(res, indent=1) + '\n', encoding="utf-8")
 
 
 class Node:
@@ -176,7 +176,7 @@ def write(ours, node):
                for role, addr in SLOTS.values()},
         reader=hex(READER), component='risk', relocations=relocs,
         node_sha256=sha(node.read(VTABLE, SIZE)), ours_sha256=sha(vt))])
-    (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
     win = dict(id='node115-risk-error-unwrap-debug-6479d10', target='node115', component='risk',
                label='<Error as core::fmt::Debug> vtable of the shared 112-byte error, Result::unwrap in the spot pool helper 0x3d4e560 (0x6479d10)',
                section='.data.rel.ro', address=VTABLE, size=SIZE, target_body_sha256=sha(node.read(VTABLE, SIZE)),
@@ -185,7 +185,7 @@ def write(ours, node):
                boundary_basis='Complete rebuilt vtable: drop_in_place::<Error>, size 112, align 16 and one Debug::fmt slot; both slot bodies equal #115 outside relocation fields',
                evidence=REL + '/records.json',
                relocations=dict(path=REL + '/records.json', pointer=['vtables', 0, 'relocations']))
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=[win]), indent=1) + '\n')
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=[win]), indent=1) + '\n', encoding="utf-8")
 
 
 def main():
@@ -195,7 +195,7 @@ def main():
     a = ap.parse_args()
     if a.build:
         build()
-    ours = json.loads((HERE / 'ours.json').read_text())
+    ours = json.loads((HERE / 'ours.json').read_text(encoding="utf-8"))
     node = Node()
     log = []
     log.append('target %s sha256 %s' % (NODE.relative_to(ROOT), sha(NODE.read_bytes())))
