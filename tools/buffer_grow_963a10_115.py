@@ -212,7 +212,11 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
         except TypeError:
             signature.bind(*args[:-1])
             args = args[:-1]
-    tag, word1, word2 = allocator(*args)
+    result = allocator(*args)
+    try:
+        tag, word1, word2 = result
+    except (TypeError, ValueError):
+        raise ValueError("allocator result must be a triple") from None
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
     # 32 bits of the allocator result tag participate. The result
     # words are qwords; validate them before storing anything, so
