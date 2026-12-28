@@ -30,6 +30,26 @@ import sys
 from pathlib import Path
 
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-grant-callers"
@@ -200,7 +220,7 @@ def verify(data=None):
 
     # packet references
     hex_text = (PACKET / "fde52e0.hex").read_text()
-    if bytes.fromhex("".join(hex_text.split())) != fde:
+    if _fromhex_strict("".join(hex_text.split())) != fde:
         raise ValueError("Body reference changed")
     record = json.loads((PACKET / "records.json").read_text())
     fde_rec = record["fde"]
@@ -235,7 +255,7 @@ def verify(data=None):
         if data[TEXT_OFF(xor_addr):TEXT_OFF(xor_addr) + 2] != bytes.fromhex("31f6"):
             raise ValueError("site xor changed: %s" % entry["site"])
         w = int(entry["rdi_writer"], 16)
-        want = bytes.fromhex(entry["rdi_writer_bytes"])
+        want = _fromhex_strict(entry["rdi_writer_bytes"])
         if data[TEXT_OFF(w):TEXT_OFF(w) + len(want)] != want:
             raise ValueError("rdi writer changed: %s" % entry["site"])
         if entry["kind"] == "jmp" and entry["site"] != "0x4fb53e8":
