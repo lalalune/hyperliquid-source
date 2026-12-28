@@ -975,7 +975,7 @@ def live_check():
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--gen-cases", action="store_true")
     ap.add_argument("--live-check", action="store_true")
     args = ap.parse_args(argv)
