@@ -10,6 +10,27 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -462,9 +483,9 @@ def default_selector(data, secs):
     copy = bytes.fromhex(check_pin(data, secs, 0x5be7ce0, '0f104424680f118360020000')['bytes'])
     base = bytes.fromhex(check_pin(data, secs, 0x29a12be, '488dbc24100b0000')['bytes'])
     load = bytes.fromhex(check_pin(data, secs, 0x29a12e1, '0fb6ac24780d0000')['bytes'])
-    field = int.from_bytes(copy[8:12], 'little') + init[3] - copy[4]
-    caller_base = int.from_bytes(base[4:8], 'little')
-    caller_load = int.from_bytes(load[4:8], 'little')
+    field = _int_from_bytes_strict(copy[8:12], 'little', _expected_width=(4)) + init[3] - copy[4]
+    caller_base = _int_from_bytes_strict(base[4:8], 'little', _expected_width=(4))
+    caller_load = _int_from_bytes_strict(load[4:8], 'little', _expected_width=(4))
     if field != caller_load - caller_base or init[4] >= 15:
         raise ValueError('default selector offsets do not agree')
     mapped, off, _ = read_va(data, secs, 0x602d48 + init[4], 1)
@@ -559,9 +580,9 @@ def key_hash(key, map_seed, process_word):
         raise ValueError('key_hash requires exact bytes/bytearray key and exact int map_seed/process_word')
     if len(key) != 20 or not 0 <= map_seed <= MASK64 or not 0 <= process_word <= MASK64:
         raise ValueError('invalid hash input')
-    first = int.from_bytes(key[0:8], 'little') ^ map_seed
-    second = int.from_bytes(key[8:16], 'little') ^ process_word
-    last = int.from_bytes(key[16:20], 'little')
+    first = _int_from_bytes_strict(key[0:8], 'little', _expected_width=(8)) ^ map_seed
+    second = _int_from_bytes_strict(key[8:16], 'little', _expected_width=(8)) ^ process_word
+    last = _int_from_bytes_strict(key[16:20], 'little', _expected_width=(4))
     return fold64(fold64(first, second) ^ last, process_word)
 
 
@@ -570,7 +591,7 @@ def direct_index(key, limit=300):
         raise ValueError('direct_index requires exact bytes/bytearray key and exact int limit')
     if len(key) != 20:
         raise ValueError('address must have exactly twenty bytes')
-    n = int.from_bytes(key[18:20], 'big')
+    n = _int_from_bytes_strict(key[18:20], 'big', _expected_width=(2))
     return n if key[:18] == bytes(18) and n < limit else None
 
 
@@ -616,7 +637,7 @@ def input_decision(payload, gas):
         raise ValueError('gas must be an unsigned 64-bit integer')
     if len(payload) != 213:
         return {'result': 'length-error', 'word': hex(0x8000000000000002)}
-    rounds = int.from_bytes(payload[:4], 'big')
+    rounds = _int_from_bytes_strict(payload[:4], 'big', _expected_width=(4))
     if gas < rounds:
         return {'result': 'gas-error', 'word': hex(0x8000000000000001), 'rounds': rounds}
     if payload[212] >= 2:
@@ -784,7 +805,7 @@ def collect(data):
         raw, off, sec = read_va(data, secs, va, size)
         literals.append({'name': name, 'va': hex(va), 'file_offset': hex(off),
                          'section': sec, 'bytes': raw.hex()})
-    if int.from_bytes(bytes.fromhex(literals[0]['bytes'])[:8], 'little') != SENTINEL:
+    if _int_from_bytes_strict(bytes.fromhex(literals[0]['bytes'])[:8], 'little', _expected_width=(8)) != SENTINEL:
         raise ValueError('direct table sentinel mismatch')
     # Source location descriptors contain a relocation, a length and line/column.
     sources = []
