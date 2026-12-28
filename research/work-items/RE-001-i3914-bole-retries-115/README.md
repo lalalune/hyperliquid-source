@@ -225,3 +225,27 @@ remain. This adds no comparison window or gate credit.
 python3 -B research/work-items/RE-001-i3914-bole-retries-115/accrual.py
 cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test bole_retry_accrual_115 --test backstop_withdrawal
 ```
+
+## Class-zero position valuation limit
+
+RE-001 #3914, baseline 0568940ceac, same #115 target. Does the
+[portfolio cutoff](../RE-001-i3914-bole-quote-115/portfolio.py) also
+stop an uncapped withdrawal before its first attempt?
+[limit.py](limit.py) interprets the original 0x2bb52a0 and the linked
+Rust closure above with the same real 0x2bba100 and 0x2bbc750 helpers.
+The trace requires 0x434f790. With price 100 and unit indices it varies
+one debt or supply at a time and repeats with absent and 50% LTV.
+
+One below u64::MAX / 100 the three maximums are 100 for the debt
+experiment and 1,000 for supply. The artificial reserve imbalance
+causes later failures, so the [log](limit.log) records all three
+attempts. At equality and one above, each of the three lookups returns
+error 7 and the attempt list stays empty. All twelve cases agree across
+both callers. The Rust uncapped_maximum test checks the initial values
+and refusals. This does not establish the meaning of later error 16.
+The earlier interpreter assumptions, unresolved fields and gaps remain.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_retries_115.py
+cargo +1.95.0 test --offline --locked --manifest-path src/l1-shared/Cargo.toml --test bole_uncapped_115
+```
