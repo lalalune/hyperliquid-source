@@ -165,6 +165,8 @@ def slot_replace(owner, key, a, b, slot, hooks):
     a = _exact_qword(a, "value a")
     b = _exact_qword(b, "value b")
     node = hooks.alloc(NODE_SIZE)
+    if type(node) is not Node or node is slot[0]:
+        raise ValueError("alloc must return a fresh node")
     flag_zero = (flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
