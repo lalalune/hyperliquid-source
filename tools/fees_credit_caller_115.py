@@ -368,6 +368,85 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x89, 0x8A, 0x8B, 0x8C, 0x8D, 0x8E, 0x8F, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD, 0xCE, 0xCF) and window[pos + 3] == 0x2D:
+        # AVX512F VSCALEFSD, the masked EVEX
+        # scalar form (EVEX.LIG.66.0F38.W1 2D /r
+        # with writemask aaa=k1-k7 and optional
+        # zeroing z, pp=66, m-mmmm=0F38, W=1;
+        # the P0 mask fixes EVEX.R'=1 and
+        # m-mmmm=0F38, the P1 mask fixes W=1,
+        # the reserved bit and pp=66, P2 fixes
+        # EVEX.b=0, EVEX.V'=1, aaa=1-7, z as
+        # encoded, with L'L ignored (LIG: 01/10
+        # execute natively as this same scalar
+        # form, 11 is native #UD)): dest is the
+        # ModRM reg field, src1 (the value,
+        # also the upper-qword source) is
+        # EVEX.vvvv inverted (packed in cc with
+        # aaa and z), src2 (the scale) is the
+        # r/m field, an xmm register or mem64
+        # (disp8 scaled by 8). Registers above
+        # xmm15 (EVEX.R' or V'=0, or B/X
+        # extension on a register src2) are
+        # rejected, as only xmm0-15 are
+        # modelled. The unmasked form, EVEX.b
+        # with a register src2 (SAE), W=0
+        # (masked vscalefss), opcode 2C
+        # (vscalefpd) and xmm16-31 forms
+        # execute natively as separate
+        # variants; EVEX.b with a memory src2,
+        # pp other than 66, m-mmmm 00/0F/0F3A,
+        # L'L=11, z without a mask, and a
+        # legacy prefix or REX before EVEX are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        zeroing = (window[pos + 2] >> 7) & 1
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vscalefsd_masked register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vscalefsd_masked", ("x", dest), operand, 8,
+                      cc=src1 | (aaa << 12) | (zeroing << 15))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -788,6 +867,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -883,6 +963,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1452,6 +1533,111 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefsd_masked":
+            # AVX512F VSCALEFSD (EVEX.LIG.66.0F38
+            # .W1 2D /r, masked, writemask aaa in
+            # cc bits 14:12, zeroing z in cc bit
+            # 15): when writemask bit 0 is set,
+            # dest bits
+            # 63:0 = low f64 of src1 (EVEX.vvvv,
+            # in cc) scaled by 2 to the power
+            # floor(low f64 of src2, row.b);
+            # dest bits 127:64 are copied from
+            # src1. The scale is floored, not
+            # truncated (scale -2.9 gives 2**-3,
+            # a negative denormal scale gives
+            # 2**-1). Scaling is exact while the
+            # result is normal, overflows to a
+            # signed infinity, and underflows
+            # gradually with round-to-nearest
+            # -even into denormals or signed
+            # zero. A NaN in either source is
+            # returned SNaN-quieted with sign
+            # and payload preserved, src1 NaN
+            # taking precedence over src2 NaN.
+            # Zero scaled by +inf and inf scaled
+            # by -inf give the indefinite QNaN
+            # 0xFFF8000000000000; finite nonzero
+            # scaled by +inf gives signed inf,
+            # by -inf gives signed zero; zero
+            # and inf otherwise keep their sign.
+            # When writemask bit 0 is clear, dest
+            # bits 63:0 keep the old dest value
+            # (merging, z=0) or are zeroed (z=1);
+            # dest bits 127:64 come from src1 in
+            # every case. Writemask, old dest and
+            # both sources are read before dest
+            # is written.
+            writemask = self.k[(row.cc >> 12) & 7]
+            src1_value = self.xmm[row.cc & 15]
+            old_dest = self.xmm[row.a[1]]
+            a = src1_value & 0xFFFFFFFFFFFFFFFF
+            b = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            sign = a & 0x8000000000000000
+            a_exp = (a >> 52) & 0x7FF
+            a_frac = a & 0xFFFFFFFFFFFFF
+            b_sign = b & 0x8000000000000000
+            b_exp = (b >> 52) & 0x7FF
+            b_frac = b & 0xFFFFFFFFFFFFF
+            if a_exp == 0x7FF and a_frac:
+                low = a | 0x8000000000000
+            elif b_exp == 0x7FF and b_frac:
+                low = b | 0x8000000000000
+            elif ((a_exp == 0x7FF and b_exp == 0x7FF
+                   and b_sign)
+                  or (a_exp == 0 and a_frac == 0
+                      and b_exp == 0x7FF
+                      and not b_sign)):
+                low = 0xFFF8000000000000
+            elif a_exp == 0x7FF or (a_exp == 0
+                                    and a_frac == 0):
+                low = a
+            elif b_exp == 0x7FF:
+                low = (sign | 0x7FF0000000000000
+                       if not b_sign else sign)
+            else:
+                if b_exp == 0 and b_frac == 0:
+                    scale_exp = 0
+                elif b_exp < 1023:
+                    scale_exp = -1 if b_sign else 0
+                elif b_exp - 1023 >= 12:
+                    scale_exp = -3000 if b_sign else 3000
+                else:
+                    e = b_exp - 1023
+                    sig_b = b_frac | 0x10000000000000
+                    mag = sig_b >> (52 - e)
+                    if b_sign and sig_b & ((1 << (52 - e)) - 1):
+                        mag += 1
+                    scale_exp = -mag if b_sign else mag
+                if a_exp == 0:
+                    sig = a_frac
+                    k = -1074 + scale_exp
+                else:
+                    sig = a_frac | 0x10000000000000
+                    k = a_exp - 1023 - 52 + scale_exp
+                lead = k + sig.bit_length() - 1
+                if lead > 1023:
+                    low = sign | 0x7FF0000000000000
+                elif lead >= -1022:
+                    frac = (sig << (53 - sig.bit_length()))                         & 0xFFFFFFFFFFFFF
+                    low = sign | ((lead + 1023) << 52) | frac
+                else:
+                    shift = -(k + 1074)
+                    if shift <= 0:
+                        ulps = sig << (-shift)
+                    else:
+                        ulps = sig >> shift
+                        rem = sig & ((1 << shift) - 1)
+                        half = 1 << (shift - 1)
+                        if rem > half or (rem == half
+                                          and ulps & 1):
+                            ulps += 1
+                    low = sign | ulps
+            if not writemask & 1:
+                low = 0 if row.cc >> 15 else old_dest & 0xFFFFFFFFFFFFFFFF
+            self.xmm[row.a[1]] = (src1_value
+                                  & 0xFFFFFFFFFFFFFFFF0000000000000000) | low
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
