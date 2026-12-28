@@ -40,6 +40,10 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def unique(pairs):
+    if type(pairs) is not list or any(
+            type(p) is not tuple or len(p) != 2 or type(p[0]) is not str
+            for p in pairs):
+        raise ValueError('unique requires a list of (str, value) pairs')
     result = dict(pairs)
     require(len(result) == len(pairs), 'duplicate JSON key')
     return result
