@@ -572,8 +572,8 @@ def check(write=False):
     text = tsv(rows)
     path = HERE / "cases.tsv"
     if write:
-        path.write_text(text)
-    require(path.read_text() == text, "cases.tsv differs from the interpreted cases")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "cases.tsv differs from the interpreted cases")
     ran = {}
     for va in seen:
         try:
