@@ -13299,7 +13299,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x44d2210	0x44d236b	347	action-wire	yes	type-name	passes only the type name WithdrawAction3		action-wire		node115-alt-action-serialize-44d2210	raw-equal
 0x44d2b50	0x44d2d81	561	other:bridge	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		bridge		node115-fp-ser-bridge-44d2b50	raw-equal
 0x44d4250	0x44d44ff	687	other:bridge	no	registered	nearest type-naming callers Bridge2; no evidence for action-wire beyond a lead		bridge		node115-dcopy-44d4250	raw-equal
-0x44d8a10	0x44d9057	1607	undecided	no	no owner	names no type and holds no first-party Location; 3 of 3 callers are counted (0x28cd7a0 0x538cd30 0x5397b50)	a compiled source that equals the body, or the owner of its callers				none
+0x44d8a10	0x44d9057	1607	other:risk	no	ruling	R4 probable: receiver FundingTracker at PerpDex +0x18, writes hl_only_perps +0x150 in vote n (RE-010-i3912-global-hl-only-perps-115)	Receiver verified through the three executor paths and named writer, symbol unknown				none
 0x44db1d0	0x44db28a	186	action-wire	yes	kept: binary	reached-only: from 0x3abdcc0		action-wire		node115-fp-serde3-dex-registry-44db1d0	raw-equal
 0x44db290	0x44db364	212	action-wire	yes	kept: binary	reached-only: from 0x3b191a0		action-wire		node115-fp-serde2-dex-registry-44db290	raw-equal
 0x44dbc00	0x44dbc14	20	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-action-wire-entry-44dbc00	raw-equal

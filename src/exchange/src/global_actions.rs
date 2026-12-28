@@ -472,6 +472,33 @@ impl Exchange {
                 }
                 main.risk.adl_shortfall_remaining = remaining;
             }
+            V::n(ref rows) => {
+                // 0x24a4a40 checks the original count. 0x27854b0 validates
+                // every name and collects the map before either lookup result
+                // is used. Repeated names keep their last value.
+                if rows.len() > 10_000 {
+                    return Err(reject(0x158));
+                }
+                let main = self.main_for_vote()?;
+                let mut flags = std::collections::BTreeMap::new();
+                for &(coin, enabled) in rows {
+                    if coin.len() > crate::hard_policy::MAX_TEXT_LEN {
+                        return Err(reject(0x158));
+                    }
+                    flags.insert(coin, enabled);
+                }
+                // 0x44d8a10 writes as it goes. A lookup error leaves earlier
+                // edits in place, in the collected map's name order.
+                for (coin, enabled) in flags {
+                    let asset = main.perp_meta.asset_by_name(coin).map_err(|e| match e {
+                        node115_assets::PerpNameLookupError::UnknownName(_) => reject(0x68),
+                        node115_assets::PerpNameLookupError::IndexOverflow => {
+                            GlobalActionError::Unsupported
+                        }
+                    })?;
+                    membership(&mut main.hl_only_perps, asset, enabled);
+                }
+            }
             V::q(fee) => {
                 let fee = checked(fee)?;
                 self.main_for_vote()?.bridge2_withdraw_fee = fee;

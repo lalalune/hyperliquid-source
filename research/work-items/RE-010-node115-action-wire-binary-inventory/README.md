@@ -9,6 +9,22 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## FundingTracker receiver reached by vote n for #3912
+
+The [vote replay](../RE-010-i3912-global-hl-only-perps-115/) identifies
+the receiver of 0x44d8a10 as the FundingTracker at PerpDex +0x18. All
+three executors pass that pointer. The helper mutates the set at +0x150
+in the receiver, confirmed as hl_only_perps by the [named writer](../RE-007-i3920-perpdex-constructor/).
+The earlier R7 decision lacked that receiver evidence. The [settled
+holder chain](../RE-001-node115-function-owners/slice1-type-settlements.tsv)
+gives FundingTracker to risk. Apply R4 with probable confidence. The
+symbol name remains unknown. No registry change or body credit.
+
+This removes one undecided body of 1,607 bytes. Of 316 remaining
+decisions, 65 lack a window. The 5,910 counted functions, seven unmatched
+bodies and all gates are unchanged. The inventory replay is byte-identical
+to the preceding log.
+
 ## TT wire setting validation at 4e06c9d011a for #3912
 
 The [layout check](../RE-010-i3912-global-reference-oracle-115/paths.py)
