@@ -224,7 +224,7 @@ def main():
                 try:
                     out.append((_bound(obj["start"]), _bound(obj["end"])))
                 except (ValueError, TypeError):
-                    pass
+                    raise
             for k, v in obj.items():
                 if k in ("census", "cited_only_not_claimed"):
                     continue  # never descend into census/cited metadata
@@ -240,7 +240,7 @@ def main():
                     try:
                         out.append(parse_range(v))
                     except ValueError:
-                        pass
+                        raise
                 elif k == "fde":
                     continue  # enclosing-FDE annotation, never a claim
                 else:
@@ -267,7 +267,7 @@ def main():
             try:
                 obj = json.load(open(rf))
             except (ValueError, OSError):
-                continue
+                raise
             rs = []
             collect(obj, rs, top=True)
             for s, e in rs:
