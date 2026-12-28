@@ -279,13 +279,13 @@ def main():
               "relocations": [{k: r[k] for k in ("offset", "kind", "width", "addend")} for r in rels],
               "resolved_relocations": resolved}
     if "--write" in sys.argv:
-        (HERE / "source.hex").write_text(code.hex() + chr(10))
-    assert (HERE / "source.hex").read_text().strip() == code.hex(), "source.hex is stale"
+        (HERE / "source.hex").write_text(code.hex() + chr(10), encoding="utf-8")
+    assert (HERE / "source.hex").read_text(encoding="utf-8").strip() == code.hex(), "source.hex is stale"
     records = {"work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,
                "records": [record]}
     if "--write" in sys.argv:
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+        (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10), encoding="utf-8")
+    assert json.loads((HERE / "records.json").read_text(encoding="utf-8")) == records, "records.json is stale"
     print(json.dumps(report, indent=1))
     return 0
 
