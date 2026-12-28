@@ -41,6 +41,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -186,7 +211,7 @@ def census(data, fdes, starts):
         f64 = [m.start() for m in re.finditer(rb'\xf2[\x40-\x4f]?\x0f\x10[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg)]
         inserts = [i for i in range(len(seg) - 4) if seg[i] == 0xe8
                    and lo + i + 5 + struct.unpack_from('<i', seg, i + 1)[0] in MAP_INSERTS]
-        out[hex(start)] = {'extent': [hex(lo), hex(hi)], 'f64_rip_loads': len(f64), 'map_insert_calls': len(inserts)}
+        out[_hex_strict(start)] = {'extent': [_hex_strict(lo), _hex_strict(hi)], 'f64_rip_loads': len(f64), 'map_insert_calls': len(inserts)}
     return out
 
 
@@ -219,7 +244,7 @@ def bind(data, fdes):
     if extent(fdes, 0x5a34e49)[0] != DRIVER:
         raise ValueError('driver extent changed')
     rel = relative_relocations(data)
-    locs = {hex(va): location(data, rel, va) for va in (LOC_COLLECT, LOC_CONSUMER, LOC_TOO_MANY)}
+    locs = {_hex_strict(va): location(data, rel, va) for va in (LOC_COLLECT, LOC_CONSUMER, LOC_TOO_MANY)}
     if not all(path.endswith(('rayon/src/iter/collect/mod.rs', 'rayon/src/iter/collect/consumer.rs'))
                for path, _, _ in locs.values()):
         raise ValueError('collect Locations changed')
