@@ -155,7 +155,7 @@ def read_index(path):
         raise ValueError(f"{label}: top level must be an object")
     if type(idx.get("schema_version")) is not int or idx["schema_version"] != 1:
         raise ValueError(f"{label}: unknown schema_version {idx.get('schema_version')!r}")
-    shards = idx.get("shards", [])
+    shards = (idx)["shards"]
     if type(shards) is not list:
         raise ValueError(f"{label}: shards must be a list")
     seen = set()
@@ -179,7 +179,7 @@ def read_index(path):
         if seen & identities:
             raise ValueError(f"{label}: duplicate shard in registry")
         seen |= identities
-    _validate_windows(idx.get("windows", []), label)
+    _validate_windows((idx)["windows"], label)
     _validate_records(idx.get("data_windows", []), label)
     if "evidence_sha256" in idx:
         _validate_evidence(idx["evidence_sha256"], label)
@@ -246,11 +246,11 @@ def replace_windows(new_windows, evidence=None, index=None):
     idx = read_index(index_path)
     shards = []
     found = set()
-    for shard in idx.get("shards", []):
+    for shard in (idx)["shards"]:
         data = read_shard(shard)
         shards.append((_contained(shard, "registry shard"), data))
         found.update(w["id"] for w in data["windows"] if w["id"] in todo)
-    found.update(w["id"] for w in idx.get("windows", []) if w["id"] in todo)
+    found.update(w["id"] for w in (idx)["windows"] if w["id"] in todo)
     missing = sorted(set(todo) - found)
     if missing:
         raise KeyError(f"windows not in registry: {missing}")
@@ -264,7 +264,7 @@ def replace_windows(new_windows, evidence=None, index=None):
                 hit = True
         if hit:
             sp.write_text(_dump(data), encoding="utf-8")
-    for i, w in enumerate(idx.get("windows", [])):
+    for i, w in enumerate((idx)["windows"]):
         if w["id"] in todo:
             idx["windows"][i] = todo[w["id"]]
     if evidence:
@@ -294,7 +294,7 @@ def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", ev
         # (``research/../research/...``) or symlinked spelling of a listed
         # shard is that shard, not an unlisted one.
         listed = {str(_contained(s, "registry shard"))
-                  for s in idx.get("shards", [])}
+                  for s in (idx)["shards"]}
         if str(_contained(shard, "upsert shard")) not in listed:
             raise ValueError(f"fresh windows would go to unlisted shard: {shard}")
         read_shard(shard)
