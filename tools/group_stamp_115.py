@@ -30,7 +30,10 @@ def _exact(value, name):
 
 
 def _u64(value):
-    return _exact(value, "stamp") & MASK
+    # Pin the qword width literally: reading the mutable MASK
+    # global let a rebound MASK measure stamps/slot at a
+    # foreign width.
+    return _exact(value, "stamp") & ((1 << 64) - 1)
 
 
 def _groups(value, name):
