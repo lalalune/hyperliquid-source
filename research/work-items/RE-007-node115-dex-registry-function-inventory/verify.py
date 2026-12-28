@@ -118,9 +118,9 @@ def derive():
     callers, files = L.scan()
     reg = {w["start"]: w for w in L.byte_progress.load_registry(ROOT)["windows"] if w["target"] == "node115"}
     own = owners()
-    scope = json.loads((HERE.parent / "RE-007-node115-dex-registry-scope-closure/scope.json").read_text())
+    scope = json.loads((HERE.parent / "RE-007-node115-dex-registry-scope-closure/scope.json").read_text(encoding="utf-8"))
     split = {r["start"]: r for r in json.loads(
-        (HERE.parent / "RE-007-node115-dex-registry-scope-split/split.json").read_text())["rows"]}
+        (HERE.parent / "RE-007-node115-dex-registry-scope-split/split.json").read_text(encoding="utf-8"))["rows"]}
     mine = sorted(s for s, w in reg.items() if w["component"] == ME and not w.get("dependency"))
     cand = {s for s, x in own.items() if x["owner"] == "component:" + ME}
     cand |= {r["start"] for r in scope["closure"]} | {s for s, w in reg.items() if w["component"] == ME}
@@ -259,10 +259,10 @@ def main():
             print("%#x %6d %-10s %s" % (r["start"], r["end"] - r["start"], r["decision"], r["why"][:90]))
     path = HERE / "inventory.json"
     if "--write" in sys.argv:
-        path.write_text(json.dumps(doc, indent=1) + "\n")
+        path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         print("wrote inventory.json")
         return 0
-    old = json.loads(path.read_text())
+    old = json.loads(path.read_text(encoding="utf-8"))
     if old["target_sha256"] != doc["target_sha256"]:
         print("FAIL target")
         return 1
