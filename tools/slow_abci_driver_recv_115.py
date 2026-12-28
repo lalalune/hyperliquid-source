@@ -15,7 +15,7 @@ block` channel). This tool binds, inside the closure 0x5a34440:
    the waker at chan+0x100 (slot 0x64e0518) and pops again; a closed channel
    is rx_closed byte chan+0x1b8 == 1 with the message word chan+0x1c0 < 2;
    a taken message subtracts 2 from chan+0x1c0;
-4. the wait: the thread parks on [r14+0x18] with timeout 1e9 ns through slot
+4. the wait: the thread parks on [r14+0x18] with no deadline through slot
    0x64e73b8 (a blocking thread, not a task);
 5. per message (0x58 bytes; first word 0x8000000000000000 ends the loop):
    - `lock dec [[closure+0x88]+0x10]` -- the counter the sender increments;
@@ -77,8 +77,11 @@ FIXED = {
     0x5a3495b: '4883f802',                      # cmp rax, 2
     0x5a34a10: 'f04983aec001000002',            # lock sub [r14+0x1c0], 2
     0x5a34a24: 'f04983aec001000002',            # lock sub [r14+0x1c0], 2
-    # park with a 1 s timeout
+    # 1e9 selects the untimed branch. RE-012-i3927-slow-driver-receive
+    # checks the argument flow, syscall import and alternative timed path.
     0x5a34b56: 'b900ca9a3b',                    # mov ecx, 1000000000
+    0x5bb486a: '81fd00ca9a3b754485c00f8485020000',  # cmp ebp, 1e9 / jne timed / test / je done
+    0x5bb4890: 'bfca0000004c89eeba80000000b9010000004531c031c0ffd3',  # futex wait, r8 = NULL
     # per message: end sentinel, counter decrement
     0x5a34c9e: '48b80000000000000080',          # movabs rax, 0x8000000000000000
     0x5a34cb6: '488b8088000000',                # mov rax, [rax+0x88]
@@ -106,6 +109,7 @@ REFERENCES = (
     (0x5a34904, b'\xe8', 5, POP),
     (0x5a348f3, b'\xff\x15', 6, 0x64e0518),
     (0x5a34b5b, b'\xff\x15', 6, 0x64e73b8),
+    (0x5bb487a, b'\x48\x8b\x1d', 7, 0x64e06b8),  # syscall
     (0x5a34d16, b'\xff\x15', 6, 0x64e0990),
     (0x5a34d37, b'\xff\x15', 6, 0x64e0fc0),
     (0x5a34d6d, b'\xf2\x0f\x5e\x05', 8, 0x458d50),
@@ -229,7 +233,7 @@ def bind(data, fdes):
             'empty': hex(EMPTY) + ' -> register waker chan+0x100 via slot 0x64e0518 -> 0x5ce91b0, pop again',
             'closed': 'byte chan+0x1b8 == 1 and word chan+0x1c0 < 2 -> end',
             'taken': 'lock sub chan+0x1c0, 2',
-            'wait': 'park on [r14+0x18] with 1e9 ns timeout via slot 0x64e73b8 -> 0x5bb4670',
+            'wait': 'park on [r14+0x18] via slot 0x64e73b8 -> 0x5bb4670, 1e9 selects no deadline (null futex timeout)',
             'pop_callers_outside_driver': [hex(v) for v in pops if not DRIVER[0] <= v < DRIVER[1]],
         },
         'per_message': {
