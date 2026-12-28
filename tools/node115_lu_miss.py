@@ -28,6 +28,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -1094,10 +1119,10 @@ def check_census(data):
              "census E8 %d != %d" % (len(e8), EXPECT_E8))
     e9 = scan_targets(data, 0xE9)
     _require(not e9,
-             "census E9 nonzero: %s" % [hex(h) for h in e9])
+             "census E9 nonzero: %s" % [_hex_strict(h) for h in e9])
     lea = _scan_lea(data)
     _require(not lea,
-             "census LEA nonzero: %s" % [hex(h) for h in lea])
+             "census LEA nonzero: %s" % [_hex_strict(h) for h in lea])
     # records.json site list must match the scan exactly.
     rec = _validate_records(
         _read_records(_read_file(PACKET / "records.json",
