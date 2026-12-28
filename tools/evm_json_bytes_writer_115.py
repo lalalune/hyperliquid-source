@@ -6,6 +6,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -128,7 +153,7 @@ def relocation_targets(data, secs):
                 f'{slot:#x}: expected symbol-free R_X86_64_RELATIVE')
         found[slot] = addend
     require(found == SLOT_TARGETS, f'relocation target mismatch: {found!r}')
-    return [{'slot': hex(slot), 'type': 'R_X86_64_RELATIVE', 'addend': hex(target)}
+    return [{'slot': _hex_strict(slot), 'type': 'R_X86_64_RELATIVE', 'addend': _hex_strict(target)}
             for slot, target in sorted(found.items())]
 
 
@@ -150,17 +175,17 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     for va, expected in TEXT_WITNESSES.items():
         raw = read_at(data, text, va, len(bytes.fromhex(expected)))
         require(raw.hex() == expected, f'instruction witness mismatch at {va:#x}: {raw.hex()}')
-        instructions[hex(va)] = raw.hex()
+        instructions[_hex_strict(va)] = raw.hex()
     literals = {}
     for va, expected in RODATA_WITNESSES.items():
         raw = read_at(data, rodata, va, len(expected))
         require(raw == expected, f'rodata witness mismatch at {va:#x}: {raw!r}')
-        literals[hex(va)] = raw.decode('ascii')
+        literals[_hex_strict(va)] = raw.decode('ascii')
     return {
         'target': {'release': 115, 'size': len(data), 'sha256': digest,
                    'coordinate': 'ELF virtual address'},
         'scope': 'static trace of the node #115 EVM JSON bytes writer and its existing hex formatter',
-        'fdes': [{'start': hex(start), 'end': hex(end), 'bytes': end - start,
+        'fdes': [{'start': _hex_strict(start), 'end': _hex_strict(end), 'bytes': end - start,
                   'sha256': hashlib.sha256(read_at(data, text, start, end - start)).hexdigest()}
                  for start, end in sorted(EXPECTED_FDES.items())],
         'observations': [
