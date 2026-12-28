@@ -55,10 +55,22 @@ def measure(row):
         raise ValueError(f"{row['id']}: not an aligned comparison")
     source = row['source']
     data = _read(source['path'])
-    if source.get('encoding') == 'hex':
+    encoding = source.get('encoding', 'binary')
+    if encoding not in ('binary', 'hex'):
+        raise ValueError(f"{row['id']}: unknown source encoding")
+    if encoding == 'hex':
         data = bytes.fromhex(data.decode('ascii'))
     begin = source.get('offset', 0)
-    body = data[begin:begin + source.get('length', row['end'] - row['start'])]
+    length = source.get('length', row['end'] - row['start'])
+    # A negative offset slices from the end of the source and an
+    # over-long length truncates at it, so the digest below could
+    # bind bytes at a different extent than the row records (the
+    # extent load_coverage refuses). The recorded excerpt must lie
+    # inside the source exactly as spelled.
+    if (type(begin) is not int or type(length) is not int
+            or begin < 0 or length <= 0 or begin + length > len(data)):
+        raise ValueError(f"{row['id']}: source excerpt is outside the source")
+    body = data[begin:begin + length]
     if digest(body) != source['body_sha256']:
         raise ValueError(f"{row['id']}: source bytes differ")
     fields = []
