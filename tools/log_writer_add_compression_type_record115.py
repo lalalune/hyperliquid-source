@@ -420,6 +420,9 @@ def add_compression_type_record(writer, emit_fn, flush_fn, create_fn):
             events.append(("free_old_emit_state", emit_status.state))
         s.copy_from(flush_status)
         events.append(("move_flush_status", s.summary()))
+        if flush_status.code != 0:
+            events.append(("destroy_encode_sso", None))
+            return s, events
     template = build_template()
     events.append(("template", template.hex()))
     max_len = max_output_len(writer.recycle)
