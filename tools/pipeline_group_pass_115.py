@@ -94,9 +94,12 @@ class PipelineGroupPass:
         if type(self.f30) is not int or self.f30 < 0:
             raise ValueError("f30 cursor must be a non-negative integer")
         # f30 is the qword at obj+0x30, so it cannot carry bits
-        # above bit 63: 2**64 + 5 reads back as cursor 5, which
-        # zero-fills from slot 5 instead of clamping down.
-        f30 = self.f30 & MASK64
+        # above bit 63: masking 2**64 + 5 down to cursor 5
+        # zero-filled inline slots a cursor past the inline
+        # array must never touch. Refuse the unspellable value.
+        if self.f30 > MASK64:
+            raise ValueError("f30 cursor must fit the qword")
+        f30 = self.f30
         if len(self.inline) != 8:
             raise ValueError("inline must hold exactly 8 slots")
         if len(self.groups) < count:
