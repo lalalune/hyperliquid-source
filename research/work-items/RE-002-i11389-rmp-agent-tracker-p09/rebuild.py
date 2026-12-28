@@ -269,15 +269,15 @@ def lines(report):
 def register(report):
     """Write the shard and pin the evidence in the registry index."""
     index = ROOT / 'research/byte-windows.json'
-    registry = json.loads(index.read_text())
+    registry = json.loads(index.read_text(encoding="utf-8"))
     shard = SHARD.relative_to(ROOT).as_posix()
     if shard not in registry['shards']:
         registry['shards'].append(shard)
     for name in ('bodies.bin', 'comparison.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    indent = 2 if index.read_text().startswith('{\n') else None
-    index.write_text(json.dumps(registry, indent=indent, separators=None if indent else (',', ':')) + '\n')
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':')) + '\n')
+    indent = 2 if index.read_text(encoding="utf-8").startswith('{\n') else None
+    index.write_text(json.dumps(registry, indent=indent, separators=None if indent else (',', ':')) + '\n', encoding="utf-8")
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':')) + '\n', encoding="utf-8")
 
 
 def main():
@@ -295,12 +295,12 @@ def main():
         text = lines(report)
         if args.write:
             (HERE / 'bodies.bin').write_bytes(code)
-            (HERE / 'comparison.json').write_text(text)
+            (HERE / 'comparison.json').write_text(text, encoding="utf-8")
             register(report)
         else:
-            require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text() == text, 'rebuild differs')
+            require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'rebuild differs')
             print('rebuild equals the stored record')
-    replay(image, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'comparison.json').read_text()))
+    replay(image, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'comparison.json').read_text(encoding="utf-8")))
 
 
 if __name__ == '__main__':
