@@ -6,12 +6,15 @@ Reads the pinned ELF as data and interprets its instructions; nothing of it is e
 
 - `meta` 0x297b760 and `allPerpMetas` 0x237b7f0 run on the registry of RE-012-i11361-deployed-dex-meta, with
   more markets on Main and with the halted set that the row of Main has at +0x4c8.
-- `webData2` 0x2b7d0a0 runs whole on the states of RE-015-i3921-web-data-state-115 (`holdings.py`), with the
-  same set on its DEX. Every run is repeated without it, and only `meta` may differ.
+- `webData2` 0x2b7d0a0 runs from its entry to its return on the states of RE-015-i3921-web-data-state-115
+  (`holdings.py`), with the same set on its DEX. Every run is repeated without it, and only `meta` may differ.
+- Python answers the allocator, memcpy and memset, and in `webData2` two functions of #115: the collector of the
+  open orders 0x2c6f300 and the lookup of the account 0x4716be0. halts.txt lists each with its calls.
 
     python3 -B halts.py            # recompute and compare with halts.json, halted-holdings.jsonl and halts.txt
     python3 -B halts.py --write    # regenerate the three files
 """
+import collections
 import importlib.util
 import json
 import pathlib
@@ -22,8 +25,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("dex_meta", HERE.parent / "RE-012-i11361-deployed-dex-meta/verify.py")
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
-sys.path.insert(0, str(HERE.parent / "RE-015-i3921-web-data-state-115"))
+sys.path[:0] = [str(HERE), str(HERE.parent / "RE-015-i3921-web-data-state-115")]
 import holdings as W  # noqa: E402
+import stand_ins  # noqa: E402
 
 X, R, require = M.X, M.R, M.require
 HALTED, ASSET_ROW = 0x4C8, 0x20
@@ -33,6 +37,7 @@ SIXTEEN = [("M%02d" % i, 1 + i, 0, i % 7) for i in range(16)]
 # Sixteen IDs make a set of two levels. The seventh from below is the key of the root.
 MANY = [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15, 10_000, 10_001, 20_000, 2**64 - 1]
 CREATED = M.dex([M.asset("xyz:AA"), M.asset("xyz:B", 49, 1, 0)], halted=[0, 10_001])
+TAKEN = collections.defaultdict(collections.Counter)    # the stand-ins of the runs without a changed byte
 CASES = [  # name, markets of Main, its halted set, created DEXes
     ("no halted market", THREE, [], []),
     ("the first market", THREE, [0], []),
@@ -64,6 +69,8 @@ class World(M.World):
         self.mem.put_bytes(self.rows, struct.pack("<3Q", len(markets), rows, len(markets)))
         self.mem.put_bytes(self.rows + HALTED, id_set(self.m, self.heap, halted))
         self.state_blocks = set(self.heap.live)
+        if patches is None:
+            stand_ins.watch(self.m, TAKEN["meta and allPerpMetas"])
 
 
 def metas(image, case, patches=None):
@@ -74,6 +81,11 @@ def metas(image, case, patches=None):
 class Run(W.Run):
     """The run of holdings.py with a halted set on its one DEX."""
     halted = ()
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        if patches is None:
+            stand_ins.watch(self.m, TAKEN["webData2"])
 
     def dex(self, markets, capped):
         super().dex(markets, capped)
@@ -146,6 +158,7 @@ def main():
                                             for i, row in enumerate(old["meta"]["universe"])], "only the flag differs")
         web.append(body)
         lines.append(f"webData2, {name}: halted {halted}, isDelisted at {[i for i in halted if i < 4]}, nothing else differs")
+    lines += [f"stand-ins of {name}: {stand_ins.words(taken)}" for name, taken in TAKEN.items()]
     for at, value, name in CONTROLS:
         require(image.blob[image.offset(at)] != value, name)
         counts = []

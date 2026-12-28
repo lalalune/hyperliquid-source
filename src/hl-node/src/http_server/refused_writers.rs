@@ -12,7 +12,8 @@
 //! A block with one of these actions is refused, so each store stays as it was created. The
 //! replies about perp annotations (+0x4638) are here too; `setPerpAnnotation` writes them. The
 //! token annotations (token row +0x80) are not refused: `0x2c543a0`, from `spotDeploy`, runs in
-//! blocks.
+//! blocks. `outcomeMeta` is here although `validatorL1Vote` changes its store in blocks: its reply
+//! does not follow them yet.
 
 use std::collections::BTreeMap;
 
@@ -155,10 +156,13 @@ pub(super) fn json(request: &InfoRequest, deployment: Option<&Deployment>) -> Op
         InfoRequest::SettledOutcome { .. } => settled_outcome_json(None),
         InfoRequest::SettledQuestion { .. } => settled_question_json(None),
         InfoRequest::UserStarState { .. } => user_star_state_json(&[]),
-        // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map) and
-        // `0x2a389f0`/`0x2b91db0` -> `0x2efecb0`/`0x2f16a00` (`OutcomeTracker` untouched,
-        // `fs = +0.0` omitted). See RE-012-i11361-votes-auctions-and-outcome-meta.
+        // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map).
+        // See RE-012-i11361-votes-auctions-and-outcome-meta, also for the next.
         InfoRequest::Votes { .. } => votes_json(&[]),
+        // `0x2a389f0`/`0x2b91db0` -> `0x2efecb0`/`0x2f16a00`, the reply of an untouched
+        // `OutcomeTracker` (`fs = +0.0` omitted). Votes that register outcomes or change a description
+        // do change the tracker in blocks (`l1_votes::outcomes`), and this reply is then wrong: a known
+        // limit, see RE-012-i11361-live-vote-and-halt-replies.
         InfoRequest::OutcomeMeta => outcome_meta_json(&OutcomeMetaSnapshot::default()),
         _ => return None,
     })

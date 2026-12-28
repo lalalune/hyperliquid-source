@@ -224,8 +224,18 @@ def interp_outcome_deployer_limits(
     return err_tag, 500, "null"
 
 
+def below_counter(mem: X.Memory, counter: int, rows: int, row_size: int, key: int, ident: int, is_open: bool) -> None:
+    """Raises a counter of the exchange above `ident` and, with `is_open`, keeps it as the one row of its map."""
+    exch, row = H + 0x40000, H + 0x46000
+    mem.write(exch + counter, 8, ident + 1)
+    if is_open:
+        mem.put_bytes(row, b"\0" * row_size)
+        mem.write(row + key, 8, ident)
+        mem.put_bytes(exch + rows, struct.pack("<2Q", row, 1))
+
+
 def interp_settled_outcome(
-    img: X.Image, outcome: int, only_use_db: bool, patches: dict[int, int] | None = None
+    img: X.Image, outcome: int, only_use_db: bool, patches: dict[int, int] | None = None, is_open: bool | None = None
 ) -> tuple[int, str]:
     run = make_run_with_xadd(img, {}, patches)
     mem = run.m.memory
@@ -233,6 +243,8 @@ def interp_settled_outcome(
     lookup_out = H + 0x48000
     mem.put_bytes(exch, b"\0" * 0x4D00)
     mem.put_bytes(lookup_out, b"\0" * 0x100)
+    if is_open is not None:
+        below_counter(mem, 0x238, 0x170, 0xA0, 0x98, outcome, is_open)
     run.m.run(0x297BCB0, {X.RDI: lookup_out, X.RSI: outcome, X.RDX: int(only_use_db), X.RCX: exch})
     tag = run.read(lookup_out + 0xC0, 8)
     if tag != 3:
@@ -248,7 +260,7 @@ def interp_settled_outcome(
 
 
 def interp_settled_question(
-    img: X.Image, question: int, only_use_db: bool, patches: dict[int, int] | None = None
+    img: X.Image, question: int, only_use_db: bool, patches: dict[int, int] | None = None, is_open: bool | None = None
 ) -> tuple[int, str]:
     run = make_run_with_xadd(img, {0x2A3A810: (XADD_R13, X.R13)}, patches)
     mem = run.m.memory
@@ -262,6 +274,8 @@ def interp_settled_question(
     mem.put_bytes(T.LABEL, struct.pack("<3Q", 0, 0x1111, 0x2222))
     mem.put_bytes(req, struct.pack("<3Q", T.STATE, T.LABEL, question) + bytes([int(only_use_db)]))
     mem.put_bytes(out, b"\0" * 0x100)
+    if is_open is not None:
+        below_counter(mem, 0x240, 0x1B8, 0x78, 0x70, question, is_open)
     run.m.run(0x2A3A2C0, {X.RDI: out, X.RSI: req})
     require(run.read(T.STATE + 0x6A8) == 0, "settledQuestion read lock released")
 
@@ -418,6 +432,18 @@ def generate(img: X.Image) -> tuple[str, str]:
         vectors.append(f"{req}\t{case}\t{got[0]}\t{got[1]}")
         lines.append(f"interpreted {req} ({case}): {got[0]} {got[1]}")
 
+    # A registration raises the counter. What it registered is still missing here while it is open.
+    for name, interp in ("settledOutcome", interp_settled_outcome), ("settledQuestion", interp_settled_question):
+        for only_use_db in (False, True):
+            got = interp(img, 3, only_use_db, is_open=True)
+            require(got == (200, "null"), f"{name}, open: {got!r}")
+            try:
+                interp(img, 3, only_use_db, is_open=False)
+            except X.EvidenceError:
+                pass
+            else:
+                raise X.EvidenceError(f"{name}: an ID below the counter without a row is missing too")
+        lines.append(f"interpreted {name} (3, below the counter, still open): {got[0]} {got[1]}; without its row it is not missing")
     lines.append(f"outcomeDeployerLimits error tags: absent_venue={tag_abc:#x} ('invalid venue'), overlong_venue={tag_long:#x}")
     run_negative_controls(img, lines)
     return "\n".join(lines) + "\n", "\n".join(vectors) + "\n"

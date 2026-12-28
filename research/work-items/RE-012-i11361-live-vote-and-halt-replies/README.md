@@ -28,9 +28,10 @@ kind of the DEX. The writer `0x2f186b0` leaves the member out when the byte is 0
 
 ## Votes (`votes.py`)
 
-The closure `0x2a59830` of the request runs whole, with the reader `0x2666fe0`, the collector `0x2360db0` and the reply
-selector `0x2f00c30`. [votes.jsonl](votes.jsonl) has 40 trackers with 185 rows. Each layout of a map (ring, wrapped
-ring, tree of one node, tree of several) gave the same reply.
+The closure `0x2a59830` of the request runs from its entry to its return, with the reader `0x2666fe0`, the collector
+`0x2360db0` and the reply selector `0x2f00c30`. [votes.jsonl](votes.jsonl) has 40 trackers with 185 rows. Of the 31 that are
+laid out in memory, 15 ran in each layout of a map (ring, wrapped ring, tree of one node, tree of several) and the 16 with
+one expiry as a ring and a tree. Each layout that was run gave the same reply.
 
 - **Order.** The rows are sorted by `expireTime`, the millisecond, and the sort is stable: insertion sort `0x26d1ec0` up to 20
   rows, else a merge sort (`0x4f3fc50`). Votes that expire in one millisecond stay in the order of the tracker,
@@ -48,9 +49,9 @@ ring, tree of one node, tree of several) gave the same reply.
 
 ## Templates (`votes.py`)
 
-The closure `0x2a588d0` runs whole, with the step `0x2ee44b0` and the writer `0x2ef49f0`. [templates.jsonl](templates.jsonl)
-has five tables with 35 templates. The rows are in the order of the IDs. A row has the name and the description as two
-members, while a voted template has them as one pair.
+The closure `0x2a588d0` runs from its entry to its return, with the step `0x2ee44b0` and the writer `0x2ef49f0`.
+[templates.jsonl](templates.jsonl) has five tables with 35 templates, each table in the four layouts. The rows are in the
+order of the IDs. A row has the name and the description as two members, while a voted template has them as one pair.
 
 ## Implementation
 
@@ -96,15 +97,23 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --l
 bash $p/controls.sh         # one source fault at a time; each must fail a test
 ```
 
-`halts.txt` and `votes.txt` list the runs and the one-byte changes of the target, all noticed. [offline.log](offline.log)
+`halts.txt` and `votes.txt` list the runs, the stand-ins and the one-byte changes of the target, all noticed. [offline.log](offline.log)
 has the output of these commands. After each run the reply has freed its copy of the state and the state has the same
 bytes. The tests compare the replies of `hl-node` with the vectors, also after encoding and decoding the ledger, and
 ask over loopback HTTP before and after each vote of a signed block and after a restart.
 
 ## Limits
 
-- In `votes.py` the active signers and the weights of a new vote come from stand-ins, as in the packet of the
-  tracker. They decide who may vote, not what the reply shows.
-- `outcomeMeta` still answers as if no vote had registered an outcome.
+- Python answers some calls in the place of #115. [stand_ins.py](stand_ins.py) counts them, and `halts.txt` and `votes.txt`
+  list all that a run reached.
+  - In every run: the allocator (`0x6355830`, `0x635a7a0`, `0x635de30`) and `memcpy`; where they are called, `memset` and
+    `memcmp`.
+  - In `webData2`, two functions of #115: the collector of the open orders `0x2c6f300`, which returns none here, and the
+    lookup of an account `0x4716be0`, which returns the account that was laid out. Both are replaced in
+    [holdings.py](../RE-015-i3921-web-data-state-115/holdings.py), whose header names only the first.
+  - In the two closures of `votes.py`: the clock, and the `lock xadd` that releases the read lock (`0x2a59b7d`, `0x2a58c40`).
+  - In the tracker `0x3691520`: the active signers `0x4224b30` and the weights `0x4224130` of a new vote, as in the packet
+    of the tracker. They decide who may vote, not what the reply shows.
+- `outcomeMeta` still answers as if no vote had registered an outcome, which is wrong after such a block.
 - A Main with custom margin tables still has no reply from `hl-node`, because their descriptions are not kept.
 - Next: the outcomes and questions of `outcomeMeta` (`0x2b91db0`).

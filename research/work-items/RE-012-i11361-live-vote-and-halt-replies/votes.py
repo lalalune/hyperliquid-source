@@ -9,14 +9,18 @@ Reads the pinned ELF as data and interprets its instructions; nothing of it is e
   active signers and the weights. The rows are read back in the order of the map.
 - `laid out` trackers are written into memory in key order: states that no vote gives, and every form of the
   maps.
-- The closure 0x2a59830 of the request runs whole on both, with the reader 0x2666fe0, the collector 0x2360db0
-  and the stable sort. So does 0x2a588d0 of `outcomeTemplates`. The reply selector 0x2f00c30 makes the body.
+- The closure 0x2a59830 of the request runs from its entry to its return on both, with the reader 0x2666fe0, the
+  collector 0x2360db0 and the stable sort. So does 0x2a588d0 of `outcomeTemplates`. The reply selector 0x2f00c30
+  makes the body.
+- Python answers the allocator, memcpy, memcmp and the clock, and releases the read lock (`lock xadd`). votes.txt
+  lists each with its calls.
 - After each reply all that the reader copied must be freed, and the state must have the same bytes.
-- The forms of a map (ring, wrapped ring, tree of one node, tree of several) must give the same reply.
+- The forms that a case has (of ring, wrapped ring, tree of one node, tree of several) must give the same reply.
 
     python3 -B votes.py            # recompute and compare with votes.jsonl, templates.jsonl and votes.txt
     python3 -B votes.py --write    # regenerate the three files
 """
+import collections
 import importlib.util
 import json
 import pathlib
@@ -24,6 +28,8 @@ import struct
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import stand_ins  # noqa: E402
 
 
 def load(name, path):
@@ -53,6 +59,8 @@ TEMPLATE_MAP = dict(keys=0x588, kstride=0x18, vals=0x0, vstride=0x80, len=0x692,
                     leaf=0x698, internal=0x6F8)
 FORMS = ("rows", "rows_wrapped", "tree", "tree1")
 EPOCH = 719_163
+LOCKS = (0x2A59B7D, 0x2A58C40, 0x2A58FF4)               # lock xadd [rdi], rax: the release of the read lock
+TAKEN = collections.defaultdict(collections.Counter)    # the stand-ins of the runs without a changed byte
 FAILURES = (X.EvidenceError, X.Halt, X.Panicked, R.Fail, O.RB.Fail, UnicodeDecodeError, SystemExit)
 
 
@@ -215,8 +223,7 @@ def time_words(when):
 class World:
     def __init__(self, image, patches=None):
         self.patched = patches is not None
-        self.run = S.make_run_with_xadd(image, {0x2A59B7D: (S.XADD_RDI, X.RDI), 0x2A58C40: (S.XADD_RDI, X.RDI),
-                                                0x2A58FF4: (S.XADD_RDI, X.RDI)}, patches)
+        self.run = S.make_run_with_xadd(image, {at: (S.XADD_RDI, X.RDI) for at in LOCKS}, patches)
         self.m, self.mem, self.heap = self.run.m, self.run.m.memory, Take(self.run)
         self.m.step_limit = 20_000_000
         self.b = R.Builder(self.m, self.run.heap)
@@ -299,6 +306,8 @@ class World:
         for target, hook in (K.ACTIVE, active), (K.WEIGHTS, weigh):
             m.calls[target] = m.slots[target] = hook
             m.real = m.real - {target}
+        if not self.patched:
+            stand_ins.watch(m, TAKEN[f"the tracker {K.START:#x}"])
         keys, replies = {}, []
         for key, who, when in votes:
             vote = self.key(key)
@@ -347,7 +356,10 @@ class World:
         out = X.HEAP_BASE + 0x800
         mem.put_bytes(out, b"\0" * 0x60)
         mem.put_bytes(T.LABEL, struct.pack("<3Q", 0, 0x1111, 0x2222))
+        taken = collections.Counter() if self.patched else TAKEN[f"the closure {closure:#x}"]
+        stand_ins.watch(self.m, taken)
         self.m.run(closure, {X.RDI: out, X.RSI: T.STATE, X.RDX: T.LABEL})
+        taken.update(f"{at:#x} lock xadd" for at in LOCKS if at in self.m.seen)
         require(mem.read(T.STATE + 0x6A8, 8) == 0, "read lock released")
         require(self.patched or reached <= self.m.seen, "the readers are interpreted")
         copied = set(self.run.heap.live) - set(live)
@@ -548,6 +560,7 @@ def main():
             decided = {"".join(map(str, fired[case["case"], form])) for form in case["forms"] if form.startswith("voted")}
             lines.append(f"{request}, {case['case']} ({', '.join(case['forms'])}): {len(case[field])} rows, "
                          f"{len(case['body'])} bytes" + "".join(f", decided {bits}" for bits in sorted(decided)))
+    lines += [f"stand-ins of {name}: {stand_ins.words(taken)}" for name, taken in sorted(TAKEN.items())]
     for at, value, name, word in CONTROLS:
         require(image.blob[image.offset(at)] != value, name)
         chosen = [case for case in votes + templates if case[0].startswith(word)]
