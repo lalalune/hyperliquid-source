@@ -166,7 +166,13 @@ def _zero_path(out, temp, assign, delete, events):
     out.dword = 0
     out.word = 0
     out.qword = 0
-    assign(out, temp)
+    try:
+        assign(out, temp)
+    except BaseException:
+        if qword is not None:
+            delete(qword)
+            events.append(("delete", qword))
+        raise
     events.append(("assign",))
     if qword is not None:
         delete(qword)
