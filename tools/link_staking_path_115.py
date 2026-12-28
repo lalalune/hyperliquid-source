@@ -6,6 +6,17 @@ This reader is deliberately not an x86 disassembler. It recognizes only the
 pinned branch, instruction and relocation forms listed here. All addresses are
 linked ELF virtual addresses; end addresses are exclusive. No target is run.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -445,7 +456,7 @@ def check_window(raw, expected):
 def read_slices(data, secs, slices=None):
     if slices is None:
         slices = SLICES
-    owners = {role: (start, end) for role, start, end, _ in FUNCTIONS}
+    owners = strict_dict_comp(((role), ((start, end))) for role, start, end, _ in (FUNCTIONS))
     rows = []
     seen = set()
     for label, owner, start, end in slices:
@@ -539,8 +550,8 @@ def collect(data):
     check_digest(data)
     secs, index = unwind_index(data)
     _, fdes = eh_frame_records(data, secs)
-    indexed = {entry['start']: entry for entry in index}
-    by_start = {fde['start']: fde for fde in fdes}
+    indexed = strict_dict_comp(((entry['start']), (entry)) for entry in (index))
+    by_start = strict_dict_comp(((fde['start']), (fde)) for fde in (fdes))
     if len(indexed) != len(index) or len(by_start) != len(fdes):
         raise ValueError('duplicate FDE start')
     functions = []
