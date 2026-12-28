@@ -220,7 +220,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--write",action="store_true");args=p.parse_args()
     code,doc=measure()
     for name,text in [("source.hex",code.hex()+"\n"),("comparison.json",json.dumps(doc,indent=2)+"\n")]:
-        if args.write:(HERE/name).write_text(text)
-        require((HERE/name).read_text()==text,name+" drift")
+        if args.write:(HERE/name).write_text(text, encoding="utf-8")
+        require((HERE/name).read_text(encoding="utf-8")==text,name+" drift")
     print("Full extent mismatch: 437 source / 450 target; 35-byte prefix and 350-byte suffix compared")
     print("27-state static guard partition agrees; 5 call sites bind to 3 relocation-qualified alloc helpers; controls:",len(doc["negative_controls"]))
