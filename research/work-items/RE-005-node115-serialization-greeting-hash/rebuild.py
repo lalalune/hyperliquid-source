@@ -51,12 +51,12 @@ def compile_one(a, inline=False, max_tag=2, unwrap=False):
                                      'decoder.claim_bytes_read(32)?;let mut out = [0u8; 32];')
         if not inline:
             fork = fork.replace('impl Decode for [u8; 32] {\n    #[inline]', 'impl Decode for [u8; 32] {')
-        (out/'bincode_fork.rs').write_text(fork+'\n'+(HERE/'last.rs').read_text())
+        (out/'bincode_fork.rs').write_text(fork+'\n'+(HERE/'last.rs').read_text(encoding="utf-8"), encoding="utf-8")
         name = 'greeting.rs' if a == VA else 'lower.rs'
-        code = (HERE/name).read_text().replace('max: 2', f'max: {max_tag}')
+        code = (HERE/name).read_text(encoding="utf-8").replace('max: 2', f'max: {max_tag}')
         if unwrap:
             code = code.replace('        triple(d)', '        Ok(triple(d)?)')
-        (out/'probe.rs').write_text(code)
+        (out/'probe.rs').write_text(code, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes',
                  '-Csymbol-mangling-version=v0']
         libs = []
@@ -284,9 +284,9 @@ def main():
     if args.controls:
         controls(tgt, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
