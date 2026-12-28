@@ -131,8 +131,12 @@ def match_linear(node, query):
     + 0x08 field equals the node's key record."""
     _need(query, LinearQuery, "linear query")
     entry = _attr(query, "head", "linear query")
+    seen = set()
     while not _is_null_qword(entry):
         _need(entry, ChainEntry, "chain entry")
+        if id(entry) in seen:
+            raise ValueError("linear query chain cycles")
+        seen.add(id(entry))
         if _attr(entry, "key", "chain entry") is node:
             return True
         entry = _attr(entry, "nxt", "chain entry")
@@ -173,11 +177,15 @@ def match_hash(node, query):
     _need(cur, ChainEntry, "chain entry")
     if _attr(cur, "key", "chain entry") is node:
         return not _is_null_qword(_attr(slot, "head", "bucket"))
+    seen = {id(cur)}
     while True:
         nxt = _attr(cur, "nxt", "chain entry")
         if _is_null_qword(nxt):
             return False
         _need(nxt, ChainEntry, "chain entry")
+        if id(nxt) in seen:
+            raise ValueError("hash query chain cycles")
+        seen.add(id(nxt))
         nxt_key = _need(_attr(nxt, "key", "chain entry"), KeyRecord, "chain entry key")
         if _qword(_attr(nxt_key, "key_id", "chain entry key"), "key_id") % divisor != bucket:
             return False
