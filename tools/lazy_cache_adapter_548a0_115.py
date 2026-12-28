@@ -196,6 +196,9 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
         out.write_qword(0x08, 0)
         events.append(("release",))
         return out
+    present = _field(slot, "present")
+    if type(present) is not int or present & 0xFF:
+        raise ValueError("cache slot present byte set without a record")
     # Fresh path only: the cached arm above never reads X or Y.
     # Validate both before the key copy or allocation so a refused
     # spelling leaves the slot untouched.
