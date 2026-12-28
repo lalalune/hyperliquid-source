@@ -34,15 +34,21 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 866 | 691,259 | 865 (865 raw-equal), 689,011 B |
+| A registered | 868 | 693,530 | 867 (867 raw-equal), 691,282 B |
 | B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **895** | **1,070,610** | **865** |
+| **Counted** | **897** | **1,072,881** | **867** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [NV history merges](../RE-012-i3927-history-merge-placement/README.md)
+at 0x5acfd40 and 0x5ad0110 add two A rows. Each has two runtime callers
+and one consensus caller. The foundation lead comes from inlined L1Map
+operations. The [recount](history-merges.log) retains the 15 disputed
+registrations and 30 unmatched bodies.
 
 The [boxed gossip polls](../RE-012-i3927-connection-polls/README.md)
 at 0x2ad5980 and 0x2ad6560 move from B to A. The [recount](connection-polls.log)

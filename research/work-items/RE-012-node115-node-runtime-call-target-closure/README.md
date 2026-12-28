@@ -10,6 +10,15 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## History merges at 0x5acfd40 and 0x5ad0110
+
+The [two placements](../RE-012-i3927-history-merge-placement/README.md)
+resolve four calls from the runtime startup and execution workers.
+[Both decoders](history-merges.log) agree on 8,670 sites in 897 counted
+functions. Of 2,375 destinations, 433 are counted, 1,940 have other
+windows and two lack windows. These are 0x2e1b6b0 and 0x55ea030
+(49,274 bytes combined). Only 0x55ea030 has a compared caller.
+
 ## Boxed gossip polls at 0x2ad5980 and 0x2ad6560
 
 The [two placements](../RE-012-i3927-connection-polls/README.md)
