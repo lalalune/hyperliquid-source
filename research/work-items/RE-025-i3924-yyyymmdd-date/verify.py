@@ -95,7 +95,7 @@ def registered():
     """start -> (id, label) of every registered node #115 window."""
     out = {}
     for p in [ROOT / 'research/byte-windows.json'] + sorted((ROOT / 'research/byte-windows').glob('*.json')):
-        for w in json.loads(p.read_text()).get('windows', []):
+        for w in json.loads(p.read_text(encoding="utf-8")).get('windows', []):
             if w.get('target') == 'node115':
                 out[w['start']] = (w['id'], w.get('label', ''))
     return out
@@ -336,14 +336,14 @@ def main(argv=None):
     node = Elf(NODE)
     fde = node_fdes(node)
     if args.build or args.write:
-        records, bodies = compare(build(), node, fde, json.loads((HERE / 'spec.json').read_text()))
+        records, bodies = compare(build(), node, fde, json.loads((HERE / 'spec.json').read_text(encoding="utf-8")))
         if args.write:
             (HERE / 'bodies.bin').write_bytes(bodies)
-            (HERE / 'records.json').write_text(json.dumps(dict(node_sha256=SHA, records=records), indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(dict(node_sha256=SHA, records=records), indent=1) + '\n', encoding="utf-8")
         require((HERE / 'bodies.bin').read_bytes() == bodies, 'committed bodies.bin')
-        require(json.loads((HERE / 'records.json').read_text())['records'] == records, 'committed records.json')
+        require(json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records'] == records, 'committed records.json')
         print('rebuilt: %d functions equal the committed bodies' % len(records))
-    check(json.loads((HERE / 'records.json').read_text())['records'], (HERE / 'bodies.bin').read_bytes(), node, fde)
+    check(json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records'], (HERE / 'bodies.bin').read_bytes(), node, fde)
 
 
 if __name__ == '__main__':
