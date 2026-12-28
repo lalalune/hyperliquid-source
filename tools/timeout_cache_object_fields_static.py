@@ -98,6 +98,17 @@ of the global signal fd at 0x64fee24 (a separate open edge).
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -355,7 +366,7 @@ def analyze(data):
         (re.compile(rb'\xff[\x15\x25]'), 6),
         (re.compile(rb'\xf0\x0f\xb0[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]'), 7),
     ]
-    targets = {v: k for k, v in GLOBALS.items()}
+    targets = strict_dict_comp(((v), (k)) for k, v in (GLOBALS.items()))
     for pat, ln in pats:
         for m in pat.finditer(text):
             i = m.start()
