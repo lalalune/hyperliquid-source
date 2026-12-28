@@ -488,6 +488,8 @@ def load_fdes(data):
 
 def find_fde(starts, by_start, va):
     import bisect
+    if type(va) is not int or va < 0 or type(starts) is not list or type(by_start) is not dict or any(type(s) is not int or s < 0 for s in starts) or any(b <= a for a, b in zip(starts, starts[1:])) or set(by_start) != set(starts) or any(type(by_start[s]) is not dict or by_start[s].get('start') != s or type(by_start[s].get('end')) is not int or by_start[s]['end'] <= s for s in starts):
+        raise PacketError('find_fde requires sorted unique FDE starts and exact int va')
     index = bisect.bisect_right(starts, va) - 1
     if index < 0:
         return None
