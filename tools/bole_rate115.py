@@ -114,7 +114,10 @@ class Image:
     def relative(self):
         if self.relative_map is None:
             self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
-        return self.relative_map
+        # Return a copy: handing out the cached dict itself let a
+        # caller that layered patched slots into it corrupt the
+        # map for every later caller.
+        return dict(self.relative_map)
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
