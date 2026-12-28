@@ -8,7 +8,7 @@ sha = lambda data: hashlib.sha256(data).hexdigest()
 base = 0x35b8800
 leaf = 0x359e880
 binary = Path('artifacts/node/115/hl-node')
-windows = json.loads(Path('research/byte-windows.json').read_text())['windows']
+windows = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))['windows']
 def registered(va):
     w = next(w for w in windows if w['start']==va and w.get('dependency')=='rust-alloc')
     s = w['source']
@@ -72,7 +72,7 @@ for pos in [0,298,638,802]:
     bad[pos] ^= 1
     assert bad!=expected
     print('rejected bit flip',pos)
-(out/'placed.hex').write_text(code.hex()+'\n')
+(out/'placed.hex').write_text(code.hex()+'\n', encoding="utf-8")
 result = dict(target_sha256=sha(binary.read_bytes()),dependency='rust-alloc',
     id='node115-w4-thinlto-rust-alloc-35b8800',label='BTree position remove_kv_tracking',
     symbol=name,start=base,end=base+len(code),size=len(code),offset=0,
@@ -82,4 +82,4 @@ result = dict(target_sha256=sha(binary.read_bytes()),dependency='rust-alloc',
     callee=leaf,callee_unlinked_sha256=leaf_hash,callee_registered_sha256=sha(callee),
     plt32_offsets=[298,638],addend=-4)
 print(json.dumps(result))
-(out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+(out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
