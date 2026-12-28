@@ -29,6 +29,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -165,8 +176,7 @@ def bind(data, fdes):
         callers[hex(fn)] = {'wrapper_call': hex(call), 'location': location(data, rel, loc_slot),
                             'scheduled_freeze_height_from': 'box ' + FREEZE_SOURCE[fn]}
 
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
-              for t in (WRAPPER, VALUE_WRITER, JSON_SER, RMP_SER)}
+    census = strict_dict_comp(((hex(t)), ([hex(v) for v in direct_calls(data, t)])) for t in ((WRAPPER, VALUE_WRITER, JSON_SER, RMP_SER)))
     if census[hex(WRAPPER)] != [hex(CALLERS[k][0]) for k in sorted(CALLERS)]:
         raise ValueError('wrapper census changed')
     if census[hex(JSON_SER)] != ['0x50de1d8'] or census[hex(VALUE_WRITER)] != ['0x5942b6f', '0x5a396ef']:
