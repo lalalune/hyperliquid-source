@@ -146,4 +146,10 @@ def parse_delimited_key(input_string, bound):
     value = _parse_prefix_number(prefix)
     if value < bound:
         return (SENTINEL, "")
-    return (value, _extract_suffix(input_string, pos + 1))
+    key = _extract_suffix(input_string, pos + 1)
+    if value == SENTINEL and not key:
+        # This accepted spelling returns the exact reject
+        # tuple (SENTINEL, ""), indistinguishable from the
+        # no-separator and below-bound rejections.
+        raise ValueError("max sequence with empty key collides with the reject sentinel")
+    return (value, key)
