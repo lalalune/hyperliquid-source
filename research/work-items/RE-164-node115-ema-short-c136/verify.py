@@ -28,7 +28,7 @@ NEGATIVE = {0x4D46110: "4056", 0x4D4618E: "49c70600000000"}
 def main() -> None:
     root = Path(__file__).parents[3]
     binary = root / "artifacts/node/115/hl-node"
-    text = Path(__file__).with_name("excerpts.objdump.txt").read_text()
+    text = Path(__file__).with_name("excerpts.objdump.txt").read_text(encoding="utf-8")
     data = binary.read_bytes()
     assert hashlib.sha256(data).hexdigest() == TARGET_SHA256
     sections, header = unwind_index(data)
