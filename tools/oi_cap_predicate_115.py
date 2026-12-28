@@ -747,7 +747,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -792,6 +792,17 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (PF after mul/imul/div, SF/ZF/AF after
+        # imul); a condition reading it must halt instead of
+        # consuming a stale value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -874,6 +885,14 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div"):
+            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+            if op in ("imul1", "imul2", "imul3"):
+                # IMUL defines only CF/OF; SF/ZF/AF are undefined
+                # (Intel SDM), so poison them instead of leaving the
+                # previous instruction's values for a later
+                # je/js/jl/setcc/cmov to read as if defined.
+                self.sf = self.zf = self.af = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
