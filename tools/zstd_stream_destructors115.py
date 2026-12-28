@@ -196,19 +196,21 @@ class CtxRegistry:
         self._freed = set()
 
     def create_ccctx(self):
+        live = _field(self, "_live", "registry")
         lib = _load_lib()
         h = lib.ZSTD_createCCtx()
         if not h:
             raise RuntimeError("ZSTD_createCCtx returned NULL")
-        _field(self, "_live", "registry")[h] = "ccctx"
+        live[h] = "ccctx"
         return h
 
     def create_dctx(self):
+        live = _field(self, "_live", "registry")
         lib = _load_lib()
         h = lib.ZSTD_createDCtx()
         if not h:
             raise RuntimeError("ZSTD_createDCtx returned NULL")
-        _field(self, "_live", "registry")[h] = "dctx"
+        live[h] = "dctx"
         return h
 
     def free_ccctx(self, handle):
