@@ -118,6 +118,25 @@ import json
 import random
 import struct
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -240,7 +259,7 @@ def _checked_flag(value, name):
 
 def _timestamp(key, user_len):
     """Little-endian u64 timestamp stored after the user key."""
-    return struct.unpack_from("<Q", key, user_len)[0]
+    return _unpack_from_strict("<Q", key, user_len)[0]
 
 
 def compare_timestamp(a, b):
@@ -561,7 +580,7 @@ def find_callers(binary_path, target):
     i = text.find(b"\xe8")
     while i >= 0:
         if i + 5 <= len(text):
-            rel = struct.unpack_from("<i", text, i + 1)[0]
+            rel = _unpack_from_strict("<i", text, i + 1)[0]
             if text_va + i + 5 + rel == target:
                 sites.append(text_va + i)
         i = text.find(b"\xe8", i + 1)
