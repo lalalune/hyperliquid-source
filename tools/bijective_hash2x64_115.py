@@ -295,6 +295,8 @@ def body_hash(data, secs, start, end):
     if end < start:
         raise ValueError(f'body range end {end:#x} before start {start:#x}')
     off = file_offset(secs, start, end - start)
+    if off + (end - start) > len(data):
+        raise ValueError('body range extends past end of data')
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
 
