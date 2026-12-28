@@ -259,7 +259,7 @@ def static_records(st):
 def traversal_layouts(st):
     """Tree layouts and slot fits of the three visitors, from the traversal
     packet's records, re-checked against the iterators' instructions."""
-    rows = json.loads((TRAVERSAL / "records.json").read_text())["tree"]
+    rows = json.loads((TRAVERSAL / "records.json").read_text(encoding="utf-8"))["tree"]
     out = {}
     for visitor, iterator in ((0x4DA1BA0, V.RECORDS_ITER), (0x4DA3220, V.SET32_ITER), (0x4DA1F60, V.SET20_ITER)):
         row = rows["%#x" % visitor]
@@ -460,10 +460,10 @@ def main():
     rec_text = json.dumps(records, indent=1, sort_keys=True) + "\n"
     oracle_text = "\n".join(oracle) + "\n"
     if "--write" in sys.argv:
-        (HERE / "records.json").write_text(rec_text)
-        (HERE / "oracle.tsv").write_text(oracle_text)
-    assert (HERE / "records.json").read_text() == rec_text, "records.json differs"
-    assert (HERE / "oracle.tsv").read_text() == oracle_text, "oracle.tsv differs"
+        (HERE / "records.json").write_text(rec_text, encoding="utf-8")
+        (HERE / "oracle.tsv").write_text(oracle_text, encoding="utf-8")
+    assert (HERE / "records.json").read_text(encoding="utf-8") == rec_text, "records.json differs"
+    assert (HERE / "oracle.tsv").read_text(encoding="utf-8") == oracle_text, "oracle.tsv differs"
     emu = records["emulation"]
     print("PASS: node #115 SHA-256", SHA256)
     print("PASS: %d functions, %d descriptors, %d slots, %d instructions" % (
