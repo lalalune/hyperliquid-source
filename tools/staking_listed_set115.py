@@ -772,6 +772,9 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # OF poisoned (None) by shl/shr/sar with count > 1: undefined there.
+        if self.of is None and code >> 1 in (0, 6, 7):
+            raise Halt("condition reads OF undefined after multi-bit shift")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1067,6 +1070,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # SDM: OF is undefined for shift counts greater than 1;
+                    # poison it instead of inventing False via set_logic.
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
