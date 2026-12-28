@@ -80,7 +80,7 @@ def objdump_lines(start, end):
         return []
     out = []
     for line in r.stdout.splitlines():
-        m = ADDR_RE.match(line)
+        m = ADDR_RE.fullmatch(line)
         if m:
             out.append((int(m.group(1), 16), m.group(3), line))
     return out
