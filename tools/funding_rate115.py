@@ -1980,7 +1980,12 @@ def named_cases():
     base = {name: [] for name, _ in MAPS}
 
     def add(name, store, items, key, maps=None, clamp=0x3F847AE147AE147B, **kw):
-        cases.append(Case(name, store, items, key, dict(base, **(maps or {})), clamp, **kw))
+        # Fresh lists per case: dict(base, ...) shared the base
+        # map lists across every case that did not override them,
+        # so appending to one case leaked into the others.
+        merged = {map_name: list(entries) for map_name, entries in base.items()}
+        merged.update(maps or {})
+        cases.append(Case(name, store, items, key, merged, clamp, **kw))
 
     add("deque single sample", "deque", [(3, [one])], 3, cap=4, head=0)
     add("deque key absent", "deque", [(3, [one])], 2, cap=4, head=0)
