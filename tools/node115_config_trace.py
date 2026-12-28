@@ -1107,7 +1107,7 @@ def write_outputs(record, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
     blob = (ROOT/'artifacts/node/115/hl-node').read_bytes()
