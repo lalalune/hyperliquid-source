@@ -65,7 +65,7 @@ def link(args, tmp, functions, tables, syms):
     commands.extend(f".{name} {va:#x} : {{ *(.data.{name}) }}" for name, va in tables.items())
     commands.extend(("/DISCARD/ : { *(*) }", "}"))
     script = tmp / "link.ld"
-    script.write_text("\n".join(commands) + "\n")
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
     out = tmp / "stream.elf"
     subprocess.run([args.ld, "-pie", "-T", script, "-o", out, tmp / "bzlib.o", tmp / "crctable.o",
                     tmp / "randtable.o"], check=True)
