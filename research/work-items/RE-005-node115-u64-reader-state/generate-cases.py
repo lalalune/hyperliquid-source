@@ -53,5 +53,5 @@ for prefix in [b'',b'\x01',b'\x01\x02',b'\x01\x02\x03']:
 for data in [b'',b'\x01',b'\x01\x02',b'\x01\x02\x03',b'\x01\x02\x03\x04']:
  for m,c,l in [(0,0,0),(1,0,31),(1,0,32),(1,MAX-32,MAX),(1,MAX-31,MAX)]:add('q',m,c,l,data)
 text=''.join('\t'.join(map(str,(*key,value)))+'\n' for key,value in sorted(cases.items()))
-(P/'cases.tsv').write_text(text,newline='\n')
+(P/'cases.tsv').write_text(text,newline='\n', encoding="utf-8")
 print(json.dumps({'cases':len(cases),'sha256':hashlib.sha256(text.encode()).hexdigest(),'targetExecuted':False}),flush=True)
