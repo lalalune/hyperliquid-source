@@ -51,6 +51,47 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
+
 import hashlib
 import json
 import os
@@ -1177,7 +1218,7 @@ def immediate_post_dominator(pdom, block, exit_node):
         return exit_node
     # the strict post-dominator nearest the block has the largest
     # own post-dominator set
-    return max(strict, key=lambda b: len(pdom[b]))
+    return strict_max((strict), key=(lambda b: len(pdom[b])))
 
 
 def resolve_entry(blocks, block_of, bi):
