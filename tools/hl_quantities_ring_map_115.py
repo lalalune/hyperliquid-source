@@ -368,6 +368,83 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0xFD and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x4E:
+        # AVX512F+VL masked VRSQRT14PD, the
+        # EVEX.128 form with writemask aaa=k1-k7,
+        # merging or zeroing (EVEX.128.66.0F38.W1
+        # 4E /r, pp=66, m-mmmm=0F38; P1 exactly
+        # 0xFD fixes W=1, EVEX.vvvv=1111
+        # (reserved, no src1) and pp=66, P2 &
+        # 0x78 == 0x08 fixes L'L=00, EVEX.b=0,
+        # EVEX.V'=1, with aaa in 1..7 and z as
+        # encoded): dest is the ModRM reg field,
+        # src the r/m field, an xmm register or
+        # mem128 (disp8 scaled by 16); writemask
+        # aaa and zeroing z are packed in cc as
+        # aaa | z << 3. Registers above xmm15
+        # (EVEX.R/R' or B/X extension) are
+        # rejected, as only xmm0-15 are modelled.
+        # The unmasked form, EVEX.256/512,
+        # broadcast source, W=0 (vrsqrt14ps),
+        # opcode 4F (vrsqrt14sd) and xmm16-31
+        # forms execute natively as separate
+        # variants; pp other than 66, m-mmmm
+        # 00/0F/0F3A, L'L=11, z without a mask,
+        # EVEX.b with a register operand (no SAE
+        # for this instruction), EVEX.V'=0,
+        # EVEX.vvvv other than 1111, and a legacy
+        # prefix or REX before EVEX are native
+        # #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        zeroing = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vrsqrt14pd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vrsqrt14pd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vrsqrt14pd", ("x", dest), operand, 16,
+                      cc=aaa | (zeroing << 3))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -800,6 +877,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1440,6 +1518,78 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrsqrt14pd":
+            # AVX512F+VL masked VRSQRT14PD
+            # (EVEX.128.66.0F38.W1 4E /r, writemask
+            # aaa=k1-k7 in cc & 7, zeroing z in
+            # cc >> 3): per packed f64 lane under
+            # writemask bit lane, an active lane
+            # gets an approximate reciprocal square
+            # root of src (row.b) with maximum
+            # relative error below 2^-14. Only
+            # that error bound is architectural;
+            # the exact estimate bits are
+            # processor-defined, so this model
+            # computes the exact reciprocal
+            # square root in double precision and
+            # truncates the mantissa to 16
+            # fraction bits (relative error below
+            # 2^-16), which matches native results
+            # exactly for 1.0, 4.0 and the extreme
+            # denormal/finite cases below and
+            # stays well inside the bound
+            # elsewhere (native 2.0 gives
+            # 0x3FE6A05000000000, this model
+            # 0x3FE6A09000000000). Specials follow
+            # the native behaviour exactly: a zero
+            # gives an infinity of its sign,
+            # +infinity gives +0, any negative
+            # nonzero value (including -infinity
+            # and negative denormals) gives the
+            # indefinite QNaN 0xFFF8000000000000,
+            # a NaN is returned quieted with sign
+            # and payload preserved, the smallest
+            # denormal gives 0x6180000000000000,
+            # the largest denormal and smallest
+            # normal give 0x5FE0000000000000, and
+            # the largest finite value gives
+            # 0x1FF0000000000000. An inactive lane
+            # keeps the old dest element under
+            # merging and becomes 0 under zeroing.
+            # Source and old dest are read before
+            # dest is written, so dest may alias
+            # src.
+            src = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(2):
+                bits = (src >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                sign = bits & 0x8000000000000000
+                exponent = (bits >> 52) & 0x7FF
+                fraction = bits & 0xFFFFFFFFFFFFF
+                if exponent == 0x7FF and fraction:
+                    lane_bits = bits | 0x8000000000000
+                elif sign and (exponent or fraction):
+                    lane_bits = 0xFFF8000000000000
+                elif exponent == 0x7FF:
+                    lane_bits = 0
+                elif exponent == 0 and not fraction:
+                    lane_bits = sign | 0x7FF0000000000000
+                else:
+                    value = struct.unpack(
+                        "<d", struct.pack("<Q", bits))[0]
+                    lane_bits = struct.unpack(
+                        "<Q", struct.pack(
+                            "<d", value ** -0.5))[0]
+                    if (lane_bits >> 52) & 0x7FF:
+                        lane_bits &= ~((1 << 36) - 1)
+                if mask >> lane & 1:
+                    result |= lane_bits << (64 * lane)
+                elif not row.cc >> 3 & 1:
+                    result |= old & (0xFFFFFFFFFFFFFFFF << (64 * lane))
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
