@@ -1095,7 +1095,7 @@ def generate(binary, output):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--binary', default=str(TARGET))
     parser.add_argument('--output', default=str(PACKET))
     parser.add_argument('--check', action='store_true')
