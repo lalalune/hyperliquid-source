@@ -36,6 +36,26 @@ class OverrideMutatesOutTest(unittest.TestCase):
         self.assertEqual(m.predicate_getter(_outer(lambda o, a: 1), out), 1)
         self.assertEqual(out, [1])
 
+    def test_resize_then_raise_restores_out(self):
+        m = _load()
+        out = [42]
+        def bad(obj, arg):
+            out.append(99)
+            raise RuntimeError("boom")
+        with self.assertRaises(RuntimeError):
+            m.predicate_getter(_outer(bad), out)
+        self.assertEqual(out, [42])
+
+    def test_resize_then_valid_return_restores_out(self):
+        m = _load()
+        out = [42]
+        def bad(obj, arg):
+            out.append(99)
+            return 1
+        with self.assertRaises(ValueError):
+            m.predicate_getter(_outer(bad), out)
+        self.assertEqual(out, [42])
+
 
 if __name__ == "__main__":
     unittest.main()
