@@ -1103,7 +1103,7 @@ def collect(data, expected=SHA256):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     # Complete authentication and analysis before creating any output files.
