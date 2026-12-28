@@ -45,21 +45,21 @@ def history(folder, out):
     shutil.copytree(ITEMS / "RE-001-node115-foundation-l1map-insert-calls/src/l1_map", src / "l1_map")
     entry = src / "l1_map/entry.rs"
     marker = "impl<'a, K: Ord, V> VacantEntry"
-    require(entry.read_text().count(marker) == 1, "vacant implementation")
-    entry.write_text(entry.read_text().split(marker)[0] + (folder / "vacant.rs").read_text())
+    require(entry.read_text(encoding="utf-8").count(marker) == 1, "vacant implementation")
+    entry.write_text(entry.read_text(encoding="utf-8").split(marker)[0] + (folder / "vacant.rs").read_text(encoding="utf-8"), encoding="utf-8")
     with (src / "l1_map/mod.rs").open("a") as module:
         module.write("\n#[inline(never)]\npub fn height_0(n: u64) -> u64 { n.saturating_add(1) }\n")
-    main = (folder / "main.rs").read_text()
-    (src / "main.rs").write_text(main.replace("fn main() {", "fn main() {\n    black_box(l1_map::height_0 as fn(u64) -> u64);"))
+    main = (folder / "main.rs").read_text(encoding="utf-8")
+    (src / "main.rs").write_text(main.replace("fn main() {", "fn main() {\n    black_box(l1_map::height_0 as fn(u64) -> u64);"), encoding="utf-8")
     subprocess.run([*RUST, "-Ccodegen-units=256", "-Clto=thin", f"--remap-path-prefix={src.parent}=base",
                     "--emit=obj", "--out-dir", out, src / "main.rs"], check=True)
 
 
 def fields(folder, out):
-    source = (ITEMS / "RE-002-node115-elf-root-groups/groups.rs").read_text()
-    groups = source[:source.index("#[inline(never)]")] + (folder / "group.rs").read_text()
-    (out / "groups.rs").write_text(groups + source[source.index("#[cfg(not(test))]\nfn main()"):])
-    (out / "fixed.rs").write_text(exported((folder / "fixed.rs").read_text()))
+    source = (ITEMS / "RE-002-node115-elf-root-groups/groups.rs").read_text(encoding="utf-8")
+    groups = source[:source.index("#[inline(never)]")] + (folder / "group.rs").read_text(encoding="utf-8")
+    (out / "groups.rs").write_text(groups + source[source.index("#[cfg(not(test))]\nfn main()"):], encoding="utf-8")
+    (out / "fixed.rs").write_text(exported((folder / "fixed.rs").read_text(encoding="utf-8")), encoding="utf-8")
     subprocess.run([*RUST, "-Ccodegen-units=1", "-Cllvm-args=-inline-threshold=50",
                     "fixed.rs", "--crate-type=lib", "--emit=obj", "-o", "fixed.rcgu.o"], cwd=out, check=True)
 
@@ -75,7 +75,7 @@ def locus(folder, out):
         ("root", folder / "root.rs", ["--emit=obj,link", "-Ccodegen-units=1", "--extern", "root_writers=libroot_writers.rlib"]),
     ]:
         subprocess.run([*cmd, "--crate-type=rlib", "-O", "--crate-name", crate, *opts, file], cwd=out, check=True)
-    (out / "visitors.rs").write_text(neighbors((folder / "visitors.rs").read_text()))
+    (out / "visitors.rs").write_text(neighbors((folder / "visitors.rs").read_text(encoding="utf-8")), encoding="utf-8")
     subprocess.run([*cmd, "--extern", "root=libroot.rlib", out / "visitors.rs", *m.PROFILE,
                     "--emit=obj", "--out-dir", out], cwd=out, check=True)
 
@@ -85,14 +85,14 @@ def constructor(folder, out):
     up = ITEMS / "RE-001-node115-foundation-boxed-state-arc-drop/up.rs"
     subprocess.run([*flags, "--crate-type=rlib", "-Zshare-generics=yes", "-Cembed-bitcode=yes", "--crate-name=up",
                     up, "-o", out / "libup.rlib"], env=dict(os.environ, RUSTC_BOOTSTRAP="up"), check=True)
-    (out / "probe.rs").write_text(neighbors((folder / "probe.rs").read_text()))
+    (out / "probe.rs").write_text(neighbors((folder / "probe.rs").read_text(encoding="utf-8")), encoding="utf-8")
     subprocess.run([*flags, "--emit=obj", "-Ccodegen-units=4", "-Clto=thin", "--crate-name=probe",
                     "--extern", f"up={out}/libup.rlib", "--out-dir", out, out / "probe.rs"], check=True)
 
 
 def lists(folder, out):
     subprocess.run([*RUST, "--crate-name", "root", "--out-dir", out, folder / "root.rs"], check=True)
-    (out / "lists.rs").write_text(neighbors((folder / "lists.rs").read_text()))
+    (out / "lists.rs").write_text(neighbors((folder / "lists.rs").read_text(encoding="utf-8")), encoding="utf-8")
     subprocess.run([*RUST, "-Clto=thin", "--extern", f"root={out}/libroot.rlib", "-Ccodegen-units=16",
                     "--emit=obj", "--out-dir", out, out / "lists.rs"], check=True)
 
@@ -101,8 +101,8 @@ def maintenance(folder, out):
     copy = out / "inputs"
     shutil.copytree(folder / "probe", copy / "probe")
     for rel in ("probe/src/main.rs", "collector.rs"):
-        src = (folder / rel).read_text().replace("../../../../../src/", str(ROOT / "src") + "/")
-        (copy / rel).write_text(neighbors(src, 3))
+        src = (folder / rel).read_text(encoding="utf-8").replace("../../../../../src/", str(ROOT / "src") + "/")
+        (copy / rel).write_text(neighbors(src, 3), encoding="utf-8")
     workers.maintain(copy, out)
 
 
@@ -116,7 +116,7 @@ def edges(folder, out):
     bridge = out / "libedges.rlib"
     subprocess.run([*cmd, "--crate-type=rlib", "--crate-name", "bridge", "-Cembed-bitcode=yes",
                     folder / "boundary.rs", "-o", bridge], check=True)
-    (out / "edges.rs").write_text(neighbors((folder / "edges.rs").read_text(), 2))
+    (out / "edges.rs").write_text(neighbors((folder / "edges.rs").read_text(encoding="utf-8"), 2), encoding="utf-8")
     subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary", out / "edges.rs",
                     "-Csave-temps", "--out-dir", out, "-Clto=thin", "-Ccodegen-units=3",
                     "-Cllvm-args=-import-instr-limit=110", "-Clinker=true"], check=True)
@@ -128,7 +128,7 @@ def remap(folder, out):
     with (h / "src/other.rs").open("a") as lib:
         lib.write("\n#[inline(never)]\npub fn next_height(n:u64) -> u64 {n.saturating_add(1)}\n")
     src = h / "src/main.rs"
-    src.write_text(src.read_text().replace("fn main() {", "fn main() {\n    std::hint::black_box(other::next_height as fn(u64) -> u64);"))
+    src.write_text(src.read_text(encoding="utf-8").replace("fn main() {", "fn main() {\n    std::hint::black_box(other::next_height as fn(u64) -> u64);"), encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
                     "--target-dir", out / "target", "--", "-Csave-temps", "-Csymbol-mangling-version=v0",
                     "-Clinker=true", "-Ccodegen-units=3"], cwd=h, check=True)
@@ -144,10 +144,10 @@ def reducer(folder, out):
     blake, = deps.glob("libblake3-*.rlib")
     args = [*flags, "-L", f"dependency={deps}", "-L", f"dependency={out}",
             "--extern", f"blake3={blake}", "--extern", f"tikv_jemallocator={out}/libjem.rlib"]
-    src = (folder / "producer.rs").read_text()
-    (out / "producer.rs").write_text(src + "\n#[inline(never)]\npub fn aaa_0(n:u64) -> u64 {n.saturating_add(1)}\n")
-    main = (folder / "main.rs").read_text()
-    (out / "main.rs").write_text(main.replace("fn main() {", "fn main() {\n    std::hint::black_box(producer::aaa_0 as fn(u64) -> u64);"))
+    src = (folder / "producer.rs").read_text(encoding="utf-8")
+    (out / "producer.rs").write_text(src + "\n#[inline(never)]\npub fn aaa_0(n:u64) -> u64 {n.saturating_add(1)}\n", encoding="utf-8")
+    main = (folder / "main.rs").read_text(encoding="utf-8")
+    (out / "main.rs").write_text(main.replace("fn main() {", "fn main() {\n    std::hint::black_box(producer::aaa_0 as fn(u64) -> u64);"), encoding="utf-8")
     subprocess.run([*args, "--crate-type=rlib", "-Cembed-bitcode=yes", "-Ccodegen-units=2", "producer.rs"], cwd=out, check=True)
     subprocess.run([*args, "-Clinker=true", "-Clto=thin", "-Ccodegen-units=16", "--extern",
                     "producer=libproducer.rlib", "main.rs"], cwd=out, check=True)
@@ -159,7 +159,7 @@ def library(folder, out):
     shutil.copytree(folder, copy)
     probe.HERE = copy
     src = copy / ("tables.rs" if (copy / "tables.rs").exists() else "probe/lib.rs")
-    src.write_text(exported(src.read_text()))
+    src.write_text(exported(src.read_text(encoding="utf-8")), encoding="utf-8")
     probe.build(out)
 
 
@@ -189,7 +189,7 @@ def main():
     if args.stdout:
         print(data, end="")
     else:
-        require(data == (HERE / "tail.json").read_text(), "ABCI final layout replay")
+        require(data == (HERE / "tail.json").read_text(encoding="utf-8"), "ABCI final layout replay")
 
 
 if __name__ == "__main__":
