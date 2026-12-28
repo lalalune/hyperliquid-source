@@ -626,12 +626,17 @@ def live_engine_check():
             got = []
             while reader.read_line(out):
                 got.append(out.value)
-            assert got == [b"[Version]", b"rocksdb_version=8.1.1", b"",
-                           b"[DBOptions]", b"max_open_files=12345"], got
-            assert reader.get_line_number() == 5
-            assert reader.get_status().is_ok()
-            assert reader.at_eof is True
-            assert reader.iostats_bytes_read == p.stat().st_size
+            if not (got == [b"[Version]", b"rocksdb_version=8.1.1", b"",
+                           b"[DBOptions]", b"max_open_files=12345"]):
+                raise AssertionError(got)
+            if not (reader.get_line_number() == 5):
+                raise AssertionError
+            if not (reader.get_status().is_ok()):
+                raise AssertionError
+            if not (reader.at_eof is True):
+                raise AssertionError
+            if not (reader.iostats_bytes_read == p.stat().st_size):
+                raise AssertionError
             report["legs"].append({"leg": "plain_options_file",
                                   "ok": True})
         # Leg 2: empty file -- the first call is False, status OK
@@ -641,10 +646,14 @@ def live_engine_check():
             p.write_bytes(b"")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr(b"sentinel")
-            assert reader.read_line(out) is False
-            assert out.value == b""
-            assert reader.get_status().is_ok()
-            assert reader.at_eof is True
+            if not (reader.read_line(out) is False):
+                raise AssertionError
+            if not (out.value == b""):
+                raise AssertionError
+            if not (reader.get_status().is_ok()):
+                raise AssertionError
+            if not (reader.at_eof is True):
+                raise AssertionError
             report["legs"].append({"leg": "empty_file", "ok": True})
         # Leg 3: no trailing newline -- the last partial line is
         # NOT returned (false), and out is empty: the partial line
@@ -659,10 +668,14 @@ def live_engine_check():
             got = []
             while reader.read_line(out):
                 got.append(out.value)
-            assert got == [b"first"], got
-            assert reader.get_line_number() == 1
-            assert reader.get_status().is_ok()
-            assert out.value == b"", out.value
+            if not (got == [b"first"]):
+                raise AssertionError(got)
+            if not (reader.get_line_number() == 1):
+                raise AssertionError
+            if not (reader.get_status().is_ok()):
+                raise AssertionError
+            if not (out.value == b""):
+                raise AssertionError(out.value)
             report["legs"].append({"leg": "no_trailing_newline",
                                   "ok": True})
         # Leg 3b: an unterminated tail spanning two chunks -- the
@@ -675,9 +688,12 @@ def live_engine_check():
             p.write_bytes(b"x" * 9000 + b"tail-no-newline")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
-            assert reader.read_line(out) is False
-            assert out.value == b"x" * 8192, len(out.value)
-            assert reader.get_status().is_ok()
+            if not (reader.read_line(out) is False):
+                raise AssertionError
+            if not (out.value == b"x" * 8192):
+                raise AssertionError(len(out.value))
+            if not (reader.get_status().is_ok()):
+                raise AssertionError
             report["legs"].append({"leg": "unterminated_long_tail",
                                   "ok": True})
         # Leg 4: a 20000-byte line spanning three 8192-byte refills
@@ -687,13 +703,20 @@ def live_engine_check():
             p.write_bytes(b"L" * 20000 + b"\nshort\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
-            assert reader.read_line(out) is True
-            assert out.value == b"L" * 20000
-            assert reader.read_line(out) is True
-            assert out.value == b"short"
-            assert reader.read_line(out) is False
-            assert reader.get_line_number() == 2
-            assert reader.iostats_bytes_read == 20007
+            if not (reader.read_line(out) is True):
+                raise AssertionError
+            if not (out.value == b"L" * 20000):
+                raise AssertionError
+            if not (reader.read_line(out) is True):
+                raise AssertionError
+            if not (out.value == b"short"):
+                raise AssertionError
+            if not (reader.read_line(out) is False):
+                raise AssertionError
+            if not (reader.get_line_number() == 2):
+                raise AssertionError
+            if not (reader.iostats_bytes_read == 20007):
+                raise AssertionError
             report["legs"].append({"leg": "long_line_three_chunks",
                                   "ok": True})
         # Leg 5: a line of exactly 8192 bytes + '\\n' (the refill
@@ -703,11 +726,16 @@ def live_engine_check():
             p.write_bytes(b"B" * 8192 + b"\nend\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
-            assert reader.read_line(out) is True
-            assert out.value == b"B" * 8192
-            assert reader.read_line(out) is True
-            assert out.value == b"end"
-            assert reader.read_line(out) is False
+            if not (reader.read_line(out) is True):
+                raise AssertionError
+            if not (out.value == b"B" * 8192):
+                raise AssertionError
+            if not (reader.read_line(out) is True):
+                raise AssertionError
+            if not (out.value == b"end"):
+                raise AssertionError
+            if not (reader.read_line(out) is False):
+                raise AssertionError
             report["legs"].append({"leg": "exact_boundary_line",
                                   "ok": True})
         # Leg 6: a file ending exactly on an 8192-byte boundary --
@@ -717,12 +745,18 @@ def live_engine_check():
             p.write_bytes(b"E" * 8191 + b"\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
-            assert reader.read_line(out) is True
-            assert out.value == b"E" * 8191
-            assert reader.at_eof is False  # full read, no EOF yet
-            assert reader.read_line(out) is False
-            assert reader.at_eof is True
-            assert reader.get_status().is_ok()
+            if not (reader.read_line(out) is True):
+                raise AssertionError
+            if not (out.value == b"E" * 8191):
+                raise AssertionError
+            if not (reader.at_eof is False):
+                raise AssertionError  # full read, no EOF yet
+            if not (reader.read_line(out) is False):
+                raise AssertionError
+            if not (reader.at_eof is True):
+                raise AssertionError
+            if not (reader.get_status().is_ok()):
+                raise AssertionError
             report["legs"].append({"leg": "boundary_eof",
                                   "ok": True})
         # Leg 7: scripted read failure -- the long first line needs
@@ -737,12 +771,17 @@ def live_engine_check():
                            "fail_status": IOStatus.io_error(
                                "disk error")}))
             out = OutStr()
-            assert reader.read_line(out) is False
-            assert out.value == b"A" * 8192, len(out.value)
-            assert reader.get_status().code == 5
+            if not (reader.read_line(out) is False):
+                raise AssertionError
+            if not (out.value == b"A" * 8192):
+                raise AssertionError(len(out.value))
+            if not (reader.get_status().code == 5):
+                raise AssertionError
             out.value = b"keep-me"
-            assert reader.read_line(out) is False
-            assert out.value == b"keep-me"  # entry gate: untouched
+            if not (reader.read_line(out) is False):
+                raise AssertionError
+            if not (out.value == b"keep-me"):
+                raise AssertionError  # entry gate: untouched
             report["legs"].append({"leg": "sticky_read_error",
                                   "ok": True})
         # Leg 8: empty lines and CRLF -- empty lines return b"",
@@ -755,8 +794,10 @@ def live_engine_check():
             got = []
             while reader.read_line(out):
                 got.append(out.value)
-            assert got == [b"", b"\r", b"a\r", b"b"], got
-            assert reader.get_line_number() == 4
+            if not (got == [b"", b"\r", b"a\r", b"b"]):
+                raise AssertionError(got)
+            if not (reader.get_line_number() == 4):
+                raise AssertionError
             report["legs"].append({"leg": "empty_and_crlf", "ok": True})
         report["ok"] = True
     except Exception as exc:  # noqa: BLE001 - report, do not raise
