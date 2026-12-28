@@ -7,6 +7,17 @@ are static and deliberately do not execute a captured executable.  The small
 encoding model below describes only the explicitly selected normal path.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import csv
@@ -814,7 +825,7 @@ def selected_fdes(data, secs):
         _int(row.get('start'), 0, _U64, 'unwind index start')
         _int(row.get('fde'), 0, _U64, 'unwind index FDE')
     _exact_fde_list(all_fdes)
-    indexed = {row['start']: row for row in index}
+    indexed = strict_dict_comp(((row['start']), (row)) for row in (index))
     if len(indexed) != len(index):
         raise ValueError('duplicate indexed starts')
     result = []
@@ -847,7 +858,7 @@ def selected_windows(data, secs, fdes):
     _exact_section_rows(secs)
     _validate_tables()
     _exact_fde_list(fdes, roles=True)
-    by_role = {f['role']: f for f in fdes}
+    by_role = strict_dict_comp(((f['role']), (f)) for f in (fdes))
     rows = []
     for label, role, start, end in WINDOWS:
         if end <= start:
@@ -1257,7 +1268,7 @@ def collect(data):
     for fde in fdes:
         exception_rows.extend(lsda_call_sites(data, secs, fde))
     witnesses = []
-    by_role = {f['role']: f for f in fdes}
+    by_role = strict_dict_comp(((f['role']), (f)) for f in (fdes))
     for transfer in transfers:
         if transfer['kind'] not in ('call', 'rip_slot'):
             continue
@@ -1423,7 +1434,7 @@ def _validate_evidence(evidence):
             raise ValueError('evidence FDE does not match its selected function')
         bodies[role] = body
         deltas[role] = start - fde['file_offset']
-    by_role = {f['role']: f for f in fdes}
+    by_role = strict_dict_comp(((f['role']), (f)) for f in (fdes))
     windows = evidence['windows']
     if type(windows) is not list or len(windows) != len(WINDOWS):
         raise ValueError('evidence windows do not match the selected windows')
@@ -1470,7 +1481,7 @@ def _validate_evidence(evidence):
     exceptions = evidence['exceptions']
     if type(exceptions) is not list:
         raise ValueError('evidence LSDA rows must be an exact list')
-    order = {role: i for i, (role, *_rest) in enumerate(FUNCTIONS)}
+    order = strict_dict_comp(((role), (i)) for i, (role, *_rest) in (enumerate(FUNCTIONS)))
     seen, last_role, last_record = set(), -1, {}
     for row in exceptions:
         _exact_record(row, ('role', 'lsda_va', 'record_offset', 'start_va',
@@ -1697,7 +1708,7 @@ def read_packet(directory):
                                   set(_PACKET_FILES) | {'README.md',
                                                         'MANIFEST.sha256'}):
         raise ValueError('packet file set is not exact')
-    raw = {name: (directory / name).read_bytes() for name in names}
+    raw = strict_dict_comp(((name), ((directory / name).read_bytes())) for name in (names))
     if 'MANIFEST.sha256' in raw:
         try:
             manifest = raw['MANIFEST.sha256'].decode('utf-8')
