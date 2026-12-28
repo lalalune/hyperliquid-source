@@ -337,6 +337,17 @@ class XXH64StreamingState:
         if not self.initialised:
             raise ValueError('update/digest before reset (uninitialised '
                              'malloc memory: contract-undefined)')
+        # Validate the live field shapes before update moves
+        # total_len: a malformed memsize/mem/lane used to crash
+        # raw mid-update with total_len already incremented.
+        if type(self.total_len) is not int or self.total_len < 0 \
+                or type(self.memsize) is not int \
+                or not 0 <= self.memsize <= 32 \
+                or type(self.mem) is not bytearray \
+                or len(self.mem) != 32 \
+                or any(type(lane) is not int for lane in
+                       (self.v1, self.v2, self.v3, self.v4)):
+            raise ValueError('streaming state fields are malformed')
 
     def reset(self, seed):
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
