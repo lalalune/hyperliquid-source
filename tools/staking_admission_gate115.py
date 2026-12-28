@@ -345,6 +345,44 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x07 == 0x01 and window[pos + 2] == 0x42:
+        # AVX VMPSADBW, VEX.128.66.0F3A 42 /r ib
+        # register-source form: m-mmmm=0F3A
+        # (low 5 bits of VEX byte 2), pp=66 and
+        # L=0 (low 3 bits of VEX byte 3); VEX.W
+        # is ignored by the instruction and both
+        # values execute natively as this form.
+        # Dest xmm is ModRM reg (VEX.R inverted
+        # for xmm8-15), src1 xmm is VEX.vvvv
+        # inverted, src2 is ModRM r/m xmm (VEX.B
+        # inverted for xmm8-15; VEX.X is unused
+        # with mod=3 and either value executes
+        # natively), followed by imm8; src1 and
+        # imm8 are packed in cc as src1 | imm8
+        # << 4.  A memory src2 (m128, disp8
+        # unscaled), L=1 (VEX.256 ymm form),
+        # the legacy SSE4.1 mpsadbw form (66
+        # 0F3A 42, two operands), opcode 41
+        # (vphminposuw) and the EVEX opcode 42
+        # form (vdbpsadbw) execute natively as
+        # separate variants and are rejected;
+        # pp other than 66, m-mmmm other than
+        # 0F3A (including the 2-byte VEX C5
+        # form), opcode 43, and a legacy prefix
+        # or REX before the VEX prefix are
+        # native #UD and are also rejected.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vmpsadbw memory source at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vmpsadbw", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | (imm8 << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1422,6 +1460,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmpsadbw":
+            # AVX VMPSADBW (VEX.128.66.0F3A 42 /r
+            # ib, register source): eight unsigned
+            # 16-bit sums of absolute byte
+            # differences.  Word i (0-7) sums
+            # |src1 byte[base1 + i + j] - src2
+            # byte[base2 + j]| for j in 0-3, where
+            # src1 is the VEX.vvvv register packed
+            # in cc low bits, src2 is row.b, imm8
+            # is cc >> 4, base1 is 4 when imm8[2]
+            # is set and 0 otherwise, and base2 is
+            # imm8[1:0] * 4; imm8[7:3] is ignored
+            # (verified natively).  Each sum is at
+            # most 4 * 255 = 1020, so no word
+            # overflows.  Both sources are read
+            # before dest is written, so dest may
+            # alias either source.
+            src1_value = self.xmm[row.cc & 15]
+            src2_value = self.xmm[row.b[1]]
+            imm8 = (row.cc >> 4) & 0xFF
+            base1 = 4 if imm8 & 4 else 0
+            base2 = (imm8 & 3) * 4
+            result = 0
+            for i in range(8):
+                total = 0
+                for j in range(4):
+                    a_byte = (src1_value >> (8 * (base1 + i + j))) & 0xFF
+                    b_byte = (src2_value >> (8 * (base2 + j))) & 0xFF
+                    total += abs(a_byte - b_byte)
+                result |= total << (16 * i)
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
