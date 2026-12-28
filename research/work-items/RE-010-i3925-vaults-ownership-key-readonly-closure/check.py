@@ -168,9 +168,9 @@ def main():
     result.update(target_sha256=hashlib.sha256(im.blob).hexdigest(),controls=caught,
                   boundary_controls=6,tools=dict(python=platform.python_version(),capstone=cs.__version__),
                   parser_sha256={n:hashlib.sha256((ROOT/'tools'/n).read_bytes()).hexdigest() for n in ['x86_115.py','elf_index.py','fde_extents.py']})
-    if '--write' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    if '--write' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
-        saved=json.loads((HERE/'observations.json').read_text()); saved.pop('tools')
+        saved=json.loads((HERE/'observations.json').read_text(encoding="utf-8")); saved.pop('tools')
         compare=dict(result); compare.pop('tools'); need(saved==compare,'saved observations reproduce')
     print('PASS: 2 complete FDEs; 6 direct creation xrefs; closed local-only write graph; 15 byte controls; 6 interval controls')
     print('No target execution, hash-value comparison, authorization claim or gate change.')
