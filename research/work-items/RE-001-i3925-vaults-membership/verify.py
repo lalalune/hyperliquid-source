@@ -158,7 +158,7 @@ def check_membership(image):
 
 
 def calls(image):
-    scope = json.loads((ROOT / 'research/work-items/RE-007-node115-vaults-closure/records.json').read_text())
+    scope = json.loads((ROOT / 'research/work-items/RE-007-node115-vaults-closure/records.json').read_text(encoding="utf-8"))
     assert scope['target_binary']['sha256'] == SHA
     fdes = [(int(row['start'], 16), int(row['end'], 16))
             for row in scope['vaults_location_fdes'] + scope['vaults_business_fdes']
@@ -242,8 +242,8 @@ def main():
     for name, output in [('calls.txt', edges), ('cases.txt', results)]:
         path = HERE / name
         if sys.argv[1:] == ['--write']:
-            path.write_text(output)
-        assert path.read_text() == output
+            path.write_text(output, encoding="utf-8")
+        assert path.read_text(encoding="utf-8") == output
     print('Pinned sites and comparison results verified.')
 
 
