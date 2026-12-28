@@ -433,6 +433,14 @@ def dump_lines(opts):
     blob_cache is None (the dump jumps to the final line).  Returns
     the lines in emission order.
     """
+    if type(opts) is not dict:
+        raise ValueError("opts must be an exact dict")
+    for _vec_key in ("compression_per_level",
+                     "max_bytes_for_level_multiplier_additional",
+                     "table_properties_collectors"):
+        _vec = opts.get(_vec_key)
+        if _vec is not None and type(_vec) not in (list, tuple):
+            raise ValueError("%s must be an exact list/tuple" % _vec_key)
     out = []
     for line, fmt, _off, kind, key in FIELDS:
         if line == 10:
