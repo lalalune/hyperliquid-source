@@ -364,6 +364,8 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(by_addr[0x63656A7], ("mov", "%fs:0x28,%rax"))
         self.assertEqual(by_addr[0x63656B0], ("mov", "%rax,0x1e8(%rsp)"))
         with open(os.path.join(PACKET, "MANIFEST.sha256"), "rb") as fh:
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_bintableinit_caller_walk_60rsp_4sites.py', '../../../tests/test_node115_lu_bintableinit_caller_walk_60rsp_4sites_identity.py', '../../../tools/node115_lu_bintableinit_caller_walk_60rsp_4sites.py', 'EVIDENCE.md', 'README.md', 'bintableinit_caller_walk_60rsp_4sites.hex', 'bintableinit_caller_walk_60rsp_4sites.objdump.txt', 'records.json'])
             entries = mod._manifest_entries(
                 mod._decode_text(fh.read(), "MANIFEST.sha256"),
                 PACKET, ROOT)
