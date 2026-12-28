@@ -656,6 +656,13 @@ class Statistics:
             raise MutexError("double destroy of a histogram temp")
         destroyed_temps = _field(self, "destroyed_temps",
                                  "statistics")
+        # Validate the count before marking the temp: this runs
+        # in the locked accessors' exception pads, where a raw
+        # TypeError from the increment masked the original
+        # exception and skipped the pad's unlock entirely.
+        if type(destroyed_temps) is not int or destroyed_temps < 0:
+            raise ValueError("destroyed_temps must be an exact "
+                             "non-negative integer")
         temp.destroyed = True
         self.destroyed_temps = destroyed_temps + 1
 
