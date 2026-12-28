@@ -350,6 +350,8 @@ def disassemble(snapshot, lo, hi):
 
 
 def split_operands(text):
+    if type(text) is not str:
+        raise ValueError('split_operands requires exact str text')
     parts = []
     depth = 0
     current = ""
@@ -358,13 +360,19 @@ def split_operands(text):
             depth += 1
         elif ch == "]":
             depth -= 1
+            if depth < 0:
+                raise ValueError('split_operands: unbalanced brackets')
         if ch == "," and depth == 0:
             parts.append(current.strip())
             current = ""
         else:
             current += ch
-    if current.strip():
+    if depth != 0:
+        raise ValueError('split_operands: unbalanced brackets')
+    if current.strip() or parts:
         parts.append(current.strip())
+    if any(not part for part in parts):
+        raise ValueError('split_operands: empty operand')
     return parts
 
 
