@@ -9,6 +9,34 @@ import shutil
 import struct
 import subprocess
 import sys
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -330,7 +358,7 @@ def derive(target):
     frames = '\n'.join(['# Raw .eh_frame FDE records for starts in band 3c'] + raw_frame_lines) + '\n'
     window = ('smallest_fde=%s..%s\nprologue_hex=%s\nobjdump_output:\n%s' %
               (smallest['start'], smallest['end'], prologue.hex(), window_output))
-    tools = {'python': sys.version.split()[0], 'objdump_version': version_line,
+    tools = {'python': _split_strict(sys.version)[0], 'objdump_version': version_line,
              'objdump_invocation': 'objdump -d --start-address=<FDE start> --stop-address=<FDE end>',
              'parser': 'tools/elf_index.py + tools/fde_extents.py'}
     return evidence, frames, window, tools
