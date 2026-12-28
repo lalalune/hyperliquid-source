@@ -661,7 +661,7 @@ def _collect_ranges(node, path, in_window, parent_key, skipped):
         for item in node:
             out += _collect_ranges(item, path, in_window, parent_key,
                                    skipped)
-    elif type(node) is str and RANGE_RE.match(node):
+    elif type(node) is str and RANGE_RE.fullmatch(node):
         s, e = node.split("..")
         try:
             out.append(_pair(s, e) + (path,))
