@@ -14,6 +14,31 @@ from elf_index import expected_unwind_count, sections, unwind_index
 # Same one validated inventory reader as elf_index/reproduce; this module
 # used to carry its own weaker copy (see elf_index).
 from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -338,13 +363,13 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'fde_va', 'cie_va', 'lsda_va', 'unwind_index'])
         for f in ordered:
-            writer.writerow([hex(f['start']), hex(f['end']), f['end'] - f['start'], f['section'], hex(f['fde']),
-                             hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']), f.get('index', '')])
+            writer.writerow([_hex_strict(f['start']), _hex_strict(f['end']), f['end'] - f['start'], f['section'], _hex_strict(f['fde']),
+                             _hex_strict(f['cie']), '' if f['lsda'] is None else _hex_strict(f['lsda']), f.get('index', '')])
     with gaps_path.open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'int3_only'])
         for g in gaps:
-            writer.writerow([hex(g['start']), hex(g['end']), g['end'] - g['start'], g['section'], str(g['int3_only']).lower()])
+            writer.writerow([_hex_strict(g['start']), _hex_strict(g['end']), g['end'] - g['start'], g['section'], str(g['int3_only']).lower()])
     summary_path.write_bytes((json.dumps(summary, indent=2) + '\n').encode())
     return summary
 
