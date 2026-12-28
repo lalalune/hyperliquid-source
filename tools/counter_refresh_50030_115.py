@@ -33,7 +33,10 @@ def _exact(value, name):
 
 
 def _byte(value, name):
-    return _exact(value, name) & 0xFF
+    value = _exact(value, name)
+    if value < 0 or value > 0xFF:
+        raise ValueError("%s outside byte range" % name)
+    return value
 
 
 def _qword(value, name):
@@ -47,7 +50,9 @@ def _qword(value, name):
     if type(globals().get("MASK")) is not int or \
             globals().get("MASK") != (1 << 64) - 1:
         raise ValueError("counter mask constant is not the 64-bit mask")
-    return value & MASK
+    if value < 0 or value > MASK:
+        raise ValueError("%s outside u64 range" % name)
+    return value
 
 
 def _pinned_identity(name, expected):
@@ -88,8 +93,8 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         # +0x98 at 0x5d5012b. This arm never tests the producer identity.
         slot_c8 = _qword(slot_c8, "slot_c8")
         _qword(slot98, "slot98")
-        adjusted = (_exact(producer_value, "producer_value")
-                    - _exact(sub38, "sub38")) & MASK
+        adjusted = (_qword(producer_value, "producer_value")
+                    - _qword(sub38, "sub38")) & MASK
         ops.append(("producer_null_path", adjusted, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
@@ -99,11 +104,11 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         ops.append(("producer", "delegate"))
     else:
         ops.append(("producer", "direct"))
-    result = _exact(producer_value, "producer_value")
+    result = _qword(producer_value, "producer_value")
     if flag20 == 0:
         flag21 = _byte(flag21, "flag21")
-        result += _exact(counter, "counter")
-    counter = (result - _exact(sub38, "sub38")) & MASK
+        result += _qword(counter, "counter")
+    counter = (result - _qword(sub38, "sub38")) & MASK
     flag22 = _byte(flag22, "flag22")
     if flag20 != 0:
         flag21 = _byte(flag21, "flag21")
@@ -111,7 +116,7 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
     # second store at 0x5d50092, including when sub28 is zero.
     ops.append(("store", counter))
     if flag22:
-        counter = (counter - _exact(sub28, "sub28")) & MASK
+        counter = (counter - _qword(sub28, "sub28")) & MASK
         ops.append(("store", counter))
     if flag21 == 0:
         return counter, "return", ops
