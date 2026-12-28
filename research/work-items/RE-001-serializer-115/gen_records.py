@@ -100,7 +100,7 @@ routines = {}
 for name, start, stop in WINDOWS:
     key = "%#x" % start
     calls = []
-    for line in (PACKET / "excerpts" / name).read_text().splitlines():
+    for line in (PACKET / "excerpts" / name).read_text(encoding="utf-8").splitlines():
         m = re.search(r"\b(call|jmp)\s+([0-9a-f]+)\s", line)
         if m:
             t = int(m.group(2), 16)
@@ -176,6 +176,6 @@ records = {
 }
 
 out = PACKET / "records.json"
-out.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
+out.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 print("wrote", out, "routines=%d census-rows=%d"
       % (len(routines), len(rows)))
