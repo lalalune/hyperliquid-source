@@ -22,6 +22,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -266,10 +285,10 @@ class Recorder(Machine):
                         self.store(sp, 8, pc + i + 2 - off)
                     self.pc = MEMSET_MARK
                     return
-            if img.data[off:off + 2] == b"\xff\x25" and pc + 6 + struct.unpack_from("<i", img.data, off + 2)[0] == MEMSET_SLOT:
+            if img.data[off:off + 2] == b"\xff\x25" and pc + 6 + _unpack_from_strict("<i", img.data, off + 2)[0] == MEMSET_SLOT:
                 self.pc = MEMSET_MARK  # tail jump to the imported memset
                 return
-            if img.data[off:off + 2] == b"\xff\x15" and pc + 6 + struct.unpack_from("<i", img.data, off + 2)[0] == MEMCPY_SLOT:
+            if img.data[off:off + 2] == b"\xff\x15" and pc + 6 + _unpack_from_strict("<i", img.data, off + 2)[0] == MEMCPY_SLOT:
                 dst, src, n = self.get(cpu.RDI, 64), self.get(cpu.RSI, 64), self.get(cpu.RDX, 64)
                 if n > 4096:
                     raise cpu.ToolError("memcpy length out of range")
@@ -348,8 +367,8 @@ def decode_location(image, va):
     file_ptr = image.slots.get(va)
     if file_ptr is None:
         raise cpu.ToolError("%#x is not a relocated Location" % va)
-    length = struct.unpack_from("<Q", image.data, image.file_offset(va + 8))[0]
-    line, col = struct.unpack_from("<II", image.data, image.file_offset(va + 16))
+    length = _unpack_from_strict("<Q", image.data, image.file_offset(va + 8))[0]
+    line, col = _unpack_from_strict("<II", image.data, image.file_offset(va + 16))
     if not 0 < length < 200:
         raise cpu.ToolError("Location file length out of range")
     off = image.file_offset(file_ptr)
@@ -866,7 +885,7 @@ def call_sites(image):
     rows, at = [], text.find(b"\xe8")
     while at >= 0:
         if at + 5 <= size:
-            tgt = (base + at + 5 + struct.unpack_from("<i", text, at + 1)[0]) & U64
+            tgt = (base + at + 5 + _unpack_from_strict("<i", text, at + 1)[0]) & U64
             if tgt in wanted:
                 va = base + at
                 try:
