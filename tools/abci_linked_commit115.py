@@ -807,7 +807,10 @@ def encode_uint(value, c):
         raise ValueError('encoding constants must be exact int')
     if not (1 <= c['uint_positive_limit'] <= c['uint_u8_limit'] <= 256
             and c['uint_u8_limit'] <= c['uint_u16_limit'] <= 65536
-            and c['uint_u16_limit'] <= c['uint_u32_limit'] <= 1 << 32):
+            and c['uint_u16_limit'] <= c['uint_u32_limit'] <= 1 << 32
+            and len(set(c['uint_markers'])) == 4
+            and all(marker >= c['uint_positive_limit']
+                    for marker in c['uint_markers'])):
         raise ValueError('encoding limits do not fit their widths')
     if value < c['uint_positive_limit']:
         return bytes((value,))
