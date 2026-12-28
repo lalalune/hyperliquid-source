@@ -238,6 +238,8 @@ def destruct(holder):
                    for index in range(1, middle_count + 1)]
     free_addrs = [_qword("chunk_ptrs[%d]" % index, chunk_ptrs[index])
                   for index in range(free_count)]
+    if len(set(free_addrs)) != len(free_addrs):
+        raise ValueError("chunk pointer freed twice")
 
     # Plan every record teardown, in phase order, before emitting.
     plan = []
