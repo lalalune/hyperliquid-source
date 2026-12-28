@@ -516,7 +516,7 @@ def find_offsets(data, needle):
 
 def tsv(header, rows):
     out = io.StringIO(newline='')
-    w = csv.writer(out, delimiter='\t', lineterminator='\n')
+    w = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     w.writerow(header)
     w.writerows(rows)
     return out.getvalue().encode('utf-8')
