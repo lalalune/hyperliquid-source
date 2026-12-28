@@ -1364,14 +1364,39 @@ def main():
     # Slug uniqueness: committed tree + worktree scan, same packet excluded.
     slug_hit = False
     try:
-        out = subprocess.run(["git", "ls-tree", "HEAD", "--name-only",
+        out = subprocess.run(["git", "ls-tree", "HEAD",
                               "research/work-items/"],
                              cwd=ROOT, capture_output=True, text=True,
                              timeout=60)
-        if SLUG in out.stdout.split():
+        # ls-tree prints "<mode> <type> <sha>\t<full path>", so the
+        # old `SLUG in out.stdout.split()` token test could never
+        # match "research/work-items/<SLUG>": the committed-tree
+        # half of this check was dead, a failed git (non-zero exit,
+        # empty stdout) passed, and a missing/timed-out git was
+        # swallowed by the bare except. Parse each entry exactly,
+        # fail closed when git cannot answer, and flag a
+        # case-variant duplicate slug or a non-tree entry at this
+        # packet's own path. The packet's own tree entry (present
+        # once committed, absent before) is not a hit.
+        if out.returncode != 0:
             slug_hit = True
+        else:
+            _own = "research/work-items/" + SLUG
+            _seen_own = 0
+            for _line in out.stdout.splitlines():
+                _meta, _tab, _path = _line.partition("\t")
+                _fields = _meta.split(" ")
+                if not _tab or len(_fields) != 3:
+                    slug_hit = True
+                    continue
+                if _path == _own:
+                    _seen_own += 1
+                    if _fields[1] != "tree" or _seen_own > 1:
+                        slug_hit = True
+                elif _path.rpartition("/")[2].casefold() == SLUG.casefold():
+                    slug_hit = True
     except Exception:
-        pass
+        slug_hit = True
     if not slug_hit:
         for d in prior_corpus.paths(ROOT, SLUG):
             dnorm = os.path.normpath(d)
