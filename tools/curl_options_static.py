@@ -12,6 +12,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-012-node115-curl-options'
@@ -82,7 +102,7 @@ def analyze(data):
         if rels.get(int(slot,16))!=(row['info'],int(row['addend'],16)):
             raise ValueError('curl code/source/format relocation changed')
     for address,raw in spec['format_objects'].items():
-        if read(data,int(address,16),len(bytes.fromhex(raw)))[1]!=bytes.fromhex(raw):
+        if read(data,int(address,16),len(_fromhex_strict(raw)))[1]!=_fromhex_strict(raw):
             raise ValueError('curl formatter object changed')
     for a,raw in LITERALS.items():
         if read(data,a,len(raw))[1]!=raw:
@@ -106,7 +126,7 @@ def analyze(data):
             if body[0x2c:0x33]!=bytes.fromhex('4c8b2e4c8b7608') or body[0x79:0x7d]!=bytes.fromhex('4d85ed74'):
                 raise ValueError('curl connect presence/value gate changed')
         for item in row['references']+row['transfers']:
-            site,target=int(item['site'],16),int(item['target'],16);code=bytes.fromhex(item['hex'])
+            site,target=int(item['site'],16),int(item['target'],16);code=_fromhex_strict(item['hex'])
             if read(data,site,len(code))[1]!=code:
                 raise ValueError('curl reference/call operand changed')
             displacement=3 if item in row['references'] else (2 if item['kind']=='rip' else 1)
