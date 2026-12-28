@@ -587,7 +587,7 @@ def parse_text(asm):
     """Parse an objdump export into {address: (mnemonic, operands)}."""
     out={}
     for line in asm.splitlines():
-        m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$',line)
+        m=re.fullmatch(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$',line)
         if not m:
             continue
         addr=int(m[1],16);rest=m[3].strip()
