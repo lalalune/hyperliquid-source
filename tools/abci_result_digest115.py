@@ -532,8 +532,10 @@ def header_bytes(value, schema):
             or not 0 <= schema['array16_marker'] <= 255 \
             or not 0 <= schema['array32_marker'] <= 255 \
             or (schema['array_small_limit_exclusive'] > 0 and
-                schema['array_small_base']
-                | (schema['array_small_limit_exclusive'] - 1) > 255):
+                (schema['array_small_base']
+                | (schema['array_small_limit_exclusive'] - 1) > 255
+                or schema['array_small_base']
+                & (schema['array_small_limit_exclusive'] - 1))):
         raise ValueError('selected header domain is unsigned 32-bit')
     if value < schema['array_small_limit_exclusive']:
         return bytes([schema['array_small_base'] | value])
