@@ -540,7 +540,7 @@ def text_route(c, text):
 
 def tsv(rows):
     buf = io.StringIO(newline='')
-    w = csv.writer(buf, delimiter='\t', lineterminator='\n')
+    w = csv.writer(buf, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     w.writerows(rows)
     return buf.getvalue().encode('utf-8')
 
