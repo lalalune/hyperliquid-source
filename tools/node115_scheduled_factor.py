@@ -542,7 +542,7 @@ def lsda_rows(image, name, fde):
 
 def tsv(headers, rows):
     buffer = io.StringIO(newline='')
-    writer = csv.writer(buffer, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(buffer, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(headers)
     writer.writerows(rows)
     return buffer.getvalue().encode('utf-8')
