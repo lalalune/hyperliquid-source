@@ -84,7 +84,7 @@ def generate(objdir):
     doc = dict(schema_version=1, issue=11389, target_sha256=sha(TARGET.read_bytes()), vtable=VTABLE, typeid=TYPEID,
                records=records)
     (HERE / "bodies.bin").write_bytes(blob)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def rel32(va, b, off):
@@ -92,7 +92,7 @@ def rel32(va, b, off):
 
 
 def verify():
-    doc, blob = json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    doc, blob = json.loads((HERE / "census.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
     slots = vtable_slots()
     print("ErrorVTable %#x slots: %s" % (VTABLE, " ".join("%#x" % s for s in slots)))
     for r in doc["records"]:
