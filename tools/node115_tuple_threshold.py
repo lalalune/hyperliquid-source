@@ -459,6 +459,9 @@ def collect(data):
     keys = [s for s, _ in starts]
     for h, (a, b) in zip(hits, CONTEXTS):
         k = bisect.bisect_right(keys, h['address']) - 1
+        if k < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
         owner = fdes[starts[k][1]]
         demand(owner['start'] <= h['address'] and h['address'] + h['size'] <= owner['end'],
                'Call outside FDE')
