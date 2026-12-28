@@ -229,6 +229,16 @@ def _destroy(obj, deleting):
     frees = _field(obj, "frees", "object")
     ptr38 = _null_to_none(_field(obj, "ptr38", "object"))
     ptr28 = _null_to_none(_field(obj, "ptr28", "object"))
+    # A repeated destroy re-released both refs (destroying a
+    # still-live ref on the second pass / wrapping a dead one's
+    # count) and re-freed every element and the vector buffer.
+    # The base vptr marks the staged teardown as done; only the
+    # deleting form's self-free may still run, exactly once.
+    if _field(obj, "vptr", "object") == BASE_VPTR:
+        if deleting and not _field(obj, "self_freed", "object"):
+            frees.append(("self", OBJECT_SIZE))
+            obj.self_freed = True
+        return obj
     obj.vptr = DERIVED_VPTR
     if ptr38 is not None:
         ptr38.release(frees)
