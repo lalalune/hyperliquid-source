@@ -30,6 +30,8 @@ class InfoApiI3921ReferencePlacements115Tests(unittest.TestCase):
         self.linked = (PACKET / "linked-code.bin").read_bytes()
 
     def test_manifest_and_digests(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3921-info-api-reference-placements/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'linked-code.bin', 'linked-comparison.json', 'offline.log', 'rebuild.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 5)
         for want, rel in entries:
