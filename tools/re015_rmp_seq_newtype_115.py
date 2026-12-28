@@ -19,6 +19,27 @@ import json
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -292,7 +313,7 @@ def decode(code, va):
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         n = 8 if rex & 8 else 2 if opsize == 16 else 4
-        form["imm"] = int.from_bytes(code[p:p + n], "little")
+        form["imm"] = _int_from_bytes_strict(code[p:p + n], "little", _expected_width=(n))
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
         form["rel"] = struct.unpack_from("<b", code, p)[0]
@@ -356,7 +377,7 @@ class Machine:
             return self.words[at]
         for lo, hi, buf in self.regions:
             if lo <= at and at + size <= hi:
-                return int.from_bytes(buf[at - lo:at - lo + size], "little")
+                return _int_from_bytes_strict(buf[at - lo:at - lo + size], "little", _expected_width=(size))
         if size == 16 and self.image.section_of(at)[0] is not None:  # two relocated words
             return self.load(at, 8) | self.load(at + 8, 8) << 64
         if any(at <= w < at + size for w in self.words):
@@ -1126,7 +1147,7 @@ def put(buf, off, size, value):
 
 
 def u(buf, off, size):
-    return int.from_bytes(buf[off:off + size], "little")
+    return _int_from_bytes_strict(buf[off:off + size], "little", _expected_width=(size))
 
 
 # ---------------------------------------------------------------- target constants
@@ -1226,8 +1247,8 @@ def element_byte(i, compound):
 
 def config_word(ser_cfg, mut=frozenset()):
     """The compound's config qword, built from the serializer's config bytes (+0..+4 of CFG_AT)."""
-    lo = int.from_bytes(ser_cfg[0:2], "little")
-    mid = int.from_bytes(ser_cfg[2:4], "little") | ser_cfg[4] << 16
+    lo = _int_from_bytes_strict(ser_cfg[0:2], "little", _expected_width=(2))
+    mid = _int_from_bytes_strict(ser_cfg[2:4], "little", _expected_width=(2)) | ser_cfg[4] << 16
     mask = 0xffffff if "cfg-nomask" in mut else CFG_MASK
     return lo | (mid & mask) << 16
 
@@ -1789,7 +1810,7 @@ def body_facts(image, ext, va):
                        and f["rm"][1] != "rip" and f["rm"][4] in range(CFG_AT[layout], CFG_AT[layout] + 5)})
     if CFG_MASK not in imms or BUF_CAP not in imms or (1 << 63) not in [i & M64 for i in imms]:
         fail(f"body {va:#x} lacks the compound constants")
-    name_lo = int.from_bytes(EXT_NAME[:8], "little")
+    name_lo = _int_from_bytes_strict(EXT_NAME[:8], "little", _expected_width=(8))
     if name_lo not in [i & M64 for i in imms] or int.from_bytes(EXT_NAME[8:], "little") not in imms or 10 not in imms:
         fail(f"body {va:#x} does not compare the name with {EXT_NAME!r}")
     msg = None
