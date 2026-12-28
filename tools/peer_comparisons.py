@@ -10,6 +10,7 @@ which peer rows count as corroborated. Two owned windows on one interval
 are likewise refused instead of the later row overwriting the owner.
 """
 
+import copy
 import json
 import math
 import re
@@ -259,7 +260,7 @@ def owned_bodies(root, prefix, registry=None):
             raise ValueError(
                 "two owned windows share interval [%#x, %#x): %s and %s"
                 % (start, end, owned[(start, end)]["id"], window_id))
-        owned[(start, end)] = window
+        owned[(start, end)] = copy.deepcopy(window)
     return owned
 
 
