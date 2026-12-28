@@ -189,7 +189,7 @@ def compare_build(image, label, expected, dest, target):
           'raw and placed unmatched, standalone 2071/2259 raw, 2259/2259 reference-bound')
     # Retain the instruction comparison itself as well as both byte strings.
     for name, lines in [('target', before), (label, after)]:
-        (W / (name+'.asm')).write_text('\n'.join(lines)+'\n')
+        (W / (name+'.asm')).write_text('\n'.join(lines)+'\n', encoding="utf-8")
     changes = subprocess.run(['diff', 'target.asm', label+'.asm'], cwd=W,
                              capture_output=True, text=True)
     assert changes.returncode == 1
