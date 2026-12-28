@@ -20,9 +20,9 @@ FIELDS = [(23, 4), (91, 4), (100, 2), (106, 9)]
 
 
 def original(address):
-    row, = (r for r in json.loads((OLD / "records.json").read_text())["records"]
+    row, = (r for r in json.loads((OLD / "records.json").read_text(encoding="utf-8"))["records"]
             if r["start"] == address)
-    data = bytes.fromhex((OLD / "rebuilt.hex").read_text())
+    data = bytes.fromhex((OLD / "rebuilt.hex").read_text(encoding="utf-8"))
     off = row["source_offset"]
     body = data[off:off+row["source_size"]]
     require(sha(body) == row["source_body_sha256"], "old object")
@@ -118,7 +118,7 @@ def place(source, fields, destinations):
 
 def replay(directory=None, write=False):
     record, linked = HERE / "records.json", HERE / "placed.hex"
-    obj = capture(directory) if directory else json.loads(record.read_text())["object"]
+    obj = capture(directory) if directory else json.loads(record.read_text(encoding="utf-8"))["object"]
     im = load_image()
     prediction = predict(im)
     source = bytes.fromhex(obj["source"])
@@ -136,9 +136,9 @@ def replay(directory=None, write=False):
                   source_body_sha256=sha(placed), raw_equal_bytes=len(placed))
     if write:
         require(directory is not None, "writing requires a rebuild")
-        record.write_text(json.dumps(result, indent=2)+"\n")
-        linked.write_text(placed.hex()+"\n")
-    require(result == json.loads(record.read_text()) and placed == bytes.fromhex(linked.read_text()),
+        record.write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
+        linked.write_text(placed.hex()+"\n", encoding="utf-8")
+    require(result == json.loads(record.read_text(encoding="utf-8")) and placed == bytes.fromhex(linked.read_text(encoding="utf-8")),
             "replay drift")
     return result
 
