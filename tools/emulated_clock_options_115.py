@@ -22,12 +22,13 @@ when the Status is kOk -- the binary's 0x6025f92..0x6025fae tail
 
 
 def _flag(value, name):
-    # A bool member byte: bool or exact byte, never a float spelling.
+    # A bool member byte: bool or exact 0/1, never a float spelling
+    # or a wider byte that wraps into the opposite flag value.
     if type(value) is bool:
         return value
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return (value & 0xFF) != 0
+    if type(value) is not int or value not in (0, 1):
+        raise ValueError("%s must be an exact bool" % name)
+    return value == 1
 
 
 def _i32(value, name):
