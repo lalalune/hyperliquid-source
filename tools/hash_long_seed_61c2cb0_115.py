@@ -333,6 +333,11 @@ def scramble_acc(acc, secret):
     _require_fields('MASK64', 'PRIME32_1', 'SCRAMBLE_SECRET_OFFSET', '_acc_words', '_secret64', '_secret_words')
     _pinned('MASK64', (1 << 64) - 1)
     _pinned('PRIME32_1', 0x9E3779B1)
+    # The scramble reads the secret's last 64 bytes at offset
+    # 128: rebound, it silently scrambled against the wrong
+    # secret window and returned a wrong accumulator, unlike
+    # every other pinned constant in this file.
+    _pinned('SCRAMBLE_SECRET_OFFSET', 128)
     if type(acc) is not list:
         raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
@@ -405,6 +410,10 @@ def hash_long_seed(mem, data, length, seed, env):
         return env.delegate(data, length)
     _pinned('PRIME64_1', 0x9E3779B185EBCA87)
     _pinned('MASK64', (1 << 64) - 1)
+    # The last stripe reads the secret at byte offset 121:
+    # rebound, the final accumulate silently used the wrong
+    # secret bytes and the hash came out wrong with no refusal.
+    _pinned('LAST_STRIPE_SECRET_OFFSET', 121)
     # The accumulate arm reads [data, data+length); refuse a
     # stripe range outside mem before any block runs (a wrapped
     # negative length refuses here instead of looping).
