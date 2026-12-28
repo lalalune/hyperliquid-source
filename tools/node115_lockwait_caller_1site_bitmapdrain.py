@@ -342,13 +342,15 @@ def parse_eh_frame(data):
                     elif ch == "R":
                         fde_enc = data[qi]
                         qi += 1
-                assert qi == astart + alen
+                if not (qi == astart + alen):
+                    raise AssertionError
                 q = astart + alen
             cies[rec] = fde_enc
         else:
             cie_rec = rec + 4 - cie_id
             enc = cies.get(cie_rec, 0x1B)
-            assert (enc & 0x70) == 0x10 and (enc & 0x0F) == 0x0B
+            if not ((enc & 0x70) == 0x10 and (enc & 0x0F) == 0x0B):
+                raise AssertionError
             field_off = p + 8
             field_va = base_va + (field_off - base_off)
             init = struct.unpack_from("<i", data, field_off)[0] + field_va
