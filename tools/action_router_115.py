@@ -107,7 +107,7 @@ def payload_word(k):
 
 def payload_at(offset, size):
     """Value a load of `size` bytes at tag pointer + offset sees (offset is a multiple of 8, >= 8)."""
-    if type(offset) is not int or type(size) is not int:
+    if type(offset) is not int or type(size) is not int or offset < 8 or offset % 8 or not 1 <= size <= 8:
         raise ValueError('payload load requires exact int offset and size')
     return payload_word((offset - 8) // 8) & ((1 << (8 * size)) - 1)
 
