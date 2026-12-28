@@ -25,7 +25,7 @@ def stage():
         copy(output,H/n,Path("."))
     for path in (src/"registry/index").glob("*/config.json"):
         copy(cache,path,src)
-    for row in tomllib.loads((H/"Cargo.lock").read_text())["package"]:
+    for row in tomllib.loads((H/"Cargo.lock").read_text(encoding="utf-8"))["package"]:
         if "checksum" not in row:
             continue
         name,version=row["name"],row["version"]
@@ -46,10 +46,10 @@ def stage():
 
 
 def edit(path,expr,repl,count):
-    new,n=re.subn(expr,repl,path.read_text(),flags=re.MULTILINE)
+    new,n=re.subn(expr,repl,path.read_text(encoding="utf-8"),flags=re.MULTILINE)
     if n!=count:
         raise ValueError(f"bad source count {path} {n} (expected {count})")
-    path.write_text(new)
+    path.write_text(new, encoding="utf-8")
 
 
 def patch():
