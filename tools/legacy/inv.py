@@ -11,6 +11,31 @@ import json
 import re
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 path, out_path = sys.argv[1], sys.argv[2]
 data = open(path, "rb").read()
@@ -41,7 +66,7 @@ report = collections.OrderedDict()
 report["file_size"] = len(data)
 report["elf_type"] = {2: "EXEC", 3: "DYN (PIE)"}.get(e_type, e_type)
 report["machine"] = {0x3E: "x86-64", 0xB7: "aarch64"}.get(e_machine, e_machine)
-report["entry"] = hex(e_entry)
+report["entry"] = _hex_strict(e_entry)
 report["sections"] = {s["name"]: s["size"] for s in secs if s["name"]}
 report["has_symtab"] = ".symtab" in sec
 report["debug_sections"] = sorted(n for n in sec if n.startswith((".debug", ".zdebug")))
@@ -70,7 +95,7 @@ if ".eh_frame_hdr" in sec:
     version, ptr_enc, cnt_enc, tbl_enc = h[0], h[1], h[2], h[3]
     if cnt_enc == 0x03:  # DW_EH_PE_udata4
         report["fde_count_eh_frame_hdr"] = struct.unpack_from("<I", h, 8)[0]
-    report["eh_frame_hdr_encodings"] = [hex(ptr_enc), hex(cnt_enc), hex(tbl_enc)]
+    report["eh_frame_hdr_encodings"] = [_hex_strict(ptr_enc), _hex_strict(cnt_enc), _hex_strict(tbl_enc)]
 
 stamps = re.findall(rb"([0-9a-f]{40})\|(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \+0000)\|uncommitted=(true|false)", data)
 report["git_build_stamps"] = sorted({f"{a.decode()} {b.decode()} uncommitted={c.decode()}" for a, b, c in stamps})
