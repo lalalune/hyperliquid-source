@@ -34,15 +34,19 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 871 | 697,275 | 871 (871 raw-equal), 697,275 B |
+| A registered | 872 | 699,035 | 872 (872 raw-equal), 699,035 B |
 | B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **900** | **1,076,626** | **871** |
+| **Counted** | **901** | **1,078,386** | **872** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [peer IP builder](../RE-012-i3927-computed-ips-placement/README.md)
+at 0x5b2aa70 adds one A row through the calls at 0x2af7272 and 0x4dfe807.
+The [recount](computed-ips.log) leaves 29 B rows and 15 disputed owners.
 
 The [RPC reply](../RE-012-i3927-rpc-reply-placement/README.md)
 at 0x5a5dbc0 adds one A row from the request task at 0x5a60a50.
