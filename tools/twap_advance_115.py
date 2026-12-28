@@ -624,6 +624,12 @@ def decode(read, va):
         if two in (0xC0, 0xC1):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
+        if 0xC8 <= two <= 0xCF:
+            if width == 2:
+                # BSWAP r16 has an undefined result (Intel SDM); refuse
+                # it instead of inventing a value.
+                raise EvidenceError("bswap r16 undefined at %#x" % va)
+            return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two in (0xA4, 0xAC):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -1161,6 +1167,9 @@ class Machine:
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
+        elif op == "bswap":
+            self.put(row.a, width,
+                     int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "xadd":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, self.add_sub(first, second, 0, width, False))
