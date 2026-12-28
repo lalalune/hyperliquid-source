@@ -764,6 +764,10 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # DIV/IDIV leave CF/OF/SF/ZF/PF (and AF, unmodelled) undefined;
+        # they are poisoned to None in step, so no cc may read them.
+        if None in (self.cf, self.of, self.sf, self.zf, self.pf):
+            raise Halt("flag read after div/idiv, which leaves all flags undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -855,6 +859,8 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("CF read after div/idiv, which leaves CF undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -1142,6 +1148,8 @@ class Machine:
             else:
                 period = bits + 1
                 rotate = count % period
+                if self.cf is None:
+                    raise Halt("CF read after div/idiv, which leaves CF undefined")
                 combined = value | (int(self.cf) << bits)
                 if rotate:
                     if op == "rcl":
@@ -1177,6 +1185,7 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            self.cf = self.of = self.sf = self.zf = self.pf = None  # undefined after div/idiv
         elif op == "idiv":
             divisor = self.get(row.a, width)
             divisor -= (divisor >> (8 * width - 1)) << (8 * width)
@@ -1200,6 +1209,7 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            self.cf = self.of = self.sf = self.zf = self.pf = None  # undefined after div/idiv
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
