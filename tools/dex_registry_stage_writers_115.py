@@ -2250,7 +2250,7 @@ def build(data, out):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     ap.add_argument('--out', required=True, help='work-item folder that receives the generated evidence')
     args = ap.parse_args(argv)
     summary = build(TARGET.read_bytes(), args.out)
