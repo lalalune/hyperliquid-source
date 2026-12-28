@@ -19,14 +19,14 @@ sys.path.insert(0, str(ROOT / 'research/work-items/RE-002-node115-data-objects')
 import scan  # noqa: E402
 
 RANK = {'equal': 3, 'open': 2, 'callee': 1, 'different': 0}
-VARIANTS = json.loads((HERE / 'variants.json').read_text())
+VARIANTS = json.loads((HERE / 'variants.json').read_text(encoding="utf-8"))
 
 
 def registry():
-    index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     rows = list(index.get('windows', []))
     for shard in index['shards']:
-        rows += json.loads((ROOT / shard).read_text())['windows']
+        rows += json.loads((ROOT / shard).read_text(encoding="utf-8"))['windows']
     return {w['start']: w for w in rows if w.get('target') == 'node115'}
 
 
@@ -87,7 +87,7 @@ def main():
            'by_build': {t: {'windows': per_build[t, True] + per_build[t, False], 'data_equal': per_build[t, True]} for t in tags},
            'registered_not_equal_before_to_after': {f'{a} -> {b}': n for (a, b), n in sorted(moved.items())},
            'equal_before_not_equal_after': regressions}
-    (HERE / 'results.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print({k: v for k, v in out.items() if k not in ('equal_before_not_equal_after',)}, 'regressions', len(regressions))
 
 
