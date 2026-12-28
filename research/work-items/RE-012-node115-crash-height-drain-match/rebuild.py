@@ -72,7 +72,7 @@ def register(document):
                 or w['end'] <= record['start'] or w['start'] >= record['end'], 'Window overlap')
     shard, index = ROOT / 'research/byte-windows/fp-node-runtime.json', ROOT / 'research/byte-windows.json'
     for path in (shard, index):
-        raw = path.read_text()
+        raw = path.read_text(encoding="utf-8")
         value = json.loads(raw)
         if path == shard:
             value['windows'] = [w for w in value['windows'] if w['evidence'] != evidence] + [{
@@ -87,7 +87,7 @@ def register(document):
         else:
             for name in ('rebuilt.bin', 'records.json'):
                 value['evidence_sha256'][f'{REL}/{name}'] = LINK.sha((PACKET / name).read_bytes())
-        path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+        path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
 
 
 def main():
