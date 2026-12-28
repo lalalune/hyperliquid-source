@@ -981,7 +981,7 @@ def wrong_models():
 
     def u64_max_minus_one(s):
         t = s[1:] if s[:1] == b'+' else s
-        return ('err', 'big') if t.isdigit() and int(t) == M64 else model_u64(s)
+        return ('err', 'big') if (t.isascii() and t.isdigit()) and int(t) == M64 else model_u64(s)
 
     def u64_no_plus(s):
         return model_u64(s) if s[:1] != b'+' else ('err', 'digit')
@@ -989,7 +989,7 @@ def wrong_models():
     def u64_signed(s):
         r = model_u64(s)
         t = s[1:] if s[:1] == b'+' else s
-        return ('err', 'big') if r == ('ok',) and t.isdigit() and int(t) > 2 ** 63 - 1 else r
+        return ('err', 'big') if r == ('ok',) and (t.isascii() and t.isdigit()) and int(t) > 2 ** 63 - 1 else r
 
     def u64_empty_digit(s):
         return ('err', 'digit') if not s else model_u64(s)
@@ -1021,7 +1021,7 @@ def wrong_models():
 
     def ip_leading_zero(s):
         parts = s.split(b'.')
-        if len(s) <= 15 and len(parts) == 4 and all(p.isdigit() and len(p) <= 3 and int(p) <= 255 for p in parts):
+        if len(s) <= 15 and len(parts) == 4 and all((p.isascii() and p.isdigit()) and len(p) <= 3 and int(p) <= 255 for p in parts):
             return ('ok',)
         return ('err', 'ip')
 
