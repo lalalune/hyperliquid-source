@@ -121,6 +121,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -621,7 +641,7 @@ def disasm_rows(data, start, end):
         match = pattern.match(line)
         if match:
             va = int(match.group(1), 16)
-            raw = bytes.fromhex(match.group(2))
+            raw = _fromhex_strict(match.group(2))
             rows[va] = (raw, match.group(3).strip())
     return rows
 
@@ -969,7 +989,7 @@ def analyze(data):
             raise AssertionError(
                 f'imm64 census drift for {role}: {found}')
     for va, expect_hex in PINS.items():
-        raw = read(data, va, len(bytes.fromhex(expect_hex)))
+        raw = read(data, va, len(_fromhex_strict(expect_hex)))
         if raw.hex() != expect_hex:
             raise AssertionError(f'pin drift at {va:#x}')
     return {
