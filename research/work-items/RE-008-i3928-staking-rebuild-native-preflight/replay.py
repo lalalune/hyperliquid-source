@@ -19,12 +19,12 @@ sha = lambda data: hashlib.sha256(data).hexdigest()
 def run(source, label, good):
     dst = OUT / label
     dst.mkdir(parents=True, exist_ok=True)
-    (dst/'native_preflight.rs').write_text(source)
+    (dst/'native_preflight.rs').write_text(source, encoding="utf-8")
     (dst/'checks.rs').write_bytes((HERE/'checks.rs').read_bytes())
     subprocess.run(['rustc','--edition=2021','--test','-Copt-level=3','-Ccodegen-units=2',
                     'checks.rs','-o','checks'], cwd=dst, check=True)
     result = subprocess.run([str(dst/'checks'),'--nocapture','--test-threads=1'], capture_output=True, text=True)
-    (dst/'tests.log').write_text(result.stdout+result.stderr)
+    (dst/'tests.log').write_text(result.stdout+result.stderr, encoding="utf-8")
     assert result.returncode == (0 if good else 101), result.stdout+result.stderr
     if not good: assert 'assertion' in result.stdout+result.stderr
     print(label, 'exit', result.returncode)
@@ -54,7 +54,7 @@ def main():
                               fde_offset=hex(fde[0]['offset']) if 'offset' in fde[0] else None))
     # Fresh full static replay supplies body/fact/call/import controls, reused by reference.
     verified=subprocess.check_output([sys.executable,'-B',str(PRIOR/'verify.py')],cwd=ROOT,text=True)
-    (OUT/'prior-static.json').write_text(verified)
+    (OUT/'prior-static.json').write_text(verified, encoding="utf-8")
     # Compact original observations. Decode boundaries come from complete FDEs.
     ranges=[(0x3c3d625,0x3c3d68a),(0x3c3d6a0,0x3c3d6e9),(0x3c3d6fa,0x3c3d71b),
             (0x3c3da7f,0x3c3db3b),(0x3c3db83,0x3c3dc0d),
@@ -65,12 +65,12 @@ def main():
         rows=[r for addr,r in decoded.items() if a<=addr<b]
         assert rows[0].address==a and rows[-1].address+rows[-1].size==b
         original.extend(f'{r.address:#x} {r.bytes.hex()} {r.mnemonic} {r.op_str}'.rstrip() for r in rows)
-    (OUT/'original.txt').write_text('\n'.join(original)+'\n')
+    (OUT/'original.txt').write_text('\n'.join(original)+'\n', encoding="utf-8")
     # Explicit xrefs into the complete compact helper FDEs.
     edges={0x3c3da8b:0x4554e80,0x3c3dbcb:0x4554cb0}
     for addr,target in edges.items():
         row=decoded[addr];assert row.mnemonic=='call' and row.operands[0].imm==target
-    source=SOURCE.read_text()
+    source=SOURCE.read_text(encoding="utf-8")
     first=run(source,'build-a',True);second=run(source,'build-b',True)
     assert first==second, 'two authored test builds differ'
     mutations=[('wrong-block-word','word(value, 0x20)?','word(value, 0x18)?'),
@@ -92,6 +92,6 @@ def main():
         test_binary_sha256=first,two_builds_equal=True,source_controls=[m[0] for m in mutations],
         comparison='safe snapshot implementation; no native ABI or byte identity claim; no masks',
         prior_static=json.loads(verified))
-    (OUT/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    (OUT/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print('PASS: full target authentication, selected FDEs/xrefs, prior static controls, new Rust checks and six rejected source mutations')
 if __name__=='__main__': main()
