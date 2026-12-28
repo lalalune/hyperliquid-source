@@ -650,7 +650,7 @@ def write_json(out, name, value):
 
 def write_tsv(out, name, columns, rows):
     with (out / name).open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, delimiter='\t', lineterminator='\n')
+        writer = csv.DictWriter(handle, fieldnames=columns, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writeheader()
         writer.writerows(rows)
 
