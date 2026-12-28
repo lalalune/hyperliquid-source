@@ -111,6 +111,6 @@ for name, value in [('compiler.hex', (batch+sort).hex()+'\n'),
                     ('records.json', json.dumps(records, indent=2)+'\n')]:
     out = here/name
     if out.exists():
-        assert out.read_text() == value
+        assert out.read_text(encoding="utf-8") == value
     else:
-        out.write_text(value)
+        out.write_text(value, encoding="utf-8")
