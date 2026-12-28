@@ -135,7 +135,7 @@ def raw_bytes(vaddr, size):
 
 def main():
     print("1. artifact digest")
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     entry = [f for f in prov["files"]
              if f["path"] == "artifacts/node/115/hl-node"][0]
     check(entry["sha256"] == ARTIFACT_SHA256, "provenance digest matches")
@@ -143,7 +143,7 @@ def main():
     check(digest == ARTIFACT_SHA256, "local binary digest matches")
 
     print("2. manifest")
-    manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
+    manifest = (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
     seen = set()
     for line in manifest:
         h, name = line.split(None, 1)
@@ -166,7 +166,7 @@ def main():
                  f"--stop-address={dict((n, e) for n, _, e in export_excerpts.EXCERPTS)[name]:#x}",
                  "work/hl-node-115.bin"],
                 cwd=ROOT, capture_output=True, text=True, check=True).stdout
-            check(out == (HERE / name).read_text(), f"excerpt {name}")
+            check(out == (HERE / name).read_text(encoding="utf-8"), f"excerpt {name}")
 
     print("4. census + records reproduction")
     with tempfile.TemporaryDirectory() as tmp:
@@ -188,7 +188,7 @@ def main():
         check(len(callers[0x5D8B3C0]) == 14, "14 enumfn callers")
         check(callers[0x5FCEEA0] == [0x60A0FB9], "1 no-level helper caller")
         frames = census.parse_frames()
-        frames_txt = (HERE / "frames.txt").read_text()
+        frames_txt = (HERE / "frames.txt").read_text(encoding="utf-8")
         for a, b in frames:
             check(f"FDE pc={a:#x}..{b:#x}" in frames_txt,
                   f"frame {a:#x}..{b:#x} in frames.txt")
@@ -219,7 +219,7 @@ def main():
               f"cited {addr_s}: {expected}")
 
     print("8. model constants vs records.json")
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     check(records["artifact"]["sha256"] == ARTIFACT_SHA256,
           "records digest")
     check(len(records["fields"]) == 93, "records has 93 fields")
