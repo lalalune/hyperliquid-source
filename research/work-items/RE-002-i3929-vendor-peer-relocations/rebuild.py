@@ -258,7 +258,7 @@ def main():
         print(digest(data), name)
     if args.delta:
         args.delta.parent.mkdir(parents=True, exist_ok=True)
-        args.delta.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
         print("Wrote delta:", args.delta, f"({len(delta['windows'])} windows)")
 
 
