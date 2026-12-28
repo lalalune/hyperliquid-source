@@ -56,6 +56,27 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -597,8 +618,8 @@ def call_censuses(data):
     hits = {k: [] for k in CALL_TARGETS}
     for m in re.finditer(rb'[\xe8\xe9]', blob):
         i = m.start()
-        rel = int.from_bytes(blob[i + 1:i + 5], 'little',
-                             signed=True)
+        rel = _int_from_bytes_strict(blob[i + 1:i + 5], 'little',
+                             signed=True, _expected_width=((i + 5) - (i + 1)))
         tgt = base_va + i + 5 + rel
         if tgt in wanted:
             hits[wanted[tgt]].append(
