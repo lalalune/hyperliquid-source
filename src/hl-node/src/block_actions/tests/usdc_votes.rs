@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! RE-010 #3912. BB(i) and BB(b) from the action reader to the transfer ledger.
+//! RE-010 #3912. BB(i), BB(b), BB(L), BB(o) and BB(l) from the action reader to the transfer ledger.
+mod contract;
 mod stop;
 
 use super::*;

@@ -71,7 +71,7 @@ use crate::epochs::EpochTracker;
 use crate::fee_tiers;
 use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
-use crate::global_votes::{Choice, DisabledNodes, Freeze};
+use crate::global_votes::{Choice, DisabledNodes, Freeze, Selected};
 use crate::l1_validators::{self, L1Validators};
 use crate::l1_to_evm::{L1ToEvm, Route};
 use crate::global_prices;
@@ -1265,6 +1265,56 @@ impl State<'_> {
         Ok((self.l1_votes.as_mut().ok_or("unknown votes of the L1")?, voters, targets))
     }
 
+    /// BB(l), 0x2c552f0. Only token zero and the two balances can change.
+    fn set_usdc_contract(&mut self, address: Address) -> Result<ActionResult, String> {
+        use crate::l1_to_evm::EvmContract;
+        use exchange::global_actions::UsdcContractState;
+        use node115_assets::{NoopSpotCreditOverflowSink, SpotBalanceRow};
+
+        const ZERO: Address = [0; 20];
+        let spot = &mut *self.staking.spot;
+        let native = self.staking.native_token.map(|i| i as u64);
+        let system = if native == Some(0) { usd::NATIVE_SYSTEM } else { usd::prefixed(0x20, 0) };
+        let mut proposal = UsdcContractState::default();
+        let records = self.deployment.as_mut().and_then(|d| d.spot_market.as_mut()).and_then(|m| m.records.as_mut());
+        let transfers = self.l1_to_evm.as_ref();
+        proposal.initial_usdc_evm_system_balance = transfers.map_or(0, |s| s.usdc_limit);
+        if address != ZERO {
+            // Both snapshots describe token +0x12c. Only membership matters for
+            // the duplicate check. Pending requests at +0x5f0 are separate.
+            let known = transfers.into_iter().flat_map(|s| s.contracts.iter().map(|(&i, c)| (i, c.address)));
+            let deployed = records.as_ref().into_iter().flat_map(|r| r.evm_contracts.iter().map(|(&i, &a)| (i, a)));
+            if let Some((i, _)) = known.chain(deployed).find(|&(i, a)| i < spot.tokens.len() && a == address) {
+                proposal.contracts.insert(i as u64, (address, 0)); // decimals unused on refusal
+            }
+        }
+        for who in [system, ZERO] {
+            let row = spot.user_balance(&who, 0);
+            proposal.balances.insert(who, SpotBalanceRow { total: row.total, hold: row.hold, entry_ntl: row.entry_ntl });
+        }
+        if let Err(error) = proposal.apply(address, spot.tokens.len(), native, &mut NoopSpotCreditOverflowSink) {
+            return error.status().map(ActionResult::Rejected).ok_or_else(|| format!("BB(l): {error:?}"));
+        }
+        let row = spot.user_states.entry(system).or_default().entry(0).or_default();
+        row.total = proposal.balances[&system].total;
+        row.hold = proposal.balances[&system].hold;
+        if address != ZERO {
+            spot.user_states.entry(ZERO).or_default().entry(0).or_default().total = proposal.balances[&ZERO].total;
+            let state = self.l1_to_evm.get_or_insert_with(L1ToEvm::default);
+            self.freeze.attach_transfers(state);
+            let (address, extra_decimals) = proposal.contracts[&0];
+            state.contracts.insert(0, EvmContract { address, extra_decimals });
+            if let Some(records) = records {
+                records.evm_contracts.insert(0, address);
+            }
+        }
+        // Unsetting retains the contract and its decimals.
+        if let Some(state) = self.l1_to_evm.as_mut() {
+            state.usdc_limit = proposal.initial_usdc_evm_system_balance;
+        }
+        Ok(ActionResult::Applied)
+    }
+
     /// The setter `0x2bf2a60`, for the trackers `d` and `v`.
     fn set_hard_policy(&mut self, policy: HardPolicy, clock: BlockClock, moves: &mut Moves) -> Result<(), String> {
         match policy.tracker {
@@ -1734,10 +1784,10 @@ impl Planned {
                         state.chain, state.height, signer, &choice, set_at_cap);
                 match decided {
                     Err(tag) => ActionResult::Rejected(tag),
-                    Ok(policy) => {
-                        if let Some(policy) = policy {
-                            state.set_hard_policy(policy, clock, &mut moves)?;
-                        }
+                    Ok(None) => ActionResult::Applied,
+                    Ok(Some(Selected::SetUsdcContract(a))) => state.set_usdc_contract(a)?,
+                    Ok(Some(Selected::HardPolicy(policy))) => {
+                        state.set_hard_policy(policy, clock, &mut moves)?;
                         ActionResult::Applied
                     }
                 }
