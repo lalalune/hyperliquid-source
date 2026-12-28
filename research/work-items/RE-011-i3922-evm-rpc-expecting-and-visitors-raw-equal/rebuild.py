@@ -106,7 +106,7 @@ def unwrap_original(w: dict, ev_cache: dict) -> dict:
         if set(pc.keys()) == {"path", "pointer"}:
             path = pc["path"]
             if path not in ev_cache:
-                ev_cache[path] = json.loads((ROOT / path).read_text())
+                ev_cache[path] = json.loads((ROOT / path).read_text(encoding="utf-8"))
             val = ev_cache[path]
             for k in pc["pointer"]:
                 val = val[k]
@@ -128,7 +128,7 @@ def resolve_rels(w: dict, ev_cache: dict, prefer_unlinked: bool = False) -> list
         return rref
     path = rref["path"]
     if path not in ev_cache:
-        ev_cache[path] = json.loads((ROOT / path).read_text())
+        ev_cache[path] = json.loads((ROOT / path).read_text(encoding="utf-8"))
     cur = ev_cache[path]
     for k in rref["pointer"]:
         cur = cur[k]
@@ -252,7 +252,7 @@ def build_or_check(check_only: bool, registry_path: str | None = None) -> None:
     rel_map = parse_rela_dyn_relative(data, secs)
 
     if registry_path is not None:
-        bw = json.loads(Path(registry_path).read_text())
+        bw = json.loads(Path(registry_path).read_text(encoding="utf-8"))
     else:
         bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
@@ -481,22 +481,22 @@ def build_or_check(check_only: bool, registry_path: str | None = None) -> None:
 
     if check_only:
         check((PACKET_DIR / "placed.bin").read_bytes() == bytes(placed_buf), "placed.bin drift")
-        check((PACKET_DIR / "comparison.json").read_text() == comp_text, "comparison.json drift")
+        check((PACKET_DIR / "comparison.json").read_text(encoding="utf-8") == comp_text, "comparison.json drift")
         if any_promoted:
-            stored_prev = json.loads((PACKET_DIR / "previous.json").read_text())
+            stored_prev = json.loads((PACKET_DIR / "previous.json").read_text(encoding="utf-8"))
             check(len(stored_prev) == len(previous_entries), "previous.json length drift")
             for exp, got in zip(stored_prev, previous_entries, strict=True):
                 for key in ("id", "component", "target", "start", "end", "target_body_sha256", "source", "relocations"):
                     check(got.get(key) == exp.get(key), f"previous.json {key} drift for {exp['id']}")
         else:
-            check((PACKET_DIR / "previous.json").read_text() == prev_text, "previous.json drift")
+            check((PACKET_DIR / "previous.json").read_text(encoding="utf-8") == prev_text, "previous.json drift")
         print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
         return
 
     PACKET_DIR.mkdir(parents=True, exist_ok=True)
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed_buf))
-    (PACKET_DIR / "comparison.json").write_text(comp_text)
-    (PACKET_DIR / "previous.json").write_text(prev_text)
+    (PACKET_DIR / "comparison.json").write_text(comp_text, encoding="utf-8")
+    (PACKET_DIR / "previous.json").write_text(prev_text, encoding="utf-8")
     print(json.dumps({"status": "BUILT", "summary": summary}, indent=2))
 
 
