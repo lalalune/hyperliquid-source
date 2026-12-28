@@ -690,7 +690,7 @@ def as_hex(value):
 
 def write_tsv(path, header, rows):
     with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(header)
         writer.writerows(rows)
 
