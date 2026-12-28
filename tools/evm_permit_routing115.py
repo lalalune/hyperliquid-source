@@ -868,6 +868,8 @@ def tsv(columns, rows):
             if type(cell) is int:
                 cells.append(str(_int(cell, 'TSV integer cell', 0, U64_MAX)))
             else:
+                if type(cell) is str and '"' in cell:
+                    raise ValueError('TSV cell must not contain a quote')
                 cells.append(_printable(cell, 'TSV cell', allow_empty=True))
         rendered.append(cells)
     buf = io.StringIO(newline='')
