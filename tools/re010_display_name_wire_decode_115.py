@@ -4,6 +4,17 @@
 This digest-specific static profile reads ELF bytes, relocations and unwind
 records. It does not execute or emulate the captured node.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -71,7 +82,7 @@ def extract(data):
         raise ValueError(f'Unexpected node #115 digest: {digest}')
     secs = sections(data)
     _, fdes, _ = fde_extents(data)
-    fde_by_start = {row['start']: row for row in fdes}
+    fde_by_start = strict_dict_comp(((row['start']), (row)) for row in (fdes))
     for name, (start, end) in FUNCTIONS.items():
         row = fde_by_start.get(start)
         if row is None or row['end'] != end:
