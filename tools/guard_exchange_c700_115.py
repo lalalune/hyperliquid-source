@@ -166,4 +166,6 @@ def release(state, slot):
     _exact_dict(state, "state", {"gate", "object"})
     if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
         return 0
-    return guard_exchange(state, _field(slot, "value", "slot"))
+    result = guard_exchange(state, _field(slot, "value", "slot"))
+    del slot["value"]
+    return result
