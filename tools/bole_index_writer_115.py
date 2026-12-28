@@ -8,6 +8,17 @@ specifications, corrupted inputs and killed byte mutants show that the compariso
 and the binary is never executed. Standard library plus the two repository parsers only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import datetime
@@ -89,7 +100,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -883,7 +894,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1902,7 +1913,7 @@ class Harness:
         self.at = BUMP
         self.logs = []
         self.divides = 0
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         for at, (target, hook) in enumerate(((UDIV, self.on_div), (OVERFLOW_LOG, self.on_log))):
             token_va = 0x7000000 + at * 16
             machine.slots[token_va] = hook
@@ -1940,7 +1951,7 @@ class Harness:
 
     def read_row(self, at):
         memory = self.machine.memory
-        row = {name: memory.read(at + offset, 8) for offset, name in ROW_FIELDS}
+        row = strict_dict_comp(((name), (memory.read(at + offset, 8))) for offset, name in (ROW_FIELDS))
         row["time"] = struct.unpack("<III", memory.bytes_at(at + TIME_AT, 12))
         return row
 
@@ -2200,7 +2211,7 @@ def corruption_controls(image):
 
 
 def analyse(image, generated=GENERATED, full=True):
-    relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+    relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
     begin, end, rows, data = function_facts(image, ACCRUE)
     harness = Harness(image)
     machine = harness.machine
@@ -2242,7 +2253,7 @@ def analyse(image, generated=GENERATED, full=True):
         "log_locations": log_locations(image, rows, relative),
         "constants": {"1e14_movabs": immediate_sites(begin, data, E14), "year_millis_movabs": immediate_sites(begin, data, YEAR_MS), "year_millis": YEAR_MS,
                       "udiv_target": "%#x" % UDIV, "log_target": "%#x" % OVERFLOW_LOG},
-        "row_offsets": {"%#x" % key: value for key, value in sorted(displacement_counts(rows).items()) if 0 <= key < 0x200},
+        "row_offsets": strict_dict_comp((("%#x" % key), (value)) for key, value in (sorted(displacement_counts(rows).items())) if (0 <= key < 0x200)),
         "caller": caller_boundary(image, relative),
         "cases": {"hand": hand, "calendar": len(calendar), "generated": total - hand - len(calendar), "total": total, "outcomes": dict(sorted(outcomes.items()))},
         "mismatches": mismatches,
@@ -2333,7 +2344,7 @@ def main(argv=None):
     lines += ["flawed specification\t%s\t%s\t%s" % (name, "yes" if caught else "no", by) for name, caught, by in flaws]
     lines += ["input corruption\t%s\t%s\t%s" % (name, "yes" if caught else "no", note) for _, name, caught, note in controls]
     (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    by_va = {row.va: row for row in decode_range(image, *image.exact_fde(ACCRUE))}
+    by_va = strict_dict_comp(((row.va), (row)) for row in (decode_range(image, *image.exact_fde(ACCRUE))))
     lines = ["va\tkind\tresult\tkilled_by\treason"]
     lines += ["%#x\t%s\t%s\t%s\t%s" % (row["va"], row["kind"], row["result"], row["by"], "" if row["result"] == "killed" else reason_for(by_va, row)) for row in mutants]
     (out / "mutations.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
