@@ -1,0 +1,79 @@
+# RE-001 #3914 · L1 JSON writer keys and locations
+
+Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Reference 1fb23208869. Static comparison only. No gate or registry change.
+
+## Question
+
+What did the compiler put behind the data references of the 98 functions
+common to the [L1 operand gaps](../RE-001-node115-l1-shared-binary-inventory/operands.tsv)
+and the struct serializer probes of [wave 2](../RE-001-node115-first-party-serialize-wave2-census/),
+[wave 3](../RE-001-node115-first-party-serialize-wave3-census/) and
+[wave 4](../RE-001-node115-first-party-serialize-wave4-census/)?
+
+[verify.py](verify.py) selects by the earlier unlinked code digest and
+Rust symbol without the hash suffix. The 13 compiler bodies reproduce
+61,451 caller bytes across the copies. 54,965 bytes agree before placement.
+All 54,555 outside 1,724 four-byte PC32, PLT32 and GOTPCREL fields agree.
+The CIE, CFA, personality, LSDA and sites agree under the repository unwind
+parser. The verifier checks each displacement against the node instruction,
+uses the observed destination and compares the compiler referent separately.
+This does not recover independent link placement.
+
+## Data results
+
+[fields.tsv](fields.tsv) records 332 literals including 30 escaped newlines
+and 52 unreachable diagnostics. All agree in both builds. The 242 location
+objects contain the path and line and column of serde_json/src/ser.rs.
+With the path mapped to the target vendor directory the original 1.0.140
+build still misses all 242. The 1.0.152 build agrees on every object.
+
+| 1.0.140 | 1.0.152 and node | References |
+| --- | --- | ---: |
+| 2034:9 | 2022:9 | 97 |
+| 2044:9 | 2032:9 | 93 |
+| 662:42 | 664:42 | 52 |
+
+The lock update also replaces ryu with zmij. These results do not identify
+a unique dependency version. Names and layouts already fitted in the
+censuses remain assumptions. At all 21 HardforkHashTracker copies a second
+compiler function has identical code and frame but points to `vas` instead
+of `vks` at +87. The verifier rejects that real alternative.
+
+Six offsets had prior agreements. The other 568 were unrecorded in the
+[five-component audit](../RE-001-node115-five-operand-audit/). Together
+with the [first](../RE-001-i3914-reader-operands-115/) and
+[second](../RE-001-i3914-reader-fields-115/) reader batches this accounts
+for 3,093 of the 5,517 historical gaps. 2,424 are outside these comparisons.
+
+## What the calls establish
+
+[calls.tsv](calls.tsv) keeps all 1,150 code references. 803 lead to
+17 destinations matching the compiled callee size, fixed bytes and
+normalized frame. The callee comparison excludes its own four-byte
+compiler displacements and leaves its destinations open. Another 93
+references use the memcpy import slot. The other 254 reach 160 targets
+with different extents. These include 192 serialize_entry calls and
+62 references from the probes' stand-in field types. The names in the
+table describe the probes. For instance the four keys directly visible
+in 0x2897360 omit a fifth field handled at 0x293aa60. Its key is
+[user_to_pending_agent_removals](../RE-010-i3919-exchange-serialize-field-pretty/).
+The 81-byte stand-in does not reproduce that 201-byte callee.
+
+## Offline checks
+
+Run from the repository root with Rust 1.95.0, a populated offline Cargo
+cache, Python, NumPy and Capstone. [comparison.json.xz](comparison.json.xz)
+contains the unlinked records for both builds. Two runs reproduced the
+records and the [log](offline.log). Omit the directory from verify.py
+to replay the archive alone. No captured binary runs.
+
+```sh
+p=research/work-items/RE-001-i3914-writer-fields-115
+d=$(mktemp -d work/writers.XXXXXXXX)
+CARGO_BUILD_JOBS=3 bash "$p/build.sh" "$d"
+python3 -B "$p/verify.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
