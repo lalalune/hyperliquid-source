@@ -133,6 +133,12 @@ class GroupVector:
                 type(group) is not OptionGroup
                 for group in groups):
             raise ValueError("groups is not a plain list of OptionGroup")
+        # Each vector element is its own 0x30-byte record: the
+        # same OptionGroup object listed twice is one record
+        # counted as two elements, so size/byte_size and the
+        # growth rule would spell a vector that never held it.
+        if len({id(group) for group in groups}) != len(groups):
+            raise ValueError("groups holds one OptionGroup twice")
         return groups
 
     @property
