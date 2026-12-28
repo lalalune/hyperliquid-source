@@ -123,6 +123,11 @@ matches all 1,377 code bytes after placement and its full unwind record.
 Changing rustc-hash from 2.1.0 to 2.1.1 changes a single byte in this
 function, the rotation count from 20 to 26.
 
+The [address lookup](research/work-items/RE-001-i3906-address-lookup/)
+accepts a readable override even when empty. Without one, it saves an
+IPv4 address when at least two of three replies agree. Otherwise it
+reads the last known address. The full caller still differs from #115.
+
 [Three MessagePack readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-map-visitors/)
 match all 3,986 bytes after placement and all three unwind records.
 This closes the two [earlier key-copy differences](research/work-items/RE-001-i3906-foundation-rmp-key-flow/).

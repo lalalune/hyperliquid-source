@@ -1,0 +1,85 @@
+RE-001 #3906. Base tests on ff3936bc1eeea5fa5aadc2a67e3d2a8f14add977, compiler builds on 73a80c379a04b3facde68482359ea625e48d5e38 and f8d1c2ee06ae89d300eb4e12a8e502d1ba1453dd plus the implementation.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+988570d9b1b35b8d0ce3e2adab0440d0d8c8d9f4d53ca04f3a98ae70b78f99de  src/node115-base/src/address_lookup.rs
+53dfb36aeac6c880161f99d43f6cb771dd9f216a32df0db3f15a19ad48a5c120  src/node115-base/tests/address_lookup.rs
+cf322a2ae1bbe8ea5ad3ed03b8f7c99043a0c08f2a4baab7179bbb8f0d9babb2  src/node115-base/tests/support/address_inputs.rs
+3f6ab7f33c5788a58db6fa97f5c959b02d180255391abf66cf330b5549576206  tests/test_foundation_address_lookup_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check (excerpt)
+Valid signature: artifacts/node/115/hl-node
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+cargo +1.95.0 test --offline --locked -j4 --manifest-path src/node115-base/Cargo.toml (excerpt)
+
+running 6 tests
+test split_still_writes_and_visits_all_three_endpoints ... ok
+test successful_override_bypasses_even_the_first_query ... ok
+test failure_of_every_query_reports_both_counts_and_cache_error ... ok
+test two_distinct_answers_do_not_meet_the_pair_requirement ... ok
+test failed_write_panics_without_reading_the_cache ... ok
+test parser_agrees_with_the_reconstructed_prefix_and_exhaustion_gate ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+323 passed, 0 failed, 0 ignored
+cargo +1.95.0 test --offline --locked -j4 --manifest-path src/node115-base/Cargo.toml --features tokio-supervision (excerpt)
+
+running 6 tests
+test split_still_writes_and_visits_all_three_endpoints ... ok
+test failed_write_panics_without_reading_the_cache ... ok
+test failure_of_every_query_reports_both_counts_and_cache_error ... ok
+test two_distinct_answers_do_not_meet_the_pair_requirement ... ok
+test successful_override_bypasses_even_the_first_query ... ok
+test parser_agrees_with_the_reconstructed_prefix_and_exhaustion_gate ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+340 passed, 0 failed, 0 ignored
+bash research/work-items/RE-001-i3906-address-lookup/build.sh <scratch>/rep (excerpt)
+    Finished `release` profile [optimized] target(s) in 28.89s
+    Finished `release` profile [optimized] target(s) in 0.35s
+python3 -B research/work-items/RE-001-i3906-address-lookup/replay.py --objects <scratch>/rep
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller instructions 928 cleanups 9 matrix {'rows': 3078, 'outcomes': {'miss': 892, 'fallback': 1784, 'store': 396, 'override': 6}, 'sha256': '512074af2afb424901acd9cf825db55d39a218a89b47dedbb42834abc64606ff'}
+0x1562670 4726 vs 5100 placed False unwind differences ['range', 'cfa', 'lsda']
+0x1502320 252 vs 252 placed True unwind differences []
+0x167ccb0 978 vs 978 placed True unwind differences []
+0x14ce760 120 vs 120 placed True unwind differences ['cfa']
+0x14ce8e0 120 vs 120 placed True unwind differences []
+bash research/work-items/RE-001-i3906-address-lookup/build.sh <scratch>/repeat (excerpt)
+    Finished `release` profile [optimized] target(s) in 27.33s
+    Finished `release` profile [optimized] target(s) in 0.34s
+python3 -B research/work-items/RE-001-i3906-address-lookup/replay.py --objects <scratch>/repeat
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller instructions 928 cleanups 9 matrix {'rows': 3078, 'outcomes': {'miss': 892, 'fallback': 1784, 'store': 396, 'override': 6}, 'sha256': '512074af2afb424901acd9cf825db55d39a218a89b47dedbb42834abc64606ff'}
+0x1562670 4726 vs 5100 placed False unwind differences ['range', 'cfa', 'lsda']
+0x1502320 252 vs 252 placed True unwind differences []
+0x167ccb0 978 vs 978 placed True unwind differences []
+0x14ce760 120 vs 120 placed True unwind differences ['cfa']
+0x14ce8e0 120 vs 120 placed True unwind differences []
+python3 -B research/work-items/RE-001-i3906-address-lookup/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller instructions 928 cleanups 9 matrix {'rows': 3078, 'outcomes': {'miss': 892, 'fallback': 1784, 'store': 396, 'override': 6}, 'sha256': '512074af2afb424901acd9cf825db55d39a218a89b47dedbb42834abc64606ff'}
+0x1562670 4726 vs 5100 placed False unwind differences ['range', 'cfa', 'lsda']
+0x1502320 252 vs 252 placed True unwind differences []
+0x167ccb0 978 vs 978 placed True unwind differences []
+0x14ce760 120 vs 120 placed True unwind differences ['cfa']
+0x14ce8e0 120 vs 120 placed True unwind differences []
+python3 -B -m unittest -v tests/test_foundation_address_lookup_115.py
+test_cache_critical_cleanups_are_distinct (tests.test_foundation_address_lookup_115.AddressLookup.test_cache_critical_cleanups_are_distinct) ... ok
+test_endpoint_order_and_slot (tests.test_foundation_address_lookup_115.AddressLookup.test_endpoint_order_and_slot) ... ok
+test_event_order_and_outcomes (tests.test_foundation_address_lookup_115.AddressLookup.test_event_order_and_outcomes) ... ok
+test_file_layout_and_return_order (tests.test_foundation_address_lookup_115.AddressLookup.test_file_layout_and_return_order) ... ok
+test_query_count_validity_and_group_size (tests.test_foundation_address_lookup_115.AddressLookup.test_query_count_validity_and_group_size) ... ok
+test_reader_relocation_and_unwind (tests.test_foundation_address_lookup_115.AddressLookup.test_reader_relocation_and_unwind) ... ok
+test_replay (tests.test_foundation_address_lookup_115.AddressLookup.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.392s
+
+OK
