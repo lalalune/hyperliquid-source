@@ -451,9 +451,20 @@ def map_destroy(mem, reg):
             and mem.cells.get(buckets) != count * 8:
         raise ValueError("bucket array cell is inconsistent")
     destroyed = []
+    destroyed_addrs = set()
     node = reg.before_begin
     while not _is_null_qword(node):
         node = _addr(node, "node address")
+        # A manager runs mid-walk and can rewire a successor's
+        # link back to an already-destroyed node (the successor
+        # link is loaded after the manager call). Refuse the
+        # revisit instead of running its manager/string dispose
+        # and sized free a second time.
+        if node in destroyed_addrs:
+            raise ValueError("manager rewired chain to a destroyed node")
+        if mem.cells.get(node) != NODE_SIZE:
+            raise ValueError("node cell is inconsistent")
+        destroyed_addrs.add(node)
         manager = mem.get(node + NODE_VALUE, FN_MANAGER)
         nxt = mem.get(node, NODE_NXT)
         name = StdString(mem, node + NODE_KEY).value()
