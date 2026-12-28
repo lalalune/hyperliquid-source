@@ -31,6 +31,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, frame, read_va, relative_relocations, rip_target, text
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -113,7 +133,7 @@ def bind(data, fdes):
         raise ValueError('begin_block path changed')
 
     base, code = text(data)
-    runs = [hex(base + m.start()) for m in re.finditer(re.escape(bytes.fromhex(ADVANCE_RUN)), code)]
+    runs = [hex(base + m.start()) for m in re.finditer(re.escape(_fromhex_strict(ADVANCE_RUN)), code)]
     if runs != ['0x54838d3', '0x5483fd3']:
         raise ValueError('height advance run census changed')
     layouts = {}
