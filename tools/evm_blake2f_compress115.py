@@ -363,6 +363,60 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x93 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x1F:
+        # AVX512F/VL VPCMPD masked EVEX.128
+        # register second-source form, imm8
+        # predicate, k destination
+        # (EVEX.128.66.0F3A.W0 1F /r ib,
+        # writemask aaa=k1-k7, pp=66, m-mmmm=
+        # 0F3A; P0 & 0x9F == 0x93 fixes R=1,
+        # R'=1, reserved bits 00 and m-mmmm=
+        # 0F3A, P1 & 0x87 == 0x05 fixes W=0,
+        # EVEX.U=1 and pp=66 with EVEX.vvvv
+        # the inverted first source, P2 bits
+        # 7:3 = 00001 fix z=0, L'L=00,
+        # EVEX.b=0 and EVEX.V'=1, aaa=1-7):
+        # destination k is the ModRM reg
+        # field, second source xmm the r/m
+        # field (mod=3 only here), first
+        # source, aaa and predicate (imm8
+        # low 3 bits, upper bits ignored
+        # natively) pack into cc as
+        # src1 | aaa << 4 | predicate << 7.
+        # Second source above xmm15 (EVEX.B
+        # +8, EVEX.X +16) is rejected, as
+        # only xmm0-15 are modelled. Memory
+        # or broadcast second source, the
+        # unmasked form (aaa=0), EVEX.256/
+        # 512 L'L=01/10, vpcmpq (W=1),
+        # vpcmpud (opcode 1E), vpcmpb
+        # (opcode 3F) and xmm16-31 forms
+        # execute natively as separate
+        # variants; z, EVEX.b with a
+        # register source, L'L=11, pp other
+        # than 66, m-mmmm other than 0F3A,
+        # EVEX.U=0, EVEX.R or EVEX.R'
+        # cleared, the reserved EVEX P0
+        # bits, and a legacy prefix or REX
+        # before the EVEX prefix are native
+        # #UD.
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpcmpd memory source at %#x" % va)
+        source2 = rm | evex_b | evex_x
+        if source2 > 15:
+            raise EvidenceError("vpcmpd register at %#x" % va)
+        predicate = window[pos] & 7
+        pos += 1
+        return finish("vpcmpd", ("k", reg), ("x", source2), 16,
+                      cc=src1 | aaa << 4 | predicate << 7)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -781,6 +835,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1418,6 +1473,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcmpd":
+            # AVX512F/VL VPCMPD masked
+            # (EVEX.128.66.0F3A.W0 1F /r ib,
+            # signed dword compare to mask,
+            # register second source): the
+            # predicate in row.cc bits 9:7
+            # (0 eq, 1 lt, 2 le, 3 false,
+            # 4 ne, 5 nlt, 6 nle, 7 true) is
+            # evaluated per signed 32-bit
+            # lane of the first source
+            # (xmm row.cc bits 3:0) against
+            # the second source (row.b),
+            # ANDed with the writemask
+            # (k row.cc bits 6:4), and
+            # written to the destination k
+            # register (row.a) with bits
+            # above lane 3 zeroed; lanes
+            # outside the writemask are
+            # zeroed, old destination not
+            # preserved. Writemask and
+            # sources are read before the
+            # destination write, so it may
+            # alias the writemask.
+            # Native-verified.
+            first = self.xmm[row.cc & 15]
+            second = self.xmm[row.b[1]]
+            writemask = self.k[(row.cc >> 4) & 7]
+            predicate = (row.cc >> 7) & 7
+            result = 0
+            for lane in range(4):
+                a = (first >> (32 * lane)) & 0xFFFFFFFF
+                b = (second >> (32 * lane)) & 0xFFFFFFFF
+                if a >= 0x80000000:
+                    a -= 1 << 32
+                if b >= 0x80000000:
+                    b -= 1 << 32
+                hit = (a == b, a < b, a <= b, False,
+                       a != b, not a < b, not a <= b,
+                       True)[predicate]
+                if hit and (writemask >> lane) & 1:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
