@@ -55,7 +55,7 @@ def detail_value(kind, text):
 def records():
     """Committed records: (address, kind, bytes, function, field, harness, (component, dependency), detail)."""
     blob, at, out = (HERE / 'data.bin').read_bytes(), 0, []
-    for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         kind, address, size, function, field, harness, component, dependency, detail = line.split('\t')
         size = int(size)
         out.append((int(address, 16), kind, blob[at:at + size], int(function, 16), None if field == '-' else int(field),
@@ -161,19 +161,19 @@ def write(node, rows):
     files, entries = outputs(node, rows)
     for name, value in files.items():
         (HERE / name).write_bytes(encoded(value))
-    (ROOT / SHARD).write_text(shard_text(entries))
-    index = json.loads((ROOT / INDEX).read_text())
+    (ROOT / SHARD).write_text(shard_text(entries), encoding="utf-8")
+    index = json.loads((ROOT / INDEX).read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in PINNED:
         index['evidence_sha256'][f'{PACKET}/{name}'] = sha(encoded(files[name]))
-    (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n')
+    (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n', encoding="utf-8")
     print(files['summary.json'])
 
 
 def published():
     """Position of each range in the present records.tsv."""
-    lines = (HERE / 'records.tsv').read_text().splitlines()[1:]
+    lines = (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]
     return {(int(line.split('\t')[1], 16), int(line.split('\t')[2])): n for n, line in enumerate(lines)}
 
 
@@ -194,7 +194,7 @@ def add(node, rows, lines):
         if index < len(lines) - 1:
             unwind.require(lines[index + 1].split('\t')[1:3] == [crate, units], 'harnesses.tsv and builds.tsv differ')
             continue
-        doc = json.loads((rebuild.WORK / f'{index}.json').read_text())
+        doc = json.loads((rebuild.WORK / f'{index}.json').read_text(encoding="utf-8"))
         unwind.require([doc['crate'], doc['units']] == [crate, units], 'stale build record')
         lines.append(f'{index}\t{crate}\t{units}\t{doc["objects"]}\t{doc["objects_sha256"]}\t{doc["bound"]}'
                      f'\t{doc["call_fields"]}\t{len(doc["found"])}')
@@ -211,14 +211,14 @@ def add(node, rows, lines):
             check_record(node, row)
             rows.append(row)
             end = row[0] + len(row[2])
-    (HERE / 'builds.tsv').write_text('\n'.join(lines) + '\n')
+    (HERE / 'builds.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
     order = published()
     return sorted(rows, key=lambda r: (order.get((r[0], len(r[2])), len(order)), r[0]))
 
 
 if __name__ == '__main__':
     unwind.require(sys.argv[1:] in (['--all'], ['--add'], ['--refresh-owners']), __doc__)
-    NODE, BUILDS = Node(), (HERE / 'builds.tsv').read_text().splitlines()
+    NODE, BUILDS = Node(), (HERE / 'builds.tsv').read_text(encoding="utf-8").splitlines()
     if sys.argv[1] == '--all':
         write(NODE, add(NODE, [], BUILDS[:1]))
     else:
