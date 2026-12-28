@@ -20,6 +20,9 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 class TestPackets(unittest.TestCase):
     def test_manifest_sha256(self):
         for packet in PACKETS:
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-elf-layout-data-w20-cfi-catchup/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'eh_frame.bin', 'hdr.bin', 'offline.log', 'records.tsv', 'register.py', 'summary.json'])
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-elf-layout-data-w19-eh-frame-hdr-catchup/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'entries.tsv', 'hdr.bin', 'offline.log', 'register.py', 'summary.json'])
             lines = [l for l in (packet / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
             self.assertGreaterEqual(len(lines), 6)
             for line in lines:
