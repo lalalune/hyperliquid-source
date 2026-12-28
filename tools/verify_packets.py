@@ -175,6 +175,15 @@ def unlisted_files(root, manifested, pinned):
     query = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--', PACKETS],
                            capture_output=True)
     if query.returncode:
+        # Outside a git checkout committed files cannot be told apart,
+        # so the check is skipped. Inside one, a failed ls-files (a
+        # dubious-ownership refusal, a corrupt index) must not silently
+        # drop the unlisted-file check and let verify() pass green.
+        if any(os.path.lexists(directory / '.git')
+               for directory in (root, *root.parents)):
+            raise ValueError(
+                'git ls-files failed in a git checkout; '
+                'unlisted packet files cannot be checked')
         return None
     found = []
     for name in query.stdout.split(b'\0'):
