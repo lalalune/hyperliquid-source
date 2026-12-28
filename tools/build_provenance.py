@@ -4,6 +4,47 @@
 Each fact is labelled exact (bytes read at a stated section/offset), inferred
 (reasoning stated) or unknown (what evidence would resolve it).
 """
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 import collections
 import hashlib
@@ -313,7 +354,7 @@ def derive(data):
         for lib, ver in (m.groups() for n in names if (m := re.fullmatch(
                 r'(GLIBC|GLIBCXX|CXXABI|GCC|OPENSSL)_((?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))*)', n))):
             versions[lib].append(ver)
-        f.exact('dynamic.max_symbol_versions', {k: max(v, key=lambda s: tuple(map(int, s.split('.'))))
+        f.exact('dynamic.max_symbol_versions', {k: strict_max((v), key=(lambda s: tuple(map(int, s.split('.')))))
                 for k, v in sorted(versions.items())}, by_name['.dynstr']['offset'])
 
     for (commit,), (off, n) in grouped(data, rb'/rustc/([0-9a-f]{40})/').items():
