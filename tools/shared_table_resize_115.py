@@ -229,6 +229,18 @@ def release_table(table, single_threaded):
     """The release loop as written: last entry to first, nulls skipped."""
     if type(table) is not Table or type(table.entries) is not list:
         raise ValueError("table must be an exact Table of entries")
+    # The header count at alloc+0x38 is the entry count the
+    # release loop walks (and free_size sizes the delete
+    # from): a header spelling more entries than the modelled
+    # list holds released only the listed prefix while the
+    # sized delete still covered the header count, and a
+    # header spelling fewer released entries past the count
+    # the native loop stops at. Refuse the mismatch before
+    # any entry is released.
+    if type(table.header_count) is not int or \
+            (table.header_count & MASK64) != len(table.entries):
+        raise ValueError("header count does not match the "
+                         "entry list")
     # Validate every entry before releasing any: a malformed
     # entry late in the walk would otherwise leave the entries
     # already visited released and the rest untouched. A list
