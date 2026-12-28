@@ -518,10 +518,15 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            # MOVAPS/MOVAPD (0F/66 0F 28/29) and MOVDQA (66 0F 6F/7F)
+            # require a 16-byte aligned m128 operand (#GP otherwise);
+            # MOVUPS/MOVUPD/MOVDQU do not.  Keep the aligned forms
+            # distinct so the executor can fault on a misaligned one.
             reg, rm = modrm(True)
+            name = "movxa" if two in (0x28, 0x29) or (opsize and two in (0x6F, 0x7F)) else "movx"
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish(name, ("x", reg), rm, 16)
+            return finish(name, rm, ("x", reg), 16)
         if two == 0xC2 and opsize and not rep and not repne:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1137,7 +1142,11 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)
-        elif op == "movx":
+        elif op in ("movx", "movxa"):
+            if op == "movxa":
+                for operand in (row.a, row.b):
+                    if operand[0] == "m" and self.address(operand) % 16:
+                        raise Halt("misaligned aligned-SSE m128 operand at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
