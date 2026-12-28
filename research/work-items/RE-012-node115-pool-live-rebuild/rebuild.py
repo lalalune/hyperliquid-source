@@ -35,10 +35,10 @@ def inputs(work):
         proof.require(proof.sha(source.read_bytes()) == expected, name)
         shutil.copyfile(source, driver / name)
     module = 'pub mod ip_semaphore;'
-    code = (SOURCE / 'main.rs').read_text()
+    code = (SOURCE / 'main.rs').read_text(encoding="utf-8")
     proof.require(code.count(module) == 1, 'driver declaration')
     (driver / 'src/main.rs').write_text(code.replace(
-        module, '#[path = "../../../../src/net-utils/src/ip_semaphore.rs"]\n' + module))
+        module, '#[path = "../../../../src/net-utils/src/ip_semaphore.rs"]\n' + module), encoding="utf-8")
     return driver / 'Cargo.toml'
 
 
@@ -61,7 +61,7 @@ def baselines(target, source, fields):
     # The active unplaced comparison and its archived predecessor use the same
     # four-byte fields. Neither participates in selecting placement addresses.
     saved = json.loads((BASE / 'records.json').read_bytes())['records'][0]
-    current = bytes.fromhex((BASE / 'rebuilt.hex').read_text().splitlines()[0])
+    current = bytes.fromhex((BASE / 'rebuilt.hex').read_text(encoding="utf-8").splitlines()[0])
     proof.require((saved['start'], saved['end']) == (proof.POOL, proof.POOL + 1402)
                   and saved['target_body_sha256'] == proof.sha(target)
                   and saved['relocations'] == fields, 'base extent, target or fields')
@@ -71,7 +71,7 @@ def baselines(target, source, fields):
     proof.require(base == saved['comparison'] and base['raw_equal_bytes'] == 1244
                   and base['equal_non_relocation_bytes'] == 1242
                   and not base['non_relocation_difference_offsets'], 'base comparison')
-    previous = bytes.fromhex(HISTORY.read_text().splitlines()[0])
+    previous = bytes.fromhex(HISTORY.read_text(encoding="utf-8").splitlines()[0])
     proof.require(proof.sha(previous) == PRIOR, 'e122cba201 body')
     before = proof.compare(previous, target, fields)
     offsets = [173, 188, 211, 368, 376, 384, 407, 426, 441, 456, 464, 478,
@@ -101,7 +101,7 @@ def inspect(im, work):
     proof.require(json.loads(json.dumps(actual)) == record['records'][0], 'constructor record')
     proof.require(proof.unwind(im, fn) == record['unwind'], 'LSDA')
     proof.require(proof.controls(fn, actual) == {'redirects': 40, 'unmasked': 1242}, 'controls')
-    proof.require(bytes.fromhex((SOURCE / 'rebuilt.hex').read_text().splitlines()[0]) == fn[3],
+    proof.require(bytes.fromhex((SOURCE / 'rebuilt.hex').read_text(encoding="utf-8").splitlines()[0]) == fn[3],
                   'stored constructor bytes')
     compared = actual['comparison']
     before, base = baselines(target, fn[3], actual['relocations'])
