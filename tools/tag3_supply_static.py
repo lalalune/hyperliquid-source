@@ -114,6 +114,17 @@ load-bearing site.  Section mapping via the
 section table (tools/elf_index).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -709,8 +720,7 @@ def got_slot_census(data, extents):
             disp = struct.unpack_from('<i', blob, idx + 2)[0]
             if base + idx + 6 + disp == BUILDER_GOT_SLOT:
                 raw_hits.add(base + idx)
-    by_start = {start: (role, (start, end))
-                for role, (start, end) in ALL_BODIES.items()}
+    by_start = strict_dict_comp(((start), ((role, (start, end)))) for role, (start, end) in (ALL_BODIES.items()))
     out = []
     cache = {}
     for va in sorted(raw_hits):
@@ -860,7 +870,7 @@ def cfg_reads(data):
 
 
 def parse_rela(data):
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     entries = []
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs.get(name)
@@ -993,8 +1003,7 @@ def analyze(data):
             'rcx_block_0x5ce0543_0x5ce066a': rcx_block,
             'rdx_span_0x5ce02cd_0x5ce05ca': rdx_span,
         },
-        'pins': {hex(va): expect for va, expect in
-                 sorted(PINS.items())},
+        'pins': strict_dict_comp(((hex(va)), (expect)) for va, expect in (sorted(PINS.items()))),
         'findings': FINDINGS,
         'open_edges': OPEN_EDGES,
     }
