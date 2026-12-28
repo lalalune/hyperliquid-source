@@ -1412,7 +1412,7 @@ def live_engine_check():
 
 def main(argv=None):
     import argparse
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--gen-cases", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--live", action="store_true")
