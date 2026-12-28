@@ -2219,6 +2219,14 @@ def _binding_before(rows, reg, before, window=10):
     for addr in addrs:
         _b, text = rows[addr]
         mnem, ops = _split_ops(text)
+        if len(ops) == 1 and mnem in ('inc', 'dec', 'neg', 'not', 'pop'):
+            # Single-operand writers clobber the register: the old
+            # binding no longer describes its value.
+            if ops[0].startswith('%'):
+                reg = _REG64.get(ops[0][1:])
+                if reg is not None:
+                    found.pop(reg, None)
+            continue
         if len(ops) < 2:
             continue
         dst = ops[-1]
@@ -2228,6 +2236,28 @@ def _binding_before(rows, reg, before, window=10):
         if dst_reg is None or dst_reg == 'rsp':
             continue
         src = ops[0]
+        if mnem in ('cmp', 'test'):
+            # Comparisons read the destination, they do not write
+            # it: the binding survives untouched.
+            continue
+        if mnem == 'xor' and src == dst:
+            # xor-self at 32/64-bit width is the zeroing idiom;
+            # an 8/16-bit partial xor leaves the upper bits, so
+            # the value is unknown rather than the old binding.
+            if dst[1:] in ('al', 'ah', 'ax', 'bl', 'bh', 'bx',
+                           'cl', 'ch', 'cx', 'dl', 'dh', 'dx',
+                           'sil', 'si', 'dil', 'di', 'bpl', 'bp',
+                           'spl', 'sp') or dst[1:].endswith(('b', 'w')):
+                found.pop(dst_reg, None)
+            else:
+                found[dst_reg] = ('imm', 0)
+            continue
+        if mnem not in ('lea', 'mov', 'movabs'):
+            # Any other two-operand writer (add/sub/and/or/shifts/
+            # xchg/...) transforms the value; neither the source
+            # operand nor the old binding describes the result.
+            found.pop(dst_reg, None)
+            continue
         lea = _MEMFULL_RE.match(src)
         if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
                 and not lea.group(3):

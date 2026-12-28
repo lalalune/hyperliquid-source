@@ -113,5 +113,32 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(packet, field, saved)
 
+
+class BindingBeforeNonMovTests(unittest.TestCase):
+    def _bind(self, texts, reg='rdx'):
+        rows = {i: ('', t) for i, t in enumerate(texts)}
+        return packet._binding_before(rows, reg, len(texts))
+
+    def test_cmp_preserves_binding(self):
+        self.assertEqual(
+            self._bind(['mov $0x40,%rdx', 'cmp $0x10,%rdx']),
+            ('imm', 0x40))
+
+    def test_add_clobbers_binding(self):
+        self.assertIsNone(
+            self._bind(['mov $0x40,%rdx', 'add $0x8,%rdx']))
+
+    def test_xor_self_zeroes(self):
+        self.assertEqual(self._bind(['xor %edx,%edx']), ('imm', 0))
+
+    def test_partial_xor_self_unknown(self):
+        self.assertIsNone(
+            self._bind(['mov $0x40,%rdx', 'xor %dl,%dl']))
+
+    def test_inc_clobbers_binding(self):
+        self.assertIsNone(
+            self._bind(['mov $0x40,%rdx', 'inc %rdx']))
+
+
 if __name__ == '__main__':
     unittest.main()
