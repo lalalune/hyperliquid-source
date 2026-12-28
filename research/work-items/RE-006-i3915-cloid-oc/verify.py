@@ -141,16 +141,16 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder) / "input/probe"
     for crate in ("sig", "app"):
         (p / crate / "src").mkdir(parents=True)
-        lines = (base / crate / "Cargo.toml").read_text().splitlines()
-        (p / crate / "Cargo.toml").write_text("".join(l+"\n" for l in lines if "tikv" not in l))
+        lines = (base / crate / "Cargo.toml").read_text(encoding="utf-8").splitlines()
+        (p / crate / "Cargo.toml").write_text("".join(l+"\n" for l in lines if "tikv" not in l), encoding="utf-8")
     shutil.copyfile(base / "Cargo.toml", p / "Cargo.toml")
     shutil.copyfile(here / "Cargo.lock", p / "Cargo.lock")
-    lib = (gm / "lib.rs").read_text().split("#[cfg(test)")[0]
+    lib = (gm / "lib.rs").read_text(encoding="utf-8").split("#[cfg(test)")[0]
     (p / "sig/src/lib.rs").write_text(lib.replace("pub struct Gossip", "#[repr(C)] pub struct Gossip").replace(
-        "gm: u64", "o: Vec<[u64; 4]>, #[serde(skip)] pub storage: [u64; 4], pub c: Vec<([u64; 2], [u64; 2])>"))
-    app = "fn main" + (gm / "main.rs").read_text().split("fn main")[1]
-    (p / "app/src/main.rs").write_text(allocator.read_text().split("fn main")[0] +
-                                        app.replace("gm: 42", "o: Vec::new(), storage: [0; 4], c: Vec::new()"))
+        "gm: u64", "o: Vec<[u64; 4]>, #[serde(skip)] pub storage: [u64; 4], pub c: Vec<([u64; 2], [u64; 2])>"), encoding="utf-8")
+    app = "fn main" + (gm / "main.rs").read_text(encoding="utf-8").split("fn main")[1]
+    (p / "app/src/main.rs").write_text(allocator.read_text(encoding="utf-8").split("fn main")[0] +
+                                        app.replace("gm: 42", "o: Vec::new(), storage: [0; 4], c: Vec::new()"), encoding="utf-8")
     triple = "x86_64-unknown-linux-gnu"
     flags = f"-Csave-temps --remap-path-prefix={vendor}/serde_json-1.0.154=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json"
     subprocess.run(["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
