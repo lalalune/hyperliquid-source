@@ -4,6 +4,17 @@
 This is a static, digest-bound extractor, not a disassembler or an execution
 harness. The selected transfer sites are instruction-aligned manual pins.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -503,7 +514,7 @@ def read_relocations(data, secs, wanted):
     rel = section_named(secs, '.rela.dyn')
     if rel['size'] % 24:
         raise ValueError('partial relocation entry')
-    found = {slot: [] for slot in wanted}
+    found = strict_dict_comp(((slot), ([])) for slot in (wanted))
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
         if slot in found:
@@ -904,7 +915,7 @@ def collect(data, expected=SHA256):
     digest = verify_digest(data, expected)
     secs = sections(data)
     fdes = selected_fdes(data, secs)
-    fde_by_role = {f['role']: f for f in fdes}
+    fde_by_role = strict_dict_comp(((f['role']), (f)) for f in (fdes))
     function_rows = []
     for f in sorted(fdes, key=lambda row: row['start']):
         function_rows.append((f['role'], hex(f['start']), hex(f['end']),
@@ -991,10 +1002,10 @@ def collect(data, expected=SHA256):
     # Derive sites from the authenticated instructions rather than duplicating
     # their numeric addresses in this report. The selected control-flow edges
     # identify the predicate tests and the four backwards copy-loop targets.
-    edges_by_label = {edge['label']: edge for edge in edge_objects}
+    edges_by_label = strict_dict_comp(((edge['label']), (edge)) for edge in (edge_objects))
     if len(edges_by_label) != len(edge_objects):
         raise ValueError('duplicate selected transfer label')
-    field_sites = {name: va for name, va, *_ in FIELDS}
+    field_sites = strict_dict_comp(((name), (va)) for name, va, *_ in (FIELDS))
     buckets = (
         ('A', 'parent_tag_equal', field_sites['bucket_tag'],
          edges_by_label['merge_first_loop']['target'], 'a'),
