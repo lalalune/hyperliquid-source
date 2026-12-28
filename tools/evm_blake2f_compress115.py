@@ -363,6 +363,46 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x2C:
+        # AVX512F VSCALEFPS, the plain unmasked
+        # register EVEX.128 form only
+        # (EVEX.NDS.128.66.0F38.W0 2C /r, pp=66,
+        # m-mmmm=0F38; P1 masked with 0x87 equals
+        # 0x05 fixes W=0, EVEX.U=1 and pp=66 while
+        # EVEX.vvvv carries src1 inverted, P2
+        # exactly 0x08 fixes z=0, L'L=00, EVEX.b=0,
+        # EVEX.V'=1 (src1 in xmm0-15), aaa=0):
+        # dest is the ModRM reg field, src2 the
+        # r/m field, an xmm register (mod=3 only),
+        # and cc carries the src1 xmm index.
+        # Registers above xmm15 (EVEX.R/R' or B/X
+        # extension, or EVEX.V'=0 for src1) are
+        # rejected, as only xmm0-15 are modelled.
+        # Masked, memory/broadcast source, EVEX.b
+        # SAE, EVEX.256/512, W=1 (vscalefpd),
+        # opcode 2D (vscalefss) and xmm16-31 forms
+        # execute natively as separate variants;
+        # pp other than 66, m-mmmm 00/0F/0F3A,
+        # L'L=11, z without a mask, and a legacy
+        # prefix or REX before EVEX are native
+        # #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vscalefps register at %#x" % va)
+        src2 = rm | evex_b | (evex_x << 1)
+        if src2 > 15:
+            raise EvidenceError("vscalefps register at %#x" % va)
+        return finish("vscalefps", ("x", dest), ("x", src2), 16,
+                      cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1418,6 +1458,96 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefps":
+            # AVX512F VSCALEFPS (EVEX.NDS.128.66.
+            # 0F38.W0 2C /r, unmasked register
+            # form): per packed f32 lane,
+            # dest = src1 * 2^floor(src2), where
+            # src1 is the EVEX.vvvv register in cc
+            # and src2 is row.b; the scale exponent
+            # is src2 rounded toward negative
+            # infinity to an integer (so -0.9 and
+            # a negative denormal scale by 2^-1,
+            # verified natively). Exact integer
+            # arithmetic, round-to-nearest-even on
+            # underflow to a denormal or zero,
+            # overflow to infinity of src1's sign.
+            # A NaN src1 is returned SNaN-quieted
+            # with sign/payload preserved and takes
+            # precedence over a NaN src2, which is
+            # likewise returned quieted; src2 = +inf
+            # gives infinity of src1's sign, or the
+            # indefinite QNaN 0xFFC00000 for a zero
+            # src1; src2 = -inf gives a zero of
+            # src1's sign, or 0xFFC00000 for an
+            # infinite src1; a zero or infinite
+            # src1 with a finite src2 is returned
+            # unchanged however large src2 is.
+            # Both sources are read before dest is
+            # written.
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                a = (src1 >> (32 * lane)) & 0xFFFFFFFF
+                b = (src2 >> (32 * lane)) & 0xFFFFFFFF
+                sign = a & 0x80000000
+                a_exp = (a >> 23) & 0xFF
+                a_frac = a & 0x7FFFFF
+                b_exp = (b >> 23) & 0xFF
+                b_frac = b & 0x7FFFFF
+                if a_exp == 0xFF and a_frac:
+                    lane_bits = a | 0x400000
+                elif b_exp == 0xFF and b_frac:
+                    lane_bits = b | 0x400000
+                elif b_exp == 0xFF:
+                    if b & 0x80000000:
+                        lane_bits = (0xFFC00000 if a_exp == 0xFF
+                                     else sign)
+                    elif a_exp == 0 and not a_frac:
+                        lane_bits = 0xFFC00000
+                    else:
+                        lane_bits = sign | 0x7F800000
+                elif a_exp == 0xFF or (a_exp == 0 and not a_frac):
+                    lane_bits = a
+                else:
+                    if b_exp == 0:
+                        b_sig, b_k = b_frac, -149
+                    else:
+                        b_sig, b_k = b_frac | 0x800000, b_exp - 150
+                    if b & 0x80000000:
+                        b_sig = -b_sig
+                    if b_k >= 0:
+                        shift = b_sig << b_k
+                    else:
+                        shift = b_sig // (1 << (-b_k))
+                    shift = max(-512, min(512, shift))
+                    if a_exp == 0:
+                        sig, k = a_frac, -149
+                    else:
+                        sig, k = a_frac | 0x800000, a_exp - 150
+                    e = k + shift + sig.bit_length() - 1
+                    if e > 127:
+                        lane_bits = sign | 0x7F800000
+                    elif e >= -126:
+                        kept = sig << (24 - sig.bit_length())
+                        lane_bits = (sign | ((e + 127) << 23)
+                                     | (kept & 0x7FFFFF))
+                    else:
+                        t = k + shift + 149
+                        if t >= 0:
+                            kept = sig << t
+                        else:
+                            kept = sig >> (-t)
+                            rem = sig - (kept << (-t))
+                            half = 1 << (-t - 1)
+                            if rem > half or (
+                                    rem == half and kept & 1):
+                                kept += 1
+                        lane_bits = sign | kept
+                result |= lane_bits << (32 * lane)
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
