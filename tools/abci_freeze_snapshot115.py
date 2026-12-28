@@ -11,6 +11,26 @@ import sys
 
 import elf_index
 import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -385,7 +405,7 @@ def read_edges(data, secs, frames, windows):
         kind, size, target = decode_transfer(raw, va, expected)
         frame = containing_frame(frames, va, size)
         require(any(w['owner'] == frame['start'] and w['va'] <= va
-                    and va + size <= w['va'] + len(bytes.fromhex(w['raw'])) for w in windows),
+                    and va + size <= w['va'] + len(_fromhex_strict(w['raw'])) for w in windows),
                 'selected transfer lacks a checked window')
         rows.append(dict(label=name, va=va, offset=mapping(secs, va, size, executable=True),
                          owner=frame['start'], kind=kind, target=target, raw=raw[:size].hex()))
@@ -909,7 +929,7 @@ def context_mutations(data, secs):
         require_bytes(actual, expected, hex(va))
         return actual
     def store(va, code):
-        raw = fixed(va, bytes.fromhex(code))
+        raw = fixed(va, _fromhex_strict(code))
         return dict(site=va, context_offset=struct.unpack_from('<I', raw, 3)[0],
                     value=struct.unpack_from('<I', raw, 7)[0], size=8)
     # These are separate guarded paths, not an unconditional write sequence.
@@ -978,7 +998,7 @@ def upper_join_evidence(data, secs, relocs):
         require_bytes(actual, expected, hex(va))
         return actual
     def dword(va, raw, index):
-        return struct.unpack_from('<I', fixed(va, bytes.fromhex(raw)), index)[0]
+        return struct.unpack_from('<I', fixed(va, _fromhex_strict(raw)), index)[0]
 
     input_base = fixed(0x2b1e11a, bytes.fromhex('488d7148'))[-1]
     first_dst = dword(0x2b1e126, '488dbc2490110000', 4)
@@ -1068,7 +1088,7 @@ def task_evidence(data, secs, relocs, upper):
         require_bytes(actual, expected, hex(va))
         return actual
     def dword(va, code, index):
-        return struct.unpack_from('<I', fixed(va, bytes.fromhex(code)), index)[0]
+        return struct.unpack_from('<I', fixed(va, _fromhex_strict(code)), index)[0]
 
     fixed(0x2b3abbb, bytes.fromhex('4989fe'))
     fixed(0x2b3abef, bytes.fromhex('4c89f6'))
