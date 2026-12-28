@@ -131,6 +131,9 @@ def variant_init(holder, lazy_init, callback_fn):
     re-read after the lazy-init call, exactly as in the binary.
     """
     _exact_dict(holder, "holder")
+    if any(type(key) is not str or key not in
+           {"inner", "cb_arg", "flag10", "flag11"} for key in holder):
+        raise ValueError("holder carries undocumented keys")
     flag10 = _flag_byte(_field(holder, "flag10"), "flag10")
     if flag10 == 0:
         _callee(lazy_init, "lazy_init")
