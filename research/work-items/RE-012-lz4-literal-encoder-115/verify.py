@@ -7,7 +7,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64,__version__
 from capstone.x86 import X86_OP_IMM,X86_OP_MEM,X86_REG_RIP
-SPEC=json.loads((P/'scope.json').read_text());TARGET=R/'artifacts/node/115/hl-node'
+SPEC=json.loads((P/'scope.json').read_text(encoding="utf-8"));TARGET=R/'artifacts/node/115/hl-node'
 def need(v,m):
  if not v:raise ValueError(m)
 def sha(d):return hashlib.sha256(d).hexdigest()
@@ -54,11 +54,11 @@ def collect(d,native=False):
 if __name__=='__main__':
  ap=argparse.ArgumentParser();ap.add_argument('--freeze',action='store_true');args=ap.parse_args();d=TARGET.read_bytes();r,e=collect(d,True)
  if args.freeze:
-  (P/'records.json').write_text(dump(r))
-  for n,t in e.items():(P/n).write_text(t)
+  (P/'records.json').write_text(dump(r), encoding="utf-8")
+  for n,t in e.items():(P/n).write_text(t, encoding="utf-8")
  else:
-  need(r==json.loads((P/'records.json').read_text()),'record drift')
-  for n,t in e.items():need(t==(P/n).read_text(),'native export drift '+n)
+  need(r==json.loads((P/'records.json').read_text(encoding="utf-8")),'record drift')
+  for n,t in e.items():need(t==(P/n).read_text(encoding="utf-8"),'native export drift '+n)
   # Public retained-record corruption controls, in addition to actual input
   # digest controls. These never execute a mutated captured instruction.
   for v in [d[:-1],bytes([d[0]^1])+d[1:]]:
