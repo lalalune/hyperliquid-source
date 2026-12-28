@@ -19,7 +19,7 @@ LEA_MODRM = {0x05, 0x0D, 0x15, 0x1D, 0x25, 0x2D, 0x35, 0x3D}
 
 
 def resolve(pointer):
-    data = json.loads((ROOT / pointer["path"]).read_text())
+    data = json.loads((ROOT / pointer["path"]).read_text(encoding="utf-8"))
     for key in pointer["pointer"]:
         data = data[key]
     return data
