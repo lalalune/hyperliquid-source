@@ -120,7 +120,7 @@ def rebuild(base):
             if "DbTable" not in sym or "3new" not in sym:
                 continue
             (work / "c.bin").write_bytes(cb)
-            c = norm_disasm(subprocess.run(["objdump", "-D", "-b", "binary", "-m", "i386:x86-64", "-M", "intel", "--no-show-raw-insn", str(work / "c.bin")], capture_output=True, text=True).stdout)
+            c = norm_disasm(subprocess.run(["objdump", "-D", "-b", "binary", "-m", "i386:x86-64", "-M", "intel", "--no-show-raw-insn", str(work / "c.bin")], capture_output=True, text=True, check=True).stdout)
             changed = sum(1 for x in difflib.unified_diff(base, c, n=0, lineterm="") if x[:1] in "+-" and not x.startswith(("+++", "---")))
             if best is None or changed < best[2]:
                 best = (sym, len(cb), changed, len(c))
