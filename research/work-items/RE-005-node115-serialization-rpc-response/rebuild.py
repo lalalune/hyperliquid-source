@@ -54,8 +54,8 @@ def fork():
         i = s.index(start)
         return s[i:s.index(end, i)]
 
-    base = (W6/'lib_decode.rs').read_text()
-    de = (SC/'de.rs').read_text()
+    base = (W6/'lib_decode.rs').read_text(encoding="utf-8")
+    de = (SC/'de.rs').read_text(encoding="utf-8")
     scalars = part(de, 'impl Decode for u32', 'pub fn decode_u8_array')
     scalars = scalars.rstrip().removesuffix('#[inline(never)]').rstrip().removesuffix('#[inline]')
     scalars = scalars.replace('fn decode<R: Reader>(decoder: &mut DecoderImpl<R, Configuration>)',
@@ -82,7 +82,7 @@ pub fn decode_vec_fn<T, D: Decoder>(
 """,
         part(base, 'impl Decode for u8', '#[inline(never)]\npub fn decode_vec_fn'),
         base[base.index('#[inline]\npub fn decode_option_variant'):],
-        part((SC/'lib.rs').read_text(), 'pub const SINGLE', '#[derive(Clone, Copy, Debug)]'),
+        part((SC/'lib.rs').read_text(encoding="utf-8"), 'pub const SINGLE', '#[derive(Clone, Copy, Debug)]'),
         '#[derive(Clone, Copy)] pub enum Endian { Little, Big }\n',
         part(de, '#[cold]', 'pub trait Decode'), scalars,
     ])
@@ -91,7 +91,7 @@ pub fn decode_vec_fn<T, D: Decoder>(
 def build(cgu=16):
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
-        (out/'lib.rs').write_text(fork())
+        (out/'lib.rs').write_text(fork(), encoding="utf-8")
         flags = ['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes',
                  '-Csymbol-mangling-version=v0']
         libs = []
@@ -281,9 +281,9 @@ def main():
     if args.controls:
         controls(tgt, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
