@@ -26,6 +26,8 @@ class Reth115TxSignedJson(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-reth115-tx-signed-json/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'build.sh', 'census.json', 'census.py', 'jem/Cargo.toml', 'nearmiss.sh', 'offline.log', 'rethp/Cargo.toml', 'rethp/src/lib.rs', 'src/both.rs', 'src/cases.rs', 'src/decode.rs', 'src/encode.rs', 'src/lib.rs', 'src/main.rs', 'src/reth115.rs', 'src/tail.rs'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
