@@ -109,7 +109,7 @@ def _increment(ops, control, flag_nonzero):
     # store: a refused spelling leaves the control untouched.
     _exact_dict(control, "control")
     plain = _flag(flag_nonzero)
-    count = (_count(control["count"]) + 1) & UINT32_MAX
+    count = (_count(control.get("count")) + 1) & UINT32_MAX
     control["count"] = count
     ops.append(("add" if plain else "lock_add", control, count))
 
