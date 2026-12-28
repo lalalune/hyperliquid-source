@@ -1583,7 +1583,7 @@ def render(result):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True, help='output folder for the generated evidence')
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args(argv)
