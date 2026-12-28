@@ -764,6 +764,9 @@ def entry_references(img, data):
         if end + disp != GOT_ENTRY_SLOT:
             continue
         k = bisect.bisect_right(starts, site) - 1
+        if k < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
         rows.append((site, names[blob[i - 1]], fdes[k]['start']))
     return rows
 
