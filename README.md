@@ -179,7 +179,11 @@ handler called under the mutex remains open.
 The [metric writers and buffered append](research/work-items/RE-002-i11364-unwind-sweep-foundation-metrics/)
 now match in one build. Three new unwind records cover the Stats, Sample
 and Delta writers. Twelve callees still have different lengths.
-Across the full list, 4,974 unwind records match exactly and 273 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [alert tracker comparison](research/work-items/RE-002-i11364-unwind-sweep-foundation-trackers/)
+reproduces both constructors, readers and writers together with rule
+matching and reload. The CLI now preserves unreadable tracker files.
+The tracker builds add six unwind verdicts.
+Across the full list, 4,980 unwind records match exactly and 267 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
