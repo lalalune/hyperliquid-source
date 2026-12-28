@@ -177,6 +177,7 @@ def decode(code, start):
 
 def compact_model(records):
     """Independent grouping specification: last complete record of each key run."""
+    records = list(records)
     require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
     result = []
     for record in records:
@@ -199,6 +200,7 @@ def byte_walk_model(records):
     This is an authored Python algorithm, not a CPU interpreter or target run.
     The returned count is the stored length, not a native return-register claim.
     """
+    records = list(records)
     require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
     rows, n = list(records), len(records)
     first = next((i for i in range(n - 1) if rows[i][:20] == rows[i + 1][:20]), None)
