@@ -87,6 +87,15 @@ def record_loop_teardown(holder):
         raise ValueError("records is not a list: %r" % (holder["records"],))
     if holder["buffer_size"] is None and holder["records"]:
         raise ValueError("null buffer with a non-empty range")
+    # Validate the buffer size before disposing anything: a size
+    # below the record range (capacity end before end) would free
+    # a truncated buffer after disposing fields of records that
+    # lie outside it.
+    buffer_size = None
+    if holder["buffer_size"] is not None:
+        buffer_size = _qword("buffer_size", holder["buffer_size"])
+        if buffer_size < len(holder["records"]) * RECORD_STRIDE:
+            raise ValueError("buffer_size is smaller than the record range")
     ops = []
     for index, record in enumerate(holder["records"]):
         if type(record) is not list:
@@ -99,6 +108,6 @@ def record_loop_teardown(holder):
                 ops.append((index, field_index, op[0], op[1]))
             else:
                 ops.append((index, field_index, op))
-    if holder["buffer_size"] is not None:
-        ops.append(("free_buffer", _qword("buffer_size", holder["buffer_size"])))
+    if buffer_size is not None:
+        ops.append(("free_buffer", buffer_size))
     return ops
