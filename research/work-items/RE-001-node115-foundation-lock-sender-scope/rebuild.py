@@ -263,9 +263,9 @@ def main():
     report, code = run(directory)
     text = json.dumps(report, indent=1)+"\n"
     if "--write" in sys.argv:
-        (HERE/"records.json").write_text(text)
+        (HERE/"records.json").write_text(text, encoding="utf-8")
         (HERE/"body.bin").write_bytes(code)
-    elif text != (HERE/"records.json").read_text() or code != (HERE/"body.bin").read_bytes():
+    elif text != (HERE/"records.json").read_text(encoding="utf-8") or code != (HERE/"body.bin").read_bytes():
         raise ValueError("The packet is stale")
     print(json.dumps(report["totals"]))
 
