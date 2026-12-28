@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Node115 startup end-height reduction and caller binding, without execution."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -138,8 +149,7 @@ def analyze(data):
         result['owners'].append({'start': hex(start), 'end': hex(end), 'bytes': len(body),
                                  'instructions': len(insns), 'file_offset': offset,
                                  'sha256': hashlib.sha256(body).hexdigest(), 'fde': selected[0]})
-    result['literals'] = {hex(a): read(a, n)[1].hex() for a, n in
-                          [(0x439f32, 24), (0x448b77, 10), (0x436a4e, 70)]}
+    result['literals'] = strict_dict_comp(((hex(a)), (read(a, n)[1].hex())) for a, n in ([(0x439f32, 24), (0x448b77, 10), (0x436a4e, 70)]))
     return result
 
 
