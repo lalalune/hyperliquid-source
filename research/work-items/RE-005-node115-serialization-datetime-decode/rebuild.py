@@ -148,13 +148,13 @@ def build(lib_replace=None, main_replace=None):
         for rel_path, rep in (("bincode_fork/src/lib.rs", lib_replace), ("app/src/main.rs", main_replace)):
             if rep:
                 p = tmp / "ws" / rel_path
-                src = p.read_text()
+                src = p.read_text(encoding="utf-8")
                 check(src.count(rep[0]) == 1, "anchor in " + rel_path)
                 if rep[1] is None:
                     src = "".join(line for line in src.splitlines(True) if rep[0] not in line)
                 else:
                     src = src.replace(rep[0], rep[1])
-                p.write_text(src)
+                p.write_text(src, encoding="utf-8")
         env = dict(os.environ, RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0",
                    CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16")
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--target-dir", str(tmp / "t")],
@@ -237,7 +237,7 @@ def main():
             check(c is None or not c["relocation_qualified"], label + " control unexpectedly matches")
         return
     if a.check:
-        rec = json.loads(rp.read_text())["records"][0]
+        rec = json.loads(rp.read_text(encoding="utf-8"))["records"][0]
         body = bp.read_bytes()
         check(sha(body) == rec["body_sha256"], "bodies.bin digest")
         rel = [dict((k, r[k]) for k in ("offset", "width", "kind", "addend", "symbol")) for r in rec["relocations"]]
@@ -248,11 +248,11 @@ def main():
         name, body, rel, anon = build()
         rep = report(name, body, rel, anon, data, tgt)
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + "\n")
+            rp.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
             bp.write_bytes(body)
             print("WROTE records.json bodies.bin")
         else:
-            check(json.loads(rp.read_text()) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
+            check(json.loads(rp.read_text(encoding="utf-8")) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
     r = rep["records"][0]
     for f in r["relocations"]:
         extra = (" via GOT slot RELATIVE " + f["got_slot_relative_to"]) if "got_slot_relative_to" in f else ""
