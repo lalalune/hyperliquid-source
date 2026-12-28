@@ -4,6 +4,38 @@ import argparse,hashlib,itertools,json,struct
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 PACKET=ROOT/'research/work-items/RE-005-node115-gossip-response-record'
 COMPONENT=ROOT/'src/node115-gossip-response-record'
@@ -163,6 +195,6 @@ def cases():
 def corpus(data):
  p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
- data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
+ data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(_splitlines_strict(raw)),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node');a=p.parse_args();print(json.dumps(validate(a.binary),indent=2))
