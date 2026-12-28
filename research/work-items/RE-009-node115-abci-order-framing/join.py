@@ -17,9 +17,9 @@ from measure import sha, require, uw
 
 def combined_source():
     # Use the earlier packet unchanged through the public drop entry points.
-    lib = (DROP / "src/lib.rs").read_text().split("#[test]")[0]
-    lib = lib.replace('include!("tags.rs");', (DROP / "src/tags.rs").read_text())
-    s = (HERE / "probe.rs").read_text()
+    lib = (DROP / "src/lib.rs").read_text(encoding="utf-8").split("#[test]")[0]
+    lib = lib.replace('include!("tags.rs");', (DROP / "src/tags.rs").read_text(encoding="utf-8"))
+    s = (HERE / "probe.rs").read_text(encoding="utf-8")
     s = s[s.index("#[repr(C)]"):s.index("// Only the size")] + s[s.index("type Output"):]
     s = s.replace("Status::TooMany", "Error::E317").replace("Status::Priority", "Error::E182")
     s = s.replace("Status", "Error").replace("#[cfg(not(test))]\nfn main() {",
@@ -38,7 +38,7 @@ def build(v, src):
         cmd.extend(["--extern", f"{lib}={path}"])
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         folder = Path(tmp)
-        (folder / "main.rs").write_text(src)
+        (folder / "main.rs").write_text(src, encoding="utf-8")
         subprocess.run([*cmd, "main.rs"], cwd=tmp, check=True)
         files = list(folder.glob("node115_error_drop.node115_error_drop.*.rcgu.o"))
         drops = v["extract"](files)
@@ -67,7 +67,7 @@ def main():
             [(f["offset"],f["kind"],f["addend"]) for f in first["relocations"]], "caller fields")
     require(fields[2] == (0xb2,4,drops[v["OUTER"]]["symbol"],-4), "drop binding")
     print("Joined source", sha(src.encode()), "same caller", sha(code), "drop at +0xb2")
-    saved = json.loads((DROP / "records.json").read_text())
+    saved = json.loads((DROP / "records.json").read_text(encoding="utf-8"))
     for a, row in sorted(drops.items()):
         body = bytes.fromhex(row["body"])
         previous, = [r for r in saved["records"] if r["start"] == a]
