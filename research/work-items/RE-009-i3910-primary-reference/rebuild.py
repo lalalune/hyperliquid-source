@@ -40,7 +40,7 @@ def need(ok, message):
 
 
 def emit(path, rows):
-    path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n')
+    path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n', encoding="utf-8")
 
 
 def inventory(paths, prefix, log):
@@ -162,7 +162,7 @@ def main():
     emit(args.out / 'candidates.json', extra)
     emit(args.out / 'children.json', children)
     emit(args.out / 'trials.json', alternatives)
-    (args.out / 'compiler.tsv').write_text('\n'.join(paths_log) + '\n')
+    (args.out / 'compiler.tsv').write_text('\n'.join(paths_log) + '\n', encoding="utf-8")
     print('PASS', verify.summary(records))
 
 
