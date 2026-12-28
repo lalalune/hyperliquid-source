@@ -160,7 +160,7 @@ def register(document):
                     or w['end'] <= r['start'] or w['start'] >= r['end'], 'Window overlap')
     for shard, dependency in (('fp-node-runtime', None), ('dep-vendored-crates-06', 'vendored-crates')):
         path = ROOT / f'research/byte-windows/{shard}.json'
-        raw = path.read_text()
+        raw = path.read_text(encoding="utf-8")
         value = json.loads(raw)
         value['windows'] = [w for w in value['windows'] if w['evidence'] != evidence] + [{
             'id': f"node115-{'' if dependency else 'fp-'}{ID}-{r['start']:x}",
@@ -174,13 +174,13 @@ def register(document):
             'evidence': evidence, 'relocations': {'path': evidence, 'pointer': ['records', i, 'relocations']},
             **({'dependency': dependency} if dependency else {})}
             for i, r in enumerate(document['records']) if r['dependency'] == dependency]
-        path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+        path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    raw = path.read_text()
+    raw = path.read_text(encoding="utf-8")
     value = json.loads(raw)
     for name in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][f'{REL}/{name}'] = LINK.sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
 
 
 def main():
