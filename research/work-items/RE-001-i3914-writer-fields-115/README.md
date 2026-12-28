@@ -315,3 +315,69 @@ bash "$p/quorum_build.sh" "$d"
 python3 -B "$p/quorum.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
 ```
+
+## Tracker policy and state selection, RE-001 #3914
+
+Which writer receives a tracker row in the direct path of MessagePack
+sequence collection? The 25 [call chains](rows-paths.tsv) on the same
+Linux x86-64 node #115 show eight combinations. Offsets in these tables
+are decimal and point at the first displacement byte in each caller.
+
+| Tracker bytes | hsc | Inner writer bytes | Instances |
+| ---: | --- | ---: | ---: |
+| 583 | empty array | 630 | 3 |
+| 585 | empty array | 664 | 2 |
+| 585 | empty array | 710 | 2 |
+| 597 | empty array | 730 | 3 |
+| 600 | empty array | 630 | 4 |
+| 624 | q, i | 630 | 3 |
+| 636 | q, i | 664 | 6 |
+| 645 | q, i | 710 | 2 |
+
+For example, 0x28a7a80 and 0x28a8ea0 have identical fixed code.
+Their last displacement at +531 selects 0x2252540 and 0x223d050
+respectively. Each collector has a call at displacement +899.
+The destinations are 0x28a17a0 and 0x28a1040 respectively. The first
+loads the hex encoder through the GOT, the second calls 0x2922950.
+The analogous pair at 0x5370490 and 0x5370950 is in reverse order.
+These are observations from the direct branches. We do not infer
+the identity of the buffered branch or claim whole-collector matches.
+
+[rows.rs](rows.rs) instantiates the batch-31 tracker with seven row
+layouts and two policy types. The keys name, hsc and i identify the
+outer writers. Empty hsc uses the same array-length helper as the tuple
+header. The others reach one of three policy writers. Two are 275 bytes.
+The 312-byte writer at 0x420ccf0 calls 0x4199450 for each f64.
+The build keeps serialize_f64 out of line in a private copy of
+rmp-serde for this group only. Its 59-byte helper differs in extent.
+The other two groups have a 417-byte helper. It matches 0x4e380c0
+and differs at +296, +300 and +301 from 0x25e85a0.
+
+[rows.py](rows.py) verifies [53 complete functions](rows.tsv) with
+32,762 bytes. Raw agreement is 30,497 bytes, fixed agreement 30,274
+after excluding each four-byte compiler displacement. Unwind records
+and all 191 literals agree. Nineteen functions and 80 literals overlap
+maps.tsv, leaving 34 functions with 111 previously unrecorded fields.
+Header checks reject 43 alternatives calling a 307-byte helper.
+Eight functions still admit two instances. [rows-edges.tsv](rows-edges.tsv)
+retains both. The 431 call fields therefore give 489 comparisons, with
+234 fixed-code and unwind matches, 248 different extents, and seven
+same-length code mismatches. Row and payload stand-ins identify layouts
+only. No ownership or gate changes.
+
+Run from the repository root with rustc 1.95.0. [rows_build.sh](rows_build.sh)
+uses offline Cargo with locked release builds and vendored rmp 0.8.14.
+Two fresh directories produced identical archives and [output](rows.log).
+Staging the private dependency outside the temporary Cargo workspace
+initially gave two archives. The only differing helper was the 546-byte
+write_str of a rejected instance, with 60 versus 64 CFA bytes. Keeping
+the copy under the probe makes Cargo use the same crate identifier in
+both directories. The comparison retains all unwind bytes.
+
+```sh
+d=research/work-items/RE-001-i3914-writer-fields-115
+out=$(mktemp -d "$PWD/work/tracker-rows.XXXXXXXX")
+bash "$d/rows_build.sh" "$out"
+python3 -B "$d/rows.py" "$out"
+python3 -B -m unittest tests.test_l1_shared_writer_fields_115
+```

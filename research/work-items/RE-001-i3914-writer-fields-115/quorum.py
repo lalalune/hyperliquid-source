@@ -31,7 +31,7 @@ def normalize(d):
         d[1] = '?'
 
 
-def capture(folder, nd, t, tag):
+def capture(folder, nd, t, tag, *, group=None):
     defs = C['Definitions'](folder, tag)
     core = C['Definitions'](folder, 'lib14') if tag == 'qr16' else None
     objects = {o.data: o for o, _, _ in defs.positions}
@@ -64,7 +64,8 @@ def capture(folder, nd, t, tag):
             edges.append((off, name, digest))
         copies[key].add(tuple(edges))
 
-    group = SCOPE[tag]
+    if group is None:
+        group = SCOPE[tag]
     p = F['extract'](folder, nd, t, follow, selection={tag: group}, extra=group, normalize=normalize)
     return dict(parent=p, copies={k: sorted(v) for k, v in copies.items()}, helpers=methods)
 

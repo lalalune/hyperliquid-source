@@ -123,3 +123,35 @@ class WriterFields(unittest.TestCase):
             for addr in (a, b):
                 with self.assertRaisesRegex(ValueError, 'payload labels'):
                     q['link'](t, nd, addr, crossed)
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_tracker_row_paths(self):
+        import runpy
+        output = subprocess.check_output([sys.executable, '-B', str(PACKET/'rows.py')], cwd=ROOT)
+        self.assertEqual(output, (PACKET/'rows.log').read_bytes())
+        q = runpy.run_path(str(PACKET/'rows.py'))
+        t = q['uc'].load_target()
+        traces = rows('rows-paths.tsv')
+        self.assertEqual(len({r['inner'] for r in traces}), 25)
+        for n, m in ((0x28a7a80, 0x28a8ea0), (0x5370490, 0x5370950)):
+            a, b = [next(r for r in traces if int(r['start'], 16) == addr) for addr in (n, m)]
+            self.assertEqual((a['bytes'], b['bytes']), ('585', '585'))
+            self.assertEqual({a['inner_bytes'], b['inner_bytes']}, {'664', '710'})
+            self.assertNotEqual(a['collector'], b['collector'])
+            first = int(a['outer_field'])
+            self.assertEqual(q['route'](t, n, [first])[-1], int(a['collector'], 16))
+            with self.assertRaisesRegex(ValueError, 'direct edge'):
+                q['route'](t, n, [first+1])
+
+    def test_tracker_row_overlap_and_control(self):
+        writers = rows('rows.tsv')
+        self.assertEqual(len({r['start'] for r in writers}), 53)
+        old = {r['start'] for r in rows('maps.tsv')}
+        self.assertEqual(old & {r['start'] for r in writers},
+                         {r['start'] for r in writers if r['not_recorded'] == '0'})
+        self.assertEqual(sum(int(r['not_recorded']) for r in writers), 111)
+        edges = rows('rows-edges.tsv')
+        self.assertEqual(len({(r['start'], r['offset']) for r in edges}), 431)
+        self.assertEqual({(r['destination'], r['result'], r['differences']) for r in edges
+                          if r['compiled'] == r['node'] == '417'},
+                         {('0x25e85a0', 'body', '296,300,301'), ('0x4e380c0', 'match', '')})
