@@ -167,6 +167,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 
 def _require_fields(*names):
@@ -878,8 +879,8 @@ def _engine_calls(data, secs):
     legs = []
     dis = _disasm(data, secs, START, END)
     legs.append(("status ctor 0x61cf670 x2",
-                 dis.count("call   61cf670") == 2,
-                 dis.count("call   61cf670")))
+                 len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis)) == 2,
+                 len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis))))
     legs.append(("__stack_chk_fail x1",
                  dis.count("<__stack_chk_fail@plt>") == 1,
                  dis.count("<__stack_chk_fail@plt>")))
@@ -887,11 +888,11 @@ def _engine_calls(data, secs):
                  dis.count("<_ZdaPv@plt>") == 0,
                  dis.count("<_ZdaPv@plt>")))
     legs.append(("exactly one endbr64 (no landing-pad stub)",
-                 dis.count("endbr64") == 1, dis.count("endbr64")))
+                 len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis)) == 1, len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis))))
     legs.append(("canary stored once + checked once",
-                 dis.count("%fs:0x28") == 2, dis.count("%fs:0x28")))
+                 len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis))))
     legs.append(("msg2 lea 0x4376fd x9 (one per error block)",
-                 dis.count("# 4376fd") == 9, dis.count("# 4376fd")))
+                 len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis)) == 9, len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis))))
     return legs
 
 
