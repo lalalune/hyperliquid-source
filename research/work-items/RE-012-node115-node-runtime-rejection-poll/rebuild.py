@@ -140,10 +140,10 @@ def register(document):
             require(w['target'] != 'node115' or w['evidence'] == evidence
                     or w['end'] <= r['start'] or w['start'] >= r['end'], 'Window overlap')
     write = lambda path, value, raw: path.write_text(  # noqa: E731
-        json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+        json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
     for i, r in enumerate(document['records']):
         path = ROOT / f"research/byte-windows/{SHARDS[r['function']]}.json"
-        raw = path.read_text()
+        raw = path.read_text(encoding="utf-8")
         value = json.loads(raw)
         value['windows'] = [w for w in value['windows'] if w['evidence'] != evidence] + [{
             'id': f"node115-{'' if r['dependency'] else 'fp-'}{ID}-{r['start']:x}",
@@ -158,7 +158,7 @@ def register(document):
             **({'dependency': r['dependency']} if r['dependency'] else {})}]
         write(path, value, raw)
     path = ROOT / 'research/byte-windows.json'
-    raw = path.read_text()
+    raw = path.read_text(encoding="utf-8")
     value = json.loads(raw)
     for name in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][f'{REL}/{name}'] = LINK.sha((PACKET / name).read_bytes())
