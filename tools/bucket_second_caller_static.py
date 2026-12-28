@@ -69,6 +69,31 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -249,8 +274,8 @@ def owners(data):
                 offset = section['offset'] + (start
                                               - section['address'])
         records[role] = {
-            'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+            'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
     return records
 
@@ -278,7 +303,7 @@ def exports(data, role):
     start, end = OWNERS[role]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
-         '--start-address', hex(start), '--stop-address', hex(end),
+         '--start-address', _hex_strict(start), '--stop-address', _hex_strict(end),
          str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
@@ -291,8 +316,8 @@ def disasm_rows(data, start, end):
         name = tmp.name
     try:
         text = subprocess.run(
-            ['objdump', '-d', '--start-address', hex(start),
-             '--stop-address', hex(end), name],
+            ['objdump', '-d', '--start-address', _hex_strict(start),
+             '--stop-address', _hex_strict(end), name],
             check=True, capture_output=True, text=True).stdout
     finally:
         Path(name).unlink()
@@ -345,7 +370,7 @@ def store_census(data, start, end, bases=None):
                 disp = int(raw_disp, 0)
         if bases is not None and base not in bases:
             continue
-        found.append({'site': hex(va), 'base': base, 'disp': disp})
+        found.append({'site': _hex_strict(va), 'base': base, 'disp': disp})
     return found
 
 
@@ -414,7 +439,7 @@ def direct_refs(data, target):
         rel = int.from_bytes(blob[i + 1:i + 5], 'little',
                              signed=True)
         if base_va + i + 5 + rel == target:
-            hits.append({'site': hex(base_va + i),
+            hits.append({'site': _hex_strict(base_va + i),
                          'kind': 'call' if blob[i] == 0xE8
                          else 'jmp'})
     return hits
@@ -449,7 +474,7 @@ def rip_relative_refs(data, target):
             disp = struct.unpack_from('<i', blob, i + 2)[0]
             if va + 6 + disp == target:
                 out[va] = 'load32' if b0 == 0x8B else 'lea32'
-    return {hex(k): v for k, v in sorted(out.items())}
+    return {_hex_strict(k): v for k, v in sorted(out.items())}
 
 
 def bucket_call_sites(data):
@@ -514,10 +539,10 @@ def slot_call_census(data):
         check(start <= va < end,
               f'slot call site {va_hex} outside any FDE')
         sites.append({'site': va_hex, 'kind': kind,
-                      'body': hex(start),
-                      'body_end': hex(end),
+                      'body': _hex_strict(start),
+                      'body_end': _hex_strict(end),
                       'body_bytes': end - start,
-                      'site_offset': hex(va - start)})
+                      'site_offset': _hex_strict(va - start)})
     check(len(sites) == 35,
           f'slot call census drift: {len(sites)} sites')
     check(all(s['kind'] == 'call' for s in sites),
@@ -534,7 +559,7 @@ def slot_call_census(data):
 def caller_references(data):
     """Every static reference to the second caller's start."""
     entries = rela_entries(data)
-    addend_refs = sorted(hex(off) for off, (typ, _, addend)
+    addend_refs = sorted(_hex_strict(off) for off, (typ, _, addend)
                          in entries.items()
                          if typ == 8
                          and addend == OWNERS['caller'][0])
@@ -558,7 +583,7 @@ def caller_references(data):
         check(off in entries, f'table slot {off:#x} missing')
         typ, _, addend = entries[off]
         check(typ == 8, f'table slot {off:#x} is not RELATIVE')
-        neighbours[hex(off)] = hex(addend)
+        neighbours[_hex_strict(off)] = _hex_strict(addend)
     check(neighbours == {'0x64dfe30': '0x5cf31f0',
                          '0x64dfe38': '0x5ce88e0',
                          '0x64dfe40': '0x5ceafd0',
@@ -579,8 +604,8 @@ def caller_references(data):
         'table_neighbourhood': neighbours,
         'caller_slot_section': slot_section['name'],
         'caller_slot_section_range': [
-            hex(slot_section['address']),
-            hex(slot_section['address'] +
+            _hex_strict(slot_section['address']),
+            _hex_strict(slot_section['address'] +
                 slot_section['size'])],
         'caller_slot_call_sites': slot_calls,
     }
@@ -595,7 +620,7 @@ def slots_census(data):
         check(typ == 8, f'slot {slot:#x} is not RELATIVE')
         check(addend == target,
               f'slot {slot:#x} resolves to {addend:#x}')
-        records[hex(slot)] = hex(target)
+        records[_hex_strict(slot)] = _hex_strict(target)
     return records
 
 
@@ -604,7 +629,7 @@ def strings_census(data):
     for role, (va, size, text) in STRINGS.items():
         raw = read(va, data, size)
         check(raw.decode() == text, f'string drift {role}')
-        records[role] = {'va': hex(va), 'bytes': size, 'text': text}
+        records[role] = {'va': _hex_strict(va), 'bytes': size, 'text': text}
     return records
 
 
@@ -623,9 +648,9 @@ def locations_census(data):
         typ, _, addend = entries[va]
         check(typ == 8 and addend == ptr,
               f'location {va:#x} ptr resolves to {addend:#x}')
-        records[hex(va)] = {
-            'qwords': [hex(q) for q in qwords],
-            'file_ptr': hex(ptr), 'len': length,
+        records[_hex_strict(va)] = {
+            'qwords': [_hex_strict(q) for q in qwords],
+            'file_ptr': _hex_strict(ptr), 'len': length,
             'line': line, 'col': col}
     return records
 
@@ -635,7 +660,7 @@ def pins_census(data):
     for site, want in PINS.items():
         raw = read(site, data, len(bytes.fromhex(want)))
         check(raw.hex() == want, f'pin drift at {site:#x}')
-        records[hex(site)] = want
+        records[_hex_strict(site)] = want
     return records
 
 
