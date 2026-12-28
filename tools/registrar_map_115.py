@@ -408,14 +408,11 @@ def ctor_replay(reg, add_library):
     per node, in chain order. Returns the list of (name, creator) pairs
     visited. On this target the map is empty, so the list is empty.
     """
-    visited = []
-    node = reg.before_begin
-    while not _is_null_qword(node):
-        name = StdString(reg.mem, node + NODE_KEY).value()
-        creator = reg.mem.get(node + NODE_VALUE, FN_MANAGER)
-        visited.append((name, creator))
+    visited = [(StdString(reg.mem, node + NODE_KEY).value(),
+                reg.mem.get(node + NODE_VALUE, FN_MANAGER))
+               for node in reg.chain()]
+    for name, creator in visited:
         add_library(name, creator)
-        node = reg.mem.get(node, NODE_NXT)
     return visited
 
 
