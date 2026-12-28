@@ -188,7 +188,7 @@ def build(dest):
         obj, = (dest / u).glob(f"caller_{u}.caller_{u}.*-cgu.0.rcgu.o")
         units[u] = Object(obj.read_bytes())
     ir = {m[1]: m[2] for m in re.finditer(r'^define [^\n]*@"?([\w.$]+)"?\([^\n]*\{\n(.*?)^\}',
-                                          (dest / "a.ll").read_text(), re.M | re.S)}
+                                          (dest / "a.ll").read_text(encoding="utf-8"), re.M | re.S)}
     return units, ir
 
 
