@@ -23,9 +23,9 @@ def main():
             raise SystemExit(r.returncode)
         if '--check' in step:
             log += '$ python3 %s\n%s' % (' '.join(step), r.stdout)
-    (HERE / 'offline.log').write_text(log)
+    (HERE / 'offline.log').write_text(log, encoding="utf-8")
     names = sorted(p.name for p in HERE.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
-    (HERE / 'MANIFEST.sha256').write_text(''.join('%s  %s\n' % (hashlib.sha256((HERE / n).read_bytes()).hexdigest(), n) for n in names))
+    (HERE / 'MANIFEST.sha256').write_text(''.join('%s  %s\n' % (hashlib.sha256((HERE / n).read_bytes()).hexdigest(), n) for n in names), encoding="utf-8")
 
 
 if __name__ == '__main__':
