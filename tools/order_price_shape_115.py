@@ -1878,6 +1878,7 @@ def spec(case, flaw=None):
     log.append(("ref", asset, size, case.flag_b, case.user))
     tmp = case.tmp()
     if case.ref_tag != TAG_REF_OK:
+        if len(tmp) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = tmp
         return finish()
     if dex >= case.second:
