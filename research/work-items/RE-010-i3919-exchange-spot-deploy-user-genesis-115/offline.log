@@ -1,0 +1,6 @@
+0x2c55a20..0x2c56806 [SimAux, aux+0x7c0]: 3558 B, raw_equal=3406/3558, non_reloc=3406/3406 (0 diffs), relocs=38/38 bound, callers=[0x29490f7 in 0x2948700, 0x2c5cf88 in 0x2c5cce0], unwind=equal (e90ecd545eaac563, FDE=84B, LSDA=45B)
+0x55c8fe0..0x55c9dc6 [SimAux, aux+0x7c0]: 3558 B, raw_equal=3439/3558, non_reloc=3406/3406 (0 diffs), relocs=38/38 bound, callers=[0x543a7d0 in 0x5439d70, 0x55d68c8 in 0x55d6720], unwind=equal (e90ecd545eaac563, FDE=84B, LSDA=45B)
+0x55c9dd0..0x55cabb6 [LiveAux, aux+0x1330]: 3558 B, raw_equal=3441/3558, non_reloc=3406/3406 (0 diffs), relocs=38/38 bound, callers=[0x5439ca0 in 0x5439240, 0x55d6538 in 0x55d6390], unwind=equal (e90ecd545eaac563, FDE=84B, LSDA=45B)
+rebuild: PASS (2/2 clean offline builds byte-identical, bodies.bin=1045713b4cba7d64.., unwind_compare_115=[0x2c55a20:equal, 0x55c8fe0:equal, 0x55c9dd0:equal], object .eh_frame/LSDA mutations rejected)
+controls: PASS (10218 exhaustive non-reloc byte flips rejected; extent/reloc/cross-twin-swap/rodata/Location/vtable/GUARD/GOT-RELATIVE/GOT-GLOB_DAT/caller/unwind/LFS-stub/SHA controls all rejected)
+source controls: PASS (wrong_live_aux_offset(0xb78):rejected(diffs=11); wrong_string_too_long_tag(0x159):rejected(diffs=2))

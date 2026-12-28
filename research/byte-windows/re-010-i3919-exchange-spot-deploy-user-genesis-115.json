@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3919-exchange-spot-deploy-user-genesis-sim-2c55a20",
+   "label": "Exchange<SimAux>::spot_deploy_user_genesis: validate genesis limits, update checks, vault/sub-account exclusion, user & existing-token wei parsing, max_supply checks, and write/blacklist dispatch (0x2c55a20, aux +0x7c0) [stand-in callees: SpotClearinghouse::check_genesis_limits, check_genesis_update, compute_existing_distribution, write_user_genesis, write_existing_genesis, update_genesis_blacklist]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46488096,
+   "end": 46491654,
+   "target_body_sha256": "82c11974aa512f0ac39ac90782af363dbbcfff117486ac26c7258200c9f9ac66",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3558,
+    "body_sha256": "554666892ff0ddc436d2f4727cc8e94bd205bbc7be8e400fe2dcffa6791e816d"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=16, unplaced object",
+   "boundary_basis": "Complete #115 FDE (3,558 B), equal CFA program and 7-site LSDA (e90ecd545eaac563), all 38 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e90ecd545eaac563",
+    "fde_bytes": 84,
+    "lsda_bytes": 45,
+    "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-spot-deploy-user-genesis-sim-55c8fe0",
+   "label": "Exchange<SimAux>::spot_deploy_user_genesis: validate genesis limits, update checks, vault/sub-account exclusion, user & existing-token wei parsing, max_supply checks, and write/blacklist dispatch (0x55c8fe0, aux +0x7c0) [stand-in callees: SpotClearinghouse::check_genesis_limits, check_genesis_update, compute_existing_distribution, write_user_genesis, write_existing_genesis, update_genesis_blacklist]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89952224,
+   "end": 89955782,
+   "target_body_sha256": "2655c40f53c020a0626255482dae2e951a6b1a7db5b8b1a03a2d5dec92076ce4",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3558,
+    "body_sha256": "554666892ff0ddc436d2f4727cc8e94bd205bbc7be8e400fe2dcffa6791e816d"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=16, unplaced object",
+   "boundary_basis": "Complete #115 FDE (3,558 B), equal CFA program and 7-site LSDA (e90ecd545eaac563), all 38 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e90ecd545eaac563",
+    "fde_bytes": 84,
+    "lsda_bytes": 45,
+    "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-spot-deploy-user-genesis-live-55c9dd0",
+   "label": "Exchange<LiveAux>::spot_deploy_user_genesis: validate genesis limits, update checks, vault/sub-account exclusion, user & existing-token wei parsing, max_supply checks, and write/blacklist dispatch (0x55c9dd0, aux +0x1330) [stand-in callees: SpotClearinghouse::check_genesis_limits, check_genesis_update, compute_existing_distribution, write_user_genesis, write_existing_genesis, update_genesis_blacklist]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89955792,
+   "end": 89959350,
+   "target_body_sha256": "343cca29a518171aa6c252fa6aed5c456fd7b57ccd0ffd585bde4c559b10d465",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 3558,
+    "length": 3558,
+    "body_sha256": "dee9f47b60cd8f7c4374d95a706cf4631158b6ce94106d1d59562a09ca5e42ab"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=16, unplaced object",
+   "boundary_basis": "Complete #115 FDE (3,558 B), equal CFA program and 7-site LSDA (e90ecd545eaac563), all 38 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e90ecd545eaac563",
+    "fde_bytes": 84,
+    "lsda_bytes": 45,
+    "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/harness/Cargo.toml"
+   }
+  }
+ ]
+}
