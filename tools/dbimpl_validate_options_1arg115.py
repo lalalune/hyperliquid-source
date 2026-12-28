@@ -167,6 +167,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -824,7 +849,7 @@ def _va2off(secs, va):
     for v, (o, f) in secs.items():
         if v <= va < v + f:
             return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def _read_va(data, secs, va, size):
@@ -971,14 +996,14 @@ def _no_lsda(data):
     disp, = struct.unpack_from("<i", data, field)
     rng, = struct.unpack_from("<I", data, field + 4)
     aug_len = data[field + 8]
-    legs.append(("FDE record length 0x20", length == 0x20, hex(length)))
+    legs.append(("FDE record length 0x20", length == 0x20, _hex_strict(length)))
     legs.append(("FDE initial_location 0x5e59cd0",
-                 field_va + disp == START, hex(field_va + disp)))
-    legs.append(("FDE range 0x303 (771 B)", rng == 0x303, hex(rng)))
+                 field_va + disp == START, _hex_strict(field_va + disp)))
+    legs.append(("FDE range 0x303 (771 B)", rng == 0x303, _hex_strict(rng)))
     legs.append(("FDE aug_len 0 -> NO LSDA pointer",
                  aug_len == FDE_AUG_LEN, aug_len))
     legs.append(("FDE aug bytes after length are CFI, not an LSDA",
-                 data[field + 9] == 0x45, hex(data[field + 9])))
+                 data[field + 9] == 0x45, _hex_strict(data[field + 9])))
     return legs
 
 
