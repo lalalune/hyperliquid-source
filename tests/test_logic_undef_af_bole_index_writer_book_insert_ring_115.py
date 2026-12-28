@@ -59,6 +59,18 @@ class LogicUndefAf(unittest.TestCase):
             self.assertFalse(m.zf, mod.__name__)
             self.assertIsNone(m.af, mod.__name__)
 
+    def test_neg_defines_af_both(self):
+        # NEG is 0-operand: AF is defined, not undefined (Intel SDM:
+        # OF, SF, ZF, AF, PF set according to the result). Logic ops
+        # above still poison AF; NEG must keep add_sub's AF.
+        for mod in MODULES:
+            for value, expected_af in ((0x05, True), (0x10, False)):
+                m = mod.Machine(None)
+                m.regs[0] = value
+                m.af = None  # poisoned by a prior logic op
+                m.step(mod.Insn(0x1000, 3, "neg", ("r", 0), None, 1))
+                self.assertIs(m.af, expected_af, (mod.__name__, hex(value)))
+
     def test_af_initialised_both(self):
         for mod in MODULES:
             self.assertIs(mod.Machine(None).af, False, mod.__name__)
