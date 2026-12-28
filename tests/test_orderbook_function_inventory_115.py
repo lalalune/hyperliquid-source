@@ -12,6 +12,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class OrderbookFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-orderbook-function-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'closing.json', 'closing.py', 'groups.py', 'inventory.py', 'inventory.tsv', 'missing-calls.tsv', 'missing-data.tsv', 'offline.log', 'others.tsv', 'summary.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
