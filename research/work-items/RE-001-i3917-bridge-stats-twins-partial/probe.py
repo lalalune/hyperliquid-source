@@ -44,7 +44,7 @@ def main():
         obj = None
         for o in objs:
             if re.search(r" T twin$", subprocess.run(["nm", str(o)], capture_output=True,
-                                                     text=True).stdout, re.M):
+                                                     text=True, check=True).stdout, re.M):
                 obj = o
         dis = subprocess.run(["objdump", "-dr", "--no-show-raw-insn", "--section=.text.twin",
                               str(obj)], capture_output=True, text=True, check=True).stdout
