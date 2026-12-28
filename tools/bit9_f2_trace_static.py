@@ -79,6 +79,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -592,7 +612,7 @@ def trace_f2_instance(data, secs, insns, fde):
         raise ValueError(
             f"traced body constants changed: {sorted(refs)}")
     for va, expected in EXPECTED_CONSTANTS.items():
-        if bytes.fromhex(refs[va]["bytes"]) != expected:
+        if _fromhex_strict(refs[va]["bytes"]) != expected:
             raise ValueError(f"constant at {va:#x} changed")
 
     # The round loop: head, dec esi immediately before the back
