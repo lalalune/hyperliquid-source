@@ -77,7 +77,7 @@ class Node:
 
 
 def compile_obj(src: str, td: Path) -> bytes:
-    (td / 'lib.rs').write_text(src)
+    (td / 'lib.rs').write_text(src, encoding="utf-8")
     subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=rlib',
                     '--crate-name=node115_freeze_abci_height_path', '-C', 'opt-level=3',
                     '-C', 'overflow-checks=yes', '--emit=obj', '-o', str(td / 'lib.o'), str(td / 'lib.rs')], check=True)
@@ -260,10 +260,10 @@ def anchor_checks(obj: Obj, node: Node, reg: dict) -> dict:
 
 
 def registry_index() -> dict:
-    idx = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    idx = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     ws = list(idx.get('windows', []))
     for s in idx.get('shards', []):
-        ws += json.loads((ROOT / s).read_text())['windows']
+        ws += json.loads((ROOT / s).read_text(encoding="utf-8"))['windows']
     iv = lambda x: int(x, 16) if isinstance(x, str) else x
     return {iv(w['start']): w for w in ws if w.get('target') == 'node115'}
 
@@ -274,7 +274,7 @@ def compute() -> tuple[dict, bytes]:
     node = Node(data)
     require(node.fdes.get(FN_VA) == FN_END, 'FDE extent')
     reg = registry_index()
-    src = (HERE / 'lib.rs').read_text()
+    src = (HERE / 'lib.rs').read_text(encoding="utf-8")
     obj, linked, placed, code, objrel = build(src)
     anchors = anchor_checks(obj, node, reg)
     target = node.read(FN_VA, FN_END - FN_VA)
@@ -321,11 +321,11 @@ def main() -> int:
     rec, code = compute()
     text = json.dumps(rec, indent=2, sort_keys=True) + '\n'
     if '--check' in sys.argv:
-        require((HERE / 'records.json').read_text() == text, 'records.json differs')
+        require((HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs')
         require((HERE / 'object.bin').read_bytes() == code, 'object.bin differs')
         print('check OK')
     else:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
         (HERE / 'object.bin').write_bytes(code)
     w = rec['window']
     print('window %s..%s %d B object.bin raw-equal %d/%d, %d object relocations, relocation_qualified=%s, placed destinations equal node=%s' % (
