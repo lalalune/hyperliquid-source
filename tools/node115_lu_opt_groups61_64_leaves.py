@@ -238,7 +238,7 @@ def main():
                 collect_ranges(json.load(open(rp)), priors)
                 seen_slugs.add(slug)
             except Exception:
-                continue
+                raise
     mine = [(hs, he) for _n, _nd, hs, he, _k in EXPECTED]
     bad = [(m, p) for m in mine for p in priors if m[0] < p[1] and p[0] < m[1]]
     check(not bad, "all 4 windows disjoint from %d prior ranges" % len(priors))
