@@ -16,6 +16,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1693,9 +1714,9 @@ def hash_cell(kind, src, at, flags):
     if type(kind) is not int or kind not in (SMALL, LARGE) or type(src) not in (bytes, bytearray) or type(at) is not int or not 0 <= at < len(src):
         raise ValueError('hash_cell requires exact int kind (SMALL/LARGE), exact bytes/bytearray src and exact int at inside src')
     if kind == SMALL:
-        word = int.from_bytes(src[at:at + 4], "little")
+        word = _int_from_bytes_strict(src[at:at + 4], "little", _expected_width=(4))
         return ((word * flags.hash_mul[SMALL]) & 0xFFFFFFFF) >> flags.shift
-    word = int.from_bytes(src[at:at + 8], "little")
+    word = _int_from_bytes_strict(src[at:at + 8], "little", _expected_width=(8))
     return ((word * flags.hash_mul[LARGE]) & MASK[8]) >> (flags.shift + 32)
 
 
@@ -1884,7 +1905,7 @@ def native_compress(machine, kind, src, start, ext, cap, pos0, table, arg7=0):
     except Panicked as error:
         return "panic", str(error), machine.steps
     raw = memory.bytes_at(TAB_AT, 4096 * width)
-    table[:] = [int.from_bytes(raw[i:i + width], "little") for i in range(0, len(raw), width)]
+    table[:] = [_int_from_bytes_strict(raw[i:i + width], "little", _expected_width=(width)) for i in range(0, len(raw), width)]
     position = memory.read(SINK_AT + 16, 8)
     return status, bytes(memory.bytes_at(OUT_AT + pos0, position - pos0)), machine.steps
 
