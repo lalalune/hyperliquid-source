@@ -465,12 +465,13 @@ def validate_evidence(evidence):
             'target_sha256', 'target_size', 'packet', 'band',
             'fde_count', 'fdes'}:
         raise AssertionError('evidence field set mismatch')
-    assert evidence['target_sha256'] == TARGET_SHA256, \
-        'evidence target digest mismatch'
+    if not (evidence['target_sha256'] == TARGET_SHA256):
+        raise AssertionError('evidence target digest mismatch')
     if not _is_int(evidence['target_size']) \
             or evidence['target_size'] != TARGET_SIZE:
         raise AssertionError('evidence target size mismatch')
-    assert evidence['packet'] == PACKET_NAME, 'evidence packet name mismatch'
+    if not (evidence['packet'] == PACKET_NAME):
+        raise AssertionError('evidence packet name mismatch')
     band = evidence['band']
     if not isinstance(band, dict) or set(band) != {'start', 'end'}:
         raise AssertionError('evidence band mismatch')
@@ -544,8 +545,8 @@ def validate_frames(saved, rows):
                              'FDE lines')
     check_band(rows, TEXT_SECTION[0], TEXT_SECTION[2])
     expected = ''.join(line + '\n' for _start, _end, line in rows)
-    assert saved == expected, \
-        'frames excerpt does not match the target FDE lines'
+    if not (saved == expected):
+        raise AssertionError('frames excerpt does not match the target FDE lines')
     return True
 
 
@@ -619,12 +620,17 @@ def check_manifest(packet):
 def verify(packet=None, target=None):
     packet = Path(packet) if packet else PACKET
     target = Path(target) if target else TARGET
-    assert target.is_file(), 'missing pinned target'
-    assert target.stat().st_size == TARGET_SIZE, 'target size mismatch'
-    assert digest(target) == TARGET_SHA256, 'target digest mismatch'
-    assert packet.is_dir(), 'missing packet'
+    if not (target.is_file()):
+        raise AssertionError('missing pinned target')
+    if not (target.stat().st_size == TARGET_SIZE):
+        raise AssertionError('target size mismatch')
+    if not (digest(target) == TARGET_SHA256):
+        raise AssertionError('target digest mismatch')
+    if not (packet.is_dir()):
+        raise AssertionError('missing packet')
     for name in REQUIRED:
-        assert (packet / name).is_file(), 'missing packet file: %s' % name
+        if not ((packet / name).is_file()):
+            raise AssertionError('missing packet file: %s' % name)
     address, offset, size = text_section(target)
     rows = band_frames(target)
     check_band(rows, address, size)
