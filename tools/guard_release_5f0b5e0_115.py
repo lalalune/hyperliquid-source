@@ -115,4 +115,6 @@ def guard_release(slot, mem):
                 "device offset %#x names no byte of mem" % device)
         mem[device] = 0
         slot[OWNS_OFFSET] = 0
+    else:
+        slot[OWNS_OFFSET] = 0
     return None
