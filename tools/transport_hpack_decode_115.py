@@ -1711,6 +1711,8 @@ def entry(table, state, nibble):
 
 def model_int(data, pos, prefix, mut=None):
     """decode_int: (status, value-or-error-code, new position)."""
+    if pos < 0:
+        raise ValueError('decode_int pos must be non-negative')
     n = len(data)
     if n <= pos:
         return ("err", ERR_UNDERFLOW, pos)
