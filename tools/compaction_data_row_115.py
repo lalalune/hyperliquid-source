@@ -149,7 +149,16 @@ def _c_string(text):
     """
     if type(text) is not str:
         raise ValueError("label must be a string")
-    return text.split("\x00", 1)[0]
+    part = text.split("\x00", 1)[0]
+    # The %s conversion reads bytes: a lone surrogate in the
+    # part before the NUL has no UTF-8 spelling and otherwise
+    # crashes raw at the encode in format_row_bytes. Anything
+    # after the NUL is never read and stays unrefused.
+    try:
+        part.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("label must be UTF-8 encodable") from None
+    return part
 
 
 def _double(value, name="value"):
