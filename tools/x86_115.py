@@ -578,6 +578,13 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if opsize and three in (0x01, 0x02, 0x03, 0x05, 0x06, 0x07):
+                # SSSE3 horizontal add/subtract: PHADDW/PHADDD/PHADDSW
+                # and PHSUBW/PHSUBD/PHSUBSW (66 0F 38 01/02/03/05/06/07).
+                reg, rm = modrm(True)
+                return finish({0x01: "phaddw", 0x02: "phaddd", 0x03: "phaddsw",
+                               0x05: "phsubw", 0x06: "phsubd",
+                               0x07: "phsubsw"}[three], ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1788,6 +1795,25 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("phaddw", "phaddd", "phaddsw",
+                    "phsubw", "phsubd", "phsubsw"):
+            size = 4 if op in ("phaddd", "phsubd") else 2
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                words = []
+                for shift in range(0, 128, 8 * size):
+                    lane = (value >> shift) & MASK[size]
+                    words.append(lane - (1 << (8 * size))
+                                 if lane & SIGN[size] else lane)
+                for index in range(0, len(words), 2):
+                    pair = (words[index] + words[index + 1]
+                            if op.startswith("phadd")
+                            else words[index] - words[index + 1])
+                    if op.endswith("sw"):
+                        pair = max(-32768, min(32767, pair))
+                    lanes.append(pair & MASK[size])
+            self.xmm[row.a[1]] = sum(lane << (8 * size * index)
+                                     for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
