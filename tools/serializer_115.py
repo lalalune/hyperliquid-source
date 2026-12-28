@@ -347,6 +347,7 @@ class EnumMap:
     def __init__(self, entries):
         if type(entries) is not dict or any(
                 type(k) is not int or type(v) is not str
+                or any(0xD800 <= ord(c) <= 0xDFFF for c in v)
                 for k, v in entries.items()):
             raise ValueError('exact dict of exact int keys/str names required')
         self.entries = dict(entries)
@@ -360,6 +361,7 @@ class EnumMap:
         entries = state.get("entries") if type(state) is dict else None
         if type(entries) is not dict or any(
                 type(k) is not int or type(v) is not str
+                or any(0xD800 <= ord(c) <= 0xDFFF for c in v)
                 for k, v in entries.items()):
             raise ValueError('exact dict of exact int keys/str '
                              'names required')
