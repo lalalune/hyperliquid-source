@@ -173,9 +173,9 @@ if __name__ == '__main__':
     for name, data in [('records.json', json.dumps(record, indent=2)),
                        ('rebuilt.hex', obj.hex()), ('linked.hex', linked.hex())]:
         if args.write:
-            (HERE / name).write_text(data + '\n')
+            (HERE / name).write_text(data + '\n', encoding="utf-8")
         else:
-            require((HERE / name).read_text() == data + '\n', name + ' differs')
+            require((HERE / name).read_text(encoding="utf-8") == data + '\n', name + ' differs')
     result = record['comparison']
     print(hex(START), 'extent', len(obj), 'raw object', result['raw_equal_bytes'],
           'raw linked', record['linked_raw']['raw_equal_bytes'], 'outside relocation fields',
