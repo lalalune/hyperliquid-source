@@ -110,7 +110,7 @@ check(relative[slot] == 0x635de30, "allocator")
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=2", "-Cllvm-args=-inline-threshold=225", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
@@ -126,7 +126,7 @@ cases = [
         (0x2667140, 0x26681f5, "lea", "rdi, [rsp + 0x80]"),
     ]),
 ]
-source = (here/"probe.rs").read_text()
+source = (here/"probe.rs").read_text(encoding="utf-8")
 for s,sites in cases:
     plain, _ = build(source.replace("Option<String>", "String"))["first"]
     check(branches(plain) != branches(data(s)), "plain buffers unexpectedly match")
