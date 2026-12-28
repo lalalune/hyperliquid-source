@@ -36,6 +36,24 @@ import json
 import pathlib
 import struct
 import sys
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2014,7 +2032,7 @@ def ar_pick_hash(st):
 
 
 def ar_make_case(st, op, copy, k):
-    c = {"id": f"{ar_name(op).lower()}-{copy}-{k:04d}", "op": op, "copy": copy}
+    c = {"id": f"{_lower_strict(ar_name(op))}-{copy}-{k:04d}", "op": op, "copy": copy}
     c["spec"] = st.pick(AR_SPECS)
     c["hspec"] = st.pick(AR_HSPECS)
     c["cold"] = st.pick((0, 1, 100, 2600, 2600, 1 << 63, M64, int.from_bytes(st.take(8), "little")))
