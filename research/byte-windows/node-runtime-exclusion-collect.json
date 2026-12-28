@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-runtime-exclusion-collect-5347470",
+      "component": "node-runtime",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "start": 87323760,
+      "end": 87324754,
+      "label": "BTreeSet copy of the computed peer exclusions at 0x5347470",
+      "source_kind": "Rust 1.95.0 ThinLTO with local insertion sort and placed RELA",
+      "boundary_basis": "Full FDE, IP builder call, checked unwind and 53 paired static cases",
+      "target_body_sha256": "1041088bcec680a0efb235ea013358c2eede1ba9fd232932cb5310e716b6b028",
+      "evidence": "research/work-items/RE-012-i3927-exclusion-collect/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-exclusion-collect/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 994,
+        "body_sha256": "1041088bcec680a0efb235ea013358c2eede1ba9fd232932cb5310e716b6b028"
+      }
+    }
+  ]
+}
