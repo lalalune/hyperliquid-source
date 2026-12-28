@@ -13,7 +13,7 @@ spec.loader.exec_module(K)
 C = K.C
 
 t = C.Target()
-doc = json.loads((HERE / 'census.json').read_text())
+doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
 for w in doc['windows']:
     for p in C.objects(sys.argv[1], doc['crate']):
         obj = C.Obj(p)
