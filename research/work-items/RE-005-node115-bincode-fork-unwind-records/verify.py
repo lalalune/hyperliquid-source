@@ -186,7 +186,7 @@ def compile_records(target, dest):
     (dest / "cgu").mkdir()
     lib, _ = cgu["build"](dest / "cgu")
     sym = dict(cgu["functions"](lib))
-    for w in json.loads((CGU_DIR / "linked-comparison.json").read_text())["windows"]:
+    for w in json.loads((CGU_DIR / "linked-comparison.json").read_text(encoding="utf-8"))["windows"]:
         rows.append(bind(lib, sym[w["symbol"]], w["symbol"], int(w["start"], 16), target, "bincode-fork-cgu"))
     gate = dest / "gate.o"
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--crate-type=rlib",
@@ -262,10 +262,10 @@ def main():
         print(f"rebuild: {len(rows)} windows bound to compiled functions; cold_invalid_int candidates equal: {cold}")
         if args.write:
             path.write_text(json.dumps(dict(target=dict(path=TARGET, sha256=SHA256),
-                                            rustc="1.95.0 (59807616e 2026-04-14)", windows=rows), indent=1) + "\n")
-        check(json.loads(path.read_text())["windows"] == rows, "rebuild reproduces committed records")
+                                            rustc="1.95.0 (59807616e 2026-04-14)", windows=rows), indent=1) + "\n", encoding="utf-8")
+        check(json.loads(path.read_text(encoding="utf-8"))["windows"] == rows, "rebuild reproduces committed records")
         print("rebuild: records identical to records.json")
-    rows = json.loads(path.read_text())["windows"]
+    rows = json.loads(path.read_text(encoding="utf-8"))["windows"]
     if args.registry:
         where = {}
 
@@ -280,7 +280,7 @@ def main():
                 for v in node:
                     walk(v, name)
         for shard in [ROOT / "research/byte-windows.json"] + sorted((ROOT / "research/byte-windows").glob("*.json")):
-            walk(json.loads(shard.read_text()), shard.name)
+            walk(json.loads(shard.read_text(encoding="utf-8")), shard.name)
         for r in rows:
             start = int(r["start"], 16)
             print("registry", r["start"], r["size"], where.get((start, start + r["size"]), "unregistered"))
