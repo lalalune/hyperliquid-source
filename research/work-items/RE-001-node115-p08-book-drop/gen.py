@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 
 def lines(name):
     p = HERE / name
-    return [x.strip() for x in p.read_text().split("\n") if x.strip()] if p.exists() else []
+    return [x.strip() for x in p.read_text(encoding="utf-8").split("\n") if x.strip()] if p.exists() else []
 
 
 def main():
@@ -23,7 +23,7 @@ def main():
         if x: text.append("    keep_map::<%s, %s>();" % tuple(split(x.group(2))[:2]))
         x = re.match(r"^std::collections::BTreeSet<(.*)>$", t)
         if x: text.append("    keep_set::<%s>();" % x.group(1))
-    (HERE / "harness/k/src/kinds.rs").write_text("\n".join(text + ["}"]) + "\n"); print("types", n)
+    (HERE / "harness/k/src/kinds.rs").write_text("\n".join(text + ["}"]) + "\n", encoding="utf-8"); print("types", n)
 
 
 main()
