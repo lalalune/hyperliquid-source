@@ -371,6 +371,82 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x27:
+        # AVX512F VGETMANTSD, the unmasked EVEX
+        # scalar form (EVEX.LIG.66.0F3A.W1 27 /r
+        # ib, pp=66, m-mmmm=0F3A, W=1; the P0
+        # mask fixes EVEX.R'=1 and m-mmmm=0F3A,
+        # the P1 mask fixes W=1, the reserved
+        # bit and pp=66, P2 in 08/28/48 fixes
+        # z=0, EVEX.b=0, EVEX.V'=1, aaa=0 with
+        # L'L ignored (LIG: 01/10 execute
+        # natively as this same scalar form,
+        # 11 is native #UD)): dest is the ModRM
+        # reg field, src1 is EVEX.vvvv inverted
+        # (packed in cc with imm8), src2 the
+        # r/m field, an xmm register or mem64
+        # (disp8 scaled by 8), followed by imm8
+        # in cc above src1. Registers above
+        # xmm15 (EVEX.R' or V'=0, or B/X
+        # extension on a register src2) are
+        # rejected, as only xmm0-15 are
+        # modelled. Masked, EVEX.b (SAE with a
+        # register src2), W=0 (vgetmantss) and
+        # xmm16-31 forms execute natively as
+        # separate variants; EVEX.b with a
+        # memory src2, pp other than 66,
+        # m-mmmm 00/0F, L'L=11, z without a
+        # mask, opcode 26 with this vvvv, and a
+        # legacy prefix or REX before EVEX are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vgetmantsd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vgetmantsd", ("x", dest), operand, 8,
+                      cc=src1 | (imm8 << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1508,68 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetmantsd":
+            # AVX512F VGETMANTSD (EVEX.LIG.66.0F3A
+            # .W1 27 /r ib, unmasked): extract the
+            # normalized mantissa of the low f64
+            # of src2 (row.b) into dest bits
+            # 63:0; dest bits 127:64 are copied
+            # from src1 (EVEX.vvvv, packed in cc
+            # below imm8). imm8[1:0] selects the
+            # interval: 0 = [1, 2), 1 = [0.5, 2)
+            # (mantissa in [1, 2) when the
+            # unbiased exponent is even, halved
+            # to [0.5, 1) when odd), 2 = [0.5, 1),
+            # 3 = [0.75, 1.5) (halved when
+            # mantissa >= 1.5). imm8[3:2] is sign
+            # control: 0 = source sign, 1 =
+            # positive, 2/3 = indefinite QNaN
+            # 0xFFF8000000000000 for a negative
+            # nonzero source (including -inf);
+            # -0 gives -1.0 in mode 2 and +1.0 in
+            # mode 3; imm8[7:4] is ignored. Zero
+            # and inf give 1.0 under that sign
+            # rule; a NaN is returned with SNaN
+            # quieted and sign and payload
+            # preserved in every mode. Denormals
+            # are normalized first. Both sources
+            # are read before dest is written.
+            src1_value = self.xmm[row.cc & 15]
+            imm8 = (row.cc >> 4) & 0xFF
+            a = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            sign = a & 0x8000000000000000
+            exp = (a >> 52) & 0x7FF
+            frac = a & 0xFFFFFFFFFFFFF
+            if exp == 0x7FF and frac:
+                low = a | 0x8000000000000
+            elif sign and imm8 & 8 and (exp or frac):
+                low = 0xFFF8000000000000
+            else:
+                out_sign = 0 if imm8 & 4 else sign
+                if exp == 0x7FF or (exp == 0 and frac == 0):
+                    low = out_sign | 0x3FF0000000000000
+                else:
+                    if exp == 0:
+                        shift = 53 - frac.bit_length()
+                        sig = frac << shift
+                        e = frac.bit_length() - 1 - 1074
+                    else:
+                        sig = frac | 0x10000000000000
+                        e = exp - 1023
+                    interval = imm8 & 3
+                    if interval == 0:
+                        out_exp = 1023
+                    elif interval == 2:
+                        out_exp = 1022
+                    elif interval == 1:
+                        out_exp = 1023 if e % 2 == 0 else 1022
+                    else:
+                        out_exp = 1022 if sig >= 0x18000000000000 else 1023
+                    low = (out_sign | (out_exp << 52)
+                           | (sig & 0xFFFFFFFFFFFFF))
+            self.xmm[row.a[1]] = (src1_value
+                                  & 0xFFFFFFFFFFFFFFFF0000000000000000) | low
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
