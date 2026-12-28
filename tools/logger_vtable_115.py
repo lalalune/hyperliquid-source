@@ -135,6 +135,12 @@ AUTOROLL_OFF = {
 }
 MASK64 = (1 << 64) - 1
 
+# Private snapshots: the pinned slot maps are module-level dicts, so a
+# caller mutating ENVLOGGER_SLOTS/AUTOROLL_SLOTS must not rewrite the
+# vtable model slot_name/slot_fn report.
+_ENVLOGGER_SLOTS = dict(ENVLOGGER_SLOTS)
+_AUTOROLL_SLOTS = dict(AUTOROLL_SLOTS)
+
 
 def _exact(value, name):
     if type(value) is not int:
@@ -331,8 +337,8 @@ def slot_name(vtable, slot):
     """The C++ name of a Logger vtable slot, or None for an unknown
     slot (slots 11+ are unpinned: see the packet README)."""
     vtable = _qword(vtable, "vtable")
-    table = (ENVLOGGER_SLOTS if vtable == ENVLOGGER_VTABLE
-             else AUTOROLL_SLOTS if vtable == AUTOROLL_VTABLE else None)
+    table = (_ENVLOGGER_SLOTS if vtable == ENVLOGGER_VTABLE
+             else _AUTOROLL_SLOTS if vtable == AUTOROLL_VTABLE else None)
     if table is None or _exact(slot, "slot") not in table:
         return None
     return table[slot][1]
@@ -341,8 +347,8 @@ def slot_name(vtable, slot):
 def slot_fn(vtable, slot):
     """The function address of a Logger vtable slot, or None."""
     vtable = _qword(vtable, "vtable")
-    table = (ENVLOGGER_SLOTS if vtable == ENVLOGGER_VTABLE
-             else AUTOROLL_SLOTS if vtable == AUTOROLL_VTABLE else None)
+    table = (_ENVLOGGER_SLOTS if vtable == ENVLOGGER_VTABLE
+             else _AUTOROLL_SLOTS if vtable == AUTOROLL_VTABLE else None)
     if table is None or _exact(slot, "slot") not in table:
         return None
     return table[slot][0]
