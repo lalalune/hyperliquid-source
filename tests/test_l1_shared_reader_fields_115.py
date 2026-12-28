@@ -44,3 +44,16 @@ class ReaderFields(unittest.TestCase):
         self.assertEqual(len(rows), 4600)
         self.assertEqual(sum(r[5] == 'mixed' for r in rows), 72)
         self.assertEqual({r[0] for r in rows if r[2] == 'load'}, {'0x2679b10', '0x38a0fb0'})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_error_positions_and_cleanup(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'position.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'positions.log').read_bytes())
+        with (PACKET/'positions.tsv').open() as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len({(r['caller'], r['offset']) for r in rows}), 362)
+        self.assertEqual(len({r['caller'] for r in rows}), 61)
+        self.assertEqual(sum(r['differing_builds'] != '-' for r in rows), 13)
+        for row in rows:
+            self.assertEqual(row['matching_builds'],
+                             'p05-second' if row['cleanup'] == '0x3f3c090' else 'trading-state')

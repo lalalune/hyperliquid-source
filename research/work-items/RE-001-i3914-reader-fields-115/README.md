@@ -108,3 +108,49 @@ Run the following with the same build directory for a fresh comparison.
 ```sh
 python3 -B "$p/edges.py" "$d"
 ```
+
+## Following the JSON error calls
+
+Why did the original objects give a 207-byte `peek_error` for a 102-byte
+destination? Changing just the vendored memchr dependency from 2.8.3
+to 2.8.2 in the two JSON reader probes splits out the 184-byte
+`SliceRead::position_of_index` at 0x5c56920. Both it and the 102-byte
+constructor match outside their compiler displacement fields, including
+normalized frames. This suffices to reproduce the split. It does not
+establish a unique dependency version. An earlier experiment forcing
+the index helper out of line on 2.8.3 reproduced the constructor but
+gave only 150 bytes for the helper. No inline override is used here.
+
+[positions.tsv](positions.tsv) follows 108 calls from 12 of the first
+readers and 254 from 49 of this batch. For each reader, extraction
+requires a known probe and symbol, the original unlinked code and
+frame, and matching data. The call at the stated displacement offset
+must resolve to the constructor in those objects. The three node copies
+agree on constructor code, but the landing pad at field +84 distinguishes
+two implementations of dropping serde_json ErrorCode.
+
+| Constructor | Calls | Cleanup | Bytes | Matching probe |
+| --- | ---: | --- | ---: | --- |
+| 0x1d75420 | 169 | 0x1daeb80 | 242 | trading-state |
+| 0x3ef1a90 | 185 | 0x3f3c090 | 44 | p05-second |
+| 0x5259050 | 8 | 0x525c020 | 242 | trading-state |
+
+The [replay](positions.log) checks the constructor and index helper
+operands, including the five read.rs locations, the unwind import,
+and the memchr dispatch slots. It compares immediate Rust callees
+outside their own four-byte relocation fields with frames. The matching
+detector signatures behind the two slots have identical fixed code.
+Their deeper targets and the leaf routines' own references remain open.
+Thirteen fields have a second build with a different cleanup size.
+Restricting 0x1ded290 to that build must fail. These results supplement
+the previous comparisons and preserve their original extent failures.
+
+Run with a fresh directory to compare the extracted records against
+[positions.json.xz](positions.json.xz), or omit the directory in the
+second command to replay without Cargo.
+
+```sh
+d=$(mktemp -d work/position.XXXXXXXX)
+CARGO_BUILD_JOBS=3 python3 -B "$p/position_build.py" "$d"
+python3 -B "$p/position.py" "$d"
+```
