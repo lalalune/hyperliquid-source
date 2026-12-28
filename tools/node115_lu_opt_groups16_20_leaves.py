@@ -15,6 +15,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups16-20-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -75,10 +100,10 @@ def run(cmd):
 
 
 def objdump_lines(start, end):
-    r = run(["objdump", "-d", "--start-address=%s" % hex(start),
-             "--stop-address=%s" % hex(end), BINARY])
+    r = run(["objdump", "-d", "--start-address=%s" % _hex_strict(start),
+             "--stop-address=%s" % _hex_strict(end), BINARY])
     if r.returncode != 0:
-        fail("objdump failed for %s..%s" % (hex(start), hex(end)))
+        fail("objdump failed for %s..%s" % (_hex_strict(start), _hex_strict(end)))
         return []
     out = []
     for line in r.stdout.splitlines():
@@ -89,8 +114,8 @@ def objdump_lines(start, end):
 
 
 def strict_lines(start, end):
-    r = run(["objdump", "-d", "--start-address=%s" % hex(start),
-             "--stop-address=%s" % hex(end), BINARY])
+    r = run(["objdump", "-d", "--start-address=%s" % _hex_strict(start),
+             "--stop-address=%s" % _hex_strict(end), BINARY])
     if r.returncode != 0:
         return []
     return [l for l in r.stdout.splitlines() if STRICT_RE.match(l)]
@@ -266,12 +291,12 @@ def main():
             continue
         # records range values are computed, never hand-written: cross-check.
         if ex.get("start") != s or ex.get("end") != e:
-            fail("%s records start/end != %s..%s" % (name, hex(s), hex(e)))
+            fail("%s records start/end != %s..%s" % (name, _hex_strict(s), _hex_strict(e)))
         else:
             ok("%s records range" % name)
         rng = parse_range_value(ex.get("range", ""))
         if rng != (s, e):
-            fail("%s records range string != %s..%s" % (name, hex(s), hex(e)))
+            fail("%s records range string != %s..%s" % (name, _hex_strict(s), _hex_strict(e)))
         else:
             ok("%s records range string" % name)
         if ex.get("size") != e - s:
@@ -289,8 +314,8 @@ def main():
             ok("%s .hex bytes" % name)
 
         # objdump regeneration (strip first 2 header lines: blank + path line).
-        r = run(["objdump", "-d", "--start-address=%s" % hex(s),
-                 "--stop-address=%s" % hex(e), BINARY])
+        r = run(["objdump", "-d", "--start-address=%s" % _hex_strict(s),
+                 "--stop-address=%s" % _hex_strict(e), BINARY])
         stored = open(os.path.join(PACKET_DIR, ex["objdump"]), "r").read().splitlines()[2:]
         if r.stdout.splitlines()[2:] != stored:
             fail("%s objdump regeneration differs" % name)
@@ -315,7 +340,7 @@ def main():
         name_va = rel.get(node + 0x08)
         handler = rel.get(node + 0x20)
         if handler != s:
-            fail("%s node+0x20 addend %s != handler %s" % (name, hex(handler) if handler else None, hex(s)))
+            fail("%s node+0x20 addend %s != handler %s" % (name, _hex_strict(handler) if handler else None, _hex_strict(s)))
         else:
             ok("%s node handler slot" % name)
         if name_va is None:
@@ -369,13 +394,13 @@ def main():
                 if tgt:
                     t = int(tgt[-1], 16)
                     if not (s <= t < e):
-                        bad_jumps.append((hex(a), mn, hex(t)))
+                        bad_jumps.append((_hex_strict(a), mn, _hex_strict(t)))
         if bad_jumps:
             fail("%s jumps outside FDE: %s" % (name, bad_jumps))
         else:
             ok("%s jump containment" % name)
         if any(c != 0x63F0D70 for c in calls):
-            fail("%s non-stack-chk call: %s" % (name, [hex(c) for c in calls]))
+            fail("%s non-stack-chk call: %s" % (name, [_hex_strict(c) for c in calls]))
         else:
             ok("%s calls only stack_chk_fail" % name)
         # direct E8 entries.
@@ -441,7 +466,7 @@ def main():
     for (s, e) in mine:
         for (ps, pe) in priors:
             if s < pe and ps < e:
-                fail("overlap: %s..%s overlaps prior %s..%s" % (hex(s), hex(e), hex(ps), hex(pe)))
+                fail("overlap: %s..%s overlaps prior %s..%s" % (_hex_strict(s), _hex_strict(e), _hex_strict(ps), _hex_strict(pe)))
     if not any(f.startswith("overlap") for f in failures):
         ok("disjoint from %d prior ranges (%d packet dirs)" % (len(priors), ndirs))
     for (s, e, lbl) in [(0x63B8820, 0x63B8D85, "#232 FDE"),
