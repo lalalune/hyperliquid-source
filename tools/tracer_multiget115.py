@@ -380,7 +380,8 @@ def build_multiget_payload(cf_ids, keys):
     as these 8 payload bytes.  Callers must pass equal-length
     lists; the size-mismatch check lives in multiget(), not here.
     """
-    assert len(cf_ids) == len(keys)
+    if not (len(cf_ids) == len(keys)):
+        raise AssertionError
     cfids_payload = b""
     keys_payload = b""
     for cf_id, key in zip(cf_ids, keys):
@@ -637,7 +638,8 @@ def _gen_multiget(rng):
         tr = Tracer(FakeClock(clock), skip_flags=flags,
                     writer=FakeWriter())
         status = tr.multiget(cf_ids, keys)
-        assert status.ok() and not tr.writer.written
+        if not (status.ok() and not tr.writer.written):
+            raise AssertionError
         rows.append(("multiget",
                      f"{clock}|{flags}|0|{1 << 26}|0|0|{cf_s}|{k_s}",
                      f"SKIP|{tr.clock.calls}"))
@@ -652,7 +654,8 @@ def _gen_multiget(rng):
         tr = Tracer(FakeClock(clock), max_trace_file_size=max_size,
                     writer=FakeWriter(file_size=fsize))
         status = tr.multiget(cf_ids, keys)
-        assert status.ok() and not tr.writer.written
+        if not (status.ok() and not tr.writer.written):
+            raise AssertionError
         rows.append(("multiget",
                      f"{clock}|0|0|{max_size}|{fsize}|0|{cf_s}|{k_s}",
                      f"SKIP|{tr.clock.calls}"))
@@ -703,9 +706,12 @@ def _gen_multiget(rng):
                     writer=FakeWriter(file_size=fsize))
         counter0 = tr.counter
         status = tr.multiget(cf_ids, keys)
-        assert status == Status(K_CORRUPTION, SIZE_MISMATCH_MESSAGE)
-        assert tr.clock.calls == 0 and not tr.writer.written
-        assert tr.counter == counter0
+        if not (status == Status(K_CORRUPTION, SIZE_MISMATCH_MESSAGE)):
+            raise AssertionError
+        if not (tr.clock.calls == 0 and not tr.writer.written):
+            raise AssertionError
+        if not (tr.counter == counter0):
+            raise AssertionError
         rows.append(("multiget",
                      f"{clock}|{flags}|0|{1 << 26}|{fsize}|0|{cf_s}|{k_s}"
                      f"|mismatch",
@@ -726,7 +732,8 @@ def _gen_multiget(rng):
         cf_s, k_s = _fmt_lists(cf_ids, keys)
         tr = Tracer(FakeClock(clock), writer=FakeWriter())
         status = tr.multiget(cf_ids, keys)
-        assert status.ok() and len(tr.writer.written) == 1
+        if not (status.ok() and len(tr.writer.written) == 1):
+            raise AssertionError
         rows.append(("multiget",
                      f"{clock}|0|0|{1 << 26}|0|0|{cf_s}|{k_s}",
                      tr.writer.written[0].hex()))
@@ -768,7 +775,8 @@ def generate_cases():
     rows += _gen_multiget(rng)
     rows += _gen_multiget_payload(rng)
     rows += _gen_encode_varint32(rng)
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
