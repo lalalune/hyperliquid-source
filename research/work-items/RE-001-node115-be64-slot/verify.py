@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 EXPECTED = {'README.md', 'records.json', 'verify.py'}
 
 def verify():
-    lines = (HERE/'MANIFEST.sha256').read_text().splitlines()
+    lines = (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
     seen = set()
     for line in lines:
         match = re.fullmatch(r'([0-9a-f]{64})  ([a-zA-Z0-9_.-]+)', line)
