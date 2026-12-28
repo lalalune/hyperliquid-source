@@ -513,7 +513,7 @@ def main():
           str(tgt.get(0x63BF680, 0)))
     check("lock-wait site is 0x63ce6a4",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bf680" in l) == [0x63CE6A4])
+                 if (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None)) == [0x63CE6A4])
     check("resolver 0x6365150 called 0 times", tgt.get(0x6365150, 0) == 0,
           str(tgt.get(0x6365150, 0)))
     check("stack_chk_fail plt call 1 at 0x63ce8b3",
@@ -522,23 +522,23 @@ def main():
           tgt.get(0x63F17B0, 0) == 1, str(tgt.get(0x63F17B0, 0)))
     check("unlock plt call 1 at 0x63ce615",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63f0b70" in l) == [0x63CE615])
+                 if (re.search(r"(?<![A-Za-z0-9_])63f0b70(?![0-9a-fA-F])", l) is not None)) == [0x63CE615])
     check("exp plt call 1 at 0x63ce731",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63f0b00" in l) == [0x63CE731])
+                 if (re.search(r"(?<![A-Za-z0-9_])63f0b00(?![0-9a-fA-F])", l) is not None)) == [0x63CE731])
     check("_exit plt call 1 at 0x63ce818",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63f0c70" in l) == [0x63CE818])
+                 if (re.search(r"(?<![A-Za-z0-9_])63f0c70(?![0-9a-fA-F])", l) is not None)) == [0x63CE818])
     check("log helper 0x63bf5b6 called 3 times at the exact sites",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bf5b6" in l) ==
+                 if (re.search(r"(?<![A-Za-z0-9_])63bf5b6(?![0-9a-fA-F])", l) is not None)) ==
           [0x63CE7E0, 0x63CE7EE, 0x63CE80E])
     check("0x63efe40 called 2 times at 0x63ce75c/0x63ce787",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63efe40" in l) == [0x63CE75C, 0x63CE787])
+                 if (re.search(r"(?<![A-Za-z0-9_])63efe40(?![0-9a-fA-F])", l) is not None)) == [0x63CE75C, 0x63CE787])
     check("#321 window 0x63c9650 called 1 time at 0x63ce66c",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63c9650" in l) == [0x63CE66C])
+                 if (re.search(r"(?<![A-Za-z0-9_])63c9650(?![0-9a-fA-F])", l) is not None)) == [0x63CE66C])
     plt_calls = [l for l in calls if "@plt" in l]
     check("PLT calls 5 (by @plt suffix, not address range)",
           len(plt_calls) == 5, str(len(plt_calls)))
@@ -546,7 +546,7 @@ def main():
           len({re.search(r"\tcall\s+([0-9a-f]+)", l).group(1)
                for l in plt_calls}) == 5)
     check("no internal .text call is counted as PLT",
-          not any(("63bf5b6" in l or "63c9650" in l) and "@plt" in l
+          not any(((re.search(r"(?<![A-Za-z0-9_])63bf5b6(?![0-9a-fA-F])", l) is not None) or (re.search(r"(?<![A-Za-z0-9_])63c9650(?![0-9a-fA-F])", l) is not None)) and "@plt" in l
                   for l in calls))
     for _w, _a in (("#314", 0x63495B0), ("#315", 0x6353A70),
                   ("#316", 0x6355900), ("#317", 0x63577F0),
@@ -609,11 +609,11 @@ def main():
            0x63CE876, 0x63CE895, 0x63CE8B3],
           str(sorted(jump_target(l) for l in jmps)))
     check("endbr64 count 1",
-          sum(1 for l in lines if "endbr64" in l) == 1)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", l) is not None)) == 1)
     check("entry is endbr64 at 0x63ce510",
-          "endbr64" in by_addr[START])
+          (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", by_addr[START]) is not None))
     check("canary present: 2 fs:0x28 lines",
-          sum(1 for l in lines if "%fs:0x28" in l) == 2)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", l) is not None)) == 2)
     check("canary load at 0x63ce534",
           "mov" in by_addr[0x63CE534] and "%fs:0x28,%rax" in by_addr[0x63CE534])
     check("canary save to 0x88(%rsp) at 0x63ce53d",
@@ -621,11 +621,11 @@ def main():
     check("canary check sub at 0x63ce67e",
           "sub" in by_addr[0x63CE67E] and "%fs:0x28,%rax" in by_addr[0x63CE67E])
     check("canary fail jne to stack_chk_fail at 0x63ce687",
-          "jne" in by_addr[0x63CE687] and "63ce8b3" in by_addr[0x63CE687])
+          "jne" in by_addr[0x63CE687] and (re.search(r"(?<![A-Za-z0-9_])63ce8b3(?![0-9a-fA-F])", by_addr[0x63CE687]) is not None))
     check("TLS flag check absent: 0 fs:0x330 lines",
-          sum(1 for l in lines if "%fs:0x330" in l) == 0)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", l) is not None)) == 0)
     check("no lu-miss .bss 0x6511a00 anywhere",
-          not any("6511a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no shr $0x1c anywhere (no 10-bit tag extract)",
           not any("shr" in l and "$0x1c" in l for l in lines))
     check("no prefetch instructions",
@@ -641,11 +641,11 @@ def main():
     check("entry rsi save mov %rsi,%rbp at 0x63ce526",
           "mov" in by_addr[0x63CE526] and "%rsi,%rbp" in by_addr[0x63CE526])
     check("mutex lea 0x67145e0 at 0x63ce57d",
-          "lea" in by_addr[0x63CE57D] and "67145e0" in by_addr[0x63CE57D])
+          "lea" in by_addr[0x63CE57D] and (re.search(r"(?<![A-Za-z0-9_])67145e0(?![0-9a-fA-F])", by_addr[0x63CE57D]) is not None))
     check("trylock call at 0x63ce5ca",
-          "call" in by_addr[0x63CE5CA] and "63f17b0" in by_addr[0x63CE5CA])
+          "call" in by_addr[0x63CE5CA] and (re.search(r"(?<![A-Za-z0-9_])63f17b0(?![0-9a-fA-F])", by_addr[0x63CE5CA]) is not None))
     check("trylock-fail jne lock-wait setup at 0x63ce5d1",
-          "jne" in by_addr[0x63CE5D1] and "63ce6a0" in by_addr[0x63CE5D1])
+          "jne" in by_addr[0x63CE5D1] and (re.search(r"(?<![A-Za-z0-9_])63ce6a0(?![0-9a-fA-F])", by_addr[0x63CE5D1]) is not None))
     check("acq-count addq $0x1,0x67145d8 at 0x63ce5d7",
           "addq" in by_addr[0x63CE5D7] and "0x345ff9(%rip)" in by_addr[0x63CE5D7])
     check("owner cmp 0x67145d0,%rbp at 0x63ce5df",
@@ -655,7 +655,7 @@ def main():
     check("owner store mov %rbp,0x67145d0 at 0x63ce5f0",
           "mov" in by_addr[0x63CE5F0] and "0x345fd9(%rip)" in by_addr[0x63CE5F0])
     check("under-lock call 0x63c7080 at 0x63ce606",
-          "call" in by_addr[0x63CE606] and "63c7080" in by_addr[0x63CE606])
+          "call" in by_addr[0x63CE606] and (re.search(r"(?<![A-Za-z0-9_])63c7080(?![0-9a-fA-F])", by_addr[0x63CE606]) is not None))
     check("waited-flag clear movb $0x0,0x6714608 at 0x63ce60e",
           "movb" in by_addr[0x63CE60E] and "0x345ff3(%rip)" in by_addr[0x63CE60E])
     check("indirect-call slot save mov %rbp,0x28(%rsp) at 0x63ce573",
@@ -663,49 +663,49 @@ def main():
     check("indirect-call rdi reload mov 0x30(%rsp),%rdi at 0x63ce5b2",
           "mov" in by_addr[0x63CE5B2] and "0x30(%rsp),%rdi" in by_addr[0x63CE5B2])
     check("indirect-call rsi lea 0x4451e9 at 0x63ce5b7",
-          "lea" in by_addr[0x63CE5B7] and "4451e9" in by_addr[0x63CE5B7])
+          "lea" in by_addr[0x63CE5B7] and (re.search(r"(?<![A-Za-z0-9_])4451e9(?![0-9a-fA-F])", by_addr[0x63CE5B7]) is not None))
     check("list head load mov 0x18(%rsp),%r15 at 0x63ce61a",
           "mov" in by_addr[0x63CE61A] and "0x18(%rsp),%r15" in by_addr[0x63CE61A])
     check("list walk per-node call 0x63c78f0 at 0x63ce638",
-          "call" in by_addr[0x63CE638] and "63c78f0" in by_addr[0x63CE638])
+          "call" in by_addr[0x63CE638] and (re.search(r"(?<![A-Za-z0-9_])63c78f0(?![0-9a-fA-F])", by_addr[0x63CE638]) is not None))
     check("list walk per-node call 0x63c7fe0 at 0x63ce64b",
-          "call" in by_addr[0x63CE64B] and "63c7fe0" in by_addr[0x63CE64B])
+          "call" in by_addr[0x63CE64B] and (re.search(r"(?<![A-Za-z0-9_])63c7fe0(?![0-9a-fA-F])", by_addr[0x63CE64B]) is not None))
     check("tagged-pointer strip and $0xfffffffffffffffe,%r15 at 0x63ce65c",
           "and" in by_addr[0x63CE65C] and
           "$0xfffffffffffffffe,%r15" in by_addr[0x63CE65C])
     check("list walk loop-back ja 0x63ce62b at 0x63ce664",
-          "ja" in by_addr[0x63CE664] and "63ce62b" in by_addr[0x63CE664])
+          "ja" in by_addr[0x63CE664] and (re.search(r"(?<![A-Za-z0-9_])63ce62b(?![0-9a-fA-F])", by_addr[0x63CE664]) is not None))
     check("#321 call at 0x63ce66c",
-          "call" in by_addr[0x63CE66C] and "63c9650" in by_addr[0x63CE66C])
+          "call" in by_addr[0x63CE66C] and (re.search(r"(?<![A-Za-z0-9_])63c9650(?![0-9a-fA-F])", by_addr[0x63CE66C]) is not None))
     check("slow-path gate test %r14b,%r14b at 0x63ce671",
           "test" in by_addr[0x63CE671] and "%r14b,%r14b" in by_addr[0x63CE671])
     check("slow-path jne 0x63ce6b8 at 0x63ce674",
-          "jne" in by_addr[0x63CE674] and "63ce6b8" in by_addr[0x63CE674])
+          "jne" in by_addr[0x63CE674] and (re.search(r"(?<![A-Za-z0-9_])63ce6b8(?![0-9a-fA-F])", by_addr[0x63CE674]) is not None))
     check("slow-path r8 load mov 0x50(%rsp),%r8 at 0x63ce6b8",
           "mov" in by_addr[0x63CE6B8] and "0x50(%rsp),%r8" in by_addr[0x63CE6B8])
     check("exp call at 0x63ce731",
-          "call" in by_addr[0x63CE731] and "63f0b00" in by_addr[0x63CE731])
+          "call" in by_addr[0x63CE731] and (re.search(r"(?<![A-Za-z0-9_])63f0b00(?![0-9a-fA-F])", by_addr[0x63CE731]) is not None))
     check("log call 1 at 0x63ce7e0",
-          "call" in by_addr[0x63CE7E0] and "63bf5b6" in by_addr[0x63CE7E0])
+          "call" in by_addr[0x63CE7E0] and (re.search(r"(?<![A-Za-z0-9_])63bf5b6(?![0-9a-fA-F])", by_addr[0x63CE7E0]) is not None))
     check("log call 2 at 0x63ce7ee",
-          "call" in by_addr[0x63CE7EE] and "63bf5b6" in by_addr[0x63CE7EE])
+          "call" in by_addr[0x63CE7EE] and (re.search(r"(?<![A-Za-z0-9_])63bf5b6(?![0-9a-fA-F])", by_addr[0x63CE7EE]) is not None))
     check("log call 3 at 0x63ce80e",
-          "call" in by_addr[0x63CE80E] and "63bf5b6" in by_addr[0x63CE80E])
+          "call" in by_addr[0x63CE80E] and (re.search(r"(?<![A-Za-z0-9_])63bf5b6(?![0-9a-fA-F])", by_addr[0x63CE80E]) is not None))
     check("fatal-flag cmpb $0x0,(%rdx) at 0x63ce7fc, flag 0x6713602",
           "cmpb" in by_addr[0x63CE7FC] and "$0x0,(%rdx)" in by_addr[0x63CE7FC]
           and "6713602" in by_addr[0x63CE7F5])
     check("fatal-flag je epilogue at 0x63ce7ff",
-          "je" in by_addr[0x63CE7FF] and "63ce676" in by_addr[0x63CE7FF])
+          "je" in by_addr[0x63CE7FF] and (re.search(r"(?<![A-Za-z0-9_])63ce676(?![0-9a-fA-F])", by_addr[0x63CE7FF]) is not None))
     check("_exit call at 0x63ce818",
-          "call" in by_addr[0x63CE818] and "63f0c70" in by_addr[0x63CE818])
+          "call" in by_addr[0x63CE818] and (re.search(r"(?<![A-Za-z0-9_])63f0c70(?![0-9a-fA-F])", by_addr[0x63CE818]) is not None))
     check("lock-wait setup lea -0x40(%r13),%rdi at 0x63ce6a0",
           "lea" in by_addr[0x63CE6A0] and "-0x40(%r13),%rdi" in by_addr[0x63CE6A0])
     check("lock-wait call at 0x63ce6a4",
-          "call" in by_addr[0x63CE6A4] and "63bf680" in by_addr[0x63CE6A4])
+          "call" in by_addr[0x63CE6A4] and (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", by_addr[0x63CE6A4]) is not None))
     check("waited-flag set movb $0x1,0x6714608 at 0x63ce6a9",
           "movb" in by_addr[0x63CE6A9] and "0x345f58(%rip)" in by_addr[0x63CE6A9])
     check("lock-wait rejoin jmp 0x63ce5d7 at 0x63ce6b0 (NO trylock retry)",
-          "jmp" in by_addr[0x63CE6B0] and "63ce5d7" in by_addr[0x63CE6B0])
+          "jmp" in by_addr[0x63CE6B0] and (re.search(r"(?<![A-Za-z0-9_])63ce5d7(?![0-9a-fA-F])", by_addr[0x63CE6B0]) is not None))
 
     # Instruction spot checks: (address, mnemonic, operand substring).
     # Exhaustive: every strict line of the exhibit.
