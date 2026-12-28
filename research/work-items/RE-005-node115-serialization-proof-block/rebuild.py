@@ -34,12 +34,12 @@ DATA = {0x451270: struct.pack('<QII', 0, 0, 1),
 def build(inline=True, units=4):
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
-        extra = (WI/'RE-005-node115-serialization-vote-triples/tuple.rs').read_text()
-        (out/'bincode_fork.rs').write_text(rpc['fork']()+'\n'+extra)
-        signed = (rpc['W6']/'signed_wrap.rs').read_text()
+        extra = (WI/'RE-005-node115-serialization-vote-triples/tuple.rs').read_text(encoding="utf-8")
+        (out/'bincode_fork.rs').write_text(rpc['fork']()+'\n'+extra, encoding="utf-8")
+        signed = (rpc['W6']/'signed_wrap.rs').read_text(encoding="utf-8")
         if inline:
             signed = signed.replace('    fn decode', '    #[inline(always)]\n    fn decode')
-        (out/'signed_wrap.rs').write_text(signed)
+        (out/'signed_wrap.rs').write_text(signed, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes',
                  '-Csymbol-mangling-version=v0']
         libs = []
@@ -237,9 +237,9 @@ def main():
     if args.controls:
         controls(tgt, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
