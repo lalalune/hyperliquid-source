@@ -48,6 +48,17 @@ identity test) is checked exactly.  Importing this module mutates
 nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -88,7 +99,7 @@ EXHIBITS = {
     "wt_exit": (0x63BF7D0, 0x63BF7EE, 7,
                 "7eb71ae48ee1901fdfbc2f873ec73d7e2da537eef8e8e91b588a06002aa067ca"),
 }
-FDE_OF = {name: FDE for name in EXHIBIT_NAMES}
+FDE_OF = strict_dict_comp(((name), (FDE)) for name in (EXHIBIT_NAMES))
 CALLS = {
     "wt_entry": (),
     "wt_spin": (0x63BF6EE,),
@@ -115,7 +126,7 @@ JUMPS = {
                 (0x63BF7CB, 0x63BF6FD)),
     "wt_exit": ((0x63BF7D7, 0x63BF6F7), (0x63BF7E7, 0x63BF7BB)),
 }
-RET_SITES = {name: () for name in EXHIBIT_NAMES}
+RET_SITES = strict_dict_comp(((name), (())) for name in (EXHIBIT_NAMES))
 NOP_COUNTS = {"wt_entry": 0, "wt_spin": 1, "wt_slow": 0,
               "wt_acct": 0, "wt_exit": 0}
 BYTE_CHECKS = [
