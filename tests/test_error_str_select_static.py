@@ -186,5 +186,27 @@ class OutputAliasTests(unittest.TestCase):
             self.assertFalse(plain.exists())
 
 
+
+class ReadPositiveLengthTests(unittest.TestCase):
+    def test_negative_or_zero_length_refused(self):
+        # AST-extract read with a stubbed section table: a
+        # negative length passed containment and the slice
+        # returned a truncated tail; zero attested an empty
+        # extent. Both must refuse; a positive read still works.
+        import ast as _ast
+        src = (Path(__file__).resolve().parents[1] / "tools" / "error_str_select_static.py").read_text()
+        nodes = [n for n in _ast.parse(src).body
+                 if isinstance(n, _ast.FunctionDef) and n.name == "read"]
+        self.assertEqual(len(nodes), 1)
+        ns = {"sections": lambda data: [
+            {"type": 1, "flags": 2, "address": 0, "offset": 0,
+              "size": 0x100, "name": ".text"}]}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]), "error_str_select_static.py", "exec"), ns)
+        self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 0, 2)[1], b"\x01\x02")
+        for n in (-1, -4, 0):
+            with self.assertRaises(ValueError):
+                ns["read"](b"\x01\x02\x03\x04", 0, n)
+
+
 if __name__ == '__main__':
     unittest.main()
