@@ -20,6 +20,37 @@ import json
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -911,22 +942,22 @@ def run_input_controls(image, harness, walk_cases, next_cases):
 
 def walk_line(case, outcome):
     rows = ";".join("%x:%d:%d" % (key, tag & 0xF, head) for key, tag, head in case["rows"])
-    return "\t".join((case["label"], str(len(case["rows"])), "%d/%d" % (case["count"], len(case["arena"])),
+    return _join_tsv_strict("\t", (case["label"], str(len(case["rows"])), "%d/%d" % (case["count"], len(case["arena"])),
                       "%x" % case["target"], str(case["flag"]), rows or "-", format_outcome(outcome)))
 
 
 def scale_line(case, outcome):
     fields = ",".join("%x" % case["record"][offset] for offset in SCALE_FIELDS)
-    return "\t".join((case["label"], fields, format_outcome(outcome)))
+    return _join_tsv_strict("\t", (case["label"], fields, format_outcome(outcome)))
 
 
 def next_line(case, expected):
-    return "\t".join((case["label"], str(len(case["rows"])), str(case["tree"][1]), str(len(case["tree"][3])),
+    return _join_tsv_strict("\t", (case["label"], str(len(case["rows"])), str(case["tree"][1]), str(len(case["tree"][3])),
                       str(len(expected))))
 
 
 def tsv(header, rows):
-    return "\n".join(["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]) + "\n"
+    return "\n".join([_join_tsv_strict("\t", header)] + [_join_tsv_strict("\t", (str(cell) for cell in row)) for row in rows]) + "\n"
 
 
 def tally(classes, label):
