@@ -760,7 +760,7 @@ def render(name, item):
     if not name.endswith('.tsv') or not item:
         raise ValueError('unknown output format')
     output = io.StringIO(newline='')
-    writer = csv.DictWriter(output, fieldnames=list(item[0]), delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(output, fieldnames=list(item[0]), delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(item)
     return output.getvalue().encode('ascii')
