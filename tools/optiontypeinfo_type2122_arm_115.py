@@ -74,6 +74,21 @@ def _text(value, name):
     return value
 
 
+def _status(value, name):
+    # Callee Status inputs propagate unchanged, so they must
+    # already be one documented outcome shape; a bare string
+    # or int otherwise became the outcome and an empty tuple
+    # crashed raw at the [0] test.
+    if type(value) is tuple and value:
+        if value[0] in ("ok", "delegate") and len(value) == 2:
+            return value
+        if (value[0] == "error" and len(value) == 3
+                and type(value[1]) is int
+                and type(value[2]) is str):
+            return value
+    raise ValueError("%s must be a documented Status tuple" % name)
+
+
 def _present(value):
     # Object presence is a pointer test; bool is its spelling.
     if type(value) is bool:
@@ -180,19 +195,20 @@ def equals_path(value, config_byte3=0, slot40_is_empty_stub=True, *,
         if configure_status is None:
             return ("delegate", {"target": "0x6097110", "slot": "0x48",
                                  "configure_options_map": parsed})
-        return configure_status
+        return _status(configure_status, "configure_status")
     status = ("ok", "empty Status")
     # The empty-value branch at 0x6099eae skips slot 0x40.
     if value and not slot40_is_empty_stub:
         if slot40_status is None:
             return ("delegate", "slot 0x40")
+        slot40_status = _status(slot40_status, "slot40_status")
         if slot40_status[0] != "ok":
             return slot40_status
         status = slot40_status
     if _byte(config_byte3, "config byte +0x3") != 0:
         if prepare_status is None:
             return ("delegate", "slot 0x28")
-        return prepare_status
+        return _status(prepare_status, "prepare_status")
     return status
 
 
@@ -214,7 +230,7 @@ def no_equals_path(name, registry, entry_type=22, *, parse_status=None):
         raise ValueError("lookup model supports record types 19, 21 and 22")
     if parse_status is None:
         return ("delegate", "slot 0x50")
-    return parse_status
+    return _status(parse_status, "parse_status")
 
 
 def apply_arm(name, value, object_present, config_byte3=0,
