@@ -147,6 +147,14 @@ def sections(data):
 def relocations(data, secs):
     rela = next(s for s in secs if s["name"] == ".rela.dyn")
     rows = []
+    # Refuse a section whose size is not an exact multiple
+    # of the 24-byte entry size: `size // 24` silently
+    # truncates, dropping a trailing partial entry from
+    # the scan. Exact multiples are unchanged.
+    if rela["size"] % 24:
+        raise ValueError(
+            "ELF section size %d is not an exact multiple "
+            "of 24-byte entries" % rela["size"])
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from(
             "<QQq", data, rela["offset"] + i * 24)
