@@ -22,9 +22,31 @@ class Packet(unittest.TestCase):
         cls.bodies = (HERE / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
+        entries = []
         for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
+            if not line.strip():
+                continue
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
+            entries.append(path)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            sorted([
+                'README.md',
+                'bodies.bin',
+                'crate/Cargo.lock',
+                'crate/Cargo.toml',
+                'crate/mt/Cargo.toml',
+                'crate/mt/src/lib.rs',
+                'crate/src/main.rs',
+                'offline.log',
+                'records.json',
+                'spec.json',
+                'verify.py',
+            ]),
+        )
+        self.assertEqual(len(entries), 11)
 
     def test_committed_bodies(self):
         v.check(self.records, self.bodies, self.node, self.fde)
