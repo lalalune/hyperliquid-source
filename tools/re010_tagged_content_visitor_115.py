@@ -24,6 +24,17 @@ This tool:
 4. proves instruction and branch coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -113,7 +124,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -489,7 +500,7 @@ class Fn:
         self.lsda = fde.get('lsda') or 0
         self.sites = img.call_sites(self.lsda, self.start) if self.lsda else []
         self.insns = sweep(img, self.start, self.end)
-        self.cache = {i.va: i for i in self.insns}
+        self.cache = strict_dict_comp(((i.va), (i)) for i in (self.insns))
         subs = [i for i in self.insns if i.op == 'sub' and i.a == ('r', 4) and i.b[0] == 'i']
         if not subs or subs[0].b[1] != self.frame:
             raise Fault(f'{self.start:#x}: frame size is not {self.frame:#x}')
