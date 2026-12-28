@@ -80,13 +80,13 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,959 of 5,975 | 9,353 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,970 of 5,986 | 9,366 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,545 | 4,921 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,045 of 1,062 | 1,216 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **91%** | 2,358 of 2,368 | 1,184 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 755 of 758 | 1,370 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 750 of 753 | 1,368 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **88%** | 955 of 994 | 1,138 KB |
@@ -247,7 +247,12 @@ verify three more unwind records and trace the result branches at 23 call
 sites. The date caller and the startup grace check share a date addition
 helper.
 
-Across the full list, 5,038 unwind records match exactly and 209 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Checkpoint file handling](research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/)
+adds four exact unwind records. The node and ABCI readers match one compiler
+object at two addresses. Each calls its own JSON and MessagePack decoders.
+All four decoders check the eight-byte field name `exchange`.
+
+Across the full list, 5,042 unwind records match exactly and 205 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

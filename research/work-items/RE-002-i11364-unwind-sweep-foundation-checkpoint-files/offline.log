@@ -1,0 +1,48 @@
+RE-001 #3906 and RE-002 #11364, base 80b715fb001cf3b9fc3299a680424f9c919ad36e plus this packet
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e60780c7d177b14c9eae9990476afe08a8ca1978168f7e088b3df929f7fb6070  tests/test_foundation_checkpoint_files_115.py
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make verify (excerpt)
+Valid signature: artifacts/node/115/hl-node
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/build.sh "$out/rebuild" (excerpt)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 23.49s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/replay.py --objects "$out/rebuild"
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 4 bytes 1863
+placed fields 62 checked instructions 66
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 4 bytes 1863
+placed fields 62 checked instructions 66
+python3 -B -m unittest -v tests/test_foundation_checkpoint_files_115.py tests/test_foundation_boxed_file_reader_115.py tests/test_foundation_remove_dir_if_dir_115.py
+test_complete (tests.test_foundation_checkpoint_files_115.CheckpointFiles.test_complete) ... ok
+test_crossed_decoders (tests.test_foundation_checkpoint_files_115.CheckpointFiles.test_crossed_decoders) ... ok
+test_independent_reader_rejected (tests.test_foundation_checkpoint_files_115.CheckpointFiles.test_independent_reader_rejected) ... ok
+test_key_length_name_and_tag (tests.test_foundation_checkpoint_files_115.CheckpointFiles.test_key_length_name_and_tag) ... ok
+test_previously_resolved_fields (tests.test_foundation_checkpoint_files_115.CheckpointFiles.test_previously_resolved_fields) ... ok
+test_removal_and_predicate_branches (tests.test_foundation_checkpoint_files_115.CheckpointFiles.test_removal_and_predicate_branches) ... ok
+test_packets (tests.test_foundation_boxed_file_reader_115.FoundationBoxedFileReader115.test_packets) ... ok
+test_registered_once (tests.test_foundation_boxed_file_reader_115.FoundationBoxedFileReader115.test_registered_once) ... ok
+test_callees (tests.test_foundation_remove_dir_if_dir_115.RemoveDirIfDirTests.test_callees) ... ok
+test_record (tests.test_foundation_remove_dir_if_dir_115.RemoveDirIfDirTests.test_record) ... ok
+test_registry (tests.test_foundation_remove_dir_if_dir_115.RemoveDirIfDirTests.test_registry) ... ok
+test_reject_changed_bytes (tests.test_foundation_remove_dir_if_dir_115.RemoveDirIfDirTests.test_reject_changed_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 4.316s
+
+OK

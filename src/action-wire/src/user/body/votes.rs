@@ -1,7 +1,7 @@
 //! VoteGlobalAction at the client body boundary, before either writer.
 //! See RE-010-i3912-vote-body-order-115. Keep the comparison with canonical
 //! bytes in GlobalVote::decode separate from these input conversions.
-use super::{ContainerMode, Head, Pack, DEPTH};
+use super::{value, ContainerMode, Head, Pack, DEPTH};
 use crate::user::{
     named::{Decode, Reader},
     nested::{
@@ -136,12 +136,6 @@ fn fields<'a, const N: usize>(
         }
     }
     Some(slots)
-}
-
-fn value<'a, T: Decode<'a>>(bytes: &'a [u8]) -> Option<T> {
-    let mut r = Reader::body(bytes, None);
-    let v = T::read(&mut r)?;
-    r.done().then_some(v)
 }
 
 fn setting<'a>(p: &mut Pack<'a>) -> Option<Setting<'a>> {
