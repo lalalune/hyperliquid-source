@@ -510,6 +510,7 @@ def reconstruct(image, spec, c, mut=frozenset()):
         put(out, 0x10, 8, STATE_AT + 0x70)
         put(out, 0x18, 8, DBREF_AT)
         put(out, 0x20, 4, epoch)
+        if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         out[0x24:0x38] = addr
         out[0x38] = status & 0xff
         return snapshot()
@@ -782,6 +783,7 @@ def make_prep_case(image, i):
     if kind in ("low_bit", "high_bit"):
         h = bytearray(empty)
         h[s.below(16) + (0 if kind == "low_bit" else 16)] ^= 1 << s.below(8)
+    if len(h) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     acct[0x48:0x68] = h
     raw = bytearray(s.take(0x20))
     tag = {"db_ok": 5, "db_ok_wide": 5, "db_null": 5, "err_vcall": 2, "err_free": s.pick([3, 4, 6, 0xff]),
@@ -833,6 +835,7 @@ def build_table(s, nb, fill):
         idx = insert_slot(ctrl, mask, key_hash(key))
         set_ctrl(ctrl, mask, idx, key_hash(key) >> 57)
         end = nb * 0xa8 - idx * 0xa8
+        if len(key) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         data[end - 0xa8:end - 0xa8 + 20] = key
         data[end - 0x94:end - 0x94 + 4] = s.take(4)
         acc = bytearray(s.take(0x90))
