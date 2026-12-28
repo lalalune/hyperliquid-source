@@ -272,8 +272,8 @@ def main():
              "observations.txt": "\n".join(lines) + "\n"}
     for name, got in files.items():
         if "--write" in sys.argv[1:]:
-            (HERE / name).write_text(got)
-        require((HERE / name).read_text() == got, f"{name} differs")
+            (HERE / name).write_text(got, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == got, f"{name} differs")
     print("\n".join(lines))
     print("user state: ok")
 
