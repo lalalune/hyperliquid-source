@@ -53,7 +53,10 @@ def _bytes_like(value, name):
     # Exact byte buffers only: a bytes/bytearray subclass can lie
     # about the string it spells; a multi-byte-format memoryview
     # still measures in underlying bytes, as pinned.
-    if type(value) not in (bytes, bytearray, memoryview) or (
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(value) is not bytes and type(value) is not bytearray and type(value) is not memoryview or (
             type(value) is memoryview and (value.ndim != 1
                                            or not value.c_contiguous)):
         # bytes() compacts a strided view into a string that
