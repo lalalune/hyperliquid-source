@@ -16,6 +16,47 @@ encodings, augmentation data), the objdump excerpt and the saved packet
 exact grammars below, never token-scraped, substring-matched or
 type-aliased.
 """
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 import hashlib
 import json
@@ -523,7 +564,7 @@ def window_fdes(fdes, lo, hi):
 def smallest_fde(fdes):
     if not fdes:
         raise ValueError("no FDE in the selected window")
-    return min(fdes, key=lambda item: (item["end"] - item["start"], item["start"]))
+    return strict_min((fdes), key=(lambda item: (item["end"] - item["start"], item["start"])))
 
 
 def read_target(root):
