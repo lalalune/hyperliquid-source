@@ -360,6 +360,7 @@ def model_run(c, mut=frozenset(), under_wrapper=False):
     res = c["vt"]
     if res[0] == "err":
         out[0:8] = (0).to_bytes(8, "little")
+        if len(res[2]) != 24: raise ValueError('strict-slice-assign: value must be exactly 24 bytes')
         out[8:0x20] = res[2]
         return bytes(out), ev_log, None
     ev_log.append(("alloc", 0x40))
