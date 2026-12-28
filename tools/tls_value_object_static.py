@@ -106,6 +106,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -433,7 +452,7 @@ def relocations(data):
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs[name]
         for i in range(sec['size'] // 24):
-            off, info, add = struct.unpack_from(
+            off, info, add = _unpack_from_strict(
                 '<QQq', data, sec['offset'] + i * 24)
             out[off] = (info & 0xFFFFFFFF, info >> 32, add)
     dsym = secs['.dynsym']
@@ -445,7 +464,7 @@ def relocations(data):
     _entsize = struct.unpack_from('<H', data, 58)[0]
     if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
         raise ValueError('invalid ELF section header table')
-    _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+    _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
     if _sh_link >= len(_sec_list) or _sec_list[_sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
     dstr = _sec_list[_sh_link]
@@ -454,7 +473,7 @@ def relocations(data):
         if idx < 0 or (idx + 1) * 24 > dsym['size']:
             raise ValueError('dynamic symbol index outside .dynsym')
         off = dsym['offset'] + idx * 24
-        noff = struct.unpack_from('<I', data, off)[0]
+        noff = _unpack_from_strict('<I', data, off)[0]
         if noff >= dstr['size']:
             raise ValueError('dynamic symbol name outside string table')
         begin = dstr['offset'] + noff
