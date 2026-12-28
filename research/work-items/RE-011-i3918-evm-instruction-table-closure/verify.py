@@ -282,7 +282,7 @@ def _build_and_extract(helper: dict, text: bytes, tva: int) -> tuple[bytes, dict
 
 def verify_static(text: bytes, tva: int, frames: dict[int, int]) -> None:
     bodies = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     require(doc["target_sha256"] == TARGET_SHA256, "target_sha256 mismatch")
     require(hashlib.sha256(bodies).hexdigest() == doc["bodies_sha256"], "bodies_sha256 mismatch")
     require(doc["windows_total"] == len(TARGETS), "windows_total mismatch")
@@ -358,7 +358,7 @@ def main() -> int:
         bodies, doc = _build_and_extract(helper, text, tva)
         if args.write:
             (HERE / "bodies.bin").write_bytes(bodies)
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
             print(f"WROTE bodies.bin ({len(bodies)} B, sha256={doc['bodies_sha256']}) and records.json")
         else:
             require(bodies == (HERE / "bodies.bin").read_bytes(), "rebuilt bodies.bin differs from committed bodies.bin")
