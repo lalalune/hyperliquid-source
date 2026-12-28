@@ -18,6 +18,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -339,55 +364,55 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'observer': {
-            'fde': {'start_va': hex(OBSERVER), 'end_va': hex(OBSERVER_END)},
-            'window': {'start_va': hex(OBSERVER), 'end_va': hex(WINDOW_END),
+            'fde': {'start_va': _hex_strict(OBSERVER), 'end_va': _hex_strict(OBSERVER_END)},
+            'window': {'start_va': _hex_strict(OBSERVER), 'end_va': _hex_strict(WINDOW_END),
                        'bytes': len(window), 'sha256': hashlib.sha256(window).hexdigest()},
             'entry': {'rdi': 'state (rbx)', 'rsi': 'count (r14)', 'xmm0': 'value (rsp+0x10)',
                       'rdx': 'Location: not read or saved before the call at 0x1547559'},
-            'count_zero': {'test_va': '0x1547541', 'jump_to_epilogue_va': hex(EPILOGUE)},
-            'tuple_call': {'va': '0x1547559', 'slot_va': hex(PROVIDER_SLOT), 'target_va': hex(PROVIDER),
+            'count_zero': {'test_va': '0x1547541', 'jump_to_epilogue_va': _hex_strict(EPILOGUE)},
+            'tuple_call': {'va': '0x1547559', 'slot_va': _hex_strict(PROVIDER_SLOT), 'target_va': _hex_strict(PROVIDER),
                            'out': 'rsp'},
             'rollover': {'compare': 'dword [rbx+0x240] vs tuple dword +0',
                          'on_difference': ['zero 24 bytes at +0x200 (count, calls, sum)',
                                            'deque length +0x58 = 0', 'deque head +0x50 = 0',
                                            'store tuple at +0x240 (dword 0), +0x244 (bytes 0..7), +0x24c (dword 8)']},
             'count_multiplier': {'flag': 'byte [rbx+0x25c] == 1', 'factor': 50,
-                                 'overflow_jump_va': hex(OVERFLOW_PANIC)},
+                                 'overflow_jump_va': _hex_strict(OVERFLOW_PANIC)},
             'weighted_value': 'w = f64(count as u64) * value; negative, infinite or NaN w becomes 0.0; +-0 kept',
             'daily': {'count': '+0x200 += count (saturating)', 'calls': '+0x208 += 1 (saturating)',
                       'sum': '+0x210 += w; an infinite sum is stored as 2^64',
                       'samples': 'deque cap +0x40, buf +0x48, head +0x50, len +0x58: push_front(value), '
                                  'grow via slot %s -> %s when full, then len = min(len, [+0x1f8])'
-                                 % (hex(DEQUE_GROW_SLOT), hex(DEQUE_GROW))},
+                                 % (_hex_strict(DEQUE_GROW_SLOT), _hex_strict(DEQUE_GROW))},
             'lifetime': {'count': '+0x78 += count (saturating)', 'calls': '+0x80 += 1 (saturating)',
                          'sum': '+0x88 += w; an infinite sum is stored as 2^64',
                          'samples': 'vector cap +0x60, buf +0x68, len +0x70: push(value) only while '
                                     'len < [+0x1f8]; grow via slot %s -> %s'
-                                    % (hex(VEC_GROW_SLOT), hex(VEC_GROW)),
+                                    % (_hex_strict(VEC_GROW_SLOT), _hex_strict(VEC_GROW)),
                          'max': '+0x90 = maxsd(+0x90, value)'},
-            'saturation_constant': {'va': hex(TWO_POW_64), 'value': f64(data, TWO_POW_64)},
+            'saturation_constant': {'va': _hex_strict(TWO_POW_64), 'value': f64(data, TWO_POW_64)},
         },
         'provider': {
-            'fde': {'start_va': hex(PROVIDER), 'end_va': hex(PROVIDER_END)},
-            'window': {'start_va': hex(PROVIDER), 'end_va': hex(PROVIDER_WINDOW_END),
+            'fde': {'start_va': _hex_strict(PROVIDER), 'end_va': _hex_strict(PROVIDER_END)},
+            'window': {'start_va': _hex_strict(PROVIDER), 'end_va': _hex_strict(PROVIDER_WINDOW_END),
                        'bytes': len(pwindow), 'sha256': hashlib.sha256(pwindow).hexdigest()},
-            'clock': {'helper_va': hex(CLOCK), 'edi': 0},
+            'clock': {'helper_va': _hex_strict(CLOCK), 'edi': 0},
             'difference': {'helper_va': hex(DIFFERENCE), 'from': '(0, 0)'},
             'split': 'seconds / 86400 -> days; seconds mod 86400 -> seconds of day',
-            'date_call': {'va': '0x1629732', 'slot_va': hex(DATE_SLOT), 'target_va': hex(DATE_HELPER),
+            'date_call': {'va': '0x1629732', 'slot_va': _hex_strict(DATE_SLOT), 'target_va': _hex_strict(DATE_HELPER),
                           'edi': 'days + 719163', 'zero_result': 'leaves this window'},
             'output': {'+0': 'date helper result (dword)', '+4': 'seconds of day (dword)',
                        '+8': 'nanoseconds (dword)'},
         },
         'census': {
             'observer_direct_calls': len(direct),
-            'observer_relative_relocations': [hex(v) for v in relative],
+            'observer_relative_relocations': [_hex_strict(v) for v in relative],
             'observer_slot_calls': len(through_slot),
             'observer_slot_jumps': 0,
             'recorder_site_va': '0x5b2a24c',
             'encodings': 'E8/E9 rel32 to the observer; FF15/FF25 rip-relative through the slot, in .text; '
                          'R_X86_64_RELATIVE addends',
-            'slot_call_sites': [hex(v) for v, _ in through_slot],
+            'slot_call_sites': [_hex_strict(v) for v, _ in through_slot],
         },
         'gates_changed': False,
     }
