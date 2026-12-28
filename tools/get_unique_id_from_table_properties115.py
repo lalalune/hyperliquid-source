@@ -1080,7 +1080,7 @@ def verify(binary_path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--binary", default="artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path)
