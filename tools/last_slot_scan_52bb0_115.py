@@ -92,7 +92,10 @@ def last_slot_scan(count, entries, first, second):
     events: ("entry_call", address) then, per fallback round,
         ("first", index, result) and ("second", count, result).
     """
-    count = _signed32(_exact_int(count, "count"))
+    _exact_int(count, "count")
+    if not -(1 << 31) <= count < (1 << 32):
+        raise ValueError("count is not an exact integer in native width")
+    count = _signed32(count)
     _pinned("ENTRY_CALL", 0x60D5390)
     events = [("entry_call", ENTRY_CALL)]
     # 0x5d52bc2 computes the difference in r14d before the signed guard.
@@ -117,6 +120,8 @@ def last_slot_scan(count, entries, first, second):
         low, high = _exact_pair(entries[idx])
         _exact_int(low, "entry low")
         _exact_int(high, "entry high")
+        if not 0 <= low <= MASK64 or not 0 <= high <= MASK64:
+            raise ValueError("entry bound is not an exact integer in native width")
         diff = _signed64(high - low)
         # (low, high) bounds a range of 8-byte elements, so only
         # a whole multiple of 8 spells an element count. The
@@ -139,8 +144,10 @@ def last_slot_scan(count, entries, first, second):
         _exact_fallbacks(first, second)
         a_raw = first(idx)
         b_raw = second(count)
-        a = _exact_int(a_raw, "first fallback result") & MASK64
-        b = _exact_int(b_raw, "second fallback result") & MASK64
+        a = _exact_int(a_raw, "first fallback result")
+        b = _exact_int(b_raw, "second fallback result")
+        if not 0 <= a <= MASK64 or not 0 <= b <= MASK64:
+            raise ValueError("fallback result is not an exact integer in native width")
         events.append(("first", idx, a))
         events.append(("second", count, b))
         if a < b:
