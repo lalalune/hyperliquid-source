@@ -235,8 +235,8 @@ def main():
         for (dexes, pairs, before, assets), (status, detail, after) in zip(CASES, results["A"]))
     path = HERE / "oracle.tsv"
     if args.write:
-        path.write_text(table)
-    elif path.read_text() != table:
+        path.write_text(table, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != table:
         raise SystemExit("oracle.tsv differs from the interpreted target bytes")
     counts = {}
     for status, _, _ in results["A"]:
