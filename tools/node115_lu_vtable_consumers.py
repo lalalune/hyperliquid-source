@@ -54,6 +54,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = 'RE-001-node115-lu-vtable-consumers'
 TOOL = Path(__file__).resolve()
@@ -1535,7 +1560,7 @@ def _check_packet(packet):
              "records claimed bodies are not exact")
     for name, (lo, hi, sha) in BODIES.items():
         row = claimed_bodies[name]
-        _require(row["range"] == [hex(lo), hex(hi)]
+        _require(row["range"] == [_hex_strict(lo), _hex_strict(hi)]
                  and row["bytes"] == hi - lo
                  and row["sha256"] == sha
                  and row["instructions"] == EXHIBITS[name][2],
@@ -1574,7 +1599,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == [ret],
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         # Every rip-relative comment target must agree with the
         # disp32 in its own byte column; GOT call/jmp slots are
         # collected for the relocation check in main().
@@ -1826,15 +1851,15 @@ def main():
         for target, expected in LEA_EXPECTED.items():
             if lea[target] != expected:
                 fail(f"lea sites for {target:#x} are "
-                     f"{[hex(s) for s in lea[target]]}, "
-                     f"expected {[hex(s) for s in expected]}")
+                     f"{[_hex_strict(s) for s in lea[target]]}, "
+                     f"expected {[_hex_strict(s) for s in expected]}")
         e8 = _e8_census(text, TEXT_VA, list(E8_EXPECTED))
         for target, expected in E8_EXPECTED.items():
             if expected is not None:
                 if e8[target] != expected:
                     fail(f"E8 sites for {target:#x} are "
-                         f"{[hex(s) for s in e8[target]]}, "
-                         f"expected {[hex(s) for s in expected]}")
+                         f"{[_hex_strict(s) for s in e8[target]]}, "
+                         f"expected {[_hex_strict(s) for s in expected]}")
             elif len(e8[target]) != E8_COUNTS[target]:
                 fail(f"E8 count for {target:#x} is "
                      f"{len(e8[target])}, "
