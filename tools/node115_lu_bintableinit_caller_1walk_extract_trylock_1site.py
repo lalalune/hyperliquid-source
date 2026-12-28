@@ -790,7 +790,7 @@ def main(argv=()):
     check("null-context test rbp",
           "test" in by_addr[0x63BC77E] and "%rbp,%rbp" in by_addr[0x63BC77E])
     check("null-context je to site block",
-          "je" in by_addr[0x63BC781] and "63bc9d8" in by_addr[0x63BC781])
+          "je" in by_addr[0x63BC781] and (re.search(r"(?<![A-Za-z0-9_])63bc9d8(?![0-9a-fA-F])", by_addr[0x63BC781]) is not None))
     check("site lea 0x20 rsp in block",
           "lea" in by_addr[0x63BC9D8] and "0x20(%rsp),%rdi" in by_addr[0x63BC9D8])
     check("site saves r10 to 0x18 rsp",
@@ -806,7 +806,7 @@ def main(argv=()):
     check("site restores rsi from 0x10 rsp",
           "mov" in by_addr[0x63BC9FB] and "0x10(%rsp),%rsi" in by_addr[0x63BC9FB])
     check("site rejoin jmp 0x63bc787",
-          "jmp" in by_addr[0x63BCA00] and "63bc787" in by_addr[0x63BCA00])
+          "jmp" in by_addr[0x63BCA00] and (re.search(r"(?<![A-Za-z0-9_])63bc787(?![0-9a-fA-F])", by_addr[0x63BCA00]) is not None))
     check("site block preceded by nopl",
           "nopl" in by_addr[0x63BC9D1])
     check("bti table temp 0x20 rsp referenced once",
@@ -847,7 +847,7 @@ def main(argv=()):
     check("walk top compare",
           "cmp" in by_addr[0x63BC7A3] and "%rcx,%r8" in by_addr[0x63BC7A3])
     check("walk mismatch jne scan",
-          "jne" in by_addr[0x63BC7A6] and "63bc960" in by_addr[0x63BC7A6])
+          "jne" in by_addr[0x63BC7A6] and (re.search(r"(?<![A-Za-z0-9_])63bc960(?![0-9a-fA-F])", by_addr[0x63BC7A6]) is not None))
     check("walk second level shr 0x9",
           "shr" in by_addr[0x63BC7AC] and "$0x9,%rsi" in by_addr[0x63BC7AC])
     check("walk second level and 0x1ffff8",
@@ -869,7 +869,7 @@ def main(argv=()):
     check("extract small value cmp",
           "cmp" in by_addr[0x63BC7CF] and "$0x7fffff,%rdi" in by_addr[0x63BC7CF])
     check("extract zero path jbe",
-          "jbe" in by_addr[0x63BC7D6] and "63bc9a0" in by_addr[0x63BC7D6])
+          "jbe" in by_addr[0x63BC7D6] and (re.search(r"(?<![A-Za-z0-9_])63bc9a0(?![0-9a-fA-F])", by_addr[0x63BC7D6]) is not None))
     check("extract page load node+0x10",
           "mov" in by_addr[0x63BC7DC] and "0x10(%r8),%rax" in by_addr[0x63BC7DC])
     check("extract page mask",
@@ -881,12 +881,12 @@ def main(argv=()):
     check("extract flag test bit 12",
           "test" in by_addr[0x63BC7EC] and "$0x10,%bh" in by_addr[0x63BC7EC])
     check("extract flag path jne index",
-          "jne" in by_addr[0x63BC7EF] and "63bc840" in by_addr[0x63BC7EF])
+          "jne" in by_addr[0x63BC7EF] and (re.search(r"(?<![A-Za-z0-9_])63bc840(?![0-9a-fA-F])", by_addr[0x63BC7EF]) is not None))
     check("extract zero path stores six zeros",
           all("movq" in by_addr[a] and "$0x0" in by_addr[a] for a in
               [0x63BC9A0, 0x63BC9A7, 0x63BC9AF, 0x63BC9B6, 0x63BC9BE, 0x63BC9C5]))
     check("extract zero path rejoins epilogue",
-          "jmp" in by_addr[0x63BC9CC] and "63bc816" in by_addr[0x63BC9CC])
+          "jmp" in by_addr[0x63BC9CC] and (re.search(r"(?<![A-Za-z0-9_])63bc816(?![0-9a-fA-F])", by_addr[0x63BC9CC]) is not None))
     check("extract flag path stores zero/one",
           "movq" in by_addr[0x63BC7F1] and "$0x0,(%r10)" in by_addr[0x63BC7F1]
           and "movq" in by_addr[0x63BC807] and "$0x1,(%r12)" in by_addr[0x63BC807])
@@ -897,14 +897,14 @@ def main(argv=()):
     check("extract index store to r15 output",
           "mov" in by_addr[0x63BC856] and "%rbx,(%r15)" in by_addr[0x63BC856])
     check("extract table lea 0x6711b40",
-          "lea" in by_addr[0x63BC849] and "6711b40" in by_addr[0x63BC849])
+          "lea" in by_addr[0x63BC849] and (re.search(r"(?<![A-Za-z0-9_])6711b40(?![0-9a-fA-F])", by_addr[0x63BC849]) is not None))
     check("extract byte index shr 0x14",
           "shr" in by_addr[0x63BC85C] and "$0x14,%r15" in by_addr[0x63BC85C])
     check("extract table field to r12 output",
           "mov" in by_addr[0x63BC870] and "%rcx,(%r12)" in by_addr[0x63BC870])
     # Node-resolution tables are read on the index path.
     check("node table 0x65096c0 lea",
-          "lea" in by_addr[0x63BC877] and "65096c0" in by_addr[0x63BC877])
+          "lea" in by_addr[0x63BC877] and (re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", by_addr[0x63BC877]) is not None))
     check("node table 0x6511780 lea",
           "lea" in by_addr[0x63BC892] and "6511780" in by_addr[0x63BC892])
     check("node index shr 0x26",
@@ -924,19 +924,19 @@ def main(argv=()):
     check("trylock result test eax",
           "test" in by_addr[0x63BC8C3] and "%eax,%eax" in by_addr[0x63BC8C3])
     check("trylock failure jne lock-wait block",
-          "jne" in by_addr[0x63BC8C5] and "63bc940" in by_addr[0x63BC8C5])
+          "jne" in by_addr[0x63BC8C5] and (re.search(r"(?<![A-Za-z0-9_])63bc940(?![0-9a-fA-F])", by_addr[0x63BC8C5]) is not None))
     check("lock-wait call 0x63bf680",
-          "call" in by_addr[0x63BC943] and "63bf680" in by_addr[0x63BC943])
+          "call" in by_addr[0x63BC943] and (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", by_addr[0x63BC943]) is not None))
     check("lock-wait sets flag byte 1",
           "movb" in by_addr[0x63BC948] and "$0x1,0x68(%rbx)" in by_addr[0x63BC948])
     check("lock-wait rejoins locked section",
-          "jmp" in by_addr[0x63BC951] and "63bc8c7" in by_addr[0x63BC951])
+          "jmp" in by_addr[0x63BC951] and (re.search(r"(?<![A-Za-z0-9_])63bc8c7(?![0-9a-fA-F])", by_addr[0x63BC951]) is not None))
     check("locked section addq 0x38 rbx",
           "addq" in by_addr[0x63BC8C7] and "$0x1,0x38(%rbx)" in by_addr[0x63BC8C7])
     check("locked section owner cmp",
           "cmp" in by_addr[0x63BC8CC] and "0x30(%rbx),%rbp" in by_addr[0x63BC8CC])
     check("locked section owner je skip",
-          "je" in by_addr[0x63BC8D0] and "63bc8db" in by_addr[0x63BC8D0])
+          "je" in by_addr[0x63BC8D0] and (re.search(r"(?<![A-Za-z0-9_])63bc8db(?![0-9a-fA-F])", by_addr[0x63BC8D0]) is not None))
     check("locked section imul 0xb0",
           "imul" in by_addr[0x63BC8DF] and "0xb0(%rbx),%rbp" in by_addr[0x63BC8DF])
     check("locked section store imul to r10 output",
@@ -946,7 +946,7 @@ def main(argv=()):
     check("locked section chain test rax",
           "test" in by_addr[0x63BC8FC] and "%rax,%rax" in by_addr[0x63BC8FC])
     check("locked section chain je fallback",
-          "je" in by_addr[0x63BC8FF] and "63bca08" in by_addr[0x63BC8FF])
+          "je" in by_addr[0x63BC8FF] and (re.search(r"(?<![A-Za-z0-9_])63bca08(?![0-9a-fA-F])", by_addr[0x63BC8FF]) is not None))
     check("locked section chain mov 0x8 rax to r14 output",
           "mov" in by_addr[0x63BC909] and "%rax,(%r14)" in by_addr[0x63BC909])
     check("locked section clears flag byte",
@@ -957,13 +957,13 @@ def main(argv=()):
     check("fallback lea 0xc8 rbx",
           "lea" in by_addr[0x63BCA08] and "0xc8(%rbx),%rdi" in by_addr[0x63BCA08])
     check("fallback call 0x63abd00",
-          "call" in by_addr[0x63BCA0F] and "63abd00" in by_addr[0x63BCA0F])
+          "call" in by_addr[0x63BCA0F] and (re.search(r"(?<![A-Za-z0-9_])63abd00(?![0-9a-fA-F])", by_addr[0x63BCA0F]) is not None))
     check("fallback test rax",
           "test" in by_addr[0x63BCA14] and "%rax,%rax" in by_addr[0x63BCA14])
     check("fallback zero je chain store",
-          "je" in by_addr[0x63BCA17] and "63bc909" in by_addr[0x63BCA17])
+          "je" in by_addr[0x63BCA17] and (re.search(r"(?<![A-Za-z0-9_])63bc909(?![0-9a-fA-F])", by_addr[0x63BCA17]) is not None))
     check("fallback nonzero jmp chain deref",
-          "jmp" in by_addr[0x63BCA1D] and "63bc905" in by_addr[0x63BCA1D])
+          "jmp" in by_addr[0x63BCA1D] and (re.search(r"(?<![A-Za-z0-9_])63bc905(?![0-9a-fA-F])", by_addr[0x63BCA1D]) is not None))
 
     # Scan (single 8-slot MTF).
     slot = [0x63BC960, 0x63BCA2E, 0x63BCA7A, 0x63BCA89,
@@ -986,23 +986,23 @@ def main(argv=()):
     check("scan slot 0 hit recomputes second level",
           "lea" in by_addr[0x63BC997] and "(%rdx,%rsi,1),%rax" in by_addr[0x63BC997])
     check("scan slot 0 hit rejoins second-level deref",
-          "jmp" in by_addr[0x63BC99B] and "63bc7bd" in by_addr[0x63BC99B])
+          "jmp" in by_addr[0x63BC99B] and (re.search(r"(?<![A-Za-z0-9_])63bc7bd(?![0-9a-fA-F])", by_addr[0x63BC99B]) is not None))
     check("scan slot 1 jne slots chain",
-          "jne" in by_addr[0x63BCA35] and "63bca74" in by_addr[0x63BCA35])
+          "jne" in by_addr[0x63BCA35] and (re.search(r"(?<![A-Za-z0-9_])63bca74(?![0-9a-fA-F])", by_addr[0x63BCA35]) is not None))
     check("scan slot 2 je shared mtf",
-          "je" in by_addr[0x63BCA81] and "63bca37" in by_addr[0x63BCA81])
+          "je" in by_addr[0x63BCA81] and (re.search(r"(?<![A-Za-z0-9_])63bca37(?![0-9a-fA-F])", by_addr[0x63BCA81]) is not None))
     check("scan slot 7 jne lu-miss",
-          "jne" in by_addr[0x63BCACA] and "63bcae0" in by_addr[0x63BCACA])
+          "jne" in by_addr[0x63BCACA] and (re.search(r"(?<![A-Za-z0-9_])63bcae0(?![0-9a-fA-F])", by_addr[0x63BCACA]) is not None))
     check("scan slot 7 hit rejoins shared mtf",
-          "jmp" in by_addr[0x63BCAD2] and "63bca37" in by_addr[0x63BCAD2])
+          "jmp" in by_addr[0x63BCAD2] and (re.search(r"(?<![A-Za-z0-9_])63bca37(?![0-9a-fA-F])", by_addr[0x63BCAD2]) is not None))
     check("scan shared mtf rejoins slot 0 block",
-          "jmp" in by_addr[0x63BCA6F] and "63bc974" in by_addr[0x63BCA6F])
+          "jmp" in by_addr[0x63BCA6F] and (re.search(r"(?<![A-Za-z0-9_])63bc974(?![0-9a-fA-F])", by_addr[0x63BCA6F]) is not None))
 
     # Lu-miss site.
     check("lu-miss rcx entry key",
           "mov" in by_addr[0x63BCAE0] and "%rsi,%rcx" in by_addr[0x63BCAE0])
     check("lu-miss rsi 0x6511a00 bss",
-          "lea" in by_addr[0x63BCAE3] and "6511a00" in by_addr[0x63BCAE3])
+          "lea" in by_addr[0x63BCAE3] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63BCAE3]) is not None))
     check("lu-miss rdx scan table rdi",
           "mov" in by_addr[0x63BCAEA] and "%rdi,%rdx" in by_addr[0x63BCAEA])
     check("lu-miss r9d 0",
@@ -1012,17 +1012,17 @@ def main(argv=()):
     check("lu-miss rdi context rbp",
           "mov" in by_addr[0x63BCAF6] and "%rbp,%rdi" in by_addr[0x63BCAF6])
     check("lu-miss rejoin jmp 0x63bc7bd",
-          "jmp" in by_addr[0x63BCB08] and "63bc7bd" in by_addr[0x63BCB08])
+          "jmp" in by_addr[0x63BCB08] and (re.search(r"(?<![A-Za-z0-9_])63bc7bd(?![0-9a-fA-F])", by_addr[0x63BCB08]) is not None))
 
     # Exits: ret path + unlock tail-jump path; canary on both.
     check("ret path canary check sub fs",
-          "sub" in by_addr[0x63BC81E] and "%fs:0x28" in by_addr[0x63BC81E])
+          "sub" in by_addr[0x63BC81E] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x63BC81E]) is not None))
     check("ret path canary fail jne to stack_chk_fail",
-          "jne" in by_addr[0x63BC827] and "63bcb0d" in by_addr[0x63BC827])
+          "jne" in by_addr[0x63BC827] and (re.search(r"(?<![A-Za-z0-9_])63bcb0d(?![0-9a-fA-F])", by_addr[0x63BC827]) is not None))
     check("unlock path canary check sub fs",
-          "sub" in by_addr[0x63BC918] and "%fs:0x28" in by_addr[0x63BC918])
+          "sub" in by_addr[0x63BC918] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x63BC918]) is not None))
     check("unlock path canary fail jne to stack_chk_fail",
-          "jne" in by_addr[0x63BC921] and "63bcb0d" in by_addr[0x63BC921])
+          "jne" in by_addr[0x63BC921] and (re.search(r"(?<![A-Za-z0-9_])63bcb0d(?![0-9a-fA-F])", by_addr[0x63BC921]) is not None))
     check("ret path add rsp epilogue",
           "add" in by_addr[0x63BC82D] and "$0x1b8,%rsp" in by_addr[0x63BC82D])
     check("unlock path add rsp epilogue",
