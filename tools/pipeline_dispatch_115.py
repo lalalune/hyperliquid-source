@@ -51,9 +51,8 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     # float 16.0 or int-subclass key hashes/compares equal to
     # 0x10, so ``0x10 in obj`` accepted a non-integer spelling
     # of the native offset as the obj+0x10 qword.
-    if not any(type(key) is int and key == 0x10 for key in obj):
-        raise ValueError("obj is missing field 0x10")
-    # The flag register reads before the scan; obj+0x10 reads after
+    # The flag register reads before the scan; obj+0x10 presence
+    # and value read after
     # it, in the modelled order, so a scan that updates the field is
     # honoured and a malformed field refuses only after the scan.
     flag = _qword("flag_value", flag_value)
