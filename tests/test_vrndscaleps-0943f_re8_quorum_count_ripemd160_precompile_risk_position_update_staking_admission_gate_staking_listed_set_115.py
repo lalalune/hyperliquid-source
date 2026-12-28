@@ -131,13 +131,22 @@ class DecodeTests(unittest.TestCase):
                  (3, [1.0, 2.0, -0.0, -1.0]),
                  (4, [2.0, 2.0, -0.0, -2.0]),
                  (9, [1.0, 2.0, -1.0, -2.0]),
-                 (0x81, [1.0, 2.0, -1.0, -2.0]),
-                 (0xFF, [2.0, 2.0, -0.0, -2.0])]
+                 (0x10, [1.5, 2.5, -0.5, -1.5]),
+                 (0x81, [1.5, 2.5, -0.40234375, -1.5]),
+                 (0xFF, [1.5, 2.5, -0.399993896484375,
+                         -1.5])]
         for mod in MODS:
             with self.subTest(mod=mod.__name__):
                 for imm, want in cases:
                     m = run(mod, base(imm), {3: source, 1: (1 << 128) - 1})
                     self.assertEqual(m.xmm[1], pack(want), imm)
+                # imm8[7:4]=1 retains one fractional
+                # bit; nearest-even ties at multiples
+                # of 0.5 (native-verified)
+                m = run(mod, base(0x10),
+                        {3: pack([0.25, 1.25, 1.75, -1.25])})
+                self.assertEqual(m.xmm[1],
+                                 pack([0.0, 1.0, 2.0, -1.0]))
                 # SNaN quieted, QNaN/inf/-0 preserved
                 m = run(mod, base(0),
                         {3: pack_bits([0x7F800001, 0xFFC00000,
