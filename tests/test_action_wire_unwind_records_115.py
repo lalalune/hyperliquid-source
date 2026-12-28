@@ -25,6 +25,17 @@ class ActionWireUnwindRecords(unittest.TestCase):
         self.assertIn(f'{len(rows)} stored records compared', out)
         self.assertRegex(out, r'action-wire list now: [1-9]\d* functions')
 
+    def test_buffered_readers_and_delayed_writer(self):
+        out = self.run_script(PACKET / 'buffered.py')
+        for va, size, fixed, fde, table in [
+            ('0x20f00b0', 4570, 4166, 84, 213),
+            ('0x3bee640', 1255, 1151, 80, 0),
+            ('0x421ad40', 527, 463, 68, 53),
+            ('0x421af50', 498, 446, 60, 37),
+        ]:
+            self.assertIn(f'{va} {size} {fixed} {fde} {table} equal', out)
+        self.assertIn('FDE bytes 292 LSDA bytes 303 mutations rejected 15', out)
+
     def test_changed_records_are_refused(self):
         out = self.run_script(PACKET / 'records.py', '--self-test')
         counts = [int(n) for n in re.findall(r"seen': (\d+)", out)]
