@@ -221,7 +221,11 @@ now builds with its counter, tolerance-file reader and command reader.
 All four bodies and unwind records match, adding two new registry entries.
 The quoting helper and both caller-location records still differ.
 
-Across the full list, 5,014 unwind records match exactly and 233 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [registration retry](research/work-items/RE-002-i11364-unwind-sweep-foundation-registration/)
+and its two name helpers match all three unwind records. The second insertion
+releases the mutex and frees the suffixed name on unwind.
+
+Across the full list, 5,017 unwind records match exactly and 230 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
