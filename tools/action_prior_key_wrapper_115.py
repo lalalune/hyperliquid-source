@@ -658,6 +658,8 @@ def norm(v):
 def fail_bytes(st, name):
     if type(st) is not dict or type(name) is not str:
         raise ValueError('fail_bytes requires exact dict state and str name')
+    if name not in ('first', 'second'):
+        raise ValueError('fail_bytes requires first/second name')
     salt = 3 if name == 'second' else 1
     raw = bytearray(((st['noise'] >> ((i % 8) * 8)) ^ (i * 7) ^ salt) & 255 for i in range(0x70))
     raw[0:2] = b'\x77\x00'
