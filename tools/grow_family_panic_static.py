@@ -57,6 +57,17 @@ neighbouring 5,696-byte body at 0x4744b60 with its four pad shims
 makes no call to any family body or family slot -- it is a different
 map's business and stays outside.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import ctypes
 import hashlib
 import json
@@ -676,7 +687,7 @@ def analyze(data=None):
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     text_va = text['address']
     cies, fde_list = eh_frame_records(data)
-    frames = {f['start']: f for f in fde_list}
+    frames = strict_dict_comp(((f['start']), (f)) for f in (fde_list))
     relocations = _relocations(secs, data)
     dynsyms = _dynsym_names(secs, data)
 
@@ -776,7 +787,7 @@ def analyze(data=None):
         target = site + 5 + disp
         if target in frames:
             v_direct[site] = target
-    require(v_direct == {s: OWNERS['hash_b'][0] for s in V_HASH_CALLS},
+    require(v_direct == strict_dict_comp(((s), (OWNERS['hash_b'][0])) for s in (V_HASH_CALLS)),
             'variant direct-call census changed')
 
     # The panic message and its cluster census.
@@ -811,14 +822,13 @@ def analyze(data=None):
             {t: sorted(s) for t, s in DIRECT_CALL_CENSUS.items()},
             'direct-call census changed')
     home_refs = _rip_refs(text_bytes, text_va, set(HOME_SLOTS))
-    require({slot: sorted(s for s, t in home_refs.items() if t == slot)
-             for slot in HOME_SLOTS} ==
+    require(strict_dict_comp(((slot), (sorted(s for s, t in home_refs.items() if t == slot))) for slot in (HOME_SLOTS)) ==
             {slot: sorted(sites) for slot, sites in HOME_SLOTS.items()},
             'home-slot reference census changed')
 
     # Address-taken censuses: family VAs as qwords outside .text, and
     # as movabs immediates inside it.
-    slot_of = {target: slot for slot, target in SLOT_BINDINGS.items()}
+    slot_of = strict_dict_comp(((target), (slot)) for slot, target in (SLOT_BINDINGS.items()))
     address_census = {}
     imm64_census = {}
     for va in FAMILY_BODIES + [PANIC_MESSAGE_VA]:
@@ -919,23 +929,15 @@ def analyze(data=None):
         'bodies': bodies,
         'slot_bindings': slot_bindings,
         'glob_slots': glob_slots,
-        'variant_failure_branches': {hex(s): hex(t) for s, t in
-                                     sorted(branches.items())},
-        'variant_slot_calls': {hex(s): {'slot': hex(slot), 'role': role}
-                               for s, (slot, role) in
-                               sorted(V_SLOT_CALLS.items())},
-        'variant_direct_calls': {hex(s): hex(t) for s, t in
-                                 sorted(v_direct.items())},
+        'variant_failure_branches': strict_dict_comp(((hex(s)), (hex(t))) for s, t in (sorted(branches.items()))),
+        'variant_slot_calls': strict_dict_comp(((hex(s)), ({'slot': hex(slot), 'role': role})) for s, (slot, role) in (sorted(V_SLOT_CALLS.items()))),
+        'variant_direct_calls': strict_dict_comp(((hex(s)), (hex(t))) for s, t in (sorted(v_direct.items()))),
         'panic_message': {'va': hex(PANIC_MESSAGE_VA),
                           'cluster_lea_sites': [hex(s) for s in
                                                 cluster_sites]},
         'siphash_constants': constants,
-        'direct_call_census': {hex(t): [hex(s) for s in sites]
-                               for t, sites in
-                               sorted(DIRECT_CALL_CENSUS.items())},
-        'home_slot_call_census': {hex(slot): [hex(s) for s in sites]
-                                  for slot, sites in
-                                  sorted(HOME_SLOTS.items())},
+        'direct_call_census': strict_dict_comp(((hex(t)), ([hex(s) for s in sites])) for t, sites in (sorted(DIRECT_CALL_CENSUS.items()))),
+        'home_slot_call_census': strict_dict_comp(((hex(slot)), ([hex(s) for s in sites])) for slot, sites in (sorted(HOME_SLOTS.items()))),
         'address_census': address_census,
         'imm64_census': imm64_census,
         'lsda': lsda_records,
