@@ -16,6 +16,17 @@ exits (ret + tail jump to 0x63d72b0), jump closure with exactly one
 outside target (the tail jump), rel32 targets, rela counts, raw-e8 tiers,
 disjointness over every exhibit range, slug uniqueness, MANIFEST.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -772,7 +783,7 @@ def main(argv=()):
              if mnemonic_of(l) == "lock"]
     check("lock lines 0", len(locks) == 0, str(locks))
 
-    by_addr = {addr_of(l): l for l in lines}
+    by_addr = strict_dict_comp(((addr_of(l)), (l)) for l in (lines))
     # Entry register mapping + frame.
     check("entry rdx to r14",
           "mov" in by_addr[0x63C2F08] and "%rdx,%r14" in by_addr[0x63C2F08])
