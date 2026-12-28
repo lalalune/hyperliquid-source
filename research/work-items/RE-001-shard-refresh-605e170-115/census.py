@@ -134,7 +134,7 @@ def main():
         for va, kind, fde in sites:
             lines.append(f"{va:#x}\t{kind}\t{fde[0]:#x}\t{fde[1]:#x}")
         out = Path(__file__).parent / "callers.tsv"
-        out.write_text("\n".join(lines) + "\n")
+        out.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"wrote {out.name} ({len(sites)} sites)")
     return 0
 
