@@ -223,6 +223,8 @@ class StepFill:
         # Validate both before installing the new status.
         code = _exact(code, "status code", 0xFFFFFFFF)
         sub = _exact(sub, "status subcode", 0xFFFF)
+        if code & 0xFF and not callable(self.cfg.get("report")):
+            raise ValueError("report callee is required")
         old_detail = self.status[2]
         self.status = (code, sub, detail)
         if not _is_null_qword(old_detail):
