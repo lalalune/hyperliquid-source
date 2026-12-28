@@ -3,6 +3,17 @@
 
 Static analysis only. No captured executable or external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -257,14 +268,14 @@ def read_relative_relocations(data, relasec, required):
 
 
 def function_records(data, secs, indices, fdes):
-    table = {e['start']: e for e in indices}
+    table = strict_dict_comp(((e['start']), (e)) for e in (indices))
     if len(table) != len(indices):
         raise ValueError('duplicate unwind start')
     wanted = {start for _, start, _, _ in FUNCTIONS}
     chosen = [f for f in fdes if f['start'] in wanted]
     if len(chosen) != len(wanted) or len({f['start'] for f in chosen}) != len(wanted):
         raise ValueError('missing or duplicate selected FDE')
-    fmap = {f['start']: f for f in chosen}
+    fmap = strict_dict_comp(((f['start']), (f)) for f in (chosen))
     for selected in chosen:
         for other in fdes:
             if other['fde'] != selected['fde'] and other['start'] < selected['end'] and selected['start'] < other['end']:
