@@ -481,6 +481,13 @@ def event_text(events):
         raise ValueError('event_text requires exact list events')
     parts = []
     for e in events:
+        if type(e) is not tuple or not e or type(e[0]) is not str or not e[0] or any(c in e[0] for c in '(),; \t\r\n'):
+            raise ValueError('event_text requires exact event tuples')
+        tail = e[2:] if e[0] in ('uv', 'lossy') else e[1:]
+        if e[0] in ('uv', 'lossy') and len(e) < 2:
+            raise ValueError('event_text requires exact event tuples')
+        if any(not ((type(x) is int and x >= 0) or (type(x) is str and x and not any(c in x for c in '(),; \t\r\n'))) for x in tail):
+            raise ValueError('event_text requires exact event values')
         if e[0] in ('uv', 'lossy'):
             parts.append('%s(%s%s)' % (e[0], esc(e[1]), ''.join(',%x' % x for x in e[2:])))
         else:
