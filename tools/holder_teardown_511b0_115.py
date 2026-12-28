@@ -171,9 +171,13 @@ def _holder_plan(holder):
         "records", "phase2_inline", "phase2_heap", "phase2_count",
         "phase3_inline", "phase3_heap", "phase3_count", "tail_scalar",
         "phase2_heap_cleared", "phase3_heap_cleared"})
-    records = [_record_plan(record)
-               for record in _snapshot("records",
-                                       _field(holder, "records"))]
+    raw_records = _snapshot("records", _field(holder, "records"))
+    # The same record dict listed twice aliases one native record:
+    # planning both entries would emit its deletes twice (double
+    # free) after the first pass already cleared its counts.
+    if len({id(record) for record in raw_records}) != len(raw_records):
+        raise ValueError("records contains an aliased record")
+    records = [_record_plan(record) for record in raw_records]
     phase2 = _pointer_list_plan("phase2_inline", holder,
                                 "phase2_inline", "phase2_heap",
                                 "phase2_count")
