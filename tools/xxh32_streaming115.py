@@ -66,6 +66,17 @@ of the public XXH32 specification (the one-shot reference over the
 concatenated input) on 2400 deterministic cases, each fed in a
 different chunking. The node binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -756,10 +767,8 @@ def generate(data, dest):
             'invariant': 'after every update, memsize == total_len % 16 '
                          'and mem holds the last memsize input bytes',
         },
-        'rodata_vectors': {f'{label}@{va:#x}': {'words': [f'{w:#010x}' for w in words]}
-                           for label, va, words in RODATA_VECTORS},
-        'primes': {f'{name}@{site:#x}': {'value': f'{value:#010x}'}
-                   for name, site, _off, value in PRIME_SITES},
+        'rodata_vectors': strict_dict_comp(((f'{label}@{va:#x}'), ({'words': [f'{w:#010x}' for w in words]})) for label, va, words in (RODATA_VECTORS)),
+        'primes': strict_dict_comp(((f'{name}@{site:#x}'), ({'value': f'{value:#010x}'})) for name, site, _off, value in (PRIME_SITES)),
         'null_update': {
             'test_site': '0x61daac4',
             'target': '0x61dacc0',
