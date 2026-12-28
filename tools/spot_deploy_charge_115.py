@@ -1272,7 +1272,7 @@ def write_lines(path, lines):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     data = TARGET.read_bytes()
