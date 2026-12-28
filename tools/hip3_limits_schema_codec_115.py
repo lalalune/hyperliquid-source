@@ -818,6 +818,8 @@ def recon_serialize(copy, flag, tags, cap, length, fail_at, variant=None):
             or any(type(k) is not int or type(tag) is not int
                    for k, tag in tags.items()):
         raise ValueError('recon_serialize requires exact dict/int operands')
+    if not 0 <= flag <= 0xff or not 0 <= length <= cap <= MASK or (fail_at is not None and fail_at < 0) or any(off < 0 or not 0 <= tag <= 0xff for off, tag in tags.items()):
+        raise ValueError('recon_serialize requires a flag byte, byte tags and 0 <= length <= cap')
     v = variant or {}
     log = []
     w = Writer(cap, length, log, v.get('reserve_inclusive', False))
@@ -888,6 +890,8 @@ def recon_serialize(copy, flag, tags, cap, length, fail_at, variant=None):
                 return done(err)
         elif what == 'variant':
             names = v.get('variants', DISABLED_STATE)
+            if not 0 <= tags[field[1]] < len(names):
+                raise ValueError('variant tag outside the name table')
             err = call('str', ('key:' + names[tags[field[1]]].decode(),))
             if err:
                 return done(err)
