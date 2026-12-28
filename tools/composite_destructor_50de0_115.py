@@ -78,16 +78,16 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value <= MASK64:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    return value
 
 
 def _is_null_qword(value):
     """Null test for a pointer-vector slot qword: phase 4 skips on
     `test %rbp,%rbp` / `je` at 0x5d50f8c/0x5d50f8f for any zero qword.
     """
-    return value is None or (type(value) is int and (value & MASK64) == 0)
+    return value is None or (type(value) is int and value == 0)
 
 
 def _exact_name(name, label):
