@@ -8,6 +8,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 # Tests import this as a module; direct execution already adds this directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -427,7 +452,7 @@ def _canonical_hex(value):
         number = int(value, 16)
     except ValueError:
         raise ValueError('invalid hex field')
-    if number < 0 or value != hex(number):
+    if number < 0 or value != _hex_strict(number):
         raise ValueError('invalid hex field')
     return number
 
@@ -500,10 +525,10 @@ def selected_fdes(data, rows):
         off, secname = file_mapping(data, rows, start, end - start, True)
         raw = bytes(data[off:off + end - start])
         selected.append({
-            'role': name, 'start_va': hex(start), 'end_va_exclusive': hex(end),
-            'file_offset': hex(off), 'section': secname, 'length': len(raw),
-            'fde_va': hex(rec['fde']), 'cie_va': hex(rec['cie']),
-            'lsda_va': hex(rec['lsda']) if rec['lsda'] is not None else None,
+            'role': name, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end),
+            'file_offset': _hex_strict(off), 'section': secname, 'length': len(raw),
+            'fde_va': _hex_strict(rec['fde']), 'cie_va': _hex_strict(rec['cie']),
+            'lsda_va': _hex_strict(rec['lsda']) if rec['lsda'] is not None else None,
             'sha256': hashlib.sha256(raw).hexdigest(), 'body_hex': raw.hex(),
         })
     return selected, {name: by_start[start][0] for name, start, _ in FDE_PINS}
@@ -517,8 +542,8 @@ def pinned_windows(data, rows):
         if actual != expected:
             raise ValueError('instruction window mismatch: ' + name)
         off, _ = file_mapping(data, rows, va, len(expected), True)
-        result.append({'role': name, 'ownership': ownership, 'va': hex(va),
-                       'file_offset': hex(off), 'length': len(actual),
+        result.append({'role': name, 'ownership': ownership, 'va': _hex_strict(va),
+                       'file_offset': _hex_strict(off), 'length': len(actual),
                        'bytes': actual.hex(), 'sha256': hashlib.sha256(actual).hexdigest()})
     return result
 
@@ -548,8 +573,8 @@ def selected_edges(data, rows):
             raise ValueError('changed transfer target: ' + name)
         off, _ = file_mapping(data, rows, va, len(raw), True)
         ownership = 'context' if 0x422e410 <= va < 0x422e72c else 'owned'
-        out.append({'role': name, 'ownership': ownership, 'va': hex(va),
-                    'file_offset': hex(off), 'bytes': raw.hex(), 'target_va': hex(target)})
+        out.append({'role': name, 'ownership': ownership, 'va': _hex_strict(va),
+                    'file_offset': _hex_strict(off), 'bytes': raw.hex(), 'target_va': _hex_strict(target)})
     return out
 
 
@@ -564,8 +589,8 @@ def selected_references(data, rows):
             raise ValueError('changed RIP-relative target: ' + name)
         off, _ = file_mapping(data, rows, va, 7, True)
         context = 0x422e410 <= va < 0x422e72c or name == 'memcpy_slot_load_context'
-        out.append({'role': name, 'va': hex(va), 'file_offset': hex(off),
-                    'bytes': raw.hex(), 'target_va': hex(target),
+        out.append({'role': name, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
+                    'bytes': raw.hex(), 'target_va': _hex_strict(target),
                     'ownership': 'context' if context else 'owned'})
     return out
 
@@ -584,9 +609,9 @@ def selected_tables(data, rows):
             if not lo <= target < hi:
                 raise ValueError('relative table target outside selected extent')
             off, _ = file_mapping(data, rows, base + 4 * index, 4)
-            out.append({'table': name, 'table_va': hex(base), 'index': index,
-                        'entry_va': hex(base + 4 * index), 'file_offset': hex(off),
-                        'signed_delta': delta, 'target_va': hex(target)})
+            out.append({'table': name, 'table_va': _hex_strict(base), 'index': index,
+                        'entry_va': _hex_strict(base + 4 * index), 'file_offset': _hex_strict(off),
+                        'signed_delta': delta, 'target_va': _hex_strict(target)})
     for name, base, index, expected_target in NESTED_TABLE_ENTRIES:
         entry = base + 4 * index
         raw = read_va(data, rows, entry, 4)
@@ -596,9 +621,9 @@ def selected_tables(data, rows):
             raise ValueError('changed selected nested dispatch entry: ' + name)
         file_mapping(data, rows, target, 1, True)
         off, _ = file_mapping(data, rows, entry, 4)
-        out.append({'table': name, 'table_va': hex(base), 'index': index,
-                    'entry_va': hex(entry), 'file_offset': hex(off),
-                    'signed_delta': delta, 'target_va': hex(target)})
+        out.append({'table': name, 'table_va': _hex_strict(base), 'index': index,
+                    'entry_va': _hex_strict(entry), 'file_offset': _hex_strict(off),
+                    'signed_delta': delta, 'target_va': _hex_strict(target)})
     return out
 
 
@@ -614,8 +639,8 @@ def trace_height_offsets(data, rows):
             raise ValueError('changed height-flow operand: ' + name)
         off, _ = file_mapping(data, rows, va, len(raw), True)
         values[name] = value
-        instructions.append({'role': name, 'va': hex(va), 'file_offset': hex(off),
-                             'bytes': raw.hex(), 'operand': hex(value)})
+        instructions.append({'role': name, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
+                             'bytes': raw.hex(), 'operand': _hex_strict(value)})
 
     def copy_word(at, source, destination, size):
         if not source <= at or at + 8 > source + size:
@@ -649,11 +674,11 @@ def trace_height_offsets(data, rows):
     if (locus_output, exchange_output, nested_output, position) != (0x28,) * 4:
         raise ValueError('height-flow output offset changed')
     return {'instructions': instructions, 'word_bytes': 8,
-            'offsets': {'context_output': hex(v['context_output_word']),
-                        'locus_first_local_stack': hex(locus_local),
-                        'locus_result_stack': hex(locus_result),
-                        'locus_output': hex(locus_output), 'exchange_output': hex(exchange_output),
-                        'nested_output': hex(nested_output), 'allocated_outer_object': hex(position)},
+            'offsets': {'context_output': _hex_strict(v['context_output_word']),
+                        'locus_first_local_stack': _hex_strict(locus_local),
+                        'locus_result_stack': _hex_strict(locus_result),
+                        'locus_output': _hex_strict(locus_output), 'exchange_output': _hex_strict(exchange_output),
+                        'nested_output': _hex_strict(nested_output), 'allocated_outer_object': _hex_strict(position)},
             'limitation': 'selected normal path with ordinary copy binding and no conflicting aliases'}
 
 
@@ -709,11 +734,11 @@ def external_copy_symbol(data, rows, slot=0x64df508):
     name_end = data.find(b'\0', name_start, strings['offset'] + strings['size'])
     if name_end < 0 or bytes(data[name_start:name_end]) != b'memcpy':
         raise ValueError('copy import name mismatch')
-    return {'role': 'context_external_dependency', 'slot_va': hex(slot),
-            'relocation_va': hex(rel['address'] + reloc_off - rel['offset']),
-            'relocation_file_offset': hex(reloc_off), 'relocation_type': info & 0xffffffff,
-            'symbol_index': index, 'symbol_va': hex(symbols['address'] + symbol_off - symbols['offset']),
-            'name_va': hex(strings['address'] + name_off), 'name': 'memcpy',
+    return {'role': 'context_external_dependency', 'slot_va': _hex_strict(slot),
+            'relocation_va': _hex_strict(rel['address'] + reloc_off - rel['offset']),
+            'relocation_file_offset': _hex_strict(reloc_off), 'relocation_type': info & 0xffffffff,
+            'symbol_index': index, 'symbol_va': _hex_strict(symbols['address'] + symbol_off - symbols['offset']),
+            'name_va': _hex_strict(strings['address'] + name_off), 'name': 'memcpy',
             'symbol_info': st_info, 'symbol_other': st_other, 'symbol_section_index': shndx,
             'symbol_value': value, 'symbol_size': size, 'relocation_addend': addend,
             'limitation': 'runtime binding and callee behavior remain external assumptions'}
@@ -755,7 +780,7 @@ def selected_constants(data, rows):
         if raw != expected:
             raise ValueError('changed literal: ' + role)
         off, _ = file_mapping(data, rows, va, len(raw))
-        result.append({'role': role, 'va': hex(va), 'file_offset': hex(off),
+        result.append({'role': role, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
                        'length': len(raw), 'bytes': raw.hex(), 'ascii': raw.decode('ascii')})
     for role, va, expected in templates:
         length_byte = read_va(data, rows, va, 1)[0]
@@ -763,7 +788,7 @@ def selected_constants(data, rows):
         if raw != expected:
             raise ValueError('changed format prefix: ' + role)
         off, _ = file_mapping(data, rows, va, 1 + len(raw))
-        result.append({'role': role, 'va': hex(va), 'file_offset': hex(off),
+        result.append({'role': role, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
                        'length': length_byte, 'bytes': raw.hex(), 'ascii': raw.decode('ascii')})
     # The same eight literal bytes also occur as two instruction immediates.
     for va in (0x404c3d5, 0x3266acb):
@@ -787,13 +812,13 @@ def selected_constants(data, rows):
     remainder = last_digit[3]
     if (quotient, remainder) != divmod(MASK64, 10):
         raise ValueError('changed decimal accumulation threshold')
-    return {'location': {'role': 'context_anchor_only', 'va': hex(loc),
-                         'path_va': hex(ptr), 'path': path.decode('ascii'),
+    return {'location': {'role': 'context_anchor_only', 'va': _hex_strict(loc),
+                         'path_va': _hex_strict(ptr), 'path': path.decode('ascii'),
                          'length': length, 'line': line, 'column': column},
-            'diagnostic_location': {'role': 'wrapper_error_location', 'va': hex(diagnostic_va),
-                                    'path_va': hex(diagnostic_ptr), 'path': diagnostic_path.decode('ascii'),
+            'diagnostic_location': {'role': 'wrapper_error_location', 'va': _hex_strict(diagnostic_va),
+                                    'path_va': _hex_strict(diagnostic_ptr), 'path': diagnostic_path.decode('ascii'),
                                     'length': diag_len, 'line': diag_line, 'column': diag_col},
-            'literals': result, 'whitespace_mask': hex(mask),
+            'literals': result, 'whitespace_mask': _hex_strict(mask),
             'whitespace_bytes': [i for i in range(33) if (mask >> i) & 1],
             'copy_import': external_copy_symbol(data, rows),
             'decimal_threshold': {'quotient': quotient, 'remainder': remainder,
@@ -821,16 +846,16 @@ def normalize_pair(data, rows):
             dest = base + instr_off + size + disp
             if dest != target:
                 raise ValueError('normalization target mismatch')
-            destinations.append(hex(dest))
+            destinations.append(_hex_strict(dest))
         begin = instr_off + len(opcode)
         a[begin:begin + 4] = b'\0' * 4
         b[begin:begin + 4] = b'\0' * 4
-        masks.append({'offset': hex(begin), 'length': 4, 'opcode': opcode.hex(),
+        masks.append({'offset': _hex_strict(begin), 'length': 4, 'opcode': opcode.hex(),
                       'target_a': destinations[0], 'target_b': destinations[1]})
     if a != b:
         raise ValueError('unmasked vector cleanup bytes differ')
-    return {'a_va': hex(first), 'b_va': hex(second), 'length': length,
-            'raw_different_offsets': [hex(i) for i in raw_differences],
+    return {'a_va': _hex_strict(first), 'b_va': _hex_strict(second), 'length': length,
+            'raw_different_offsets': [_hex_strict(i) for i in raw_differences],
             'raw_difference_count': len(raw_differences), 'masks': masks,
             'masked_bytes': sum(item['length'] for item in masks),
             'normalized_sha256': hashlib.sha256(a).hexdigest(),
@@ -887,9 +912,9 @@ def lsda_table(data, rows, fde):
         dest = fde['start'] + landing if landing else None
         if first < prior_end or last > fde['end'] or (dest is not None and not fde['start'] <= dest < fde['end']):
             raise ValueError('invalid LSDA range')
-        out.append({'fde_start': hex(fde['start']), 'entry_offset': hex(entry_off),
-                    'start_va': hex(first), 'end_va_exclusive': hex(last),
-                    'landing_va': hex(dest) if dest is not None else '', 'action': action})
+        out.append({'fde_start': _hex_strict(fde['start']), 'entry_offset': _hex_strict(entry_off),
+                    'start_va': _hex_strict(first), 'end_va_exclusive': _hex_strict(last),
+                    'landing_va': _hex_strict(dest) if dest is not None else '', 'action': action})
         prior_end = last
     if pos != end:
         raise ValueError('misaligned LSDA call-site table')
@@ -952,10 +977,10 @@ def selected_unwind_witnesses(unwind, pins=LSDA_WITNESSES):
         if len(matches) != 1:
             raise ValueError('missing or ambiguous LSDA witness: ' + name)
         row = matches[0]
-        target = hex(landing) if landing is not None else ''
+        target = _hex_strict(landing) if landing is not None else ''
         if row['landing_va'] != target or row['action'] != action:
             raise ValueError('changed LSDA witness: ' + name)
-        out.append({'witness': name, 'site_va': hex(site), 'fde_role': row['role'],
+        out.append({'witness': name, 'site_va': _hex_strict(site), 'fde_role': row['role'],
                     'range_start_va': row['start_va'], 'range_end_va': row['end_va_exclusive'],
                     'landing_va': target, 'action': row['action']})
     return out
@@ -1071,10 +1096,10 @@ def compare_old(old, current):
             b'\xba\xc8\x1f\x00\x00', b'\xbe\xa8\x27\x00\x00'):
         raise ValueError('changed cross-release witness')
     return {'node94_sha256': OLD_SHA256, 'node115_sha256': TARGET_SHA256,
-            'node94': {'mask_va': '0x2fe307d', 'mask': hex(old_mask),
+            'node94': {'mask_va': '0x2fe307d', 'mask': _hex_strict(old_mask),
                        'tag_test_va': '0x2fe3047', 'tag_test_bytes': old_tag.hex(),
                        'copy_size_va': '0x2fe3055', 'copy_size_bytes': old_size.hex()},
-            'node115': {'mask_va': '0x3ef1922', 'mask': hex(new_mask),
+            'node115': {'mask_va': '0x3ef1922', 'mask': _hex_strict(new_mask),
                         'tag_test_va': '0x3ef1904', 'tag_test_bytes': new_tag.hex(),
                         'release_size_va': '0x3ef19b7', 'release_size_bytes': new_size.hex()},
             'conclusion': 'same selected mask; result-test instructions and selected copy/release operands differ; no complete layout equivalence implied'}
