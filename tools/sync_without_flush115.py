@@ -400,6 +400,11 @@ def sync_without_flush(writer, use_fsync, sync_result=None,
     # the .cold cleanup checks the canary before _Unwind_Resume,
     # so a bad canary there is StackCheckFailed, not BadAlloc,
     # and a bad return canary still reports the sync that ran.
+    if new_throws not in (None, "not_supported", "prev_error"):
+        # Only the two documented allocation sites can throw;
+        # an unknown site name is a malformed case, not a
+        # successful allocation.
+        raise ValueError(f"unknown new_throws site: {new_throws!r}")
     effects = {"seen_error": writer["seen_error"],
                "effective": None, "sync_internal_called": False}
 
