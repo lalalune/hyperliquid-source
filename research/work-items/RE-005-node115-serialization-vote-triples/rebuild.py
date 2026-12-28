@@ -40,11 +40,11 @@ def sha(b):
 def build(inline=False):
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
-        extra = (HERE/'tuple.rs').read_text()
+        extra = (HERE/'tuple.rs').read_text(encoding="utf-8")
         if inline:
             signature = 'impl<A: Decode, B: Decode, C: Decode> Decode for (A, B, C) {'
             extra = extra.replace(signature, signature+'\n    #[inline]')
-        (out/'bincode_fork.rs').write_text(rpc['fork']()+'\n'+extra)
+        (out/'bincode_fork.rs').write_text(rpc['fork']()+'\n'+extra, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3',
                  '-Coverflow-checks=yes', '-Csymbol-mangling-version=v0']
         subprocess.run(flags+['--crate-type=rlib', '-Cembed-bitcode=yes', '-Ccodegen-units=1',
@@ -199,9 +199,9 @@ def main():
     if args.controls:
         controls(tgt, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
