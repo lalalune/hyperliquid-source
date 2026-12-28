@@ -10,8 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-vtable-closure"
-OPEN = set(("0x2a98d90 0x2a9e0f0 0x2a9fca0 0x2ad5980 0x2ad6560 0x2ae1360 0x4e4cbb0 0x5a34440 0x5a35f50 0x5a3ede0 0x5a579d0 "
-            "0x5a5c3f0 0x5a5c580 0x5a5c610 0x5a5e290 0x5a820d0 0x5a82670").split())
+OPEN = {"0x2ad5980", "0x2ad6560", "0x5a34440", "0x5a35f50", "0x5a5e290", "0x5a82670"}
+FALSE_STARTS = ("0x642fc98", "0x64332f8", "0x64aad98", "0x64aaeb8", "0x64ab5a8", "0x64b8410")
 
 
 def registry():
@@ -41,9 +41,18 @@ class NodeRuntimeVtableClosureTests(unittest.TestCase):
     def test_every_listed_vtable_rederives_from_the_elf(self):
         self.assertEqual(self.summary["vtables_listed_not_rederived"], [])
         listed = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
-        self.assertEqual(len(listed), 133)
-        self.assertEqual(self.summary["vtables"], 133)
-        self.assertEqual(self.summary["slots"], 195)
+        self.assertEqual(len(listed), 125)
+        self.assertEqual(self.summary["vtables"], 125)
+        self.assertEqual(self.summary["slots"], 190)
+
+    def test_formatter_slots_are_methods(self):
+        rows = {(r["vtable_va"], r["slot"]): r["target"] for r in self.slots}
+        for slot, method in zip(FALSE_STARTS, ("0x2453910", "0x2c7c740", "0x56569c0",
+                                             "0x564a710", "0x5431a50", "0x5a8a880"), strict=True):
+            self.assertNotIn((slot, "drop"), rows)
+            self.assertEqual(rows[hex(int(slot, 16) - 24), "0"], method)
+        self.assertEqual({rows[base, "drop"] for base in ("0x64aaea0", "0x64ab590", "0x64b83f8")},
+                         {"0x56309c0", "0x5643c60", "0x5a4b050"})
 
     def test_slot_targets_match_committed_list(self):
         committed = [(r["vtable_va"], r["slot"], r["target"])
@@ -67,11 +76,13 @@ class NodeRuntimeVtableClosureTests(unittest.TestCase):
         bad.mkdir(exist_ok=True)
         text = (PACKET / "vtables.tsv").read_text().replace(rows[0]["vtable_va"] + "\t",
                                                               hex(int(rows[0]["vtable_va"], 16) + 8) + "\t", 1)
+        for address, align in zip(FALSE_STARTS, (8, 8, 16, 1, 16, 8), strict=True):
+            text += f"{address}\t0\t{align}\t1\n"
         (bad / "vtables.tsv").write_text(text)
         r = subprocess.run([sys.executable, str(PACKET / "verify.py"), "--out", str(bad), "--list", str(bad / "vtables.tsv")],
                            check=True, cwd=ROOT, capture_output=True)
         got = json.loads((bad / "summary.json").read_text())
-        self.assertEqual(got["vtables_listed_not_rederived"], [hex(int(rows[0]["vtable_va"], 16) + 8)])
+        self.assertEqual(got["vtables_listed_not_rederived"], [hex(int(rows[0]["vtable_va"], 16) + 8), *FALSE_STARTS])
 
 
 if __name__ == "__main__":

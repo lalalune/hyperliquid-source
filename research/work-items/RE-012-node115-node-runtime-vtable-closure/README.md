@@ -1,63 +1,75 @@
-# RE-012: vtables that hold node-runtime code, and their slot targets
+# RE-012 #3927 runtime vtable boundaries and slot targets
 
-- Component: `node-runtime`. Issue: #3927.
-- Target: Linux x86-64 node #115, SHA-256
-  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-- Claim status: observation (vtable extents, sizes, alignments and slot targets read from the ELF; registry lookups).
-  No window, gate or denominator changes.
+Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The seed includes tables holding a first-party node-runtime window or a
+function counted in sets B or C of the [inventory](../RE-012-node115-node-runtime-function-inventory/).
+It reads the captured ELF as data.
 
-The identity gate asks for the component vtables as well as its functions. This packet lists every Rust vtable in
-`.data.rel.ro` that holds at least one first-party (no dependency tag) node-runtime window or one function that the
-[function inventory](../RE-012-node115-node-runtime-function-inventory/README.md) counts without a window (sets B and
-C), re-derives each from the ELF, and checks every slot target against the registry. [verify.py](verify.py) uses the
-vtable rule of [RE-001 foundation vtable closure](../RE-001-node115-foundation-vtable-closure/README.md) as it stood
-before its 2026-12-23 correction. Five rows here with size 0 and alignment above 1 (0x642fc98, 0x64332f8, 0x64aad98,
-0x64ab5a8, 0x64b8410) have the shape that correction removed there; they are **not yet checked** against the ELF. A
-relocated slot followed by two plain words (size below 1 MiB, power-of-two alignment up to 64) starts a vtable; method
-slots run while the next word is relocated, points at an `.eh_frame` function start and does not itself start a vtable.
+## Boundary correction
 
-## Result
+The previous parser blocked verification of the two NodeError tables.
+It assigned each formatter to the drop slot of a supposed zero-sized type.
+Five questionable starts were already recorded. The same problem at
+0x64aaeb8 passed the earlier size-zero, alignment-one check.
 
-| Measure | Count |
+[RIP-relative loads and compiler data](../RE-012-i3927-formatter-boundaries/)
+show two adjacent tables in each case. The method, null drop word of the
+next table, and its size can resemble a new header. The verifier uses the
+[foundation rule](../RE-001-node115-foundation-vtable-closure/) when headers
+exist 24 bytes before and eight bytes after the suspect word. Each row below
+has independent references to both bases.
+
+| Correct base | Misread start | Next base | Recovered drop | Method |
+| --- | --- | --- | --- | --- |
+| 0x642fc80 | 0x642fc98 | 0x642fca0 | none | 0x2453910 |
+| 0x64332e0 | 0x64332f8 | 0x6433300 | none | 0x2c7c740 |
+| 0x64aad80 | 0x64aad98 | 0x64aada0 | none | 0x56569c0 |
+| 0x64aaea0 | 0x64aaeb8 | 0x64aaec0 | 0x56309c0 | 0x564a710 |
+| 0x64ab590 | 0x64ab5a8 | 0x64ab5b0 | 0x5643c60 | 0x5431a50 |
+| 0x64b83f8 | 0x64b8410 | 0x64b8418 | 0x5a4b050 | 0x5a8a880 |
+
+## Current scope
+
+| Measure | Result |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 133 |
-| relocated slots | 195 (20 drop, 175 method) |
-| distinct slot targets | 109 |
-| slot targets without a registered window | 14 |
-| first-party node-runtime windows referenced from `.data.rel.ro` | 87, all inside a listed vtable |
-| inventory functions without a window referenced from `.data.rel.ro` | 10: 8 inside a listed vtable, 2 in tokio task vtables |
+| Tables re-derived | 125 |
+| Relocated slots | 190 (17 drop, 173 method) |
+| Distinct targets | 109 |
+| Targets missing a function window | 6 |
+| Tables with exact registered data extents and target hashes | 110 of 125 (3,904 of 4,384 bytes) |
+| First-party runtime targets referenced from .data.rel.ro | 88, all inside the listed tables |
+| Inventory targets without a window in .data.rel.ro | 8, including two Tokio task entries |
 
-Slot targets by registered component: node-runtime 173, node-runtime/rust-core 5, foundation/rust-core 3, unregistered
-14. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
-`0x564e0f0` (String, 28 vtables), `0x561fb30` (String, 14) and `0x56544b0` (u64, 8), registered as the argument
-validator closures of `node/src/hl_node.rs`.
+With the same registry the previous rule finds 187 slots. The corrected
+rule recovers three drops. The older snapshot had 133 tables and 195
+slots. Eight one-method tables now have action-wire owners. The three
+targets are 0x292c8b0 (0x6424c30, 0x6428508, 0x643c258), 0x46de3b0
+(0x6470898, 0x647f8e0, 0x6490310) and 0x53d6630 (0x64a4d20, 0x64ad050).
+These transfers do not count as new matches.
 
-## Boxed futures: state sizes
+Of the 190 slots, 169 are node-runtime, eight node-runtime/rust-core,
+six foundation/rust-core, one consensus/rust-core and six unregistered.
+The 79 zero-sized single-method tables and 24 three-method validator
+tables are counted separately. The most frequent targets are 0x564e0f0
+(28 slots), 0x561fb30 (14) and 0x56544b0 (8).
 
-Ten listed vtables have exactly one method and `align 8`; all but `0x64b87e0` have a drop slot. Nine methods are
-inventory functions without a window and eight drop slots are functions that RE-001 `owners.tsv.gz` proves to be
-drop slots (`sysroot:core`). The shape `[drop, size, align, poll]` is that of a `dyn Future` vtable, so the size word
-would be the size of the future the method polls (inference from the shape; that the method is `Future::poll` is not
-checked here). If so, rebuilds of these polls must produce futures of these sizes.
+## Six open methods
 
-| vtable | size | align | drop slot | method |
+The table shape alone cannot distinguish a future from a thread closure.
+The [thread launch census](../RE-012-i3927-thread-forever-census/) identifies
+0x64b87e0 as the time lock alerter and 0x64b8a00 as the slow ABCI state
+driver. The [gossip dispatch trace](../RE-012-i3927-gossip-dispatch/) follows
+the two 832-byte cases. All nonzero drop slots here are registered.
+
+| Table | Size | Alignment | Drop | Method without a window |
 | --- | ---: | ---: | --- | --- |
-| `0x6447230` | 640 | 8 | `0x2a98d90` | `0x2ae1360` |
-| `0x64478b8` | 832 | 8 | `0x2a9fca0` | `0x2ad6560` |
-| `0x64478d8` | 832 | 8 | `0x2a9e0f0` | `0x2ad5980` |
-| `0x649dc38` | 24 | 8 | `0x4e52300` (registered, foundation/rust-core) | `0x4e4cbb0` |
-| `0x64b8500` | 2,640 | 8 | `0x5a5c3f0` | `0x5a5e290` |
-| `0x64b87e0` | 24 | 8 | none (word 0) | `0x5a35f50` |
-| `0x64b8a00` | 184 | 8 | `0x5a579d0` | `0x5a34440` |
-| `0x64b8c40` | 264 | 8 | `0x5a3ede0` | `0x5a71040` (registered, node-runtime) |
-| `0x64b9188` | 96 | 8 | `0x5a5c580` | `0x5a820d0` |
-| `0x64b91a8` | 11,648 | 8 | `0x5a5c610` | `0x5a82670` |
-
-The 14 unregistered slot targets are the eight methods and the six drop slots `0x2a9e0f0`, `0x2a9fca0`,
-`0x5a3ede0`, `0x5a579d0`, `0x5a5c3f0` and `0x5a5c610`. Since the 2026-12-22 seed, the drop slots `0x2a98d90`
-(node115-fp-serve-future-drop-2a98d90, node-runtime/rust-core) and `0x5a5c580` (node115-core-future-arc-drop-5a5c580,
-foundation/rust-core) were registered, and on 2026-12-24 the method `0x2ae1360` (node115-unit-sweep-2ae1360, node-runtime). The drop slots are not in the node-runtime
-inventory (drop glue is filed under `sysroot:core`), but each must be compared before these vtables are closed.
+| 0x64478b8 | 832 | 8 | 0x2a9fca0 | 0x2ad6560 |
+| 0x64478d8 | 832 | 8 | 0x2a9e0f0 | 0x2ad5980 |
+| 0x64b8500 | 2,640 | 8 | 0x5a5c3f0 | 0x5a5e290 |
+| 0x64b87e0 | 24 | 8 | none | 0x5a35f50 |
+| 0x64b8a00 | 184 | 8 | 0x5a579d0 | 0x5a34440 |
+| 0x64b91a8 | 11,648 | 8 | 0x5a5c610 | 0x5a82670 |
 
 ## Tokio task vtables
 
@@ -74,30 +86,31 @@ plain words. That is the layout of tokio 1.53.1 `runtime::task::raw::Vtable` (`p
 Inference: these two functions are task `poll` entries (tokio `raw::poll::<T, S>` with the harness and, by their
 node/src Locations, the node-runtime future inlined). The trailer offset bounds the task cell of each.
 
-## Limits
+## Evidence
 
-- Only vtables of the `[drop, size, align, method...]` shape are found. Tokio task vtables are described only for the two
-  inventory functions above; other function-pointer tables are not listed.
-- The seed uses the current registry: node-runtime windows registered later inside other vtables appear only after
-  `verify.py --seed` is rerun.
-- No byte comparison is made here; slot targets are only looked up in the registry.
+Change types: non-ui
 
-## Reproduce
+Test results: Linux x86-64, 64d7a717b9a with the formatter comparisons.
+The verifier re-derived all listed tables. The negative control supplies
+all six misleading headers and one shifted start. The current seed checks
+first-party membership against the registry. Later ownership moves may
+change that population.
 
+Proof of change: [The old and corrected scans](boundary.log) use the same
+registry. The slot list records addresses and window membership. The
+data check requires the exact table extent and digest separately. Neither
+establishes equivalence of the full component. Other table shapes, such as
+Tokio task entries, remain outside the Rust trait table count.
+
+Runtime logs: [Boundary comparison and remaining gaps](boundary.log).
+[Earlier scans](offline.log) retain the original results, including the
+node-artifact ownership refresh after 13d4fcee0a.
+
+```sh
+P=research/work-items/RE-012-node115-node-runtime-vtable-closure
+out=$(mktemp -d)
+python3 -B "$P/verify.py" --seed --list "$out/vtables.tsv" --out "$out"
+python3 -B "$P/tables.py"
+python3 -B -m unittest tests.test_node_runtime_vtable_closure_115
+(cd "$P" && sha256sum -c MANIFEST.sha256)
 ```
-cd research/work-items/RE-012-node115-node-runtime-vtable-closure
-python3 verify.py --seed
-python3 verify.py
-python3 tables.py
-cd ../../..
-python3 tools/run_tests.py --only tests/test_node_runtime_vtable_closure_115.py
-```
-
-Reseeded after 13d4fcee0a (#3906, RE-001-node115-foundation-node-artifacts-owner) moved node_artifacts windows
-from foundation to node-runtime. Fourteen of the moved windows (0x1500a40, 0x1585010, 0x15a0290, 0x15b8ab0, 0x15b8ad0, 0x15b8af0, 0x15b8b10, 0x50d9080, 0x5616b50, 0x57d19b0, 0x5a2f290, 0x5a2f390, 0x5a2f430 and 0x5a2f4d0) are
-first-party node-runtime windows referenced from `.data.rel.ro` only through fifteen `size 0, align 1` one-method
-vtables (0x63fbe90, 0x63fbeb0, 0x63fbed0, 0x63fbef0, 0x63fbf10, 0x63fbf50, 0x63ff5d0, 0x649b8f8, 0x649b918, 0x649b958, 0x649b978, 0x649b998, 0x649b9b8, 0x64a0020 and 0x64a4548), which RE-001 foundation vtable closure listed until then. `verify.py --seed` adds exactly those fifteen; their slot targets are all registered, so the 17
-unregistered targets are unchanged.
-
-[offline.log](offline.log) holds these commands and their output. The test also shifts one listed vtable start by
-8 bytes and checks that the re-derivation rejects it.
