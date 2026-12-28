@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -248,7 +268,7 @@ def check_windows(image):
     rows = []
     for name, addr_text, expected_hex in WINDOWS:
         addr = int(addr_text, 16)
-        expected = bytes.fromhex(expected_hex)
+        expected = _fromhex_strict(expected_hex)
         actual = image.read(addr, len(expected))
         need(actual == expected, 'selected instruction bytes changed: ' + name)
         rows.append((name, hex(addr), hex(image.offset(addr, len(actual))), actual.hex()))
