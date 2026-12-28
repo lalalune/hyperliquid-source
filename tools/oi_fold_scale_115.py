@@ -1699,6 +1699,10 @@ def scale_spec(value, factor, constants, clamped):
             or type(constants) is not tuple or len(constants) != 3
             or any(type(item) is not float for item in constants)):
         raise ValueError("scale_spec requires an exact int value, float factor/constants and bool clamped")
+    # A NaN/inf factor or constant is not a scale the helper can apply: it
+    # folded through the clamp comparisons into a fabricated panic outcome.
+    if not math.isfinite(factor) or any(not math.isfinite(item) for item in constants):
+        raise ValueError("scale_spec requires finite factor/constants")
     if clamped and value > 0x028F5C28F5C28F5C:
         return value
     product = float(signed(value)) * factor
