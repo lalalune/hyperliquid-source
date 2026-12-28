@@ -814,7 +814,7 @@ def monotone_sort_route(values):
         return 'short', list(values)
     if all(a <= b for a, b in zip(values, values[1:])):
         return 'ascending', list(values)
-    if all(a > b for a, b in zip(values, values[1:])):
+    if all(a >= b for a, b in zip(values, values[1:])):
         return 'descending', list(reversed(values))
     return 'partition', None
 
