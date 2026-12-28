@@ -452,6 +452,11 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushrm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not rep and not repne
+            and window[pos] == 0x45):
+        pos += 1
+        reg, rm = modrm()
+        return finish("cmovne", ("r", reg), rm, w=width, cc=5)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1298,6 +1303,9 @@ class Machine:
                 value = self.get(row.b, 4)
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
+                self.put(row.a, width, self.get(row.b, width))
+        elif op == "cmovne":
+            if self.condition(row.cc):
                 self.put(row.a, width, self.get(row.b, width))
         else:
             self.step_vector(row, op)
