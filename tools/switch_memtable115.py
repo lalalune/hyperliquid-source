@@ -1015,8 +1015,9 @@ def switch_memtable(db, cfd, context, oracle, *, fail_at=None,
 
     # if (recycle_log_number != 0) log_recycle_files_.pop_front().
     if recycle_log_number != 0:
-        assert db["log_recycle_files"] and \
-            db["log_recycle_files"][0] == recycle_log_number
+        if not (db["log_recycle_files"] and \
+            db["log_recycle_files"][0] == recycle_log_number):
+            raise AssertionError
         db["log_recycle_files"].pop(0)
         effects.append("pop_front log_recycle_files_")
 
@@ -2307,7 +2308,8 @@ def _eh_frame_record(data, target):
             off = int(p[3], 16)
             size = int(p[4], 16)
             break
-    assert off is not None and eh_va is not None and size is not None
+    if not (off is not None and eh_va is not None and size is not None):
+        raise AssertionError
     i = 0
     while i + 4 <= size:
         length, = struct.unpack_from("<I", data, off + i)
