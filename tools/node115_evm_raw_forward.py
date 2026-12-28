@@ -620,7 +620,7 @@ def selector_layout(image):
 
 def tsv(path, headings, rows):
     with path.open('w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         w.writerow(headings)
         w.writerows(rows)
 
