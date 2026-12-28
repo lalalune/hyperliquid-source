@@ -134,7 +134,7 @@ def main():
     tgt = load_target()
     rp, bp = HERE / "records.json", HERE / "bodies.bin"
     if a.check:
-        rec = json.loads(rp.read_text())["records"][0]
+        rec = json.loads(rp.read_text(encoding="utf-8"))["records"][0]
         body = bp.read_bytes()
         check(sha(body) == rec["body_sha256"], "bodies.bin digest")
         rep = report(rec["compiled_symbol"], body, [{k: r[k] for k in ("offset", "width", "kind", "addend", "symbol")}
@@ -146,11 +146,11 @@ def main():
         name, body, rel = build(a.jemalloc_deps)
         rep = report(name, body, rel, tgt)
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + "\n")
+            rp.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
             bp.write_bytes(body)
             print("WROTE records.json bodies.bin")
         else:
-            check(json.loads(rp.read_text()) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
+            check(json.loads(rp.read_text(encoding="utf-8")) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
     r = rep["records"][0]
     for f in r["relocations"]:
         print(f"  reloc +{f['offset']} kind {f['kind']} {f['symbol'] or '(local)'} -> node field points at {f['target_field_destination']}")
