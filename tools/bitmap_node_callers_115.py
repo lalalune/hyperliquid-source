@@ -295,6 +295,8 @@ def dtor_actions(node):
     Returns a list of ("delete_array", ptr) / ("delete_sized", ptr, size)
     / ("vtable_call", slot, obj) actions."""
     actions = []
+    if node.inner is not None and type(node.inner) is not InnerNode:
+        raise ValueError("dtor_actions requires an exact InnerNode inner slot")
     if not _is_null_qword(node.inner):
         if not _is_null_qword(node.inner.bitmap):
             actions.append(("delete_array", "inner+0x08"))
