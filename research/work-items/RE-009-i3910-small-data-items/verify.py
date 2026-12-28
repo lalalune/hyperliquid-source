@@ -398,13 +398,13 @@ def main():
     if args.rebuild or args.write:
         built = rebuild(image, args.write or args.rebuild)
         if args.write:
-            (HERE / 'records.json').write_text(json.dumps(built, indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(built, indent=1) + '\n', encoding="utf-8")
             (HERE / 'compiled.bin').write_bytes(b''.join(bytes.fromhex(r['body'])
                                                          for r in built['strings'] + built['tables']))
-            (HERE / 'entries.json').write_text(json.dumps(entries(built), indent=1) + '\n')
-        require(built == json.loads((HERE / 'records.json').read_text()), 'the rebuild does not give records.json')
+            (HERE / 'entries.json').write_text(json.dumps(entries(built), indent=1) + '\n', encoding="utf-8")
+        require(built == json.loads((HERE / 'records.json').read_text(encoding="utf-8")), 'the rebuild does not give records.json')
         print('rebuilt records equal records.json')
-    records, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'compiled.bin').read_bytes()
+    records, blob = json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'compiled.bin').read_bytes()
     require(records['target_sha256'] == uc.SHA256, 'target')
     require(sum(r['size'] for r in records['strings'] + records['tables']) == len(blob), 'compiled.bin length')
     for row in records['strings']:
@@ -415,7 +415,7 @@ def main():
         check_table(image, row, blob[row['offset']:row['offset'] + row['size']])
         print(f"{row['address']:#x} {row['size']} B, {len(row['relocations'])} pointers equal, readers "
               + ' '.join(f"{r['window']:#x}" for r in row['readers']))
-    require(entries(records) == json.loads((HERE / 'entries.json').read_text()), 'entries.json is not records.json')
+    require(entries(records) == json.loads((HERE / 'entries.json').read_text(encoding="utf-8")), 'entries.json is not records.json')
     tool(image, records, blob)
     if args.self_test:
         controls(image, records, blob)
