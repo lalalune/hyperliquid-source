@@ -777,6 +777,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if self.of is None and code >> 1 in (0, 6, 7):
+            raise Halt("condition reads OF left undefined by a multi-bit shift")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1015,6 +1017,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     elif op == "shr":
                         self.of = bool(value & SIGN[width])
+                else:
+                    self.of = None  # OF is undefined for a multi-bit shift
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op in ("movx", "movaps"):
             if op == "movaps":
