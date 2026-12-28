@@ -23,7 +23,7 @@ import bindings as b
 c = b.c
 start, end = 0x23ce3e0, 0x23d05fa
 lookup, release, slot = 0x2a8b370, 0x4487db0, 0x64e5a48
-records = json.loads((src/"bindings.json").read_text())["bindings"]
+records = json.loads((src/"bindings.json").read_text(encoding="utf-8"))["bindings"]
 house = records["fdes"][hex(lookup)]
 c.RUSTC += ["--target", "x86_64-unknown-linux-gnu"]
 
@@ -46,20 +46,20 @@ def build(work):
     assert old["cancel_perp"][0] == (src/"bodies.bin").read_bytes()[:8485]
     b.prepare(work, {"groups": []})  # no tests linked
     path = work/c.SOURCE/"lib.rs"
-    base = path.read_text()
+    base = path.read_text(encoding="utf-8")
     edit = b.substitution
     saved = edit(base, "let (core, original)", "let (core, original, saved)")
     saved = edit(saved, "(t.into_core(), 0)", "(t.into_core(), 0, false)")
     saved = edit(saved, "else { o.original })", "else { o.original }, side)")
     a = saved.index("if !SPOT && is_rest")
     z = saved.index("        true", a)
-    saved = saved[:a] + (here/"release.rs").read_text() + saved[z:]
+    saved = saved[:a] + (here/"release.rs").read_text(encoding="utf-8") + saved[z:]
     late = edit(saved, "user, saved,", "user, core.side,")
     flags = options["flags"]
     print("rustc", *c.RUSTC[1:], str(c.SOURCE/"lib.rs"), *flags,
           "-Awarnings -L dependency=DEPS --extern indexmap=DEPS/libindexmap.rlib --out-dir OUT")
     for label, code in (("baseline", base), ("late", late), ("saved", saved)):
-        path.write_text(code)
+        path.write_text(code, encoding="utf-8")
         out = work/label
         out.mkdir()
         compile_one([*c.RUSTC, str(c.SOURCE/"lib.rs"), *flags, "-Awarnings",
