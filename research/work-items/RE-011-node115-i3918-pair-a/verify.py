@@ -252,7 +252,7 @@ assert [i[0] for i in decode(gate, 0) if i[2] == "ret"] == [62, 65, 126]
 with tempfile.TemporaryDirectory(dir=WORK) as path:
     d = Path(path)
     (d/"layout.rs").write_bytes((P/"layout.rs").read_bytes())
-    (d/"gate.rs").write_text((P/"gate.rs").read_text().replace("key == &(*map.rows).key", "&(*map.rows).key == key"))
+    (d/"gate.rs").write_text((P/"gate.rs").read_text(encoding="utf-8").replace("key == &(*map.rows).key", "&(*map.rows).key == key"), encoding="utf-8")
     subprocess.run(["rustc","+1.95.0","--edition=2024","-Ccodegen-units=1","-O",
                     "-Crelocation-model=static","--crate-type=lib","--emit=obj","gate.rs"], cwd=d,check=True)
     subprocess.run(["objcopy","-O","binary","-j",".text.contains_user","gate.o","reverse.bin"],cwd=d,check=True)
