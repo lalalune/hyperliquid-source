@@ -11,7 +11,7 @@ from fde_extents import eh_frame_records
 RECORD = sys.argv[1:] == ['--record']
 assert not sys.argv[1:] or RECORD
 if not RECORD and (P/'MANIFEST.sha256').exists():
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split('  ', 1)
         assert hashlib.sha256((P/name).read_bytes()).hexdigest() == digest, name
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -117,13 +117,13 @@ observations={'target':DIGEST,'fdes':list(fs.values()),'selector_calls':selector
  'dependency_body_revalidated':{'start':'0x1cf4750','bytes':1713,'sha256':sha(linked)}}
 def savecheck(name,value):
     text=json.dumps(value,indent=2,sort_keys=True)+'\n'
-    if RECORD: (P/name).write_text(text)
-    else: assert (P/name).read_text()==text, name
+    if RECORD: (P/name).write_text(text, encoding="utf-8")
+    else: assert (P/name).read_text(encoding="utf-8")==text, name
 savecheck('observations.json',observations)
 if RECORD:
     chosen=collector+[ins[a] for a in sorted(anchors) if not 0x22bdb00<=a<0x22bdf99]
-    (P/'raw.txt').write_text('\n'.join(f'{i.address:08x}  {i.bytes.hex():30} {i.mnemonic} {i.op_str}' for i in chosen)+'\n')
-    (P/'raw.txt').write_text('\n'.join(line.rstrip() for line in (P/'raw.txt').read_text().splitlines())+'\n')
+    (P/'raw.txt').write_text('\n'.join(f'{i.address:08x}  {i.bytes.hex():30} {i.mnemonic} {i.op_str}' for i in chosen)+'\n', encoding="utf-8")
+    (P/'raw.txt').write_text('\n'.join(line.rstrip() for line in (P/'raw.txt').read_text(encoding="utf-8").splitlines())+'\n', encoding="utf-8")
 work=ROOT/'work/worker41-key-collector'; work.mkdir(parents=True,exist_ok=True)
 def run(args, expected=0):
     r=subprocess.run(args,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=90)
@@ -149,12 +149,12 @@ with tempfile.TemporaryDirectory(dir=work) as tmp:
     comparison={'rustc':version,'two_objects_identical':True,'object_sha256':sha(objects[0]),'source_length':len(body),'source_sha256':sha(body),'target_length':1177,'target_sha256':sha(at(0x22bdb00,1177)),'comparison':'extent-mismatch' if len(body)!=1177 else 'equal-extent-unmatched','masks':[],'relocations':reloc}
     savecheck('comparison.json',comparison)
     if RECORD:
-        (P/'source-disassembly.txt').write_text(run(['objdump','-dr','-Mintel','--disassemble=collect_keys',str(t/'a/model.o')]).replace(str(t/'a/model.o'),'model.o'))
-        (P/'source-disassembly.txt').write_text('\n'.join(line.rstrip() for line in (P/'source-disassembly.txt').read_text().splitlines())+'\n')
+        (P/'source-disassembly.txt').write_text(run(['objdump','-dr','-Mintel','--disassemble=collect_keys',str(t/'a/model.o')]).replace(str(t/'a/model.o'),'model.o'), encoding="utf-8")
+        (P/'source-disassembly.txt').write_text('\n'.join(line.rstrip() for line in (P/'source-disassembly.txt').read_text(encoding="utf-8").splitlines())+'\n', encoding="utf-8")
     test=t/'test'
     run(['rustc','--edition=2024','--test',str(P/'model.rs'),'-o',str(test)])
     print(run([str(test),'--test-threads=1']).strip())
-    text=(P/'model.rs').read_text()
+    text=(P/'model.rs').read_text(encoding="utf-8")
     mutants={
       'missing-second-span':('self.words.swap(1, 3);','return None; // self.words.swap(1, 3);'),
       'truncate-last-byte':('Some(unsafe { p.read_unaligned() })','Some({ let mut k = unsafe { p.read_unaligned() }; k[19] = 0; k })'),
@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory(dir=work) as tmp:
     }
     for name,(old,new) in mutants.items():
         assert text.count(old)==1
-        source=t/(name+'.rs'); source.write_text(text.replace(old,new)); exe=t/name
+        source=t/(name+'.rs'); source.write_text(text.replace(old,new), encoding="utf-8"); exe=t/name
         run(['rustc','--edition=2024','--test',str(source),'-o',str(exe)])
         log=run([str(exe),'--test-threads=1'],101)
         assert 'assertion `left == right` failed' in log
