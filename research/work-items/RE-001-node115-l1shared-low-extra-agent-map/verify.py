@@ -182,7 +182,7 @@ def main():
     path = HERE / "records.json"
     if args.write:
         binary.write_bytes(body)
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     else:
         require(binary.read_bytes() == body, "compiled body drift")
         require(json.loads(path.read_bytes()) == result, "record drift")
