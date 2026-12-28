@@ -15,6 +15,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-guarded-word-equality'
@@ -78,7 +98,7 @@ FIXED = {
     '0f94c0': ('sete', 'al'),
     'c3': ('ret', ''),
 }
-FIXED = {bytes.fromhex(k): v for k, v in FIXED.items()}
+FIXED = {_fromhex_strict(k): v for k, v in FIXED.items()}
 MEMORY = {
     bytes.fromhex('488b47'): ('mov', 'rax', 'rdi', 64, False),
     bytes.fromhex('4c8b46'): ('mov', 'r8', 'rsi', 64, False),
@@ -374,8 +394,8 @@ def analyze(data):
     require(overlapping == [{'fde': FDE_VA, 'cie': CIE_VA, 'start': START, 'end': END, 'lsda': None}],
             'Leaf FDE ownership mismatch')
     frame = frame_record(data, secs, overlapping[0], cies)
-    bind_fde(bytes.fromhex(frame['fde_record']['bytes']), FDE_VA,
-             bytes.fromhex(frame['cie_record']['bytes']))
+    bind_fde(_fromhex_strict(frame['fde_record']['bytes']), FDE_VA,
+             _fromhex_strict(frame['cie_record']['bytes']))
     body = bytes_at(data, secs, START, END - START)
     instructions = bind_body(body)
     previous_end = max(f['end'] for f in fdes if f['end'] <= START)
