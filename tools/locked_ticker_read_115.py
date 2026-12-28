@@ -555,18 +555,28 @@ class Statistics:
             raise ValueError("shard_bits must be an exact int")
         return 1 << (bits & 63)
 
+    def _seed_shard(self, shard):
+        shards = _field(self, "shards", "statistics")
+        # A shard index names one of the flat shards: a
+        # negative index wrapped through Python indexing and
+        # seeded the last shard, and a past-the-end index
+        # crashed raw, instead of refusing.
+        if type(shard) is not int or not 0 <= shard < len(shards):
+            raise ValueError("shard index out of range")
+        return shards[shard]
+
     def set_ticker(self, shard, index, value):
-        if type(shard) is not int or type(index) is not int or type(value) is not int:
+        if type(index) is not int or type(value) is not int:
             raise ValueError('set_ticker requires exact int shard/index/value')
         """Seed a shard counter (test/setup helper)."""
-        _field(self, "shards", "statistics")[shard]["counters"][
+        self._seed_shard(shard)["counters"][
             index & MASK64] = value & MASK64
 
     def set_histogram(self, shard, hist_id, histogram):
-        if type(shard) is not int or type(hist_id) is not int:
+        if type(hist_id) is not int:
             raise ValueError('set_histogram requires exact int shard/hist_id')
         """Seed a shard histogram record (test/setup helper)."""
-        _field(self, "shards", "statistics")[shard]["histograms"][
+        self._seed_shard(shard)["histograms"][
             hist_id & 0xFFFFFFFF] = histogram
 
     def _lock(self, routine):
