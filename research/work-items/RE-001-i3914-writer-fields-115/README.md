@@ -146,3 +146,52 @@ CARGO_BUILD_JOBS=3 bash "$p/context_build.sh" "$d"
 python3 -B "$p/context.py" "$d"
 python3 -B "$p/streams.py" "$d"
 ```
+
+## TT settings inside the shared vote tracker
+
+The [tracker replay](../RE-001-i3914-tracker-oracle-115/) reaches the
+899-byte writer at 0x46b4230. The [first probe](../RE-001-i3914-oracle-pretty-46b4230/)
+used local helpers. The [action-wire placement](../RE-010-i3912-oracle-pretty-115/)
+already covers this address. Can real serde_json helpers produce those same
+instructions, including the source locations, escapes and nested calls?
+
+[oracle.rs](oracle.rs) uses serde_json 1.0.152 with raw_value, a Vec writer
+and PrettyFormatter. The comparison uses the Context build and lockfile above.
+The former Context-only extractor selected an 812-byte symbol and checked a
+specific nonce mismatch. Its oracle case selects the 899-byte writer and
+requires every visited body to match. The default still checks both Context
+roots and both timestamp differences.
+
+* Explicitly retaining the initial compound discriminant gives the two
+  zero comparisons after n and k. Testing the Map variant directly gave
+  equivalent comparisons with 1 and inverted branches, four different bytes.
+  Returning Result from the bool helper also retains the two-byte success
+  return. These are source choices for this reconstruction.
+* The parent has 799/899 raw positions equal and 795/795 outside 26 compiler
+  relocation fields. Its five keys, unreachable message and both source
+  locations agree, including ser.rs lines 664 and 2022. The 18 call operands
+  reach ten distinct matching Rust bodies. They include string escaping
+  at 0x46708b0 and both numeric and boolean entries at 0x466e880 and 0x4651d20.
+* Through three levels, 23 complete functions agree on extent, 4,177/4,177
+  fixed bytes and decoded unwind records including LSDA sites and filters.
+  Raw equality is 4,203/4,653. [oracle.tsv](oracle.tsv) lists the expanded
+  edges. The four final bodies have no further operand checks. Imported
+  functions and allocator addresses stop the walk. The comparison uses
+  observed node destinations and remapped vendor paths. It does not recover
+  the node link layout or justify another registry entry.
+* [oracle_vectors.rs](oracle_vectors.rs) compares the outlined writer to
+  derived Serialize. [oracle.py](oracle.py) checks all 144 results against
+  interpreted #115 instructions with only memcpy hooked. The cases include
+  all four mode states, absent and maximal integers, empty strings, quotes,
+  a backslash, control characters, UTF-8 and both nullable flags. Changing
+  the source column or the first byte of the boolean helper fails comparison.
+  The bounds checks cover the preallocated success path only.
+
+~~~sh
+p=research/work-items/RE-001-i3914-writer-fields-115
+d=$(mktemp -d work/oracle.XXXXXXXX)
+bash "$p/context_build.sh" "$d" oracle
+python3 -B "$p/oracle.py" "$d"
+python3 -B "$p/oracle.py" | diff - "$p/oracle.log"
+python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
+~~~

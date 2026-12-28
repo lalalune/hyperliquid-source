@@ -17,14 +17,14 @@ ALLOC = {'_rjem_malloc': 0x6355830, '_rjem_rallocx': 0x635a790, '_rjem_realloc':
          '_rjem_mallocx': 0x63577f0, '_rjem_sdallocx': 0x635de30}
 
 
-def extract(directory):
-    defs = C['Definitions'](directory, 'ctx')
-    files = sorted((directory/'ctx.objects').glob('*.o'))
+def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Context$'):
+    defs = C['Definitions'](directory, tag)
+    files = sorted((directory/(tag+'.objects')).glob('*.o'))
     built = R['Built']([(p.name, p.read_bytes()) for p in files])
     raw = {o.data: o for o, _, _ in defs.positions}
     loc = {(raw[o.data], s[3], s[4], s[5]): (o, s) for o in built.objs if o.data in raw for _, s in o.funcs}
     entry, = [(*p, n) for p, (n, names) in defs.positions.items()
-              if n == 812 and 'wave4_census..Context$' in names[0]]
+              if n == size and name_fragment in names[0]]
     records, seen, todo = {}, {}, [(entry, 0)]
     for pos, depth in todo:
         if pos in seen:
@@ -58,14 +58,15 @@ def extract(directory):
     return dict(target=uc.SHA256, functions=records)
 
 
-def check(doc, nd, t):
+def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
     functions = doc['functions']
     require(doc['target'] == uc.SHA256, 'target')
-    require(C['compare'](t, 0x421d730, functions['0']) == ('body', [556]), 'nonce argument control')
+    if roots == ROOTS:
+        require(C['compare'](t, 0x421d730, functions['0']) == ('body', [556]), 'nonce argument control')
     reached, mismatch = {}, set()
     stats = Counter()
     table = ['caller\toffset\tvia\tdestination\tsource']
-    todo = [('0', a) for a in ROOTS]
+    todo = [('0', a) for a in roots]
     for key, a in todo:
         h = functions[key]
         if a in reached:
@@ -74,7 +75,7 @@ def check(doc, nd, t):
         reached[a] = key
         code = bytes.fromhex(h['code'])
         state, delta = C['compare'](t, a, h)
-        if a in COLLECT:
+        if a in collect:
             require(state == 'extent' and len(code) == 306 and t.fdes[a]['end'] == a+316 and
                     h['symbol'].endswith('11collect_str'), 'collect mismatch')
             mismatch.add(a)
@@ -116,15 +117,16 @@ def check(doc, nd, t):
                     role = symbol
                     todo.append((next_key, dest))
                     stats['calls'] += 1
-                    if a in ROOTS:
+                    if a in roots:
                         stats['root calls'] += 1
             table.append('\t'.join([hex(a), str(off), hex(addr), hex(dest) if isinstance(dest, int) else dest, role]))
-    require(set(reached.values()) == functions.keys() and mismatch == set(COLLECT), 'reachability')
+    require(set(reached.values()) == functions.keys() and mismatch == set(collect), 'reachability')
     print('node #115', uc.SHA256)
     print('Rust records', len(functions), 'node addresses', len(reached), 'matching', len(reached)-len(mismatch))
     print(dict(sorted(stats.items())))
-    print('306 vs 316 bytes', *map(hex, sorted(mismatch)))
-    print('other nonce convention at 0x421d730 rejected at +556')
+    if roots == ROOTS:
+        print('306 vs 316 bytes', *map(hex, sorted(mismatch)))
+        print('other nonce convention at 0x421d730 rejected at +556')
     return '\n'.join(table)+'\n'
 
 
