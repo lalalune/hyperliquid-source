@@ -108,7 +108,18 @@ def callback(obj, amount, on_170, delegate):
         # delegate cannot leave on_170 already called.
         _callee(on_170, "on_170")
         _callee(delegate, "delegate")
-        on_170(obj)
+        try:
+            on_170(obj)
+        except BaseException:
+            # Every path ends with the delegate tail call, even
+            # when on_170 throws; keep the original exception.
+            try:
+                delegate(obj)
+            except BaseException:
+                pass
+            raise
+        delegate(obj)
+        return
     elif not _is_null_ptr(_field(obj, "first"), "first"):
         # Delegate is checked before the subtract, so a refused
         # delegate cannot leave field10 already decremented.
