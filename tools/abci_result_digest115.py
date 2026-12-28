@@ -14,6 +14,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -218,7 +243,7 @@ def require(data, secs, va, expected, executable=True):
         raise ValueError('require requires exact bytes data, int va, canonical hex str expected and bool executable')
     expected = bytes.fromhex(expected)
     if get(data, secs, va, len(expected), executable) != expected:
-        raise ValueError('fixed instruction mismatch at ' + hex(va))
+        raise ValueError('fixed instruction mismatch at ' + _hex_strict(va))
     return expected
 
 
@@ -228,7 +253,7 @@ def validate_windows(data, secs):
         raw = get(data, secs, start, end - start, True)
         if hashlib.sha256(raw).hexdigest() != expected_hash:
             raise ValueError('window mismatch: ' + name)
-        rows.append([name, scope, hex(start), hex(end), hex(map_range(secs, start, len(raw), True)),
+        rows.append([name, scope, _hex_strict(start), _hex_strict(end), _hex_strict(map_range(secs, start, len(raw), True)),
                      len(raw), expected_hash, raw.hex()])
     return rows
 
@@ -280,9 +305,9 @@ def function_records(data, secs, indices, fdes):
         raw = get(data, secs, start, end - start, True)
         if hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError('function extent hash mismatch: ' + role)
-        rows.append([role, hex(start), hex(end), hex(map_range(secs, start, len(raw), True)),
-                     len(raw), hex(f['fde']), hex(f['cie']),
-                     hex(f['lsda']) if f['lsda'] is not None else '', table[start]['index'],
+        rows.append([role, _hex_strict(start), _hex_strict(end), _hex_strict(map_range(secs, start, len(raw), True)),
+                     len(raw), _hex_strict(f['fde']), _hex_strict(f['cie']),
+                     _hex_strict(f['lsda']) if f['lsda'] is not None else '', table[start]['index'],
                      expected, raw.hex()])
     return rows
 
@@ -319,8 +344,8 @@ def transfer_records(data, secs, relocations):
         if target != expected:
             raise ValueError('transfer target mismatch: ' + label)
         resolved = relocations[target]['addend'] if kind == 'ff15' else None
-        rows.append([label, scope, hex(site), hex(map_range(secs, site, len(raw), True)),
-                     raw.hex(), kind, hex(target), hex(resolved) if resolved is not None else ''])
+        rows.append([label, scope, _hex_strict(site), _hex_strict(map_range(secs, site, len(raw), True)),
+                     raw.hex(), kind, _hex_strict(target), _hex_strict(resolved) if resolved is not None else ''])
     return rows
 
 
@@ -330,8 +355,8 @@ def branch_records(data, secs):
         target, raw = branch_target(data, secs, site, opcode)
         if target != expected:
             raise ValueError('branch target mismatch: ' + label)
-        rows.append([label, scope, hex(site), hex(map_range(secs, site, len(raw), True)),
-                     raw.hex(), hex(target)])
+        rows.append([label, scope, _hex_strict(site), _hex_strict(map_range(secs, site, len(raw), True)),
+                     raw.hex(), _hex_strict(target)])
     return rows
 
 
@@ -349,9 +374,9 @@ def location_record(data, secs, relocs):
     if ref[:3] != b'\x48\x8d\x15' or 0x3c13536 + struct.unpack_from('<i', ref, 3)[0] != va:
         raise ValueError('Location reference mismatch')
     cmp_bytes = require(data, secs, 0x3c1353b, '4883f801')
-    return {'location_va': hex(va), 'file_offset': hex(map_range(secs, va, 24)),
+    return {'location_va': _hex_strict(va), 'file_offset': _hex_strict(map_range(secs, va, 24)),
             'path_suffix': suffix.decode('ascii'), 'path_length': length,
-            'line': line, 'column': column, 'path_va': hex(path_ptr),
+            'line': line, 'column': column, 'path_va': _hex_strict(path_ptr),
             'reference_va': hex(0x3c1352f), 'reference_bytes': ref.hex(),
             'comparison_va': hex(0x3c1353b), 'comparison_bytes': cmp_bytes.hex(),
             'scope': 'context only; no ownership of the historical loader call or slot'}
@@ -460,8 +485,8 @@ def facts(data, secs):
         },
         'period_predicate': {
             'input': 'outer block result +0x18; conditional prior source is expanded state +0x28',
-            'multiplier': hex(m), 'unsigned_limit': hex(lim), 'period': period,
-            'branch_target': hex(branch_target(data, secs, 0x5a6ec82, '76')[0]),
+            'multiplier': _hex_strict(m), 'unsigned_limit': _hex_strict(lim), 'period': period,
+            'branch_target': _hex_strict(branch_target(data, secs, 0x5a6ec82, '76')[0]),
         },
         'height_handoff': {
             'owner_state_slot_offset': struct.unpack_from('<I', owner, 3)[0],
@@ -483,7 +508,7 @@ def facts(data, secs):
             'identifier_input_bytes': struct.unpack_from('<I', formatter, 11)[0],
             'identifier_rendered_bytes': struct.unpack_from('<I', formatter, 6)[0],
             'identifier_prefix_hex': prefix.hex(), 'identifier_alphabet': alphabet.decode('ascii'),
-            'identifier_alphabet_va': hex(alphabet_va), 'string8_marker': string_marker,
+            'identifier_alphabet_va': _hex_strict(alphabet_va), 'string8_marker': string_marker,
             'nested_pointer_offset': nested[4], 'nested_count_offset': nested[9],
             'nested_row_stride': 1 << nested_shift[3],
             'array_small_limit_exclusive': threshold_small,
@@ -491,7 +516,7 @@ def facts(data, secs):
             'array_small_base': array_small, 'array16_marker': array16, 'array32_marker': array32,
             'response_optional_user_offset': user_tag[3], 'response_user_present_value': user_tag[4],
             'response_absent_user_marker': nil[3],
-            'success_word': hex(struct.unpack_from('<Q', sentinel, 2)[0]),
+            'success_word': _hex_strict(struct.unpack_from('<Q', sentinel, 2)[0]),
             'empty_outer_array_preimage_hex': bytes([array_small]).hex(),
             'limitations': 'Selected normal paths and sizes fitting u32; nested result payload is not recovered.',
         },
@@ -499,8 +524,8 @@ def facts(data, secs):
             'rate_bytes': struct.unpack_from('<I', rate, 8)[0],
             'domain_byte': struct.unpack_from('<H', pad, 8)[0] & 0xff,
             'output_bytes': struct.unpack_from('<I', out_len, 1)[0],
-            'round_constant_table_va': hex(rounds_va),
-            'round_constant_file_offset': hex(map_range(secs, rounds_va, round_bytes)),
+            'round_constant_table_va': _hex_strict(rounds_va),
+            'round_constant_file_offset': _hex_strict(map_range(secs, rounds_va, round_bytes)),
             'round_constant_count': len(rounds), 'round_constant_stride': round_stride,
             'permutation_identification': 'Keccak-f[1600] is an inference from selected bytes; full instruction equivalence is not established.',
         },
@@ -584,7 +609,7 @@ def literal_records(data, secs):
         actual = get(data, secs, va, length)
         if actual != expected:
             raise ValueError('literal mismatch: ' + label)
-        rows.append([label, hex(ref_va), hex(va), hex(map_range(secs, va, length)), length, actual.hex()])
+        rows.append([label, _hex_strict(ref_va), _hex_strict(va), _hex_strict(map_range(secs, va, length)), length, actual.hex()])
     return rows
 
 
@@ -639,9 +664,9 @@ def analyze(data):
     loc = location_record(data, secs, relocations)
     derived, rounds, rounds_va = facts(data, secs)
     literals = literal_records(data, secs)
-    relrows = [[hex(k), hex(v['offset']), 'R_X86_64_RELATIVE', hex(v['addend']), 'context']
+    relrows = [[_hex_strict(k), _hex_strict(v['offset']), 'R_X86_64_RELATIVE', _hex_strict(v['addend']), 'context']
                for k, v in sorted(relocations.items())]
-    roundrows = [[i, hex(rounds_va + 8 * i), hex(map_range(secs, rounds_va + 8 * i, 8)),
+    roundrows = [[i, _hex_strict(rounds_va + 8 * i), _hex_strict(map_range(secs, rounds_va + 8 * i, 8)),
                   f'{value:016x}'] for i, value in enumerate(rounds)]
     report = {
         'target_release': '115', 'binary_sha256': DIGEST,
