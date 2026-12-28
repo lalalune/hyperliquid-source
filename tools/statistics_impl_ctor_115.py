@@ -149,6 +149,8 @@ def shared_init_writes(min_ptr, bucket_count_value):
     zeroes the first qword of each bucket at rec+0x30 + i*0x28.
     """
     bucket_count_value = _exact(bucket_count_value, "bucket count")
+    if not bucket_array_fits(bucket_count_value):
+        raise ValueError("bucket array would overwrite the record mutex")
     writes = [
         (0x08, _exact(min_ptr, "min pointer")),
         (0x10, 0),
