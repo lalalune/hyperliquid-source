@@ -229,6 +229,8 @@ def model_number(env, data, idx, positive, k, mut=frozenset()):
     data = _exact_data(data)
     idx = _exact_index(idx)
     positive = _exact_int("positive", positive)
+    if positive not in (0, 1):
+        raise ToolError("case positive must be 0 or 1")
     n = len(data)
     if idx >= n:
         code = k["number_eof_code"] + (1 if "eof_code" in mut else 0)
