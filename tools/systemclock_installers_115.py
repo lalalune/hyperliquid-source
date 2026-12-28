@@ -336,15 +336,24 @@ class EmulatedClock(Wrapper):
         obj.size = EMULATED_SIZE
         obj.options.append("", "this+0x20", 0x6504B80)
         obj.vtable = EMULATED_VTABLE  # then the emulated vtable
-        _out, value_out = get_current_time(0x4FB647D0)
-        obj.seeded = value_out  # +0x30
-        obj.offset40 = 0  # +0x40, zeroed by the ctor
-        # 0x60293ee movzbl %bpl,%eax; 0x60293f4 mov %cl,%ah; 0x602940f
-        # mov %ax,0x48(%rbx): only the low byte of mode is stored.
-        obj.mode = mode & 0xFF
-        obj.mode_dup = mode & 0xFF  # +0x48 and +0x49
-        obj.options.append("", "this", 0x6505960)
-        obj.options.append("", "this", 0x6505920)
+        try:
+            _out, value_out = get_current_time(0x4FB647D0)
+            obj.seeded = value_out  # +0x30
+            obj.offset40 = 0  # +0x40, zeroed by the ctor
+            # 0x60293ee movzbl %bpl,%eax; 0x60293f4 mov %cl,%ah; 0x602940f
+            # mov %ax,0x48(%rbx): only the low byte of mode is stored.
+            obj.mode = mode & 0xFF
+            obj.mode_dup = mode & 0xFF  # +0x48 and +0x49
+            obj.options.append("", "this", 0x6505960)
+            obj.options.append("", "this", 0x6505920)
+        except BaseException:
+            # Landing pad 0x602934c: partial construction releases
+            # the wrapped-clock copy taken above, so a raising
+            # slot-24 callee does not leak the bumped use count.
+            if not _is_null_qword(obj.wrapped):
+                obj.wrapped.release()
+                obj.wrapped = None
+            raise
         return obj
 
     def dtor_d2(self):
