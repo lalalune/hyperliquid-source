@@ -695,6 +695,10 @@ def solidity_type(tag, payload):
     if tag == TAG_BASE + 3:
         if type(payload) is not int:
             raise Reject('type payload is not an exact integer')
+        if not 8 <= payload <= 256 or payload % 8:
+            # Solidity widths are uint8..uint256 step 8: uint7
+            # and uint264 name types no signer can produce.
+            raise Reject('uint width is not a Solidity width')
         return 'uint%d' % payload
     if tag == TAG_BASE + 4:
         return 'bool'
@@ -703,6 +707,8 @@ def solidity_type(tag, payload):
     if tag == TAG_BASE + 7:
         if type(payload) is not int:
             raise Reject('type payload is not an exact integer')
+        if not 1 <= payload <= 32:
+            raise Reject('bytes width is not a Solidity width')
         return 'bytes%d' % payload
     raise Reject('unmapped type word %#x' % tag)
 
