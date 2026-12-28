@@ -35,6 +35,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -170,13 +195,13 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'callers': {hex(k): [hex(v) for v in vs] for k, vs in CALLERS.items()},
+        'callers': {_hex_strict(k): [_hex_strict(v) for v in vs] for k, vs in CALLERS.items()},
         'wrapper_0x59ec200': {
             'argument': '0x58-byte value copied from rdx; +0x50 is the engine value (r13); box = [r13+0x450]',
             'guard_call': hex(0x59ec2a8) + ' -> 0x56185e0 with the first 0x28 bytes and +0x20',
             'visor_write': 'only when result byte +0xf8 (rsp+0x3b8) != 0; then 0x5942b40 (visor_abci_state)',
             'freeze_file': 'box +0x10e8 == 1 and +0x10f0 == height (+0x28): decimal height via slot %s (cell %s) '
-                           'and writer slot %s (%s)' % (hex(FREEZE_SLOT), hex(FREEZE_CELL), hex(WRITER_SLOT), hex(WRITER)),
+                           'and writer slot %s (%s)' % (_hex_strict(FREEZE_SLOT), _hex_strict(FREEZE_CELL), _hex_strict(WRITER_SLOT), _hex_strict(WRITER)),
             'freeze_below_height': 'jb 0x59ed3db -> panic %r at l1/src/exchange/exchange.rs:607:17'
                                    % STRINGS[0x929b14].decode(),
         },
