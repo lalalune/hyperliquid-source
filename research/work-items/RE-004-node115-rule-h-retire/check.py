@@ -45,7 +45,7 @@ def extents():
             ext[w["id"]] = (w["start"], w["end"])
     ret = HERE / "retired.json"
     if ret.is_file():
-        for r in json.loads(ret.read_text())["retired"]:
+        for r in json.loads(ret.read_text(encoding="utf-8"))["retired"]:
             ext.setdefault(r["id"], (r["start"], r["end"]))
     return ext
 
@@ -181,7 +181,7 @@ class Cmp:
 
 def main():
     c = Cmp()
-    rows = json.loads((HERE / "pairs.json").read_text())["pairs"]
+    rows = json.loads((HERE / "pairs.json").read_text(encoding="utf-8"))["pairs"]
     ext = extents()
     res = []
     for x in sorted(rows, key=lambda r: r["id"]):
@@ -211,7 +211,7 @@ def main():
     totd = sum(r["bytes"] for r in n)
     print(f"depth {DEPTH} windows {len(res)} bytes {tot} different {len(n)} bytes_different {totd}")
     if "--json" in sys.argv:
-        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps({"depth": DEPTH, "windows": res}, indent=1) + "\n")
+        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps({"depth": DEPTH, "windows": res}, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
