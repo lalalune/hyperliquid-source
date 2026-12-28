@@ -24,6 +24,37 @@ import json
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -798,7 +829,7 @@ def generate(out):
     for (fam, op), h in sorted(handlers.items()):
         i = info[h]
         slots = "+".join(f"{t + 8 * op:#x}" for t in TABLES[fam])
-        hl.append("\t".join([fam, f"{op:#x}", NAMES[op], slots, f"{h:#x}", f"{i['hi']:#x}", str(i["hi"] - i["lo"]),
+        hl.append(_join_tsv_strict("\t", [fam, f"{op:#x}", NAMES[op], slots, f"{h:#x}", f"{i['hi']:#x}", str(i["hi"] - i["lo"]),
                              str(ARITY.get(op, 2)), "-" if i["gate"] is None else str(i["gate"]),
                              ",".join(f"{x:#x}" for x in i["codes"]) or "-",
                              "-" if i["arity_cmp"] is None else str(i["arity_cmp"]),
@@ -816,12 +847,12 @@ def generate(out):
     (out / "unexecuted-ranges.tsv").write_text("\n".join(mt) + "\n")
     ctl, equiv = controls(image, handlers, decoded)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(_join_tsv_strict("\t", (str(x) for x in r)) + "\n" for r in ctl))
     detected = sum(r[2] for r in ctl)
     equiv_n = len(equiv)
     if equiv:
         (out / "equivalent-mutants.tsv").write_text(
-            "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equiv))
+            "mutant\taddress\treason\n" + "".join(_join_tsv_strict("\t", r) + "\n" for r in equiv))
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad,
                "covered_instructions": {k: f"{v[0]}/{v[1]}" for k, v in cov.items()},
                "outcome_classes": len(classes), "handlers": len(set(handlers.values())),
