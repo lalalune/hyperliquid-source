@@ -32,7 +32,8 @@ def candidates():
                 (int(r['not_recorded']) or int(r['never_compiled']))}
 
 
-def extract(folder, nd, t, follow=None, *, selection=None, extra=(), method=C['helper'], normalize=V['normalize']):
+def extract(folder, nd, t, follow=None, *, selection=None, extra=(), method=C['helper'], normalize=V['normalize'],
+            bindings=None):
     # Enumerate same-extent, equal fixed code candidates before judging content.
     inputs = candidates()
     for a in extra:
@@ -57,6 +58,9 @@ def extract(folder, nd, t, follow=None, *, selection=None, extra=(), method=C['h
             if selection is not None and a not in selection[build]:
                 continue
             for obj, sym in built.size[int(row['bytes'])]:
+                # A caller's object relocation can distinguish otherwise identical callees.
+                if bindings is not None and (obj.data, *sym[3:6]) != bindings[a]:
+                    continue
                 if not R['same_code'](nd.i, a, *built.spans(obj, sym)):
                     continue
                 code, fields = built.function(obj, sym)
