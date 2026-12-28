@@ -403,6 +403,19 @@ def decode(read, va):
         if byte == 0xFF and kind == 6 and rm[0] == "m":
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 3 == 1 and window[pos + 1] & 0x78 == 0x78
+            and window[pos + 2] == 0xdb):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        return finish("vaesimc", ("x", reg), rm,
+                      w=(8 if vex_w else 4) if False else (32 if vex_l else 16), cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1172,6 +1185,28 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vaesimc":
+            src = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            def mul(a, b):
+                r = 0
+                while b:
+                    if b & 1:
+                        r ^= a
+                    a = ((a << 1) ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                return r
+            result = 0
+            for col in range(4):
+                c = [(src >> (32 * col + 8 * i)) & 0xFF for i in range(4)]
+                for row_i, coeffs in enumerate(((14,11,13,9),(9,14,11,13),(13,9,14,11),(11,13,9,14))):
+                    value = 0
+                    for coeff, byte in zip(coeffs, c):
+                        value ^= mul(coeff, byte)
+                    result |= value << (32 * col + 8 * row_i)
+            self.xmm[row.a[1]] = result
+            ymm = getattr(self, "ymm", None)
+            if ymm is not None:
+                ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
