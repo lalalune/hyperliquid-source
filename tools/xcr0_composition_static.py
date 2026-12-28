@@ -21,6 +21,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-composition'
@@ -590,7 +645,7 @@ def parse_text(asm):
         m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$',line)
         if not m:
             continue
-        addr=int(m[1],16);rest=m[3].strip()
+        addr=int(m[1],16);rest=_strip_strict(m[3])
         if addr in out and not rest:
             continue
         if not rest:
@@ -607,7 +662,7 @@ def reg_tokens(operands):
 def dest_reg(mnemonic,operands):
     if mnemonic not in WRITE_MNEMONICS or not operands:
         return None
-    first=operands.split(',')[0].strip()
+    first=_strip_strict(operands.split(',')[0])
     toks=REG_TOKEN.findall(first)
     if len(toks)==1 and first==toks[0]:
         return REG64[toks[0]]
@@ -647,7 +702,7 @@ def native_censuses(ins):
 
 
 def _src_taint(state,mem,operand):
-    operand=operand.strip()
+    operand=_strip_strict(operand)
     toks=REG_TOKEN.findall(operand)
     if operand.startswith('QWORD PTR') or operand.startswith('DWORD PTR') or '[' in operand:
         key=re.search(r'\[(.*?)\]',operand)
@@ -676,7 +731,7 @@ def _transfer(state,mem,mn,ops):
     if mn.startswith('set'):
         return state,mem
     if mn=='xchg':
-        parts=[p.strip() for p in ops.split(',')]
+        parts=[_strip_strict(p) for p in ops.split(',')]
         if len(parts)==2:
             ta=_src_taint(state,mem,parts[0]);tb=_src_taint(state,mem,parts[1])
             da,db=dest_reg('mov',parts[0]),dest_reg('mov',parts[1])
@@ -686,7 +741,7 @@ def _transfer(state,mem,mn,ops):
     dest=dest_reg(mn,ops)
     if dest is None:
         if mn=='mov' and ops:
-            parts=[p.strip() for p in ops.split(',',1)]
+            parts=[_strip_strict(p) for p in ops.split(',',1)]
             if len(parts)==2 and '[' in parts[0]:
                 key=re.search(r'\[(.*?)\]',parts[0])
                 if key and 'rip' not in key.group(1):
