@@ -7,6 +7,17 @@ bytes with a small stdlib x86-64 decoder, runs those bytes on the repository's i
 `Machine` (tools/evm_amount_scale.py) with every external call stubbed, and compares the
 result with an independent Python model on generated cases.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -535,7 +546,7 @@ class Binary:
         self.img = eng.Image(data)
         self.slots = self.img.slots()
         _, fdes = eh_frame_records(data)
-        self.fde_map = {f['start']: f['end'] for f in fdes}
+        self.fde_map = strict_dict_comp(((f['start']), (f['end'])) for f in (fdes))
         self.fmt_end = self.fde_map[FMT_VA]
         self.disp_end = self.fde_map[DISP_VA]
         self.decoded = {}
@@ -1174,8 +1185,7 @@ def run_controls(binary):
     for mut in MODEL_MUTANTS:
         hit = any(model_differs(lambda: model_run(t, a, f, mut=mut), emu[i]) for i, (t, a, f) in enumerate(cases))
         rows.append(('model', mut, 'detected' if hit else 'survived'))
-    emu_disp = {(tag, fail): display_emu(binary, binary.fmt_code, binary.disp_code, tag, fail)
-                for tag in tags for fail in (None, 1, 2)}
+    emu_disp = strict_dict_comp((((tag, fail)), (display_emu(binary, binary.fmt_code, binary.disp_code, tag, fail))) for tag in (tags) for fail in ((None, 1, 2)))
     for mut in DISPLAY_MODEL_MUTANTS:
         hit = any(model_differs(lambda: display_model(binary, k[0], k[1], mut=mut), emu_disp[k]) for k in emu_disp)
         rows.append(('display-model', mut, 'detected' if hit else 'survived'))
