@@ -16,6 +16,26 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -190,7 +210,7 @@ def bound_semantics(im, all_rows):
     # The normalized helper skeleton is only a structural check; it is not a
     # compiled-code comparison or reconstructed-byte credit. Four named import
     # displacements are separately bound above. All other bytes remain exact.
-    helper_template = bytes.fromhex(HELPER_TEMPLATE)
+    helper_template = _fromhex_strict(HELPER_TEMPLATE)
     helper_calls = (0x43, 0x86, 0xb6, 0xcb)
     for start in CALLERS:
         b = bytearray(im.read(start, 227))
@@ -212,7 +232,7 @@ def bound_semantics(im, all_rows):
         need(all(v in all_rows for k,v in s.items() if k not in ('owner','error_rsp','drop_target','trace_cell')), 'stage instruction boundary')
         stages.append({k: (v if k=='error_rsp' else hex(v)) for k,v in s.items()})
     for va, value in CALLER_ANCHORS.items():
-        need(im.read(va,len(bytes.fromhex(value))).hex()==value, 'caller field/order/predicate anchor changed')
+        need(im.read(va,len(_fromhex_strict(value))).hex()==value, 'caller field/order/predicate anchor changed')
     return stages
 
 HELPER_TEMPLATE = '4156534883ec184989f689fb817e1000ca9a3b7439498b4608483dffffff7fb9ffffff7f480f42c8894c240c488d4c240c89dfbe06000000ba0400000041b804000000ff150000000083f8ff747d41817e2000ca9a3b7439498b4618483dffffff7fb9ffffff7f480f42c8894c2410488d4c241089dfbe06000000ba0500000041b804000000ff150000000083f8ff743a41833e01752a418b460489442414488d4c241489dfbe06000000ba0600000041b804000000ff150000000083f8ff740a31c04883c4185b415ec3ff15000000008b0048c1e0204883c8024883c4185b415ec3'
@@ -306,7 +326,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
     need(im.read(level_word,8)==struct.pack('<Q',5), 'initial level word')
     need(not any(level_word-7<=slot<level_word+8 for slot in im.relocations), 'level word relocation overlap')
     for row in locations:
-        address=int(row['path_va'],16);length=len(bytes.fromhex(row.get('path_hex',''))) if 'path_hex' in row else len(row['path'].encode())
+        address=int(row['path_va'],16);length=len(_fromhex_strict(row.get('path_hex',''))) if 'path_hex' in row else len(row['path'].encode())
         need(not any(address-7<=slot<address+length for slot in im.relocations), 'Location path relocation overlap')
     return {'target_sha256': TARGET_SHA, 'stages':stages,'calls_and_jumps':references,
             'initial_level':{'slot':hex(level_slot),'target':hex(level_word),'raw_hex':im.read(level_word,8).hex(),'binding':im.relocations[level_slot],'runtime_constant_claimed':False},
