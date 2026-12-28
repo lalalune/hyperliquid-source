@@ -7,6 +7,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -358,7 +378,7 @@ def check_window(raw, expected_digest):
 def check_operand(raw, expected_hex, offset, width, kind):
     if type(raw) is not bytes or type(offset) is not int or type(width) is not int:
         raise ValueError('operand bytes, offset, and width must be exact')
-    if raw != bytes.fromhex(expected_hex):
+    if raw != _fromhex_strict(expected_hex):
         raise ValueError('selected operand instruction changed')
     if offset < 0 or width <= 0 or offset + width > len(raw):
         raise ValueError('operand outside instruction')
@@ -395,7 +415,7 @@ def decode_transfer(va, raw):
 
 
 def checked_transfer(va, raw, expected_hex):
-    if raw != bytes.fromhex(expected_hex):
+    if raw != _fromhex_strict(expected_hex):
         raise ValueError('selected transfer changed')
     return decode_transfer(va, raw)
 
@@ -428,7 +448,7 @@ def decode_drop_table(raw, table_va, count):
     entries = []
     for tag, expected in enumerate(DROP_WORDS):
         word = raw[tag*4:tag*4+4]
-        if word != bytes.fromhex(expected):
+        if word != _fromhex_strict(expected):
             raise ValueError('drop table entry changed')
         target = table_va + struct.unpack('<i', word)[0]
         if not 0x5b232a0 <= target < 0x5b2343a:
@@ -717,7 +737,7 @@ def collect(data):
         matches = [r for r in call_sites[role] if r[0] <= address < r[1]]
         if len(matches) > 1:
             raise ValueError('overlapping call-site records')
-        if matches and address + len(bytes.fromhex(rawhex)) > matches[0][1]:
+        if matches and address + len(_fromhex_strict(rawhex)) > matches[0][1]:
             raise ValueError('call instruction crosses LSDA record')
         fde = next(selected[start] for name, start, _ in FUNCTIONS if name == role)
         status = 'listed' if matches else ('no_lsda' if fde['lsda'] is None else 'not_listed')
