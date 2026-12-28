@@ -108,6 +108,17 @@ def fallback_lookup(obj, query, index, callee):
         raise ValueError("query is not a pointer value")
     if not callable(callee):
         raise ValueError("callee is not callable")
+    # Snapshot fallback slots before the callee: it receives
+    # only (query, index) and must not rewrite them via obj.
+    _snapshot = None
+    if type(obj) is dict:
+        try:
+            _arr = _field(obj, "array_0xd10")
+            _dflt = _field(obj, "default_0xd08")
+        except KeyError:
+            pass
+        else:
+            _snapshot = (list(_arr) if type(_arr) is list else _arr, _dflt)
     result = _ptr(callee(query, index), "callee result")
     if result is not None:
         return result
@@ -123,7 +134,8 @@ def fallback_lookup(obj, query, index, callee):
     # KeyError, mirroring a fault.
     if type(obj) is not dict:
         raise ValueError("object must be an exact dict")
-    array = _ptr(_field(obj, "array_0xd10"), "array")
+    array = _ptr(_snapshot[0] if _snapshot is not None
+                 else _field(obj, "array_0xd10"), "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
     # The pointer array at +0xd10 is the documented entry list:
@@ -139,4 +151,5 @@ def fallback_lookup(obj, query, index, callee):
     entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
     if entry is not None:
         return entry
-    return _ptr(_field(obj, "default_0xd08"), "default")
+    return _ptr(_snapshot[1] if _snapshot is not None
+                else _field(obj, "default_0xd08"), "default")
