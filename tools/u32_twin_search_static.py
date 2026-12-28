@@ -35,6 +35,31 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -603,40 +628,40 @@ def analyze(data):
             'fde_records': FDE_COUNT,
         },
         'u32_twin': {
-            'range': [hex(U32TWIN_START), hex(U32TWIN_END)],
+            'range': [_hex_strict(U32TWIN_START), _hex_strict(U32TWIN_END)],
             'length_bytes': U32TWIN_END - U32TWIN_START,
             'sha256': U32TWIN_BODY_SHA256,
             'call_free': True,
-            'key_dereference': hex(KEY_DEREF),
-            'count_load': hex(COUNT_LOAD),
-            'key_compare': hex(KEY_COMPARE),
-            'descent_load': hex(DESCENT_LOAD),
+            'key_dereference': _hex_strict(KEY_DEREF),
+            'count_load': _hex_strict(COUNT_LOAD),
+            'key_compare': _hex_strict(KEY_COMPARE),
+            'descent_load': _hex_strict(DESCENT_LOAD),
             'hit_flag_value': 0,
             'miss_flag_value': 1,
         },
-        'node_layout': {k: (hex(v) if isinstance(v, int) and v > 11 else v) for k, v in NODE_LAYOUT.items()},
+        'node_layout': {k: (_hex_strict(v) if isinstance(v, int) and v > 11 else v) for k, v in NODE_LAYOUT.items()},
         'record_layout': {'size': 32, 'flag': '0x0', 'node': '0x8', 'height': '0x10', 'position': '0x18'},
         'boundaries': {
-            f'caller_{start:#x}': {'range': [hex(bs), hex(be)], 'sha256': digest}
+            f'caller_{start:#x}': {'range': [_hex_strict(bs), _hex_strict(be)], 'sha256': digest}
             for start, ((bs, be), digest) in sorted(BOUNDARIES.items())
         },
         'call_sites': {
-            hex(site): {
-                'caller': hex(info['caller']),
-                'record_base': hex(info['base']),
+            _hex_strict(site): {
+                'caller': _hex_strict(info['caller']),
+                'record_base': _hex_strict(info['base']),
                 'class': info['class'],
-                'flag_test': hex(info['flag']),
+                'flag_test': _hex_strict(info['flag']),
                 'presentation': info['presentation'],
                 'record_form': info['record_form'],
             }
             for site, info in sorted(SITES.items())
         },
         'slot_census': {
-            key: {field: [hex(a) for a in addrs] for field, addrs in fields.items()}
+            key: {field: [_hex_strict(a) for a in addrs] for field, addrs in fields.items()}
             for key, fields in sorted(census.items())
         },
         'height_reads': {
-            key: {hex(a): cls for a, cls in sorted(per.items())}
+            key: {_hex_strict(a): cls for a, cls in sorted(per.items())}
             for key, per in sorted(HEIGHT_READS.items())
         },
         'height_verdict': {
@@ -649,9 +674,9 @@ def analyze(data):
         },
         'windows': {
             name: {
-                'range': [hex(win['range'][0]), hex(win['range'][1])],
-                'calls': {hex(a): hex(t) for a, t in sorted(win['calls'].items())},
-                'pins': {hex(a): [raw, text] for a, (raw, text) in sorted(win['pins'].items())},
+                'range': [_hex_strict(win['range'][0]), _hex_strict(win['range'][1])],
+                'calls': {_hex_strict(a): _hex_strict(t) for a, t in sorted(win['calls'].items())},
+                'pins': {_hex_strict(a): [raw, text] for a, (raw, text) in sorted(win['pins'].items())},
             }
             for name, win in sorted(WINDOWS.items())
         },
