@@ -36,7 +36,7 @@ FIELDS = {
 def native(im):
     earlier = HERE.parent / 'RE-012-node115-tcp-stream-polls' / 'timing.json'
     original = timing(im)
-    require(json.dumps(original, indent=2)+'\n' == earlier.read_text(), 'codec and port trace')
+    require(json.dumps(original, indent=2)+'\n' == earlier.read_text(encoding="utf-8"), 'codec and port trace')
     evidence = dict(tcp_timing_sha256=sha(earlier.read_bytes()), calls=[], spans=[],
                     selector=original['selector'])
     for dest, sites in CALLS.items():
@@ -192,13 +192,13 @@ if __name__ == '__main__':
     report, raw = run(args.directory)
     for name, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE / name).write_text(data)
+            (HERE / name).write_text(data, encoding="utf-8")
         else:
-            require((HERE / name).read_text() == data, name+' changed')
+            require((HERE / name).read_text(encoding="utf-8") == data, name+' changed')
     if args.fixture:
         factors = struct.unpack('<79d', bytes.fromhex(report['native']['factors']))
         expected = ''.join(str(int(f)) for f in factors)
-        require(args.fixture.read_text().splitlines() == [
+        require(args.fixture.read_text(encoding="utf-8").splitlines() == [
             '7 compressed blocks, 7 draws, 5 selected, 7 IP rows, 2 timing keys',
             'Factors ' + expected], 'in-memory fixture or selector factor mismatch')
         print('In-memory codec trace and all 79 configuration factors verified')
