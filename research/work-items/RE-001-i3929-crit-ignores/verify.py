@@ -138,16 +138,16 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder) / "h"
     for d in ("app", "base"):
         shutil.copytree(base / d, p / d)
-    (p / "Cargo.toml").write_text((base / "Cargo.toml").read_text() +
-        'shlex = { path = "../../../src/node115-db/vendor/shlex-1.3.0" }\n')
+    (p / "Cargo.toml").write_text((base / "Cargo.toml").read_text(encoding="utf-8") +
+        'shlex = { path = "../../../src/node115-db/vendor/shlex-1.3.0" }\n', encoding="utf-8")
     shutil.copyfile(here / "Cargo.lock", p / "Cargo.lock")
     f = p / "app/Cargo.toml"
-    f.write_text("".join(l+"\n" for l in f.read_text().replace("2024", "2021").splitlines() if "tikv" not in l))
+    f.write_text("".join(l+"\n" for l in f.read_text(encoding="utf-8").replace("2024", "2021").splitlines() if "tikv" not in l), encoding="utf-8")
     f = p / "base/src/reads.rs"
-    f.write_text(f.read_text().replace("BugAlertAcks", "CritMsgIgnores"))
+    f.write_text(f.read_text(encoding="utf-8").replace("BugAlertAcks", "CritMsgIgnores"), encoding="utf-8")
     f = p / "app/src/main.rs"
-    allocator = (here.parent / "RE-006-i3915-tracker-writers/probe.rs").read_text().split("fn main")[0]
-    f.write_text(allocator + "".join(f.read_text().splitlines(True)[2:]))
+    allocator = (here.parent / "RE-006-i3915-tracker-writers/probe.rs").read_text(encoding="utf-8").split("fn main")[0]
+    f.write_text(allocator + "".join(f.read_text(encoding="utf-8").splitlines(True)[2:]), encoding="utf-8")
     triple = "x86_64-unknown-linux-gnu"
     subprocess.run(["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
                     "--config", f'source.vendored.directory="{vendor}"', "rustc", "-p", "app", "--target", triple,
