@@ -81,7 +81,7 @@ def main():
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
-        (outdir / name).write_text(text)
+        (outdir / name).write_text(text, encoding="utf-8")
         print("wrote %s (%d bytes)" % (name, len(text)))
     frames = subprocess.run(
         ["readelf", "--debug-dump=frames", "work/hl-node-115.bin"],
@@ -92,7 +92,7 @@ def main():
         missing = [r for r in FDE_RANGES
                    if not any(r in ln for ln in lines)]
         raise SystemExit("missing FDE lines for: %s" % missing)
-    (outdir / "frames.txt").write_text("\n".join(lines) + "\n")
+    (outdir / "frames.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote frames.txt (%d lines)" % len(lines))
     return 0
 
