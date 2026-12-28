@@ -29,6 +29,17 @@ export and asserted.  Three byte-level corrections to PR #2474 fall out
 of the pins and are recorded under corrections_to_pr_2474.  No captured
 code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -855,9 +866,9 @@ class ProvState:
     __slots__ = ("V", "C", "vals", "sV", "sC", "zf", "cf")
 
     def __init__(self):
-        self.V = {b: [EMPTY] * 64 for b in BASES}
-        self.C = {b: [EMPTY] * 64 for b in BASES}
-        self.vals = {b: None for b in BASES}
+        self.V = strict_dict_comp(((b), ([EMPTY] * 64)) for b in (BASES))
+        self.C = strict_dict_comp(((b), ([EMPTY] * 64)) for b in (BASES))
+        self.vals = strict_dict_comp(((b), (None)) for b in (BASES))
         self.sV = {}
         self.sC = {}
         self.zf = EMPTY
@@ -1292,7 +1303,7 @@ def provenance(ins):
             return []
         return [nxt] if nxt is not None else []
 
-    entry = {s: None for s in leaders}
+    entry = strict_dict_comp(((s), (None)) for s in (leaders))
     entry[a] = ProvState()
     dq = collections.deque([a])
     n = 0
