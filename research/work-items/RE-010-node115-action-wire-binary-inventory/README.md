@@ -9,6 +9,20 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Global vote JSON dispatch, #3912
+
+[Two dispatchers and their settings readers](../RE-010-i3912-vote-json-dispatch-115/)
+account for 14,902 bytes across four R1 anchors. Both dispatchers had
+normalized matches under Foundation's vendored crates. The new records
+place all fields. The shorter settings readers had raw matches under
+Foundation with uncertain type labels. Typed calls at kkk and mmm
+resolve their roles. The existing counted entry 0x2bc69c0 moves from
+kept:open to kept:neighbour as a consequence of those anchors.
+
+The inventory now counts 5,919 functions with 5,910 placed matches.
+Nine bodies (140,206 bytes) remain unmatched. Of 292 undecided
+functions, 43 have no window. The identity gate stays open.
+
 ## Order settings readers, #3912
 
 The [four branches for both settings](../RE-010-i3912-order-setting-votes-115/)

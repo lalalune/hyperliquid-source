@@ -261,6 +261,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x1db40e0	ValidatorL1VoteAction		
 0x1db4870	UnvalidatedTemplateInstance		
 0x1db5080	RegisterTokensAndQuestionArgs		
+0x1dc62c0	VoteGlobalAction		
 0x1df1cf0	ValidatorL1VoteAction		
 0x1df2100	VoteGlobalAction		
 0x1df2540	VoteGlobalAction		
@@ -330,6 +331,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x1ecafc0	UnvalidatedReferenceOracleConfigChange		
 0x1ef6530	GasAuctionChangeParams		
 0x1f354b0	RegisterTokensAndOutcomeArgs		
+0x1f38bd0	VoteGlobalAction		
 0x1f469c0	UnvalidatedTemplateInstance		
 0x1f5ab90	DelayedAction		
 0x1f7c3b0	RegisterTemplateArgs		
@@ -1233,6 +1235,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2794d60		L1Map	
 0x2795040		L1Map	
 0x27996e0		L1Map	
+0x2799d90		L1Map	
 0x279af40		L1Map	
 0x279b4e0		L1Map	
 0x279b9d0		L1Map	
@@ -1290,11 +1293,13 @@ start	label_type	label_generic	registered_callee_without_row
 0x27c9b50		L1Map	
 0x27cba90		L1Map	
 0x27cc060		L1Map	
+0x27cc670	VoteGlobalAction	L1Map	
 0x27cea50		L1Map	
 0x27d1260		L1Map	
 0x27d2970		L1Map	
 0x27d2b50		L1Map	
 0x27d4750		L1Map	
+0x27d57d0	VoteGlobalAction	L1Map	
 0x27d5a40		L1Map	
 0x27d5c00		L1Map	
 0x27d62f0		L1Map	
@@ -1855,6 +1860,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x29404c0	Action		
 0x29407b0	Action		
 0x2941180	UnvalidatedTemplateInstance		
+0x2943460	VoteGlobalAction		
 0x2944ea0	ValidatorL1VoteAction		
 0x2945630	Action		
 0x2945e90	Action		
@@ -2054,6 +2060,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2d7fbd0		L1Map	
 0x2d81850		L1Map	
 0x2d81f70		L1Map	
+0x2d83530		L1Map	
 0x2d83c40		L1Map	
 0x2d84360		L1Map	
 0x2d858a0		L1Map	
@@ -2073,6 +2080,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2d95320		L1Map	
 0x2d96150		L1Map	
 0x2d96820		L1Map	
+0x2d97000		L1Map	
 0x2d984f0		L1Map	
 0x2d98c00		L1Map	
 0x2d99320		L1Map	
@@ -2471,6 +2479,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x3737820		L1Map	
 0x3737b00		L1Map	
 0x37388c0		L1Map	
+0x3739a70	VoteGlobalAction	L1Map	
 0x373a820		L1Map	
 0x373ae60		L1Map	
 0x373b610		L1Map	
@@ -2533,6 +2542,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x376a470		L1Map	
 0x376e230		L1Map	
 0x376e4b0		L1Map	
+0x376f630	VoteGlobalAction	L1Map	
 0x3770e30		L1Map	
 0x3771c10		L1Map	
 0x3771e30		L1Map	
@@ -2584,6 +2594,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x37a9700		L1Map	
 0x37a9bd0		L1Map	
 0x37aa9a0		L1Map	
+0x37aabf0		L1Map	
 0x37ab1a0		L1Map	
 0x37abba0		L1Map	
 0x37ac170		L1Map	
@@ -2885,6 +2896,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x3c72d30		L1Map	
 0x3c75080		L1Map	
 0x3c76520		L1Map	
+0x3c76c30		L1Map	
+0x3c7b1d0		L1Map	
 0x3c7b8e0		L1Map	
 0x3c7bff0		L1Map	
 0x3c7d450		L1Map	
@@ -3963,6 +3976,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x472d5c0	VoteGlobalAction		
 0x472e180	Action		
 0x4730180	ValidatorL1VoteAction		
+0x4730610	VoteGlobalAction		
 0x4789f70	Action		
 0x478c9e0	Action		
 0x478d8a0	CValidatorAction		
@@ -6381,7 +6395,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x2932490			foundation/rust-core
 0x29326a0			foundation/rust-core
 0x2932920			foundation/rust-core
-0x29329b0			abci
 0x2932cc0			foundation/rust-core
 0x2932db0			foundation
 0x2932e30			foundation/rust-core

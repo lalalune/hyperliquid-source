@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -52,6 +53,23 @@ class ActionWireBinaryInventory(unittest.TestCase):
     def setUpClass(cls):
         cls.table, cls.match = rows('action-wire.tsv'), rows('to-match.tsv')
         cls.summary = json.loads((PACKET / 'summary.json').read_text())
+
+    def test_json_vote_parents_and_settings(self):
+        by_address = {r['start']: r for r in self.table}
+        for start, size, label in (
+            ('0x2943460', 6707, 'VoteGlobalAction'),
+            ('0x4730610', 6707, 'VoteGlobalAction'),
+            ('0x28e59c0', 744, 'TwapSettings'),
+            ('0x28dcd10', 744, 'TrailingStopSettings'),
+        ):
+            row = by_address[start]
+            self.assertEqual((row['decision'], row['basis'], row['window'], int(row['bytes'])),
+                             ('action-wire', 'anchor', 'raw-equal', size))
+            self.assertIn(label, row['evidence'])
+        packet = PACKET.with_name('RE-010-i3912-vote-json-dispatch-115')
+        result = subprocess.run([sys.executable, '-B', str(packet / 'verify.py')],
+                                cwd=ROOT, capture_output=True, check=True)
+        self.assertEqual(result.stdout, (packet / 'offline.log').read_bytes())
 
     def test_files_agree(self):
         self.assertEqual(problems(self.table, self.summary, self.match), [])

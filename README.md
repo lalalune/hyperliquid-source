@@ -59,7 +59,7 @@ The published #115 code catalogue leaves **6,363,407 bytes** outside raw equalit
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 67 of 102 | **66%** |
-| Node code matched | 30.7 of 33.1 MB | **93%** |
+| Node code matched | 30.8 of 33.1 MB | **93%** |
 | All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 3 of 23 | 13% |
@@ -80,8 +80,8 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,906 of 5,922 | 9,247 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,517 of 6,547 | 4,922 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,910 of 5,926 | 9,262 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,545 | 4,921 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |

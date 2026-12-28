@@ -8,14 +8,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,798,246 | 6,517 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,796,758 | 6,515 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 4/4 | 100% | 111,507 | 130 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 148,917 | 238 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 677,486 | 861 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,038,746 | 5,906 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,053,648 | 5,910 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,302,382 | 1,212 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,236,143 | 1,700 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17930 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17931 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
 | Target .text bytes compared | 79,039,392/83,719,936 | 94.40928% |
-| Target .text bytes raw-equal | 77,981,837/83,719,936 | 93.14608% |
+| Target .text bytes raw-equal | 77,983,219/83,719,936 | 93.14773% |
 | Target .text bytes relocation-qualified | 79,000,313/83,719,936 | 94.36261% |
 | Non-.text file-backed bytes compared | 20,472,633/22,176,096 | 92.31847% |
 | Non-.text file-backed bytes raw-equal | 20,472,633/22,176,096 | 92.31847% |
 | Whole-ELF bytes compared | 99,512,025/105,896,032 | 93.97144% |
-| Whole-ELF bytes raw-equal | 98,454,470/105,896,032 | 92.97277% |
-| First-party .text bytes compared | 30,754,412/83,719,936 | 36.73487% |
+| Whole-ELF bytes raw-equal | 98,455,852/105,896,032 | 92.97407% |
+| First-party .text bytes compared | 30,767,826/83,719,936 | 36.75090% |
 | Indexed unwind starts with a comparison window at the same address | 134,513/135,313 | 99.40878% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,828/17,930 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,829/17,931 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,943,387/7,945,556 (99.97%) | 21,209/21,283 (99.65%) | 21,282/21,283 (100.00%) |
 | node115 | rust-std | 535,329/535,329 (100.00%) | 1,263/1,263 (100.00%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,112,809/25,149,489 (95.88%) | 37,367/60,903 (61.35%) | 60,895/60,903 (99.99%) |
+| node115 | vendored-crates | 24,100,777/25,136,075 (95.88%) | 37,367/60,901 (61.36%) | 60,893/60,901 (99.99%) |
 
 ### Unmatched candidates with different extents
 
@@ -125,7 +125,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,039,392/83,719,936 bytes (94.40928%). Raw-equal positions: 77,981,837/83,719,936 (93.14608%). Whole ELF reproduced: no.
+Compared .text: 79,039,392/83,719,936 bytes (94.40928%). Raw-equal positions: 77,983,219/83,719,936 (93.14773%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,472,633/22,176,096 bytes (92.31847%). Raw-equal positions: 20,472,633/22,176,096 (92.31847%).
 
@@ -2015,7 +2015,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::hbe796c5e6998f7ab (0x2831210)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x2831210..0x283148e` | sysroot and published-crate rebuild | 578/638 (90.60%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::hd3188d1511e8f3ee (0x2831490)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x2831490..0x283175b` | sysroot and published-crate rebuild | 635/715 (88.81%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h90b8477b65eb55bd (0x2831760)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x2831760..0x283187d` | sysroot and published-crate rebuild | 237/285 (83.16%) |
-| [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x2943460)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x2943460..0x2944e93` | sysroot and published-crate rebuild | 6,010/6,707 (89.61%) |
+| [VoteGlobalAction JSON enum reader at 0x2943460, all 114 variants, 7 bare string targets. Helper bodies excluded.](../research/work-items/RE-010-i3912-vote-json-dispatch-115/README.md) | `0x2943460..0x2944e93` | Rust 1.95.0 rebuild with audited relocation-field placement | 6,707/6,707 (100.00%) |
 | [core::ptr::drop_in_place<core::option::Option<alt_trading_json_decode::exch::UserCloidTracker>>::h75f4f3ef48511485 (0x2ac5e50)](../research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json) | `0x2ac5e50..0x2ac5fd2` | sysroot and published-crate rebuild | 386/386 (100.00%) |
 | [<alt_trading_json_decode::exch::_::<impl serde_core::de::Deserialize for alt_trading_json_decode::exch::Reserve>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str (0x2b98f90)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x2b98f90..0x2b990f9` | sysroot and published-crate rebuild | 337/361 (93.35%) |
 | [<alt_trading_json_decode::exch::_::<impl serde_core::de::Deserialize for alt_trading_json_decode::exch::LocusMisc>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_s (0x2ba61c0)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x2ba61c0..0x2ba62ad` | sysroot and published-crate rebuild | 237/237 (100.00%) |
@@ -2566,7 +2566,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::ha15d7b2db3731fcc (0x451afe0)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x451afe0..0x451b13e` | sysroot and published-crate rebuild | 334/350 (95.43%) |
 | [serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::h11900ba5e4dcffa1 (0x451b5e0)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x451b5e0..0x451b6df` | sysroot and published-crate rebuild | 239/255 (93.73%) |
 | [core::ptr::drop_in_place<alt_trading_json_decode::exch::UserCloidTracker>::h27b5f114520a0656 (0x46ed960)](../research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json) | `0x46ed960..0x46edab9` | sysroot and published-crate rebuild | 345/345 (100.00%) |
-| [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0x4730610)](../research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json) | `0x4730610..0x4732043` | sysroot and published-crate rebuild | 6,022/6,707 (89.79%) |
+| [VoteGlobalAction JSON enum reader at 0x4730610, all 114 variants, 7 bare string targets. Helper bodies excluded.](../research/work-items/RE-010-i3912-vote-json-dispatch-115/README.md) | `0x4730610..0x4732043` | Rust 1.95.0 rebuild with audited relocation-field placement | 6,707/6,707 (100.00%) |
 | [core::ptr::drop_in_place<alt_trading_json_decode::exch::UserCloidTracker>::h27b5f114520a0656 (0x4878360)](../research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json) | `0x4878360..0x48784b9` | sysroot and published-crate rebuild | 345/345 (100.00%) |
 | [serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::hc97749cf0522d9e2 (0x4d42480)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json) | `0x4d42480..0x4d42618` | sysroot and published-crate rebuild | 408/408 (100.00%) |
 | [serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::h7a4cfde22c4e7b8a (0x4d42710)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x4d42710..0x4d4286e` | sysroot and published-crate rebuild | 336/350 (96.00%) |
@@ -123877,9 +123877,9 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [alt_trading_json_w2::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::QuorumStatus<V>>::deserialize, type name not confirmed (0x289bb10): 12 of 18 references agree](../research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json) | `0x289bb10..0x289bd98` | audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified | 648/648 (100.00%) |
 | [alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::Side>::deserialize, type name not confirmed (0x28bb610): 11 of 15 references agree](../research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json) | `0x28bb610..0x28bb891` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 641/641 (100.00%) |
 | [alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::SetGossipPriority>::deserialize, type name not confirmed (0x28d9ba0): 12 of 20 references agree](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x28d9ba0..0x28d9e86` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 742/742 (100.00%) |
-| [alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::TrailingStopSettings>::deserialize, type name not confirmed (0x28dcd10): 14 of 22 references agree](../research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json) | `0x28dcd10..0x28dcff8` | audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified | 744/744 (100.00%) |
+| [TrailingStopSettings JSON at 0x28dcd10, four variants e n t m at mmm with tag 126. Helper bodies excluded.](../research/work-items/RE-010-i3912-vote-json-dispatch-115/README.md) | `0x28dcd10..0x28dcff8` | Rust 1.95.0 rebuild with audited relocation-field placement | 744/744 (100.00%) |
 | [alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::SetBole>::deserialize, type name not confirmed (0x28e5360): 28 of 49 references agree](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x28e5360..0x28e59bd` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,629/1,629 (100.00%) |
-| [alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::TrailingStopSettings>::deserialize, type name not confirmed (0x28e59c0): 14 of 22 references agree](../research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json) | `0x28e59c0..0x28e5ca8` | audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified | 744/744 (100.00%) |
+| [TwapSettings JSON at 0x28e59c0, four variants e n t m at kkk with tag 124. Helper bodies excluded.](../research/work-items/RE-010-i3912-vote-json-dispatch-115/README.md) | `0x28e59c0..0x28e5ca8` | Rust 1.95.0 rebuild with audited relocation-field placement | 744/744 (100.00%) |
 | [alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::GasAuctionChange>::deserialize (0x28f9ab0): 12 of 20 references agree](../research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json) | `0x28f9ab0..0x28f9d97` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 743/743 (100.00%) |
 | [alt_trading_json_w2::book::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::book::Side>::deserialize, type name not confirmed (0x29296d0): 12 of 15 references agree](../research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json) | `0x29296d0..0x2929951` | audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified | 641/641 (100.00%) |
 | [core::ptr::drop_in_place, type not identified (0x2932cc0): 1 of 2 references agree](../research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json) | `0x2932cc0..0x2932d7b` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 187/187 (100.00%) |
