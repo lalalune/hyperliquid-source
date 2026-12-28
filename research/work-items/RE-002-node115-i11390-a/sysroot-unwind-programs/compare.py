@@ -12,7 +12,7 @@ parent = Path(__file__).resolve().parent.parent / 'sysroot-exception-tables'
 with redirect_stdout(StringIO()) as out:
     ctx = run_path(str(parent / 'compare.py'))
 require, node, digest = (ctx[k] for k in ('require', 'node', 'digest'))
-require(out.getvalue() == (parent / 'offline.log').read_text())
+require(out.getvalue() == (parent / 'offline.log').read_text(encoding="utf-8"))
 rows = [json.loads(x[6:]) for x in out.getvalue().splitlines() if x.startswith('MATCH ')]
 print('RE-002 #11390 Linux x86-64 #115', digest(node), 'bindings', digest(out.getvalue().encode()))
 print(ctx['command']('rustc', '-Vv'))
