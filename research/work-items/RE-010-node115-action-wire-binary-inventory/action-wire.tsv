@@ -1262,7 +1262,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x20365d0	0x2037376	3494	action-wire	yes	type	derive text names CWithdrawAction (settled in the type table)		action-wire		node115-deps-wave-content-20365d0	raw-equal
 0x2037380	0x2038f37	7095	other:orderbook	no	type	derive text names TwapWireSerde (held by TwapOrderAction)		orderbook		fam-a-order-2037380	raw-equal
 0x2038f40	0x203a70e	6094	action-wire	yes	type	derive text names SubAccountSpotTransferAction (settled in the type table)		action-wire		node115-deps-wave-content-2038f40	raw-equal
-0x203a710	0x203c75f	8271	library	no	ruling	names VoteGlobalVaultModification; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-203a710	equal-outside-fields
+0x203a710	0x203c75f	8271	action-wire	yes	type	derive text names VoteGlobalVaultModification (settled in the type table)		action-wire		node115-deps-wave-operations-203a710	raw-equal
 0x203c760	0x203d87c	4380	action-wire	yes	type	derive text names UpdateUserLeverageAction (settled in the type table)		action-wire		node115-deps-wave-operations-203c760	raw-equal
 0x203d880	0x203e1e3	2403	action-wire	yes	type	derive text names EvmRawTxAction (settled in the type table)		action-wire		node115-deps-wave-requests-203d880	raw-equal
 0x203e1f0	0x203f69f	5295	other:dex-registry	no	type	derive text names Hip3SchemaInput (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-203e1f0	equal-outside-fields
@@ -1294,11 +1294,11 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x205e2b0	0x205f6d3	5155	action-wire	yes	type	derive text names CWithdrawAction (settled in the type table)		action-wire		node115-deps-wave-content-205e2b0	raw-equal
 0x205f6e0	0x2060b19	5177	action-wire	yes	type	derive text names ApproveAgentAction3 (settled in the type table)		action-wire		node115-deps-wave-content-205f6e0	raw-equal
 0x2060b20	0x2061aae	3982	other:risk	no	type	derive text names RawMarginTable (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-operations-2060b20	equal-outside-fields
-0x2061ab0	0x206226a	1978	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-2061ab0	equal-outside-fields
+0x2061ab0	0x206226a	1978	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-2061ab0	raw-equal
 0x2062270	0x206310f	3743	action-wire	yes	type	derive text names UnvalidatedReferenceOracleConfigChange (decoded only inside VoteGlobalAction)		action-wire		node115-deps-wave-requests-2062270	raw-equal
 0x2063110	0x20647ee	5854	action-wire	yes	type	derive text names NetChildVaultPositionsAction (settled in the type table)		action-wire		node115-deps-wave-requests-2063110	raw-equal
 0x20647f0	0x2064ffc	2060	action-wire	yes	type	derive text names SetDisplayNameAction (settled in the type table)		action-wire		node115-deps-wave-content-20647f0	raw-equal
-0x2065000	0x206599d	2461	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-2065000	equal-outside-fields
+0x2065000	0x206599d	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-2065000	raw-equal
 0x20659a0	0x2066aaf	4367	action-wire	yes	type	derive text names VaultTransferAction (settled in the type table)		action-wire		node115-deps-wave-content-20659a0	raw-equal
 0x2066ab0	0x2067a02	3922	action-wire	yes	type	derive text names SystemApproveBuilderFeeAction (settled in the type table)		action-wire		node115-deps-wave-content-2066ab0	raw-equal
 0x2067a10	0x20685fa	3050	action-wire	yes	type	derive text names TwapCancelAction (settled in the type table)		action-wire		node115-deps-wave-content-2067a10	raw-equal
@@ -1344,7 +1344,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2094150	0x20958f2	6050	action-wire	yes	type	derive text names UserPortfolioMarginAction (settled in the type table)		action-wire		node115-deps-wave-content-2094150	raw-equal
 0x2095900	0x2097209	6409	action-wire	yes	type	derive text names SetGlobalAction (settled in the type table)		action-wire		node115-aw-oid-global-set-2095900	raw-equal
 0x2097210	0x20998cf	9919	action-wire	yes	type	derive text names NewPriorityRateDelayParams (settled in the type table)		action-wire		serde-family-b-2097210	raw-equal
-0x20998d0	0x209a08a	1978	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-20998d0	equal-outside-fields
+0x20998d0	0x209a08a	1978	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-20998d0	raw-equal
 0x209a090	0x209bc71	7137	action-wire	yes	type	derive text names TokenDelegateAction (settled in the type table)		action-wire		node115-deps-wave-content-209a090	raw-equal
 0x209bc80	0x209ca74	3572	action-wire	yes	type	derive text names VaultModifyAction (settled in the type table)		action-wire		node115-deps-wave-content-209bc80	raw-equal
 0x209ca80	0x209d8bb	3643	action-wire	yes	type	derive text names StakingLinkDisableTradingUserAction (settled in the type table)		action-wire		node115-deps-wave-content-209ca80	raw-equal
@@ -1430,7 +1430,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x20fc5d0	0x20feac2	9458	action-wire	yes	type	derive text names SendAssetAction (settled in the type table)		action-wire		node115-deps-wave-requests-20fc5d0	raw-equal
 0x20fead0	0x20ff2b4	2020	action-wire	yes	type	derive text names CDepositAction2 (settled in the type table)		action-wire		node115-deps-wave-content-20fead0	raw-equal
 0x20ff2c0	0x210057d	4797	action-wire	yes	type	derive text names RegisterTemplateGroupArgs (settled in the type table)		action-wire		node115-deps-wave-operations-20ff2c0	raw-equal
-0x2100580	0x2100f1d	2461	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-2100580	equal-outside-fields
+0x2100580	0x2100f1d	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-2100580	raw-equal
 0x2100f20	0x210225c	4924	action-wire	yes	type	derive text names UnvalidatedReferenceOracleConfigChange (decoded only inside VoteGlobalAction)		action-wire		node115-deps-wave-operations-2100f20	raw-equal
 0x2102260	0x21036f1	5265	action-wire	yes	type	derive text names RegisterTokensAndOutcomeArgs (settled in the type table)		action-wire		node115-deps-wave-operations-2102260	raw-equal
 0x2103700	0x2104718	4120	action-wire	yes	type	derive text names ValidatorSignWithdrawalAction (settled in the type table)		action-wire		node115-deps-wave-content-2103700	raw-equal
@@ -1448,7 +1448,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x21104e0	0x2111a40	5472	action-wire	yes	type	derive text names ForceIncreaseEpochAction (settled in the type table)		action-wire		node115-deps-wave-requests-21104e0	raw-equal
 0x2111a40	0x211222d	2029	action-wire	yes	type	derive text names RegisterReferrerAction (settled in the type table)		action-wire		node115-deps-wave-content-2111a40	raw-equal
 0x2112230	0x2113653	5155	action-wire	yes	type	derive text names CDepositAction (settled in the type table)		action-wire		node115-deps-wave-content-2112230	raw-equal
-0x2113660	0x211518a	6954	library	no	ruling	names VoteGlobalVaultModification; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-requests-2113660	equal-outside-fields
+0x2113660	0x211518a	6954	action-wire	yes	type	derive text names VoteGlobalVaultModification (settled in the type table)		action-wire		node115-deps-wave-requests-2113660	raw-equal
 0x2115190	0x2116bc8	6712	action-wire	yes	type	derive text names NewPriorityRateDelayParams (settled in the type table)		action-wire		serde-family-b-2115190	raw-equal
 0x2117d20	0x21198c2	7074	action-wire	yes	type	derive text names StartFeeTrialAction (settled in the type table)		action-wire		node115-deps-wave-content-2117d20	raw-equal
 0x211a450	0x211afad	2909	action-wire	yes	type	derive text names UnvalidatedHip3DeployerFee (settled in the type table)		action-wire		node115-deps-wave-requests-211a450	raw-equal
@@ -1654,7 +1654,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x214be50	0x214c866	2582	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-deps-wave-operations-214be50	raw-equal
 0x214c870	0x214d751	3809	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-deps-wave-requests-214c870	raw-equal
 0x214d760	0x214e7d1	4209	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-214d760	raw-equal
-0x214e7e0	0x214f3f3	3091	library	no	ruling	names GossipPriorityGasAuctionChange; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-deployments-214e7e0	equal-outside-fields
+0x214e7e0	0x214f3f3	3091	action-wire	yes	type	derive text names GossipPriorityGasAuctionChange (settled in the type table)		action-wire		node115-deps-wave-deployments-214e7e0	raw-equal
 0x214f400	0x214fe47	2631	action-wire	yes	type	derive text names SpotDeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-214f400	raw-equal
 0x214fe50	0x2150f63	4371	action-wire	yes	type	derive text names ValidatorL1VoteAction (decoded only inside DelayedAction MultiSigPayload UniqueKeyState ValidatorL1VoteTracker)		action-wire		node115-re005-aqav2-214fe50	raw-equal
 0x2150f70	0x21523aa	5178	action-wire	yes	type	derive text names OutcomeDeployOperation (settled in the type table)		action-wire		node115-deps-wave-operations-2150f70	raw-equal
@@ -1731,7 +1731,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2194cd0	0x2195873	2979	action-wire	yes	type	derive text names SpotDeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-2194cd0	raw-equal
 0x2195880	0x21969e1	4449	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-2195880	raw-equal
 0x21969f0	0x21971db	2027	action-wire	yes	type	derive text names FinalizeEvmContractInput (decoded only inside FinalizeEvmContractAction)		action-wire		node115-deps-wave-requests-21969f0	raw-equal
-0x21971e0	0x2198049	3689	library	no	ruling	names GossipPriorityGasAuctionChange; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-deployments-21971e0	equal-outside-fields
+0x21971e0	0x2198049	3689	action-wire	yes	type	derive text names GossipPriorityGasAuctionChange (settled in the type table)		action-wire		node115-deps-wave-deployments-21971e0	raw-equal
 0x2198050	0x219902d	4061	action-wire	yes	type	derive text names SetBole (settled in the type table)		action-wire		node115-deps-wave-requests-2198050	raw-equal
 0x2199030	0x2199ddf	3503	action-wire	yes	type	derive text names UserOutcomeAction (settled in the type table)		action-wire		node115-alt-action-deserialize-2199030	raw-equal
 0x2199de0	0x219b2fc	5404	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-2199de0	raw-equal
@@ -9510,7 +9510,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a20c80	0x3a21a26	3494	action-wire	yes	type	derive text names CWithdrawAction (settled in the type table)		action-wire		node115-deps-wave-content-3a20c80	raw-equal
 0x3a21a30	0x3a22edf	5295	other:dex-registry	no	type	derive text names Hip3SchemaInput (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-3a21a30	equal-outside-fields
 0x3a22ee0	0x3a24795	6325	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-operations-3a22ee0	equal-outside-fields
-0x3a247a0	0x3a2513d	2461	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-3a247a0	equal-outside-fields
+0x3a247a0	0x3a2513d	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-3a247a0	raw-equal
 0x3a26110	0x3a2779f	5775	action-wire	yes	type	derive text names SettleQuestionArgs (settled in the type table)		action-wire		node115-deps-wave-operations-3a26110	raw-equal
 0x3a277a0	0x3a28583	3555	action-wire	yes	type	derive text names UnvalidatedHip3DeployerFee (settled in the type table)		action-wire		node115-deps-wave-operations-3a277a0	raw-equal
 0x3a2a3c0	0x3a2bdf8	6712	action-wire	yes	type	derive text names NewPriorityRateDelayParams (settled in the type table)		action-wire		serde-family-b-3a2a3c0	raw-equal
@@ -9535,7 +9535,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a44050	0x3a44fa2	3922	action-wire	yes	type	derive text names SystemApproveBuilderFeeAction (settled in the type table)		action-wire		node115-deps-wave-content-3a44050	raw-equal
 0x3a44fb0	0x3a457bc	2060	action-wire	yes	type	derive text names SetDisplayNameAction (settled in the type table)		action-wire		node115-deps-wave-content-3a44fb0	raw-equal
 0x3a457c0	0x3a46e0c	5708	action-wire	yes	type	derive text names GovVoteAction (settled in the type table)		action-wire		node115-deps-wave-content-3a457c0	raw-equal
-0x3a46e10	0x3a475ca	1978	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-3a46e10	equal-outside-fields
+0x3a46e10	0x3a475ca	1978	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-3a46e10	raw-equal
 0x3a475d0	0x3a482e4	3348	action-wire	yes	type	derive text names CancelByCloidAction (settled in the type table)		action-wire		node115-deps-wave-content-3a475d0	raw-equal
 0x3a482f0	0x3a48e3f	2895	action-wire	yes	type	derive text names VaultModifyAction (settled in the type table)		action-wire		node115-deps-wave-content-3a482f0	raw-equal
 0x3a48e40	0x3a4974e	2318	action-wire	yes	type	derive text names FinalizeEvmContractAction (settled in the type table)		action-wire		node115-deps-wave-operations-3a48e40	raw-equal
@@ -9543,7 +9543,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a4a5a0	0x3a4cc5f	9919	action-wire	yes	type	derive text names NewPriorityRateDelayParams (settled in the type table)		action-wire		serde-family-b-3a4a5a0	raw-equal
 0x3a4cc60	0x3a4d757	2807	action-wire	yes	type	derive text names BatchModifyAction (settled in the type table)		action-wire		node115-deps-wave-operations-3a4cc60	raw-equal
 0x3a4d760	0x3a4e150	2544	action-wire	yes	type	derive text names DeployerSendToEvmForFrozenUserAction (settled in the type table)		action-wire		node115-deps-wave-content-3a4d760	raw-equal
-0x3a4e150	0x3a4eaed	2461	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-3a4e150	equal-outside-fields
+0x3a4e150	0x3a4eaed	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-3a4e150	raw-equal
 0x3a4eaf0	0x3a50a36	8006	action-wire	yes	type	derive text names GovProposeAction (settled in the type table)		action-wire		node115-deps-wave-content-3a4eaf0	raw-equal
 0x3a50a40	0x3a519af	3951	other:orderbook	no	type	derive text names Cancel (held by CancelAction)		orderbook		node115-deps-wave-content-3a50a40	raw-equal
 0x3a519b0	0x3a521fc	2124	action-wire	yes	type	derive text names VoteEthFinalizedValidatorSetUpdateAction (settled in the type table)		action-wire		node115-deps-wave-content-3a519b0	raw-equal
@@ -9559,7 +9559,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a5b430	0x3a5c4d2	4258	action-wire	yes	type	derive text names SystemSpotSendAction (settled in the type table)		action-wire		node115-deps-wave-content-3a5b430	raw-equal
 0x3a5dda0	0x3a5e9e8	3144	action-wire	yes	type	derive text names UpdateIsolatedMarginAction (settled in the type table)		action-wire		node115-deps-wave-content-3a5dda0	raw-equal
 0x3a5e9f0	0x3a60036	5702	action-wire	yes	type	derive text names UsdSendAction (settled in the type table)		action-wire		node115-deps-wave-content-3a5e9f0	raw-equal
-0x3a60040	0x3a607fa	1978	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-3a60040	equal-outside-fields
+0x3a60040	0x3a607fa	1978	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-3a60040	raw-equal
 0x3a60800	0x3a612fb	2811	action-wire	yes	type	derive text names CancelAction (settled in the type table)		action-wire		node115-deps-wave-content-3a60800	raw-equal
 0x3a61300	0x3a61f74	3188	action-wire	yes	type	derive text names UpdateUserLeverageAction (settled in the type table)		action-wire		node115-deps-wave-operations-3a61300	raw-equal
 0x3a61f80	0x3a6323d	4797	action-wire	yes	type	derive text names RegisterTemplateGroupArgs (settled in the type table)		action-wire		node115-deps-wave-operations-3a61f80	raw-equal
@@ -9831,7 +9831,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3ae14d0	0x3ae2325	3669	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-deps-wave-operations-3ae14d0	raw-equal
 0x3ae2330	0x3ae3114	3556	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-deps-wave-operations-3ae2330	raw-equal
 0x3ae3120	0x3ae4b8f	6767	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-deps-wave-deployments-3ae3120	raw-equal
-0x3ae4b90	0x3ae57a3	3091	library	no	ruling	names GossipPriorityGasAuctionChange; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-deployments-3ae4b90	equal-outside-fields
+0x3ae4b90	0x3ae57a3	3091	action-wire	yes	type	derive text names GossipPriorityGasAuctionChange (settled in the type table)		action-wire		node115-deps-wave-deployments-3ae4b90	raw-equal
 0x3ae57b0	0x3ae7b78	9160	action-wire	yes	type	derive text names SetBole (settled in the type table)		action-wire		node115-deps-wave-requests-3ae57b0	raw-equal
 0x3ae7b80	0x3ae8973	3571	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-aw-buffered-actions-3ae7b80	raw-equal
 0x3ae8980	0x3ae9dba	5178	action-wire	yes	type	derive text names OutcomeDeployOperation (settled in the type table)		action-wire		node115-deps-wave-operations-3ae8980	raw-equal
@@ -9870,7 +9870,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3b06860	0x3b0732c	2764	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-elf-rmp-struct-reader-3b06860	raw-equal
 0x3b07330	0x3b07c4f	2335	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-dcopy-3b07330	raw-equal
 0x3b07c50	0x3b08b69	3865	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-re005-i3912-decoder-layout-3b07c50	raw-equal
-0x3b08b70	0x3b099d9	3689	library	no	ruling	names GossipPriorityGasAuctionChange; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-deployments-3b08b70	equal-outside-fields
+0x3b08b70	0x3b099d9	3689	action-wire	yes	type	derive text names GossipPriorityGasAuctionChange (settled in the type table)		action-wire		node115-deps-wave-deployments-3b08b70	raw-equal
 0x3b099e0	0x3b0b6d4	7412	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-deps-wave-deployments-3b099e0	raw-equal
 0x3b0b6e0	0x3b0c24c	2924	action-wire	yes	type	derive text names FinalizeEvmContractInput (decoded only inside FinalizeEvmContractAction)		action-wire		node115-deps-wave-requests-3b0b6e0	raw-equal
 0x3b0c250	0x3b0ddcf	7039	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-3b0c250	raw-equal
@@ -20100,7 +20100,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x56e5ac0	0x56e719e	5854	action-wire	yes	type	derive text names NetChildVaultPositionsAction (settled in the type table)		action-wire		node115-deps-wave-requests-56e5ac0	raw-equal
 0x56e71a0	0x56e83ca	4650	action-wire	yes	type	derive text names SignValidatorSetUpdateAction (settled in the type table)		action-wire		node115-aw-oid-global-set-56e71a0	raw-equal
 0x56e83d0	0x56e96ae	4830	action-wire	yes	type	derive text names VoteAbciDigestAction (settled in the type table)		action-wire		node115-deps-wave-content-56e83d0	raw-equal
-0x56e96b0	0x56ea04d	2461	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-56e96b0	equal-outside-fields
+0x56e96b0	0x56ea04d	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-56e96b0	raw-equal
 0x56ea050	0x56eae33	3555	action-wire	yes	type	derive text names UnvalidatedHip3DeployerFee (settled in the type table)		action-wire		node115-deps-wave-operations-56ea050	raw-equal
 0x56eae40	0x56ec552	5906	action-wire	yes	type	derive text names UserSetAbstractionAction (settled in the type table)		action-wire		node115-deps-wave-content-56eae40	raw-equal
 0x56ec560	0x56ee819	8889	action-wire	yes	type	derive text names SpotSendAction (settled in the type table)		action-wire		node115-deps-wave-content-56ec560	raw-equal
@@ -20137,7 +20137,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5715f90	0x5716dac	3612	other:evm	no	type	derive text names EvmEscrowLimits (held by DelayedAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-requests-5715f90	equal-outside-fields
 0x5716db0	0x5717be3	3635	action-wire	yes	type	derive text names VaultDistributeAction (settled in the type table)		action-wire		node115-deps-wave-content-5716db0	raw-equal
 0x5717bf0	0x57188e4	3316	action-wire	yes	type	derive text names BatchModifyAction (settled in the type table)		action-wire		node115-deps-wave-operations-5717bf0	raw-equal
-0x57188f0	0x571928d	2461	library	no	ruling	names SetSubDeployerInput; step 2: two types of this name, one read only inside Hip3DeployAction, one only inside OutcomeDeployOperation; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-57188f0	equal-outside-fields
+0x57188f0	0x571928d	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-57188f0	raw-equal
 0x5719290	0x5719c83	2547	action-wire	yes	type	derive text names L1ValidatorVoteBridgeDepositAction (settled in the type table)		action-wire		node115-deps-wave-content-5719290	raw-equal
 0x5719c90	0x571c575	10469	action-wire	yes	type	derive text names AgentSendAssetAction (settled in the type table)		action-wire		node115-deps-wave-content-5719c90	raw-equal
 0x571c580	0x571d24e	3278	other:orderbook	no	type	derive text names TwapDetailsWire (held by TwapOrderAction)		orderbook		node115-deps-wave-operations-571c580	raw-equal
@@ -20162,7 +20162,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5736540	0x5736eed	2477	action-wire	yes	type	derive text names SetReferrerAction (settled in the type table)		action-wire		node115-deps-wave-content-5736540	raw-equal
 0x5736ef0	0x57389e8	6904	action-wire	yes	type	derive text names ApproveAgentAction3 (settled in the type table)		action-wire		node115-deps-wave-content-5736ef0	raw-equal
 0x57389f0	0x573923b	2123	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-content-57389f0	equal-outside-fields
-0x573a440	0x573c48f	8271	library	no	ruling	names VoteGlobalVaultModification; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-operations-573a440	equal-outside-fields
+0x573a440	0x573c48f	8271	action-wire	yes	type	derive text names VoteGlobalVaultModification (settled in the type table)		action-wire		node115-deps-wave-operations-573a440	raw-equal
 0x573d550	0x573d970	1056	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-operations-573d550	equal-outside-fields
 0x573d970	0x573dd90	1056	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-operations-573d970	equal-outside-fields
 0x573dd90	0x573e1b0	1056	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-operations-573dd90	equal-outside-fields
@@ -20268,7 +20268,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x575be40	0x575caa7	3175	action-wire	yes	type	derive text names SetUsdcEvmContract (decoded only inside DelayedAction MultiSigPayload UniqueKeyState)		action-wire		node115-deps-wave-requests-575be40	raw-equal
 0x575cab0	0x575e207	5975	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-deps-wave-deployments-575cab0	raw-equal
 0x575e210	0x575f08d	3709	action-wire	yes	type	derive text names SetUsdcRouting (decoded only inside DelayedAction MultiSigPayload UniqueKeyState)		action-wire		node115-deps-wave-requests-575e210	raw-equal
-0x575f090	0x575fef9	3689	library	no	ruling	names GossipPriorityGasAuctionChange; step 2: read only inside VoteGlobalAction; it stays foundation/vendored-crates until the owner of that component rules on it	a ruling on this row: its type belongs to action-wire	foundation	vendored-crates	node115-deps-wave-deployments-575f090	equal-outside-fields
+0x575f090	0x575fef9	3689	action-wire	yes	type	derive text names GossipPriorityGasAuctionChange (settled in the type table)		action-wire		node115-deps-wave-deployments-575f090	raw-equal
 0x575ff00	0x5760a7e	2942	action-wire	yes	type	derive text names SpotDeployAction (settled in the type table)		action-wire		node115-deps-wave-deployments-575ff00	raw-equal
 0x5760a80	0x57619dd	3933	action-wire	yes	type	derive text names SetBole (settled in the type table)		action-wire		node115-deps-wave-requests-5760a80	raw-equal
 0x57619e0	0x5762a51	4209	action-wire	yes	type	derive text names Hip3DeployAction (settled in the type table)		action-wire		node115-alt-action-deserialize-57619e0	raw-equal
