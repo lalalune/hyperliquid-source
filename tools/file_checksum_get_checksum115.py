@@ -125,6 +125,12 @@ STRUCTURED_CONTENTS = (
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
     _require_fields('DIGEST', 'hashlib')
+    # Exact bytes only, as in the sibling evidence verifiers:
+    # a bytearray/memoryview/bytes-subclass binary otherwise
+    # authenticates as the pinned node, and a str/list crashes
+    # raw in hashlib instead of refusing.
+    if type(data) is not bytes:
+        raise ValueError('binary data must be exact bytes')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
@@ -163,6 +169,12 @@ def copy_string(source):
     (_M_create + memcpy) path. Every path yields exactly the source
     bytes, with the length stored and a NUL terminator after them.
     """
+    # The checksum_ member is a std::string byte sequence:
+    # only exact bytes spell it. A list of ints copied as the
+    # string, a bytearray/memoryview/subclass aliased it, and
+    # a str crashed raw on the length-1 path.
+    if type(source) is not bytes:
+        raise ValueError('source must be exact bytes')
     length = len(source)
     if length == 0:
         return b''
@@ -179,6 +191,8 @@ def copy_string(source):
 
 def copy_string_reference(source):
     """Independent reference: a plain byte copy of the source."""
+    if type(source) is not bytes:
+        raise ValueError('source must be exact bytes')
     return bytes(bytearray(source))
 
 
@@ -248,6 +262,10 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     case fits in cases.tsv in full.
     """
     _require_fields('BOUNDARY_LENGTHS', 'STRUCTURED_CONTENTS', 'random')
+    if type(count) is not int or count < 0:
+        raise ValueError('count must be an exact non-negative integer')
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact integer')
     rng = random.Random(seed)
     cases = list(STRUCTURED_CONTENTS)
     for length in BOUNDARY_LENGTHS:
@@ -262,6 +280,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
     _require_fields('copy_string', 'copy_string_reference')
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be an exact list/tuple')
     rows = []
     for source in cases:
         out = copy_string(source)
@@ -276,8 +296,15 @@ def run_cases(cases):
 
 def case_aggregate(rows):
     _require_fields('hashlib', 'struct')
+    if type(rows) not in (list, tuple):
+        raise ValueError('rows must be an exact list/tuple')
     hasher = hashlib.sha256()
-    for source, out in rows:
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 2 \
+                or type(row[0]) is not bytes \
+                or type(row[1]) is not bytes:
+            raise ValueError('row must be an exact bytes pair')
+        source, out = row
         hasher.update(struct.pack('<Q', len(source)))
         hasher.update(source)
         hasher.update(out)
