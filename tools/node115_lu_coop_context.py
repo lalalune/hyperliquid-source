@@ -43,6 +43,17 @@ identity test) is checked exactly.  Importing this module mutates
 nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1568,8 +1579,7 @@ def _check_packet(packet):
         _range_pair(lo, hi, "cited range")
         _require(all(hi <= s or e <= lo for s, e in (COOP, PROCEED)),
                  "records cited range overlaps a claimed range")
-    _require(records["got_resolutions_via_relative_addend"] == {
-        hex(slot): hex(want) for slot, want in GOT_EXPECTED.items()},
+    _require(records["got_resolutions_via_relative_addend"] == strict_dict_comp(((hex(slot)), (hex(want))) for slot, want in (GOT_EXPECTED.items())),
         "records GOT resolutions are not exact")
     _require([(r["slot"], r["length"], r["line"], r["column"])
               for r in records["location_records"]]
