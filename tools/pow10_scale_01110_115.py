@@ -112,9 +112,9 @@ MASK64 = 0xFFFFFFFFFFFFFFFF
 def _exact(value, bits, name):
     """Read a native field at exact width: bool/float spellings refuse,
     wide values wrap to the field width."""
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value < (1 << bits):
         raise ValueError(f"{name} must be an exact {bits}-bit integer")
-    return value & ((1 << bits) - 1)
+    return value
 
 
 class Panic(Exception):
