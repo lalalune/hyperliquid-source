@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
@@ -326,8 +346,8 @@ def native_crosscheck(image, records, executable, cwd, artifact):
         for line in text.splitlines():
             m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
             if m:
-                found.append((int(m[1], 16), bytes.fromhex(m[2])))
-        expected = [(int(x['va'], 16), bytes.fromhex(x['bytes'])) for x in records['instructions'][label]]
+                found.append((int(m[1], 16), _fromhex_strict(m[2])))
+        expected = [(int(x['va'], 16), _fromhex_strict(x['bytes'])) for x in records['instructions'][label]]
         need(found == expected, 'GNU/Capstone instruction address/byte disagreement: '+label)
         outputs[label+'.gnu.objdump'] = p.stdout
         commands.append({'range': label, 'options': args[1:-1],
