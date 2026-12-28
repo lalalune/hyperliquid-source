@@ -47,7 +47,9 @@ def _count(value):
     if type(globals().get("UINT32_MAX")) is not int or \
             globals().get("UINT32_MAX") != (1 << 32) - 1:
         raise ValueError("UINT32_MAX constant is not the dword mask")
-    return value & UINT32_MAX
+    if not 0 <= value <= UINT32_MAX:
+        raise ValueError("count is outside the unsigned 32-bit range")
+    return value
 
 
 def refcount_increment(count):
