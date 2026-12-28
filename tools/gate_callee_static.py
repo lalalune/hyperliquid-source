@@ -215,7 +215,7 @@ def _last_writer(rows, reg, before, window=16):
         if not match:
             continue
         parts = [p.strip() for p in match.group(2).split(',')]
-        dst = parts[-1].lstrip('%')
+        dst = parts[-1].removeprefix("%")
         if dst not in names:
             continue
         src = parts[0] if len(parts) > 1 else ''
