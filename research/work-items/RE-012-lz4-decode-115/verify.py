@@ -14,8 +14,8 @@ def main(out,rustc):
  record,exports=collect.collect(data,True)
  # Two exact regenerations, including all selected native bytes and partitions.
  other,ex2=collect.collect(data,True);collect.need(record==other and exports==ex2,'static regeneration drift')
- collect.need(record==json.loads((P/'evidence.json').read_text()),'committed evidence drift')
- for n,t in exports.items():collect.need((P/n).read_text()==t,'native export drift '+n)
+ collect.need(record==json.loads((P/'evidence.json').read_text(encoding="utf-8")),'committed evidence drift')
+ for n,t in exports.items():collect.need((P/n).read_text(encoding="utf-8")==t,'native export drift '+n)
  controls=[]
  # Individual operative or structural changes are tested below full-artifact hashing.
  for name,(at,h) in collect.PINS.items():
@@ -38,8 +38,8 @@ def main(out,rustc):
   a,b=int(owner['start'],16),int(owner['end'],16)
   matches=[l for l in frames.splitlines() if re.search(r'pc=0*'+f'{a:x}'+r'\.\.0*'+f'{b:x}'+r'\b',l)]
   collect.need(len(matches)==1,'readelf FDE disagreement');selected+=matches
- (out/'readelf-selected.txt').write_text('\n'.join(selected)+'\n')
- frozen=json.loads((P/'frozen.json').read_text());collect.need(collect.sha((P/'corpus.py').read_bytes())==frozen['corpus_script_sha256'],'frozen generator drift')
+ (out/'readelf-selected.txt').write_text('\n'.join(selected)+'\n', encoding="utf-8")
+ frozen=json.loads((P/'frozen.json').read_text(encoding="utf-8"));collect.need(collect.sha((P/'corpus.py').read_bytes())==frozen['corpus_script_sha256'],'frozen generator drift')
  ih=hashlib.sha256();eh=hashlib.sha256();count=0;results=collections.Counter()
  with (out/'input.txt').open('w') as fi,(out/'expected.txt').open('w') as fe:
   for category,b,lim,want in corpus.cases():
@@ -62,7 +62,7 @@ def main(out,rustc):
  for label,opt in [('debug',0),('optimized',3),('repeat',3)]:
   actual,h=compile_run(SRC,label,opt);collect.need(actual==expected,'Rust mismatch '+label);builds.append({'profile':label,'cases':count,'library_sha256':h,'output_sha256':collect.sha(actual)})
  collect.need(builds[1]['library_sha256']==builds[2]['library_sha256'],'optimized reproducibility drift')
- text=SRC.read_text()
+ text=SRC.read_text(encoding="utf-8")
  mutations={
  'prefix-endian':('u32::from_le_bytes(prefix)','u32::from_be_bytes(prefix)'),
  'equal-limit':('capacity as u64 > maximum','capacity as u64 >= maximum'),
@@ -77,7 +77,7 @@ def main(out,rustc):
  }
  mutants=[]
  for label,(old,new) in mutations.items():
-  collect.need(text.count(old)==1,'mutation no longer unique '+label);path=out/(label+'.rs');path.write_text(text.replace(old,new));actual,_=compile_run(path,label,3)
+  collect.need(text.count(old)==1,'mutation no longer unique '+label);path=out/(label+'.rs');path.write_text(text.replace(old,new), encoding="utf-8");actual,_=compile_run(path,label,3)
   lines=actual.splitlines();want=expected.splitlines();collect.need(len(lines)==count,'mutant terminated abnormally')
   mismatches=sum(x!=y for x,y in zip(lines,want));collect.need(mismatches>0,'undetected compiled mutant '+label);mutants.append({'name':label,'normal_exit':True,'mismatched_cases':mismatches})
  # Explicit checks of error ordering that a mere valid-block decoder misses.
@@ -85,6 +85,6 @@ def main(out,rustc):
  for name,b,want in ordering:collect.need(corpus.outcome(b,int.from_bytes(b[:4],'little'))==want,name)
  versions={tool:' / '.join(run([tool,'--version']).decode().splitlines()[:3]) for tool in ['objdump','llvm-objdump','readelf',rustc]}
  result={'target':collect.SHA,'static_bytes':sum(o['bytes'] for o in record['owners']),'static_instructions':sum(o['instructions'] for o in record['owners']),'selected_native_obligations':len(collect.PINS),'corruption_rejections':len(controls),'cases_per_build':count,'rust_observations':count*3,'outcomes':dict(results),'builds':builds,'compiled_mutants':mutants,'versions':{Path(k).name:v for k,v in versions.items()},'source_sha256':collect.sha(SRC.read_bytes()),'support_sha256':{n:collect.sha((ROOT/n).read_bytes()) for n in ['tools/elf_index.py','tools/fde_extents.py']},'collector_sha256':collect.sha((P/'collect.py').read_bytes()),'verifier_sha256':collect.sha(Path(__file__).read_bytes()),'driver_sha256':collect.sha((P/'driver.rs').read_bytes()),'captured_execution':False,'proof_limit':'Logical-byte specification checks under documented memory/helper premises; not captured execution, emulator differential, native ABI or code identity.'}
- (out/'results.json').write_text(collect.dump(result));print(collect.dump(result))
+ (out/'results.json').write_text(collect.dump(result), encoding="utf-8");print(collect.dump(result))
 if __name__=='__main__':
  ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,required=True);ap.add_argument('--rustc',default='rustc');a=ap.parse_args();main(a.out.resolve(),a.rustc)
