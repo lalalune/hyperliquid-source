@@ -494,11 +494,12 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % registry_name(table, byte))
         elif kind == "slot":
             if key == "blob_cache_options":
-                out.append(_py_fmt(fmt) % _c_str(opts.get(key) or ""))
+                out.append(_py_fmt(fmt) % _c_str(
+                    "" if opts.get(key) is None else opts.get(key)))
             elif key == "blob_cache":
                 out.append(_py_fmt(fmt) % _c_str(value))
             else:
-                out.append(fmt % _c_str(value or ""))
+                out.append(fmt % _c_str("" if value is None else value))
         else:  # scalar
             if key == "blob_cache_prepopulated":
                 # 0x60b62ae: `cmpb $0x1,0x1e0(%rbx)` tests the low byte.
