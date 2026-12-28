@@ -92,9 +92,9 @@ def _u64(name, value):
     """Read a raw input at native u64 width (modulo 2**64)."""
     # An int-subclass spelling can alias the width mask through
     # its own __and__, as the flag reader already refuses.
-    if type(value) is not int:
-        raise TypeError("%s must be an int" % name)
-    return value & _MASK64
+    if type(value) is not int or not 0 <= value <= _MASK64:
+        raise TypeError("%s must be an int in native width" % name)
+    return value
 
 
 def _f64(name, value):
@@ -111,8 +111,8 @@ def _flag(value):
     front test and byte width at the retest. Bool/float spellings
     and int subclasses (whose __and__ could alias the width masks)
     never spell the register."""
-    if type(value) is not int:
-        raise TypeError("flag must be an int")
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFF:
+        raise TypeError("flag must be an int in native width")
     return value
 
 
