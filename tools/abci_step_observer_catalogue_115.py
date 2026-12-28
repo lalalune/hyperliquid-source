@@ -26,6 +26,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -312,7 +332,7 @@ def bind(data, fdes):
                        template_lea_va=hex(lea_va), format_call_va=hex(format_va))
         else:
             load_va, raw = detail
-            if read_va(data, load_va, len(raw) // 2)[1] != bytes.fromhex(raw):
+            if read_va(data, load_va, len(raw) // 2)[1] != _fromhex_strict(raw):
                 raise ValueError(f'name pointer load at {load_va:#x} changed')
             row.update(name_pointer_load_va=hex(load_va), name_pointer_load_bytes=raw)
         ctor_frames[fde[0]] = row
@@ -324,7 +344,7 @@ def bind(data, fdes):
     records = []
     for site, getter_call, getter, rdi_va, rdi_bytes, lea_va, loc in RECORD_SITES:
         fde = frame(fdes, site)
-        if read_va(data, rdi_va, len(rdi_bytes) // 2)[1] != bytes.fromhex(rdi_bytes):
+        if read_va(data, rdi_va, len(rdi_bytes) // 2)[1] != _fromhex_strict(rdi_bytes):
             raise ValueError(f'rdi setup at {rdi_va:#x} changed')
         if not fde[0] <= rdi_va < site:
             raise ValueError(f'rdi setup of {site:#x} left the function')
