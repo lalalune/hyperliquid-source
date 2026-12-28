@@ -16,6 +16,37 @@ import math
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2520,7 +2551,7 @@ def generate(out):
 
     def writer(spec, mode, index, case, out_bytes, ok):
         record, strings, values, chain_id, chain_idx = case
-        lines["cases.tsv"].append("\t".join(map(str, (spec["name"], mode, index, chain_idx, chain_id,
+        lines["cases.tsv"].append(_join_tsv_strict("\t", map(str, (spec["name"], mode, index, chain_idx, chain_id,
                                                           out_bytes[1:33].hex(), "match" if ok else "MISMATCH"))))
 
     run_cases(rig, labels, specs, writer, stats)
@@ -2557,11 +2588,11 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
     rows = ["action\twrapper\thash_fn\tbuilder\tslot\tstatus\tfield_index\tfield\ttype_kind\trecord_offset\treads"]
     for s in specs:
         if s["status"] != "ok":
-            rows.append("\t".join(map(str, (s.get("name", ""), "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
+            rows.append(_join_tsv_strict("\t", map(str, (s.get("name", ""), "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
                                             "%#x" % s["slot"], s["status"], "", "", "", "", ""))))
             continue
         for i, (fname, ftype, offset, reads, kind) in enumerate(s["layout"]):
-            rows.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
+            rows.append(_join_tsv_strict("\t", map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
                                             "%#x" % s["slot"], s["status"], i, fname, ftype + "/" + kind, "%#x" % offset,
                                             " ".join("%#x/%d" % r for r in reads)))))
     (out / "layouts.tsv").write_text("\n".join(rows) + "\n")
@@ -2571,7 +2602,7 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
     for s in specs:
         if s["status"] == "ok":
             sel = ";".join("%s=%s" % (k, "|".join(v.decode() for v in vs)) for k, vs in sorted(s["enums"].items()))
-            enc.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["cid_off"], sel, s["steps"], s["encode"].decode()))))
+            enc.append(_join_tsv_strict("\t", map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["cid_off"], sel, s["steps"], s["encode"].decode()))))
     (out / "actions.tsv").write_text("\n".join(enc) + "\n")
     callees = ["target\tbytes"]
     for t in sorted(rig.real_extra):
@@ -2598,10 +2629,10 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
                 kind = "struct-words"
             else:
                 kind = "field-or-domain-word"
-            ups.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], seq, len(data), data[:48].hex(), kind))))
+            ups.append(_join_tsv_strict("\t", map(str, (s["name"], "%#x" % s["wrapper"], seq, len(data), data[:48].hex(), kind))))
         for fname, labs in sorted(s["enums"].items()):
             for value, lab in enumerate(labs):
-                sels.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], fname, value, lab.decode()))))
+                sels.append(_join_tsv_strict("\t", map(str, (s["name"], "%#x" % s["wrapper"], fname, value, lab.decode()))))
     (out / "updates.tsv").write_text("\n".join(ups) + "\n")
     (out / "selectors.tsv").write_text("\n".join(sels) + "\n")
     neg = ["control\tdetail\tresult"]
