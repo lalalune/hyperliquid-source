@@ -30,6 +30,8 @@ class VaultsClosure115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-vaults-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json', 'verify.py'])
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 3)
         for ln in lines:
