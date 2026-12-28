@@ -6,7 +6,7 @@ def audit():
  im=native.Image()
  try:
   if hashlib.sha256(im.data).hexdigest()!=native.SHA:raise ValueError('wrong115target')
-  f=json.loads((native.PACKET/'FREEZE.json').read_text())
+  f=json.loads((native.PACKET/'FREEZE.json').read_text(encoding="utf-8"))
   for owner in f['owners']:
    a,b=int(owner['start'],16),int(owner['end'],16)
    if im.view.fde(a)!=(a,b):raise ValueError('FDE boundary changed')
