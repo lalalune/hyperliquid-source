@@ -91,8 +91,8 @@ def ordered(params,physical,head,count):
     # read only when a pair obligation reaches them.
     if type(physical) not in (list,tuple):raise ValueError('physical ring must be an exact list/tuple')
     pairs=obligations(len(physical),head,count)
-    if pairs and (type(params) not in (list,tuple) or len(params)!=2):
-        raise ValueError('params must be the exact two span opcodes')
+    if pairs and (type(params) not in (list,tuple) or list(params)!=[0x72,0x72]):
+        raise ValueError('params must be the pinned strict span opcodes')
     return all(relation(params[kind],physical[a],physical[b]) for kind,a,b in pairs)
 
 
