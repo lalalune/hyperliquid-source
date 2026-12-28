@@ -6,7 +6,7 @@ import runpy
 here = Path(__file__).resolve().parent
 proof = runpy.run_path(str(here.parent / "pending-child/check.py"))
 args, span, rel, indirect, compare = (proof[k] for k in ("args", "span", "rel", "indirect", "compare"))
-commands = json.loads((here.parent / "records.json").read_text())["commands"]
+commands = json.loads((here.parent / "records.json").read_text(encoding="utf-8"))["commands"]
 selected = {"translate-abci-state", "send-signed-action", "check-reachability",
             "compute-referrer-states", "compute-l4-snapshots", "approve-non-expiring-agent"}
 assert span(0x16389b1, 0x16389b8)[-1] == 1
