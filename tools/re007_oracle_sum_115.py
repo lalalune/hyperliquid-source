@@ -370,6 +370,83 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0xCE:
+        # GFNI/VL VGF2P8AFFINEQB masked
+        # EVEX.128 merging/zeroing
+        # (EVEX.128.66.0F3A.W1 CE /r ib,
+        # aaa=k1-k7, pp=66, m-mmmm=0F3A,
+        # W=1; P0 low nibble 0011,
+        # P1&0x87==0x85 fixes W=1/U=1/pp=66
+        # with vvvv=src1 xmm, P2 bits
+        # 6:3=0001 fix L'L=00/b=0/V'=1 so
+        # src1<=xmm15): dest ModRM reg,
+        # src2 matrix r/m xmm/mem128
+        # disp8x16, trailing imm8,
+        # cc=src1|imm8<<4|aaa<<12|z<<15,
+        # regs >xmm15 rejected. Unmasked,
+        # 256/512, xmm16-31 src1/dest/src2,
+        # opcode CF (affineinvqb) and
+        # EVEX.b=1 mem qword broadcast
+        # execute as separate variants;
+        # z no mask, b=1 reg, W=0, pp!=66,
+        # U=0, m-mmmm 00/0F/0F38, L'L=11,
+        # reserved P0, legacy/REX prefix,
+        # opcode D0 native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vgf2p8affineqb register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vgf2p8affineqb register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vgf2p8affineqb", ("x", dest),
+                      operand, 16,
+                      cc=src1 | imm8 << 4
+                      | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -795,6 +872,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1429,6 +1507,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgf2p8affineqb":
+            # GFNI/VL VGF2P8AFFINEQB masked
+            # EVEX.128 affine transform
+            # merging/zeroing: each masked
+            # byte lane applies the 8x8 bit
+            # matrix in its 64-bit half of
+            # src2 to the src1 byte, result
+            # bit i is the parity of matrix
+            # byte (7-i) of that qword AND
+            # the src1 byte, XOR imm8 bit
+            # i; clear lanes keep old
+            # merging or 0 zeroing. cc packs
+            # src1/imm8/aaa/z, sources/old
+            # read before write (may alias).
+            # Native-verified.
+            value = self.vector(row.b)
+            src1 = self.xmm[row.cc & 0xF]
+            imm8 = (row.cc >> 4) & 0xFF
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(16):
+                if (writemask >> lane) & 1:
+                    xx = (src1 >> (8 * lane)) & 0xFF
+                    qword = lane // 8
+                    lane_bits = 0
+                    for bit in range(8):
+                        rowbits = ((value >> (8 * (
+                            qword * 8 + 7 - bit)))
+                                   & 0xFF)
+                        parity = bin(rowbits & xx)
+                        parity = parity.count("1") & 1
+                        lane_bits |= (parity ^ (
+                            (imm8 >> bit) & 1)) << bit
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = ((old >> (8 * lane))
+                                 & 0xFF)
+                result |= lane_bits << (8 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
