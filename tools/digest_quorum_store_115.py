@@ -42,6 +42,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, SHA256, TARGET, direct_calls, fixed, frame, read_va, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-digest-quorum-store-115'
 
@@ -147,25 +172,25 @@ def bind(data, fdes):
     far = struct.unpack('<III', read_va(data, FAR_FUTURE, 12))
     if far[1:] != (86399, 999999999):
         raise ValueError('far-future tuple changed')
-    arms = [hex(TABLE + struct.unpack('<i', read_va(data, TABLE + 4 * i, 4))[0]) for i in range(4)]
+    arms = [_hex_strict(TABLE + struct.unpack('<i', read_va(data, TABLE + 4 * i, 4))[0]) for i in range(4)]
     if arms != ['0x54caec4', '0x54cb082', '0x54cb042', '0x54cb062']:
         raise ValueError('selector table changed')
     for va in (0x539200b, 0x5392032):
         if frame(fdes, va) != DISPATCHER:
             raise ValueError('dispatcher frame changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
+    census = {_hex_strict(t): [_hex_strict(v) for v in direct_calls(data, t)]
               for t in (RETAIN, EXTRACT, INSERT, SECOND_FILL, SELECTOR, TAKE)}
     # Pin every census this packet reports, not just retain/extract:
     # the insert and second fill each have a second caller outside the
     # selector arms, the selector a fifth caller past the dispatcher,
     # and the take two callers, none of which CALLS above covers.
     if census != {
-            hex(RETAIN): ['0x5afa260'],
-            hex(EXTRACT): ['0x4de1fc6'],
-            hex(INSERT): ['0x54ca888', '0x54cb058'],
-            hex(SECOND_FILL): ['0x54ca8a8', '0x54cb078'],
-            hex(SELECTOR): ['0x539200b', '0x5392018', '0x5392025', '0x5392032', '0x54cf27f'],
-            hex(TAKE): ['0x5488dd2', '0x548bf13']}:
+            _hex_strict(RETAIN): ['0x5afa260'],
+            _hex_strict(EXTRACT): ['0x4de1fc6'],
+            _hex_strict(INSERT): ['0x54ca888', '0x54cb058'],
+            _hex_strict(SECOND_FILL): ['0x54ca8a8', '0x54cb078'],
+            _hex_strict(SELECTOR): ['0x539200b', '0x5392018', '0x5392025', '0x5392032', '0x54cf27f'],
+            _hex_strict(TAKE): ['0x5488dd2', '0x548bf13']}:
         raise ValueError('call census changed')
 
     return {
@@ -174,7 +199,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'take': {
-            'fn': hex(TAKE),
+            'fn': _hex_strict(TAKE),
             'closure': '{rdx, store, &store+0x48, &store+0x88, rcx, &counter=0, &threshold}',
             'threshold': 'max(0, store+0x78 - 1000)  (store+0x78 = map length)',
             'after_retain': 'take Vec store+0x48 (leave {0,8,0}); keep entries with qword +0x20 != 0',
@@ -182,29 +207,29 @@ def bind(data, fdes):
         'map': {
             'at': 'store+0x60',
             'btree_marker': '0x8000000000000000 (root +0x68, height +0x70, length +0x78)',
-            'retain': hex(RETAIN) + ' -> extract loop ' + hex(EXTRACT) + '; small form again when length < 0x20',
+            'retain': _hex_strict(RETAIN) + ' -> extract loop ' + _hex_strict(EXTRACT) + '; small form again when length < 0x20',
             'entry': 'key u64 (height), value 12-byte time',
         },
         'extract_predicate': {
             'deadline1': 'time + f64 [closure+0x18] s (store+0x88); now >= deadline1 -> remove and push to store+0x48',
             'deadline2': 'time + %.1f s (%s); now >= deadline2 and counter < threshold -> counter += 1, remove, no push'
-                         % (60.0, hex(SIXTY)),
-            'overflow': 'far-future tuple %s = %r' % (hex(FAR_FUTURE), far),
+                         % (60.0, _hex_strict(SIXTY)),
+            'overflow': 'far-future tuple %s = %r' % (_hex_strict(FAR_FUTURE), far),
             'now': '[closure+0x0] (the take caller rdx)',
         },
         'insert': {
-            'fn': hex(INSERT),
+            'fn': _hex_strict(INSERT),
             'per_entry': 'store+0x80 = max(store+0x80, height); map[height] = ctx+0x60 via %s; '
-                         'store+0x90 = 1 when height == ctx+0x10; then 0x5376540(height - 50000, sat)' % hex(MAP_INSERT),
+                         'store+0x90 = 1 when height == ctx+0x10; then 0x5376540(height - 50000, sat)' % _hex_strict(MAP_INSERT),
             'ctx': 'box (rsi from 0x54cae80); box +0x60 = consensus_time, +0x10 = initial_height (#6004)',
         },
         'selector': {
-            'fn': hex(SELECTOR),
-            'table': hex(TABLE),
+            'fn': _hex_strict(SELECTOR),
+            'table': _hex_strict(TABLE),
             'arms_esi_0_to_3': arms,
-            'esi_2': hex(INSERT) + ' on box +0x3d98',
-            'esi_3': hex(SECOND_FILL) + ' on box +0x3e50',
-            'dispatcher': hex(DISPATCHER) + ' calls it four times in a row, esi 0, 1, 2, 3',
+            'esi_2': _hex_strict(INSERT) + ' on box +0x3d98',
+            'esi_3': _hex_strict(SECOND_FILL) + ' on box +0x3e50',
+            'dispatcher': _hex_strict(DISPATCHER) + ' calls it four times in a row, esi 0, 1, 2, 3',
         },
         'direct_calls': census,
         'gates_changed': False,
