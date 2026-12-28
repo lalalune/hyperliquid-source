@@ -359,4 +359,4 @@ if __name__ == "__main__":
     args.out.mkdir(exist_ok=False)
     (args.out / "placed.bin").write_bytes(blob)
     for name, obj in (("comparison", report), ("previous", saved)):
-        (args.out / (name+".json")).write_text(json.dumps(obj, sort_keys=True, separators=(",", ":"))+"\n")
+        (args.out / (name+".json")).write_text(json.dumps(obj, sort_keys=True, separators=(",", ":"))+"\n", encoding="utf-8")
