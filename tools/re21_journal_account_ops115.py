@@ -214,7 +214,9 @@ def m_log(st, frm, to, val, consts):
     e = bytearray(LOGE)
     for at, v in ((0, 3), (8, blk1), (0x10, 3), (0x18, consts["vt_even"]), (0x20, blk2), (0x28, 0x20), (0x30, blk2 | 1)):
         e[at:at + 8] = le(v, 8)
+    if len(consts['sender16']) != 16: raise ValueError('strict-slice-assign: value must be exactly 16 bytes')
     e[0x38:0x48] = consts["sender16"]
+    if len(consts['sender_imm']) != 4: raise ValueError('strict-slice-assign: value must be exactly 4 bytes')
     e[0x48:0x4c] = consts["sender_imm"]
     e[0x4c:0x50] = bytes([FILL_STACK]) * 4
     if len(st.logs) == st.lcap:
@@ -277,6 +279,7 @@ def m_set_code(st, addr, new_arc, code_hash):
     st.touch(i, addr)
     st.push(0xb if "tag_b" not in st.mut else 0xa, addr)
     b = st.slots[i]
+    if len(code_hash) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     b[B_HASH:B_HASH + 32] = code_hash
     arc_release(st, i)
     b[B_ARC:B_ARC + 8] = le(new_arc, 8)
@@ -761,6 +764,7 @@ def case_create(s):
     if scen in ("clean", "overflow", "absent_caller", "free", "collide_nonce") and target in c["addrs"]:
         i, b = bucket_of(c["world"], target)
         nb = bytearray(b)
+        if len(CONSTS['empty_hash']) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         nb[B_HASH:B_HASH + 32] = CONSTS["empty_hash"]
         nb[B_NONCE:B_NONCE + 8] = le(0 if scen != "collide_nonce" else 1 + s.below(3), 8)
         if scen == "overflow":
