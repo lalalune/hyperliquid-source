@@ -21,7 +21,7 @@ VENDOR = '/home/ubuntu/hl/code_Mainnet/z_vendor'
 
 def remap(folder):
     """One --remap-path-prefix for each vendored crate that the harness patches in."""
-    rows = re.findall(r'^([\w-]+) = \{ path = "([^"]*/vendor/[^"]+)"', (folder / 'Cargo.toml').read_text(), re.M)
+    rows = re.findall(r'^([\w-]+) = \{ path = "([^"]*/vendor/[^"]+)"', (folder / 'Cargo.toml').read_text(encoding="utf-8"), re.M)
     return ' '.join(f'--remap-path-prefix={(folder / path).resolve()}={VENDOR}/{name}' for name, path in rows)
 
 
