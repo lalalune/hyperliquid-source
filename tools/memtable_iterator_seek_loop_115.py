@@ -154,7 +154,10 @@ def _is_null_qword(value):
 
 def _i32(value):
     # test %eax,%eax; jne/jns at 0x5f09434 and 0x5f09490.
-    value &= 0xFFFFFFFF
+    # The comparator result is a dword: True aliased 1, an
+    # int subclass masked through its own __and__, and a
+    # float/str crashed raw (cf. _exact_int below).
+    value = _exact_int(value, "comparator result") & 0xFFFFFFFF
     return value - (1 << 32) if value & 0x80000000 else value
 
 
@@ -239,6 +242,12 @@ def parse_length_prefix(buf):
     zero unconditionally and supplies a pointer limit of start + 5.
     Five continuation bytes return a null pointer without a store.
     """
+    # The inner buffer is a byte string: a list of ints
+    # decoded as the compact buffer, a str crashed raw on
+    # the byte compare, and a bytes subclass can lie about
+    # its contents. Exact bytes/bytearray only.
+    if type(buf) not in (bytes, bytearray):
+        raise ValueError("buffer must be exact bytes/bytearray")
     if len(buf) == 0:
         raise ValueError("empty buffer has no length prefix")
     first = buf[0]
@@ -258,6 +267,10 @@ def parse_length_prefix(buf):
 
 
 def _le_qword(buf, offset):
+    if type(buf) not in (bytes, bytearray):
+        raise ValueError("buffer must be exact bytes/bytearray")
+    if type(offset) is not int:
+        raise ValueError("offset must be an exact integer")
     return int.from_bytes(buf[offset:offset + 8], "little")
 
 
@@ -312,7 +325,7 @@ class MemtableIteratorSeekLoop:
         # test reads its low byte: cmpb $0x0,0x68(%rbx) at
         # 0x5f09383/0x5f09480/0x5f09505, cmpb $0x0,0x20(%rsp) at
         # 0x5f09316 and test %al,%al at 0x5f09581.
-        return self.code & 0xFF == 0
+        return _exact_int(self.code, "code") & 0xFF == 0
 
     def _predicate(self):
         if self.known_predicate:
