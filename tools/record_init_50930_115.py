@@ -105,6 +105,10 @@ def initialize_record(record):
         if width == 16:
             record[offset:offset + 16] = b"\x00" * 16
         else:
-            fmt = {1: "<B", 2: "<H", 4: "<I", 8: "<Q"}[width]
-            struct.pack_into(fmt, record, offset, value)
+            # Pack with int.to_bytes: resolving the write through
+            # the module-level struct module let a rebound struct
+            # (a no-op pack_into) skip every non-16-byte write
+            # while initialize_record still returned RETURN_RAX.
+            record[offset:offset + width] = value.to_bytes(
+                width, "little")
     return RETURN_RAX
