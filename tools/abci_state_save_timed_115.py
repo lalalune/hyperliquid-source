@@ -634,6 +634,8 @@ def duration_seconds(dur, variant=None):
         return 0.0
     if type(dur) is not tuple or len(dur) != 2 or type(dur[0]) is not int or type(dur[1]) is not int:
         raise Fail("duration must be None or an exact (secs, nanos) tuple")
+    if dur[0] < 0 or not 0 <= dur[1] <= 0xFFFF_FFFF:
+        raise Fail("duration secs/nanos outside their field widths")
     secs, nanos = dur[0] & U64, dur[1] & 0xFFFF_FFFF
     if variant == "unsigned_nanos":
         pass
