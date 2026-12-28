@@ -268,23 +268,23 @@ def main():
     if args.write:
         compiled = rebuild()
         (PACKET / "compiled.bin").write_bytes(b"".join(b for b, _ in compiled))
-        (PACKET / "records.json").write_text(json.dumps(build_records(image, compiled), indent=2) + "\n")
-    recorded = json.loads((PACKET / "records.json").read_text())
+        (PACKET / "records.json").write_text(json.dumps(build_records(image, compiled), indent=2) + "\n", encoding="utf-8")
+    recorded = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     compiled = load(recorded)
     if args.rebuild:
         require(rebuild() == compiled, "Rebuild differs from the committed bodies")
     require(build_records(image, compiled) == recorded, "Recorded comparison differs")
     controls(image, compiled)
     if args.register:
-        SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows(recorded)}, indent=2) + "\n")
+        SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows(recorded)}, indent=2) + "\n", encoding="utf-8")
         index_path = ROOT / "research/byte-windows.json"
-        index = json.loads(index_path.read_text())
+        index = json.loads(index_path.read_text(encoding="utf-8"))
         shard = SHARD.relative_to(ROOT).as_posix()
         if shard not in index["shards"]:
             index["shards"].append(shard)
         for name in ("compiled.bin", "records.json"):
             index["evidence_sha256"][f"{PACKET.relative_to(ROOT).as_posix()}/{name}"] = digest((PACKET / name).read_bytes())
-        index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+        index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     for r in recorded["records"]:
         c = r["comparison"]
         print("CANDIDATE {:#x}..{:#x}: {} bytes, {} raw-equal, {} relocations, {} non-relocation bytes differ at {}".format(
