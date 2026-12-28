@@ -21,7 +21,7 @@ require(import_name(im,0x64df508)=="memcpy", "copy import")
 for start,length,digest in [(0x16817e0,200,"002f50151d50c9884dc671db9023071d4db87bb150a52d4b510e653c39a293ba"),
                             (0x1680e80,44,"28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3")]:
     require(im.exact_fde(start)==(start,start+length) and sha(at(im,start,length))==digest,"panic FDE")
-leaves = json.loads((q.parent/"large-sort-leaves/records.json").read_text())
+leaves = json.loads((q.parent/"large-sort-leaves/records.json").read_text(encoding="utf-8"))
 sizes = {drift:1630, quick:1289}
 copy = (9,"memcpy",0x64df508,"memcpy")
 recur = (9,"9quicksort9",0x64e9d80,quick)
@@ -128,5 +128,5 @@ for a,(name,body,fields) in first.items():
     blob += body
 for file,text in [("compiler.hex",blob.hex()),("records.json",json.dumps(records,indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(text+"\n")
-    require((q/file).read_text()==text+"\n", "record drift")
+        (q/file).write_text(text+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8")==text+"\n", "record drift")
