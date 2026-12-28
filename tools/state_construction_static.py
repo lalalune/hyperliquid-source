@@ -75,6 +75,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-state-construction'
@@ -242,9 +267,9 @@ def ctor_bulk_a_semantics(data):
         require(call_target(body, call_rel, base) ==
                 OWNERS['fwd_bulk_a_high'][0],
                 f'{role} downward call target changed')
-    return {'state': 'rsp+0x20', 'call_sites': [hex(base + r)
+    return {'state': 'rsp+0x20', 'call_sites': [_hex_strict(base + r)
                                                 for r in sites],
-            'downward_target': hex(OWNERS['fwd_bulk_a_high'][0]),
+            'downward_target': _hex_strict(OWNERS['fwd_bulk_a_high'][0]),
             'fields': {'mode': 'constant 1 (immediate store)',
                        'limit': 'r14 = entry rcx',
                        'cursor': 'r15 = entry rsi',
@@ -300,8 +325,8 @@ def ctor_twin_a_semantics(data):
                 OWNERS['fwd_twin_a'][0],
                 f'{role} downward call target changed')
     return {'states': ['rsp+0x70 (sites 1-2)', 'rsp+0x98 (site 3)'],
-            'call_sites': [hex(base + r) for r in (0xf8, 0x1a3, 0x406)],
-            'downward_target': hex(OWNERS['fwd_twin_a'][0]),
+            'call_sites': [_hex_strict(base + r) for r in (0xf8, 0x1a3, 0x406)],
+            'downward_target': _hex_strict(OWNERS['fwd_twin_a'][0]),
             'fields': {'mode': 'constant 1 (immediate store at '
                                'all three sites)',
                        'limit': 'r13: the entry rcx at sites 1-2 '
@@ -354,8 +379,8 @@ def ctor_bulk_b_semantics(data):
             f'{role} mode slot stored more than once')
     require(body.count(bytes.fromhex('4c89442420')) == 1,
             f'{role} limit slot stored more than once')
-    return {'state': 'rsp+0x18', 'call_site': hex(base + 0x339),
-            'downward_target': hex(OWNERS['fwd_bulk_b_high'][0]),
+    return {'state': 'rsp+0x18', 'call_site': _hex_strict(base + 0x339),
+            'downward_target': _hex_strict(OWNERS['fwd_bulk_b_high'][0]),
             'fields': {'mode': 'the entry rcx argument (supplied '
                                'as the constant 1 by its only '
                                'caller, see ctor_bulk_b_mode)',
@@ -410,7 +435,7 @@ def ctor_bulk_b_mode_semantics(data):
                 OWNERS['ctor_bulk_b'][0],
                 f'{role} constructor call target changed')
     return {'view': 'entry rsi (0x18-byte view)',
-            'call_sites': [hex(base + r) for r in sites],
+            'call_sites': [_hex_strict(base + r) for r in sites],
             'mode_argument': 'constant 1 (immediate at all '
                              'three sites)',
             'limit_argument': '[[view+0x10]] (dereferenced at '
@@ -464,8 +489,8 @@ def ctor_twin_b_semantics(data):
                 OWNERS['fwd_twin_b'][0],
                 f'{role} downward call target changed')
     return {'state': 'rsp+0x58',
-            'call_sites': [hex(base + r) for r in sites],
-            'downward_target': hex(OWNERS['fwd_twin_b'][0]),
+            'call_sites': [_hex_strict(base + r) for r in sites],
+            'downward_target': _hex_strict(OWNERS['fwd_twin_b'][0]),
             'fields': {'mode': 'constant 1 (immediate store at '
                                'all three sites)',
                        'limit': '[[view+0x10]] (dereferenced at '
@@ -590,8 +615,8 @@ def helper_semantics(data, role, u64_target):
                           'state (saved to r15)',
                           'rdx': 'element decoder address (saved '
                                  'to r14)'},
-            'count_call': {'site': hex(base + 0x1c),
-                           'target': hex(u64_target),
+            'count_call': {'site': _hex_strict(base + 0x1c),
+                           'target': _hex_strict(u64_target),
                            'state': 'entry rsi (r15)'},
             'element_size': '0x18',
             'bulk_charge': 'mode != 0: charged += count * 0x18, '
@@ -600,7 +625,7 @@ def helper_semantics(data, role, u64_target):
                            'exceeds the limit',
             'capacity_cap': '0xaaaa elements',
             'allocation_slot': '0x64df480',
-            'element_call': {'site': hex(base + 0x12c),
+            'element_call': {'site': _hex_strict(base + 0x12c),
                              'form': 'call r14 (the saved rdx)',
                              'state': 'r15 (the helper entry '
                                       'state, unchanged)',
@@ -612,7 +637,7 @@ def helper_semantics(data, role, u64_target):
             'growth_slot': '0x64e5008',
             'free_slot': '0x64df4a0',
             'panic_slot': '0x64df848',
-            'panic_string': hex(PANIC_STRINGS[role]),
+            'panic_string': _hex_strict(PANIC_STRINGS[role]),
             'alloc_failure_slot': '0x64df498'}
 
 
@@ -626,8 +651,8 @@ def forwarding_semantics(data):
             'fwd_bulk_a_high downward call target changed')
     out['fwd_bulk_a_high'] = {
      'state': 'entry rsi saved to r12, forwarded unchanged',
-     'call_site': hex(base + 0x98),
-     'target': hex(OWNERS['fwd_bulk_a_low'][0])}
+     'call_site': _hex_strict(base + 0x98),
+     'target': _hex_strict(OWNERS['fwd_bulk_a_low'][0])}
     base, body = run_pins(data, 'fwd_bulk_a_low', [
      (0x3e, '4989f6', 'state argument saved to r14'),
      (0x8a, '4c89f6', 'first downward state argument is r14'),
@@ -640,7 +665,7 @@ def forwarding_semantics(data):
         sites.append(hex(base + call_rel))
     out['fwd_bulk_a_low'] = {
      'state': 'entry rsi saved to r14, forwarded unchanged',
-     'call_sites': sites, 'target': hex(BULK_A)}
+     'call_sites': sites, 'target': _hex_strict(BULK_A)}
     base, body = run_pins(data, 'fwd_twin_a', [
      (0x7, '4989f6', 'state argument saved to r14'),
      (0x3f, '41833e01', 'inline charge mode == 1 test at '
@@ -658,8 +683,8 @@ def forwarding_semantics(data):
      'state': 'entry rsi saved to r14, forwarded unchanged; '
               'its own inline charge reads mode/limit and '
               'stores only the charged count',
-     'call_site': hex(base + 0x13a),
-     'target': hex(OWNERS['wrap_twin_a'][0])}
+     'call_site': _hex_strict(base + 0x13a),
+     'target': _hex_strict(OWNERS['wrap_twin_a'][0])}
     base, body = run_pins(data, 'fwd_bulk_b_high', [
      (0x11, '4989f6', 'state argument saved to r14'),
      (0x53, '4c89f6', 'downward state argument is r14')])
@@ -668,8 +693,8 @@ def forwarding_semantics(data):
             'fwd_bulk_b_high downward call target changed')
     out['fwd_bulk_b_high'] = {
      'state': 'entry rsi saved to r14, forwarded unchanged',
-     'call_site': hex(base + 0x56),
-     'target': hex(OWNERS['fwd_bulk_b_low'][0])}
+     'call_site': _hex_strict(base + 0x56),
+     'target': _hex_strict(OWNERS['fwd_bulk_b_low'][0])}
     base, body = run_pins(data, 'fwd_bulk_b_low', [
      (0x3b, '4989f7', 'state argument saved to r15'),
      (0x3e, '4889fb', 'result argument saved to rbx'),
@@ -684,7 +709,7 @@ def forwarding_semantics(data):
     out['fwd_bulk_b_low'] = {
      'state': 'entry rsi (the register itself at site 1, the '
               'saved r15 at sites 2-3), forwarded unchanged',
-     'call_sites': sites, 'target': hex(BULK_B)}
+     'call_sites': sites, 'target': _hex_strict(BULK_B)}
     base, body = run_pins(data, 'fwd_twin_b', [
      (0xc, '4989f6', 'state argument saved to r14'),
      (0x13b, '4889e7', 'downward result argument is rsp'),
@@ -694,8 +719,8 @@ def forwarding_semantics(data):
             'fwd_twin_b downward call target changed')
     out['fwd_twin_b'] = {
      'state': 'entry rsi saved to r14, forwarded unchanged',
-     'call_site': hex(base + 0x141),
-     'target': hex(OWNERS['wrap_twin_b'][0])}
+     'call_site': _hex_strict(base + 0x141),
+     'target': _hex_strict(OWNERS['wrap_twin_b'][0])}
     return out
 
 
@@ -713,9 +738,9 @@ def wrap_semantics(data, role, twin, helper):
             f'{role} twin lea target changed')
     require(call_target(body, 0x1a, base) == helper,
             f'{role} helper call target changed')
-    return {'lea_site': hex(base + 0xe), 'decoder': hex(twin),
-            'helper_call': hex(base + 0x1a),
-            'helper': hex(helper),
+    return {'lea_site': _hex_strict(base + 0xe), 'decoder': _hex_strict(twin),
+            'helper_call': _hex_strict(base + 0x1a),
+            'helper': _hex_strict(helper),
             'state': 'entry rsi, not written between the entry '
                      'and the helper call (the pinned prologue '
                      'sequence contains no rsi write)',
@@ -744,8 +769,8 @@ def view_semantics(data):
      'view': 'rsp+0x20: {+0x0: entry rsi, +0x8: entry rdx, '
              '+0x10: address of the stack slot holding the '
              'entry rcx}',
-     'call_site': hex(base + 0x52),
-     'target': hex(OWNERS['ctor_twin_b'][0]),
+     'call_site': _hex_strict(base + 0x52),
+     'target': _hex_strict(OWNERS['ctor_twin_b'][0]),
      'limit_consequence': 'the twin-b limit is this '
                           'function\'s entry rcx value, '
                           'forwarded by pointer'}
@@ -768,8 +793,8 @@ def view_semantics(data):
      'view': 'rsp+0x28: {+0x0: entry rsi, +0x8: entry rdx, '
              '+0x10: address of the stack slot holding the '
              'entry rcx}',
-     'call_site': hex(base + 0x55),
-     'target': hex(OWNERS['ctor_bulk_b_mode'][0]),
+     'call_site': _hex_strict(base + 0x55),
+     'target': _hex_strict(OWNERS['ctor_bulk_b_mode'][0]),
      'limit_consequence': 'the bulk-b limit is this '
                           'function\'s entry rcx value, '
                           'forwarded by pointer'}
@@ -1015,7 +1040,7 @@ def census(data):
         if t in targets:
             c = containing(va)
             calls[targets[t]].append(
-             {'site': hex(va),
+             {'site': _hex_strict(va),
               'containing_fde': (f'{c[0]:#x}..{c[1]:#x}'
                                  if c else None)})
         i = body.find(b'\xe8', i + 1)
@@ -1027,7 +1052,7 @@ def census(data):
                 tgt = base + j + 7 + struct.unpack_from(
                     '<i', body, j + 3)[0]
                 if tgt in targets:
-                    lea_refs[targets[tgt]].append(hex(base + j))
+                    lea_refs[targets[tgt]].append(_hex_strict(base + j))
             j = body.find(pat, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     return calls, lea_refs, containing
@@ -1061,8 +1086,8 @@ def analyze(data):
                                    'changed')
         require(entries[0] == (8, 0, target),
                 f'slot {slot:#x} relocation changed')
-        reloc_records[hex(slot)] = {'type': 8, 'symbol_index': 0,
-                                    'addend_target': hex(target)}
+        reloc_records[_hex_strict(slot)] = {'type': 8, 'symbol_index': 0,
+                                    'addend_target': _hex_strict(target)}
     ctor_a = ctor_bulk_a_semantics(data)
     ctor_ta = ctor_twin_a_semantics(data)
     ctor_b = ctor_bulk_b_semantics(data)
@@ -1086,7 +1111,7 @@ def analyze(data):
             runs[-1][1] = i
         else:
             runs.append([i, i])
-    require([(hex(a), hex(b)) for a, b in runs] == HELPER_DIFF_RUNS,
+    require([(_hex_strict(a), _hex_strict(b)) for a, b in runs] == HELPER_DIFF_RUNS,
             'helper bodies differ outside the displacement fields')
     calls, lea_refs, _ = census(data)
     for name, expected in EXPECTED_CALLERS.items():
@@ -1124,12 +1149,12 @@ def analyze(data):
         for kind in ('fde', 'cie'):
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
         require(records == FRAMES[role],
                 f'{role} frame records changed')
-        owners.append({'role': role, 'start': hex(a),
-                       'end': hex(b), 'file_offset': hex(offset),
+        owners.append({'role': role, 'start': _hex_strict(a),
+                       'end': _hex_strict(b), 'file_offset': _hex_strict(offset),
                        'bytes': b - a, 'sha256': sha,
                        'frames': records})
     census_records = {}
