@@ -110,13 +110,13 @@ def build(im, functions):
 
 def replay(directory=None, write=False):
     record, linked = HERE / "records.json", HERE / "placed.hex"
-    funcs = capture(directory) if directory else json.loads(record.read_text())["functions"]
+    funcs = capture(directory) if directory else json.loads(record.read_text(encoding="utf-8"))["functions"]
     result, code = build(prior["load_image"](), funcs)
     if write:
         require(directory is not None, "fresh objects required")
-        linked.write_text(code.hex() + "\n")
-        record.write_text(json.dumps(result, indent=2) + "\n")
-    require(result == json.loads(record.read_text()) and code == bytes.fromhex(linked.read_text()),
+        linked.write_text(code.hex() + "\n", encoding="utf-8")
+        record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    require(result == json.loads(record.read_text(encoding="utf-8")) and code == bytes.fromhex(linked.read_text(encoding="utf-8")),
             "rebuild drift")
     return result
 
