@@ -18,6 +18,26 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-entry-start'
@@ -140,7 +160,7 @@ def anchors_ok(data, anchors):
         if type(raw) is not str or not raw or len(raw) % 2 or any(
                 ch not in '0123456789abcdefABCDEF' for ch in raw):
             raise ValueError('anchor raw must be exact contiguous hex')
-        b = bytes.fromhex(raw)
+        b = _fromhex_strict(raw)
         if read(data, site, len(b))[1] != b:
             raise ValueError(f'entry opcode changed at {site:#x}')
 
