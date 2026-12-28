@@ -3,6 +3,17 @@
 
 Static decoding only. No captured instructions or system-call models are executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -60,7 +71,7 @@ class Image:
     def __init__(self, data):
         self.data = bytes(data)
         self.sections = sections(self.data)
-        self.by_name = {s['name']: s for s in self.sections}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.sections))
         require(len(self.by_name) == len(self.sections), 'duplicate section name')
         require(struct.unpack_from('<H', self.data, 18)[0] == 62, 'not x86-64')
         self.cies, self.fdes = eh_frame_records(self.data, self.sections)
@@ -305,7 +316,7 @@ def extract(image):
     require(globals_['cpu_cache']['kind']=='writable_PT_LOAD_zero_tail','cache not loader zero tail')
     require(globals_['once_state']['kind']=='file' and globals_['once_state']['hex']=='03000000','once initial file word changed')
     for row in bodies:require(row['sha256']==BODY_SHA[row['name']],'whole body digest changed')
-    return dict(target_sha256=SHA256,primary_bytes=sum(b['bytes']for b in bodies if b['name']in PRIMARY),bodies=bodies,instructions={k:[instruction(i)for i in v]for k,v in decoded.items()},exception_tables=exceptions,calls=calls,rip_references=references,selected_bindings=bindings,globals=globals_,constants={hex(a):h for a,h in constants.items()},literals={hex(a):raw.decode()for a,raw in literals.items()},relocations_scanned=len(image.relocations),captured_binary_executed=False,instruction_emulation=False,whole_runtime_equivalence=False)
+    return dict(target_sha256=SHA256,primary_bytes=sum(b['bytes']for b in bodies if b['name']in PRIMARY),bodies=bodies,instructions={k:[instruction(i)for i in v]for k,v in decoded.items()},exception_tables=exceptions,calls=calls,rip_references=references,selected_bindings=bindings,globals=globals_,constants=strict_dict_comp(((hex(a)), (h)) for a,h in (constants.items())),literals=strict_dict_comp(((hex(a)), (raw.decode())) for a,raw in (literals.items())),relocations_scanned=len(image.relocations),captured_binary_executed=False,instruction_emulation=False,whole_runtime_equivalence=False)
 
 def analyze(data):
     require(len(data)==105896032 and digest(data)==SHA256,'node115 identity mismatch')
