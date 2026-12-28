@@ -1,0 +1,69 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+Clean compiler object comparison
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x2dbf410 address 1493 bytes, unwind equal, 22 fields, 1 caller site(s)
+0x2dbf9f0 record 1342 bytes, unwind equal, 14 fields, 2 caller site(s)
+0x2dc6610 state 2115 bytes, unwind equal, 22 fields, 1 caller site(s)
+0x2dc7250 tagged 1087 bytes, unwind equal, 26 fields, 1 caller site(s)
+0x2dc7690 tagged 1087 bytes, unwind equal, 26 fields, 2 caller site(s)
+0x2dc8e90 set 1245 bytes, unwind equal, 21 fields, 1 caller site(s)
+0x3ce0ac0 composite 1460 bytes, unwind equal, 14 fields, 1 caller site(s)
+0x3ce2d10 diagnostic 1773 bytes, unwind equal, 22 fields, 1 caller site(s)
+0x3ce3400 cleanup 606 bytes, unwind equal, 14 fields, 4 caller site(s)
+0x3ce37d0 cleanup 504 bytes, unwind equal, 14 fields, 1 caller site(s)
+0x4dbe910 priority 1215 bytes, unwind equal, 16 fields, 2 caller site(s)
+0x4dced40 payload 1009 bytes, unwind equal, 21 fields, 2 caller site(s)
+0x4dd3310 beat 1238 bytes, unwind equal, 24 fields, 1 caller site(s)
+0x4dd4f80 w9 1495 bytes, unwind equal, 14 fields, 2 caller site(s)
+0x4dd7d50 words 1780 bytes, unwind equal, 22 fields, 2 caller site(s)
+0x4dda030 pow 1526 bytes, unwind equal, 14 fields, 1 caller site(s)
+0x4ddab60 onz 1230 bytes, unwind equal, 14 fields, 2 caller site(s)
+0x4ddb030 bytes 1772 bytes, unwind equal, 22 fields, 2 caller site(s)
+18 whole symbols, 23977 placed bytes, 29 caller sites and 342 fields. Sixteen controls have four extra CFA bytes.
+Saved compiler record replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match this packet.
+0x2dbf410 address 1493 bytes, unwind equal, 22 fields, 1 caller site(s)
+0x2dbf9f0 record 1342 bytes, unwind equal, 14 fields, 2 caller site(s)
+0x2dc6610 state 2115 bytes, unwind equal, 22 fields, 1 caller site(s)
+0x2dc7250 tagged 1087 bytes, unwind equal, 26 fields, 1 caller site(s)
+0x2dc7690 tagged 1087 bytes, unwind equal, 26 fields, 2 caller site(s)
+0x2dc8e90 set 1245 bytes, unwind equal, 21 fields, 1 caller site(s)
+0x3ce0ac0 composite 1460 bytes, unwind equal, 14 fields, 1 caller site(s)
+0x3ce2d10 diagnostic 1773 bytes, unwind equal, 22 fields, 1 caller site(s)
+0x3ce3400 cleanup 606 bytes, unwind equal, 14 fields, 4 caller site(s)
+0x3ce37d0 cleanup 504 bytes, unwind equal, 14 fields, 1 caller site(s)
+0x4dbe910 priority 1215 bytes, unwind equal, 16 fields, 2 caller site(s)
+0x4dced40 payload 1009 bytes, unwind equal, 21 fields, 2 caller site(s)
+0x4dd3310 beat 1238 bytes, unwind equal, 24 fields, 1 caller site(s)
+0x4dd4f80 w9 1495 bytes, unwind equal, 14 fields, 2 caller site(s)
+0x4dd7d50 words 1780 bytes, unwind equal, 22 fields, 2 caller site(s)
+0x4dda030 pow 1526 bytes, unwind equal, 14 fields, 1 caller site(s)
+0x4ddab60 onz 1230 bytes, unwind equal, 14 fields, 2 caller site(s)
+0x4ddb030 bytes 1772 bytes, unwind equal, 22 fields, 2 caller site(s)
+18 whole symbols, 23977 placed bytes, 29 caller sites and 342 fields. Sixteen controls have four extra CFA bytes.
+Caller, helper, frame and data controls
+test_complete_ledger (tests.test_foundation_insert_frames_115.InsertFrames.test_complete_ledger) ... ok
+test_digest_and_extent (tests.test_foundation_insert_frames_115.InsertFrames.test_digest_and_extent) ... ok
+test_exception_table_with_fresh_digest (tests.test_foundation_insert_frames_115.InsertFrames.test_exception_table_with_fresh_digest) ... ok
+test_excess_padding_with_valid_digest (tests.test_foundation_insert_frames_115.InsertFrames.test_excess_padding_with_valid_digest) ... ok
+test_negative_control_cannot_be_replaced (tests.test_foundation_insert_frames_115.InsertFrames.test_negative_control_cannot_be_replaced) ... ok
+test_payload_inlining (tests.test_foundation_insert_frames_115.InsertFrames.test_payload_inlining) ... ok
+test_relocation_addend (tests.test_foundation_insert_frames_115.InsertFrames.test_relocation_addend) ... ok
+test_second_level_destination (tests.test_foundation_insert_frames_115.InsertFrames.test_second_level_destination) ... ok
+test_shifted_caller (tests.test_foundation_insert_frames_115.InsertFrames.test_shifted_caller) ... ok
+test_tagged_copies_cannot_swap (tests.test_foundation_insert_frames_115.InsertFrames.test_tagged_copies_cannot_swap) ... ok
+test_two_bounds_locations (tests.test_foundation_insert_frames_115.InsertFrames.test_two_bounds_locations) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.259s
+
+OK
