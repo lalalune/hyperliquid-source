@@ -73,7 +73,7 @@ def build(source, layout, old=None, new=None):
         need(text.count(old) == 1, 'control anchor')
         text = text.replace(old, new)
     with tempfile.TemporaryDirectory() as d:
-        need(subprocess.run(['rustc', '+1.95.0', '--version'], capture_output=True, text=True).stdout.strip()
+        need(subprocess.run(['rustc', '+1.95.0', '--version'], capture_output=True, text=True, check=True).stdout.strip()
              == TOOLCHAIN, 'toolchain')
         Path(d, 'p.rs').write_text(text)
         cfg = ['--cfg', 'exl'] if layout == 'exl' else []
