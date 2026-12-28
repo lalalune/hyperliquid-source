@@ -20,6 +20,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2212,7 +2237,7 @@ def copy_differences(image):
             if shape(x, sa) != shape(y, sb):
                 out.append((first, second, index, x.va, y.va, x.op, shape(x, sa)[1:], shape(y, sb)[1:]))
             elif x.op == "call" and x.target != y.target:
-                out.append((first, second, index, x.va, y.va, "call target", hex(x.target), hex(y.target)))
+                out.append((first, second, index, x.va, y.va, "call target", _hex_strict(x.target), _hex_strict(y.target)))
     return out
 
 
@@ -2231,7 +2256,7 @@ def build(image, per_copy, rows_every, mutant_limit):
     for copy in range(len(COPIES)):
         start, end, decoded = copy_rows(image, copy)
         stepped = sum(1 for row in decoded if row.va in seen)
-        coverage.append((copy, hex(start), hex(end), end - start, len(decoded), stepped))
+        coverage.append((copy, _hex_strict(start), _hex_strict(end), end - start, len(decoded), stepped))
     probe = {copy: list(cases_for(copy, 300)) for copy in range(4)}
     probe2 = {copy: list(cases_for(copy, 1200)) for copy in range(4)}
     mutants = run_mutants(image, seen, probe, probe2, mutant_limit)
@@ -2279,17 +2304,17 @@ def render(image, per_copy, rows_every, mutant_limit):
     total = sum(counts.values())
     files = {}
     files["cases.tsv"] = "copy\tcase\toutcome\tsize\tprice\tstub events\n" + table(
-        (COPIES[c]["slice"] and hex(COPIES[c]["slice"]), n, k, s, p, e) for c, n, k, s, p, e in rows)
+        (COPIES[c]["slice"] and _hex_strict(COPIES[c]["slice"]), n, k, s, p, e) for c, n, k, s, p, e in rows)
     files["outcomes.tsv"] = "copy\toutcome\tcases\n" + table(
-        (hex(COPIES[c]["slice"]), k, outcomes[(c, k)]) for c, k in sorted(outcomes))
+        (_hex_strict(COPIES[c]["slice"]), k, outcomes[(c, k)]) for c, k in sorted(outcomes))
     files["copies.tsv"] = "copy\tstart\tend\tbytes\tinstructions\tstepped\tfamily\tadvance callee\tmarkets field\tcount field\n" + table(
-        (hex(COPIES[c]["slice"]),) + coverage[c][1:] + (COPIES[c]["family"], hex(COPIES[c]["advance"]),
-                                                       hex(COPIES[c].get("markets", 0)), hex(COPIES[c].get("count", 0)))
+        (_hex_strict(COPIES[c]["slice"]),) + coverage[c][1:] + (COPIES[c]["family"], _hex_strict(COPIES[c]["advance"]),
+                                                       _hex_strict(COPIES[c].get("markets", 0)), _hex_strict(COPIES[c].get("count", 0)))
         for c in range(len(COPIES)))
     files["copy_differences.tsv"] = "first\tsecond\tindex\tva first\tva second\twhat\tfirst\tsecond\n" + table(
         tuple(tsv_cell(cell) for cell in row) for row in copy_differences(image))
     files["mutants.tsv"] = "copy\tjcc va\tpatched byte va\tnew byte\tresult\tstage\n" + table(
-        (hex(COPIES[c]["slice"]), hex(v), hex(a), hex(b), r, s) for c, v, a, b, r, s in mutants)
+        (_hex_strict(COPIES[c]["slice"]), _hex_strict(v), _hex_strict(a), _hex_strict(b), r, s) for c, v, a, b, r, s in mutants)
     files["variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(variants)
     files["controls.tsv"] = "control\tdetected\n" + table(controls)
     summary = dict(binary_sha256=SHA256, cases=total, mismatches=len(mismatches), per_copy=per_copy,
