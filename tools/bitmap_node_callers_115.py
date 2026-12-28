@@ -363,6 +363,14 @@ def reset_helper(old_ptr, new_node):
     # test %r12,%r12 (0x612a846): a zero qword is the null pointer too.
     if type(old_ptr) is int and _qword(old_ptr, "old pointer") == 0:
         old_ptr = None
+    if old_ptr is not None and old_ptr == new_node:
+        # Resetting a unique_ptr slot onto the node it already
+        # holds stored that node and then ran its dtor and
+        # sized delete, leaving the slot holding the destroyed
+        # node. The fresh node a reset stores is a distinct
+        # allocation from the one it replaces; refuse the
+        # self-spelling before any action is recorded.
+        raise ValueError("reset_helper new node aliases the old node")
     if old_ptr is not None:
         actions.append(("dtor", old_ptr))
         actions.append(("delete_sized", old_ptr, NODE_SIZE))
