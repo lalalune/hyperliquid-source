@@ -185,10 +185,13 @@ def model(first, second, tick, base, cutoff):
         raise ValueError('out of range')
     # Tuple fields are dwords (mov eax,dword [rdi+0x60] etc.) and
     # tick/base/cutoff are qwords (mov rcx,[rdi+0x28] / mov rax,[rdi+0x10]):
-    # read each at its native width.
-    first = tuple(x & 0xFFFFFFFF for x in first)
-    second = tuple(x & 0xFFFFFFFF for x in second)
-    tick, base, cutoff = tick & (2**64-1), base & (2**64-1), cutoff & (2**64-1)
+    # refuse words outside their native width instead of masking them,
+    # which wrapped a negative tick onto UINT64_MAX (crossing every
+    # threshold) and a 2**32 first field onto 0 (flipping the signed
+    # lexicographic order).
+    if (any(not 0 <= x < 2**32 for x in (*first, *second))
+            or any(not 0 <= x < 2**64 for x in (tick, base, cutoff))):
+        raise ValueError('out of range')
     signed = lambda x: x if x < 2**31 else x-2**32
     left = (signed(first[0]), first[1], first[2])
     right = (signed(second[0]), second[1], second[2])
