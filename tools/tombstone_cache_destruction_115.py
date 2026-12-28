@@ -207,8 +207,13 @@ def dispose(cache, flag_set):
         trace.append("free_array")
     trace.append("free_index_array")
     trace.append("do_cleanup")
+    cleanable_error = None
     for fn in cleanable_head:
-        fn()
+        try:
+            fn()
+        except Exception as exc:
+            if cleanable_error is None:
+                cleanable_error = exc
     trace.append("walk_0x80_list")
     cache.list_head = []
     trace.append("release_0x60_tree")
@@ -217,6 +222,8 @@ def dispose(cache, flag_set):
     cache.buffers = {}
     trace.append("delete_0xe8")
     cache.freed = True
+    if cleanable_error is not None:
+        raise cleanable_error
     return trace
 
 
