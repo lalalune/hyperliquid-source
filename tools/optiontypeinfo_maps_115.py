@@ -324,6 +324,14 @@ def apply(options, name, value):
     if verification == 4:
         # 0x60bedeb: cmpl $0x4,0xac(%rsi); je 0x60bf000 (Status OK).
         return ("OK", False, "verification 4: accepted and ignored")
+    if type_ not in _STRUCT_TYPES and type_ not in _CUSTOM_TYPES \
+            and type(value) is not str:
+        # The value is name=value text: a non-text spelling
+        # otherwise leaked TypeError (unhashable enum lookup,
+        # int()/float() conversion) instead of the documented
+        # error tuple. Custom-parse arms never read it here.
+        return (f"Error parsing: {name}={value}", False,
+                "value must be exact text")
     if type_ == 18:  # enum via the mid-helper std::functions
         names = ENUM_MAPS[enum_map]
         if value in names:
