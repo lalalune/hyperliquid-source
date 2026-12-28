@@ -96,11 +96,11 @@ def check_location(obj, section):
 def build(deps, recording, control=False, tests=False):
     cfg = ["--cfg", "recording"] if recording else []
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
-        src = (HERE / "transfer.rs").read_text()
+        src = (HERE / "transfer.rs").read_text(encoding="utf-8")
         if control:
             require(src.count("x.len() <= 100") == 1, "control source")
             src = src.replace("x.len() <= 100", "x.len() < 100")
-        Path(folder, "main.rs").write_text(src)
+        Path(folder, "main.rs").write_text(src, encoding="utf-8")
         Path(folder, "other.rs").write_bytes((HARNESS / "ad_val_ref/src/other.rs").read_bytes())
         cmd = ["rustc", "+1.95.0", *cfg, *deps, "main.rs", "--crate-name", "ad_val_ref"]
         if tests:
@@ -289,7 +289,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(blob)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
     require(bodies.read_bytes() == blob, "compiler body")
     require(replay_shape(json.loads(census.read_bytes())) == replay_shape(json.loads(json.dumps(doc))), "archive")
 
