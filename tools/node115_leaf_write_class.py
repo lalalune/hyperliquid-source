@@ -77,7 +77,10 @@ def rel32_target(data, call_va):
 def parse_hex(s):
     if type(s) is str:
         try:
-            value = int(s.strip(), 16)
+            text = s.strip()
+            if not re.fullmatch(r'(?:0[xX])?[0-9a-fA-F]+', text):
+                return None
+            value = int(text, 16)
         except ValueError:
             return None
     elif type(s) is int:
