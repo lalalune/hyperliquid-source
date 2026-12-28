@@ -288,6 +288,37 @@ fn seconds(text: &str) -> Result<f64, GlobalActionError> {
     }
 }
 
+impl crate::end_block::EndBlockState {
+    /// BB(i) at 0x28d4578 consumes the ordered vote and updates Exchange +0x3780.
+    /// The return value counts saturating subtraction reports, as in end_block.
+    pub fn subtract_held(
+        &mut self,
+        rows: &[(Address, u64)],
+    ) -> Result<usize, GlobalActionError> {
+        let mut staged = std::collections::BTreeMap::new();
+        let mut previous = None;
+        for &(address, amount) in rows {
+            if amount >= LIMIT {
+                // 0x28d5929 stores the preceding amount. At the first row
+                // the register is unrelated to the amount and varies by build.
+                return Err(GlobalActionError::Rejected {
+                    status: 0x154,
+                    detail: previous,
+                });
+            }
+            staged.insert(address, amount);
+            previous = Some(amount);
+        }
+        let mut reports = 0;
+        for (address, amount) in staged {
+            let held = self.held.entry(address).or_default();
+            reports += usize::from(*held < amount);
+            *held = held.saturating_sub(amount);
+        }
+        Ok(reports)
+    }
+}
+
 /// Where a node keeps what the bridge votes change.
 pub struct BridgeSwitches<'a> {
     /// `+0x37da` stops `withdraw3` unless `oaw` is set.
@@ -457,6 +488,15 @@ impl Exchange {
         match *action {
             // 0x28d455b clears both halves of the end-block comparison value.
             V::BB(UpperBb::B) => self.end_state.high_water = [0; 4],
+            // A live comparison requires the two callbacks in release_held_usdc.
+            V::BB(UpperBb::D) => {
+                if self.needs_usdc_comparison() {
+                    return Err(GlobalActionError::Unsupported);
+                }
+            }
+            V::BB(UpperBb::I(ref rows)) => {
+                self.end_state.subtract_held(rows)?;
+            }
             V::BB(UpperBb::LowerL(ref vote)) => {
                 return settings.usdc.apply(
                     vote.a,
