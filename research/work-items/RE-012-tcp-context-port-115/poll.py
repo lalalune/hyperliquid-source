@@ -178,7 +178,7 @@ def controls(im,spec,decoded):
 
 def collect(out):
     data=(base.ROOT/'artifacts/node/115/hl-node').read_bytes();base.authenticate(data)
-    im=base.Image(data);spec=json.loads((base.PACKET/'poll-spec.json').read_text())
+    im=base.Image(data);spec=json.loads((base.PACKET/'poll-spec.json').read_text(encoding="utf-8"))
     decoded=bindings(im,spec);rejected=controls(im,spec,decoded)
     out.mkdir(parents=True,exist_ok=False)
     versions={'python':sys.version,'platform':platform.platform(),'capstone':capstone.__version__}
