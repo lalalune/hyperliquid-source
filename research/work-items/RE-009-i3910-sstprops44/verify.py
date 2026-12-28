@@ -27,12 +27,12 @@ def sources(root):
     for line in index.decode().splitlines():
         wanted,name=line.split("  ")
         pinned(VENDOR/name,wanted)
-    log = (HERE/"native.log").read_text()
+    log = (HERE/"native.log").read_text(encoding="utf-8")
     libs = [line for line in log.splitlines() if line.endswith(".a")]
-    prior = (PREV/"logs/native.log").read_text()
+    prior = (PREV/"logs/native.log").read_text(encoding="utf-8")
     assert len(libs)==6 and all(item in prior for item in libs)
     assert digest((HERE/"reference.cc").read_bytes()) in log
-    build = (HERE/"reader.log").read_text()
+    build = (HERE/"reader.log").read_text(encoding="utf-8")
     assert "3 passed; 0 failed" in build and PRODUCTION in build
     for name in ("adapter.rs","main.rs","stage.py"):
         assert digest((HERE/name).read_bytes()) in build
@@ -52,7 +52,7 @@ def controls(fresh):
     data = generate()
     raw = ("\n".join(req for req,_,_ in data.values())+"\n").encode()
     assert digest(raw)=="ea81f9b0d7d0b176b3b35f9577de0683d86ac7886dbf2d6a72071f91d4052ea5"
-    replay = (HERE/"replay.log").read_text()
+    replay = (HERE/"replay.log").read_text(encoding="utf-8")
     assert digest(raw) in replay and "Reader virtual memory limit KiB 32768" in replay
     for name in ("rust-results.log","native-results.log"):
         assert digest((HERE/name).read_bytes())+"  "+name in replay
