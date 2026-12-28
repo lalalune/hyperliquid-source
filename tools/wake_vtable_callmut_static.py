@@ -49,6 +49,31 @@ import sys
 from pathlib import Path
 
 import numpy as np
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 WAKE_VTABLE = 0x64c54b8
 WAKE_CALL = 0x5cdcda0
@@ -251,7 +276,7 @@ def _lea_vtable_sites(elf):
     pos = tva + np.arange(n - 6, dtype=np.int64)
     tgt = pos + 7 + disp
     hits = np.nonzero(rex & lea & riprel & (tgt == WAKE_VTABLE))[0]
-    return sorted(hex(tva + int(i)) for i in hits)
+    return sorted(_hex_strict(tva + int(i)) for i in hits)
 
 
 def _raw_candidate_bodies(elf):
@@ -313,8 +338,8 @@ _DISP_RE = re.compile(r'\*(-?0x[0-9a-f]+)\(')
 
 def _objdump_range(path, start, end):
     out = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(path)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(path)],
         capture_output=True, text=True, check=True).stdout
     lines = []
     for line in out.splitlines():
@@ -340,9 +365,9 @@ def _decode_layer(elf, path):
                 if SCAN_LO <= t < SCAN_HI:
                     refs.add(t)
         if refs:
-            genuine[s] = sorted(hex(t) for t in refs)
-    genuine = {hex(s): genuine[s] for s in sorted(genuine)}
-    phantom = sorted(hex(s) for s in cand
+            genuine[s] = sorted(_hex_strict(t) for t in refs)
+    genuine = {_hex_strict(s): genuine[s] for s in sorted(genuine)}
+    phantom = sorted(_hex_strict(s) for s in cand
                      if s is not None and s not in
                      {int(k, 16) for k in genuine})
     if None in cand:
@@ -361,11 +386,11 @@ def _decode_layer(elf, path):
             if '(%rip)' in asm:
                 rip += 1
             elif '%' in asm.split('*', 1)[1] and '(' not in asm:
-                reg.append(hex(site))
+                reg.append(_hex_strict(site))
             else:
                 dm = _DISP_RE.search(asm)
                 if dm:
-                    disp.setdefault(dm.group(1), []).append(hex(site))
+                    disp.setdefault(dm.group(1), []).append(_hex_strict(site))
         inventory[name] = {'disp': disp, 'reg': sorted(reg),
                            'rip_indirect': rip}
     return genuine, phantom, inventory
@@ -382,12 +407,12 @@ def analyze(data, artifact_path=None):
     for name, anchor in BODY_ANCHORS.items():
         s, e = elf.body_of(anchor)
         bodies[name] = {
-            'start': hex(s), 'end': hex(e), 'bytes': e - s,
+            'start': _hex_strict(s), 'end': _hex_strict(e), 'bytes': e - s,
             'sha256': hashlib.sha256(elf.read(s, e - s)).hexdigest(),
         }
     rec['bodies'] = bodies
     rec['byte_pins'] = {
-        name: {'addr': hex(a), 'bytes': elf.read(a, n).hex()}
+        name: {'addr': _hex_strict(a), 'bytes': elf.read(a, n).hex()}
         for name, (a, n) in BYTE_PINS.items()
     }
     # ---- wake vtable layout ----
@@ -396,11 +421,11 @@ def analyze(data, artifact_path=None):
         va = WAKE_VTABLE + off
         r = elf.rela.get(va)
         slots[f'+{off:#x}'] = {
-            'file_qword': hex(elf.u64(va)),
+            'file_qword': _hex_strict(elf.u64(va)),
             'rela': None if r is None else {
-                'type': r[0], 'addend': hex(r[1]), 'sym': r[2]},
+                'type': r[0], 'addend': _hex_strict(r[1]), 'sym': r[2]},
         }
-    rec['wake_vtable'] = {'address': hex(WAKE_VTABLE), 'slots': slots}
+    rec['wake_vtable'] = {'address': _hex_strict(WAKE_VTABLE), 'slots': slots}
     # ---- vtable address materialisation census ----
     lea_sites = _lea_vtable_sites(elf)
     ins = elf.body_of(int(lea_sites[0], 16)) if lea_sites else None
@@ -417,7 +442,7 @@ def analyze(data, artifact_path=None):
     got = {}
     for name, slot in GOT_SLOTS.items():
         t, _add, sym = elf.rela[slot]
-        got[name] = {'slot': hex(slot), 'rela_type': t,
+        got[name] = {'slot': _hex_strict(slot), 'rela_type': t,
                      'symbol': elf.dynsym_name(sym)}
     rec['got'] = got
     rec['raw_ff_census'] = _raw_ff_census(elf)
@@ -429,8 +454,8 @@ def analyze(data, artifact_path=None):
     if artifact_path is not None:
         genuine, phantom, inventory = _decode_layer(elf, artifact_path)
         rec['registry_global'] = {
-            'struct_range': [hex(REGISTRY_BASE), hex(REGISTRY_END)],
-            'neighbour_word': hex(NEIGHBOUR_WORD),
+            'struct_range': [_hex_strict(REGISTRY_BASE), _hex_strict(REGISTRY_END)],
+            'neighbour_word': _hex_strict(NEIGHBOUR_WORD),
             'genuine_refs': genuine,
             'phantom_bodies': phantom,
         }
