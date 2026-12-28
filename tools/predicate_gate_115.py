@@ -30,6 +30,13 @@ def _exact_dict(value, name, keys=()):
     # are required, so unread arms stay unread.
     if type(value) is not dict:
         raise ValueError(f"{name} must be an exact dict")
+    # The documented record shape is closed: an undocumented
+    # extra key (or a non-exact key spelling one) is a field
+    # the pinned record does not have, not a field to ignore.
+    for key in value:
+        if type(key) is not str or key not in (
+                "link_value", "value", "threshold", "flag"):
+            raise ValueError(f"{name} has undocumented keys")
     for key in keys:
         if not any(type(k) is str and k == key for k in value):
             raise ValueError(f"{name} is missing field {key}")
