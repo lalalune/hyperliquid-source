@@ -16,6 +16,17 @@ the family's `Iter::next` on generated trees, then compares written bytes, the r
 ordered writer-call list (which is also the fault-injection order) and the panic locations. The binary is never executed.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import itertools
 import argparse
 import hashlib
@@ -1299,7 +1310,7 @@ class Tree:
 
     def __init__(self, nodes, root, height):
         self.nodes, self.root, self.height = nodes, root, height
-        self.by = {addr(i): n for i, n in enumerate(nodes)}
+        self.by = strict_dict_comp(((addr(i)), (n)) for i, n in (enumerate(nodes)))
 
     def count(self):
         return sum(len(n["keys"]) for n in self.nodes)
@@ -1694,7 +1705,7 @@ class CaseMachine(Machine):
 def install(m, image, c, fam):
     F = FAMS[fam]
     m.events, m.k, m.boundary = [], 0, None
-    m.hooks = {F[r]: r for r in HOOK_ROLES if F[r] is not None}
+    m.hooks = strict_dict_comp(((F[r]), (r)) for r in (HOOK_ROLES) if (F[r] is not None))
 
     def reserve(m):
         vec, ln, add = m.regs[7], m.regs[6], m.regs[2]
@@ -2064,7 +2075,7 @@ def all_cases(per_body=PER_BODY, per_rec=PER_REC, per_next=PER_NEXT):
 
 # ---------------------------------------------------------------- static checks
 NEXT_LOCS = {}
-NEXTS = {FAMS[f]["nxt"]: f for f in FAMS}
+NEXTS = strict_dict_comp(((FAMS[f]["nxt"]), (f)) for f in (FAMS))
 SHARED_ROLES = ("hdr", "wu", "ws", "nd", "nt", "tend")
 
 
@@ -2084,7 +2095,7 @@ def all_functions():
 
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in all_functions():
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -2180,9 +2191,9 @@ def next_facts(image, ext, va):
 
 
 def static_rows(image, ext):
-    rows = {va: facts(image, ext, va) for va in sorted(BODIES)}
-    recs = {f: rec_facts(image, ext, f) for f in sorted(FAMS)}
-    nrows = {va: next_facts(image, ext, va) for va in sorted(NEXTS)}
+    rows = strict_dict_comp(((va), (facts(image, ext, va))) for va in (sorted(BODIES)))
+    recs = strict_dict_comp(((f), (rec_facts(image, ext, f))) for f in (sorted(FAMS)))
+    nrows = strict_dict_comp(((va), (next_facts(image, ext, va))) for va in (sorted(NEXTS)))
     NEXT_LOCS.clear()
     for va, r in nrows.items():
         NEXT_LOCS[va] = tuple(r["locs"])
