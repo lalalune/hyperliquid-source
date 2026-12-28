@@ -4,6 +4,17 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The four caller FDEs and error classifier are scoped context, not whole-runtime recovery.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -53,7 +64,7 @@ class Image:
     def __init__(self, data):
         self.data = data
         self.secs = sections(data)
-        by = {s['name']: s for s in self.secs if s['type'] != 8}
+        by = strict_dict_comp(((s['name']), (s)) for s in (self.secs) if (s['type'] != 8))
         for name in ('.text', '.rela.dyn', '.dynsym', '.dynstr'):
             need(name in by, f'no file-backed {name}')
         self.text = by['.text']
@@ -124,7 +135,7 @@ def frame_bytes(im, va):
 
 
 def direct_calls(im, targets):
-    base, text = im.text_bytes(); hits = {t: [] for t in targets}
+    base, text = im.text_bytes(); hits = strict_dict_comp(((t), ([])) for t in (targets))
     cache = {}
     for m in re.finditer(b'\xe8', text):
         off = m.start()
@@ -135,7 +146,7 @@ def direct_calls(im, targets):
             continue
         va = base + off; start, end = im.fde_of(va)
         if start not in cache:
-            cache[start] = {i.address: i for i in decoded(im, start, end)}
+            cache[start] = strict_dict_comp(((i.address), (i)) for i in (decoded(im, start, end)))
         ins = cache[start].get(va)
         need(ins is not None and ins.mnemonic == 'call' and ins.size == 5, 'call census byte is not instruction')
         hits[target].append(va)
@@ -174,7 +185,7 @@ def inspect(data, authenticate=True):
         need(im.fde_of(start) == (start, end), 'exact FDE extent')
         raw = im.read(start, end - start)
         need(sha(raw) == digest, 'complete body digest')
-        rows = decoded(im, start, end); all_rows.update({i.address: i for i in rows})
+        rows = decoded(im, start, end); all_rows.update(strict_dict_comp(((i.address), (i)) for i in (rows)))
         matched = [f for f in frames if f['start'] == start and f['end'] == end]
         need(len(matched) == 1, 'unique FDE'); frame = matched[0]
         body_records.append({'start': hex(start), 'end': hex(end), 'role': role,
