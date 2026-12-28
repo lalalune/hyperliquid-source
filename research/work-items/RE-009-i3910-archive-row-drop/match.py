@@ -194,13 +194,13 @@ def main():
         records, bodies = extract(node, args.elf)
         text = "".join(b.hex() + "\n" for b in bodies)
         if args.record:
-            report.write_text(json.dumps(records, indent=2) + "\n")
-            artifact.write_text(text)
-        require(records == json.loads(report.read_text()) and text == artifact.read_text(),
+            report.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            artifact.write_text(text, encoding="utf-8")
+        require(records == json.loads(report.read_text(encoding="utf-8")) and text == artifact.read_text(encoding="utf-8"),
                 "build drift: rebuilt glue or relocations differ from records.json / rebuilt.hex")
-    records = json.loads(report.read_text())
+    records = json.loads(report.read_text(encoding="utf-8"))
     require(records["target_sha256"] == SHA, "digest")
-    hexes = artifact.read_text().split()
+    hexes = artifact.read_text(encoding="utf-8").split()
     require(len(hexes) == len(records["records"]) == len(ENDS), "record count")
     for row, h in zip(records["records"], hexes):
         result = check(node, row, bytes.fromhex(h))
