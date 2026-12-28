@@ -30,12 +30,12 @@ def build(variant):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         d = Path(tmp)
         for name in ("iter.rs", "model.rs", "main.rs"):
-            src = (HERE/name).read_text()
+            src = (HERE/name).read_text(encoding="utf-8")
             if variant == "map":
                 src = src.replace("collect_seq", "collect_map")
             if variant == "isolated":
                 src = src.replace("let _ = black_box(m2::w(&String::new()));", "")
-            (d/name).write_text(src)
+            (d/name).write_text(src, encoding="utf-8")
         subprocess.run(["bash", HERE/"build.sh", *sys.argv[1:3], variant],
                        cwd=d, check=True, stdout=subprocess.PIPE)
         result = {}
