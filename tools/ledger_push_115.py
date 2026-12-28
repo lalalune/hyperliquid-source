@@ -231,8 +231,9 @@ class Insn:
 
 
 def signed(val, bits):
-    if type(val) is not int or type(bits) is not int:
+    if type(val) is not int or type(bits) is not int or not 1 <= bits <= 64:
         raise ValueError('signed requires exact int val and bits')
+    val &= (1 << bits) - 1
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
