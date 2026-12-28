@@ -381,7 +381,21 @@ class StatisticsImpl:
         if type(self.shards) is not list \
                 or len(self.shards) != (1 << self.exponent):
             raise ValueError("shard store does not match exponent")
+        seen_shards = set()
+        seen_records = set()
         for shard in self.shards:
+            # Shards/records are distinct store slots: the same
+            # object filed under two indices would make a record
+            # in one shard appear in the other.
+            if id(shard) in seen_shards:
+                raise ValueError("shard aliases another shard in store")
+            seen_shards.add(id(shard))
+            if isinstance(shard, Shard) and type(shard.records) is list:
+                for record in shard.records:
+                    if id(record) in seen_records:
+                        raise ValueError(
+                            "record aliases another record in store")
+                    seen_records.add(id(record))
             if not isinstance(shard, Shard) \
                     or type(shard.tickers) is not list \
                     or len(shard.tickers) != TICKER_MAX + 1 \
