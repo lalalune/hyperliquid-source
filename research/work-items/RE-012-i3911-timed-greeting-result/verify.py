@@ -111,7 +111,7 @@ check(relative[slot] == 0x635de30, "allocator")
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
@@ -119,7 +119,7 @@ def build(source):
         return extract(obj, "second|release|repr_bitpacked")
 
 
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 funcs = build(source)
 s, caller, greeting, io = 0x57d7e80, 0x5860cd0, 0x57e2a70, 0x57e1970
 body, fields = funcs["second"]
@@ -139,7 +139,7 @@ for child, field in [(greeting,fields[0]),(io,fields[2])]:
     if child == io:
         check(old == target, child)
     else:
-        rel = json.loads(Path(prior["relocations"]["path"]).read_text())
+        rel = json.loads(Path(prior["relocations"]["path"]).read_text(encoding="utf-8"))
         for key in prior["relocations"]["pointer"]:
             rel = rel[key]
         check(compare(old,target,rel)["relocation_qualified"], child)
