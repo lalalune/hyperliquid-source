@@ -215,6 +215,10 @@ checks its restart delay before skipping file checks in the first minute of
 each hour. Only stale files and age errors increase the daily restart count.
 The Rust probe recovers all four start calls at `0x1565f40`. Its loop is
 6,351 bytes against 6,334 in node #115, and the exception tables differ.
+The [watch scan](research/work-items/RE-001-i3906-client-watch-scan/)
+now handles multiple files and trees. It checks grace separately for each
+watch, stops at the first restart and keeps a read error alive through
+startup. All three follow-up compiler probes still differ from #115.
 
 The [file-age and active-index reads](research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/)
 match all 2,689 bytes after placing 45 operands. Both unwind records
