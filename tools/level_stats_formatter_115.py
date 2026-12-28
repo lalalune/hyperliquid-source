@@ -150,6 +150,10 @@ def format_levels(count, groups, out="", out_len=None):
     """
     if type(out) is not str:
         raise ValueError("out must be an exact str")
+    if any(0xD800 <= ord(c) <= 0xDFFF for c in out):
+        # A lone surrogate has no std::string spelling: it
+        # crashed raw in the utf-8 length measure below.
+        raise ValueError("out must not contain lone surrogates")
     if out_len is None:
         cur_len = len(out.encode("utf-8"))
     else:
