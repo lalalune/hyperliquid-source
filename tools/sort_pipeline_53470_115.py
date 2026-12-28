@@ -153,6 +153,23 @@ def adjust_heap(container, first, hole, length, value, key, tiebreak):
     index); the larger child (right child 2 * hole + 2 when it
     exists and beats the left) is moved up until the hole reaches
     a leaf, then the value is pushed back up to its place."""
+    # first/hole/length are element offsets: a negative hole
+    # cycled the sift-down forever, a zero length still stored
+    # the value at the hole, a negative first stored it over a
+    # slot before the heap, and a length past the container
+    # crashed raw after partial stores. Refuse geometry no
+    # heap range spells before anything is stored.
+    if type(container) is not SsoList:
+        raise ValueError("container must be an exact SsoList")
+    state = object.__getattribute__(container, "__dict__")
+    if type(state) is not dict or type(state.get("data")) is not list:
+        raise ValueError("container data must be an exact list")
+    if type(first) is not int or type(hole) is not int \
+            or type(length) is not int or not 0 <= first \
+            or not 0 <= hole < length \
+            or first + length > len(state["data"]):
+        raise ValueError("heap range must be exact int offsets "
+                         "with 0 <= hole < length inside the container")
     second_child = 2 * hole + 2
     top = hole
     while second_child < length:
