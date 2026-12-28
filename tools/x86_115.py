@@ -488,7 +488,7 @@ def decode(read, va):
             return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
-            value = immediate(1) & 0xFF
+            value = immediate(1) & 7
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
@@ -1774,13 +1774,19 @@ class Machine:
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
         elif op == "cmppd":
-            if row.target not in (2, 5):
-                raise Halt("unmodelled compare predicate at %#x" % row.va)
+            # All eight legacy predicates: EQ, LT, LE, UNORD, NEQ,
+            # NLT, NLE, ORD. The NEQ/NLT/NLE forms are true when the
+            # comparison is unordered, as in the other #115 tools.
+            predicate = row.target & 7
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             value = 0
             for shift in (0, 64):
                 one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
-                if (one <= two) if row.target == 2 else not one < two:
+                unordered = one != one or two != two
+                hit = (one == two, one < two, one <= two, unordered,
+                       one != two, not one < two, not one <= two,
+                       not unordered)[predicate]
+                if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
         elif op == "cmpeqsd":
