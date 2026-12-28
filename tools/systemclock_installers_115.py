@@ -66,6 +66,8 @@ def _i64(value):
 def scaled_add(v40):
     """Mirror the imul/sar sequence at 0x6025f92..0x6025fae. The
     operand is the signed qword at +0x40 (0x6025f9c, 0x6025fa0)."""
+    if type(v40) is not int or not -(1 << 63) <= v40 < (1 << 64):
+        raise ValueError('scaled_add operand must be an exact qword integer')
     v40 = _i64(v40)
     product = SCALE * v40  # signed 128-bit product
     high = product >> 64  # arithmetic shift, floor for negatives
