@@ -395,6 +395,18 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 19 and window[pos + 1] & 0x87 == 133
+            and window[pos + 2] & 0xEF == 0x28
+            and window[pos + 3] == 0x3f):
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 4
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vpcmpw", ("k", reg), rm, w=32, cc=evex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1217,6 +1229,50 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vpcmpw":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            masks = getattr(self, "k", None)
+            if masks is None:
+                masks = self.k = [0] * 8
+            result = 0
+            for index in range(256 // 16):
+                shift = 16 * index
+                a = (src1 >> shift) & 65535
+                b = (src2 >> shift) & 65535
+                if a & 32768:
+                    a -= 65536
+                if b & 32768:
+                    b -= 65536
+                predicate = row.target & 7
+                if predicate == 0:
+                    outcome = a == b
+                elif predicate == 1:
+                    outcome = a < b
+                elif predicate == 2:
+                    outcome = a <= b
+                elif predicate == 3:
+                    outcome = False
+                elif predicate == 4:
+                    outcome = a != b
+                elif predicate == 5:
+                    outcome = not a < b
+                elif predicate == 6:
+                    outcome = not a <= b
+                else:
+                    outcome = True
+                if outcome:
+                    result |= 1 << index
+            masks[row.a[1] & 7] = result
         else:
             self.step_vector(row, op)
         return row.next
