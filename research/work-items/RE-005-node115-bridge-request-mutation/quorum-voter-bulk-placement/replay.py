@@ -179,7 +179,7 @@ a,b = map(Path,sys.argv[1:])
 assert a.resolve()!=b.resolve()
 bodies = build(a)
 assert bodies==build(b)
-caller = json.loads((collector/"bodies.json").read_text())["bodies"][0]
+caller = json.loads((collector/"bodies.json").read_text(encoding="utf-8"))["bodies"][0]
 assert caller["source_sha256"]==source_sha
 assert bytes.fromhex(caller["placed_hex"]) == at(0x451d640,423)
 edge, = [r for r in caller["relocations"] if "bulk_push" in r["symbol"]]
@@ -204,6 +204,6 @@ print("historical",sha(old),sum(x==y for x,y in zip(old,placed)),missing)
 print("one-bit negatives",sum(v["corruptions_rejected"] for v in bodies))
 out = Path(__file__).with_name("bodies.json")
 if not out.exists():
-    out.write_text(json.dumps(result,indent=2)+"\n")
-assert json.loads(out.read_text()) == result
+    out.write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
+assert json.loads(out.read_text(encoding="utf-8")) == result
 print(sha(out.read_bytes()),out.name)
