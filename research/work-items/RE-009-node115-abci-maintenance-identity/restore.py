@@ -29,11 +29,11 @@ def build(out):
         dest = out / mode
         dest.mkdir(exist_ok=True)
         if mode == "directory_first":
-            code = src.read_text()
+            code = src.read_text(encoding="utf-8")
             src = dest / "control.rs"
             src.write_text(code.replace("let height = req.height;\n    let dir = req.dir;",
-                                        "let Candidate { dir, height } = req;"))
-            require(code != src.read_text(), "negative control")
+                                        "let Candidate { dir, height } = req;"), encoding="utf-8")
+            require(code != src.read_text(encoding="utf-8"), "negative control")
         for obj in dest.glob("boundary.boundary.*.rcgu.o"):
             obj.unlink()
         subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary", src,
