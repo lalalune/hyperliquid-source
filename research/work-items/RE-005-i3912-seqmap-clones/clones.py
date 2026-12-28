@@ -24,7 +24,7 @@ spec = importlib.util.spec_from_file_location("alt_state_census", ROOT / "resear
 census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
 census.HERE = HERE
-PLAN = json.loads((HERE / "plan.json").read_text())
+PLAN = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
 SELECT = re.compile(r"^<indexmap::map::IndexMap<.* as core::clone::Clone>::clone$|alloc::slice::SpecCloneIntoVec<|^<core::iter::adapters::cloned::Cloned<"
                     r"|^<alloc::vec::Vec<[^ ]*> as alloc::vec::spec_extend::SpecExtend<&")
 
@@ -74,7 +74,7 @@ def found(t, objdir):
 
 def write(objdir, build, reset):
     t, hit = census.Target(), census.occupied()
-    old = {"windows": []} if reset else json.loads((HERE / "census.json").read_text())
+    old = {"windows": []} if reset else json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     have = {w["start"] for w in old["windows"]}
     pool = bytearray(b"" if reset else (HERE / "bodies.bin").read_bytes())
     where = {bytes(pool[w["offset"]:w["offset"] + w["end"] - w["start"]]): w["offset"] for w in old["windows"]}
@@ -121,7 +121,7 @@ def write(objdir, build, reset):
                 "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in windows), "unique_bodies": len(where),
                 "not_selected": dict(old.get("not_selected", {}), **{build: skipped}), "windows": windows}
     (HERE / "bodies.bin").write_bytes(pool)
-    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n", encoding="utf-8")
     show(document)
 
 
@@ -146,9 +146,9 @@ def label(w):
 
 
 def register():
-    d = json.loads((HERE / "census.json").read_text())
+    d = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     rel, index_path = HERE.relative_to(ROOT).as_posix(), ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     shard = "research/byte-windows/" + PLAN["shard"]
     rows = []
     for i, w in enumerate(d["windows"]):
@@ -163,18 +163,18 @@ def register():
                    evidence=rel + "/census.json",
                    relocations={"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]})
         rows.append(row)
-    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if shard not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [shard])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "in", shard)
 
 
 def verify(objdir=None, build=None):
     t = census.Target()
-    d = json.loads((HERE / "census.json").read_text())
+    d = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     pool = (HERE / "bodies.bin").read_bytes()
     for w in d["windows"]:
         a, e = w["start"], w["end"]
