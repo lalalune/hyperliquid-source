@@ -152,7 +152,7 @@ def main():
             ["objdump", "-d", "--start-address=0x63d4289",
              "--stop-address=0x63d4425",
              os.path.join(ROOT, "artifacts", "node", "115", "hl-node")],
-            capture_output=True, text=True).stdout.splitlines()
+            capture_output=True, text=True, check=True).stdout.splitlines()
 
         saved = " 63d43d3:\tf3 a4\trep movsb %ds:(%rsi),%es:(%rdi)"
         current = " 63d43d3:\tf3 a4\trep movsb (%rsi),(%rdi)"
