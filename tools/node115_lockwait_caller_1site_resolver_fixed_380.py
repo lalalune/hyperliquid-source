@@ -37,6 +37,24 @@ import re
 import struct
 import subprocess
 import sys
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-380"
 NAME = "lockwait_caller_1site_resolver_fixed_380"
@@ -763,7 +781,7 @@ def canon(reg):
         return None
     if type(reg) is not str or not reg or reg != reg.strip():
         raise ValueError("register operand is not exact: %r" % (reg,))
-    r = reg[1:].lower() if reg.startswith("%") else reg.lower()
+    r = _lower_strict(reg[1:]) if reg.startswith("%") else _lower_strict(reg)
     if not r or "%" in r:
         raise ValueError("register operand is not exact: %r" % (reg,))
     if r in _REG_CANON:
