@@ -639,6 +639,14 @@ def decode(read, va):
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
+        if two == 0x2E and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("ucomiss", ("x", reg), rm, 4)
+        if two == 0x2F and not rep and not repne:
+            # 0F 2F COMISS, 66 0F 2F COMISD: same flag result as the UCOMI forms
+            # (they only differ in raising invalid on a QNaN, which is not modelled).
+            reg, rm = modrm(True)
+            return finish("comisd" if opsize else "comiss", ("x", reg), rm, 8 if opsize else 4)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -1569,8 +1577,13 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
-        elif op == "ucomisd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+        elif op in ("ucomisd", "ucomiss", "comisd", "comiss"):
+            if op in ("ucomiss", "comiss"):
+                left, right = (struct.unpack("<f", struct.pack("<I", bits))[0] for bits in (
+                    self.xmm[row.a[1]] & MASK[4] if row.a[0] == "x" else self.memory.read(self.address(row.a), 4),
+                    self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)))
+            else:
+                left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
             self.of = self.sf = self.af = False
             self.pf = unordered
