@@ -101,6 +101,11 @@ class PipelineGroupPass:
             raise ValueError("inline must hold exactly 8 slots")
         if len(self.groups) < count:
             raise ValueError("group list shorter than count")
+        seen_group_ids = set()
+        for group in self.groups[:count]:
+            if group is None or id(group) in seen_group_ids:
+                raise ValueError("group entry is empty or aliased")
+            seen_group_ids.add(id(group))
         # The slots are 16-byte records: a str/int/list slot or
         # a short bytes slot otherwise rides through the pass
         # and is handed to the per-group callee as the record.
