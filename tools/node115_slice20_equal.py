@@ -184,15 +184,23 @@ def control_flow(rows):
     return [{'address': site, 'successors': targets} for site, targets in edges.items()]
 
 
+def _records(rows):
+    require(type(rows) in (list, tuple)
+            and all(type(row) is bytes and len(row) == 20 for row in rows),
+            'expected 20-byte records')
+    return rows
+
+
 def sequence_equal(left, right):
     """Independent scalar specification; arguments are sequences of 20-byte rows."""
-    require(all(len(row) == 20 for row in (*left, *right)), 'expected 20-byte records')
+    _records(left); _records(right)
     return int(len(left) == len(right) and all(a == b for a, b in zip(left, right)))
 
 
 def lane_mask(left, right):
     """Algebraic SSE2 lane relation, not a target CPU/interpreter execution."""
-    require(len(left) == len(right) == 20, 'expected 20-byte records')
+    require(type(left) is bytes and type(right) is bytes
+            and len(left) == len(right) == 20, 'expected 20-byte records')
     # MOVD clears the upper 96 bits: the upper twelve tail-comparison lanes
     # therefore compare zero with zero and contribute all-one bytes.
     return sum((int(left[i] == right[i]) & (int(left[16+i] == right[16+i]) if i < 4 else 1)) << i
@@ -205,7 +213,7 @@ def loop_carry(count_before_add):
 
 
 def instruction_relation(left, right):
-    require(all(len(row) == 20 for row in (*left, *right)), 'expected 20-byte records')
+    _records(left); _records(right)
     if len(left) != len(right):
         return 0
     if not left:
