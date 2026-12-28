@@ -41,6 +41,17 @@ memcmp and stores one byte on a hit, with no integer fallback, and the
 serialize case 0x60bb1c0 looks the stored byte up in reverse.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import math
 
 if __package__:
@@ -415,6 +426,6 @@ def serialize(options, name):
         # 0x60ba648 without writing a value.
         return enum_registries.serialize(type_, value)
     if type_ == 18:
-        names = {v: k for k, v in ENUM_MAPS[enum_map].items()}
+        names = strict_dict_comp(((v), (k)) for k, v in (ENUM_MAPS[enum_map].items()))
         return names.get(value, str(value))
     return str(value)
