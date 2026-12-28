@@ -193,9 +193,10 @@ def run(rows, x):
 
 
 def significant5(x):
-    if type(x) is not int:
-        raise ValueError('x is not an integer')
-    x &= MASK
+    if type(x) is not int or not 0 <= x <= MASK:
+        raise ValueError('x is not a 64-bit unsigned integer')
+    # No masking: wrapping a negative or over-wide x onto a qword would
+    # truncate a different number at a fabricated decimal scale.
     s = 10 ** max(0, len(str(x)) - 5)
     return s, x // s * s
 
