@@ -99,7 +99,7 @@ def link(tmp, ld, symbols, table, rows):
         commands.append(f".{name} {row['start']:#x} : {{ *(.text.{name}) }}")
     commands.extend(["/DISCARD/ : { *(*) }", "}"])
     script = tmp / "link.ld"
-    script.write_text("\n".join(commands) + "\n")
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
     out = tmp / "linked.elf"
     subprocess.run([ld, "-T", script, tmp / "mergeable.o", "-o", out], check=True)
     return out.read_bytes()
@@ -123,7 +123,7 @@ def rebuild(args, tmp):
     require(len(held_out) == 9, "expected nine held-out functions")
     literals, alternate_lc1, table = constant_bindings(obj, node, anchor)
     names = tmp / "constant-names"
-    names.write_text("\n".join(sorted(literals)) + "\n")
+    names.write_text("\n".join(sorted(literals)) + "\n", encoding="utf-8")
     subprocess.run([args.objcopy, "--globalize-symbols=" + str(names), obj_path, tmp / "mergeable.o"], check=True)
     promoted = (tmp / "mergeable.o").read_bytes()
     for r in [anchor] + held_out:
