@@ -27,6 +27,27 @@ import json
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -116,7 +137,7 @@ def key_hash(key, secret, seed):
     if type(key) not in (bytes, bytearray) or type(secret) is not int or type(seed) is not int:
         raise ValueError('key_hash requires exact bytes/bytearray key and exact int secret/seed')
     """Folded two-multiply hash of the 32-byte code hash used by the code map entry function 0x4ef7e50."""
-    k = [int.from_bytes(key[8 * i:8 * i + 8], "little") for i in range(4)]
+    k = [_int_from_bytes_strict(key[8 * i:8 * i + 8], "little", _expected_width=(8)) for i in range(4)]
     m = (k[1] ^ seed) * (k[0] ^ secret)
     x = ((m & M64) ^ (m >> 64)) ^ k[2]
     r = x * (seed ^ k[3])
