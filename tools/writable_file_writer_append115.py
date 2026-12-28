@@ -271,6 +271,17 @@ their bodies are not reconstructed here. make verify/test/
 catalogue-check in a tooled environment is still owed upstream.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import random
@@ -1543,7 +1554,7 @@ def _gen_bindings(rng):
                       "end": hex(COLD_FDE_END), "size": 124,
                       "sha256": hashes["cold"]})
     census = json.load(open(ROOT / CENSUS_PATH))["records"]
-    by_start = {r["start"]: r for r in census}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (census))
     cold = by_start[COLD_ADDR]
     add("census_cold", {"census_id": "node115-vendor-6054600",
                         "target_body_sha256":
