@@ -7,6 +7,17 @@ a small fixed-pattern x86-64 decoder, evaluates them concretely over generated
 inputs (the target is never executed), and compares every outcome with an
 independent Python re-implementation.  Output files are deterministic.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -1366,7 +1377,7 @@ def generate(out):
         body = bytes(img.byte(v) for v in range(lo, hi))
         functions.append({'name': name, 'start': hex(lo), 'end': hex(hi), 'bytes': hi - lo,
                           'sha256': hashlib.sha256(body).hexdigest()})
-    plt = {hex(k): v for k, v in sorted(img.plt.items()) if v in ('memset', 'malloc', 'calloc', 'free')}
+    plt = strict_dict_comp(((hex(k)), (v)) for k, v in (sorted(img.plt.items())) if (v in ('memset', 'malloc', 'calloc', 'free')))
 
     sample_rows = []
     per_func = {}
