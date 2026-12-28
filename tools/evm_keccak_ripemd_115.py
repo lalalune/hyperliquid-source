@@ -426,6 +426,9 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte in (0xAA, 0xAB) and not repne:
+        return finish("stos", w=1 if byte == 0xAA else width,
+                      cc=1 if rep else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1257,6 +1260,19 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "stos":
+            while True:
+                if row.cc and not self.regs[RCX]:
+                    break
+                self.memory.write(self.regs[RDI] & MASK[8], width,
+                                  self.regs[RAX] & MASK[width])
+                step = -width if getattr(self, "df", False) else width
+                self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                if not row.cc:
+                    break
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if not self.regs[RCX]:
+                    break
         else:
             self.step_vector(row, op)
         return row.next
