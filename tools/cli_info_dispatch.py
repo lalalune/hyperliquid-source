@@ -357,6 +357,15 @@ def parse_cie(data, pos, end, section_va, base):
             elif char == 'L':
                 if pos >= aug_end:
                     raise AssertionError('CIE LSDA encoding overruns augmentation data')
+                # The LSDA encoding byte is a DW_EH_PE encoding like
+                # the personality (P) and FDE (R) bytes validated
+                # beside it (0xff is DW_EH_PE_omit); an unsupported
+                # format nibble used to be skipped unchecked, so a
+                # CIE no unwinder could read attested as canonical.
+                if data[pos] != 0xFF:
+                    _pointer_size(data[pos],
+                                  (0x00, 0x10, 0x20, 0x30, 0x40, 0x50,
+                                   0x60, 0x70), True)
                 pos += 1
             elif char == 'P':
                 if pos >= aug_end:
