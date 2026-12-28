@@ -625,18 +625,55 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
-        table = {
-            'o': f['of'], 'no': 1 - f['of'], 'b': f['cf'], 'ae': 1 - f['cf'],
-            'e': f['zf'], 'ne': 1 - f['zf'], 'be': f['cf'] | f['zf'],
-            'a': 1 - (f['cf'] | f['zf']), 's': f['sf'], 'ns': 1 - f['sf'],
-            'p': f['pf'], 'np': 1 - f['pf'],
-            'l': int(f['sf'] != f['of']), 'ge': int(f['sf'] == f['of']),
-            'le': f['zf'] | int(f['sf'] != f['of']),
-            'g': 1 - (f['zf'] | int(f['sf'] != f['of'])),
-        }
-        if cc not in table:
-            raise Fault('bad condition')
-        return table[cc]
+        # SF/ZF/PF are undefined after mul/imul (all flags after div/idiv);
+        # a condition reading a poisoned flag must fault, not use a stale value.
+        needed = {'o': 'of', 'no': 'of', 'b': 'cf', 'ae': 'cf', 'e': 'zf',
+                  'ne': 'zf', 'be': 'zf', 'a': 'zf', 's': 'sf', 'ns': 'sf',
+                  'p': 'pf', 'np': 'pf', 'l': 'sf', 'ge': 'sf', 'le': 'sf',
+                  'g': 'sf'}
+        if cc in ('be', 'a') and f['cf'] is None:
+            raise Fault('condition reads CF left undefined by div/idiv')
+        if cc in ('l', 'ge', 'le', 'g') and f['of'] is None:
+            raise Fault('condition reads OF left undefined by div/idiv')
+        if cc in ('le', 'g') and f['zf'] is None:
+            raise Fault('condition reads ZF left undefined by mul/imul/div')
+        if cc in needed and f[needed[cc]] is None:
+            raise Fault(f'condition {cc} reads a flag left undefined by mul/imul/div')
+        # Lazy: a poisoned (None) flag must not break conditions that do
+        # not read it, e.g. jb after mul/imul where CF is defined.
+        if cc == 'o':
+            return f['of']
+        if cc == 'no':
+            return 1 - f['of']
+        if cc == 'b':
+            return f['cf']
+        if cc == 'ae':
+            return 1 - f['cf']
+        if cc == 'e':
+            return f['zf']
+        if cc == 'ne':
+            return 1 - f['zf']
+        if cc == 'be':
+            return f['cf'] | f['zf']
+        if cc == 'a':
+            return 1 - (f['cf'] | f['zf'])
+        if cc == 's':
+            return f['sf']
+        if cc == 'ns':
+            return 1 - f['sf']
+        if cc == 'p':
+            return f['pf']
+        if cc == 'np':
+            return 1 - f['pf']
+        if cc == 'l':
+            return int(f['sf'] != f['of'])
+        if cc == 'ge':
+            return int(f['sf'] == f['of'])
+        if cc == 'le':
+            return f['zf'] | int(f['sf'] != f['of'])
+        if cc == 'g':
+            return 1 - (f['zf'] | int(f['sf'] != f['of']))
+        raise Fault('bad condition')
 
     # external calls ---------------------------------------------------
     def external(self, name):
@@ -689,6 +726,7 @@ class Machine:
                 self.write(('r', 0), bits, full)
                 self.write(('r', 2), bits, full >> bits)
             self.flags['cf'] = self.flags['of'] = int(ovf)
+            self.flags.update(sf=None, zf=None, pf=None)
             return nxt
         if src == 0:
             raise Fault('division by zero')
@@ -708,6 +746,7 @@ class Machine:
                 if q > 0xff:
                     raise Fault('division overflow')
             self.write(('r', 0), 16, ((rem & 0xff) << 8) | (q & 0xff))
+            self.flags.update(cf=None, of=None, sf=None, zf=None, pf=None)
             return nxt
         dividend = ((r[2] & mask) << bits) | (r[0] & mask)
         if op == 'idiv':
@@ -726,6 +765,7 @@ class Machine:
                 raise Fault('division overflow')
         self.write(('r', 0), bits, q)
         self.write(('r', 2), bits, rem)
+        self.flags.update(cf=None, of=None, sf=None, zf=None, pf=None)
         return nxt
 
     def run(self, entry, args):
@@ -775,9 +815,13 @@ class Machine:
                 self.set_logic(dst & src, bits)
             elif op in ('sub', 'sbb'):
                 carry = self.flags['cf'] if op == 'sbb' else 0
+                if carry is None:
+                    raise Fault('sbb reads CF left undefined by div/idiv')
                 self.write(ins.dst, bits, self.set_add(dst, src, bits, True, carry))
             elif op in ('add', 'adc'):
                 carry = self.flags['cf'] if op == 'adc' else 0
+                if carry is None:
+                    raise Fault('adc reads CF left undefined by div/idiv')
                 self.write(ins.dst, bits, self.set_add(dst, src, bits, False, carry))
             else:
                 res = {'xor': dst ^ src, 'and': dst & src, 'or': dst | src}[op]
@@ -844,7 +888,7 @@ class Machine:
             res = full & mask
             sres = res - (1 << bits) if res >> (bits - 1) else res
             ovf = int(sres != full)
-            self.flags.update(cf=ovf, of=ovf)
+            self.flags.update(cf=ovf, of=ovf, sf=None, zf=None, pf=None)
             self.write(ins.dst, bits, res)
             return nxt
         if op in ('shl', 'shr', 'sar'):
@@ -887,6 +931,8 @@ class Machine:
             if op == 'jrcxz':
                 return ins.imm if r[1] == 0 else nxt
             r[1] = (r[1] - 1) & M64
+            if op in ('loope', 'loopne') and self.flags['zf'] is None:
+                raise Fault('loop condition reads ZF left undefined by mul/imul/div')
             take = r[1] != 0 and (
                 op == 'loop' or (op == 'loope') == bool(self.flags['zf']))
             return ins.imm if take else nxt
