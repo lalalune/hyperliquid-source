@@ -69,6 +69,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -184,7 +209,7 @@ def va2off(data, va):
     for vaddr, offset, filesz in _segments(data):
         if vaddr <= va < vaddr + filesz:
             return offset + (va - vaddr)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def read(data, va, size):
@@ -282,10 +307,10 @@ def resolve_got(data, relas, secs, va):
         return {'kind': 'none'}
     symidx, typ, add = r
     if typ == 8:
-        return {'kind': 'relative', 'target': hex(add)}
+        return {'kind': 'relative', 'target': _hex_strict(add)}
     if symidx:
         return {'kind': 'dynsym', 'symbol': _sym_name(data, secs, symidx)}
-    return {'kind': 'type%d' % typ, 'addend': hex(add)}
+    return {'kind': 'type%d' % typ, 'addend': _hex_strict(add)}
 
 
 _FDE_CACHE = None
@@ -310,7 +335,7 @@ def body_record(data, extents, start, end):
     if extents.get(start) != end:
         raise ValueError('FDE extent drift at %#x' % start)
     blob = read(data, start, end - start)
-    return {'start': hex(start), 'end': hex(end),
+    return {'start': _hex_strict(start), 'end': _hex_strict(end),
             'bytes': end - start,
             'sha256': hashlib.sha256(blob).hexdigest()}
 
@@ -335,8 +360,8 @@ def rip_census(data):
     tsec = secs['.text']
     tva, toff, tsize = tsec[3], tsec[4], tsec[5]
     text = data[toff:toff + tsize]
-    final = {hex(t): [] for t in FIELD_VAS}
-    trailing = {hex(t): [] for t in FIELD_VAS}
+    final = {_hex_strict(t): [] for t in FIELD_VAS}
+    trailing = {_hex_strict(t): [] for t in FIELD_VAS}
     targets = set(FIELD_VAS)
     for modrm in RIP_MODRM:
         pos = 0
@@ -351,7 +376,7 @@ def rip_census(data):
             disp = struct.unpack_from('<i', text, disp_pos)[0]
             ref = tva + disp_pos + 4
             if ref + disp in targets:
-                final[hex(ref + disp)].append(hex(tva + disp_pos))
+                final[_hex_strict(ref + disp)].append(_hex_strict(tva + disp_pos))
             # Imm-trailing form: count it only when the opcode
             # before the ModRM (skipping one REX prefix) is an
             # imm-bearing opcode; otherwise a disp-final hit on
@@ -366,8 +391,8 @@ def rip_census(data):
                 elif text[op] in (0xc7, 0x81, 0x69):
                     imm = 4
             if imm is not None and ref + imm + disp in targets:
-                trailing[hex(ref + imm + disp)].append(
-                    hex(tva + disp_pos))
+                trailing[_hex_strict(ref + imm + disp)].append(
+                    _hex_strict(tva + disp_pos))
     return {'disp_final': {k: sorted(v) for k, v in final.items()},
             'disp_imm_trailing': {k: sorted(v)
                                   for k, v in trailing.items()}}
@@ -387,7 +412,7 @@ def e8_census(data, target):
         pos = i + 1
         disp = struct.unpack_from('<i', text, i + 1)[0]
         if tva + i + 5 + disp == target:
-            hits.append(hex(tva + i))
+            hits.append(_hex_strict(tva + i))
     return hits
 
 
@@ -412,7 +437,7 @@ def _location(data, relas, static_va):
     packed = struct.unpack_from(
         '<Q', read(data, static_va + 0x10, 8), 0)[0]
     raw = read(data, file_ptr, file_len)
-    return {'static': hex(static_va), 'file_ptr': hex(file_ptr),
+    return {'static': _hex_strict(static_va), 'file_ptr': _hex_strict(file_ptr),
             'file': raw.decode(), 'file_len': file_len,
             'line': packed & 0xffffffff,
             'col': (packed >> 32) & 0xffffffff}
@@ -429,14 +454,14 @@ def analyze(data):
               for name, (s, e) in OWNERS.items()}
     pinned = {name: body_record(data, extents, s, e)
               for name, (s, e) in PINNED_BODIES.items()}
-    words = [hex(w) for w in struct.unpack_from(
+    words = [_hex_strict(w) for w in struct.unpack_from(
         '<8I', read(data, GLOBAL_BASE, 32), 0)]
-    got = {hex(va): resolve_got(data, relas, secs, va)
+    got = {_hex_strict(va): resolve_got(data, relas, secs, va)
            for va in GOT_SLOTS}
     vtable = {
         'base': '0x64c5760',
-        'plus_0x18': hex(resolve_pointer(data, relas, 0x64c5778)),
-        'plus_0x20': hex(resolve_pointer(data, relas, 0x64c5780)),
+        'plus_0x18': _hex_strict(resolve_pointer(data, relas, 0x64c5778)),
+        'plus_0x20': _hex_strict(resolve_pointer(data, relas, 0x64c5780)),
     }
     locations = {
         'once_panic_location': _location(data, relas, 0x64c5788),
@@ -450,7 +475,7 @@ def analyze(data):
             '0x475b160': e8_census(data, 0x475b160),
             '0x5c87d50': e8_census(data, 0x5c87d50),
         },
-        'imm64': {hex(t): imm64_census(data, t)
+        'imm64': {_hex_strict(t): imm64_census(data, t)
                   for t in (0x64fee20, 0x64fee24, 0x64fee38)},
     }
     pins = []
@@ -458,14 +483,14 @@ def analyze(data):
         got_bytes = read(data, va, len(bytes.fromhex(want)))
         if got_bytes != bytes.fromhex(want):
             raise ValueError('instruction pin drift at %#x' % va)
-        pins.append({'va': hex(va), 'bytes': want, 'role': role})
+        pins.append({'va': _hex_strict(va), 'bytes': want, 'role': role})
     return {'artifact': {'snapshot': 'node/115',
                          'size': TARGET_SIZE,
                          'sha256': TARGET_SHA256},
             'work_item': WORK_ITEM,
             'owners': owners,
             'pinned_bodies': pinned,
-            'global_state': {'base': hex(GLOBAL_BASE),
+            'global_state': {'base': _hex_strict(GLOBAL_BASE),
                              'initial_u32': words},
             'got_resolutions': got,
             'vtable': vtable,
