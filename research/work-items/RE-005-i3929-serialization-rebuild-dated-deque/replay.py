@@ -22,9 +22,9 @@ def build(n):
     if ws.exists(): shutil.rmtree(ws)
     shutil.copytree(OLD/'harness',ws)
     b.make_fork(ws/'z_forks/bincode-fork',())
-    p=ws/'encode/src/lib.rs'; s=p.read_text()
+    p=ws/'encode/src/lib.rs'; s=p.read_text(encoding="utf-8")
     start=s.index('pub mod wire {'); end=s.index('\npub mod outer {',start)
-    p.write_text(s[:start]+'pub mod wire {\n'+(HERE/'wire.rs').read_text()+'\n}\n'+s[end:])
+    p.write_text(s[:start]+'pub mod wire {\n'+(HERE/'wire.rs').read_text(encoding="utf-8")+'\n}\n'+s[end:], encoding="utf-8")
     env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_TARGET_DIR=str(ws/'target'),CARGO_HOME=str(ws/'home'))
     env.pop('RUSTFLAGS',None); env.pop('CARGO_ENCODED_RUSTFLAGS',None)
     run([*b.vdq.BUILD,'--jobs','2','-p','seq_encode'],cwd=ws,env=env)
@@ -55,28 +55,28 @@ def fixtures():
     return '\n'.join(out)+'\n'
 
 def qualify(ws,env):
-    p=ws/'encode/Cargo.toml'; p.write_text(p.read_text().replace('["cdylib"]','["cdylib", "rlib"]'))
+    p=ws/'encode/Cargo.toml'; p.write_text(p.read_text(encoding="utf-8").replace('["cdylib"]','["cdylib", "rlib"]'), encoding="utf-8")
     dest=ws/'encode/src/bin'; dest.mkdir(exist_ok=True)
-    (dest/'probe.rs').write_text((HERE/'probe.rs').read_text())
+    (dest/'probe.rs').write_text((HERE/'probe.rs').read_text(encoding="utf-8"), encoding="utf-8")
     inputs=fixtures(); results={}
     for profile in ('debug','release'):
         cmd=['cargo','+1.95.0','build','--offline','--locked','--jobs','2','-p','seq_encode','--bin','probe']
         if profile=='release': cmd.append('--release')
         run(cmd,cwd=ws,env=env)
         results[profile]=run([str(ws/'target'/profile/'probe')],input=inputs).strip()
-    original=(ws/'encode/src/lib.rs').read_text()
+    original=(ws/'encode/src/lib.rs').read_text(encoding="utf-8")
     mutations={'old_standin':'let seconds = self.seconds();', 'century':'let century = y / 100;', 'epoch':'719_163', 'fraction':'self.f.encode(e)?;', 'zigzag':'zigzag.encode(e)?;'}
     replacements={'old_standin':'let seconds = self.d as i64 * 86400 + self.s as i64;', 'century':'let century = 0;', 'epoch':'719_162', 'fraction':'0u32.encode(e)?;', 'zigzag':'(seconds as u64).encode(e)?;'}
     for name,old in mutations.items():
         assert original.count(old)==1
-        (ws/'encode/src/lib.rs').write_text(original.replace(old,replacements[name]))
+        (ws/'encode/src/lib.rs').write_text(original.replace(old,replacements[name]), encoding="utf-8")
         run(['cargo','+1.95.0','build','--offline','--locked','--jobs','2','-p','seq_encode','--bin','probe'],cwd=ws,env=env)
         r=subprocess.run([str(ws/'target/debug/probe')],text=True,input=inputs,capture_output=True)
         assert r.returncode!=0 and 'wire fixture' in r.stderr, name
         results[name]='rejected by wire fixture'
-    (ws/'encode/src/lib.rs').write_text(original)
+    (ws/'encode/src/lib.rs').write_text(original, encoding="utf-8")
     container=ws/'z_forks/bincode-fork/src/features/impl_alloc.rs'
-    saved=container.read_text()
+    saved=container.read_text(encoding="utf-8")
     start=saved.index('impl<T> Encode for VecDeque<T>')
     end=saved.index('impl<Context, T> Decode<Context> for Vec<T>',start)
     selected=saved[start:end]
@@ -85,18 +85,18 @@ def qualify(ws,env):
         ('ignored_error','item.encode(encoder)?;','let _ = item.encode(encoder);'),
         ('reverse_rows','for item in self.iter()','for item in self.iter().rev()')):
         assert selected.count(old)==1
-        container.write_text(saved[:start]+selected.replace(old,new)+saved[end:])
+        container.write_text(saved[:start]+selected.replace(old,new)+saved[end:], encoding="utf-8")
         run(['cargo','+1.95.0','build','--offline','--locked','--jobs','2','-p','seq_encode','--bin','probe'],cwd=ws,env=env)
         r=subprocess.run([str(ws/'target/debug/probe')],text=True,input=inputs,capture_output=True)
         assert r.returncode!=0 and 'panicked' in r.stderr,name
         results[name]='rejected by composed probe'
-    container.write_text(saved)
+    container.write_text(saved, encoding="utf-8")
     results['fixtures_sha256']=b.sha(inputs.encode())
     return results
 
 def main():
     WORK.mkdir(parents=True,exist_ok=True)
-    for path,digest in json.loads((HERE/'provenance.json').read_text())['inputs'].items():
+    for path,digest in json.loads((HERE/'provenance.json').read_text(encoding="utf-8"))['inputs'].items():
         assert b.sha((ROOT/path).read_bytes())==digest, path
     data,secs,rows=b.base.load_target()
     ends={r['start']:r['end'] for r in rows}
@@ -115,8 +115,8 @@ def main():
         if va in (0x5826990,0x4eca830):
             asm='\n'.join(f'{i.address:x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
             out=HERE/f'{va:x}.asm'
-            if '--record' in sys.argv: out.write_text(asm)
-            else: assert out.read_text()==asm
+            if '--record' in sys.argv: out.write_text(asm, encoding="utf-8")
+            else: assert out.read_text(encoding="utf-8")==asm
     builds=[build(0),build(1)]
     reports=[]
     dt_destination=None
@@ -177,12 +177,12 @@ def main():
         reports.append(dict(target=hex(va),target_bytes=len(target),source_bytes=len(body),symbol=name,
                             source_sha256=b.sha(body),relocations=rel,source_calls=source_calls,target_calls=target_calls,comparison=comparison))
         out=HERE/f'{va:x}-compiled.hex'
-        if '--record' in sys.argv: out.write_text(body.hex()+'\n')
-        else: assert bytes.fromhex(out.read_text())==body
+        if '--record' in sys.argv: out.write_text(body.hex()+'\n', encoding="utf-8")
+        else: assert bytes.fromhex(out.read_text(encoding="utf-8"))==body
     assert any(e['at']=='0x4e0a149' and e['to']=='0x5826990' for e in observations[-1]['edges'])
     result=dict(target_sha256=b.base.SHA256,observations=observations,comparisons=reports,qualification=qualify(builds[0][0],builds[0][1]),controls=controls)
-    if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-    else: assert json.loads((HERE/'results.json').read_text())==result
+    if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: assert json.loads((HERE/'results.json').read_text(encoding="utf-8"))==result
     print(json.dumps(result['qualification'],indent=2))
     print('PASS: deterministic builds, complete comparisons, byte/call corruptions, composed boundary/error controls')
 if __name__=='__main__': main()
