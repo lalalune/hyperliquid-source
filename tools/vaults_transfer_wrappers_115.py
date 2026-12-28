@@ -9,6 +9,17 @@ be refused.
     python3 tools/vaults_transfer_wrappers_115.py --out research/work-items/vaults-transfer-wrappers-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -64,7 +75,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -105,7 +116,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -876,7 +887,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1715,7 +1726,7 @@ def read_u64(image, va):
 
 
 def constant_values(image):
-    k = {"limit_%s" % NAMES[s]: read_u64(image, va + 2) for s, va in LIMIT_AT.items()}
+    k = strict_dict_comp((("limit_%s" % NAMES[s]), (read_u64(image, va + 2))) for s, va in (LIMIT_AT.items()))
     k["divisor"] = struct.unpack_from("<d", image.blob, image.offset(DIV_CONST))[0]
     k["panic_text"] = bytes(image.blob[image.offset(PANIC_TEXT_AT):image.offset(PANIC_TEXT_AT) + PANIC_TEXT_LEN]).decode()
     return k
@@ -2380,7 +2391,7 @@ def outcome_name(outcome):
 
 def check_stream(harness, cases, k, keep=0, hits=None):
     stats = {"cases": 0, "mismatches": 0, "first_mismatch": None, "kinds": collections.Counter(), "stub_calls": collections.Counter()}
-    caught = {(sub, name): [0, None] for sub in SUBJECTS for name in VARIANTS[sub]}
+    caught = strict_dict_comp((((sub, name)), ([0, None])) for sub in (SUBJECTS) for name in (VARIANTS[sub]))
     rows = []
     for index, case in enumerate(cases):
         got, log = run_case(harness, case)
@@ -2464,7 +2475,7 @@ def structural_controls(image, k, cases):
             return
         out.append((name, False, "no error"))
 
-    pick = {sub: [c for c in cases if c.subject == sub] for sub in SUBJECTS}
+    pick = strict_dict_comp(((sub), ([c for c in cases if c.subject == sub])) for sub in (SUBJECTS))
     raises("wrong image digest", lambda: load_image(BINARY, "0" * 64), EvidenceError)
     raises("mid-function address is not an FDE start", lambda: image.exact_fde(G_D + 1), EvidenceError)
     raises("address in a NOBITS section has no file bytes", lambda: image.offset(image.named[".bss"]["address"] + 8), EvidenceError)
@@ -2640,7 +2651,7 @@ def render(result):
     controls = len(result["caught"]) + len(result["structural"]) + len(result["mutants"])
     killed = sum(1 for row in result["mutants"] if row[5])
     detected = sum(1 for n, first in result["caught"].values() if n) + sum(1 for _, d, _ in result["structural"] if d) + killed
-    evidence = {"binary_sha256": SHA256, "subjects": {NAMES[s]: "%#x" % s for s in SUBJECTS}, "cases": stats["cases"],
+    evidence = {"binary_sha256": SHA256, "subjects": strict_dict_comp(((NAMES[s]), ("%#x" % s)) for s in (SUBJECTS)), "cases": stats["cases"],
                 "mismatches": stats["mismatches"], "first_mismatch": stats["first_mismatch"], "instructions_reached": len(result["reached"]),
                 "mutants": len(result["mutants"]), "mutants_killed": killed, "mutants_equivalent": len(equivalent)}
     files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str) + "\n"
