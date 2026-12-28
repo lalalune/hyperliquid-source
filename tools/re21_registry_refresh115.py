@@ -7,6 +7,17 @@ instruction decoder. No target code or external program is executed.
 """
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -137,7 +148,7 @@ class Image:
         self.data = data
         self.sections = sections(data)
         _, index = unwind_index(data)
-        self.index = {e['start']: e for e in index}
+        self.index = strict_dict_comp(((e['start']), (e)) for e in (index))
         _, fdes = eh_frame_records(data, self.sections)
         self.fdes = {}
         for fde in fdes:
