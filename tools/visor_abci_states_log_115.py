@@ -33,6 +33,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, relative_relocations, rip_target, text
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -151,7 +170,7 @@ def glob_dat_symbol(data, slot):
                 entry = dynsym['offset'] + index * 24
                 if entry + 4 > len(data):
                     raise ValueError('dynamic symbol entry is truncated')
-                name_off = struct.unpack_from('<I', data, entry)[0]
+                name_off = _unpack_from_strict('<I', data, entry)[0]
                 if name_off >= dynstr['size']:
                     raise ValueError('dynamic symbol name is outside .dynstr')
                 start = dynstr['offset'] + name_off
@@ -177,11 +196,11 @@ def field_table(data, start, span=0x1b0):
         i = m.start()
         if i + 7 > len(code):
             raise ValueError('field table lea is truncated')
-        target = start + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+        target = start + i + 7 + _unpack_from_strict('<i', code, i + 3)[0]
         window = code[i + 7:i + 23]
         k = window.find(b'\xba')
         if k >= 0 and k + 5 <= len(window):
-            out.append((target, struct.unpack_from('<I', window, k + 1)[0]))
+            out.append((target, _unpack_from_strict('<I', window, k + 1)[0]))
     return out
 
 
@@ -195,13 +214,13 @@ def census(data, calls, leas):
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
-            t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
+            t = base + i + 5 + _unpack_from_strict('<i', code, i + 1)[0]
             if t in calls:
                 found[t].append(base + i)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
         if i + 7 <= len(code):
-            t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+            t = base + i + 7 + _unpack_from_strict('<i', code, i + 3)[0]
             if t in leas:
                 found[t].append(base + i)
     return found
