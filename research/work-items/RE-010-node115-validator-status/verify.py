@@ -49,9 +49,9 @@ def builds(left, right):
             subprocess.run(['patch', '-s', '--fuzz=0', 'main.rs'], cwd=tmp, check=True,
                            input=patch.read_bytes())
             require(digest(source.read_bytes()) == expected, 'source after ' + patch.name)
-        delta = difflib.unified_diff(base.read_text().splitlines(True), source.read_text().splitlines(True),
+        delta = difflib.unified_diff(base.read_text(encoding="utf-8").splitlines(True), source.read_text(encoding="utf-8").splitlines(True),
                                      fromfile='a/main.rs', tofile='b/main.rs')
-        (directory / 'handlers.patch').write_text(''.join(delta))
+        (directory / 'handlers.patch').write_text(''.join(delta), encoding="utf-8")
         shutil.copyfile(PREVIOUS / 'boundary.rs', directory / 'boundary.rs')
         validator.HERE = directory
         validator.ROOTS = {'status': (23, START, WRITER, WRITER)}
@@ -144,5 +144,5 @@ if __name__ == '__main__':
     for name, data in audit(ad.load_image(), builds(*args.probe)).items():
         path = HERE / name
         if args.write:
-            path.write_text(data)
+            path.write_text(data, encoding="utf-8")
         require(path.read_bytes() == data.encode(), name)
