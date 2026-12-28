@@ -55,8 +55,8 @@ with tempfile.TemporaryDirectory(prefix='risk-avx-',dir=P) as temp:
     subprocess.run(['rustc','+1.95.0','--edition','2021','--test',str(P/'tests.rs'),'-C','overflow-checks=yes','-o',str(tmp/'tests')],check=True)
     subprocess.run([str(tmp/'tests')],check=True)
     # Semantic negative: retaining the first row must fail the independent oracle.
-    bad=(P/'probe.rs').read_text().replace('std::mem::swap(later, earlier);','// deliberately wrong: retain first')
-    (tmp/'probe.rs').write_text(bad); (tmp/'tests.rs').write_text((P/'tests.rs').read_text())
+    bad=(P/'probe.rs').read_text(encoding="utf-8").replace('std::mem::swap(later, earlier);','// deliberately wrong: retain first')
+    (tmp/'probe.rs').write_text(bad, encoding="utf-8"); (tmp/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
     subprocess.run(['rustc','+1.95.0','--edition','2021','--test',str(tmp/'tests.rs'),'-o',str(tmp/'bad')],check=True)
     neg=subprocess.run([str(tmp/'bad')],capture_output=True,text=True)
     assert neg.returncode!=0 and 'FAILED' in neg.stdout
@@ -70,7 +70,7 @@ for original in [target,calibration]:
 result['one_bit_corruptions_rejected']=(len(target)+len(calibration))*8
 result['tools']={'rustc':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True),'python':subprocess.check_output(['python3','--version'],text=True).strip()}
 expected=P/'observations.json'
-if expected.exists(): assert json.loads(expected.read_text())==result, 'recorded observation drift'
+if expected.exists(): assert json.loads(expected.read_text(encoding="utf-8"))==result, 'recorded observation drift'
 else: raise AssertionError('missing pinned observations.json')
 print(json.dumps({k:result[k] for k in ['one_bit_corruptions_rejected','wrong_semantics_rejected']}))
 for mode,b in result['builds'].items(): print(mode,{k:v for k,v in b.items() if not k.endswith('hex')})
