@@ -46,7 +46,7 @@ def regen(name, start, end):
     out = subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % start,
          "--stop-address=%#x" % end, BINARY],
-        capture_output=True, text=True).stdout.splitlines()
+        capture_output=True, text=True, check=True).stdout.splitlines()
     if len(out) >= 2 and out[0] == "" and "file format" in out[1]:
         out = out[2:]
     return out
