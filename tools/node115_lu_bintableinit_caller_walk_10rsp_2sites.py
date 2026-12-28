@@ -5,6 +5,17 @@ Byte reads only; never executes the binary. ROOT is the worktree root
 (parent of the tools/ directory holding this script), so the same script
 verifies a temp copy with a mirrored layout (binary symlinked in).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import glob
 import hashlib
 import json
@@ -796,7 +807,7 @@ def main(argv=()):
                        "objdump exhibit").splitlines()
     strict = _strict_tuples(txt)
     check("strict recount 228", len(strict) == 228, str(len(strict)))
-    by_addr = {a: (mn, op) for a, _b, mn, op in strict}
+    by_addr = strict_dict_comp(((a), ((mn, op))) for a, _b, mn, op in (strict))
 
     def call_target(parsed):
         byts = bytes.fromhex(parsed[1].replace(" ", ""))
