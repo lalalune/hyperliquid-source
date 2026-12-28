@@ -79,10 +79,23 @@ def element_visit_reset(obj, visit):
         return []
     visited = []
     cursor = begin
-    while cursor != end:
-        visit(cursor)
-        visited.append(cursor)
-        cursor = (cursor + STEP) & MASK64
+    try:
+        while cursor != end:
+            visit(cursor)
+            visited.append(cursor)
+            cursor = (cursor + STEP) & MASK64
+    except BaseException:
+        # A raising visit must not leave the object half-reset
+        # (0x00 zeroed, range still live at 0x10 for a retry to
+        # re-visit): run the reset store, then propagate. A
+        # callback that respelled the offset fields must not
+        # mask its own exception with the re-check.
+        try:
+            _check_exact_offsets(obj)
+            obj[0x10] = begin
+        except Exception:
+            pass
+        raise
     # The visit callback can respell a field under a hash-equal
     # non-offset key (0.0/16.0 or an int subclass): the final
     # obj[0x10] store would then land under that alias and the
