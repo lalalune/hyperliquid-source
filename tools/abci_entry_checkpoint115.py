@@ -623,7 +623,7 @@ def as_tsv(rows):
     require(bool(rows), 'no rows to render')
     columns = list(rows[0])
     stream = io.StringIO(newline='')
-    writer = csv.DictWriter(stream, fieldnames=columns, delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(stream, fieldnames=columns, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(rows)
     return stream.getvalue()
