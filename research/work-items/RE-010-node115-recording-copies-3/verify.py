@@ -89,9 +89,9 @@ def files(label):
         module = load(packet)
         out = {"main.rs": module.sources()} if label == "keys" else \
             {name: text.decode() for name, text in module.inputs().items()}
-        return dict(out, **{"other.rs": (ITEMS / extra[-1]).read_text()}), "main.rs"
+        return dict(out, **{"other.rs": (ITEMS / extra[-1]).read_text(encoding="utf-8")}), "main.rs"
     paths = [ITEMS / (n if "/" in n else f"{NAME.format(packet)}/{n}") for n in (root, *extra)]
-    return {p.name: p.read_text() for p in paths}, root
+    return {p.name: p.read_text(encoding="utf-8") for p in paths}, root
 
 
 def compile_sources():
@@ -114,7 +114,7 @@ def compile_sources():
             out.mkdir()
             texts, root = files(label)
             for name, text in texts.items():
-                (out / name).write_text(text)
+                (out / name).write_text(text, encoding="utf-8")
             extern = []
             if library:
                 name, options = library
