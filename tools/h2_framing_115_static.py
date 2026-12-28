@@ -302,7 +302,7 @@ def export(output,gnu,llvm):
     (output/'commands.json').write_text(json.dumps(commands,indent=2)+'\n');(output/'records.json').write_text(json.dumps(report,indent=2)+'\n');return report
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--export',type=Path);p.add_argument('--gnu',default='/opt/homebrew/opt/binutils/bin/objdump');p.add_argument('--llvm',default='/usr/bin/objdump');args=p.parse_args()
+    p=argparse.ArgumentParser(allow_abbrev=False, description=__doc__);p.add_argument('--export',type=Path);p.add_argument('--gnu',default='/opt/homebrew/opt/binutils/bin/objdump');p.add_argument('--llvm',default='/usr/bin/objdump');args=p.parse_args()
     report=export(args.export,args.gnu,args.llvm) if args.export else analyze(TARGET.read_bytes())
     print(json.dumps(dict(bodies=len(report['bodies']),bytes=report['complete_bytes'],instructions=report['instructions'],writers=len(report['bindings']))))
 
