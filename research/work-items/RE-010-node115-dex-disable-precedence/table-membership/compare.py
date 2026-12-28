@@ -34,7 +34,7 @@ for name, data in {
 }.items():
     path = p / name
     if path.exists():
-        assert path.read_text() == data + '\n'
+        assert path.read_text(encoding="utf-8") == data + '\n'
     else:
-        path.write_text(data + '\n')
+        path.write_text(data + '\n', encoding="utf-8")
     print(name, sha(data.encode()))
