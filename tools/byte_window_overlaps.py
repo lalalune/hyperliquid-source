@@ -235,15 +235,22 @@ def main(argv):
               file=sys.stderr)
         return 2
     ws.sort()
+    # Report every overlapping pair, not only pairs against the
+    # furthest-reaching window so far: with nested windows
+    # wide [0,100), mid [10,90), inner [20,30) a reach-only sweep
+    # prints wide/mid and wide/inner but drops mid/inner, so the
+    # report under-states the conflicts to resolve. Keep every
+    # still-open window (end past the current start); sorted starts
+    # make that exactly the windows overlapping b.
     bad = 0
-    a = None
+    active = []
     for b in ws:
-        if a is not None and b[0] < a[1]:
+        active = [a for a in active if a[1] > b[0]]
+        for a in active:
             bad = 1
             print(f'{a[2]}@{a[3]} [{a[0]:#x},{a[1]:#x}) overlaps '
                   f'{b[2]}@{b[3]} [{b[0]:#x},{b[1]:#x})')
-        if a is None or b[1] > a[1]:
-            a = b
+        active.append(b)
     return bad
 
 
