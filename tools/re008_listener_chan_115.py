@@ -422,6 +422,19 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 3 == 2
+            and window[pos + 2] == 0xf5):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=False)
+        return finish("pext", ("r", reg), rm,
+                      w=(8 if vex_w else 4) if True else (32 if vex_l else 16), cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1235,6 +1248,17 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pext":
+            src = self.regs[row.cc] & MASK[row.width]
+            select = self.get(row.b, row.width)
+            result = 0
+            out = 0
+            for index in range(8 * row.width):
+                if select >> index & 1:
+                    if src >> index & 1:
+                        result |= 1 << out
+                    out += 1
+            self.put(row.a, row.width, result)
         else:
             self.step_vector(row, op)
         return row.next
