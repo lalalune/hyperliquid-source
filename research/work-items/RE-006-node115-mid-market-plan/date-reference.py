@@ -8,6 +8,6 @@ for _ in range(2500):
  day=datetime.date(year,1,1).toordinal()+ordinal-1;result=max(0,((day-epoch)*86400+seconds)*1000+nanos//1000000)
  lines.append(f'{year} {ordinal} {seconds} {nanos} {result}')
 text='\n'.join(lines)+'\n';root=Path(__file__).resolve().parents[3];fixture=root/'src/node115-mid-market-plan/tests/date-vectors.txt'
-if '--write' in sys.argv:fixture.write_text(text)
-else:assert fixture.read_text()==text
+if '--write' in sys.argv:fixture.write_text(text, encoding="utf-8")
+else:assert fixture.read_text(encoding="utf-8")==text
 print(json.dumps({'cases':2500,'fixture_sha256':hashlib.sha256(text.encode()).hexdigest(),'reference':'Python proleptic Gregorian date; not target execution'},indent=2))
