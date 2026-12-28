@@ -35,13 +35,13 @@ MUTANTS = [
 
 
 def main():
-    original = SRC.read_text()
+    original = SRC.read_text(encoding="utf-8")
     survived = 0
     try:
         for name, old, new in MUTANTS:
             if original.count(old) != 1:
                 sys.exit(f"mutant site not unique: {name}")
-            SRC.write_text(original.replace(old, new))
+            SRC.write_text(original.replace(old, new), encoding="utf-8")
             run = subprocess.run(
                 ["cargo", "test", "--offline", "--locked", "--manifest-path", "src/bridge/Cargo.toml",
                  "--test", "ledger_drain_freeze_flag_emulated"],
@@ -51,7 +51,7 @@ def main():
             survived += not killed
             print(f"mutant {name}: {'killed by ' + ', '.join(failing) if killed else 'SURVIVED'}")
     finally:
-        SRC.write_text(original)
+        SRC.write_text(original, encoding="utf-8")
     print(f"{len(MUTANTS) - survived}/{len(MUTANTS)} mutants killed")
     sys.exit(1 if survived else 0)
 
