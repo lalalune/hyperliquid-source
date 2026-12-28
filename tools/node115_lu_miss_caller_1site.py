@@ -1015,23 +1015,23 @@ def main(argv=()):
     check("scan slot 0 hit swaps top entry",
           "mov" in by_addr[0x6349640] and "%rdi,0x100(%rdx)" in by_addr[0x6349640])
     check("scan slot 0 hit rejoins second-level deref",
-          "jmp" in by_addr[0x6349667] and "63495e9" in by_addr[0x6349667])
+          "jmp" in by_addr[0x6349667] and (re.search(r"(?<![A-Za-z0-9_])63495e9(?![0-9a-fA-F])", by_addr[0x6349667]) is not None))
     check("scan slots 2-6 je shared mtf",
-          all("je" in by_addr[a] and "634967f" in by_addr[a] for a in
+          all("je" in by_addr[a] and (re.search(r"(?<![A-Za-z0-9_])634967f(?![0-9a-fA-F])", by_addr[a]) is not None) for a in
               [0x63496F0, 0x63496FF, 0x6349712, 0x6349725, 0x6349738]),
           str([(hex(a), by_addr[a]) for a in
                [0x63496F0, 0x63496FF, 0x6349712, 0x6349725, 0x6349738]
-               if "634967f" not in by_addr[a]]))
+               if (re.search(r"(?<![A-Za-z0-9_])634967f(?![0-9a-fA-F])", by_addr[a]) is None)]))
     check("scan slot 1 jne slot 2 block",
-          "jne" in by_addr[0x634967D] and "63496e3" in by_addr[0x634967D])
+          "jne" in by_addr[0x634967D] and (re.search(r"(?<![A-Za-z0-9_])63496e3(?![0-9a-fA-F])", by_addr[0x634967D]) is not None))
     check("scan slot 7 jne lu-miss",
           "jne" in by_addr[0x6349745] and "6349758" in by_addr[0x6349745])
     check("scan slot 7 hit sets index 7",
           "mov" in by_addr[0x6349747] and "$0x7,%r8d" in by_addr[0x6349747])
     check("scan slot 7 hit jmp shared mtf",
-          "jmp" in by_addr[0x634974D] and "634967f" in by_addr[0x634974D])
+          "jmp" in by_addr[0x634974D] and (re.search(r"(?<![A-Za-z0-9_])634967f(?![0-9a-fA-F])", by_addr[0x634974D]) is not None))
     check("scan shared mtf rejoins second-level deref",
-          "jmp" in by_addr[0x63496DE] and "63495e9" in by_addr[0x63496DE])
+          "jmp" in by_addr[0x63496DE] and (re.search(r"(?<![A-Za-z0-9_])63495e9(?![0-9a-fA-F])", by_addr[0x63496DE]) is not None))
     check("scan shared mtf mov index to r9d",
           "mov" in by_addr[0x634967F] and "%r8d,%r9d" in by_addr[0x634967F])
     check("scan slot 0 jne slot 1 block",
@@ -1039,7 +1039,7 @@ def main(argv=()):
 
     # Lu-miss site + miss-path write-set provenance.
     check("lu-miss lea rsi 0x6511a00 bss",
-          "lea" in by_addr[0x6349758] and "6511a00" in by_addr[0x6349758])
+          "lea" in by_addr[0x6349758] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x6349758]) is not None))
     check("lu-miss r9d 0",
           "xor" in by_addr[0x634975F] and "%r9d,%r9d" in by_addr[0x634975F])
     check("lu-miss r8d 1",
@@ -1047,9 +1047,9 @@ def main(argv=()):
     check("lu-miss rdi entry rsi via r10",
           "mov" in by_addr[0x6349768] and "%r10,%rdi" in by_addr[0x6349768])
     check("lu-miss call 0x63d9700",
-          "call" in by_addr[0x634976B] and "63d9700" in by_addr[0x634976B])
+          "call" in by_addr[0x634976B] and (re.search(r"(?<![A-Za-z0-9_])63d9700(?![0-9a-fA-F])", by_addr[0x634976B]) is not None))
     check("lu-miss rejoin jmp 0x63495e9",
-          "jmp" in by_addr[0x6349770] and "63495e9" in by_addr[0x6349770])
+          "jmp" in by_addr[0x6349770] and (re.search(r"(?<![A-Za-z0-9_])63495e9(?![0-9a-fA-F])", by_addr[0x6349770]) is not None))
     # Miss path (traced branch outcomes): entry -> walk mismatch -> slot
     # compares 0..7 all miss -> lu-miss block. Register writes on it prove
     # rdi = entry rsi, rdx = entry table, rcx = entry key at the call.
