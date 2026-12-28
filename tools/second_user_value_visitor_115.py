@@ -43,6 +43,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -163,7 +188,7 @@ def key_tables(data):
         want = {name: i for i, name in enumerate(NAMES)}
         if found != want:
             raise ValueError(f'key table {table:#x} gives {found}, not {want}')
-        out[hex(table)] = found
+        out[_hex_strict(table)] = found
     return out
 
 
@@ -173,7 +198,7 @@ def field_table(data):
         got = table_entry(data, FIELD_TABLE, index)
         if got != arm:
             raise ValueError(f'field table {FIELD_TABLE:#x} entry {index} is {got:#x}, not {arm:#x}')
-        out[str(index)] = hex(arm)
+        out[str(index)] = _hex_strict(arm)
     return out
 
 
@@ -182,7 +207,7 @@ def jumps(data):
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -191,7 +216,7 @@ def slots(data):
     for site, slot in SLOTS.items():
         if read_va(data, site, 2) != b'\xff\x15' or rel_target(data, site, 6) != slot:
             raise ValueError(f'indirect call at {site:#x} is not through {slot:#x}')
-        out[hex(site)] = hex(slot)
+        out[_hex_strict(site)] = _hex_strict(slot)
     return out
 
 
@@ -202,7 +227,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if read_va(data, addr, length) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'text': text}
     return out
 
 
@@ -214,7 +239,7 @@ def holders(data):
         i = bisect.bisect_right(starts, site) - 1
         if i < 0 or starts[i] != func or not site < entries[i]['next_index_upper_bound']:
             raise ValueError(f'call site {site:#x} is not in function {func:#x}')
-        out[hex(site)] = hex(func)
+        out[_hex_strict(site)] = _hex_strict(func)
     return out
 
 
@@ -236,8 +261,8 @@ def callers(data):
     for func, want in CALLERS.items():
         if tuple(found[func]) != want:
             raise ValueError(f'direct callers of {func:#x} are '
-                             f'{[hex(x) for x in found[func]]}, not {[hex(x) for x in want]}')
-        out[hex(func)] = [hex(x) for x in want]
+                             f'{[_hex_strict(x) for x in found[func]]}, not {[_hex_strict(x) for x in want]}')
+        out[_hex_strict(func)] = [_hex_strict(x) for x in want]
     return out
 
 
@@ -245,12 +270,12 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'visitor': hex(VISITOR),
+        'visitor': _hex_strict(VISITOR),
         'keys': key_tables(data),
         'other_key_index': OTHER,
-        'field_table': {'address': hex(FIELD_TABLE), 'arms': field_table(data)},
+        'field_table': {'address': _hex_strict(FIELD_TABLE), 'arms': field_table(data)},
         'fields': {'0': {'key': 'u', 'reader': '0x2f6b730', 'name': 'Ntli'},
-                   '1': {'key': 'p', 'reader': hex(P_DECODER)},
+                   '1': {'key': 'p', 'reader': _hex_strict(P_DECODER)},
                    '2': {'key': 'D', 'reader': '0x3215260'},
                    '3': {'key': 'l', 'reader': '0x2f6fa30', 'name': 'Time'},
                    '4': {'key': 'S', 'reader': '0x31c32d0'},
@@ -262,7 +287,7 @@ def bind(data):
         'leas': leas(data),
         'holders': holders(data),
         'direct_callers': callers(data),
-        'upper_boundary': {'function': hex(UPPER), 'mapped': False},
+        'upper_boundary': {'function': _hex_strict(UPPER), 'mapped': False},
         'links': {'second_p_decoder': '#6581', 'first_user_value_visitor': '#6239'},
         'pins': len(PINS),
         'gates_changed': False,
