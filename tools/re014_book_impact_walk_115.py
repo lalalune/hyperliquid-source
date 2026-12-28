@@ -14,6 +14,17 @@ three bodies is flipped to show the comparison can tell, and deliberately wrong 
 caught. No objdump or readelf output is parsed, and the binary is never executed. Standard library only.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import hashlib
 import json
@@ -103,7 +114,7 @@ def magnitude(rng, profile, small, mid, big):
     if profile == 3 and rng.below(3) == 0:
         return rng.pick(SPECIAL)
     top = (small, mid, big, M64)[profile]
-    shift = rng.below(max(1, top.bit_length()))
+    shift = rng.below(max(1, strict_bit_length((top))))
     return rng.u64() % (top + 1) >> shift
 
 
