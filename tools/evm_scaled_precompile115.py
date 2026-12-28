@@ -16,6 +16,26 @@ from pathlib import Path
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -336,8 +356,8 @@ def selected_fdes(data, sec):
 def check_windows(data, sec):
     rows = []
     for label, va, expected in WINDOWS:
-        raw, off, name = read_va(data, sec, va, len(bytes.fromhex(expected)))
-        need(raw, bytes.fromhex(expected), label)
+        raw, off, name = read_va(data, sec, va, len(_fromhex_strict(expected)))
+        need(raw, _fromhex_strict(expected), label)
         rows.append({'label': label, 'va': hex(va), 'file_offset': hex(off), 'section': name, 'raw_hex': raw.hex()})
     return rows
 
@@ -356,7 +376,7 @@ def check_edges(data, sec):
 def check_rip(data, sec):
     rows = []
     for label, va, prefix_hex, expected in RIP:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = _fromhex_strict(prefix_hex)
         raw, off, name = read_va(data, sec, va, len(prefix) + 4)
         target = rip_target(va, raw, prefix)
         if target != expected:
@@ -654,9 +674,9 @@ def select_route(key: bytes, enabled: bool, scaled: list[dict], iterator: list[d
     for record in iterator:
         if type(record.get('private_index_accepted')) is not bool:
             raise ValueError('private_index_accepted must be an exact bool')
-    if enabled and any(bytes.fromhex(r['key_hex']) == key for r in scaled):
+    if enabled and any(_fromhex_strict(r['key_hex']) == key for r in scaled):
         return 'scaled'
-    if any(r['private_index_accepted'] and bytes.fromhex(r['key_hex']) == key for r in iterator):
+    if any(r['private_index_accepted'] and _fromhex_strict(r['key_hex']) == key for r in iterator):
         return 'private'
     return 'registry'
 
