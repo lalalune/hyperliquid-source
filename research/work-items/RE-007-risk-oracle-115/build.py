@@ -37,28 +37,28 @@ def split(src,directory,name):
         impl=place(impl,'unwrap()',163,38)
         if 'SCALE[' in impl:
             impl=place(impl,'(6 - self.',287,28)
-    (directory/(name+'.rs')).write_text(impl)
+    (directory/(name+'.rs')).write_text(impl, encoding="utf-8")
     return src[:start]+'include!("'+name+'.rs");'+src[end:]
 
 def stage(root,name):
     directory=root/name
     directory.mkdir(parents=True)
-    text=(HERE/(name+'.rs')).read_text()
+    text=(HERE/(name+'.rs')).read_text(encoding="utf-8")
     if name=='clamp':
         # The early vacant binding is the source variant documented in
         # RE-001-node115-l1map-oracle-entries/census.py.
-        base=change(BASE.read_text(),
+        base=change(BASE.read_text(encoding="utf-8"),
             "pub fn entry(&mut self, key: K) -> Entry<'_, K, V> {",
             "pub fn entry(&mut self, key: K) -> Entry<'_, K, V> {\n        let vacant;")
         base=change(base,'Err(idx) => Entry::Vacant(VacantEntry::Small { map: rows, idx, key }),',
             'Err(idx) => { vacant = VacantEntry::Small { map: rows, idx, key }; Entry::Vacant(vacant) },')
-        (directory/'l1_map.rs').write_text(base)
+        (directory/'l1_map.rs').write_text(base, encoding="utf-8")
         text=split(text,directory,'perp_meta')
         text=place(text,'alert(8)',272,55)
         tests=['replay.rs','vectors.tsv']
     else:
-        state=split((HERE/'state.rs').read_text(),directory,'perp_meta')
-        (directory/'state.rs').write_text(state)
+        state=split((HERE/'state.rs').read_text(encoding="utf-8"),directory,'perp_meta')
+        (directory/'state.rs').write_text(state, encoding="utf-8")
         (directory/'width.rs').write_bytes((HERE/'width.rs').read_bytes())
         if name=='producer':
             text=split(text,directory,'pdi')
@@ -67,7 +67,7 @@ def stage(root,name):
     for f in tests:
         (directory/f).write_bytes((HERE/f).read_bytes())
     src=directory/(name+'.rs')
-    src.write_text(text)
+    src.write_text(text, encoding="utf-8")
     return src
 
 def rustc(src,flags):
@@ -92,15 +92,15 @@ def replay(src):
     else:
         old,new,case='self.amounts.get(&key).copied().unwrap_or(0)','self.amounts.get(&key).copied().unwrap_or(1)','product-0-1'
         test='producer_replay::replay_collector'
-    original=src.read_text()
+    original=src.read_text(encoding="utf-8")
     try:
-        src.write_text(change(original,old,new))
+        src.write_text(change(original,old,new), encoding="utf-8")
         rustc(src,['--test'])
         r=subprocess.run(tests+['--exact',test],capture_output=True,text=True)
         need(r.returncode==101 and case in r.stdout and 'assertion' in r.stdout,'Rust mutation '+case)
         print('rejected Rust mutation',name,case,old,'=>',new)
     finally:
-        src.write_text(original)
+        src.write_text(original, encoding="utf-8")
 
 def main(root):
     version=subprocess.check_output(['rustc','+1.95.0','-vV'],text=True)
