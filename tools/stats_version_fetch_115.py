@@ -329,10 +329,23 @@ def chain_destroy(head):
         seen.add(id(node))
         # Snapshot the validated callback/args: an early callback
         # mutating a later node cannot change what runs.
-        nodes.append((node.callback, node.arg1, node.arg2))
+        nodes.append((node, node.callback, node.arg1, node.arg2))
         node = node.next
-    for callback, arg1, arg2 in nodes:
-        callback(arg1, arg2)
+    # Consume every node before any callback runs and run the
+    # rest even when one raises: otherwise the raising callback
+    # skipped the remaining cleanups and a retry re-ran it
+    # (double-release) while the skipped nodes stayed pending.
+    for node, _cb, _a1, _a2 in nodes:
+        node.callback = None
+    first_exc = None
+    for _node, callback, arg1, arg2 in nodes:
+        try:
+            callback(arg1, arg2)
+        except BaseException as exc:
+            if first_exc is None:
+                first_exc = exc
+    if first_exc is not None:
+        raise first_exc
 
 
 def _source_field(source, name):
