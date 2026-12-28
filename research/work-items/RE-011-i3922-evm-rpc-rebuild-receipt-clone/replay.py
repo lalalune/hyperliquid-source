@@ -67,9 +67,9 @@ def main():
     record='--record' in sys.argv
     need(set(sys.argv[1:])<= {'--record'},'unknown argument')
     if not record:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             h,name=line.split('  ',1); need(sha((P/name).read_bytes())==h,'manifest '+name)
-    t=json.loads((P/'target.json').read_text())
+    t=json.loads((P/'target.json').read_text(encoding="utf-8"))
     image=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     need(sha(image)==DIGEST==t['target_sha256'],'#115 digest')
     elf=ELFFile(io.BytesIO(image))
@@ -120,19 +120,19 @@ def main():
         w=pathlib.Path(tmp); src=w/'candidate.rs'; shutil.copy(P/'candidate.rs',src); shutil.copy(P/'checks.rs',w/'checks.rs')
         flags=['rustc','+1.95.0','--edition=2021','--crate-name=candidate','-C','opt-level=3','-C','codegen-units=1']
         obj=w/'candidate.o'; run(flags+['--crate-type=lib','--emit=obj',src,'-o',obj]); compiled=obj_record(obj)
-        source=src.read_text()
+        source=src.read_text(encoding="utf-8")
         # Retain the original derived-Clone trial as a reproducible negative result.
         a=source.index('impl Clone for Receipt {'); z=source.index('#[no_mangle]',a)
         initial=source[:a]+source[z:]; initial=initial.replace('#[derive(Debug, PartialEq, Eq)]\npub struct Receipt','#[derive(Clone, Debug, PartialEq, Eq)]\npub struct Receipt')
-        src.write_text(initial); run(flags+['--crate-type=lib','--emit=obj',src,'-o',obj]); first=obj_record(obj)
-        src.write_text(source)
+        src.write_text(initial, encoding="utf-8"); run(flags+['--crate-type=lib','--emit=obj',src,'-o',obj]); first=obj_record(obj)
+        src.write_text(source, encoding="utf-8")
         executable=w/'checks'; run(flags+['--test',src,'-o',executable]); tests=run([executable,'--test-threads=1']); test_logs.append('BASELINE\n'+tests)
         mutations=[('cumulative','let cumulative = self.cumulative;','let cumulative = self.cumulative.wrapping_add(1);'),
                    ('field32','let field32 = self.field32;','let field32 = self.field32 ^ 1;'),
                    ('reverse','rows.cloned().collect()','rows.rev().cloned().collect()'),
                    ('payload','Self(self.0.clone())','Self(Vec::new())')]
         for name,before,after in mutations:
-            need(before in source,'mutation site'); src.write_text(source.replace(before,after))
+            need(before in source,'mutation site'); src.write_text(source.replace(before,after), encoding="utf-8")
             run(flags+['--test',src,'-o',executable]); failure=run([executable,'--test-threads=1'],good=False); controls.append('rust-'+name)
             test_logs.append('MUTATION '+name+' (first 40 output lines)\n'+'\n'.join(failure.splitlines()[:40]))
     result={'target':{'length':len(body),'sha256':sha(body),'calls':calls,'cfg':facts},'candidate':compiled,'initial_derived_clone_trial':first,
@@ -142,9 +142,9 @@ def main():
             'helper_closure':'unproved: nested logs replaced by byte-vector model; std allocator versus target jemalloc; drop glue and unwind dependencies differ'}
     outputs={'comparison.json':dump(result),'target.asm':assembly(body,START),'source.asm':assembly(bytes.fromhex(compiled['raw_hex']),0)}
     for name,content in outputs.items():
-        if record: (P/name).write_text(content)
-        else: need((P/name).read_text()==content,'replay output differs: '+name)
-    if record: (P/'checks.log').write_text('\n'.join(test_logs).replace(str(w),'<temporary-build>'))
+        if record: (P/name).write_text(content, encoding="utf-8")
+        else: need((P/name).read_text(encoding="utf-8")==content,'replay output differs: '+name)
+    if record: (P/'checks.log').write_text('\n'.join(test_logs).replace(str(w),'<temporary-build>'), encoding="utf-8")
     print('PASS: complete target 354 bytes; candidate',compiled['length'],'bytes, unmatched; 33411 subranges; 561 injected failures;',len(controls),'controls rejected')
 
 if __name__=='__main__': main()
