@@ -16,8 +16,8 @@ def audit(objdump):
    if slot in rels:raise ValueError('duplicate RELATIVE slot')
    rels[slot]=add
  cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
- frozen=json.loads((P/'FREEZE.json').read_text());visited=set(frozen['visited_addresses']);owners=[];parts=[];gnu_parts=[];totals=0
- for spec in json.loads((P/'owners.json').read_text()):
+ frozen=json.loads((P/'FREEZE.json').read_text(encoding="utf-8"));visited=set(frozen['visited_addresses']);owners=[];parts=[];gnu_parts=[];totals=0
+ for spec in json.loads((P/'owners.json').read_text(encoding="utf-8")):
   a=int(spec['start'],16);end=int(spec['end'],16);raw=image.view.read(a,end-a);rows=list(cs.disasm(raw,a));by={x.address:x for x in rows}
   if hashlib.sha256(raw).hexdigest()!=spec['sha256'] or len(rows)!=spec['instructions']:raise ValueError('owner changed')
   matches=[f for f in fdes if (f['start'],f['end'])==(a,end)]
@@ -63,6 +63,6 @@ def audit(objdump):
   if parsed!=[(x.address,bytes(x.bytes)) for x in rows]:raise ValueError('GNU/Capstone bytes differ')
   gnu_parts.append(gnu);parts.extend(f'{x.address:#x}\t{x.bytes.hex()}\t{x.mnemonic}\t{x.op_str}'.rstrip()+'\n' for x in rows)
   owners.append({'start':hex(a),'end':hex(end),'file_offset':image.view.offset(a),'bytes':len(raw),'instructions':len(rows),'selected_instructions':len(selected),'selected_visited':sum(x.address in visited for x in selected),'fde':matches[0],'cie':cies[matches[0]['cie']],'unwind_raw':unwind,'label':{'site':hex(label.address),'va':hex(label_va),'bytes_hex':image.view.read(label_va,28).hex(),'length':28},'constants':constants,'local_conversion_static_preservation':{'instructions':len(conversion),'no_calls_or_memory_writes':True,'R12_unchanged':True,'targets':[hex(t) for t in local_targets],'calendar_semantics_unclosed':True},'direct_handoff':{'boundary':hex(a+0xe0),'call':hex(a+0xec),'target':direct_call.op_str,'tail_target':hex(a+0x211),'callee_unclosed':True},'calls_unclosed':calls});totals+=len(raw)
- (P/'owners.capstone.tsv').write_text(''.join(parts));(P/'owners.gnu.txt').write_text(''.join(gnu_parts));report={'target_sha256':native.SHA,'owner_count':len(owners),'owner_bytes':totals,'full_instructions':sum(x['instructions'] for x in owners),'selected_instructions':sum(x['selected_instructions'] for x in owners),'owners':owners,'native_width_excluded_from_Rust_projection':True,'original_ABI_or_whole_method_claim':False,'gnu_version':subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0]};(P/'audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (P/'owners.capstone.tsv').write_text(''.join(parts), encoding="utf-8");(P/'owners.gnu.txt').write_text(''.join(gnu_parts), encoding="utf-8");report={'target_sha256':native.SHA,'owner_count':len(owners),'owner_bytes':totals,'full_instructions':sum(x['instructions'] for x in owners),'selected_instructions':sum(x['selected_instructions'] for x in owners),'owners':owners,'native_width_excluded_from_Rust_projection':True,'original_ABI_or_whole_method_claim':False,'gnu_version':subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0]};(P/'audit.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");print(json.dumps(report))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--objdump',type=Path,required=True);a=p.parse_args();audit(a.objdump.resolve())
