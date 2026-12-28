@@ -33,6 +33,26 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -141,7 +161,7 @@ def as_int(value):
 def hex_bytes(value, name="recorded bytes"):
     require(type(value) is str and bool(_HEX_BYTES.match(value)),
             "%s %r is not canonical lowercase hex" % (name, value))
-    return bytes.fromhex(value)
+    return _fromhex_strict(value)
 
 
 def _exact_keys(record, keys, name):
@@ -718,7 +738,7 @@ def validate_evidence(evidence, window, callsite):
         for site in records["sites"])
     require(recorded_sites == RECORD_SITES,
             "recorded record sites are not the pinned sites")
-    require(spans == [(va, va + len(bytes.fromhex(raw)))
+    require(spans == [(va, va + len(_fromhex_strict(raw)))
                        for va, raw, _kind in RECORD_SITES],
             "record site spans differ")
     _exact_str(records["note"], "recorded records note")
