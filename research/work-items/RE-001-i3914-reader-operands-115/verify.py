@@ -3,10 +3,48 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+from hashlib import sha256
 import runpy
 import sys
 
 HERE = Path(__file__).resolve().parent
+
+MANIFEST_EXTERNAL = frozenset()
+
+
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith('#'):
+            continue
+        digest, sep, name = line.partition('  ')
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f'malformed MANIFEST line: {line!r}')
+        if (name.startswith('/') or '..' in name.split('/')) and name not in external:
+            raise ValueError(f'MANIFEST name escapes the packet: {name!r}')
+        if name in entries:
+            raise ValueError(f'duplicate MANIFEST entry: {name!r}')
+        entries[name] = digest
+    return entries
+
+
+def check_manifest():
+    entries = manifest_entries((HERE / 'MANIFEST.sha256').read_text(),
+                               MANIFEST_EXTERNAL)
+    files = {p.relative_to(HERE).as_posix() for p in HERE.rglob('*')
+             if p.is_file() and p.name != 'MANIFEST.sha256'
+             and '__pycache__' not in p.parts}
+    if set(entries) - MANIFEST_EXTERNAL != files:
+        raise ValueError('manifest packet files')
+    if set(entries) & MANIFEST_EXTERNAL != MANIFEST_EXTERNAL:
+        raise ValueError('manifest external files')
+    for name, digest in entries.items():
+        if sha256((HERE / name).resolve().read_bytes()).hexdigest() != digest:
+            raise ValueError(f'manifest hash {name}')
+
 NAMES = HERE.parent / "RE-001-node115-five-record-names"
 sys.path[:0] = [str(NAMES), str(HERE.parents[2] / "tools")]
 import unwind_compare_115 as uc
@@ -62,10 +100,10 @@ def combine(found):
     return result
 
 
-def capture(directory, rows, builds=BUILDS):
+def capture(directory, rows):
     """Select by the earlier unlinked section digest and Rust name, independent of the ELF."""
     result = {}
-    for build in builds:
+    for build in BUILDS:
         files = sorted((directory / (build + ".objects")).glob("*.o"))
         data = {f.name: f.read_bytes() for f in files}
         objects = R["Built"](data.items())
@@ -189,6 +227,7 @@ def check(doc):
 
 
 if __name__ == "__main__":
+    check_manifest()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--objects", type=Path)
     args = parser.parse_args()
