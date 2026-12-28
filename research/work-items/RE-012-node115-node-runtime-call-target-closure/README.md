@@ -10,11 +10,19 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Exclusion copy at 0x5347470
+
+The [borrowed set collector](../RE-012-i3927-exclusion-collect/README.md)
+closes the dependency at the call at 0x5b2af21. [Both decoders](exclusion-collect.log)
+still find 8,703 sites across 901 functions. Of the 2,392 targets, 434 are
+counted and 1,956 have other comparisons. The remaining two at 0x2e1b6b0
+and 0x55ea030 span 49,274 bytes.
+
 ## Computed peer IP view at 0x5b2aa70
 
 The [placement](../RE-012-i3927-computed-ips-placement/README.md)
 adds 15 sites. Of seven new direct destinations, six have windows.
-The 994-byte exclusion collector at 0x5347470 has no comparison.
+The 994-byte exclusion collector at 0x5347470 lacked a comparison at that snapshot.
 [Both decoders](computed-ips.log) agree on 8,703 sites in 901 functions.
 Of 2,392 destinations, 434 are counted, 1,955 have other windows and
 three lack comparisons.
