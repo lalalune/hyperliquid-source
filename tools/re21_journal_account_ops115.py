@@ -13,6 +13,17 @@ touch rules, balance borrow/carry rules, journal tags 2/4/7/0xb, the ERC-20 styl
 collision rule and the exact order of side effects before each failure.  Negative controls show that wrong
 reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -496,7 +507,7 @@ def snapshot(m, c, events, blocks):
     got["slots"] = tuple((i, bytes(m.load(ctrl - (i + 1) * ACCT + k, 1) for k in range(ACCT))) for i in sorted(t.slots))
     got["blocks"] = tuple((a, bytes(m.load(a + k, 1) for k in range(len(blocks[a])))) for a in sorted(blocks))
     got["arcs"] = tuple((p, m.load(p, 8)) for p in sorted(c["arcs"]))
-    got["inputs"] = {name: bytes(region(m, INPUT_AT[name])) for name in c["inputs"]}
+    got["inputs"] = strict_dict_comp(((name), (bytes(region(m, INPUT_AT[name])))) for name in (c["inputs"]))
     got["out"] = bytes(region(m, OUT_AT))
     return got
 
@@ -504,7 +515,7 @@ def snapshot(m, c, events, blocks):
 def run_case(m, c, consts, blocks):
     m.reset()
     events = setup(m, c, consts)
-    before = {name: bytes(region(m, INPUT_AT[name])) for name in c["inputs"]}
+    before = strict_dict_comp(((name), (bytes(region(m, INPUT_AT[name])))) for name in (c["inputs"]))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     r, fn = m.regs, c["fn"]
