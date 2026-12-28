@@ -159,6 +159,8 @@ def verify_cases(text: str) -> int:
         raise ValueError("wrong case columns")
     rows = 0
     for row in reader:
+        if None in row or any(v is None for v in row.values()):
+            raise ValueError("wrong case columns")
         if row["found"] not in ("0", "1") or row["flag"] not in ("0", "1"):
             raise ValueError("non-boolean case flag")
         observed = classify(
