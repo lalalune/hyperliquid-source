@@ -34,7 +34,7 @@ def sha(data):
 
 
 def rows():
-    return json.loads((HERE / 'rows.json').read_text())
+    return json.loads((HERE / 'rows.json').read_text(encoding="utf-8"))
 
 
 def result(compiled):
@@ -60,10 +60,10 @@ def dump(value):
 
 
 def check(compiled=None, blob=None, comparison=None):
-    compiled = compiled or json.loads((HERE / 'compiled.json').read_text())
+    compiled = compiled or json.loads((HERE / 'compiled.json').read_text(encoding="utf-8"))
     b, c = result(compiled)
     placing.need((blob if blob is not None else (HERE / 'placed.bin').read_bytes()) == b, 'placed.bin differs')
-    placing.need((comparison or json.loads((HERE / 'comparison.json').read_text())) == c, 'comparison.json differs')
+    placing.need((comparison or json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))) == c, 'comparison.json differs')
     return c
 
 
@@ -76,7 +76,7 @@ def report(c):
 
 
 def self_test():
-    good, n = json.loads((HERE / 'compiled.json').read_text()), 0
+    good, n = json.loads((HERE / 'compiled.json').read_text(encoding="utf-8")), 0
 
     def refused(change):
         nonlocal n
@@ -119,7 +119,7 @@ def compare(got):
 
     def key(r):
         return (r['start'], r['body'], r['unwind'], [(x[0], x[1], x[3], plain(x[2]), x[4] and x[4][0]) for x in r['relocations']])
-    want = json.loads((HERE / 'compiled.json').read_text())
+    want = json.loads((HERE / 'compiled.json').read_text(encoding="utf-8"))
     a, b = [key(r) for r in got], [key(r) for r in want]
     placing.need([x[0] for x in a] == [x[0] for x in b], 'the build has %d of %d functions' % (len(a), len(b)))
     for x, y in zip(a, b):
@@ -129,7 +129,7 @@ def compare(got):
 
 def build(top):
     out, collected = [], os.environ.get('OBJOUT')  # OBJOUT: folder of a linker stand-in that only keeps the objects it is given
-    for b in json.loads((HERE / 'builds.json').read_text()):
+    for b in json.loads((HERE / 'builds.json').read_text(encoding="utf-8")):
         folder = Path(top) / b['name']
         manifest = ROOT / b['manifest']
         if b.get('replace'):
@@ -141,11 +141,11 @@ def build(top):
                 def absolute(m):
                     there = (home / m[1]).resolve()
                     return m[0] if there.is_relative_to(manifest.parent.resolve()) else 'path = "%s"' % there
-                toml.write_text(re.sub(r'path = "([^"]*)"', absolute, toml.read_text()))
+                toml.write_text(re.sub(r'path = "([^"]*)"', absolute, toml.read_text(encoding="utf-8")), encoding="utf-8")
             for name, old, new, count in b['replace']:
-                text = (stage / name).read_text()
+                text = (stage / name).read_text(encoding="utf-8")
                 placing.need(text.count(old) == count, '%s: %d times %s' % (name, text.count(old), old))
-                (stage / name).write_text(text.replace(old, new))
+                (stage / name).write_text(text.replace(old, new), encoding="utf-8")
             manifest = stage / 'Cargo.toml'
         env = dict(os.environ, CARGO_TARGET_DIR=str(folder), CARGO_INCREMENTAL='0', 
                    RUSTFLAGS='--remap-path-prefix=%s=/src%s' % (ROOT, '' if collected else ' -Csave-temps -Clinker=true'))
@@ -161,13 +161,13 @@ def apply():
     placing.need(HERE.resolve() == (ROOT / REL).resolve(), 'apply only from ' + REL)
     c = check()
     records, docs = {r['start']: (i, r) for i, r in enumerate(c['records'])}, {}
-    index_text = (ROOT / INDEX).read_text()
+    index_text = (ROOT / INDEX).read_text(encoding="utf-8")
     index = json.loads(index_text)
     pins = index['evidence_sha256']
     for row in rows():
         path = ROOT / row['shard']
         if row['shard'] not in docs:
-            old = path.read_text() if path.is_file() else None
+            old = path.read_text(encoding="utf-8") if path.is_file() else None
             docs[row['shard']] = [json.loads(old) if old else dict(schema_version=1, windows=[]), old]
         doc = docs[row['shard']][0]
         i, r = records[row['start']]
@@ -193,14 +193,14 @@ def apply():
     for name, (doc, old) in docs.items():
         placing.need(name not in pins or old and pins[name] == sha(old.encode()), name + ': the index pins other bytes')
         text = json.dumps(doc, indent=2, ensure_ascii=old.isascii() if old else True) + '\n'
-        (ROOT / name).write_text(text)
+        (ROOT / name).write_text(text, encoding="utf-8")
         if name in pins:
             pins[name] = sha(text.encode())
         if name not in index['shards']:
             index['shards'].append(name)
     compact = '\n' not in index_text.strip()
     text = json.dumps(index, ensure_ascii=index_text.isascii(), **(dict(separators=(',', ':')) if compact else dict(indent=2)))
-    (ROOT / INDEX).write_text(text + ('\n' if index_text.endswith('\n') else ''))
+    (ROOT / INDEX).write_text(text + ('\n' if index_text.endswith('\n') else ''), encoding="utf-8")
     print('registry: %d rows in %s' % (len(records), ', '.join(docs)))
 
 
@@ -213,10 +213,10 @@ def main(argv):
         self_test()
     elif mode == '--write':
         got = extract.functions([p for d in rest for p in extract.files(d)], [int(r['start'], 16) for r in rows()])
-        (HERE / 'compiled.json').write_text(dump(got))
+        (HERE / 'compiled.json').write_text(dump(got), encoding="utf-8")
         blob, c = result(got)
         (HERE / 'placed.bin').write_bytes(blob)
-        (HERE / 'comparison.json').write_text(dump(c))
+        (HERE / 'comparison.json').write_text(dump(c), encoding="utf-8")
         report(c)
     elif mode in ('--build', '--objects'):
         with tempfile.TemporaryDirectory(dir=os.environ.get('CARGO_TARGET_DIR') if os.environ.get('OBJOUT') else None) as tmp:
