@@ -58,6 +58,8 @@ def decode(body):
 
 
 def parse_sections(d):
+    if len(d) < 64:
+        raise ValueError('truncated ELF header')
     if d[:16] != b'\x7fELF\x02\x01\x01' + b'\0'*9 or struct.unpack_from('<H', d, 18)[0] != 62:
         raise ValueError('not x86-64 ELF64 little-endian')
     shoff = struct.unpack_from('<Q', d, 40)[0]
