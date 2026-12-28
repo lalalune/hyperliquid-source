@@ -86,6 +86,14 @@ def put(m,a,v,n=8):
  # bool/float/subclass value or an out-of-width value crashed raw
  # (or aliased the field) instead of refusing.
  if type(m) is not Machine or type(a) is not int or type(v) is not int or type(n) is not int or n not in (1,2,4,8) or not 0<=v<(1<<(8*n)):raise ValueError('exchange freeze field must be an exact native word')
+ # Setup stores land only in the pinned prelude fields of the
+ # machine's lane case (as bounds() enforces for load/store): an
+ # address outside them fabricated a field no case carries.
+ case=getattr(m,'case',None)
+ if not any(case is c for c in CASES):raise ValueError('exchange freeze field must be an exact native word')
+ fields=[(CTX+case['tag'],4),(CTX+case['tag']+8,8),(OUTER,4),(OUT,8)]
+ if case['extra'] is not None:fields.append((CTX+case['extra'],8))
+ if not any(lo<=a and a+n<=lo+size for lo,size in fields):raise ValueError('exchange freeze field must be an exact native word')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def _word(value,bits,name):
  # Fields are native words (outer/tag dwords, height/target
