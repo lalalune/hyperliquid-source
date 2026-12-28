@@ -35,6 +35,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, frame, read_va, relative_relocations, rip_target, text
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -165,7 +184,7 @@ def decode_field5(data):
         op = b[j]
         if op == 0x8d and b[j + 1] & 0xc7 == 0x05:          # lea r, [rip+d32]
             r = ((rex & 4) << 1) | (b[j + 1] >> 3 & 7)
-            regs[REG[r]] = ('const', start + i + j + 6 + struct.unpack_from('<i', b, j + 2)[0])
+            regs[REG[r]] = ('const', start + i + j + 6 + _unpack_from_strict('<i', b, j + 2)[0])
             i += j + 6
         elif op == 0x8d and b[j + 1] >> 6 == 1 and b[j + 1] & 7 != 4:  # lea r, [base+d8]
             r = ((rex & 4) << 1) | (b[j + 1] >> 3 & 7)
@@ -173,7 +192,7 @@ def decode_field5(data):
             if base != 'r10':
                 raise ValueError(f'unexpected base at {start + i:#x}')
             # disp8 is signed: lea rcx, [r10-8] is offset -8, not 248.
-            regs[REG[r]] = ('item', struct.unpack_from('<b', b, j + 2)[0])
+            regs[REG[r]] = ('item', _unpack_from_strict('<b', b, j + 2)[0])
             i += j + 3
         elif b[:5] == bytes.fromhex('4c8d742408'):           # lea r14, [rsp+8] -> spilled slot
             regs['r14'] = ('ref', spill)
@@ -222,7 +241,7 @@ def slot_calls(data, slot):
     out = []
     for m in re.finditer(rb'\xff\x15', code):
         i = m.start()
-        if i + 6 <= len(code) and base + i + 6 + struct.unpack_from('<i', code, i + 2)[0] == slot:
+        if i + 6 <= len(code) and base + i + 6 + _unpack_from_strict('<i', code, i + 2)[0] == slot:
             out.append(base + i)
     return out
 
