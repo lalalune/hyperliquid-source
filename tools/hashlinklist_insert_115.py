@@ -339,8 +339,10 @@ class Record(object):
 
     @property
     def encoded(self):
-        _require_fields('_field', 'encode_varint32')
-        key = _field(self, "key")
+        _require_fields('_field', 'encode_varint32', '_bytes_like')
+        # A key mutated after construction is re-judged, as
+        # compare_records judges both keys it reads.
+        key = _bytes_like(_field(self, "key"), "record key")
         return encode_varint32(len(key)) + key
 
     def __repr__(self):
@@ -373,10 +375,24 @@ class IndexNode(object):
     def insert(self, record):
         """Insert one record into the sub-index, ordered by the
         comparator (the observable contract of 0x605f340)."""
-        _require_fields('_field', 'compare_records')
+        _require_fields('_field', 'compare_records', '_bytes_like')
         index = _field(self, "index")
-        keys = [_field(r, "key") for r in index]
-        record_key = _field(record, "key")
+        # Validate the whole index and the incoming record before
+        # any mutation: an existing element's malformed key was
+        # only judged by a compare that happened to run (and an
+        # empty index judged nothing), after the caller had
+        # already bumped the count.
+        if type(index) is not list:
+            raise ValueError("index is not a plain list")
+        keys = []
+        for element in index:
+            if type(element) is not Record:
+                raise ValueError("index element is not a Record")
+            keys.append(_bytes_like(_field(element, "key"),
+                                    "record key"))
+        if type(record) is not Record:
+            raise ValueError("record is not a Record")
+        record_key = _bytes_like(_field(record, "key"), "record key")
         pos = 0
         while pos < len(keys) and compare_records(keys[pos], record_key) < 0:
             pos += 1
@@ -469,9 +485,11 @@ class HashLinkListRep(object):
             buckets[bucket] = head
         if isinstance(head, IndexNode):
             # 0x605fb30..0x605fb43: 32-bit dword increment.
+            # Insert first, count after: a refused insert left
+            # the count one higher than the entries it tracks.
+            head.insert(record)
             head.count = (_exact(_field(head, "count"),
                                  "index count", M32) + 1) & M32
-            head.insert(record)
             return ("sub-index-insert", bucket)
         # Plain chain head: a CountNode. Threshold checks run on the
         # pre-insert 32-bit count (0x605fa52..0x605fa89), then the count
