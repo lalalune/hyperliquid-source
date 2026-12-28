@@ -31,6 +31,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, relative_relocations, direct_calls
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -89,22 +114,22 @@ def bind(data, fdes):
     for fn, want in CALLERS.items():
         got = direct_calls(data, fn)
         if got != list(want):
-            raise ValueError(f'call census of {fn:#x} changed: {[hex(v) for v in got]}')
-        calls[hex(fn)] = [hex(v) for v in got]
+            raise ValueError(f'call census of {fn:#x} changed: {[_hex_strict(v) for v in got]}')
+        calls[_hex_strict(fn)] = [_hex_strict(v) for v in got]
     if direct_calls(data, LOCUS_VISITOR) == []:
         locus_callers = []
     else:
-        locus_callers = [hex(v) for v in direct_calls(data, LOCUS_VISITOR)]
+        locus_callers = [_hex_strict(v) for v in direct_calls(data, LOCUS_VISITOR)]
     return {
         'target': RELATIVE,
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
         'exchange_visitors': {
-            'functions': [hex(v) for v in EXCHANGE_VISITORS],
-            'expected_records': [hex(v) for v in EXCHANGE_RECORDS],
+            'functions': [_hex_strict(v) for v in EXCHANGE_VISITORS],
+            'expected_records': [_hex_strict(v) for v in EXCHANGE_RECORDS],
             'expected': EXCHANGE_STR[1].decode(),
-            'all_relocations_to_string': [hex(v) for v in exchange_refs],
+            'all_relocations_to_string': [_hex_strict(v) for v in exchange_refs],
             'ok_copy': '0x199ea85 mov edx, 0x27a8; 0x199ea8a mov rdi, [rsp+0xf8] (out)',
             'stack_temp': '0x199e478 movaps [rsp+0x39b0], xmm0 (stack slot, not box +0x39a8)',
             'direct_callers': calls,
@@ -114,8 +139,8 @@ def bind(data, fdes):
             'boxing': '0x1b450f1 mov edi, 0x27a8 then alloc slot 0x64df480 and memcpy',
         },
         'locus_visitor': {
-            'function': hex(LOCUS_VISITOR),
-            'expected_record': hex(LOCUS_RECORD),
+            'function': _hex_strict(LOCUS_VISITOR),
+            'expected_record': _hex_strict(LOCUS_RECORD),
             'expected': LOCUS_STR[1].decode(),
             'out': '0x2fc21f0 mov rbx, rdi',
             'final_stores': ['0x2fc328b [rbx+0xb90] qword', '0x2fc3297 [rbx+0xb98] byte',
