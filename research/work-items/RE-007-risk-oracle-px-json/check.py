@@ -64,7 +64,7 @@ def build(directory):
 
 
 def outside_edges(report):
-    previous = json.loads((BASE / "records.json").read_text())
+    previous = json.loads((BASE / "records.json").read_text(encoding="utf-8"))
     require(previous["target_sha256"] == readers.SHA, "outside target")
     outside = {c["role"]: c["targets"] for c in previous["calls"] if c["crate"] == "second"}
     # LatestValue has an opaque nonzero field read by the same helper.
