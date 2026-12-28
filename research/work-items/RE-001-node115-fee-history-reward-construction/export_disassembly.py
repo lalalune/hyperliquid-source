@@ -34,7 +34,7 @@ def export_snapshot(image, snapshot):
                 if match and begin <= int(match[1], 16) < end:
                     rows.append(line)
             header = f'# {provider}: full owning FDE {hex(fs)}..{hex(fe)} decoded; retained {hex(begin)}..{hex(end)}\n'
-            (verify.PACKET / f'{name}.{provider}.txt').write_text(header + '\n'.join(rows) + '\n')
+            (verify.PACKET / f'{name}.{provider}.txt').write_text(header + '\n'.join(rows) + '\n', encoding="utf-8")
         verify.export_rows(image, name, begin, end)
     frame, = [s for s in image.sections if s['name'] == '.eh_frame']
     wanted = {v[2] - frame['address'] for v in verify.BODIES.values()}
@@ -46,7 +46,7 @@ def export_snapshot(image, snapshot):
         if match and int(match[1], 16) in wanted:
             selected.append(chunk)
     verify.require(len(selected) == len(wanted), 'missing readelf FDE')
-    (verify.PACKET / 'fdes.readelf.txt').write_text('\n\n'.join(selected) + '\n')
+    (verify.PACKET / 'fdes.readelf.txt').write_text('\n\n'.join(selected) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
