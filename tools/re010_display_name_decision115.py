@@ -95,6 +95,18 @@ def verify_windows(data: bytes) -> None:
             raise ValueError(f"wrong selected window: {label}")
 
 
+
+def _canonical_int(text, name):
+    # int() also accepts " 5 ", "+5", "0_5" and non-ASCII digits:
+    # a respelled evidence field is not the recorded canonical
+    # value, exactly as the boolean fields already refuse every
+    # spelling but "0"/"1".
+    if type(text) is not str or not text or \
+            (len(text) > 1 and text[0] == "0") or \
+            any(char < "0" or char > "9" for char in text):
+        raise ValueError(f"non-canonical {name}: {text!r}")
+    return int(text)
+
 def verify_vectors(text: str) -> int:
     if type(text) is not str:
         raise ValueError('verify_vectors requires exact str text')
@@ -115,7 +127,9 @@ def verify_vectors(text: str) -> int:
         raise ValueError("wrong branch-vector columns")
     rows = 0
     for row in reader:
-        length = int(row["length"])
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError("vector row has extra or missing columns")
+        length = _canonical_int(row["length"], "length")
         if not 0 <= length < 1 << 64:
             raise ValueError(f"length outside u64: {length}")
         if row["duplicate"] not in ("0", "1") or row["prior_rejection"] not in ("0", "1"):
