@@ -181,6 +181,11 @@ def flag_clear(owner, threshold, events):
         if chunk is None:
             raise ValueError("no chunk for slot %#x" % slot)
         entry = chunk.entry_at(cursor)
+        if _exact("chunk base", chunk.base, MASK64) != slot:
+            # entry_at indexes from chunk.base, not the map
+            # slot: a chunk stored under a different slot was
+            # walked and cleared as if it lived at that slot.
+            raise ValueError("chunk base does not match map slot")
         key = _exact("key", entry.key, MASK64)
         if key > threshold:
             stop_event = ("stop: key %#x above threshold %#x"
