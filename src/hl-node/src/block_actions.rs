@@ -1786,6 +1786,16 @@ impl Planned {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(Selected::SetUsdcContract(a))) => state.set_usdc_contract(a)?,
+                    Ok(Some(Selected::SetL1TransfersEnabled(enabled))) => {
+                        // ii, 0x28d0019. The requestEvmContract gate reads
+                        // HyperEvm.l1_transfers_enabled, distinct from evm_enabled.
+                        let records = state.deployment.as_mut()
+                            .and_then(|d| d.spot_market.as_mut())
+                            .and_then(|m| m.records.as_mut())
+                            .ok_or("spotDeploy token records are not known")?;
+                        records.evm_requests_open = enabled;
+                        ActionResult::Applied
+                    }
                     Ok(Some(Selected::HardPolicy(policy))) => {
                         state.set_hard_policy(policy, clock, &mut moves)?;
                         ActionResult::Applied
@@ -2370,6 +2380,7 @@ mod tests {
     mod bundles;
     mod cap_markets_vote;
     mod failed_transfer_vote;
+    mod transfer_switch_vote;
     mod usdc_votes;
     mod claim_rewards;
     mod disable_trader;
