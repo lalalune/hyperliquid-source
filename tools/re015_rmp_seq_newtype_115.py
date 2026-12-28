@@ -2125,7 +2125,7 @@ def generate(out, per_body=PER_BODY):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--per-body", type=int, default=PER_BODY)
     args = ap.parse_args(argv)
