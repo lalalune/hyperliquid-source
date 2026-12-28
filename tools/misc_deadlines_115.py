@@ -105,6 +105,8 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
         raise ValueError("%s must be an exact integer" % name)
     if type(mask) is not int or mask < 0:
         raise ValueError("mask must be an exact non-negative integer")
+    if value < 0 or value > mask:
+        raise ValueError("%s must fit the field width" % name)
     return value & mask
 
 
