@@ -22,6 +22,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -170,10 +195,10 @@ def parse_loop(data, start, head):
     b = code(data, at, 5)
     require(b[0] == 0xe9, 'failure jump changed')
     fail = rel32(at, b, 5)
-    return {'start': hex(start), 'head': hex(head), 'source': source, 'element': form[0],
+    return {'start': _hex_strict(start), 'head': _hex_strict(head), 'source': source, 'element': form[0],
             'lhs': form[1], 'rhs': form[2], 'continue_if': loop_cc,
-            'exit_when_remaining': f'{entry_cc} {threshold}', 'exit_to': hex(exit_to),
-            'fail_to': hex(fail)}, at+5
+            'exit_when_remaining': f'{entry_cc} {threshold}', 'exit_to': _hex_strict(exit_to),
+            'fail_to': _hex_strict(fail)}, at+5
 
 
 def loop_passes(desc, values):
@@ -220,7 +245,7 @@ def parse_helper(data):
             'result_on_comparison_exit': 'AL from setbe(size<=remaining) at loop top',
             'result_on_size_exit': 'AL from setbe(size<=remaining) at loop top',
             'result_size_below_2_empty': 'AL=0',
-            'size_below_2_nonempty': {'index': index, 'len': length, 'location': hex(loc), 'slot': hex(slot)},
+            'size_below_2_nonempty': {'index': index, 'len': length, 'location': _hex_strict(loc), 'slot': _hex_strict(slot)},
             'state_stores': 'cursor +0x0 and remaining +0x8 are written back before each comparison'}
 
 
@@ -276,7 +301,7 @@ def parse_pairs_and_ranges(data):
         const = rel32(site, c, 8)
         cc = CC.get(c[9])
         require(c[8] == 0x0f and rel32(site+8, c[8:14], 6) == FAIL, 'pair cap failure changed')
-        caps.append({'component': reg, 'const_va': hex(const), 'value': struct.unpack('<d', code(data, const, 8))[0], 'fail_if': cc})
+        caps.append({'component': reg, 'const_va': _hex_strict(const), 'value': struct.unpack('<d', code(data, const, 8))[0], 'fail_if': cc})
     ranges = []
     for name, disp, lo_site, hi_site in [('input+0x88', 0x100, 0x36a2a47, 0x36a2a5f), ('input+0x90', 0x110, 0x36a2a6d, 0x36a2a81)]:
         lo = code(data, lo_site, 15)
@@ -291,7 +316,7 @@ def parse_pairs_and_ranges(data):
         hi_target = rel8(hi_site+8, hi[8:10])
         require(lo_target == RANGE_FAIL and hi_target == RANGE_FAIL, 'range failure target changed')
         ranges.append({'value': name, 'lower': 0.0, 'lower_fail_if': f'0.0 {lo_cc} value',
-                       'upper_const_va': hex(const), 'upper': struct.unpack('<d', code(data, const, 8))[0],
+                       'upper_const_va': _hex_strict(const), 'upper': struct.unpack('<d', code(data, const, 8))[0],
                        'upper_fail_if': f'value {hi_cc} upper'})
     require(code(data, 0x36a2a69, 4) == bytes.fromhex('660f57c0') and code(data, 0x36a2a29, 4) == bytes.fromhex('660f57c0'), 'range zero operand changed')
     return {'helper_window_size': size, 'pairs': {'source': {'pointer': 'input+0x38', 'length': 'input+0x40'},
@@ -365,8 +390,8 @@ def _analyze(data):
             and code(data, slot+8, 16) == struct.pack('<QII', len(path), line, column), 'fees.rs Location changed')
     require(rels.get(PANIC_SLOT) == (8, PANIC_TARGET), 'bounds-panic slot changed')
     require(code(data, PANIC_TEMPLATE[0], len(PANIC_TEMPLATE[1])) == PANIC_TEMPLATE[1], 'bounds-panic template changed')
-    require(cert['helper']['size_below_2_nonempty']['location'] == hex(slot)
-            and cert['helper']['size_below_2_nonempty']['slot'] == hex(PANIC_SLOT), 'helper panic binding changed')
+    require(cert['helper']['size_below_2_nonempty']['location'] == _hex_strict(slot)
+            and cert['helper']['size_below_2_nonempty']['slot'] == _hex_strict(PANIC_SLOT), 'helper panic binding changed')
     pc = code(data, PANIC_TARGET, 0x3d)
     require(rel32(PANIC_TARGET+0x30, pc[0x30:0x37], 7) == PANIC_TEMPLATE[0], 'bounds-panic template reference changed')
     for seed in SEEDS:
@@ -386,14 +411,14 @@ def _analyze(data):
         for kind in ['fde', 'cie']:
             v = f[kind]
             n = struct.unpack('<I', code(data, v, 4))[0]+4
-            records[kind] = {'va': hex(v), 'bytes_hex': code(data, v, n).hex()}
-        owners.append({'role': role, 'start': hex(a), 'end': hex(b), 'file_offset': hex(offset),
+            records[kind] = {'va': _hex_strict(v), 'bytes_hex': code(data, v, n).hex()}
+        owners.append({'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b), 'file_offset': _hex_strict(offset),
                        'bytes': b-a, 'sha256': BODY_SHA[(a, b)], 'frames': records})
     return {'target_sha256': SHA, 'owners': owners,
-            'claimed_windows': {k: [hex(a), hex(b)] for k, (a, b) in WINDOWS.items()},
-            'location': {'slot': hex(slot), 'path_va': hex(target), 'path': path, 'line': line, 'column': column},
-            'bounds_panic': {'slot': hex(PANIC_SLOT), 'target': hex(PANIC_TARGET), 'template_va': hex(PANIC_TEMPLATE[0])},
-            'vector_seeds': [{'vector': s['vector'], 'element0': s['element0'], 'sites': sorted(hex(x) for x in s['sites'])} for s in SEEDS],
+            'claimed_windows': {k: [_hex_strict(a), _hex_strict(b)] for k, (a, b) in WINDOWS.items()},
+            'location': {'slot': _hex_strict(slot), 'path_va': _hex_strict(target), 'path': path, 'line': line, 'column': column},
+            'bounds_panic': {'slot': _hex_strict(PANIC_SLOT), 'target': _hex_strict(PANIC_TARGET), 'template_va': _hex_strict(PANIC_TEMPLATE[0])},
+            'vector_seeds': [{'vector': s['vector'], 'element0': s['element0'], 'sites': sorted(_hex_strict(x) for x in s['sites'])} for s in SEEDS],
             'certificate': cert,
             'failure_return': 'both failure entries reach `mov ebx,0`, `mov ebx,ebp` (EBP=0) and `mov eax,ebx; ret` on the normal-call path',
             'captured_code_executed': False,
@@ -548,16 +573,16 @@ def generate(binary, output):
         x100_w = {a for a, t in text.items() if re.match(r'^\w+\s+\w+ PTR \[rsp\+0x10[0-9a-f]\],', t)}
         dataflow = {
             'native_instructions_in_caller': len(text),
-            'indirect_jumps_in_caller': [hex(a) for a in indirect],
+            'indirect_jumps_in_caller': [_hex_strict(a) for a in indirect],
             'rbx_written_on_direct_path_rdi_copy_to_spill': path_through(succ, succ[0x36a1c31][0], 0x36a1def, rbx_w - {0x36a1c31}),
-            'spill_slot_rsp_0x138_stores': sorted(hex(a) for a in slot_w),
+            'spill_slot_rsp_0x138_stores': sorted(_hex_strict(a) for a in slot_w),
             'rbp_written_on_direct_path_reload_to_pair_load': path_through(succ, succ[0x36a20ad][0], 0x36a2847, rbp_w - {0x36a20ad}),
-            'rsp_0x100_0x10f_stores': sorted(hex(a) for a in x100_w),
-            'failure_path_rbx_writes_before_return_copy': sorted(hex(a) for a in rbx_w if WINDOWS['failure'][0] <= a < 0x36a2bfe or ONCE[0] <= a < ONCE[1]),
+            'rsp_0x100_0x10f_stores': sorted(_hex_strict(a) for a in x100_w),
+            'failure_path_rbx_writes_before_return_copy': sorted(_hex_strict(a) for a in rbx_w if WINDOWS['failure'][0] <= a < 0x36a2bfe or ONCE[0] <= a < ONCE[1]),
             'failure_path_branch_targets_forward_in_window': forward_only(text, RANGE_FAIL, 0x36a2bfe),
             'failure_entry_once_branch': [text[0x36a2ade].split()[0], text[ONCE[1]-5].split()[0]+' '+text[ONCE[1]-5].split()[1]],
-            'indirect_jumps_reachable_from_rdi_copy_before_spill': sorted(hex(a) for a in indirect if a in reach_until(succ, succ[0x36a1c31][0], 0x36a1def)),
-            'indirect_jumps_reachable_from_reload_before_pair_load': sorted(hex(a) for a in indirect if a in reach_until(succ, succ[0x36a20ad][0], 0x36a2847)),
+            'indirect_jumps_reachable_from_rdi_copy_before_spill': sorted(_hex_strict(a) for a in indirect if a in reach_until(succ, succ[0x36a1c31][0], 0x36a1def)),
+            'indirect_jumps_reachable_from_reload_before_pair_load': sorted(_hex_strict(a) for a in indirect if a in reach_until(succ, succ[0x36a20ad][0], 0x36a2847)),
             'scope': 'direct-edge GNU decode only; indirect jumps are listed, not followed; memory aliasing through non-RSP pointers is not excluded'}
         require(not dataflow['rbx_written_on_direct_path_rdi_copy_to_spill'] and dataflow['spill_slot_rsp_0x138_stores'] == ['0x36a1def']
                 and not dataflow['rbp_written_on_direct_path_reload_to_pair_load'] and dataflow['rsp_0x100_0x10f_stores'] == ['0x36a1c73']
