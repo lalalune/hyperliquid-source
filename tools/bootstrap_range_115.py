@@ -54,7 +54,8 @@ def evaluate(image,lower,target):
  for _ in range(48):
   if m.pc==0x5a88d17:return 'S',m.seen
   if m.pc==0x5a883c4:
-   assert m.load(STATE+0x288,8)==lower
+   if not (m.load(STATE+0x288,8)==lower):
+       raise AssertionError
    return 'R',m.seen
   if m.pc==0x5a83054:return f'W\t{m.load(STATE+0x288,8)}\t{m.load(STATE+0x290,8)}',m.seen
   if not (0x5a88391<=m.pc<0x5a883c4 or 0x5a83026<=m.pc<0x5a83054):raise ValueError('bootstrap115 escaped')
