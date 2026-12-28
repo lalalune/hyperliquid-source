@@ -75,3 +75,96 @@ python3 -B "$old/verify.py" --check | diff -u "$old/offline.log" -
 
 Change type is non-UI. See the [comparison log](offline.log) and the
 [Rust test](../../../src/l1-shared/tests/agent_wire_copies_115.rs).
+
+## Complete AgentTracker snapshots
+
+Follow-up to 890fa24b308 for the same #115 digest. Both pretty JSON
+entries (0x3be9d50 and 0x4d6f9c0) and both MessagePack entries
+(0x2897160 and 0x4d6fce0) serialize all five fields. Even an empty
+tracker has five empty sequences. Field names in order are
+`user_to_main_agent`, `user_to_extra_agents`, `agent_to_user`,
+`address_to_nonce_set` and `user_to_pending_agent_removals`. The
+MessagePack map flag also selects the format of the nested agent
+records. Each collection still emits ordered pairs in an array.
+
+[The interpreter replay](tracker.py) uses synthetic 72-byte map headers
+and the tracker harness's allocator and runtime hooks. It follows
+relocated slots and calls into #115 FDEs in the static interpreter.
+The [112 visited ranges](tracker-fdes.tsv) cover the writes only.
+Each pair of entry points starts with different stack and heap fill
+bytes. Input storage is checked for changes after each write.
+
+[Inputs](tracker-input.tsv) vary the populated inner collections and
+reverse map over 0, 1, 2, 15 and 16 items. They include out-of-order
+owners, empty subcollections, escaped and non-ASCII names, leap seconds,
+and a wrapped deque with unsorted values up to u64::MAX. The deque
+preserves logical order. Pending removals use address order, breaking
+ties by timestamp. These are writer fixtures, including states that
+approval rules could reject. The Rust integration test reconstructs
+the five maps and checks all [15 byte strings](tracker-output.tsv)
+from [30 writes](tracker-paths.tsv).
+
+Direct calls to 0x25e7940 and 0x57ceba0 check [six header lengths](tracker-lengths.tsv)
+through u32::MAX without allocating those collections. Replacing each
+MessagePack field count at +0x2f or +0x61 with four in interpreter
+memory changes only the record header. Rust rejects larger sequence
+lengths locally. No equivalence claim for error paths, allocator
+failures, approval policy, or complete function coverage.
+
+Run the crate test above and reproduce the [offline log](tracker.log)
+from the root with Python 3.14.10.
+
+```sh
+p=research/work-items/RE-001-i3914-agent-wire-copies-115
+python3 -B "$p/tracker.py" | diff -u "$p/tracker.log" -
+```
+
+## Agent writers in the third address range and JSON source locations
+
+Follow-up to e12e25f8ff9. [Thirteen #115 functions](writers.tsv) have
+7,153 equal fixed bytes of 7,993 after separating 210 four-byte object
+relocations. 7,242 bytes agree before placement. All thirteen have equal
+recorded frame descriptions. The [59 data operands](writer-data.tsv)
+include 40 strings and 19 source locations. The original inventory had
+16 equal, 40 unrecorded within its audit and three more outside the audit
+at 0x4d6f4d0. All 59 now compare at their actual destinations. None of
+these data comparisons masks filenames, line numbers or columns.
+
+The 709- and 773-byte JSON encoders each use the same three locations in
+`serde_json/src/ser.rs` at 664:42, 2022:9 and 2032:9. The 365-byte tracker
+at 0x3be9d50 also refers to 2022:9. Its call at +243 reaches 0x3d2b1c0,
+which materializes 30 bytes at 0x7bad4b and tail-calls 0x46591c0. That
+explains the fifth field name in the tracker snapshots. The library
+helper's ownership remains unchanged. The wave5 inputs are layout probes
+with stand-in field types. The full snapshot behavior comes from the
+separate interpreter replay.
+
+The six-codegen-unit trading-state build reproduces 0x4d6eb40,
+0x4d6ecc0, 0x4d6f4d0 and 0x4d6f6c0. The [four traces](writer-execution.tsv)
+cover 432 writes including reallocations using the tracker runtime hooks.
+Each output agrees with the Rust test's exact vector, including prefix
+and long names. Flipping the compared flag immediate changes the initial
+record marker from 0x91 to 0x81 in each first case.
+
+The initial comparison stopped at the six JSON references to memcpy.
+The existing checker accepted only FF 15 calls through the import slot.
+These six use 48 8B 2D to load the same import into rbp at relocation
+offset 353 or 422. The checker now recognizes that specific load and
+checks the import and slot 0x64df508. Of [151 references](writer-calls.tsv),
+100 compare equal at 25 destinations, six load the import and 45 have
+different helper extents. The fifth-key helper is among those 45.
+No component gate changes.
+
+Run from the root. The optional directory argument repeats the complete
+compiler comparison. The JSON probes use cached serde_json 1.0.152
+with the original vendor source prefix remapped in the scratch build.
+This establishes consistency with those locations only. It does not
+identify a unique dependency version. See the [offline log](writers.log).
+
+```sh
+p=research/work-items/RE-001-i3914-agent-wire-copies-115
+d=$(mktemp -d "$PWD/work/agent-writers.XXXXXX")
+bash "$p/writers.sh" "$d"
+python3 -B "$p/writers.py" "$d" | diff -u "$p/writers.log" -
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```

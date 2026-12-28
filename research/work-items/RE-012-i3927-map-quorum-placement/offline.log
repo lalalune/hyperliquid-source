@@ -1,0 +1,159 @@
+RE-012 #3927 Linux x86-64 node #115 map quorum. Static checks only.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Preflight 078db91f3a60f1f53ca1dbba3eecf5ed21a9c9c7, --write, reproduce and recount 3fbf9e2bd91332ace886f9dc06469bef8f531c43, rebuild, tests and final catalogue b9e1f08c4c0b91467c2487109d899a3f7eaca6a3 with this change
+Linux 7.3.10-5-omarchy x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+  "captured_binaries_executed": false
+}
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B research/work-items/RE-012-i3927-map-quorum-placement/verify.py --write
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x56471b0 prior size 1396 raw equal 1301 fixed equal 1288 placed equal 1380 unwind equal
+4 callers, 294 instructions, 23 relocation fields, 16 calls
+$ python3 -B research/work-items/RE-012-i3927-map-quorum-placement/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x56471b0 prior size 1396 raw equal 1301 fixed equal 1288 placed equal 1380 unwind equal
+4 callers, 294 instructions, 23 relocation fields, 16 calls
+$ python3 -B research/work-items/RE-012-node115-gossip-map-quorum/evidence.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1223 map cases 9809153 steps 6364 visited 8 changed decisions
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_map_quorum_placement_115.py test_node_runtime_i3927_dec24_wave31_115.py test_node_runtime_freeze_writer_placement_115.py test_node_runtime_function_inventory_115.py test_node_runtime_call_target_closure_115.py test_node_runtime_relocation_audit_115.py
+
+[1/6] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<tmp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 35.272s
+
+OK
+
+[2/6] test_node_runtime_freeze_writer_placement_115.py
+test_bindings_unwind_and_replay (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_bindings_unwind_and_replay) ... ok
+test_each_relocation_and_report_member (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_each_relocation_and_report_member) ... ok
+test_non_relocation_and_cleanup_controls (test_node_runtime_freeze_writer_placement_115.FreezeWriterPlacement.test_non_relocation_and_cleanup_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.498s
+
+OK
+
+[3/6] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.915s
+
+OK
+
+[4/6] test_node_runtime_i3927_dec24_wave31_115.py
+test_changed_body_is_rejected (test_node_runtime_i3927_dec24_wave31_115.NodeRuntimeDec24Wave31.test_changed_body_is_rejected) ... ok
+test_lockfile_has_no_registry_entry (test_node_runtime_i3927_dec24_wave31_115.NodeRuntimeDec24Wave31.test_lockfile_has_no_registry_entry) ... ok
+test_windows_match_and_controls_reject (test_node_runtime_i3927_dec24_wave31_115.NodeRuntimeDec24Wave31.test_windows_match_and_controls_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.223s
+
+OK
+
+[5/6] test_node_runtime_map_quorum_placement_115.py
+test_complete_placement_and_callers (test_node_runtime_map_quorum_placement_115.MapQuorumPlacement.test_complete_placement_and_callers) ... ok
+test_every_displacement_and_distinct_destructors (test_node_runtime_map_quorum_placement_115.MapQuorumPlacement.test_every_displacement_and_distinct_destructors) ... ok
+test_threshold_tags_and_unwind (test_node_runtime_map_quorum_placement_115.MapQuorumPlacement.test_threshold_tags_and_unwind) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.605s
+
+OK
+
+[6/6] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.014s
+
+OK
+
+Isolated unittest discovery: 6 files attempted; 0 failed.
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
