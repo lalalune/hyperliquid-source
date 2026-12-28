@@ -31,6 +31,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, fixed, frame, read_va, relative_relocations, rip_target, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-simulate-panic-height-115'
 
@@ -161,7 +186,7 @@ def immediate_compares(data, disp):
                 continue
             imm = code[d + 4]
             counts[imm] = counts.get(imm, 0) + 1
-    return {hex(k): v for k, v in sorted(counts.items())}
+    return {_hex_strict(k): v for k, v in sorted(counts.items())}
 
 
 def location(data, va):
@@ -191,14 +216,14 @@ def bind(data, fdes):
     owners = sorted({frame(fdes, v) for v in refs})
     if len(refs) != 6 or owners != sorted(CHECK_FUNCTIONS):
         raise ValueError('Location reference census changed')
-    stores = {hex(d): [hex(v) for v in field_stores(data, d)] for d in STOP_A + STOP_B + SELECTOR}
+    stores = {_hex_strict(d): [_hex_strict(v) for v in field_stores(data, d)] for d in STOP_A + STOP_B + SELECTOR}
     expect = {'0x39a8': ['0x55f27c2'], '0x39b0': ['0x2addc04', '0x2cc1ced', '0x3c1296f', '0x55f27d1'],
               '0x4518': [], '0x4520': [], '0xb9a': ['0x2fc32ad'], '0x170a': []}
     if stores != expect:
         raise ValueError('store census changed')
     if frame(fdes, 0x55f27c2) != 0x55ea030 or frame(fdes, 0x2fc32ad) != 0x2fc21d0:
         raise ValueError('store owner changed')
-    compares = {hex(d): immediate_compares(data, d) for d in SELECTOR}
+    compares = {_hex_strict(d): immediate_compares(data, d) for d in SELECTOR}
     if set(compares['0xb9a']) != {'0x2', '0x3'} or set(compares['0x170a']) != {'0x2', '0x3'}:
         raise ValueError('selector compare census changed')
     return {
@@ -206,11 +231,11 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'panic': {'message': hex(MESSAGE) + ' "explicit panic" (14 bytes)',
-                  'location': '%s %s:%d:%d' % (hex(LOCATION), path, line, col),
-                  'slot': hex(PANIC_SLOT)},
+        'panic': {'message': _hex_strict(MESSAGE) + ' "explicit panic" (14 bytes)',
+                  'location': '%s %s:%d:%d' % (_hex_strict(LOCATION), path, line, col),
+                  'slot': _hex_strict(PANIC_SLOT)},
         'check_sites': [
-            {'function': hex(f), 'role': r, 'location_ref': hex(next(v for v in refs if frame(fdes, v) == f))}
+            {'function': _hex_strict(f), 'role': r, 'location_ref': _hex_strict(next(v for v in refs if frame(fdes, v) == f))}
             for f, r in sorted(CHECK_FUNCTIONS.items())],
         'byte_tests': {
             'bit0_set': ['0x5483903 (A +0x39b0)', '0x5484003 (B +0x4520)', '0x2bdf30d (A +0x39b0)'],
@@ -219,8 +244,8 @@ def bind(data, fdes):
         },
         'field_stores_non_stack': stores,
         'store_owners': {'0x55f27c2/0x55f27d1': '0x55ea030 (copies from loads 0x55f1ce3/0x55f1cf2)',
-                         '0x2addc04': hex(frame(fdes, 0x2addc04)), '0x2cc1ced': hex(frame(fdes, 0x2cc1ced)),
-                         '0x3c1296f': hex(frame(fdes, 0x3c1296f)), '0x2fc32ad': '0x2fc21d0'},
+                         '0x2addc04': _hex_strict(frame(fdes, 0x2addc04)), '0x2cc1ced': _hex_strict(frame(fdes, 0x2cc1ced)),
+                         '0x3c1296f': _hex_strict(frame(fdes, 0x3c1296f)), '0x2fc32ad': '0x2fc21d0'},
         'byte_value_2_stores': ['0x2addc04', '0x2cc1ced', '0x3c1296f'],
         'selector_immediate_compares': compares,
         'gates_changed': False,
