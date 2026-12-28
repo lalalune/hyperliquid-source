@@ -12,6 +12,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -351,7 +376,7 @@ def _canonical_hex(value):
         number = int(value, 16)
     except ValueError:
         raise ValueError('invalid hex field')
-    if number < 0 or value != hex(number):
+    if number < 0 or value != _hex_strict(number):
         raise ValueError('invalid hex field')
     return number
 
@@ -521,14 +546,14 @@ def descriptor_rows(data, sec_rows, relocs):
                 if typ != 8 or symbol != 0 or value != 0 or addend < 0:
                     raise ValueError('unexpected descriptor relocation')
                 value = addend
-                reloc_offsets.append(hex(off))
+                reloc_offsets.append(_hex_strict(off))
             else:
                 reloc_offsets.append('-')
             values.append(value)
         if tuple(values) != expected:
             raise ValueError('descriptor mismatch: ' + label)
-        rows.append((label, hex(base), hex(file_offset(data, sec_rows, base, 40)),
-                     *(hex(x) for x in values), ','.join(reloc_offsets), raw.hex()))
+        rows.append((label, _hex_strict(base), _hex_strict(file_offset(data, sec_rows, base, 40)),
+                     *(_hex_strict(x) for x in values), ','.join(reloc_offsets), raw.hex()))
     return rows
 
 
@@ -540,8 +565,8 @@ def materializer_boundary(data, sec_rows, relocs):
     rel = relocs.get(slot)
     if raw != bytes(8) or not rel or rel[:3] != (8, 0, 0x3c13610):
         raise ValueError('materializer boundary relocation mismatch')
-    return ('materializer', hex(slot), hex(file_offset(data, sec_rows, slot, 8)),
-            hex(rel[3]), rel[0], rel[1], hex(rel[2]), raw.hex())
+    return ('materializer', _hex_strict(slot), _hex_strict(file_offset(data, sec_rows, slot, 8)),
+            _hex_strict(rel[3]), rel[0], rel[1], _hex_strict(rel[2]), raw.hex())
 
 
 def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expected_col=78):
@@ -560,8 +585,8 @@ def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expec
     path = read_va(data, sec_rows, path_va, length)
     if path != b'l1/src/abci/state.rs':
         raise ValueError('Location suffix mismatch')
-    return (hex(loc), hex(file_offset(data, sec_rows, loc, 24)), hex(rel[3]),
-            hex(path_va), length, line, col, path.decode('ascii'), raw.hex())
+    return (_hex_strict(loc), _hex_strict(file_offset(data, sec_rows, loc, 24)), _hex_strict(rel[3]),
+            _hex_strict(path_va), length, line, col, path.decode('ascii'), raw.hex())
 
 
 def lsda_rows(data, sec_rows, fde):
@@ -614,9 +639,9 @@ def lsda_rows(data, sec_rows, fde):
         previous_end = start + length
         if landing and landing >= fde['end'] - fde['start']:
             raise ValueError('LSDA landing outside FDE')
-        rows.append((fde['role'], hex(va), hex(entry), hex(fde['start'] + start),
-                     hex(fde['start'] + start + length),
-                     hex(fde['start'] + landing) if landing else '-', action,
+        rows.append((fde['role'], _hex_strict(va), _hex_strict(entry), _hex_strict(fde['start'] + start),
+                     _hex_strict(fde['start'] + start + length),
+                     _hex_strict(fde['start'] + landing) if landing else '-', action,
                      bytes(data[entry:pos]).hex()))
     if pos != end:
         raise ValueError('misaligned LSDA table')
@@ -635,8 +660,8 @@ def operand_rows(data, sec_rows):
         raw = read_va(data, sec_rows, va, length, executable=True)
         value = int.from_bytes(raw[offset:offset + size], 'little', signed=signed)
         values[label] = value
-        rows.append((label, hex(va), hex(file_offset(data, sec_rows, va, length, executable=True)),
-                     raw.hex(), offset, size, int(signed), hex(value) if value >= 0 else str(value)))
+        rows.append((label, _hex_strict(va), _hex_strict(file_offset(data, sec_rows, va, length, executable=True)),
+                     raw.hex(), offset, size, int(signed), _hex_strict(value) if value >= 0 else str(value)))
     return rows, values
 
 
@@ -652,8 +677,8 @@ def reference_rows(data, sec_rows):
         target = va + 7 + struct.unpack_from('<i', raw, 3)[0]
         if target != expected:
             raise ValueError('selected reference target changed: ' + label)
-        rows.append((label, hex(va), hex(file_offset(data, sec_rows, va, 7, executable=True)),
-                     raw.hex(), hex(target)))
+        rows.append((label, _hex_strict(va), _hex_strict(file_offset(data, sec_rows, va, 7, executable=True)),
+                     raw.hex(), _hex_strict(target)))
     return rows
 
 
@@ -737,7 +762,7 @@ def verify_joins(values, descriptor_table, starts, references, location, loader_
         raise ValueError('selected materializer-to-task relationship failed')
     if len(descriptor_table) != len(DESCRIPTOR_SPECS):
         raise ValueError('missing descriptor rows')
-    return [(label, hex(a), hex(b)) for label, a, b in joins]
+    return [(label, _hex_strict(a), _hex_strict(b)) for label, a, b in joins]
 
 
 def tsv(header, rows):
@@ -762,10 +787,10 @@ def collect(data):
 
     function_rows = []
     for f in chosen:
-        function_rows.append((f['role'], hex(f['start']), hex(f['end']),
-                              hex(file_offset(data, sec_rows, f['start'], len(f['body']), executable=True)),
-                              len(f['body']), hex(f['fde']), hex(f['cie']),
-                              hex(f['lsda']) if f['lsda'] is not None else '-', f['index'],
+        function_rows.append((f['role'], _hex_strict(f['start']), _hex_strict(f['end']),
+                              _hex_strict(file_offset(data, sec_rows, f['start'], len(f['body']), executable=True)),
+                              len(f['body']), _hex_strict(f['fde']), _hex_strict(f['cie']),
+                              _hex_strict(f['lsda']) if f['lsda'] is not None else '-', f['index'],
                               hashlib.sha256(f['body']).hexdigest(), f['body'].hex()))
 
     window_rows = []
@@ -773,8 +798,8 @@ def collect(data):
         actual = require_fixed(data, sec_rows, va, raw)
         if scope == 'selected' and not any(f['start'] <= va and va + len(actual) <= f['end'] for f in chosen):
             raise ValueError('window outside selected FDE: ' + label)
-        window_rows.append((scope, label, hex(va),
-                            hex(file_offset(data, sec_rows, va, len(actual), executable=True)),
+        window_rows.append((scope, label, _hex_strict(va),
+                            _hex_strict(file_offset(data, sec_rows, va, len(actual), executable=True)),
                             len(actual), actual.hex()))
 
     def transfer_rows(specs, contextual=False):
@@ -789,9 +814,9 @@ def collect(data):
                 raise ValueError('transfer outside selected FDE: ' + label)
             if form.endswith('conditional') and not (owner['start'] <= target < owner['end']):
                 raise ValueError('selected branch leaves FDE: ' + label)
-            result.append((scope, label, owner['role'] if owner else '-', hex(va),
-                           hex(file_offset(data, sec_rows, va, len(raw), executable=True)),
-                           form, hex(target), raw.hex()))
+            result.append((scope, label, owner['role'] if owner else '-', _hex_strict(va),
+                           _hex_strict(file_offset(data, sec_rows, va, len(raw), executable=True)),
+                           form, _hex_strict(target), raw.hex()))
         return result
 
     branches = transfer_rows(BRANCH_SPECS)
@@ -890,7 +915,7 @@ def compare_historical(old, current):
             raise ValueError('historical Location record mismatch')
         if not read_va(old, old_sec, rel[2], length).endswith(b'l1/src/abci/state.rs'):
             raise ValueError('historical Location suffix mismatch')
-        return {'va': hex(va), 'line': got_line, 'column': got_col}
+        return {'va': _hex_strict(va), 'line': got_line, 'column': got_col}
 
     def old_location_reference(site, expected):
         raw = read_va(old, old_sec, site, 7, executable=True)
@@ -910,8 +935,8 @@ def compare_historical(old, current):
     old_fde = [f for f in old_fdes if f['start'] == 0x2208580]
     if len(old_fde) != 1 or old_fde[0]['end'] != 0x2208e5c:
         raise ValueError('historical FDE mismatch')
-    return {'old_sha256': HISTORICAL_SHA256, 'old_handler_start': hex(old_fde[0]['start']),
-            'old_handler_end': hex(old_fde[0]['end']), 'old_tag_bytes': old_cmp.hex(),
+    return {'old_sha256': HISTORICAL_SHA256, 'old_handler_start': _hex_strict(old_fde[0]['start']),
+            'old_handler_end': _hex_strict(old_fde[0]['end']), 'old_tag_bytes': old_cmp.hex(),
             'new_handler_start': hex(0x22ec9b0), 'new_tag_bytes': new_cmp.hex(),
             'old_loader_check': old_loader.hex(), 'new_loader_check': new_loader.hex(),
             'old_handler_location': old_handler_location,
