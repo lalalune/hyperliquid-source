@@ -101,9 +101,12 @@ def pack_source(map_addr: int) -> str:
 
 def lookup(map_addr: int, key: str) -> bool:
     """Whether `key` is the entry the initializer inserted into the map."""
+    # The key spelling is validated on every arm: a non-string
+    # key answering False on an empty/unknown map is
+    # indistinguishable from a real key that is not inserted.
+    key = _key_name(key)
     entry = entry_for(map_addr)
-    # An empty map reads no key; a present entry compares exact text.
-    return entry is not None and entry["key"] == _key_name(key)
+    return entry is not None and entry["key"] == key
 
 
 def ttl_has_own_pack_and_flags() -> bool:
