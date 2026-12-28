@@ -678,24 +678,39 @@ def live_engine_check():
             p.write_bytes(data)
             f = RealFSSequentialFile(p, alignment=4096)
             res = new_readahead_sequential_file(f, 8192)
-            assert res["wrapped"] is True
+            if not (res["wrapped"] is True):
+                raise AssertionError
             obj = res["object"]
-            assert obj["alignment_"] == 4096
-            assert obj["readahead_size_"] == 8192
-            assert obj["buffer_capacity_"] == 8192
-            assert obj["buffer_buf_size"] == 8192 + 4096
-            assert obj["buffer_cursize_"] == 0
-            assert obj["buffer_offset_"] == 0
-            assert obj["read_offset_"] == 0
-            assert obj["lock_zero_bytes"] == 40
-            assert obj["vtable"] == hex(VTABLE)
-            assert obj["size"] == 0x80
-            assert int(obj["buffer_bufstart"], 16) % 4096 == 0
-            assert obj["file_"] == "real-file"
-            assert f.ptr is None  # moved into file_
+            if not (obj["alignment_"] == 4096):
+                raise AssertionError
+            if not (obj["readahead_size_"] == 8192):
+                raise AssertionError
+            if not (obj["buffer_capacity_"] == 8192):
+                raise AssertionError
+            if not (obj["buffer_buf_size"] == 8192 + 4096):
+                raise AssertionError
+            if not (obj["buffer_cursize_"] == 0):
+                raise AssertionError
+            if not (obj["buffer_offset_"] == 0):
+                raise AssertionError
+            if not (obj["read_offset_"] == 0):
+                raise AssertionError
+            if not (obj["lock_zero_bytes"] == 40):
+                raise AssertionError
+            if not (obj["vtable"] == hex(VTABLE)):
+                raise AssertionError
+            if not (obj["size"] == 0x80):
+                raise AssertionError
+            if not (int(obj["buffer_bufstart"], 16) % 4096 == 0):
+                raise AssertionError
+            if not (obj["file_"] == "real-file"):
+                raise AssertionError
+            if not (f.ptr is None):
+                raise AssertionError  # moved into file_
             # The wrapped file_ is the same real file: its bytes
             # read back equal the file on disk.
-            assert f.read(len(data)) == data
+            if not (f.read(len(data)) == data):
+                raise AssertionError
             f.close()
             report["legs"].append({"leg": "wrap_default_alignment",
                                   "ok": True})
@@ -706,10 +721,14 @@ def live_engine_check():
             p.write_bytes(b"hello")
             f = RealFSSequentialFile(p, file_id="f2", alignment=4096)
             res = new_readahead_sequential_file(f, 4096)
-            assert res["wrapped"] is False
-            assert res["out_file_id"] == "f2"
-            assert res["input_null_after"] is True
-            assert len(f.calls) == 1  # only the gate call
+            if not (res["wrapped"] is False):
+                raise AssertionError
+            if not (res["out_file_id"] == "f2"):
+                raise AssertionError
+            if not (res["input_null_after"] is True):
+                raise AssertionError
+            if not (len(f.calls) == 1):
+                raise AssertionError  # only the gate call
             f.close()
             report["legs"].append({"leg": "move_equal_alignment",
                                   "ok": True})
@@ -719,8 +738,10 @@ def live_engine_check():
             p.write_bytes(b"hello")
             f = RealFSSequentialFile(p, file_id="f3", alignment=4096)
             res = new_readahead_sequential_file(f, 0)
-            assert res["wrapped"] is False
-            assert res["out_file_id"] == "f3"
+            if not (res["wrapped"] is False):
+                raise AssertionError
+            if not (res["out_file_id"] == "f3"):
+                raise AssertionError
             f.close()
             report["legs"].append({"leg": "move_zero_readahead",
                                   "ok": True})
@@ -731,11 +752,15 @@ def live_engine_check():
             p.write_bytes(b"x" * 500)
             f = RealFSSequentialFile(p, file_id="f4", alignment=1)
             res = new_readahead_sequential_file(f, 100)
-            assert res["wrapped"] is True
+            if not (res["wrapped"] is True):
+                raise AssertionError
             obj = res["object"]
-            assert obj["readahead_size_"] == 100
-            assert obj["buffer_capacity_"] == 100
-            assert obj["buffer_buf_size"] == 101
+            if not (obj["readahead_size_"] == 100):
+                raise AssertionError
+            if not (obj["buffer_capacity_"] == 100):
+                raise AssertionError
+            if not (obj["buffer_buf_size"] == 101):
+                raise AssertionError
             f.close()
             report["legs"].append({"leg": "wrap_alignment_one",
                                   "ok": True})
@@ -743,10 +768,14 @@ def live_engine_check():
         # Roundup(1000, 100) == 1000, buffer 1100 bytes.
         f = FakeFSSequentialFile("f5", 100)
         res = new_readahead_sequential_file(f, 1000)
-        assert res["wrapped"] is True
-        assert res["object"]["readahead_size_"] == 1000
-        assert res["object"]["buffer_buf_size"] == 1100
-        assert res["object"]["buffer_capacity_"] == 1000
+        if not (res["wrapped"] is True):
+            raise AssertionError
+        if not (res["object"]["readahead_size_"] == 1000):
+            raise AssertionError
+        if not (res["object"]["buffer_buf_size"] == 1100):
+            raise AssertionError
+        if not (res["object"]["buffer_capacity_"] == 1000):
+            raise AssertionError
         report["legs"].append({"leg": "non_power_alignment",
                               "ok": True})
         # Leg 6: a misaligned fake heap base -- bufstart is the
@@ -757,29 +786,40 @@ def live_engine_check():
         res = new_readahead_sequential_file(f, 8192,
                                             alloc_base=base)
         obj = res["object"]
-        assert obj["buffer_bufstart_offset"] == 4095
-        assert int(obj["buffer_bufstart"], 16) == base + 4095
-        assert int(obj["buffer_bufstart"], 16) % 4096 == 0
+        if not (obj["buffer_bufstart_offset"] == 4095):
+            raise AssertionError
+        if not (int(obj["buffer_bufstart"], 16) == base + 4095):
+            raise AssertionError
+        if not (int(obj["buffer_bufstart"], 16) % 4096 == 0):
+            raise AssertionError
         report["legs"].append({"leg": "misaligned_base",
                               "ok": True})
         # Leg 7: lying file -- the second alignment call differs;
         # the gate uses call 1, the layout uses call 2.
         f = FakeFSSequentialFile("f7", 4096, alignment2=512)
         res = new_readahead_sequential_file(f, 8192)
-        assert res["wrapped"] is True
-        assert res["alignment_gate"] == 4096
-        assert res["alignment_ctor"] == 512
-        assert res["object"]["alignment_"] == 512
-        assert res["object"]["readahead_size_"] == 8192
-        assert res["object"]["buffer_buf_size"] == 8192 + 512
-        assert len(f.calls) == 2
+        if not (res["wrapped"] is True):
+            raise AssertionError
+        if not (res["alignment_gate"] == 4096):
+            raise AssertionError
+        if not (res["alignment_ctor"] == 512):
+            raise AssertionError
+        if not (res["object"]["alignment_"] == 512):
+            raise AssertionError
+        if not (res["object"]["readahead_size_"] == 8192):
+            raise AssertionError
+        if not (res["object"]["buffer_buf_size"] == 8192 + 512):
+            raise AssertionError
+        if not (len(f.calls) == 2):
+            raise AssertionError
         report["legs"].append({"leg": "lying_file_two_calls",
                               "ok": True})
         # Leg 8: alignment 0 -- readahead 0 takes the move path
         # (0 >= 0); readahead 1 faults in Roundup (#DE).
         f = FakeFSSequentialFile("f8", 0)
         res = new_readahead_sequential_file(f, 0)
-        assert res["wrapped"] is False
+        if not (res["wrapped"] is False):
+            raise AssertionError
         f = FakeFSSequentialFile("f8b", 0)
         try:
             new_readahead_sequential_file(f, 1)
@@ -793,15 +833,20 @@ def live_engine_check():
         # buffer delete (buf_ is null at the ctor's alignment
         # call).
         full = cold_cleanup(True, True)
-        assert full == ["delete[] buffer_.buf_ (+0x50)",
+        if not (full == ["delete[] buffer_.buf_ (+0x50)",
                         "virtual-delete file_ (+0x8, vtable slot 1)",
                         "sized operator delete (0x80 bytes)",
-                        "_Unwind_Resume"]
+                        "_Unwind_Resume"]):
+            raise AssertionError
         partial = cold_cleanup(False, True)
-        assert partial[0].startswith("virtual-delete file_")
-        assert len(LSDA_SITES) == 3
-        assert LSDA_SITES[1]["landing_pad"] == "0x6048d5b"
-        assert LSDA_SITES[2]["landing_pad"] == "0x6048d4f"
+        if not (partial[0].startswith("virtual-delete file_")):
+            raise AssertionError
+        if not (len(LSDA_SITES) == 3):
+            raise AssertionError
+        if not (LSDA_SITES[1]["landing_pad"] == "0x6048d5b"):
+            raise AssertionError
+        if not (LSDA_SITES[2]["landing_pad"] == "0x6048d4f"):
+            raise AssertionError
         report["legs"].append({"leg": "cold_cleanup_record",
                               "ok": True})
         report["ok"] = True
