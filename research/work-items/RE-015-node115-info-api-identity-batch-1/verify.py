@@ -189,8 +189,8 @@ def main():
     if args.generate:
         doc, bodies = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     check(doc, bodies, node)
     if args.rebuild:
