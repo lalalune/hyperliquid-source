@@ -86,6 +86,8 @@ def analyze(blob):
 def verify_rows(raw, start, rows):
     need(type(raw) is bytes and type(start) is int and type(rows) is list,
          "row operands must be exact bytes, int and list")
+    need(bool(raw) and bool(rows) and start >= 0,
+         "row operands must cover a non-empty body at a native address")
     cursor = 0
     for row in rows:
         need(type(row) is tuple and len(row) == 2, "row must be an exact pair")
