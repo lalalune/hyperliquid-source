@@ -410,12 +410,12 @@ def problems_in(rec):
 
 def rust_problems(rec):
     p = []
-    text = RUST_TEST.read_text()
+    text = RUST_TEST.read_text(encoding="utf-8")
     i = text.find(emulate.BEGIN)
     j = text.find(emulate.END)
     if i < 0 or j < 0 or text[i:j + len(emulate.END) + 1] != emulate.rust_block(rec['vectors']):
         p.append('Rust vector block differs from the emulated vectors')
-    mod = RUST_MODULE.read_text()
+    mod = RUST_MODULE.read_text(encoding="utf-8")
     if f"pub const SNAPSHOT_FLAT_MAX: usize = {int(rec['constants']['flat_max_tiers'], 16)};" not in mod:
         p.append('SNAPSHOT_FLAT_MAX not bound to the target threshold')
     if 'pub const DUPLICATE_KEY: &str = "duplicate key";' not in mod:
@@ -544,8 +544,8 @@ def main():
     rec = json.loads(json.dumps(rec))
     path = HERE / 'records.json'
     if sys.argv[1:] == ['--write']:
-        path.write_text(json.dumps(rec, indent=1) + '\n')
-    stored = json.loads(path.read_text())
+        path.write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
+    stored = json.loads(path.read_text(encoding="utf-8"))
     probs = problems_in(rec) + rust_problems(rec) + vector_problems(rec)
     if stored != rec:
         probs.append('records.json differs from the re-derived record')
