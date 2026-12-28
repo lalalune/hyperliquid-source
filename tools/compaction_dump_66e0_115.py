@@ -84,6 +84,7 @@ def u64(v):
 
 
 def i64(v):
+    _pinned('MASK64', 18446744073709551615)
     if type(v) is not int:
         raise ValueError("value is not an exact integer")
     v &= MASK64
@@ -92,6 +93,7 @@ def i64(v):
 
 def u64_to_double(v):
     """The binary's u64 -> double fixup (used whenever the high bit is set)."""
+    _pinned('MASK64', 18446744073709551615)
     if type(v) is not int:
         raise ValueError("value is not an exact integer")
     v &= MASK64
