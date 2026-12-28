@@ -49,12 +49,12 @@ def build(negative=False):
     }
     #[inline]
 ''' + decl+' {')
-    code = (HERE/'array.rs').read_text()
+    code = (HERE/'array.rs').read_text(encoding="utf-8")
     if negative:
         code = code[:code.index('pub fn scalar')]
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
-        (out/'bincode_fork.rs').write_text(fork+'\n'+code)
+        (out/'bincode_fork.rs').write_text(fork+'\n'+code, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3',
                  '-Coverflow-checks=yes', '-Csymbol-mangling-version=v0']
         subprocess.run(flags+['--crate-type=rlib', '-Cembed-bitcode=yes', '-Ccodegen-units=1',
@@ -248,9 +248,9 @@ def main():
     if args.controls:
         controls(data, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
