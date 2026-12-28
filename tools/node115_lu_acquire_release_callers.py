@@ -36,6 +36,17 @@ Usage: python3 tools/node115_lu_acquire_release_callers.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -863,7 +874,7 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n, _a, _b, strict in EXCERPTS) != 53:
         raise ValueError("EXCERPTS strict total is not exact")
-    if {name: (start, stop) for name, start, stop, _s in EXCERPTS} != {
+    if strict_dict_comp(((name), ((start, stop))) for name, start, stop, _s in (EXCERPTS)) != {
             "wrapper": (WRAPPER, 0x2AC0FB0),
             "acquire_a": (0x2ACE08B, 0x2ACE0EC),
             "release_a": (0x2ACEB52, 0x2ACEBA0)}:
