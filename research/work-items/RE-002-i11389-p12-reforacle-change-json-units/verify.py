@@ -23,7 +23,7 @@ from byte_progress import compare as fixed_compare  # noqa: E402
 ELF = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 19: 'TLSGD', 22: 'GOTTPOFF', 23: 'TPOFF32', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
-DOC = json.loads((HERE / 'cases.json').read_text())
+DOC = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 
 
 def need(ok, *what):
@@ -392,7 +392,7 @@ def rebuild(name, target_root=None):
     manifest = HERE / b.get('manifest', 'harness/Cargo.toml')
     t = Path(target_root or os.environ.get('HLM_TARGET', ROOT / 'work/hlm-target')) / HERE.name / name
     import tomllib
-    pkg = b.get('package') or tomllib.loads(manifest.read_text())['package']['name']
+    pkg = b.get('package') or tomllib.loads(manifest.read_text(encoding="utf-8"))['package']['name']
     stem = (b.get('target') or pkg).replace('-', '_')
     # a program's objects are named after it with a hash, those of a shared library without one, and examples have a directory of their own
     def files(end=''):
@@ -452,7 +452,7 @@ def basis(node, built, symbol, t):
 
 
 def load():
-    rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    rec, blob = json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
@@ -550,7 +550,7 @@ def main():
                     referents[e['symbol'], e['target']] = basis(node, b, e['symbol'], e['target'])
         doc = json.dumps(dict(target_sha256=SHA, models=models, referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())]), indent=1) + '\n'
         if '--write' in sys.argv:
-            (HERE / 'records.json').write_text(doc)
+            (HERE / 'records.json').write_text(doc, encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
         print('rebuilt', len(models), 'bodies equal to bodies.bin')
