@@ -9,6 +9,16 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Five nested action enums, #3912
+
+[29 selectors](../RE-010-i3912-five-action-selectors-115/) move from
+vendored crates to action-wire. The ordered arrays identify the template
+role, contract finalization, USDC routing, address encoding and retracement
+readers. All 24,567 placed bytes and 29 unwind records compare equal.
+Three JSON routing conflicts with Bridge2 remain outside the count.
+The inventory counts 6,087 matches in 6,094 functions. Seven bodies
+covering 138,596 bytes remain open.
+
 ## TWAP and trailing stop selectors, #3912
 
 [Sixteen selector bodies](../RE-010-i3912-order-setting-selectors-115/)

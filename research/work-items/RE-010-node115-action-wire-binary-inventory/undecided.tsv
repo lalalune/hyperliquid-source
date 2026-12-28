@@ -365,7 +365,6 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x23bd610	0x23bd6cb	187	action-wire	action-wire		its only type-naming callers are Slab (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x23befa0	0x23bf05b	187	action-wire	action-wire		its only type-naming callers are Book (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x23c27e0	0x23c289b	187	action-wire	action-wire		its only type-naming callers are Locus (exchange)	the name of its own type: a caller shows a use, not an owner
-0x28659c0	0x2865a7b	187	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x287d420	0x287d4db	187	undecided	exchange		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x2880720	0x28807db	187	undecided	risk		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x2890ee0	0x2890f9b	187	undecided	risk		nearest type-naming callers GossipPriorityGasAuctionChange; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
