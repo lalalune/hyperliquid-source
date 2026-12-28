@@ -102,7 +102,7 @@ def resolve_field(store, base, offset, flags):
         return None
     signed_offset = (offset ^ 0x80000000) - 0x80000000
     addr = (base + signed_offset) & ((1 << 64) - 1)
-    if flags & DEREF_FLAG_MASK:
+    if flags & (0x200 | 0x400 | 0x800):  # pinned deref mask
         # The store is read only on this arm, as the documented
         # address->pointer map: a dict subclass can fabricate the
         # target through __getitem__, and a list/str store spells
@@ -179,7 +179,7 @@ def status_ok():
 def status_not_changeable(name):
     """0x609a740 @ 0x609ae22 / 0x609b217: Status ctor 0x61cf670, code 4
     (kInvalidArgument), message prefix + the option name."""
-    return (4, NOT_CHANGEABLE_PREFIX + _text(name, "name"))
+    return (4, "Option not changeable: " + _text(name, "name"))
 
 
 def delegate_decision(*, flags, config_plus4, name, remaining_key, value,
@@ -197,7 +197,7 @@ def delegate_decision(*, flags, config_plus4, name, remaining_key, value,
     target_id = _text(target_id, "target id")
     if type(target_is_null) is not bool:
         raise ValueError("target_is_null must be an exact bool")
-    if flags & FLAG_0X100 or config_plus4 == 0:
+    if flags & 0x100 or config_plus4 == 0:  # pinned flag bit
         if remaining_key == name or remaining_key == "id" or ends_with(name, ".id"):
             return ("configure_slot10", (name, remaining_key, value))
         if not value:
