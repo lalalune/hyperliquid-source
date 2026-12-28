@@ -15,7 +15,7 @@ start, end = 0x24cdc30, 0x24cdc96
 def compile_body(text):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        (folder / source.name).write_text(text)
+        (folder / source.name).write_text(text, encoding="utf-8")
         run(["rustc", "+1.95.0", "--edition=2024", "-O", "--crate-type", "rlib", source.name], cwd=tmp)
         run(["ar", "x", "libproposal_ring.rlib"], cwd=tmp)
         found = []
@@ -33,7 +33,7 @@ def compile_body(text):
 
 print(run(["rustc", "+1.95.0", "-Vv"], text=True).strip())
 print(run(["objcopy", "--version"], text=True).splitlines()[0])
-src = source.read_text()
+src = source.read_text(encoding="utf-8")
 label, body = compile_body(src)
 assert (label, body) == compile_body(src)
 _, negative = compile_body(src.replace("Iter<'_, ProposalRecord>", "(&[ProposalRecord], &[ProposalRecord])").replace("rows.iter()", "rows.as_slices()").replace("vec_deque::Iter",""))
@@ -72,9 +72,9 @@ record = dict(target_sha256=r["digest"], start=start, end=end, size=len(body), f
 for name, content in [("compiler.hex",body.hex()),("body.json",json.dumps(record,indent=2))]:
     path = packet / name
     if sys.argv[2:] == ["--emit"]:
-        path.write_text(content+"\n")
+        path.write_text(content+"\n", encoding="utf-8")
     else:
-        assert path.read_text() == content+"\n"
+        assert path.read_text(encoding="utf-8") == content+"\n"
 
 raw = run([sys.argv[1]])
 seen = set()
