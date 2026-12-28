@@ -13,7 +13,7 @@ REF = "RE-002-i11389-anyhow-errorvtable-types"
 
 
 def wanted():
-    rows = json.loads((HERE / "types.json").read_text())
+    rows = json.loads((HERE / "types.json").read_text(encoding="utf-8"))
     out = {}
     for r in [x for x in rows if "E" in x]:
         e = r["E"][0]
@@ -44,7 +44,7 @@ def main():
     check = "--check" in sys.argv
     seen = {}
     for p in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         ch = False
         for w in d.get("windows", []):
             if w.get("id") in want:
@@ -55,7 +55,7 @@ def main():
                     w["label"] = want[w["id"]]
                     ch = True
         if ch:
-            p.write_text(json.dumps(d, separators=(',', ':')) + "\n")
+            p.write_text(json.dumps(d, separators=(',', ':')) + "\n", encoding="utf-8")
     missing = sorted(set(want) - set(seen))
     if missing:
         raise SystemExit(f"windows not found: {missing}")
