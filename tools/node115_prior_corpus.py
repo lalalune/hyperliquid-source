@@ -118,7 +118,11 @@ def report_verified(output):
     # verification report, and non-text output cannot carry it.
     if type(output) is not str:
         return False
-    return any(line.rstrip("\r") == MARKER
+    # Pinned literal, not the module-level MARKER: a rebound
+    # MARKER let any forged line attest the corpus verification.
+    return any(line.rstrip("\r") == "PRIOR_CORPUS "
+               "46cf6bd20d074b66c54a76ebeeea3a8d0b80446ff233b13c1a0aa86d3bcee674"
+               " 1211 records verified"
                for line in output.split("\n"))
 
 
