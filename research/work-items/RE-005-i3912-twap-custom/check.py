@@ -73,7 +73,7 @@ def collect(image, directory):
 
 def check(image, doc, data):
     require(doc['target_sha256'] == R.SHA and len(data) == 446, 'identity')
-    callers = R.unpack(json.loads((PEER / 'comparison.json').read_text()))
+    callers = R.unpack(json.loads((PEER / 'comparison.json').read_text(encoding="utf-8")))
     parent_bytes = (PEER / 'bodies.bin').read_bytes()
     rows = R.unpack(doc)
     require([r['start'] for r in rows] == list(CASES), 'targets')
@@ -126,16 +126,16 @@ def register(image, records):
     require(HERE.parent == PACKETS, 'packet path')
     R.REL = HERE.relative_to(ROOT).as_posix()
     R.PREFIX = 'node115-aw-twap-custom-'
-    shard = json.loads(R.SHARD.read_text())['windows']
+    shard = json.loads(R.SHARD.read_text(encoding="utf-8"))['windows']
     require(all(any(w['start'] == parent['start'] and w['target_body_sha256'] ==
                     R.digest(image.body(parent['start'])) for w in shard) for parent in records[2:]),
             'both parents must already be registered')
     require(R.register(image, records) == (2, 446), 'overlap')
-    fresh = [w for w in json.loads(R.SHARD.read_text())['windows'] if w['id'].startswith(R.PREFIX)]
+    fresh = [w for w in json.loads(R.SHARD.read_text(encoding="utf-8"))['windows'] if w['id'].startswith(R.PREFIX)]
     require({w['start'] for w in fresh} == set(CASES) and
             all(w['component'] == 'action-wire' and w['dependency'] == 'vendored-crates'
                 for w in fresh), 'dependency attribution')
-    pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     for f in ('comparison.json', 'bodies.bin'):
         pins[R.REL + '/' + f] = R.digest((HERE / f).read_bytes())
     P.replace_windows(ROOT, {}, pins)
@@ -153,11 +153,11 @@ if __name__ == '__main__':
         doc, data = collect(image, args.objects)
         records = check(image, doc, data)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + '\n')
+            meta.write_text(json.dumps(doc, indent=2) + '\n', encoding="utf-8")
             bodies.write_bytes(data)
-        require(doc == json.loads(meta.read_text()) and data == bodies.read_bytes(), 'rebuild')
+        require(doc == json.loads(meta.read_text(encoding="utf-8")) and data == bodies.read_bytes(), 'rebuild')
         print('object replay equal')
     else:
-        records = check(image, json.loads(meta.read_text()), bodies.read_bytes())
+        records = check(image, json.loads(meta.read_text(encoding="utf-8")), bodies.read_bytes())
     if args.register:
         register(image, records)
