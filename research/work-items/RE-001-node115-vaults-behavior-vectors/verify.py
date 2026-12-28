@@ -1129,13 +1129,13 @@ def main():
     text = json.dumps(result, indent=1) + "\n"
     if write:
         for table_path, table in tables.items():
-            table_path.write_text(table)
-        RESULT.write_text(text)
+            table_path.write_text(table, encoding="utf-8")
+        RESULT.write_text(text, encoding="utf-8")
     else:
         for table_path, table in tables.items():
-            if table_path.read_text() != table:
+            if table_path.read_text(encoding="utf-8") != table:
                 raise x.EvidenceError("stored rows differ: %s" % table_path)
-        if RESULT.read_text() != text:
+        if RESULT.read_text(encoding="utf-8") != text:
             raise x.EvidenceError("stored result differs")
     for name, info in result["sections"].items():
         print("%s: %d rows, %d/%d reachable insns, %d controls (%s..%s)" % (
