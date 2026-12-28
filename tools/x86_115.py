@@ -630,6 +630,16 @@ def decode(read, va):
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
+        if two in (0x2C, 0x2D) and (rep or repne) and not opsize:
+            # F3 0F 2C CVTTSS2SI, F3 0F 2D CVTSS2SI, F2 0F 2D
+            # CVTSD2SI: REX.W selects the 64-bit destination, without
+            # it the result lands in a 32-bit register (zero-extended).
+            # The plain and 66 forms are the MMX CVT(T)PS2PI/CVT(T)PD2PI
+            # and stay undecodable.
+            reg, rm = modrm(True)
+            name = {(0x2C, True): "cvttss2si", (0x2D, True): "cvtss2si",
+                    (0x2D, False): "cvtsd2si"}[(two, rep)]
+            return finish(name, ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8)
@@ -1585,6 +1595,25 @@ class Machine:
                 self.put(row.a, 8, 1 << 63)
             else:
                 self.put(row.a, 8, int(value))
+        elif op in ("cvttss2si", "cvtss2si", "cvtsd2si"):
+            # Width is the destination size decode recorded: 4 without
+            # REX.W, 8 with it. The CVT forms round to nearest even
+            # (the default MXCSR mode this model assumes throughout);
+            # CVTTSS2SI truncates. NaN and out-of-range inputs give
+            # the indefinite value at that width.
+            if op == "cvtsd2si":
+                value = to_float(self.low(row.b))
+            else:
+                bits = (self.xmm[row.b[1]] if row.b[0] == "x"
+                        else self.memory.read(self.address(row.b), 4))
+                value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            bound = float(1 << (8 * row.width - 1))
+            rounded = (None if not math.isfinite(value)
+                       else int(value) if op == "cvttss2si" else round(value))
+            if rounded is None or not -bound <= rounded < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
+            else:
+                self.put(row.a, row.width, rounded)
         elif op == "cvtsi2sd":
             if not self.encoding_rex(row) & 8:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
