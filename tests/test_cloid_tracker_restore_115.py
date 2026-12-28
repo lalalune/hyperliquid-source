@@ -25,14 +25,39 @@ def block(log, name, op):
     return lines[start + 1:end]
 
 
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if (name.startswith("/") or ".." in name.split("/")) and name not in external:
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class TrackerLog(unittest.TestCase):
     def setUp(self):
         self.log = (PKT / "probe.log").read_text()
 
     def test_manifest(self):
-        rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text().splitlines() if r.strip()]
-        for digest, rel in rows:
-            self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
+        external = {'../../../src/hl-node/src/ledgers.rs', '../../../src/node115-orderbook/src/matching.rs', '../../../tests/test_cloid_tracker_restore_115.py'}
+        entries = manifest_entries((PKT / "MANIFEST.sha256").read_text(encoding="utf-8"), external)
+        files = {p.relative_to(PKT).as_posix() for p in PKT.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries) - external, files)
+        self.assertEqual(set(entries) & external, external)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PKT / name).resolve().read_bytes()).hexdigest(), digest, name)
 
     def test_states(self):
         self.assertTrue(self.log.startswith("target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301\n"))
