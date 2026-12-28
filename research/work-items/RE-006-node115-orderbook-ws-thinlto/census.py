@@ -40,7 +40,7 @@ PINNED = ('README.md', 'windows.json', 'bodies.bin')
 
 # target FDE -> symbol pattern, label, sysroot dependency or None, and for a helper that is not
 # itself a closure FDE the closure FDE, or other target here, that calls it and the call address
-TARGETS = json.loads((HERE / 'targets.json').read_text())
+TARGETS = json.loads((HERE / 'targets.json').read_text(encoding="utf-8"))
 
 
 def sha(b):
@@ -62,7 +62,7 @@ def tbytes(data, text, s, e):
 
 
 def closure_fdes():
-    doc = json.loads((ROOT / CLOSURE).read_text())
+    doc = json.loads((ROOT / CLOSURE).read_text(encoding="utf-8"))
     if doc['target_binary']['sha256'] != TARGET_SHA256:
         raise SystemExit('closure digest mismatch')
     rows = doc['core_book_slab_fdes'] + doc['books_rs_caller_fdes'] + doc['extra_business_fdes']
@@ -209,14 +209,14 @@ def generate():
         'windows': windows, 'relocations': relocs, 'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print('GENERATED', json.dumps(doc['summary']))
 
 
 def verify(rebuild=False, doc=None, bodies=None, quiet=False):
     data, text, ends = load_target()
     closure, occ = closure_fdes(), occupied()
-    doc = doc or json.loads((HERE / 'windows.json').read_text())
+    doc = doc or json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes() if bodies is None else bodies
     sm, ws = doc['summary'], doc['windows']
     if doc['target']['sha256'] != TARGET_SHA256 or sha(bodies) != sm['bodies_bin_sha256']:
@@ -293,7 +293,7 @@ def edit_json(path, change):
 def register():
     """Replace this packet's rows, skipping windows that another packet already covers."""
     path = ROOT / 'research/byte-windows.json'
-    doc = json.loads((HERE / 'windows.json').read_text())
+    doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
 
     def drop(d):
         d['windows'] = [w for w in d['windows'] if not w['id'].startswith(PREFIX)]
