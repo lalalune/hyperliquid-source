@@ -280,7 +280,6 @@ def materialize(out, group, allocator):
                 _bytes_like(_field(elt, "seg1", "element"), "seg1"),
                 _bytes_like(_field(elt, "seg2", "element"), "seg2"),
             ))
-    out["count"] = count
     calls = {"allocator": [], "factory": 0, "memcpy": []}
 
     buffer = alloc(u64(count * 80), 0, 0)
@@ -288,6 +287,7 @@ def materialize(out, group, allocator):
     if span_u > SPAN_LIMIT:
         raise BadArrayNewLength(
             "element byte span %#x exceeds %#x" % (span_u, SPAN_LIMIT))
+    out["count"] = count
     out["buffer"] = buffer
 
     init_slots = []
