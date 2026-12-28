@@ -1475,6 +1475,7 @@ def sa_run_case(m, c, start=None):
     put(ser, 0, 8, len(c["prefix"]) + c["room"])
     put(ser, 8, 8, BUF_AT)
     put(ser, 0x10, 8, len(c["prefix"]))
+    if len(c['ser_tail']) != 8: raise ValueError('strict-slice-assign: value must be exactly 8 bytes')
     ser[0x18:0x20] = c["ser_tail"]
     ser[0x1b] = 1 if c["map"] else 0
     m.add_region(SER_AT, 0x20, bytes(ser))
@@ -1979,6 +1980,7 @@ def fh_run_case(m, c):
     put(ser, 0, 8, len(c["prefix"]) + c["room"])
     put(ser, 8, 8, BUF_AT)
     put(ser, 0x10, 8, len(c["prefix"]))
+    if len(c['ser_tail']) != 8: raise ValueError('strict-slice-assign: value must be exactly 8 bytes')
     ser[0x18:0x20] = c["ser_tail"]
     ser[0x1b] = c["flag"]
     sreg = m.add_region(SER_AT, 0x20, bytes(ser))
