@@ -24,6 +24,17 @@ multiple of 10000. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -253,7 +264,7 @@ def bind(data):
         raise ValueError('assertion Location length changed')
     panic = rel.get(PANIC_SLOT)
 
-    callers = {hex(t): [hex(v) for v in direct_callers(data, t)] for t in (STEP, DRIVER, TAG0_FN, SAMPLER)}
+    callers = strict_dict_comp(((hex(t)), ([hex(v) for v in direct_callers(data, t)])) for t in ((STEP, DRIVER, TAG0_FN, SAMPLER)))
     if callers[hex(SAMPLER)] != [hex(v) for v in sorted(SAMPLER_SITES)]:
         raise ValueError('sampler call census changed')
     if callers[hex(DRIVER)] != [hex(0x5618710)] or callers[hex(TAG0_FN)] != [hex(0x5a06af4)]:
@@ -261,8 +272,7 @@ def bind(data):
     if callers[hex(STEP)] != [hex(0x5a077e1), hex(0x5a6c16a)]:
         raise ValueError('step call census changed')
 
-    disps = {hex(lo): {'0x12a0': disp_count(data, lo, hi, 0x12a0), '0x12d8': disp_count(data, lo, hi, 0x12d8)}
-             for lo, hi in FUNCTIONS.items()}
+    disps = strict_dict_comp(((hex(lo)), ({'0x12a0': disp_count(data, lo, hi, 0x12a0), '0x12d8': disp_count(data, lo, hi, 0x12d8)})) for lo, hi in (FUNCTIONS.items()))
     if any(v['0x12d8'] for v in disps.values()):
         raise ValueError('a +0x12d8 displacement appeared')
 
@@ -287,7 +297,7 @@ def bind(data):
         'call_chain': [hex(WRAPPER) + ' calls ' + hex(DRIVER) + ' at 0x5618710',
                        hex(DRIVER) + ' calls ' + hex(STEP) + ' at 0x5a077e1 (rsi = r15)'],
         'direct_callers': callers,
-        'sampler_sites': {hex(v): t for v, t in sorted(SAMPLER_SITES.items())},
+        'sampler_sites': strict_dict_comp(((hex(v)), (t)) for v, t in (sorted(SAMPLER_SITES.items()))),
         'sampler_gate': 'object +0x12a0 == %s -> skip; else 0x5b2a130(object+0x12a0, tag, checkpoint)'
                         % hex(SAMPLER_NONE),
         'tag1_object': '%s mov r15, rsi; %s lea rbx, [r15+0x450]; %s mov rdi, [rbx]'
