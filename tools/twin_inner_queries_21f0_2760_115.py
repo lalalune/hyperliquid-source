@@ -43,7 +43,10 @@ def _bytes_like(value, name):
     # it holds, so the message/frame would carry bytes the
     # caller never supplied. A memoryview is still measured in
     # its underlying bytes.
-    if type(value) not in (bytes, bytearray, memoryview):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(value) is not bytes and type(value) is not bytearray and type(value) is not memoryview):
         raise ValueError("%s must be a byte buffer" % name)
     # A strided memoryview compacts under bytes() (every
     # other byte) and a multi-dimensional one flattens, so
@@ -163,7 +166,7 @@ def pick_handler(links):
     # Exact list/tuple only: a dict spells the chain by integer
     # key and a list subclass can spell each slot through
     # __getitem__, picking a handler the chain never held.
-    if type(links) not in (list, tuple):
+    if (type(links) is not list and type(links) is not tuple):
         raise ValueError("links must be an exact list/tuple")
     if len(links) < 12:
         raise ValueError("the walk needs twelve reachable links")
@@ -193,7 +196,7 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
         # A pair is an exact (data, length) tuple/list: unpacking
         # alone reads a dict as its two keys, spelling a pair
         # the caller never supplied.
-        if type(pair) not in (tuple, list) or len(pair) != 2:
+        if (type(pair) is not tuple and type(pair) is not list) or len(pair) != 2:
             raise ValueError("pair must be an exact (data, length) pair")
         data, length = pair
         if type(length) is not int:
