@@ -206,6 +206,9 @@ def format_group_report(obj, groups):
                 raise ValueError(
                     "group must be an exact (begin, end) pair")
             begin, end = pair
+            span = _s64((_u64(end) - _u64(begin)) & MASK)
+            if span < 0 or span % 8:
+                raise ValueError("group span is not a whole number of 8-byte elements")
             cnt64 = _group_element_count(begin, end)
             chunk = "%d " % _c_percent_d(cnt64)
             rem = BUFFER_SIZE - ebp
