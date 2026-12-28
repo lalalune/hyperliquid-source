@@ -1,0 +1,167 @@
+RE-001 #3906 / RE-002 #11364. Node #115 monitor read helpers.
+Base ba173bed89fd4f402195d8799713e8d3d18e4e5a, integrated 657edfa1e0870796997820f5f25b72bce83eecb4 plus this change
+Linux x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+$ make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+First build. Run research/work-items/RE-002-i11364-unwind-sweep-foundation-read-helpers/build.sh through the compiler steps, then use the printed root.
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-read-helpers/replay.py --objects <first root> --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiled objects
+start	packet	result	record	symbol
+1501f40	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	13ab95e1b283eeed	_ZN4base2fu4find17h7cd39f944eabe097E
+1502b80	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	0626d604f1de0827	_ZN4base2fu21remove_file_if_exists17hd9128a520f22b8ecE
+1505b70	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	d16d64e5d06c72fc	_ZN7faprobe8file_age7fod_age17h2f2df43d3cc4b94fE
+1535d50	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	09de6a1be1f390a5	_ZN7backend7consume17h7528f913b8818798E
+1535e50	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	1a629b43b0842e23	_ZN7backend6output17hef26435547c37ee3E
+1535f10	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	c80af4474878bf32	_ZN6driver11output_once17h559e4fd9685552a1E
+1536720	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	d922a85934908615	_RNvCs1VQLGaR7mhK_5probe11read_output
+1561970	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	bf813dc24c1daea8	_ZN12node115_base11sleep_retry11sleep_retry17h6eb1d553999855ceE
+1561bb0	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	53c3cd3209d4d90f	_ZN12node115_base11sleep_retry11sleep_retry17hc776cbc299527c8bE
+9 exact records, 4110 placed bytes, 150 fields
+13 call sites, mode 2 writes 0x1501fd1 0x1535f31 0x1561c35 0x1561d95
+Controls with four extra CFI zeros 0x1535d50 0x1535e50 0x1536720
+$ bash research/work-items/RE-002-i11364-unwind-sweep-foundation-read-helpers/build.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiled objects
+start	packet	result	record	symbol
+1501f40	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	13ab95e1b283eeed	_ZN4base2fu4find17h7cd39f944eabe097E
+1502b80	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	0626d604f1de0827	_ZN4base2fu21remove_file_if_exists17hd9128a520f22b8ecE
+1505b70	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	d16d64e5d06c72fc	_ZN7faprobe8file_age7fod_age17h2f2df43d3cc4b94fE
+1535d50	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	09de6a1be1f390a5	_ZN7backend7consume17h7528f913b8818798E
+1535e50	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	1a629b43b0842e23	_ZN7backend6output17hef26435547c37ee3E
+1535f10	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	c80af4474878bf32	_ZN6driver11output_once17h559e4fd9685552a1E
+1536720	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	d922a85934908615	_RNvCs1VQLGaR7mhK_5probe11read_output
+1561970	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	bf813dc24c1daea8	_ZN12node115_base11sleep_retry11sleep_retry17h6eb1d553999855ceE
+1561bb0	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	53c3cd3209d4d90f	_ZN12node115_base11sleep_retry11sleep_retry17hc776cbc299527c8bE
+9 exact records, 4110 placed bytes, 150 fields
+13 call sites, mode 2 writes 0x1501fd1 0x1535f31 0x1561c35 0x1561d95
+Controls with four extra CFI zeros 0x1535d50 0x1535e50 0x1536720
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-read-helpers/replay.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 saved records
+start	packet	result	record	symbol
+1501f40	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	13ab95e1b283eeed	_ZN4base2fu4find17h7cd39f944eabe097E
+1502b80	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	0626d604f1de0827	_ZN4base2fu21remove_file_if_exists17hd9128a520f22b8ecE
+1505b70	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	d16d64e5d06c72fc	_ZN7faprobe8file_age7fod_age17h2f2df43d3cc4b94fE
+1535d50	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	09de6a1be1f390a5	_ZN7backend7consume17h7528f913b8818798E
+1535e50	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	1a629b43b0842e23	_ZN7backend6output17hef26435547c37ee3E
+1535f10	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	c80af4474878bf32	_ZN6driver11output_once17h559e4fd9685552a1E
+1536720	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	d922a85934908615	_RNvCs1VQLGaR7mhK_5probe11read_output
+1561970	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	bf813dc24c1daea8	_ZN12node115_base11sleep_retry11sleep_retry17h6eb1d553999855ceE
+1561bb0	RE-002-i11364-unwind-sweep-foundation-read-helpers	equal	53c3cd3209d4d90f	_ZN12node115_base11sleep_retry11sleep_retry17hc776cbc299527c8bE
+9 exact records, 4110 placed bytes, 150 fields
+13 call sites, mode 2 writes 0x1501fd1 0x1535f31 0x1561c35 0x1561d95
+Controls with four extra CFI zeros 0x1535d50 0x1535e50 0x1536720
+$ PYTHONPATH=tests:tools python3 -B -m unittest -v tests/test_foundation_client_age_frames_115.py tests/test_foundation_client_monitor_115.py tests/test_foundation_monitor_frames_115.py tests/test_foundation_i3906_dec24_wave{12,21}_115.py tests/test_unwind_registry_115.py tests/test_foundation_read_helper_frames_115.py tests/test_file_utils_115.py tests/test_foundation_curl_output_once_115.py tests/test_foundation_sleep_retry_ipv4_115.py tests/test_node115_startup_line_count.py
+test_addend (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_addend) ... ok
+test_extra_cfi_bytes (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_extra_cfi_bytes) ... ok
+test_missing_frame (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_missing_frame) ... ok
+test_padded_record_cannot_pass_as_exact (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_padded_record_cannot_pass_as_exact) ... ok
+test_redirected_read (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_redirected_read) ... ok
+test_replay (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_replay) ... ok
+test_bad_object (tests.test_foundation_client_monitor_115.ClientMonitor.test_bad_object) ... ok
+test_compiler_control (tests.test_foundation_client_monitor_115.ClientMonitor.test_compiler_control) ... ok
+test_dispatch (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch) ... ok
+test_dispatch_controls (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch_controls) ... ok
+test_combined (tests.test_foundation_monitor_frames_115.MonitorFrames.test_combined) ... ok
+test_earlier_padding (tests.test_foundation_monitor_frames_115.MonitorFrames.test_earlier_padding) ... ok
+test_endpoints (tests.test_foundation_monitor_frames_115.MonitorFrames.test_endpoints) ... ok
+test_missing_twin (tests.test_foundation_monitor_frames_115.MonitorFrames.test_missing_twin) ... ok
+test_redirect_startup (tests.test_foundation_monitor_frames_115.MonitorFrames.test_redirect_startup) ... ok
+test_redirect_usage (tests.test_foundation_monitor_frames_115.MonitorFrames.test_redirect_usage) ... ok
+test_state_offsets (tests.test_foundation_monitor_frames_115.MonitorFrames.test_state_offsets) ... ok
+test_wrong_drop_glue (tests.test_foundation_monitor_frames_115.MonitorFrames.test_wrong_drop_glue) ... ok
+test_bodies_match_and_corruption_is_rejected (tests.test_foundation_i3906_dec24_wave12_115.Wave12.test_bodies_match_and_corruption_is_rejected) ... ok
+test_shard_lists_exactly_the_recorded_functions (tests.test_foundation_i3906_dec24_wave12_115.Wave12.test_shard_lists_exactly_the_recorded_functions) ... ok
+test_bodies_match_and_corruption_is_rejected (tests.test_foundation_i3906_dec24_wave21_115.Wave21.test_bodies_match_and_corruption_is_rejected) ... ok
+test_shard_lists_exactly_the_recorded_functions (tests.test_foundation_i3906_dec24_wave21_115.Wave21.test_shard_lists_exactly_the_recorded_functions) ... ok
+test_the_text_table_check_rejects_another_table (tests.test_foundation_i3906_dec24_wave21_115.Wave21.test_the_text_table_check_rejects_another_table) ... ok
+test_compiled_record_ledgers_are_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_compiled_record_ledgers_are_imported) ... ok
+test_exclude_respellings_still_exclude_the_sweep (tests.test_unwind_registry_115.TestUnwindRegistry115.test_exclude_respellings_still_exclude_the_sweep) ... ok
+test_import_and_summary (tests.test_unwind_registry_115.TestUnwindRegistry115.test_import_and_summary) ... ok
+test_negative_controls (tests.test_unwind_registry_115.TestUnwindRegistry115.test_negative_controls) ... ok
+test_sweep_cfa_and_table_verdict_is_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_sweep_cfa_and_table_verdict_is_imported) ... ok
+test_addends (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_addends) ... ok
+test_argument_and_indirect_register (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_argument_and_indirect_register) ... ok
+test_call_slots (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_call_slots) ... ok
+test_control_padding (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_control_padding) ... ok
+test_control_substitution (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_control_substitution) ... ok
+test_missing_and_duplicate (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_missing_and_duplicate) ... ok
+test_replay (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_replay) ... ok
+test_swapped_retry (tests.test_foundation_read_helper_frames_115.ReadHelperFrames.test_swapped_retry) ... ok
+test_log_records_fresh_object_and_controls (tests.test_file_utils_115.TestFileUtils115.test_log_records_fresh_object_and_controls) ... ok
+test_manifest_sha256 (tests.test_file_utils_115.TestFileUtils115.test_manifest_sha256) ... ok
+test_registered_windows (tests.test_file_utils_115.TestFileUtils115.test_registered_windows) ... ok
+test_verify_static (tests.test_file_utils_115.TestFileUtils115.test_verify_static) ... ok
+test_callees (tests.test_foundation_curl_output_once_115.CurlOutputOnceTests.test_callees) ... ok
+test_record (tests.test_foundation_curl_output_once_115.CurlOutputOnceTests.test_record) ... ok
+test_registry (tests.test_foundation_curl_output_once_115.CurlOutputOnceTests.test_registry) ... ok
+test_reject_changed_bytes (tests.test_foundation_curl_output_once_115.CurlOutputOnceTests.test_reject_changed_bytes) ... ok
+test_literal_end (tests.test_foundation_sleep_retry_ipv4_115.FoundationSleepRetryIpv4115.test_literal_end) ... ok
+test_packets (tests.test_foundation_sleep_retry_ipv4_115.FoundationSleepRetryIpv4115.test_packets) ... ok
+test_registered (tests.test_foundation_sleep_retry_ipv4_115.FoundationSleepRetryIpv4115.test_registered) ... ok
+test_actual_separator_and_suffix_reference_corruptions (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_actual_separator_and_suffix_reference_corruptions) ... ok
+test_authenticated_complete_snapshot (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_authenticated_complete_snapshot) ... ok
+test_exact_unicode_whitespace_and_python_counterexamples (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_exact_unicode_whitespace_and_python_counterexamples) ... ok
+test_fde_range_and_duplicate_controls_without_digest_shortcut (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_fde_range_and_duplicate_controls_without_digest_shortcut) ... ok
+test_inner_instruction_obligations_without_digest_shortcut (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_inner_instruction_obligations_without_digest_shortcut) ... ok
+test_literal_and_unicode_corruption_without_digest_shortcut (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_literal_and_unicode_corruption_without_digest_shortcut) ... ok
+test_lsda_protected_numeric_error_cleanup (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_lsda_protected_numeric_error_cleanup) ... ok
+test_manual_numeric_boundary_and_error_order_witnesses (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_manual_numeric_boundary_and_error_order_witnesses) ... ok
+test_manual_quote_and_original_path_witnesses (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_manual_quote_and_original_path_witnesses) ... ok
+test_manual_status_utf8_and_first_token_witnesses (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_manual_status_utf8_and_first_token_witnesses) ... ok
+test_native_export_gap_duplicate_truncation_and_byte_controls (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_native_export_gap_duplicate_truncation_and_byte_controls) ... ok
+test_native_fde_offset_length_and_cie_controls (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_native_fde_offset_length_and_cie_controls) ... ok
+test_rela_target_corruption_without_digest_shortcut (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_rela_target_corruption_without_digest_shortcut) ... ok
+test_wrong_identity_precedes_output (tests.test_node115_startup_line_count.StartupLineCountEvidence.test_wrong_identity_precedes_output) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 22.240s
+
+OK
+$ python3 -B - <<EOF
+from pathlib import Path
+import sys,csv,collections
+folder=Path('research/work-items/RE-001-node115-foundation-binary-inventory')
+sys.path[:0]=[str(folder),'tools']
+import inventory,unwind_registry
+with open(folder/'inventory.tsv') as f:
+ owned={int(r['start'],16):int(r['end'],16) for r in csv.DictReader(f,delimiter='\t') if r['decision']=='foundation'}
+im=unwind_registry.uc.load_target()
+got=unwind_registry.import_ledgers(im)
+print(len(owned),'functions',sum(z-a for a,z in owned.items()),'bytes',flush=True)
+print('unwind',collections.Counter(got.get(a,{}).get('result','unassessed') for a in owned),flush=True)
+reg=inventory.registry()
+bad={a:z-a for a,z in owned.items() if a not in reg or reg[a][2]!='raw-equal' or reg[a][3]!=z}
+print('matched',len(owned)-len(bad),'open',len(bad),'open bytes',sum(bad.values()))
+print('remaining',*(hex(k) for k in sorted(bad)))
+EOF
+5247 functions 4302998 bytes
+unwind Counter({'equal': 5012, 'unassessed': 235})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
+$ make verify test catalogue-check
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+Stopped before test and catalogue-check. Initial make verify on the baseline also ended with
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
