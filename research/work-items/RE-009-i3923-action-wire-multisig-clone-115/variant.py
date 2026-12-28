@@ -25,11 +25,11 @@ def build(edit):
     with tempfile.TemporaryDirectory() as tmp:
         h = Path(tmp, "harness")
         shutil.copytree(PACKET / "harness", h)
-        toml = (h / "Cargo.toml").read_text()
+        toml = (h / "Cargo.toml").read_text(encoding="utf-8")
         toml = re.sub(r'path = "(\.\./[^"]+)"', lambda m: 'path = "%s"' % (PACKET / "harness" / m.group(1)).resolve(), toml)
-        (h / "Cargo.toml").write_text(toml)
+        (h / "Cargo.toml").write_text(toml, encoding="utf-8")
         lib = h / "src/lib.rs"
-        lib.write_text(edit(lib.read_text()))
+        lib.write_text(edit(lib.read_text(encoding="utf-8")), encoding="utf-8")
         env = dict(os.environ, CARGO_HOME=str(Path(tmp, "home")), CARGO_TARGET_DIR=str(Path(tmp, "out")), CARGO_INCREMENTAL="0")
         env.pop("RUSTFLAGS", None)
         cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--lib", "--manifest-path", str(h / "Cargo.toml")]
