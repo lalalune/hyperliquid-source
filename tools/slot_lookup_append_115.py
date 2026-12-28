@@ -98,9 +98,9 @@ class SlotLookupError(ValueError):
 
 
 def _u64(value):
-    if type(value) is not int:
-        raise SlotLookupError("qword field must be an integer")
-    return value & MASK64
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise SlotLookupError("qword field must be an integer in native width")
+    return value
 
 
 def _u32(value):
@@ -110,14 +110,14 @@ def _u32(value):
 
 
 def _byte(value):
-    if type(value) is not int:
-        raise SlotLookupError("byte field must be an integer")
-    return value & 0xFF
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise SlotLookupError("byte field must be an integer in native width")
+    return value
 
 
 def _signed32(value):
-    if type(value) is not int:
-        raise SlotLookupError("index must be an integer")
+    if type(value) is not int or not -(1 << 31) <= value < (1 << 32):
+        raise SlotLookupError("index must be an integer in native width")
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
