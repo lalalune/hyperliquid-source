@@ -133,6 +133,24 @@ def group_sum(obj, callee):
         raise ValueError("negative group total %d" % _signed64(total))
     if total == 0:
         return 0
+    # The descriptor lists must actually hold the derived
+    # total: groups 0..7 read inline_descs, the rest vec_descs.
+    # An under-supplied total otherwise ran the callee for the
+    # supplied prefix and crashed raw with IndexError on the
+    # first missing group, a partial sum over a collection
+    # that was never supplied. Refuse before any callee call;
+    # vec_descs stays unread when the total fits inline.
+    inline = _exact_shape(_field(obj, "inline_descs"), list,
+                          "inline_descs")
+    if len(inline) < min(total, 8):
+        raise ValueError("inline descriptors do not cover the "
+                         "group total")
+    if total > 8:
+        vec = _exact_shape(_field(obj, "vec_descs"), list,
+                           "vec_descs")
+        if len(vec) < total - 8:
+            raise ValueError("vec descriptors do not cover the "
+                             "group total")
     result = 0
     for i in range(total):
         # Only the addressed descriptor list is read: a dict there
