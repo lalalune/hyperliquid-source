@@ -6,6 +6,38 @@ import os
 from pathlib import Path
 import subprocess
 import decimal96 as native
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT, COMPONENT, PACKET = native.ROOT, native.COMPONENT, native.PACKET
 CRATE = 'node115_decimal96_normalize'
@@ -76,7 +108,7 @@ def build(args):
     native.need(text.count('scale -= 1;') == 1, 'ambiguous production mutant site')
     out = args.output
     out.mkdir(parents=True)
-    inputs = b''.join(b'\t'.join(line.split(b'\t')[:4])+b'\n' for line in expected.splitlines())
+    inputs = b''.join(b'\t'.join(line.split(b'\t')[:4])+b'\n' for line in _splitlines_strict(expected))
     (out/'inputs.tsv').write_bytes(inputs)
     (out/'expected.tsv').write_bytes(expected)
     (out/'driver.rs').write_text(DRIVER)
@@ -110,8 +142,8 @@ def build(args):
         driver = folder/'driver.exe'
         execute(name+'-link', [args.rustc, out/'driver.rs', '--extern', CRATE+'='+str(library), '-o', driver, *flags])
         actual = execute(name+'-run', [driver, out/'inputs.tsv'])
-        native.need(len(actual.splitlines()) == static['cases'], 'missing output rows')
-        mismatches = sum(a != b for a, b in zip(actual.splitlines(), expected.splitlines()))
+        native.need(len(_splitlines_strict(actual)) == static['cases'], 'missing output rows')
+        mismatches = sum(a != b for a, b in zip(_splitlines_strict(actual), _splitlines_strict(expected)))
         native.need(mismatches > 0 if mutant else actual == expected, 'value comparator result unexpected')
         tests = folder/'tests.exe'
         execute(name+'-test-build', [args.rustc, '--crate-name', CRATE, '--test', src, '-o', tests, *flags])
