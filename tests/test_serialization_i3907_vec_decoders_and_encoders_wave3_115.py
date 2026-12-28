@@ -39,6 +39,8 @@ def _filter_evidence(ev: dict, wins: list[dict]) -> dict:
 class SerializationVecDecodersAndEncodersWave3Test(unittest.TestCase):
     def test_manifest_and_rust_unit_tests(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3907-serialization-vec-decoders-and-encoders-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'app/Cargo.toml', 'app/src/main.rs', 'bincode_fork/Cargo.toml', 'bincode_fork/src/lib.rs', 'bodies.bin', 'rebuild.py', 'records.json'])
         entries = verify_packets.parse_manifest(manifest)
         self.assertEqual(len(entries), 10)
         for line in manifest.read_text(encoding="utf-8").splitlines():
