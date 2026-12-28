@@ -87,8 +87,13 @@ def _load(root, name):
 
 def _optional_strings(record, fields, label):
     for field in fields:
-        if field in record and type(record[field]) is not str:
-            raise ValueError(f'Invalid {label} record')
+        if field in record:
+            if type(record[field]) is not str:
+                raise ValueError(f'Invalid {label} record')
+            try:
+                record[field].encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(f'Invalid {label} record') from None
 
 
 def validate_imports(manifest):
@@ -105,6 +110,10 @@ def validate_imports(manifest):
                 or not _SHA256.match(item['sha256'])
                 or type(item.get('size')) is not int or item['size'] < 0):
             raise ValueError('Invalid import manifest record')
+        try:
+            item['path'].encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('Invalid import manifest record') from None
         _optional_strings(item, ('origin', 'license'), 'import manifest')
     return manifest
 
@@ -123,6 +132,10 @@ def validate_sources(sources):
                 or type(repo.get('commit')) is not str
                 or not _COMMIT.match(repo['commit'])):
             raise ValueError('Invalid source repository record')
+        try:
+            repo['path'].encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('Invalid source repository record') from None
         _optional_strings(repo, ('url',), 'source repository')
     return sources
 
