@@ -231,8 +231,17 @@ def lookup_52660(key, value1, value2, node, hooks,
         node_fields = _field(node, "fields", "Node")
         if type(node_fields) is not dict:
             raise ValueError("node fields must be an exact dict")
+        _had_out1 = OUT1_OFFSET in node_fields
+        _prior_out1 = node_fields.get(OUT1_OFFSET)
         node_fields[OUT1_OFFSET] = candidate_key
-        payload(node, candidate)
+        try:
+            payload(node, candidate)
+        except BaseException:
+            if _had_out1:
+                node_fields[OUT1_OFFSET] = _prior_out1
+            else:
+                node_fields.pop(OUT1_OFFSET, None)
+            raise
         return 1
     finally:
         aux_release(key)
