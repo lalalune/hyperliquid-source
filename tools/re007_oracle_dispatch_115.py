@@ -10,6 +10,17 @@ binary is never executed natively). Standard library plus the shared elf_index a
     python3 tools/re007_oracle_dispatch_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -104,7 +115,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -145,7 +156,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -965,7 +976,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1870,7 +1881,7 @@ class Rig:
             self.m.calls[addr] = self.direct_hook(name)
         for addr in NESTED:
             self.m.calls[addr] = self.nested_hook(addr)
-        self.m.tails = {addr: self.nested_hook(addr) for addr in NESTED}
+        self.m.tails = strict_dict_comp(((addr), (self.nested_hook(addr))) for addr in (NESTED))
         self.m.slots[DROPFN] = self.dyn_hook()
         self.tables = decode_tables(image)
         self.m.real = frozenset({0x42320D0})  # the result-enum drop glue runs for real (tag 0x156 is its no-op class)
