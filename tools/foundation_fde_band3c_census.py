@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Re-derive the node #115 FDE census for .text starts in band 3c."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -357,7 +368,7 @@ def _packet_names(packet, complete):
 def manifest_entries(packet):
     names = [name for name in _packet_names(packet, complete=False)
              if name != 'MANIFEST.sha256']
-    return {name: file_sha256(Path(packet) / name) for name in names}
+    return strict_dict_comp(((name), (file_sha256(Path(packet) / name))) for name in (names))
 
 
 def write_packet(packet, evidence, frames, window, tools):
