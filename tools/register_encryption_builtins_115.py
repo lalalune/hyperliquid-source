@@ -111,6 +111,14 @@ class GrowableVector:
         self.capacity = 1 if self.capacity == 0 else 2 * self.capacity
 
     def append(self, item):
+        # Capacity bounds the allocation holding the items:
+        # below the item count the end is already past the
+        # capacity end, so the equality grow test never fires
+        # and the append writes past the buffer. Refuse
+        # before growing or appending.
+        if type(self.capacity) is not int or \
+                self.capacity < len(self.items):
+            raise ValueError("vector capacity below size")
         if len(self.items) == self.capacity:
             self._grow()
         self.items.append(item)
