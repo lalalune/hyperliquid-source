@@ -99,6 +99,34 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -333,7 +361,7 @@ def fde_extents(data):
     for line in text.splitlines():
         if 'pc=' not in line:
             continue
-        needle = line.split('pc=')[1].split()[0]
+        needle = _split_strict(line.split('pc=')[1])[0]
         lo, hi = needle.split('..')
         extents.add((int(lo, 16), int(hi, 16)))
     return extents
@@ -624,7 +652,7 @@ def verify_callers(data):
         rows = disasm_rows(data, start, end)
         by_va = {va: i for i, (va, _t) in enumerate(rows)}
         cell_leas = [va for va, txt in rows
-                     if '-0x418(%rax)' in ' '.join(txt.split())]
+                     if '-0x418(%rax)' in ' '.join(_split_strict(txt))]
         check(bool(cell_leas), f'no cell lea in body {start:#x}')
         for site in sites:
             check(site in by_va,
@@ -636,7 +664,7 @@ def verify_callers(data):
                   f'site {site:#x} is not a getter call')
             window = rows[max(0, idx - 6):idx]
             xor_rows = [va for va, txt in window
-                        if 'xor %esi,%esi' in ' '.join(txt.split())]
+                        if 'xor %esi,%esi' in ' '.join(_split_strict(txt))]
             check(bool(xor_rows),
                   f'no rsi zeroing before {site:#x}')
             rdi_rows = [va for va, txt in window
@@ -706,12 +734,12 @@ def dispatcher_sites(data):
         test_va, test_txt = rows[idx + 1]
         br_va, br_txt = rows[idx + 2]
         check(setup_va == spec['setup']
-              and 'mov %r15,%rdi' in ' '.join(setup_txt.split()),
+              and 'mov %r15,%rdi' in ' '.join(_split_strict(setup_txt)),
               f'setup drift at {call:#x}')
-        check('xor %esi,%esi' in ' '.join(xor_txt.split()),
+        check('xor %esi,%esi' in ' '.join(_split_strict(xor_txt)),
               f'rsi setup drift at {call:#x}')
         check(test_va == spec['test']
-              and 'test %rax,%rax' in ' '.join(test_txt.split()),
+              and 'test %rax,%rax' in ' '.join(_split_strict(test_txt)),
               f'test drift at {call:#x}')
         m = re.search(r'([0-9a-f]+)\s*<',
                       br_txt.split('#')[0])
@@ -733,7 +761,7 @@ def dispatcher_guards(data):
     rows = disasm_rows(data, start, end)
     return {
         'cell_defs': [hex(va) for va, txt in rows
-                      if 'lea -0x418(%rax),%r15' in ' '.join(txt.split())],
+                      if 'lea -0x418(%rax),%r15' in ' '.join(_split_strict(txt))],
         'guard_cmps': [hex(va) for va, txt in rows
                        if '0xfffffffffffffbf0' in txt],
     }
