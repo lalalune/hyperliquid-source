@@ -32,6 +32,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1978,7 +2003,7 @@ def cf_static_evidence(image):
         decoded[f] = sweep_padded(image, lo, hi)
         calls = cf_call_sites(decoded[f], lo, hi)
         if calls != cf_expected_calls(f):
-            fail(f"body {f:#x} has unexpected calls {[(hex(a), k) for a, k, _ in calls]}")
+            fail(f"body {f:#x} has unexpected calls {[(_hex_strict(a), k) for a, k, _ in calls]}")
         op, name = names[f]
         funcs[f"{f:#x}"] = {"opcode": f"{op:#x}", "inferred_name": name, "fde_end": f"{hi:#x}",
                             "fde_bytes": hi - lo, "sha256": hashlib.sha256(image.code(lo, hi - lo)).hexdigest(),
