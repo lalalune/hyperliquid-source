@@ -71,9 +71,9 @@ def main():
     rows = list(csv.DictReader((PACKET / 'targets.tsv').open(), delimiter='\t'))
     e = edges(fn, starts)
     bad = compare(e, rows, starts)
-    index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     win = {w['start']: w for p in ['research/byte-windows.json'] + index['shards']
-           for w in json.loads((ROOT / p).read_text())['windows'] if w['target'] == 'node115'}
+           for w in json.loads((ROOT / p).read_text(encoding="utf-8"))['windows'] if w['target'] == 'node115'}
     drift = 0
     for r in rows:
         t = int(r['target_va'], 16)
