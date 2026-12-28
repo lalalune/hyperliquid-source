@@ -8,6 +8,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -379,7 +399,7 @@ def selected_windows(data, secs, specs=None):
     specs = WINDOWS if specs is None else specs
     rows = []
     for label, scope, va, expected in specs:
-        pin = bytes.fromhex(expected)
+        pin = _fromhex_strict(expected)
         require(scope in ('new', 'context') and bool(pin), 'invalid window specification')
         raw = read_va(data, secs, va, len(pin), True)
         require(raw == pin, 'selected bytes changed: ' + label)
@@ -436,7 +456,7 @@ def selected_edges(data, secs, specs=None, windows=None):
         raw, target = decode_edge(data, secs, va, kind)
         require(target == expected, 'selected target changed: ' + label)
         spans = [s for _, s, start, pattern in windows if s == scope and
-                 start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))]
+                 start <= va and va + len(raw) <= start + len(_fromhex_strict(pattern))]
         require(bool(spans), 'transfer is outside selected windows: ' + label)
         rows.append({'label': label, 'scope': scope, 'kind': kind, 'site_va': hex(va),
                      'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
@@ -447,7 +467,7 @@ def selected_edges(data, secs, specs=None, windows=None):
 def selected_fields(data, secs, fields=None, windows=None):
     fields = FIELDS if fields is None else fields
     windows = WINDOWS if windows is None else windows
-    spans = [(start, start + len(bytes.fromhex(pin))) for _, _, start, pin in windows]
+    spans = [(start, start + len(_fromhex_strict(pin))) for _, _, start, pin in windows]
     rows, values = [], {}
     for label, va, offset, width in fields:
         require(label not in values and width in (1, 2, 4, 8) and offset >= 0,
@@ -598,7 +618,7 @@ def join_unwind_calls(edges, exceptions, functions):
         require(len(candidates) <= 1, 'overlapping LSDA call-site rows')
         if candidates:
             row = candidates[0]
-            require(site + len(bytes.fromhex(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
+            require(site + len(_fromhex_strict(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
                     'call instruction crosses LSDA row')
             status = 'matched'
             landing, action = row['landing_va'], str(row['action'])
