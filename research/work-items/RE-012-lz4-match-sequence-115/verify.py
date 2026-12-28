@@ -7,7 +7,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64,__version__
 from capstone.x86 import X86_OP_IMM,X86_OP_MEM,X86_REG_RIP
-SPEC=json.loads((P/'scope.json').read_text());TARGET=R/'artifacts/node/115/hl-node'
+SPEC=json.loads((P/'scope.json').read_text(encoding="utf-8"));TARGET=R/'artifacts/node/115/hl-node'
 def need(v,m):
  if not v:raise ValueError(m)
 def sha(d):return hashlib.sha256(d).hexdigest()
@@ -55,7 +55,7 @@ def collect(d,native=False):
  sym=next(x for x in ss if x['name']=='.dynsym');shoff=struct.unpack_from('<Q',d,40)[0];entsize=struct.unpack_from('<H',d,58)[0];link=struct.unpack_from('<I',d,shoff+ss.index(sym)*entsize+40)[0];strings=ss[link]
  entry=d[sym['offset']+7*24:sym['offset']+8*24];off=struct.unpack_from('<I',entry)[0];start=strings['offset']+off;end=d.index(b'\0',start)
  need(d[start:end]==b'memcpy','copy dynamic symbol')
- for v in json.loads((P/'locations.json').read_text()):
+ for v in json.loads((P/'locations.json').read_text(encoding="utf-8")):
   a=int(v['va'],16);binding=next(x for x in bindings if x['slot']==v['va'])
   need(read(a,24).hex()==v['raw'] and binding['raw']==v['writer_raw'],'Location binding')
   n=struct.unpack('<Q',read(a+8,8))[0];need(int(binding['addend'],16)==int(v['filename_va'],16),'Location address')
@@ -69,11 +69,11 @@ def collect(d,native=False):
 if __name__=='__main__':
  ap=argparse.ArgumentParser();ap.add_argument('--freeze',action='store_true');args=ap.parse_args();d=TARGET.read_bytes();r,e=collect(d,True)
  if args.freeze:
-  (P/'records.json').write_text(dump(r))
-  for n,t in e.items():(P/n).write_text(t)
+  (P/'records.json').write_text(dump(r), encoding="utf-8")
+  for n,t in e.items():(P/n).write_text(t, encoding="utf-8")
  else:
-  need(r==json.loads((P/'records.json').read_text()),'record drift')
-  for n,t in e.items():need(t==(P/n).read_text(),'native export drift '+n)
+  need(r==json.loads((P/'records.json').read_text(encoding="utf-8")),'record drift')
+  for n,t in e.items():need(t==(P/n).read_text(encoding="utf-8"),'native export drift '+n)
   # Public retained-record corruption controls, in addition to actual input
   # digest controls. These never execute a mutated captured instruction.
   for v in [d[:-1],bytes([d[0]^1])+d[1:]]:
