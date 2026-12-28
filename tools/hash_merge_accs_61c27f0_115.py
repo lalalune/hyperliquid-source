@@ -132,7 +132,7 @@ def merge_accs(acc, secret, start):
     # qword as a single byte. Identity, not membership: a
     # metaclass __eq__ can lie and pass a `type(acc) in
     # (list, tuple)` check for a class that is neither.
-    _require_fields('MASK64', 'SECRET_BYTES', '_exact', '_fold64', 'avalanche')
+    _require_fields('MASK64', 'SECRET_BYTES', '_exact', 'avalanche')
     if (type(acc) is not list and type(acc) is not tuple) or \
             len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
@@ -165,6 +165,9 @@ def merge_accs(acc, secret, start):
     for i in range(4):
         lo = int.from_bytes(secret[16 * i:16 * i + 8], "little")
         hi = int.from_bytes(secret[16 * i + 8:16 * i + 16], "little")
-        result = (result + _fold64(acc[2 * i] ^ lo,
-                                   acc[2 * i + 1] ^ hi)) & MASK64
+        # Pin the lane-pair fold locally: a rebound _fold64 must
+        # not drop the 128-bit product fold from the merge.
+        product = (acc[2 * i] ^ lo) * (acc[2 * i + 1] ^ hi)
+        fold = ((product & MASK64) ^ (product >> 64)) & MASK64
+        result = (result + fold) & MASK64
     return avalanche(result)
