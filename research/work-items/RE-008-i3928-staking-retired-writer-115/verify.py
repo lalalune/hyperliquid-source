@@ -33,7 +33,7 @@ def build(source, flags=FLAGS):
     hits = []
     with tempfile.TemporaryDirectory() as td:
         folder = Path(td)
-        (folder / "enc.rs").write_text(source)
+        (folder / "enc.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *flags, "enc.rs"], cwd=folder, check=True)
         for obj in folder.glob("*.o"):
             with obj.open("rb") as f:
@@ -108,7 +108,7 @@ def verify(rebuild, write=False):
     node = base.Node()
     witnesses = check_node(node)
     print(HERE.name, "Linux x86-64 #115", base.TARGET)
-    source = (HERE / "enc.rs").read_text()
+    source = (HERE / "enc.rs").read_text(encoding="utf-8")
     binary, records = HERE / "body.bin", HERE / "records.json"
     if rebuild:
         print(subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
@@ -148,8 +148,8 @@ def verify(rebuild, write=False):
             print("Rejected", old, "->", new, len(changed), digest(changed))
     if write:
         binary.write_bytes(body)
-        records.write_text(json.dumps(report, indent=2) + "\n")
-    require(binary.read_bytes() == body and json.loads(records.read_text()) == report, "saved evidence")
+        records.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    require(binary.read_bytes() == body and json.loads(records.read_text(encoding="utf-8")) == report, "saved evidence")
 
 
 if __name__ == "__main__":
