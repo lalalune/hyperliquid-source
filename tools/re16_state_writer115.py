@@ -22,6 +22,17 @@ The tool runs the real machine code with the concrete evaluator of tools/re16_st
 stubs that scramble caller-saved registers) and compares each case with the pure-Python models, including the call trace.
 The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -831,8 +842,8 @@ def static_evidence(image):
         fail("extension constant is not rmp")
     info["constants"] = {"extension": {"va": f"{EXT_AT:#x}", "text": "rmp"}, "devnull": DEVNULL.decode(),
                          "text_options_tag": image.read(JSON_TAG_AT, 2).hex(),
-                         "field_names": {f"{a:#x}": image.read(a, ln).hex() for a, ln in NAMES},
-                         "helper_slots": {f"{s:#x}": f"{image.relative[s]:#x}" for s in SLOT.values()},
+                         "field_names": strict_dict_comp(((f"{a:#x}"), (image.read(a, ln).hex())) for a, ln in (NAMES)),
+                         "helper_slots": strict_dict_comp(((f"{s:#x}"), (f"{image.relative[s]:#x}")) for s in (SLOT.values())),
                          "context_template_prefix": image.read(FMT_AT, 8).hex()}
     return info, calls, decoded_all
 
