@@ -167,6 +167,18 @@ def extents(fdes):
                 or type(_exact_field(fde, 'end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    # FDE extents are disjoint qword ranges: an overlapping pair
+    # made find() silently return the inner extent for a shared
+    # address, and report 'no FDE' for an address the outer
+    # extent contains once a narrower later extent has ended, so
+    # the census bound callers to extents no record uniquely
+    # names. Refuse empty, out-of-qword and overlapping extents;
+    # adjacent extents stay valid.
+    previous_end = 0
+    for fde in ordered:
+        if not previous_end <= fde['start'] < fde['end'] <= 1 << 64:
+            raise ValueError('fde extents are not disjoint qword ranges')
+        previous_end = fde['end']
     starts = [f['start'] for f in ordered]
 
     def find(va):
