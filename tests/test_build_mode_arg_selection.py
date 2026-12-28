@@ -220,5 +220,33 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 bm.relocation_addends(bad_data, secs)
 
+
+class PackedFormatTruncationControls(unittest.TestCase):
+    def test_truncated_or_unterminated_refused(self):
+        secs = [{'type': 1, 'address': 0x1000, 'size': 512,
+                 'offset': 0}]
+        valid = bytes([2]) + b'ab' + bytes([0xc0, 0]) + bytes(507)
+        self.assertEqual(len(valid), 512)
+        self.assertEqual(
+            bm.decode_packed_format(valid, secs, 0x1000), 'ab{0}')
+        long_valid = (bytes([0x80, 3, 0]) + b'xyz'
+                      + bytes([0xc0, 0]) + bytes(504))
+        self.assertEqual(len(long_valid), 512)
+        self.assertEqual(
+            bm.decode_packed_format(long_valid, secs, 0x1000),
+            'xyz{0}')
+        truncated = [
+            bytes([1, 65]) * 256,  # no terminator in the window
+            bytes([1, 65]) * 255 + bytes([0x7f, 66]),
+            bytes([1, 65]) * 254 + bytes([0x80, 0xff, 0xff, 66]),
+            bytes([1, 65]) * 255 + bytes([0x80, 5]),
+        ]
+        for data in truncated:
+            self.assertEqual(len(data), 512)
+            with self.assertRaisesRegex(
+                    ValueError, 'packed[ -]format|packed format'):
+                bm.decode_packed_format(data, secs, 0x1000)
+
+
 if __name__ == '__main__':
     unittest.main()
