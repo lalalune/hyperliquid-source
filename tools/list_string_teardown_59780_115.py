@@ -81,6 +81,13 @@ def list_string_teardown(holder):
     """holder: {"nodes": [string field per node, head to tail],
     "buffer": "heap" | "inline", "count": int}.
     Returns the ordered op list."""
+    def _byte_count_pinned(holder):
+        # Local, not the module-level _byte_count: a rebound
+        # helper memset/freed the buffer at a foreign size
+        # instead of count * 8.
+        count = _qword("count", _field(holder, "count"))
+        return (count * 8) & MASK64
+
     # The holder is the exact documented map, as in the sibling
     # list_teardown model: an extra or non-str key is a field
     # nobody modelled, not a spelling to silently ignore. The
@@ -93,7 +100,7 @@ def list_string_teardown(holder):
             type(key) is not str for key in holder):
         raise ValueError("holder is not an exact map")
     _buffer_kind(holder)
-    _byte_count(holder)
+    _byte_count_pinned(holder)
     ops = []
     nodes = _field(holder, "nodes")
     if type(nodes) is not list:
@@ -116,12 +123,12 @@ def list_string_teardown(holder):
         else:
             ops.append((index, op))
         ops.append((index, "free_node", NODE_SIZE))
-    size = _byte_count(holder)
+    size = _byte_count_pinned(holder)
     _buffer_kind(holder)
     ops.append(("memset_buffer", size))
     # 0x5d597ee and 0x5d597f3 reload both fields, even on an inline exit.
     begin = _buffer_kind(holder)
-    release_size = _byte_count(holder)
+    release_size = _byte_count_pinned(holder)
     ops.append(("zero_slots", (0x10, 0x18)))
     if begin == "inline":
         ops.append("return_inline_buffer")
