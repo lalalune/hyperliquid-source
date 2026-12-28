@@ -12,6 +12,17 @@ Standard library only.
 """
 
 
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
+
 import argparse
 import bisect
 import collections
@@ -73,7 +84,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -116,7 +127,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -804,7 +815,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2566,7 +2577,7 @@ def fold_vector(stream, index):
     if word & 1 == 0:
         # make most positions addressable so the loop is exercised past its first item
         recs = [(key % 40 + 1 + 10000 * (key >> 20 & 1), item) for key, item in recs]
-        recs = sorted({key: item for key, item in recs}.items())
+        recs = sorted(strict_dict_comp(((key), (item)) for key, item in (recs)).items())
         rows = [abs(signed(value)) % (1 << 24) for value in rows] + [abs(signed(next(stream))) % (1 << 24) for _ in range(45)]
         recs = [(key, dict(item, v=signed(item["v"]) >> 36 if abs(item["v"]) > (1 << 40) else item["v"])) for key, item in recs]
     if word & 0x1C == 0x1C:
@@ -2716,7 +2727,7 @@ def check_vector(stream, index):
     if stage == 11:
         me[1]["v"] = [MIN64, MIN64 + 1, 1 << 62][next(stream) >> 30 % 3 if False else (next(stream) >> 30) % 3]
     if stage != 3:
-        recs = sorted({k: v for k, v in recs + [me]}.items())
+        recs = sorted(strict_dict_comp(((k), (v)) for k, v in (recs + [me])).items())
     else:
         recs = [(k, v) for k, v in recs if k != key]
     n = (next(stream) >> 30) % 4
@@ -3068,7 +3079,7 @@ def structural_controls(image, world, sample, sites):
 
 
 def decoded_table(image):
-    return {target: decode_range(image, *image.exact_fde(target)) for target in TARGETS}
+    return strict_dict_comp(((target), (decode_range(image, *image.exact_fde(target)))) for target in (TARGETS))
 
 
 def call_rows(table, relative):
@@ -3123,7 +3134,7 @@ def analyse(image, mutate=True):
         totals[family] = (named, vectors)
     seen = set(world.machine.seen)
     table = decoded_table(image)
-    unreached = {target: [row.va for row in table[target] if row.va not in seen and row.op not in ("int3", "nop")] for target in TARGETS}
+    unreached = strict_dict_comp(((target), ([row.va for row in table[target] if row.va not in seen and row.op not in ("int3", "nop")])) for target in (TARGETS))
     samples = mutation_samples()
     variants = []
     for family, names in VARIANTS.items():
@@ -3168,10 +3179,10 @@ def render(result):
     detected = variants_detected + structural_detected + killed
     summary = {
         "binary": "artifacts/node/115/hl-node", "sha256": SHA256,
-        "functions": {NAMES[t]: {"address": "%#x" % t, "bytes": sum(row.size for row in table[t]), "instructions": len(table[t]),
-                                 "unreached_rows": ["%#x" % va for va in result["unreached"][t]]} for t in TARGETS},
+        "functions": strict_dict_comp(((NAMES[t]), ({"address": "%#x" % t, "bytes": sum(row.size for row in table[t]), "instructions": len(table[t]),
+                                 "unreached_rows": ["%#x" % va for va in result["unreached"][t]]})) for t in (TARGETS)),
         "cases": {family: {"named": named, "vectors": vectors} for family, (named, vectors) in sorted(result["totals"].items())},
-        "outcome_kinds": {"%s:%s" % key: value for key, value in sorted(result["tally"].items())},
+        "outcome_kinds": strict_dict_comp((("%s:%s" % key), (value)) for key, value in (sorted(result["tally"].items()))),
         "model_variants": len(result["variants"]), "structural_controls": len(result["structural"]),
     }
     if mutations:
