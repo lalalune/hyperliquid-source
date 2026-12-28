@@ -98,7 +98,7 @@ def load_text_section(elf_path: Path):
 def load_fde_map():
     fdes = {}
     if FDE_TSV.is_file():
-        for ln in FDE_TSV.read_text().splitlines()[1:]:
+        for ln in FDE_TSV.read_text(encoding="utf-8").splitlines()[1:]:
             cols = ln.split("\t")
             if len(cols) >= 2:
                 try:
