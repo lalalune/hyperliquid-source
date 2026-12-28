@@ -87,31 +87,33 @@ def leaf_b(arg):
 
 def getter_a(outer, out):
     """Getter 0x5eeb400: *out = sign_extend(leaf_a(member + 0x8f0))."""
+    # Validate the store target before reading the source fields:
+    # ``out`` is the documented one-element list, not any object
+    # accepting [0] = x (a dict would silently take the store at
+    # key 0). Checking it only after the leaf read masked this
+    # refusal behind a missing-field KeyError from the source.
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
     _exact_shape(outer, dict, "outer", {"field788"})
     member = _exact_shape(outer["field788"], dict, "member",
                           {"field8f0"})
     result = leaf_a(member["field8f0"])
-    # Validate the store target before mutating it: ``out`` is the
-    # documented one-element list, not any object accepting [0] = x
-    # (a dict would silently take the store at key 0).
-    _exact_shape(out, list, "out")
-    if len(out) != 1:
-        raise ValueError("out must be a one-element list")
     out[0] = result
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb430: *out = sign_extend(leaf_b(member + 0x8f0))."""
+    # Validate the store target before reading the source fields
+    # (see getter_a): a dict/empty/multi-element ``out`` must refuse
+    # as such, not be masked by a missing-field KeyError.
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
     _exact_shape(outer, dict, "outer", {"field788"})
     member = _exact_shape(outer["field788"], dict, "member",
                           {"field8f0"})
     result = leaf_b(member["field8f0"])
-    # Validate the store target before mutating it: ``out`` is the
-    # documented one-element list, not any object accepting [0] = x
-    # (a dict would silently take the store at key 0).
-    _exact_shape(out, list, "out")
-    if len(out) != 1:
-        raise ValueError("out must be a one-element list")
     out[0] = result
     return 1
