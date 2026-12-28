@@ -93,7 +93,7 @@ def static():
 
 def compile_tests(folder,source,opt):
     folder.mkdir(parents=True,exist_ok=True)
-    dest=folder/SOURCE;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(source)
+    dest=folder/SOURCE;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(source, encoding="utf-8")
     cases=folder/'research/work-items'/HERE.name/'cases.rs';cases.parent.mkdir(parents=True,exist_ok=True)
     cases.write_bytes((HERE/'cases.rs').read_bytes())
     executable=folder/'cases'
@@ -105,13 +105,13 @@ def main():
     OUT.mkdir(parents=True,exist_ok=True)
     observations,raw=static()
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(observations,indent=2)+'\n')
-        (HERE/'original.txt').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(observations,indent=2)+'\n', encoding="utf-8")
+        (HERE/'original.txt').write_text(raw, encoding="utf-8")
     else:
-        assert observations==json.loads((HERE/'observations.json').read_text())
-        assert raw==(HERE/'original.txt').read_text()
-    source=(ROOT/SOURCE).read_text()
-    expected=json.loads((HERE/'inputs.json').read_text())
+        assert observations==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
+        assert raw==(HERE/'original.txt').read_text(encoding="utf-8")
+    source=(ROOT/SOURCE).read_text(encoding="utf-8")
+    expected=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
     assert sha(source.encode())==expected['source_sha256']
     assert sha((HERE/'cases.rs').read_bytes())==expected['cases_sha256']
     logs=[]
@@ -130,11 +130,11 @@ def main():
         rc,log=compile_tests(OUT/name,source.replace(old,new),3)
         assert rc!=0,(name,log);rejected.append(name)
         logs.append(f'mutation={name}\n'+ '\n'.join(l for l in log.splitlines() if 'test result:' in l)+'\n')
-    (OUT/'checks.log').write_text('\n'.join(logs))
+    (OUT/'checks.log').write_text('\n'.join(logs), encoding="utf-8")
     result={'tests':4,'traversed_entries_per_build':3042,'build_modes':[0,3],
       'rejected_source_mutations':rejected,'static_bytes_authenticated':693,'target_executed':False,
       'rustc':subprocess.check_output(['rustc','+1.95.0','-Vv'],text=True),'capstone':capstone.__version__}
     print(json.dumps(result,indent=2))
-    if '--record' in sys.argv:(HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-    else:assert result==json.loads((HERE/'results.json').read_text())
+    if '--record' in sys.argv:(HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else:assert result==json.loads((HERE/'results.json').read_text(encoding="utf-8"))
 if __name__=='__main__':main()
