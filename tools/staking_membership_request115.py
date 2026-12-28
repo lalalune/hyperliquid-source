@@ -21,6 +21,31 @@ import multiprocessing
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2410,14 +2435,14 @@ def render(result, image):
     slots = []
     for slot, role in ((LOOKUP_SLOT, "membership lookup"), (SINK_SLOT, "request sink"), (UNWRAP_SLOT, "expect failure")):
         target = image.relative().get(slot)
-        slots.append((hex(slot), role, "-" if target is None else hex(target), "-" if target is None else image.fde(target)[1] - image.fde(target)[0]))
+        slots.append((_hex_strict(slot), role, "-" if target is None else _hex_strict(target), "-" if target is None else image.fde(target)[1] - image.fde(target)[0]))
     tsv("slots.tsv", ("slot", "role", "relative_target", "target_size"), slots)
     rows = []
     for slot, role in ((LOOKUP_SLOT, "membership lookup"), (SINK_SLOT, "request sink")):
         for site, start, size in callers(image, slot):
-            rows.append((hex(slot), role, hex(site), hex(start), size, "packet" if start in [e for _, e in BODIES] else "-"))
+            rows.append((_hex_strict(slot), role, _hex_strict(site), _hex_strict(start), size, "packet" if start in [e for _, e in BODIES] else "-"))
     for target, site, start, size in entry_callers(image):
-        rows.append((hex(target), "request builder entry", hex(site), hex(start), size, "-"))
+        rows.append((_hex_strict(target), "request builder entry", _hex_strict(site), _hex_strict(start), size, "-"))
     tsv("callers.tsv", ("slot_or_entry", "role", "call_site", "caller_start", "caller_size", "in_this_packet"), rows)
     tsv("groups.tsv", ("body", "outcome", "cases"), [(b, o, n) for (b, o), n in sorted(result["groups"].items())])
     tsv("scenarios.tsv", ("index", "body", "situation", "outer", "snapshots", "outcome", "log_items"), result["scenarios"])
