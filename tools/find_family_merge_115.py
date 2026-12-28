@@ -1,3 +1,21 @@
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 
 # --- Pinned addresses (node #115) -------------------------------------
@@ -2414,8 +2432,8 @@ def stod_parse(text):
     # zero or an inexact subnormal, and std::stod throws for that
     # too; a zero mantissa ("0e-400") is exact and does not.
     if value < 2.2250738585072014e-308:
-        mantissa, _, exp = (hexa[2:].lower().partition("p") if hexa
-                            else dec.lower().partition("e"))
+        mantissa, _, exp = (_lower_strict(hexa[2:]).partition("p") if hexa
+                            else _lower_strict(dec).partition("e"))
         if mantissa.strip("0."):
             exact = False
             if value:
