@@ -26,6 +26,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2016,7 +2041,7 @@ def model(c, lay, mut=frozenset()):
             return reject(2)
     calls.append(("avail", "ctx", key))
     if amount < 0 and "neg-no-panic" not in mut:
-        return done("panic:" + ":".join(hex(x) for x in (lay.panic["negative-amount"], lay.fmt[0], lay.fmt[1],
+        return done("panic:" + ":".join(_hex_strict(x) for x in (lay.panic["negative-amount"], lay.fmt[0], lay.fmt[1],
                                                          lay.fmt[2])))
     if (c["avail"] < amount) if "avail-le" not in mut else (c["avail"] <= amount):
         if "log-skip" not in mut:
@@ -2042,7 +2067,7 @@ def model(c, lay, mut=frozenset()):
                   ("ctx", c["w1"], c["w2"])))
     rec = find(key if "entry-by-leader" not in mut else leader)
     if rec is None:
-        return done("panic:" + hex(lay.panic["entry-missing-unwrap"]))
+        return done("panic:" + _hex_strict(lay.panic["entry-missing-unwrap"]))
     new = bytearray(rec)
     uu = u(rec, 8, 8) + amount
     if uu >> 64:
