@@ -535,7 +535,7 @@ def checked_operand(data, secs, label, va, expected, at, width):
 def tsv(headers, rows):
     _exact_tsv(headers, rows)
     buf = io.StringIO(newline='')
-    writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(buf, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(headers)
     writer.writerows(rows)
     return buf.getvalue().encode('ascii')
