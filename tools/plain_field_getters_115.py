@@ -42,7 +42,12 @@ def _exact(value, name="field"):
 
 
 def _u64(value):
-    # The getters load one qword: read it at 64-bit width.
+    # The getters load one qword: read it at 64-bit width. A
+    # rebound/deleted MASK64 is not that width (MASK64=0 stored
+    # zero for every qword field), so refuse it instead.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("qword mask constant is not the qword mask")
     return _exact(value) & MASK64
 
 
