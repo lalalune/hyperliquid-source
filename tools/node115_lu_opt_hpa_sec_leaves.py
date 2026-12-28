@@ -1589,7 +1589,7 @@ def main():
                                 "neighbour records.json")
             collect_ranges(rec_p, priors)
         except Exception:
-            pass
+            raise
     print("prior claimed ranges collected: %d (from %d packet dirs)"
           % (len(priors), len(seen_dirs)))
     mine = [(e["start"], e["end"]) for e in records["exhibits"]]
