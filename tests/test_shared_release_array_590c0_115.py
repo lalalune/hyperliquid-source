@@ -220,3 +220,24 @@ def test_zero_control_qword():
         pass
     else:
         raise AssertionError("non-zero int control not refused")
+
+
+def test_buffer_smaller_than_element_range_refused():
+    # Two 0x40-byte elements need a 0x80-byte holder allocation;
+    # a smaller capacity end sits inside the element range.
+    for buffer in (0, 0x3F, 0x40, 0x7F):
+        first, second = Control(2, 2), Control(1, 1)
+        holder = _holder([_elem(first, ("short",)),
+                          _elem(second, ("heap", 3))], buffer)
+        try:
+            release_array(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("truncated buffer accepted")
+        assert (first.use, second.use) == (2, 1)
+        assert not second.disposed
+    first, second = Control(2, 2), Control(1, 1)
+    ops = release_array(_holder([_elem(first, ("short",)),
+                                 _elem(second, ("heap", 3))], 0x80))
+    assert ops[-1] == ("free_buffer", 0x80), ops
