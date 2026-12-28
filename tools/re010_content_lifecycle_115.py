@@ -1855,7 +1855,7 @@ def hx(v):
 
 def main():
     sys.setrecursionlimit(30000)
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     s = generate(a.out)
