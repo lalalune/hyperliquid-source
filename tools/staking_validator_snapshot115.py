@@ -345,6 +345,39 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0xDF == 0xD2 and window[pos + 1] in (0x7E, 0xFE) and window[pos + 2] == 0x08 and window[pos + 3] == 0x29 and window[pos + 4] >> 6 == 3:
+        # AVX512BW/VL VPMOVB2M/VPMOVW2M,
+        # unmasked EVEX.128.66.0F38 29 /r
+        # (W=0 byte, W=1 word; pp=66,
+        # m-mmmm=0F38, EVEX.vvvv=1111,
+        # EVEX.V'=1): dest k register is
+        # the ModRM reg field (EVEX.R and
+        # EVEX.R' must both be 1, else
+        # #UD, so dest stays k0-k7),
+        # source xmm is the ModRM r/m
+        # field, register only (memory
+        # r/m is #UD), EVEX.B inverted
+        # extends it to xmm8-15.  EVEX.X
+        # must be 1: X=0 would name
+        # xmm16-31, unmodelled here.
+        # Only the 128-bit unmasked form:
+        # L'L != 00 (ymm/zmm, valid but
+        # unmodelled), writemask aaa != 0,
+        # z, EVEX.b, pp other than 66,
+        # m-mmmm other than 0F38,
+        # EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, another opcode
+        # (28 is VPMOVM2B/W, 39 is
+        # VPMOVD2M/Q2M), a legacy prefix
+        # or REX before EVEX, and the VEX
+        # form are all rejected (native
+        # #UD except L'L, X=0 and the
+        # other-opcode forms).
+        op = "vpmovw2m" if window[pos + 1] & 0x80 else "vpmovb2m"
+        vex_b = 0 if window[pos] & 0x20 else 8
+        mod_rm = window[pos + 4]
+        pos += 5
+        return finish(op, ("k", (mod_rm >> 3) & 7), ("x", (mod_rm & 7) | vex_b), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1525,27 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovb2m", "vpmovw2m"):
+            # AVX512BW/VL VPMOVB2M/VPMOVW2M
+            # (EVEX.128.66.0F38 29): dest k
+            # (row.a) gets the sign bit of
+            # each byte (16 bits) or word
+            # (8 bits) of source xmm
+            # (row.b), bit i from element i;
+            # bits above the count are zero
+            # (no merging of old dest).
+            # Machine carries self.k[0..7]
+            # (added if absent).
+            # Native-verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = 8 if op == "vpmovb2m" else 16
+            value = self.xmm[row.b[1]]
+            result = 0
+            for i in range(128 // bits):
+                if (value >> (i * bits + bits - 1)) & 1:
+                    result |= 1 << i
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
