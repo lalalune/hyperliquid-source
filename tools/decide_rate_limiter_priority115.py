@@ -211,7 +211,8 @@ def gen_cases():
     edge_pairs.append((0xFFFFFFFF, 0xFFFFFFFF))
     edge_pairs.append((0x80000000, 4))
     edge_pairs.append((4, 0x80000000))
-    assert len(edge_pairs) == 100, len(edge_pairs)
+    if not (len(edge_pairs) == 100):
+        raise AssertionError(len(edge_pairs))
     for i, (f, o) in enumerate(edge_pairs):
         rows.append(("edge", f"edge-{len(rows) - 100:04d}",
                      {"case_id": f"edge-{len(rows) - 100:04d}",
@@ -229,7 +230,8 @@ def gen_cases():
                       "file_priority": f, "op_priority": o}
             rows.append(("bindings", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 300, len(rows)
+    if not (len(rows) == 300):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -253,7 +255,8 @@ def verify_cases(path=CASES):
     mismatches = []
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t"), header
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError(header)
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
