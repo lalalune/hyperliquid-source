@@ -41,6 +41,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -240,13 +265,13 @@ def bind(data, fdes):
         census[disp] = [v for v in disp32_operands(data, disp) if frame(v) in owners]
     found = set(census[0x208]) | set(census[0x218])
     if found != NAMED_BY_5952 | set(SITES):
-        raise ValueError('census changed: %s' % sorted(hex(v) for v in found ^ (NAMED_BY_5952 | set(SITES))))
+        raise ValueError('census changed: %s' % sorted(_hex_strict(v) for v in found ^ (NAMED_BY_5952 | set(SITES))))
 
     table = []
     for modrm in sorted(SITES):
         shape, insn = SITES[modrm]
         disp = 0x208 if modrm in census[0x208] else 0x218
-        table.append([hex(modrm), hex(frame(modrm)), hex(disp), shape, hex(insn)])
+        table.append([_hex_strict(modrm), _hex_strict(frame(modrm)), _hex_strict(disp), shape, _hex_strict(insn)])
     counts = {s: sum(1 for v in SITES.values() if v[0] == s) for s in sorted(SHAPES)}
     return {
         'target': RELATIVE,
@@ -257,7 +282,7 @@ def bind(data, fdes):
             'owner_functions': len(owners),
             'plus_0x208': len(census[0x208]),
             'plus_0x218': len(census[0x218]),
-            'named_by_5952': sorted(hex(v) for v in NAMED_BY_5952),
+            'named_by_5952': sorted(_hex_strict(v) for v in NAMED_BY_5952),
             'classified_here': len(SITES),
         },
         'shapes': {s: (SHAPES[s] % NAME[1].decode() if s == 'A' else SHAPES[s]) for s in sorted(SHAPES)},
