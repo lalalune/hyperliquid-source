@@ -11,7 +11,7 @@ probe = root/'probe'
 if not probe.exists():
     shutil.copytree(BASE,probe,ignore=shutil.ignore_patterns('target'))
 app = probe/'app/src/main.rs'
-src = (BASE/'app/src/main.rs').read_text() + '''
+src = (BASE/'app/src/main.rs').read_text(encoding="utf-8") + '''
 #[derive(Serialize)]
 pub struct DayHistory { s: u64, r: f64, i: u64, a: bool }
 '''
@@ -21,7 +21,7 @@ for variant,key,k,v in [('key','ow','std::num::NonZeroI32','u64'),('narrow','wo'
                         ('history','h','std::num::NonZeroI32','DayHistory'),
                         ('history_key','x','std::num::NonZeroI32','DayHistory'),
                         ('base','wo','std::num::NonZeroI32','u64')]:
-    app.write_text(src.replace(old,f'{key}: L1Map<{k}, {v}>'))
+    app.write_text(src.replace(old,f'{key}: L1Map<{k}, {v}>'), encoding="utf-8")
     subprocess.run(['cargo','+1.95.0','build','--locked','--offline','--release','-j4','--target-dir',
                     root/'target','--manifest-path',probe/'Cargo.toml'],
                    env=dict(os.environ,RUSTFLAGS='-Csave-temps'),check=True)
