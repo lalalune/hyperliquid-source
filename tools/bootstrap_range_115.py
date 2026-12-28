@@ -41,6 +41,11 @@ def put(m,a,v):
  # Same exact spellings as qword(): bool/subclass values wrote a
  # qword no exact input named, into whatever object was passed.
  if type(m) is not Machine or type(a) is not int:raise ValueError('bootstrap115 put target')
+ # put() seeds only the two pinned words in the LOW window;
+ # unchecked, any address (including a negative one wrapping
+ # the bytearray) took the qword, bypassing Machine.bounds and
+ # its role windows entirely.
+ if not (LOW<=a and a+8<=LOW+16):raise ValueError('bootstrap115 put target')
  for j,b in enumerate(qword(v).to_bytes(8,'little')):m.mem[a+j]=b
 def qword(value):
  if type(value) is not int:raise ValueError('bootstrap115 qword input')
