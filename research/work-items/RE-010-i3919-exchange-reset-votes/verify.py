@@ -160,8 +160,8 @@ def main(save):
     for name, data in [("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex())]:
         path = HERE / name
         if save:
-            path.write_text(data + "\n")
-        require(path.read_text() == data + "\n", "archive " + name)
+            path.write_text(data + "\n", encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == data + "\n", "archive " + name)
 
 
 if __name__ == "__main__":
