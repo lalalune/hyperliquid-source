@@ -17,7 +17,7 @@ import struct
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CONF = json.loads((HERE / "packet.json").read_text())
+CONF = json.loads((HERE / "packet.json").read_text(encoding="utf-8"))
 WINDOW_PREFIX = CONF["window_prefix"]
 _spec = importlib.util.spec_from_file_location("p01_match", HERE.parent / CONF["matcher"])
 match = importlib.util.module_from_spec(_spec)
