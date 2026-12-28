@@ -48,11 +48,12 @@ def probe_passes(hash32, count, words, rounds):
     """
     if type(hash32) is not int:
         raise ValueError("hash32 must be an integer")
-    hash32 &= MASK32  # the hash is a dword read
-    if type(count) is not int or count < 0:
-        raise ValueError("count must be a non-negative integer")
-    if type(rounds) is not int or rounds < 0:
-        raise ValueError("rounds must be a non-negative integer")
+    if not 0 <= hash32 <= MASK32:
+        raise ValueError("hash32 must be an integer in native width")
+    if type(count) is not int or not 0 <= count <= MASK32:
+        raise ValueError("count must be a non-negative integer in native width")
+    if type(rounds) is not int or not 0 <= rounds <= MASK32:
+        raise ValueError("rounds must be a non-negative integer in native width")
     # A list/tuple/dict subclass spells the probed words through
     # its own __getitem__ (and skips the exact-shape missing-word
     # refusals below), so a stored failing/missing word can probe
@@ -95,10 +96,15 @@ def batch_flag(options35, host_a60):
     # test %al,%al decides; the fallback is movzbl 0xa60(%rax),
     # test %al,%al, setne -0x561 at 0x5f0e228..0x5f0e231. Only
     # the low byte of either field participates.
-    options35 = _exact(options35, "options byte") & 0xFF
+    options35 = _exact(options35, "options byte")
+    if not 0 <= options35 <= 0xFF:
+        raise ValueError("options byte must be an exact byte")
     if options35:
         return options35
-    return 1 if _exact(host_a60, "host byte") & 0xFF else 0
+    host_a60 = _exact(host_a60, "host byte")
+    if not 0 <= host_a60 <= 0xFF:
+        raise ValueError("host byte must be an exact byte")
+    return 1 if host_a60 else 0
 
 
 def collect_direct(c58_present, host30):
@@ -151,8 +157,10 @@ def pair_address(pairs, index):
 
 def max_update(old, new):
     """Entry +0x68 max-update: the new value wins only when larger."""
-    old = _exact(old, "old value") & MASK64
-    new = _exact(new, "new value") & MASK64
+    old = _exact(old, "old value")
+    new = _exact(new, "new value")
+    if not 0 <= old <= MASK64 or not 0 <= new <= MASK64:
+        raise ValueError("max value must be an exact qword")
     return new if new > old else old
 
 
@@ -161,9 +169,13 @@ def driver_outcome(result_byte, flag_byte):
     when only the flag byte is set, else 'next'."""
     # cmpb $0x0,-0x522(%rbp) / -0x521(%rbp) at
     # 0x5f0dd91/0x5f0dd9e: both outcomes test single bytes.
-    if _exact(result_byte, "result byte") & 0xFF:
+    result_byte = _exact(result_byte, "result byte")
+    flag_byte = _exact(flag_byte, "flag byte")
+    if not 0 <= result_byte <= 0xFF or not 0 <= flag_byte <= 0xFF:
+        raise ValueError("driver byte must be an exact byte")
+    if result_byte:
         return "sweep"
-    if _exact(flag_byte, "flag byte") & 0xFF:
+    if flag_byte:
         return "status6"
     return "next"
 
