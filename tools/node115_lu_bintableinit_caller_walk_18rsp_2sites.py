@@ -14,6 +14,61 @@ import re
 import struct
 import subprocess
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -314,7 +369,7 @@ def _strict_tuples(lines):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
             addr = _va(int(cont.group(1), 16), "continuation address")
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_strip_strict(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -352,7 +407,7 @@ def operands_of(line):
     parsed = parse_line(line)
     if parsed is None:
         raise ValueError("not an instruction line: %r" % (line,))
-    return parsed[2].split(" #", 1)[0].strip()
+    return _strip_strict(parsed[2].split(" #", 1)[0])
 
 
 def _elf_span(data, sec, what):
@@ -494,7 +549,7 @@ def num(v):
     if type(v) is int:
         return _int(v, "range bound", 0, _U64)
     if type(v) is str:
-        text = v.strip()
+        text = _strip_strict(v)
         if re.fullmatch(r"0x[0-9a-fA-F]+", text) \
                 or re.fullmatch(r"[0-9a-fA-F]+", text):
             return _int(int(text, 16), "range bound", 0, _U64)
@@ -796,7 +851,7 @@ def main(argv=()):
     try:
         gp = subprocess.run(["git", "rev-parse", "HEAD"], cwd=_path(ROOT),
                             capture_output=True, text=True)
-        head = gp.stdout.strip()
+        head = _strip_strict(gp.stdout)
         if gp.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head):
             ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", EXPECTED_BASE, head],
                                       cwd=ROOT, capture_output=True)
