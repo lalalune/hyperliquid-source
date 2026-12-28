@@ -58,6 +58,18 @@ def _exact_byte(value, name):
     return value
 
 
+def _user_key(internal_key, name):
+    # Slot [11] strips the 8-byte internal-key trailer: a key
+    # shorter than the trailer has no user key, and slicing it
+    # silently spelled b"" (a str/list key even returned a
+    # str/list slice) instead of refusing like every other
+    # malformed spelling in this model.
+    if type(internal_key) is not bytes or len(internal_key) < 8:
+        raise ValueError(
+            f"{name} must be exact bytes carrying the 8-byte trailer")
+    return internal_key[:-8]
+
+
 class IterBoundCheck(IntEnum):
     kUnknown = 0
     kOutOfBound = 1
@@ -160,7 +172,8 @@ class InternalIteratorBase:
 
     # --- tail slots (base defaults, 0x5df7650 etc.) ---
     def user_key(self):
-        return self.key()[:-8]
+        _require_fields('_user_key')
+        return _user_key(self.key(), "internal key")
 
     def prepare_value(self):
         return True
@@ -443,8 +456,8 @@ class BlockBasedTableIterator(InternalIteratorBase):
             # ExtractUserKey(index_iter_->value().first_internal_key):
             # first_internal_key is the value's (ptr, len) with the
             # 8-byte trailer stripped.
-            return first[:-8]
-        return self.block_iter.key()[:-8]
+            return _user_key(first, "first internal key")
+        return _user_key(self.block_iter.key(), "internal key")
 
     def prepare_value(self):
         if self.is_at_first_key_from_index:
