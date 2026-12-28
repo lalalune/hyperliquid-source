@@ -56,7 +56,7 @@ def main():
             data = pinned(args.archives/(name+".crate"),h)
             with tarfile.open(fileobj=io.BytesIO(data),mode="r:gz") as ar:
                 ar.extractall(work,filter="data")
-            crate = tomllib.loads((work/name/"Cargo.toml").read_text())["package"]
+            crate = tomllib.loads((work/name/"Cargo.toml").read_text(encoding="utf-8"))["package"]
             assert (crate["name"],crate["version"]) == ("ruint",version)
         (work/"encode.rs").write_bytes(src)
         capture = work/"capture.py"
@@ -78,7 +78,7 @@ def main():
                                objects={p.name:digest(p.read_bytes()) for p in paths},
                                linked_sha256=digest((work/"target/release/encode").read_bytes()))
             print(tag,version,eip,len(paths),inputs[tag]["linked_sha256"])
-    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n")
+    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
