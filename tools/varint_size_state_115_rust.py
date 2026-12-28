@@ -42,6 +42,7 @@ def build(rustc, output):
     freeze = json.loads((PACKET / 'FREEZE.json').read_text())
     need(not freeze['new115_source_exists'], 'expected pre115source freeze')
     current = json.loads((replay / 'FREEZE.json').read_text())
+    need(type(current) is dict and set(current) == set(freeze), 'freeze differs: keys')
     for field in freeze:
         if field != 'new115_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
