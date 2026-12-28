@@ -101,6 +101,8 @@ def scan_calls(data):
 def rule(capacity, base, start, count):
     """Raw unsigned-word result; memory validity and collection semantics unproved."""
     mask = (1 << 64) - 1
+    if not all(type(x) is int for x in (capacity, base, start, count)):
+        raise ValueError('expected four exact unsigned-word integers')
     capacity, base, start, count = (x & mask for x in (capacity, base, start, count))
     if count == 0:
         a = b = c = 0
