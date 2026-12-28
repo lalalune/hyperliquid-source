@@ -191,8 +191,9 @@ def histogram_line(name, data):
     if type(data) is not dict or any(
             type(key) is not str for key in data) or not (
             set(data) <= {"p50", "p95", "p99", "average", "stddev",
-                          "p100", "count", "sum", "min"}):
-        raise ValueError("histogram data carries undocumented keys")
+                          "p100", "count", "sum", "min"}) or not (
+            {"p50", "p95", "p99", "p100", "count", "sum"} <= set(data)):
+        raise ValueError("histogram data carries undocumented or missing printed keys")
     # 0x607092f..0x6070971 passes const char* to __snprintf_chk("%s ..."),
     # so %s stops at the first NUL byte before the 0xc7 length gate.
     line = "%s P50 : %s P95 : %s P99 : %s P100 : %s COUNT : %d SUM : %d\n" % (
