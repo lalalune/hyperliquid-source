@@ -42,9 +42,13 @@ def _field(payload, name):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError on the term reads below.
-    if name not in payload.__dict__:
-        raise ValueError("payload is missing field %r" % name)
-    return payload.__dict__[name]
+    # Only an exact str key is the stored field: membership
+    # plus subscript also found a str-subclass key hash-equal
+    # to slot_a50/slot_a58/direct, summing a term nobody stored.
+    for key in payload.__dict__:
+        if type(key) is str and key == name:
+            return payload.__dict__[key]
+    raise ValueError("payload is missing field %r" % name)
 
 
 def element_terms(payload):
