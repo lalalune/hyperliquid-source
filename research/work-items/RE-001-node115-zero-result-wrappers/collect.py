@@ -126,8 +126,8 @@ def main():
  exports['records.json']=json.dumps(rec,indent=2)+'\n'
  if args.output:
   need(not args.output.exists(),'fresh output directory required');args.output.mkdir(parents=True)
-  for name,text in exports.items():(args.output/name).write_text(text)
+  for name,text in exports.items():(args.output/name).write_text(text, encoding="utf-8")
  else:
-  for name,text in exports.items():need((HERE/name).read_text()==text,'exact retained export '+name)
+  for name,text in exports.items():need((HERE/name).read_text(encoding="utf-8")==text,'exact retained export '+name)
  print(json.dumps({'packet':CONFIG['packet'],'owners':len(selected),'bytes':sum(r['bytes'] for r in selected),'instruction_rows':sum(r['instruction_rows'] for r in selected),'below_hash_controls':len(controls),'identity_controls':len(identity),'outputs':len(exports),'result':'PASS'},sort_keys=True))
 if __name__=='__main__':main()
