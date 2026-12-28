@@ -127,6 +127,17 @@ on this VM; the target binary is never executed; the ZSTD engine
 calls go to the system libzstd, not to the target binary.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import ctypes
 import ctypes.util
 import hashlib
@@ -770,7 +781,7 @@ def _bindings_checks():
     census = json.load(open(
         ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
         / "census.json"))["records"]
-    by_start = {r["start"]: r for r in census}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (census))
     packet_census = json.load(open(PACKET / "census.json"))
     callers = {}
     for row in open(PACKET / "callers.tsv").read().splitlines()[1:]:
@@ -1147,9 +1158,7 @@ def _replay_binding(case):
                     "caller-jumps", "caller-lea", "bytes-window",
                     "fde-first4", "fde-last4", "reloc-target"):
         if _BINDING_LOOKUP is None:
-            _BINDING_LOOKUP = {
-                c["scenario"] + "|" + c["param"]: c["expected"]
-                for c in _bindings_checks()}
+            _BINDING_LOOKUP = strict_dict_comp(((c["scenario"] + "|" + c["param"]), (c["expected"])) for c in (_bindings_checks()))
         got = _BINDING_LOOKUP.get(scenario + "|" + param)
         assert got == expected, (case["id"], scenario, param, got, expected)
         return expected
