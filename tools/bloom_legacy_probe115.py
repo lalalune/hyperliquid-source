@@ -320,6 +320,11 @@ def single_may_match(data, num_probes, num_lines, log2_line, key, mut=()):
 
 def multi_may_match(data, num_probes, num_lines, log2_line, keys, mut=()):
     """Model of 0x612d7b0 over a batch of up to 32 keys."""
+    # The native batch arrays hold MAX_BATCH hashes/lines; a longer
+    # (or empty) batch has no native counterpart and must refuse
+    # instead of fabricating results past the stack cap.
+    if type(keys) not in (list, tuple) or not 1 <= len(keys) <= MAX_BATCH:
+        raise ValueError("keys must be an exact list/tuple of 1..MAX_BATCH keys")
     hashes = [hash32(k) for k in keys]
     out = []
     for i, h in enumerate(hashes):
