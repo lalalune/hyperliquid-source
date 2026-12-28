@@ -88,6 +88,7 @@ class Object:
         self.array = array
         self.member = member
         self.array_deleted = False
+        self.destroyed = False
         self.freed = False
         self.freed_size = None
 
@@ -116,9 +117,13 @@ def destroy(obj, events, member_destroy):
         raise ValueError("events is not an exact list")
     if not callable(member_destroy):
         raise ValueError("member_destroy is not callable")
+    destroyed = _field(obj, "destroyed")
+    if type(destroyed) is not bool or destroyed:
+        raise ValueError("object is already destroyed")
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(member, events)
+    obj.destroyed = True
     if not null_array:
         events.append(("delete_array", ARRAY_OFFSET))
         obj.array_deleted = True
