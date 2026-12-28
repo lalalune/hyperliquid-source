@@ -14,6 +14,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -89,21 +108,21 @@ class Decoder:
             if i != 4:
                 index = i
             if bs == 5 and mod == 0:
-                disp = struct.unpack_from('<i', c, pos)[0]
+                disp = _unpack_from_strict('<i', c, pos)[0]
                 pos += 4
             else:
                 base = bs | ((rex & 1) << 3)
         elif rm == 5 and mod == 0:
-            disp = struct.unpack_from('<i', c, pos)[0]
+            disp = _unpack_from_strict('<i', c, pos)[0]
             pos += 4
             return pos, reg, ('rip', size, disp), mod
         else:
             base = rm | ((rex & 1) << 3)
         if mod == 1:
-            disp = struct.unpack_from('<b', c, pos)[0]
+            disp = _unpack_from_strict('<b', c, pos)[0]
             pos += 1
         elif mod == 2:
-            disp = struct.unpack_from('<i', c, pos)[0]
+            disp = _unpack_from_strict('<i', c, pos)[0]
             pos += 4
         return pos, reg, ('m', size, base, index, scale, disp), mod
 
@@ -175,10 +194,10 @@ class Decoder:
                 imm = c[pos]
                 pos += 1
             elif size == 2:
-                imm = struct.unpack_from('<H', c, pos)[0]
+                imm = _unpack_from_strict('<H', c, pos)[0]
                 pos += 2
             else:
-                imm = struct.unpack_from('<i', c, pos)[0] & (MASK if size == 8 else 0xffffffff)
+                imm = _unpack_from_strict('<i', c, pos)[0] & (MASK if size == 8 else 0xffffffff)
                 pos += 4
             return done('mov', [rm, ('i', imm)], pos)
         if 0xb0 <= op <= 0xb7:
@@ -186,12 +205,12 @@ class Decoder:
             return done('mov', [reg8(r, 1), ('i', c[pos])], pos + 1)
         if 0xb8 <= op <= 0xbf and rex & 8:
             r = (op & 7) | ((rex & 1) << 3)
-            return done('mov', [('r', r, 8), ('i', struct.unpack_from('<Q', c, pos)[0])], pos + 8)
+            return done('mov', [('r', r, 8), ('i', _unpack_from_strict('<Q', c, pos)[0])], pos + 8)
         if 0xb8 <= op <= 0xbf:
             r = (op & 7) | ((rex & 1) << 3)
             if opsz == 2:
-                return done('mov', [('r', r, 2), ('i', struct.unpack_from('<H', c, pos)[0])], pos + 2)
-            return done('mov', [('r', r, 4), ('i', struct.unpack_from('<I', c, pos)[0])], pos + 4)
+                return done('mov', [('r', r, 2), ('i', _unpack_from_strict('<H', c, pos)[0])], pos + 2)
+            return done('mov', [('r', r, 4), ('i', _unpack_from_strict('<I', c, pos)[0])], pos + 4)
         if op in (0xa8, 0xa9) or op < 0x40 and op & 7 in (4, 5):
             size = 1 if op in (0xa8,) or op & 7 == 4 else opsz
             mn = 'test' if op in (0xa8, 0xa9) else \
@@ -199,9 +218,9 @@ class Decoder:
             if size == 1:
                 return done(mn, [('r', 0, 1), ('i', c[pos])], pos + 1)
             if size == 2:
-                imm = struct.unpack_from('<H', c, pos)[0]
+                imm = _unpack_from_strict('<H', c, pos)[0]
                 return done(mn, [('r', 0, 2), ('i', imm)], pos + 2)
-            imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
+            imm = _unpack_from_strict('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
             return done(mn, [('r', 0, size), ('i', imm)], pos + 4)
         if op in (0x86, 0x87):
             size = 1 if op == 0x86 else opsz
@@ -215,12 +234,12 @@ class Decoder:
         if op in (0x68, 0x6a):
             if op == 0x68:
                 # 66 68 takes an imm16, not an imm32.
-                imm = struct.unpack_from('<h' if stack == 2 else '<i', c, pos)[0] & MASK
+                imm = _unpack_from_strict('<h' if stack == 2 else '<i', c, pos)[0] & MASK
                 return done('push', [('i', imm, stack)], pos + stack if stack == 2 else pos + 4)
-            imm = struct.unpack_from('<b', c, pos)[0] & MASK
+            imm = _unpack_from_strict('<b', c, pos)[0] & MASK
             return done('push', [('i', imm, stack)], pos + 1)
         if op == 0xc2:
-            return done('ret', [('i', struct.unpack_from('<H', c, pos)[0])], pos + 2)
+            return done('ret', [('i', _unpack_from_strict('<H', c, pos)[0])], pos + 2)
         if op == 0xfe:
             pos, reg, rm, _ = self.modrm(pos, rex, 1, 0)
             require(reg & 7 in (0, 1), 'fe group')
@@ -232,27 +251,27 @@ class Decoder:
             return done('mul', [rm], pos)
         if op == 0x6b:
             pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
-            imm = struct.unpack_from('<b', c, pos)[0] & ((1 << (8 * opsz)) - 1)
+            imm = _unpack_from_strict('<b', c, pos)[0] & ((1 << (8 * opsz)) - 1)
             return done('imul', [('r', reg, opsz), rm, ('i', imm)], pos + 1)
         if op == 0x69:
             pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
             if opsz == 2:
-                imm = struct.unpack_from('<h', c, pos)[0] & 0xffff
+                imm = _unpack_from_strict('<h', c, pos)[0] & 0xffff
                 return done('imul', [('r', reg, opsz), rm, ('i', imm)], pos + 2)
-            imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * opsz)) - 1)
+            imm = _unpack_from_strict('<i', c, pos)[0] & ((1 << (8 * opsz)) - 1)
             return done('imul', [('r', reg, opsz), rm, ('i', imm)], pos + 4)
         if op in (0xf6, 0xf7, 0x80, 0x81, 0x83):
             size = 1 if op in (0xf6, 0x80) else opsz
             pos, reg, rm, _ = self.modrm(pos, rex, size, 0)
             sub = reg & 7
             if op in (0xf6, 0x80, 0x83):
-                imm = struct.unpack_from('<b' if op != 0xf6 else '<B', c, pos)[0] & ((1 << (8 * size)) - 1)
+                imm = _unpack_from_strict('<b' if op != 0xf6 else '<B', c, pos)[0] & ((1 << (8 * size)) - 1)
                 pos += 1
             elif size == 2:
-                imm = struct.unpack_from('<h', c, pos)[0] & 0xffff
+                imm = _unpack_from_strict('<h', c, pos)[0] & 0xffff
                 pos += 2
             else:
-                imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
+                imm = _unpack_from_strict('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
                 pos += 4
             if op in (0xf6, 0xf7):
                 # group 3: only /0 test takes an immediate; the imm
@@ -305,14 +324,14 @@ class Decoder:
             require(reg_peek == 4, 'ff group')
             return done('jmp', [rm], pos)
         if op == 0xe9 or op == 0xe8:
-            rel = struct.unpack_from('<i', c, pos)[0]
+            rel = _unpack_from_strict('<i', c, pos)[0]
             nxt = pos + 4
             return done('jmp' if op == 0xe9 else 'call', [('t', self.base + nxt + rel)], nxt)
         if op == 0xeb:
-            rel = struct.unpack_from('<b', c, pos)[0]
+            rel = _unpack_from_strict('<b', c, pos)[0]
             return done('jmp', [('t', self.base + pos + 1 + rel)], pos + 1)
         if 0x70 <= op <= 0x7f:
-            rel = struct.unpack_from('<b', c, pos)[0]
+            rel = _unpack_from_strict('<b', c, pos)[0]
             return done('j' + CCS[op - 0x70], [('t', self.base + pos + 1 + rel)], pos + 1)
         if op == 0xc3:
             return done('ret', [], pos)
@@ -322,7 +341,7 @@ class Decoder:
             op2 = c[pos]
             pos += 1
             if 0x80 <= op2 <= 0x8f:
-                rel = struct.unpack_from('<i', c, pos)[0]
+                rel = _unpack_from_strict('<i', c, pos)[0]
                 return done('j' + CCS[op2 - 0x80], [('t', self.base + pos + 4 + rel)], pos + 4)
             if p66 and op2 in (0x6e, 0x7e):
                 pos, reg, rm, _ = self.modrm(pos, rex, 4, 0)
@@ -640,7 +659,7 @@ def model_format(template, args, sink, plain=None, mut=None):
         idx = counter
         if b != 0xc0:
             if b & 1:
-                flags = struct.unpack_from('>I' if mut == 'flags-big-endian' else '<I', template, pos)[0]
+                flags = _unpack_from_strict('>I' if mut == 'flags-big-endian' else '<I', template, pos)[0]
                 pos += 4
             order = (4, 2) if mut == 'precision-before-width' else (2, 4)
             for bit in order:
@@ -791,7 +810,7 @@ def arm_for_tag(tag):
 
 def jump_table(binary):
     raw = binary.img.read(JUMP_TABLE, JUMP_ENTRIES * 4)
-    return [JUMP_TABLE + struct.unpack_from('<i', raw, 4 * i)[0] for i in range(JUMP_ENTRIES)]
+    return [JUMP_TABLE + _unpack_from_strict('<i', raw, 4 * i)[0] for i in range(JUMP_ENTRIES)]
 
 
 def display_model(binary, tag, fail_at, mut=None):
@@ -839,7 +858,7 @@ def call_sites(binary):
         if p < 0:
             break
         pos = p + 1
-        if t_va + p + 6 + struct.unpack_from('<i', text, p + 2)[0] != SLOT_FMT:
+        if t_va + p + 6 + _unpack_from_strict('<i', text, p + 2)[0] != SLOT_FMT:
             continue
         va = t_va + p
         i = bisect.bisect_right(starts, va) - 1
@@ -848,7 +867,7 @@ def call_sites(binary):
         tmpl = None
         q = text.rfind(LEA_RDX, max(0, fs - t_va), p)
         if q >= 0 and va - (t_va + q) <= 0x200:
-            tmpl = t_va + q + 7 + struct.unpack_from('<i', text, q + 3)[0]
+            tmpl = t_va + q + 7 + _unpack_from_strict('<i', text, q + 3)[0]
         rows.append((va, fs, fe, tmpl))
     return rows
 
@@ -887,7 +906,7 @@ def parse_template(binary, va, limit=4096):
                 width = prec = 0
                 if b != 0xc0:
                     if b & 1:
-                        flags = struct.unpack_from('<I', raw, pos)[0]
+                        flags = _unpack_from_strict('<I', raw, pos)[0]
                         pos += 4
                     if b & 2:
                         width = u16(raw, pos)
