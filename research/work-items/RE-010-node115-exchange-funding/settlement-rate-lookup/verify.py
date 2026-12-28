@@ -11,10 +11,10 @@ import x86_115 as x
 img = elf.load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 w = Path("work/i3919/lookup")
 bounds = dict(tuple(int(v,16) for v in line.split("pc=")[1].split(".."))
-              for line in (w/"fde").read_text().splitlines())
+              for line in (w/"fde").read_text(encoding="utf-8").splitlines())
 assert bounds[0x4551d60] == 0x4551e81 and bounds[0x4205370] > 0x4205607
 cases = defaultdict(list)
-for line in (w/"release.txt").read_text().splitlines():
+for line in (w/"release.txt").read_text(encoding="utf-8").splitlines():
     n,k,v = map(int,line.split())
     cases[n].append((k,v))
 
