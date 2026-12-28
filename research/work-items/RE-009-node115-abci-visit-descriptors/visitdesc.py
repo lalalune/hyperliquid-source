@@ -63,11 +63,11 @@ class Node:
 def registry():
     code, data = [], []
     for root in ('research/byte-windows.json', 'research/data-windows.json'):
-        idx = json.loads((ROOT / root).read_text())
+        idx = json.loads((ROOT / root).read_text(encoding="utf-8"))
         for p in [root] + idx.get('shards', []):
             if p == SHARD:
                 continue
-            doc = idx if p == root else json.loads((ROOT / p).read_text())
+            doc = idx if p == root else json.loads((ROOT / p).read_text(encoding="utf-8"))
             for k in ('windows', 'data_windows'):
                 for w in doc.get(k) or []:
                     if w.get('target') != 'node115':
@@ -168,9 +168,9 @@ def scan():
     kept = [r for r in out if r['state'] == 'kept']
     lay = sorted({(r['layout'][0] == 'd', r['item_size'], r['item_align']) for r in kept})
     print(len(kept), 'kept,', 40 * len(kept), 'B, in', len(lay), 'layouts')
-    (HERE / 'candidates.json').write_text(json.dumps(json.loads(json.dumps(dict(target_sha256=SHA, records=out))), indent=1) + NL)
+    (HERE / 'candidates.json').write_text(json.dumps(json.loads(json.dumps(dict(target_sha256=SHA, records=out))), indent=1) + NL, encoding="utf-8")
     (HERE / 'crate/src').mkdir(parents=True, exist_ok=True)
-    (HERE / 'crate/src/lib.rs').write_text(crate_source(lay))
+    (HERE / 'crate/src/lib.rs').write_text(crate_source(lay), encoding="utf-8")
 
 
 def crate_source(lays):
@@ -235,17 +235,17 @@ def objects(directory):
     (HERE / 'model.bin').write_bytes(bytes(model))
     doc = dict(rustc=' '.join(RUSTC), crate_sha256=digest((HERE / 'crate/src/lib.rs').read_bytes()),
                model_sha256=digest(bytes(model)), layouts=dict(sorted(out.items())))
-    (HERE / 'model.json').write_text(json.dumps(doc, indent=1) + NL)
+    (HERE / 'model.json').write_text(json.dumps(doc, indent=1) + NL, encoding="utf-8")
     print(len(out), 'model vtables,', len(model), 'B')
 
 
 def verify():
     node = Node()
-    m = json.loads((HERE / 'model.json').read_text())
+    m = json.loads((HERE / 'model.json').read_text(encoding="utf-8"))
     model = (HERE / 'model.bin').read_bytes()
     if digest(model) != m['model_sha256'] or digest((HERE / 'crate/src/lib.rs').read_bytes()) != m['crate_sha256']:
         raise ValueError('model digest')
-    doc = json.loads((HERE / 'candidates.json').read_text())
+    doc = json.loads((HERE / 'candidates.json').read_text(encoding="utf-8"))
     if doc['target_sha256'] != SHA:
         raise ValueError('candidates target')
     kept, unequal = [], []
@@ -301,14 +301,14 @@ def register():
             boundary_basis='one 40-byte .data.rel.ro input section in the model; the #115 object has RELATIVE words only at the model relocation offsets, both method slots at abci code window starts',
             evidence=REL + '/candidates.json',
             relocations=dict(path=REL + '/candidates.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=out), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=out), separators=(',', ':')) + NL, encoding="utf-8")
     path = ROOT / 'research/data-windows.json'
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('model.bin', 'candidates.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2) + NL, encoding="utf-8")
     print('registered', len(out), 'data windows', 40 * len(out), 'B')
 
 
