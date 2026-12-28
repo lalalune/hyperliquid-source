@@ -1139,11 +1139,14 @@ def write_direct(state, priority):
                 left, alignment, decided, op="write")
             state.wd_grants.append(size)
             if size == 0:
-                # The binary has no zero-grant exit (it would
-                # spin); the model stops the loop instead of
-                # hanging the case replay. No case scripts a
-                # zero grant.
-                break
+                # A zero grant makes no progress: fail instead of
+                # falling into the success epilogue, which would
+                # discard the buffer and advance the offset.
+                buf.size(entry_cursize)
+                state.set_seen_error()
+                state.events.append({"op": "io_options_destroyed",
+                                     "callee": hex(HASHTABLE_DTOR_ADDR)})
+                return Status.io_error("rate limiter granted 0 bytes")
         # (b) TEST_SYNC_POINT gate (0x6050108).
         if state.sync_point_enabled:
             state.events.append({"op": "sync_point",
