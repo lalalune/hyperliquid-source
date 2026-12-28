@@ -296,7 +296,7 @@ def discover_inputs(elf: ElfSymbolTables) -> dict:
     reg = {**reg, "windows": restore(reg["windows"])}
     w3_ids: set[str] = set()
     if WAVE3_COMPARISON_PATH.exists():
-        w3 = json.loads(WAVE3_COMPARISON_PATH.read_text())
+        w3 = json.loads(WAVE3_COMPARISON_PATH.read_text(encoding="utf-8"))
         w3_ids = {r["id"] for r in (w3.get("records") or w3.get("windows") or [])}
 
     file_cache: dict[str, bytes] = {}
@@ -541,7 +541,7 @@ def run_placement(inputs: dict, bin_data: bytes, secs: dict, elf: ElfSymbolTable
 
     # Check disjointness against Wave 3
     if WAVE3_COMPARISON_PATH.exists():
-        w3 = json.loads(WAVE3_COMPARISON_PATH.read_text())
+        w3 = json.loads(WAVE3_COMPARISON_PATH.read_text(encoding="utf-8"))
         w3_ids = {r["id"] for r in (w3.get("records") or w3.get("windows") or [])}
         overlap = w3_ids & {t["id"] for t in inputs["targets"]}
         if overlap:
