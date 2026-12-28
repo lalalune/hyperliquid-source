@@ -12,6 +12,8 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 
 class TestElfLayoutDataW17RodataDupConstants(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-elf-layout-data-w17-rodata-dup-constants/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'consts.bin', 'offline.log', 'records.tsv', 'register.py', 'summary.json'])
         lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
