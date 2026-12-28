@@ -14,6 +14,26 @@ import struct
 
 import elf_index
 import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -519,7 +539,7 @@ def _exact_hex_bytes(value):
     if type(value) is not str or not value or len(value) % 2 \
             or any(c not in '0123456789abcdef' for c in value):
         raise ValueError('invalid hex field')
-    return bytes.fromhex(value)
+    return _fromhex_strict(value)
 
 
 def _exact_ascii(raw):
@@ -902,13 +922,13 @@ def extract(data):
         length, target = branch_bytes(raw, va, form, expected)
         _, off = mapping(secs, va, length, True)
         owners = [x[0] for x in BODIES if x[1] <= va and va + length <= x[2]]
-        context = any(v <= va and va + length <= v + len(bytes.fromhex(h)) for _, v, h in CONTEXT)
+        context = any(v <= va and va + length <= v + len(_fromhex_strict(h)) for _, v, h in CONTEXT)
         require(len(owners) == 1 or (not owners and context), 'transfer outside selected evidence')
         transfers.append((label, owners[0] if owners else 'context', hex(va), hex(off),
                           form, raw[:length].hex(), hex(target)))
     operands, operand_values = [], {}
     for label, va, prefix, fmt, expected in OPERANDS:
-        size = len(bytes.fromhex(prefix)) + struct.calcsize('<' + fmt)
+        size = len(_fromhex_strict(prefix)) + struct.calcsize('<' + fmt)
         raw = read_va(data, secs, va, size, True)
         value, _ = operand_bytes(raw, prefix, fmt, expected)
         require(label not in operand_values, 'duplicate operand label')
@@ -955,7 +975,7 @@ def extract(data):
     for label, owner, site, off, form, raw_hex, target in transfers:
         if owner == 'context' or form not in ('call', 'slotcall', 'slotjump'):
             continue
-        address, length = int(site, 16), len(bytes.fromhex(raw_hex))
+        address, length = int(site, 16), len(_fromhex_strict(raw_hex))
         matches = [r for r in unwind_by_owner.get(owner, [])
                    if r['start'] <= address and address + length <= r['end']]
         require(len(matches) <= 1, 'overlapping LSDA call-site matches')
