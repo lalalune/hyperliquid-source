@@ -121,6 +121,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -2310,22 +2329,22 @@ def _eh_frame_record(data, target):
     assert off is not None and eh_va is not None and size is not None
     i = 0
     while i + 4 <= size:
-        length, = struct.unpack_from("<I", data, off + i)
+        length, = _unpack_from_strict("<I", data, off + i)
         if length == 0:
             break
         if i + 4 + length > size or length < 4:
             raise ValueError("truncated .eh_frame record at offset 0x%x" % i)
-        cie, = struct.unpack_from("<I", data, off + i + 4)
+        cie, = _unpack_from_strict("<I", data, off + i + 4)
         if cie != 0:
             field = off + i + 8
             field_va = eh_va + i + 8
-            disp, = struct.unpack_from("<i", data, field)
-            rng, = struct.unpack_from("<I", data, field + 4)
+            disp, = _unpack_from_strict("<i", data, field)
+            rng, = _unpack_from_strict("<I", data, field + 4)
             if field_va + disp == target:
                 aug_len = data[field + 8]
                 lsda = None
                 if aug_len == 4:
-                    d, = struct.unpack_from("<i", data, field + 9)
+                    d, = _unpack_from_strict("<i", data, field + 9)
                     lsda = field_va + 9 + d
                 return (i, length, rng, aug_len, lsda)
         i += 4 + length
@@ -2433,7 +2452,7 @@ def _pad_mapping(data, secs):
         ok = data[off:off + 4] == b"\xf3\x0f\x1e\xfa" and \
             data[off + 4:off + 7] == b"\x48\x89\xc3" and \
             data[off + 7] == 0xE9
-        rel, = struct.unpack_from("<i", data, off + 8)
+        rel, = _unpack_from_strict("<i", data, off + 8)
         target = stub + 7 + 5 + rel
         legs.append(("pad stub 0x%x -> cold 0x%x" % (stub, cold),
                      ok and target == cold and
