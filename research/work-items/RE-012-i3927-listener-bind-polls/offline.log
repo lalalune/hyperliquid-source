@@ -1,0 +1,245 @@
+RE-012 #3927 | Listener bind polls | Linux x86-64 node #115 | Static offline results
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Compiler run started on d8537d1a34013f411d2c10a2938c8788f50a4b40 with this change
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+$ python3 -B research/work-items/RE-012-i3927-listener-bind-polls/verify.py --rebuild (result lines, build warnings omitted)
+linuxwild 2735 88 31
+linuxpair 2732 88 31
+original 2732 2000ca6856611c06787239fdcb2efc26dede741c21cea533a78466e1c7216792
+B 2722 9b601ffd2baf0c920e6c8f4f54913c1cd2e9c558affae91a496fffbd38849fb6
+A 2727 a1596ce8913a6fd26a0e7d0c36a6185576c5a67d9ca02b3129742c9b4736bccc
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+A 0x2a64130 2727 bytes, 2381 equal before placement, 2371 fixed bytes, 89 placements, 0 mismatches
+Unwind equal, 32 LSDA sites, five switches, 84 bytes, 237 literal bytes
+B 0x2b905a0 2722 bytes, 2380 equal before placement, 2370 fixed bytes, 88 placements, 0 mismatches
+Unwind equal, 31 LSDA sites, five switches, 84 bytes, 237 literal bytes
+Base 30e89abcf93918841aed61aed08a9ab330c1c76c plus this change
+$ make doctor (readiness excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check (exit 2 before test and catalogue-check)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+36d33234434bc45d7d8ca9c5c783e70f155deae2efb144c359d36822d40a7b43  src/evm-rpc/src/handlers.rs
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ python3 -B tools/run_tests.py --only test_node_runtime_listener_bind_polls_115.py test_node115_bind_poll_consumers.py test_node115_bind_once_drop_115.py test_node115_listen_bind_current.py test_node115_listen_bind_delay.py test_node_runtime_call_target_closure_115.py test_node_runtime_function_inventory_115.py test_node_runtime_relocation_audit_115.py test_node_runtime_freeze_writer_unwind_115.py
+
+[1/9] test_node115_bind_once_drop_115.py
+test_bodies_and_destinations (test_node115_bind_once_drop_115.Node115BindOnceDrop.test_bodies_and_destinations) ... ok
+test_manifest (test_node115_bind_once_drop_115.Node115BindOnceDrop.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.757s
+
+OK
+
+[2/9] test_node115_bind_poll_consumers.py
+test_branch (test_node115_bind_poll_consumers.ListenerPoll.test_branch) ... ok
+test_consumer_move (test_node115_bind_poll_consumers.ListenerPoll.test_consumer_move) ... ok
+test_consumer_site (test_node115_bind_poll_consumers.ListenerPoll.test_consumer_site) ... ok
+test_missing_relocation (test_node115_bind_poll_consumers.ListenerPoll.test_missing_relocation) ... ok
+test_relocation_semantics (test_node115_bind_poll_consumers.ListenerPoll.test_relocation_semantics) ... ok
+test_replay (test_node115_bind_poll_consumers.ListenerPoll.test_replay) ... ok
+test_state (test_node115_bind_poll_consumers.ListenerPoll.test_state) ... ok
+test_unwind (test_node115_bind_poll_consumers.ListenerPoll.test_unwind) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.523s
+
+OK
+
+[3/9] test_node115_listen_bind_current.py
+test_each_saved_source_copy_is_bound_to_its_own_offset (test_node115_listen_bind_current.ListenBindCurrentTests.test_each_saved_source_copy_is_bound_to_its_own_offset) ... ok
+test_registry_retains_both_extent_mismatch_records (test_node115_listen_bind_current.ListenBindCurrentTests.test_registry_retains_both_extent_mismatch_records) ... ok
+test_saved_output_corruption_controls (test_node115_listen_bind_current.ListenBindCurrentTests.test_saved_output_corruption_controls) ... ok
+test_target_and_source_extents_remain_distinct (test_node115_listen_bind_current.ListenBindCurrentTests.test_target_and_source_extents_remain_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+
+[4/9] test_node115_listen_bind_delay.py
+test_complete_images (test_node115_listen_bind_delay.DelayPolls.test_complete_images) ... ok
+test_location_copies (test_node115_listen_bind_delay.DelayPolls.test_location_copies) ... ok
+test_measured_bodies_are_not_predictors (test_node115_listen_bind_delay.DelayPolls.test_measured_bodies_are_not_predictors) ... ok
+test_one_bit_changes_fail (test_node115_listen_bind_delay.DelayPolls.test_one_bit_changes_fail) ... ok
+test_other_compilation_units_fail (test_node115_listen_bind_delay.DelayPolls.test_other_compilation_units_fail) ... ok
+test_shifted_operands_fail (test_node115_listen_bind_delay.DelayPolls.test_shifted_operands_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.162s
+
+OK
+
+[5/9] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 38.569s
+
+OK
+
+[6/9] test_node_runtime_freeze_writer_unwind_115.py
+test_first_and_second_failures (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_first_and_second_failures) ... ok
+test_wrong_cleanup_edges (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_wrong_cleanup_edges) ... ok
+test_wrong_symbol_or_exception_table (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_wrong_symbol_or_exception_table) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.738s
+
+OK
+
+[7/9] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.029s
+
+OK
+
+[8/9] test_node_runtime_listener_bind_polls_115.py
+test_capacity_predicates (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_capacity_predicates) ... ok
+test_mutated_compiler_records (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_mutated_compiler_records) ... ok
+test_placements_and_resume_cases (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_placements_and_resume_cases) ... ok
+test_redirected_slot_and_merged_symbols (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_redirected_slot_and_merged_symbols) ... ok
+test_reordering_preserves_uses_and_predecessors (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_reordering_preserves_uses_and_predecessors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.618s
+
+OK
+
+[9/9] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.105s
+
+OK
+
+Isolated unittest discovery: 9 files attempted; 0 failed.
+After integrating main d5b28cb1fa602d2994d9191b6c453c38ae094622 and regenerating the combined registries
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ python3 -B research/work-items/RE-012-i3927-listener-bind-polls/verify.py
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+A 0x2a64130 2727 bytes, 2381 equal before placement, 2371 fixed bytes, 89 placements, 0 mismatches
+Unwind equal, 32 LSDA sites, five switches, 84 bytes, 237 literal bytes
+B 0x2b905a0 2722 bytes, 2380 equal before placement, 2370 fixed bytes, 88 placements, 0 mismatches
+Unwind equal, 31 LSDA sites, five switches, 84 bytes, 237 literal bytes
+$ python3 -B tools/run_tests.py --only test_node_runtime_listener_bind_polls_115.py test_node115_listen_bind_current.py test_node_runtime_relocation_audit_115.py test_node_runtime_function_inventory_115.py
+
+[1/4] test_node115_listen_bind_current.py
+test_each_saved_source_copy_is_bound_to_its_own_offset (test_node115_listen_bind_current.ListenBindCurrentTests.test_each_saved_source_copy_is_bound_to_its_own_offset) ... ok
+test_registry_retains_both_extent_mismatch_records (test_node115_listen_bind_current.ListenBindCurrentTests.test_registry_retains_both_extent_mismatch_records) ... ok
+test_saved_output_corruption_controls (test_node115_listen_bind_current.ListenBindCurrentTests.test_saved_output_corruption_controls) ... ok
+test_target_and_source_extents_remain_distinct (test_node115_listen_bind_current.ListenBindCurrentTests.test_target_and_source_extents_remain_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK
+
+[2/4] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.579s
+
+OK
+
+[3/4] test_node_runtime_listener_bind_polls_115.py
+test_capacity_predicates (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_capacity_predicates) ... ok
+test_mutated_compiler_records (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_mutated_compiler_records) ... ok
+test_placements_and_resume_cases (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_placements_and_resume_cases) ... ok
+test_redirected_slot_and_merged_symbols (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_redirected_slot_and_merged_symbols) ... ok
+test_reordering_preserves_uses_and_predecessors (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_reordering_preserves_uses_and_predecessors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.557s
+
+OK
+
+[4/4] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.920s
+
+OK
+
+Isolated unittest discovery: 4 files attempted; 0 failed.
+Repeated make catalogue and make catalogue-check at 2f09b54e4b5f3034ebda220fbe750825bb071f99 with these changes
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

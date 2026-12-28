@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 4/4 | 100% | 111,507 | 130 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 148,917 | 238 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 677,486 | 861 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 682,935 | 863 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,129,259 | 5,932 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
-| Target .text bytes compared | 79,039,392/83,719,936 | 94.40928% |
-| Target .text bytes raw-equal | 77,989,267/83,719,936 | 93.15495% |
-| Target .text bytes relocation-qualified | 79,000,313/83,719,936 | 94.36261% |
-| Non-.text file-backed bytes compared | 20,472,633/22,176,096 | 92.31847% |
-| Non-.text file-backed bytes raw-equal | 20,472,633/22,176,096 | 92.31847% |
-| Whole-ELF bytes compared | 99,512,025/105,896,032 | 93.97144% |
-| Whole-ELF bytes raw-equal | 98,461,900/105,896,032 | 92.97978% |
-| First-party .text bytes compared | 30,843,437/83,719,936 | 36.84121% |
-| Indexed unwind starts with a comparison window at the same address | 134,513/135,313 | 99.40878% |
+| Target .text bytes compared | 79,044,841/83,719,936 | 94.41579% |
+| Target .text bytes raw-equal | 77,994,716/83,719,936 | 93.16146% |
+| Target .text bytes relocation-qualified | 79,005,762/83,719,936 | 94.36911% |
+| Non-.text file-backed bytes compared | 20,472,829/22,176,096 | 92.31936% |
+| Non-.text file-backed bytes raw-equal | 20,472,829/22,176,096 | 92.31936% |
+| Whole-ELF bytes compared | 99,517,670/105,896,032 | 93.97677% |
+| Whole-ELF bytes raw-equal | 98,467,545/105,896,032 | 92.98511% |
+| First-party .text bytes compared | 30,848,886/83,719,936 | 36.84772% |
+| Indexed unwind starts with a comparison window at the same address | 134,515/135,313 | 99.41026% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,835/17,937 | 99.43% |
@@ -95,8 +95,6 @@ Both complete source and target extents are authenticated. These candidates have
 | --- | --- | ---: | ---: | --- |
 | node115: Compact consensus error encoder called by block registration | consensus | 10,646 | 10,330 | Unmatched; no aligned-byte comparison |
 | node115: vec::IntoIter<Order>::fold, clearinghouse batch collect (0x2703230), unmatched extent-mismatch candidate | dex-registry | 1,969 | 1,974 | Unmatched; no aligned-byte comparison |
-| node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,429 | Unmatched; no aligned-byte comparison |
-| node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,429 | Unmatched; no aligned-byte comparison |
 | node115: serde_core (1.0.229) VecVisitor<Validator>::visit_seq over rmp_serde SeqAccess (20-byte newtype, size hint 0xcccc); unequal-extent candidate, partial: build 756 B vs 778 B, 135 of 182 instructions equal with registers masked (0x58cfdd0) | vendored-crates | 778 | 756 | Unmatched; no aligned-byte comparison |
 | node115: Assets: set or unset the USDC EVM contract of spot token 0 (zero-address unset with hold check, in-use scan over 0x158-byte tokens, system-address total moved through three apply_delta calls, locked i64::MAX); unmatched same-extent candidate, partial, unequal extent: build 1450 B vs 1439 B, 231 of 312 instructions equal with registers masked (0x55c86c0, l1/src/spot_meta.rs) | assets | 1,439 | 1,450 | Unmatched; no aligned-byte comparison |
 | node115: Orderbook: per-maker match step (self-trade, reduce-only clamp, maker and taker size quotes, two fill records, netting check; 0x2a8-byte result); unmatched same-extent candidate, partial, unequal extent: build 2171 B vs 2415 B, 200 of 445 instructions equal with registers masked, 327 with registers and stack masked (0x5911dd0, exchange layout with the dex table at +0x7c8) | orderbook | 2,415 | 2,171 | Unmatched; no aligned-byte comparison |
@@ -125,11 +123,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,039,392/83,719,936 bytes (94.40928%). Raw-equal positions: 77,989,267/83,719,936 (93.15495%). Whole ELF reproduced: no.
+Compared .text: 79,044,841/83,719,936 bytes (94.41579%). Raw-equal positions: 77,994,716/83,719,936 (93.16146%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,472,633/22,176,096 bytes (92.31847%). Raw-equal positions: 20,472,633/22,176,096 (92.31847%).
+Compared non-.text file-backed data: 20,472,829/22,176,096 bytes (92.31936%). Raw-equal positions: 20,472,829/22,176,096 (92.31936%).
 
-Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,515 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -119771,6 +119769,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [serde Visitor::expecting (struct ValidatorL1StreamTracker) (0x292da70)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x292da70..0x292da89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [<ThreadRng as Rng>::gen_range (0x2933eb0)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x2933eb0..0x293413c` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 652/652 (100.00%) |
 | [node::firewall_ips::FirewallEntry Visitor::expecting (copy 1)](../research/work-items/RE-012-i3927-node-runtime-peer-relocations/comparison.json) | `0x29b0290..0x29b02a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Listener bind poll (0x2a64130)](../research/work-items/RE-012-i3927-listener-bind-polls/records.json) | `0x2a64130..0x2a64bd7` | Rust 1.95.0 ThinLTO with reordered joins and LLVM 23.1.5, 89 placements | 2,727/2,727 (100.00%) |
 | [Connection admission ABCI stream private IPv4 callback (0x2a92c20)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x2a92c20..0x2a92c54` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 52/52 (100.00%) |
 | [drop_in_place::<S153> (0x2a937e0)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x2a937e0..0x2a93879` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 153/153 (100.00%) |
 | [drop_in_place::<OptPairUnw176Vec200> (0x2a94360)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x2a94360..0x2a94459` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 249/249 (100.00%) |
@@ -119844,6 +119843,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [Generated wallet result (0x2ac9c40)](../research/work-items/RE-012-i3927-node-runtime-bound-relocations/comparison.json) | `0x2ac9c40..0x2ac9ca9` | first-party clean-room rebuild | 105/105 (100.00%) |
 | [Action decode result (0x2ac9cb0)](../research/work-items/RE-012-i3927-node-runtime-bound-relocations/comparison.json) | `0x2ac9cb0..0x2ac9d18` | first-party clean-room rebuild | 104/104 (100.00%) |
 | [Non-validator gossip configuration failure (0x2af6530)](../research/work-items/RE-012-i3927-node-runtime-bound-relocations/comparison.json) | `0x2af6530..0x2af6579` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [Listener bind poll (0x2b905a0)](../research/work-items/RE-012-i3927-listener-bind-polls/records.json) | `0x2b905a0..0x2b91042` | Rust 1.95.0 ThinLTO with reordered joins and LLVM 23.1.5, 88 placements | 2,722/2,722 (100.00%) |
 | [&node::gossip_rpc::GossipStatus Debug::fmt (copy 1)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x2c7c740..0x2c7c7dc` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 156/156 (100.00%) |
 | [node-runtime Visitor::expecting(struct PriorityTracker) (0x2c7d190)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x2c7d190..0x2c7d1a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [node-runtime Visitor::expecting(struct PriorityRateDelayParams) (0x2c7d270)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x2c7d270..0x2c7d289` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -134673,12 +134673,12 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (218,547 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (218,559 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
 | `.eh_frame` | 54,795 | 7,664,652/7,664,652 (100.00%) | 0 |
-| `.rodata` | 40,361 | 7,662,763/7,662,763 (100.00%) | 0 |
+| `.rodata` | 40,373 | 7,662,959/7,662,959 (100.00%) | 0 |
 | `.gcc_except_table` | 39,720 | 2,480,200/2,480,200 (100.00%) | 0 |
 | `.eh_frame_hdr` | 51,207 | 1,071,940/1,071,940 (100.00%) | 0 |
 | `.data.rel.ro` | 25,513 | 898,336/898,336 (100.00%) | 373,472 |
