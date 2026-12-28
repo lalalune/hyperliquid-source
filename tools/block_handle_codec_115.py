@@ -66,7 +66,9 @@ def _exact_data(data):
         try:
             # bytes() flattens a multi-dimensional view into a wire
             # slice the caller never handed over as one buffer.
-            if data.ndim != 1 or not data.c_contiguous:
+            if data.ndim != 1 or not data.c_contiguous or data.format not in ('B', 'b'):
+                # A wide-element view ('H'/'d') flattens through
+                # bytes() into pairs no wire slice ever held.
                 raise TypeError("data must be exact bytes-like")
             return bytes(data)
         except ValueError:
