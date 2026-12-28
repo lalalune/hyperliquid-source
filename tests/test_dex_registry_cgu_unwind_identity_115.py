@@ -36,6 +36,8 @@ class TestDexRegistryCguUnwindIdentity115(unittest.TestCase):
         for line in manifest_lines:
             expected_hash, rel = line.split(None, 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-cgu-unwind-identity/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'records.json', 'verify.py'])
             self.assertEqual(actual, expected_hash, f"MANIFEST mismatch for {rel}")
 
     def test_records_schema_and_zero_registry_claim(self) -> None:
