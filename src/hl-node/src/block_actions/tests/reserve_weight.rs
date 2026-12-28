@@ -294,7 +294,7 @@ fn the_reserve_and_the_failed_transfers_are_told_apart() {
     }
     // Failed transfers need the state that they came from.
     let (with, without) = (of(Some(1), 5).encode(), of(Some(0), 5).encode());
-    let rows = L1ToEvm { failed: vec![transfer].into(), ..Default::default() }.encode_failed();
+    let rows = L1ToEvm { failed: vec![transfer.clone()].into(), ..Default::default() }.encode_failed();
     let tail = [&[0, 1][..], &USER, &[5]].concat();
     assert!(with.ends_with(&[&rows[..], &tail[1..]].concat()));
     let none = of(None, 5).encode();
