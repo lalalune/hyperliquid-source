@@ -34,6 +34,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-caller-args'
@@ -201,7 +221,7 @@ def twin_semantics(data, role, base, u32_target, f15_target, string_va):
      (0x14b, '40886b18', 'flag byte stored at output +0x18'),
      (0x14f, 'c60312', 'success rawtag 0x12 at output +0x0')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, _fromhex_strict(hexs), f'{role} {message}')
     require(call_target(body, 0x15, base) == u32_target,
             f'{role} u32 call target changed')
     require(call_target(body, 0x12f, base) == f15_target,
@@ -274,7 +294,7 @@ def bulk_a_semantics(data):
      (0x11f, '4c89a308080000', 'first value stored at output +0x808'),
      (0x126, 'b910080000', 'bulk exit value offset 0x810')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'bulk_a {message}')
+        pin(body, rel, _fromhex_strict(hexs), f'bulk_a {message}')
     require(call_target(body, 0x16, base) == F15_A,
             'bulk_a first field1-5 call target changed')
     require(call_target(body, 0x31, base) == F15_A,
@@ -326,7 +346,7 @@ def bulk_b_semantics(data):
      (0x12d, '4c89ab10080000', 'second value stored at output +0x810'),
      (0x134, '48c70300000000', 'success wrapper tag 0')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'bulk_b {message}')
+        pin(body, rel, _fromhex_strict(hexs), f'bulk_b {message}')
     require(call_target(body, 0x32, base) == F15_B,
             'bulk_b first field1-5 call target changed')
     require(call_target(body, 0x4a, base) == F15_B,
@@ -394,7 +414,7 @@ def helper_semantics(data):
      (0x087, '31c9', 'helper success wrapper tag 0'),
      (0x08a, '8808', 'helper success tag store at result +0x0')]
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), message)
+        pin(body, rel, _fromhex_strict(hexs), message)
     slot = base + 0x7e + 6 + struct.unpack_from('<i', body, 0x80)[0]
     require(slot == MEMCPY_SLOT, 'helper memcpy slot changed')
     require(hashlib.sha256(body).hexdigest() == sha,
