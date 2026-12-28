@@ -181,6 +181,25 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_raw_rate_curve(self):
+        packet = PACKET.with_name('RE-010-i3912-raw-rate-curve-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        seen = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, *name, size, fields, status = line.split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                self.assertIn(' '.join(name), row['evidence'])
+                seen[address] = int(size)
+        self.assertEqual((len(seen), sum(seen.values())), (23, 75499))
+        self.assertEqual({a for a, n in seen.items() if n == 437}, {'0x22a8690', '0x4519bc0'})
+        self.assertIn(b'call 0x22a8690 272 0x1e889a0 5387 5387 match', output)
+        self.assertIn(b'call 0x4519bc0 272 0x4020700 5387 5469 extent', output)
+
     def test_vote_and_deployment_key_readers(self):
         packet = PACKET.with_name('RE-010-i3912-vote-deploy-key-readers-115')
         output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)

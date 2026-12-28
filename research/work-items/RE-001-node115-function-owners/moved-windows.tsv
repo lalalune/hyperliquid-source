@@ -3803,3 +3803,26 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x535dc20	node115-fp-w3-field-portfolio-margin-limits-rmp-535dc20	risk		action-wire		l1/clearinghouse PortfolioMarginLimits fields (7f) RMP visit_str (0x535dc20)
 0x535e4b0	node115-fp-dbg-w2-orderbook-535e4b0	orderbook		action-wire		OrderGroupingField::visit_bytes (RMP, g) (.text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E)
 0x535e560	node115-fp-dbg-w2-orderbook-535e560	orderbook		action-wire		CancelAssetField::visit_bytes (RMP, a) (.text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE)
+0x18279b0	node115-w20-serde-core-18279b0	exchange		action-wire		serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<T4<_, _, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct RawRateCurve with 4 elements]
+0x19faf80	node115-fp-elf-rmp-struct-reader-19faf80	exchange		action-wire		MessagePack struct reader of RawRateCurve (0x19faf80)
+0x1e889a0	node115-fp-elf-json-struct-reader-1e889a0	exchange		action-wire		JSON struct reader of RawRateCurve (0x1e889a0)
+0x2034a00	node115-deps-wave-operations-2034a00	exchange		action-wire		serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h04d3d25775ada5bbE
+0x2090cc0	node115-alt-action-deserialize-2090cc0	exchange		action-wire		Decoder of RawRateCurve (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)
+0x22a8690	node115-i3929-hse-22a8690	foundation	vendored-crates	action-wire		serde_core Option<RawRateCurve> JSON reader (0x22a8690)
+0x23cc620	node115-fp-ser2-risk-23cc620	exchange		action-wire		exchange struct serialize BoleRateCurve (0x23cc620)
+0x23ccbc0	node115-fp-ser2-risk-23ccbc0	exchange		action-wire		exchange struct serialize BoleRateCurve (0x23ccbc0)
+0x24208c0	node115-fp-dbg-w1-exchange-24208c0	exchange		action-wire		exchange Visitor::expecting(struct RawRateCurve) (0x24208c0)
+0x2fac290	node115-w20-serde-core-2fac290	exchange		action-wire		serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<T4<_, _, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct RawRateCurve with 4 elements]
+0x3219cf0	node115-fp-elf-rmp-struct-reader-3219cf0	exchange		action-wire		MessagePack struct reader of RawRateCurve (0x3219cf0)
+0x3a1b0b0	node115-alt-action-deserialize-3a1b0b0	exchange		action-wire		Decoder of RawRateCurve (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)
+0x3a40970	node115-deps-wave-operations-3a40970	exchange		action-wire		serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h04d3d25775ada5bbE
+0x4020700	node115-fp-elf-json-struct-reader-4020700	exchange		action-wire		JSON struct reader of RawRateCurve (0x4020700)
+0x44942a0	node115-fp-ser2-risk-44942a0	exchange		action-wire		exchange struct serialize BoleRateCurve (0x44942a0)
+0x44dc570	node115-fp-dbg-w1-exchange-44dc570	exchange		action-wire		exchange Visitor::expecting(struct RawRateCurve) (0x44dc570)
+0x4519bc0	alt-trading-json-4519bc0	foundation	vendored-crates	action-wire		serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::hc324052e533ceccc (0x4519bc0)
+0x47ff9f0	node115-w20-serde-core-47ff9f0	exchange		action-wire		serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<T4<_, _, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>, L1<alloc::vec::Vec<u8>>> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct RawRateCurve with 4 elements]
+0x4a2a930	node115-fp-elf-rmp-struct-reader-4a2a930	exchange		action-wire		MessagePack struct reader of RawRateCurve (0x4a2a930)
+0x537e6a0	node115-fp-ser2-risk-537e6a0	exchange		action-wire		exchange struct serialize BoleRateCurve (0x537e6a0)
+0x537e7f0	node115-fp-ser2-risk-537e7f0	exchange		action-wire		exchange struct serialize BoleRateCurve (0x537e7f0)
+0x53d5950	node115-fp-dbg-w1-exchange-53d5950	exchange		action-wire		exchange Visitor::expecting(struct RawRateCurve) (0x53d5950)
+0x56e2ac0	node115-deps-wave-operations-56e2ac0	exchange		action-wire		serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h04d3d25775ada5bbE

@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,213 of 6,229 | 9,571 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,236 of 6,252 | 9,646 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -93,7 +93,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 609 of 644 | 920 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,687 of 1,743 | 2,691 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,202 of 1,342 | 3,401 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,181 of 1,321 | 3,326 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **57%** | 872 of 933 | 1,236 KB |
 
@@ -287,7 +287,12 @@ decoding the last row. Two text-key readers add exact unwind records
 covering 1,652 bytes. If a value fails to decode, the reader releases
 the pending key before dropping the completed rows.
 
-Across the full list, 5,064 unwind records match exactly and 183 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Eight more map and sequence visitors](research/work-items/RE-002-i11364-unwind-sweep-foundation-visitor-cleanup/)
+match 7,293 bytes and their unwind records. In four of them, failure
+while growing the vector drops the pending row or value before
+releasing previously collected rows.
+
+Across the full list, 5,072 unwind records match exactly and 175 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
