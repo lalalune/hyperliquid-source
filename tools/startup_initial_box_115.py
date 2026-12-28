@@ -36,6 +36,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -143,30 +168,30 @@ def bind(data):
         'task': 'RE-008',
         'component': 'abci',
         'starting_height_check': {
-            'fn': hex(STARTUP),
+            'fn': _hex_strict(STARTUP),
             'starting_height': 'input +0x8 -> state +0x38 when input byte +0x0 bit 0 is clear',
             'last_applied_lookup': 'when input byte +0x1 == 1: slot 0x64e7720 -> %s; rax == 1 skips the check'
-                                   % hex(LAST_APPLIED),
+                                   % _hex_strict(LAST_APPLIED),
             'panic': 'starting height < returned height (jb 0x2b41ebb) -> template 0x436a4e',
             'then': 'slot 0x64e4f30 -> %s (periodic paths, #6001) with the starting height'
-                    % hex(PERIODIC_PATHS),
+                    % _hex_strict(PERIODIC_PATHS),
         },
         'last_applied_source': {
-            'fn': hex(LAST_APPLIED),
+            'fn': _hex_strict(LAST_APPLIED),
             'path': '{root}/data/{} with "replica_cmds" (0x64b6828 -> 0x9383d2, len 12); root cell 0x64f06c0',
             'error_text': hex(0x439f32) + ' "no end heights found"',
         },
         'callers': {
-            'startup_calls': [hex(v) for v in census[STARTUP]],
-            hex(CALLER_A): {'called_from': [hex(v) for v in census[CALLER_A]], 'poller': '0x2aeaef0',
+            'startup_calls': [_hex_strict(v) for v in census[STARTUP]],
+            _hex_strict(CALLER_A): {'called_from': [_hex_strict(v) for v in census[CALLER_A]], 'poller': '0x2aeaef0',
                             'box': 'state +0x60; box byte +0xb9a compared with state +0x556'},
-            hex(CALLER_B): {'called_from': [hex(v) for v in census[CALLER_B]], 'poller': '0x2cb6500'},
+            _hex_strict(CALLER_B): {'called_from': [_hex_strict(v) for v in census[CALLER_B]], 'poller': '0x2cb6500'},
         },
         'poller_handoff': {
             '0x2aeaef0': 'output at rsp+0x3e0; rbp = output +0x380 (0x2aec184); rdi = rbp at 0x2aec3e9; '
-                         'call slot 0x64e7440 -> %s' % hex(ENGINE_BUILDER),
+                         'call slot 0x64e7440 -> %s' % _hex_strict(ENGINE_BUILDER),
             '0x2cb6500': 'output at rsp+0x730; rbp = output +0x380 (0x2cb77a4); rdi = rbp at 0x2cb7a09; '
-                         'call slot 0x64e7440 -> %s' % hex(ENGINE_BUILDER),
+                         'call slot 0x64e7440 -> %s' % _hex_strict(ENGINE_BUILDER),
         },
         'gates_changed': False,
     }
