@@ -193,7 +193,12 @@ match all 4,461 bytes after placement and all five unwind records. Two
 MessagePack readers share one compiled body. Their growth slots point to
 the same function, but they call different map constructors.
 
-Across the full list, 4,991 unwind records match exactly and 256 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [base crate](src/node115-base/src/l1_map_iter.rs) now supports reverse
+iteration over borrowed L1Map rows. [Four iterator functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-next-back/)
+and both tree helpers match 1,682 bytes after placement and all six unwind
+records. Three callers account for 177 direct calls.
+
+Across the full list, 4,995 unwind records match exactly and 252 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
