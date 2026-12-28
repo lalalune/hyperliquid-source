@@ -17,7 +17,8 @@ from links import need  # noqa: E402
 
 def manifest():
     names = {"README.md", "build.py", "cases.rs", "error.rs", "links.py", "report.py",
-             "direct.tsv", "nested.tsv", "verify.py", "offline.log", "replay.sh"}
+             "direct.tsv", "nested.tsv", "gcc16-direct.tsv", "gcc16-nested.tsv",
+             "gcc16.log", "verify.py", "offline.log", "replay.sh"}
     rows = (HERE / "MANIFEST.sha256").read_text().splitlines()
     hashes = {name: digest for digest, name in (line.split("  ") for line in rows)}
     need(len(rows) == len(names) and hashes.keys() == names, "manifest membership")
@@ -50,6 +51,15 @@ def probes(out):
                   in (("original", False), ("model", True))]
 
 
+def check_tables(direct, nested):
+    # Compare whole pairs. No per-cell tolerance, or mixing link layouts.
+    for prefix in ("", "gcc16-"):
+        if all(data == (HERE / (prefix + name)).read_bytes()
+               for name, data in (("direct.tsv", direct), ("nested.tsv", nested))):
+            return
+    raise ValueError("unrecognized pair of linked comparison tables")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory outside the source tree")
@@ -69,8 +79,8 @@ def main():
     direct, nested = tables(probes(out), target, native)
     for name, data in (("direct.tsv", direct), ("nested.tsv", nested)):
         (out / name).write_bytes(data)
-        need(data == (HERE / name).read_bytes(), f"different {name}")
         print(name, hashlib.sha256(data).hexdigest())
+    check_tables(direct, nested)
 
 
 if __name__ == "__main__":

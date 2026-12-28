@@ -115,7 +115,33 @@ Both disappear on exit. Absolute directories affected some linked
 displacements in early builds. Remapping path strings alone still
 left raw-count drift. Two different outer paths with this layout
 gave identical tables, including the raw counts. The verifier
-compares both files byte for byte.
+compares both files byte for byte as a pair. The table above reports
+the first build layout.
+
+## Evidence
+
+Change types: non-ui
+
+Proof of change: The #3927 comparison of six gossip helpers
+stopped at `different direct.tsv` on this x86-64 host, including with
+Python 3.12. The private directory layout alone did not reproduce the
+raw counts. [Direct](gcc16-direct.tsv) and [nested](gcc16-nested.tsv)
+preserve the second result alongside the original files. Raw counts differ in 30 direct
+cells and one nested cell. Lengths, sites, fixed scores and
+unwind classifications are identical. The root cause of the link difference
+has not been isolated.
+
+In the six helpers, stream drop 0x5a50650 has 139 raw equal bytes here
+and timed write 0x5ab6ce0 has 235. Both gained one. The total is
+1,513/1,709 raw with 1,453/1,453 fixed in both builds. All 64 relocation
+fields remain in the raw comparison. The only excluded positions for
+the fixed comparison are still the compiler fields described above.
+
+Test results: The same replay command checks either exact pair. Two
+mixed pairs, six changes to raw, fixed and unwind cells and two
+truncated tables were rejected. No gate or new registration follows.
+
+Runtime logs: [Second build, initial failure and controls](gcc16.log).
 
 [Results](offline.log) include both source controls, exchanged compiler
 references, all 1,453 single-byte changes outside the fields of the
