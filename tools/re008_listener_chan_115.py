@@ -422,6 +422,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not rep and not repne
+            and window[pos] == 0x41):
+        pos += 1
+        reg, rm = modrm()
+        return finish("cmovno", ("r", reg), rm, w=width, cc=1)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1235,6 +1240,9 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "cmovno":
+            if self.condition(row.cc):
+                self.put(row.a, width, self.get(row.b, width))
         else:
             self.step_vector(row, op)
         return row.next
