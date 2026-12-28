@@ -1647,7 +1647,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--binary", default=str(ROOT / "artifacts" / "node" / "115" / "hl-node"))
     ap.add_argument("--hex", default=str(PACKET / "fde1a60.hex"))
     ap.add_argument("--records", default=str(PACKET / "records.json"))
