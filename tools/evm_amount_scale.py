@@ -120,6 +120,11 @@ def sections(data):
             decoded = table[name:end].decode()
         except UnicodeDecodeError:
             raise EvidenceError('Non-UTF8 section name') from None
+        # A second header with the same name silently overwrote the
+        # first, so a crafted image could redirect .text/.rela.dyn
+        # parsing to attacker-chosen bytes. Refuse duplicates.
+        if decoded in out:
+            raise EvidenceError(f'duplicate section {decoded!r}')
         out[decoded] = (addr, off, size)
     return out
 
@@ -188,6 +193,11 @@ class Image:
             if not got[0] <= where < got[0] + got[2]:
                 continue
             if typ == 8:
+                # relative_relocs() already refuses duplicate RELATIVE
+                # slots; slots() silently let the last entry win.
+                if where in out:
+                    raise EvidenceError(
+                        f'duplicate relocation slot {where:#x}')
                 out[where] = addend & MASK
             elif typ == 6:
                 if sym * 24 + 24 > sym_size:
@@ -202,6 +212,9 @@ class Image:
                     raise EvidenceError('unterminated dynamic symbol name')
                 name = self.data[str_off + n:end]
                 if name in stubs:
+                    if where in out:
+                        raise EvidenceError(
+                            f'duplicate relocation slot {where:#x}')
                     out[where] = stubs[name]
         return out
 
