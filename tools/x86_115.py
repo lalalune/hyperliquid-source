@@ -578,6 +578,9 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0x17 and opsize and not (rep or repne):
+                reg, rm = modrm(True)
+                return finish("ptest", ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1788,6 +1791,12 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "ptest":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.zf = left & right == 0
+            self.cf = left & ~right & ((1 << 128) - 1) == 0
+            self.of = self.sf = self.pf = self.af = False
+            self.unsupported_flags.clear()
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
