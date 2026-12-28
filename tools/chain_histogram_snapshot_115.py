@@ -148,7 +148,7 @@ def advance_seed(seed, step, count):
     count &= 0xFFFF
     step &= 0xFFFFFFFF
     if count <= 1:
-        return seed, 1
+        return seed & 0xFFFFFFFF, 1
     seed &= 0xFFFFFFFF
     r12 = 1
     while True:
