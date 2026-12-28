@@ -46,9 +46,9 @@ def prepare(root):
     run('bash', PROBE/'build.sh', root/'deps', env=env)
     shutil.copyfile(HERE/'probe.rs', root/'probe.rs')
     for name, extra in [('records', 'frame'), ('metrics', 'metrics_extra')]:
-        src = (PROBE/f'probe/base/src/{name}.rs').read_text()
+        src = (PROBE/f'probe/base/src/{name}.rs').read_text(encoding="utf-8")
         src = src.split('crate::filler!')[0]
-        (root/f'{name}.rs').write_text(src+'\n'+(HERE/f'{extra}.rs').read_text())
+        (root/f'{name}.rs').write_text(src+'\n'+(HERE/f'{extra}.rs').read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def build(root, tag, units):
@@ -138,7 +138,7 @@ def serializer(img, ends, key, addr, wave):
             if target != 0x466d50:
                 anchors.append(target)
     assert all(i in mask or x == y for i, (x, y) in enumerate(zip(body, src, strict=True)))
-    src_text = (HERE/'metrics_extra.rs').read_text().split('pub struct '+key+' {')[1].split('}')[0]
+    src_text = (HERE/'metrics_extra.rs').read_text(encoding="utf-8").split('pub struct '+key+' {')[1].split('}')[0]
     names = re.findall(r'^    (\w+):', src_text, re.M)
     if key == 'Stats':
         assert names.pop() == 'is_subsampled'
@@ -283,14 +283,14 @@ def main():
         assert read(img, 0x1547d66, 8).hex() == '488d942480010000'
         assert read(img, 0x14c34f0+17, 3).hex() == '488b1a'
         metrics = root/'metrics.rs'
-        original = metrics.read_text()
-        metrics.write_text(original.replace('frame::<&Sample>', 'frame::<Sample>'))
+        original = metrics.read_text(encoding="utf-8")
+        metrics.write_text(original.replace('frame::<&Sample>', 'frame::<Sample>'), encoding="utf-8")
         direct, _ = build(root, 'direct', 2)
         bad = direct['Sample'][1].data()
         assert bad == blob[:373] and bad != blob[373:746]
         doc['direct_sample_differences'] = [j for j in range(373) if bad[j] != blob[373+j]]
         assert doc['direct_sample_differences'] == [11, 13, 16, 17, 18, 19]
-        metrics.write_text(original)
+        metrics.write_text(original, encoding="utf-8")
         ctrl, _ = build(root, 'negative', 4)
         doc['four_cgu'] = {k:ctrl[k][1].data().hex() for k in ROWS}
         assert all(len(x) == 756 for x in doc['four_cgu'].values())
