@@ -16,6 +16,8 @@ PKT = ROOT / "research/work-items/RE-011-node115-evm-behavior-emulation"
 class TestEvmBehaviorEmulation115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         manifest = (PKT / "MANIFEST.sha256").read_text().strip().splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-evm-behavior-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'emulate.py', 'summary.json', 'vectors.tsv'])
         self.assertGreaterEqual(len(manifest), 4)
         for line in manifest:
             expected, rel = line.split(None, 1)
