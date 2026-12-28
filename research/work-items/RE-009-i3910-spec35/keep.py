@@ -5,14 +5,14 @@ import shutil
 import sys
 
 folder, deps = map(Path, sys.argv[1:])
-members = {Path(m[1]) for line in (folder / 'link.map').read_text().splitlines()
+members = {Path(m[1]) for line in (folder / 'link.map').read_text(encoding="utf-8").splitlines()
            if (m := re.search(r'\s(/\S+\.rcgu\.o):\(', line))}
 if not members or {p.parent for p in members} != {deps}:
     raise ValueError('unexpected link members')
 for i, src in enumerate(sorted(members)):
     shutil.copyfile(src, folder/f'group.{i:04d}.o')
 print('Link members', len(members))
-crate, = re.findall(r' extra-filename=(-[a-f0-9]+) ', (folder/'archive.cmd').read_text())
+crate, = re.findall(r' extra-filename=(-[a-f0-9]+) ', (folder/'archive.cmd').read_text(encoding="utf-8"))
 for i in (10, 27):
     for name in ('no-opt.bc', 'bc', 'o.rcgu.thin-lto-after-import.bc', 'o.rcgu.thin-lto-after-pm.bc'):
         source, = deps.glob(f'*node115_archive_block{crate}.*cgu.{i:02d}.rcgu.{name}')
