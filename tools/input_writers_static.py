@@ -630,8 +630,10 @@ def caller_census(data):
     i = body.find(b'\xe8')
     # A truncated E8 at the .text tail has no complete rel32 and
     # cannot be a call site; unpacking it crashed raw (the lea
-    # scan below already guards its tail the same way).
-    while i != -1 and i + 5 <= size:
+    # scan below already guards its tail the same way). Guard on
+    # len(body), not the claimed section size: a header claiming
+    # more bytes than the file holds leaves body shorter than size.
+    while i != -1 and i + 5 <= len(body):
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -642,7 +644,7 @@ def caller_census(data):
     for prefix in (b'\x48\x8d', b'\x4c\x8d'):
         j = body.find(prefix)
         while j != -1:
-            if j + 7 <= size:
+            if j + 7 <= len(body):
                 target = (base + j + 7 +
                           struct.unpack_from('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:

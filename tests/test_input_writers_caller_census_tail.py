@@ -17,12 +17,12 @@ for name, attrs in [('artifacts', {'ROOT': ROOT}),
 import input_writers_static as packet
 
 class CallerCensusTailTests(unittest.TestCase):
-    def census(self, body):
+    def census(self, body, claimed=None):
         old = (packet.sections, packet.fde_extents,
                packet.CENSUS_SUBJECTS, packet.EXPECTED_CALLERS)
         packet.sections = lambda data: [
             {'name': '.text', 'address': 0x400000, 'offset': 0,
-             'size': len(body)}]
+             'size': len(body) if claimed is None else claimed}]
         packet.fde_extents = lambda data: (None, [], None)
         packet.CENSUS_SUBJECTS = {0x400010: 'subject'}
         packet.EXPECTED_CALLERS = {'subject': [
@@ -38,6 +38,13 @@ class CallerCensusTailTests(unittest.TestCase):
         result = self.census(body)
         self.assertEqual(result['direct_call_sites']['subject'],
                          [{'site': '0x400000', 'containing_fde': None}])
+
+    def test_claimed_size_beyond_file_bytes(self):
+        # Section header claims 100 bytes; file holds a valid call
+        # plus a truncated E8 (and a truncated lea) at the real end.
+        body = b'\xe8' + struct.pack('<i', 11) + b'\xe8\x01\x48\x8d'
+        result = self.census(body, claimed=100)
+        self.assertEqual(len(result['direct_call_sites']['subject']), 1)
 
     def test_lone_truncated_e8(self):
         body = b'\xe8' + struct.pack('<i', 11) + b'\xe8'
