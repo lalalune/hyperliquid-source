@@ -207,6 +207,19 @@ CODE_IO_ERROR = 5
 def log_file_name(wal_dir, number):
     """LogFileName: MakeFileName formats "%06llu.%s" and joins
     wal_dir + "/" + that (0x603cb70, format at 0x4394a1)."""
+    # %06d silently truncates a float (1.9 -> 000001), aliases
+    # bool True to 000001, spells a negative as -00001 and lets
+    # values past u64 through unwrapped, none of which the
+    # native %06llu of a uint64_t log number can produce; a
+    # wal_dir with a NUL or lone surrogate is not a path either.
+    if type(number) is not int or not 0 <= number < (1 << 64):
+        raise ValueError("log file number must be an exact uint64")
+    if type(wal_dir) is not str or "\x00" in wal_dir:
+        raise ValueError("wal_dir must be exact str path text")
+    try:
+        wal_dir.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("wal_dir must be UTF-8 text") from None
     return "%s/%06d.log" % (wal_dir, number)
 
 
