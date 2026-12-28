@@ -610,7 +610,7 @@ def decode(read, va):
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
                   (0x64, True): "pcmpgtb", (0x65, True): "pcmpgtw", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
-                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
+                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5D, True): "minpd", (0x5E, True): "divpd",
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
                   (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
@@ -1720,13 +1720,15 @@ class Machine:
                                   | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
         elif op == "psrldq":
             self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
-        elif op in ("addpd", "divpd", "mulpd", "maxpd"):
+        elif op in ("addpd", "divpd", "mulpd", "maxpd", "minpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
             for shift in (0, 64):
                 one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
                 if op == "maxpd":
                     lanes.append(to_bits(one if one > two else two))
+                elif op == "minpd":
+                    lanes.append(to_bits(one if one < two else two))
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
