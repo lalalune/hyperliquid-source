@@ -126,19 +126,19 @@ def main():
         (HERE / "bodies.bin").write_bytes(body)
         rec = dict(target=hex(TARGET), target_size=len(tgt), target_sha256=hashlib.sha256(tgt).hexdigest(),
                    symbol=sym, size=len(body), body_sha256=hashlib.sha256(body).hexdigest(), **c)
-        (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
+        (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     if "--variants" in sys.argv:
         for name, edits in VARIANTS.items():
             d = Path(tempfile.mkdtemp(prefix="re006-lvck-var-")) / "crate"
             shutil.copytree(HERE / "crate", d)
             for old, new in edits:
                 f = d / ("Cargo.toml" if old.startswith("overflow") else "main.rs" if "b(r::" in old else "roots.rs")
-                s = f.read_text()
+                s = f.read_text(encoding="utf-8")
                 if s.count(old) != 1:
                     raise SystemExit(f"variant {name}: edit anchor not unique")
-                f.write_text(s.replace(old, new))
+                f.write_text(s.replace(old, new), encoding="utf-8")
             t = d / "Cargo.toml"
-            t.write_text(t.read_text().replace("../../../../", str(ROOT) + "/"))
+            t.write_text(t.read_text(encoding="utf-8").replace("../../../../", str(ROOT) + "/"), encoding="utf-8")
             c, body, _ = build(d, tgt)
             shutil.rmtree(d.parent, ignore_errors=True)
             print(f"variant {name}: built {len(body)} B, {c}")
@@ -149,7 +149,7 @@ def main():
             print(name, "cold blocks in layout order (start, branch sources, source rank by address):",
                   panic_order(blob))
         return 0
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     if "--diff" in sys.argv:
         t = v.norm(v.insns(tgt, 0), True)
         b = v.norm(v.insns(body, 0), True)
