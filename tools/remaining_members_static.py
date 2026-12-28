@@ -26,6 +26,34 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -117,7 +145,7 @@ def _check_pins(rows, pins, what):
 def _check_calls(rows, calls):
     for address, target in calls.items():
         row = rows.get(address)
-        if row is None or row[1].split() != ['call', target]:
+        if row is None or _split_strict(row[1]) != ['call', target]:
             raise AssertionError(f'call at {address:#x} is not a call to {target}')
 
 
@@ -186,9 +214,9 @@ def _flag_jump(rows, flag, fde_end):
         if row is None:
             break
         text = row[1]
-        mnemonic = text.split()[0] if text.split() else ''
+        mnemonic = _split_strict(text)[0] if _split_strict(text) else ''
         if mnemonic.startswith('j'):
-            parts = text.split()
+            parts = _split_strict(text)
             if len(parts) == 2 and parts[1].startswith('0x'):
                 return addr, mnemonic, int(parts[1], 16)
             break
@@ -204,7 +232,7 @@ def _reaches(rows, start, goal):
             return True
         if address > goal:
             return False
-        mnemonic = rows[address][1].split()[0] if rows[address][1].split() else ''
+        mnemonic = _split_strict(rows[address][1])[0] if _split_strict(rows[address][1]) else ''
         if mnemonic.startswith(('j', 'loop')) or mnemonic in ('call', 'ret'):
             return False
     return False
@@ -247,7 +275,7 @@ def analyze(data):
         if any(text.startswith('call') for _raw, text in rows.values()):
             raise AssertionError(f'{slug} body contains a call')
         for address, (_raw, text) in rows.items():
-            parts = text.split()
+            parts = _split_strict(text)
             if parts and (parts[0].startswith('j') or parts[0].startswith('loop')):
                 if len(parts) == 2 and re.fullmatch(r'0x[0-9a-f]+', parts[1]):
                     if not start <= int(parts[1], 16) < end:
@@ -337,7 +365,7 @@ def analyze(data):
         body_start = BODIES[slug]['range'][0]
         rows = caller_rows[info['caller']]
         row = rows.get(site)
-        if row is None or row[1].split() != ['call', f'{body_start:#x}']:
+        if row is None or _split_strict(row[1]) != ['call', f'{body_start:#x}']:
             raise AssertionError(f'site {site:#x} is not a call to {body_start:#x}')
         base = info['base']
         flag_text = rows[info['flag']][1]
@@ -357,11 +385,11 @@ def analyze(data):
                 raise AssertionError(f'site {site:#x} flag register test differs')
         if info['fallback'] is not None:
             frow = rows.get(info['fallback_call'])
-            if frow is None or frow[1].split() != ['call', f"{info['fallback']:#x}"]:
+            if frow is None or _split_strict(frow[1]) != ['call', f"{info['fallback']:#x}"]:
                 raise AssertionError(f'site {site:#x} fallback call differs')
         else:
             for _a, (_r, text) in rows.items():
-                parts = text.split()
+                parts = _split_strict(text)
                 if len(parts) == 2 and parts[0] == 'call' and parts[1].startswith('0x'):
                     if int(parts[1], 16) in FALLBACK_SET:
                         raise AssertionError(
@@ -432,7 +460,7 @@ def analyze(data):
         if sorted(reads) != SLOT_CENSUS[key]['height']:
             raise AssertionError(f'height attribution does not cover unit {key}')
         for address, cls in reads.items():
-            mnemonic = rows[address][1].split()[0]
+            mnemonic = _split_strict(rows[address][1])[0]
             if cls == 'vector_copy':
                 if mnemonic not in VECTOR_MNEMONICS:
                     raise AssertionError(
