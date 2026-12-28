@@ -872,7 +872,7 @@ def emit(data, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     emit(TARGET.read_bytes(), args.out)
