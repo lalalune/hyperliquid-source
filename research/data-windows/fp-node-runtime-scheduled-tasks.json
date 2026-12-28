@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-runtime-scheduled-6451ab8",
+      "component": "node-runtime",
+      "target": "node115",
+      "label": "stream task table at 0x6451ab8",
+      "section": ".data.rel.ro",
+      "address": 105192120,
+      "size": 32,
+      "target_body_sha256": "dc075f81180809c3f4c504536056a57e9aed5f5aabbdbb524aa50e8650fcbba1",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-scheduled-task-tables/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "dc075f81180809c3f4c504536056a57e9aed5f5aabbdbb524aa50e8650fcbba1"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO future table with #115 RELATIVE addends",
+      "boundary_basis": "Complete compiler section, RIP-relative LEA, drop and poll FDEs",
+      "evidence": "research/work-items/RE-012-i3927-scheduled-task-tables/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-scheduled-task-tables/records.json",
+        "pointer": [
+          "tables",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-runtime-scheduled-6451ad8",
+      "component": "node-runtime",
+      "target": "node115",
+      "label": "client task table at 0x6451ad8",
+      "section": ".data.rel.ro",
+      "address": 105192152,
+      "size": 32,
+      "target_body_sha256": "f3e7da37bcd7478872dcb57e30257f14de4961c0e561ee4b0b5a882591f1a550",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-scheduled-task-tables/tables.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 32,
+        "body_sha256": "f3e7da37bcd7478872dcb57e30257f14de4961c0e561ee4b0b5a882591f1a550"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO future table with #115 RELATIVE addends",
+      "boundary_basis": "Complete compiler section, RIP-relative LEA, drop and poll FDEs",
+      "evidence": "research/work-items/RE-012-i3927-scheduled-task-tables/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-scheduled-task-tables/records.json",
+        "pointer": [
+          "tables",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-runtime-scheduled-64b8ac8",
+      "component": "node-runtime",
+      "target": "node115",
+      "label": "disable task table at 0x64b8ac8",
+      "section": ".data.rel.ro",
+      "address": 105614024,
+      "size": 32,
+      "target_body_sha256": "5a0b76b7ad1edd7365b612dde4c00ac8cdf496d4ee2dc862024f8140ea3f948c",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-scheduled-task-tables/tables.bin",
+        "encoding": "binary",
+        "offset": 64,
+        "length": 32,
+        "body_sha256": "5a0b76b7ad1edd7365b612dde4c00ac8cdf496d4ee2dc862024f8140ea3f948c"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO future table with #115 RELATIVE addends",
+      "boundary_basis": "Complete compiler section, RIP-relative LEA, drop and poll FDEs",
+      "evidence": "research/work-items/RE-012-i3927-scheduled-task-tables/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-scheduled-task-tables/records.json",
+        "pointer": [
+          "tables",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

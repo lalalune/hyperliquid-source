@@ -37,13 +37,14 @@ has independent references to both bases.
 | Relocated slots | 190 (17 drop, 173 method) |
 | Distinct targets | 109 |
 | Targets missing a function window | 6 |
-| Tables with exact registered data extents and target hashes | 114 of 125 (4,032 of 4,384 bytes) |
+| Tables with exact registered data extents and target hashes | 117 of 125 (4,128 of 4,384 bytes) |
 | First-party runtime targets referenced from .data.rel.ro | 88, all inside the listed tables |
 | Inventory targets without a window in .data.rel.ro | 8, including two Tokio task entries |
 
 The [supervised threads](../RE-012-i3927-thread-closure-tables/offline.log) account for four more tables.
 The client and forwarder tables fall outside this inventory. Their methods
 have dependency or transport owners in the function registry.
+The [delayed channels and disable task](../RE-012-i3927-scheduled-task-tables/offline.log) account for another three tables.
 
 With the same registry the previous rule finds 187 slots. The corrected
 rule recovers three drops. The older snapshot had 133 tables and 195
