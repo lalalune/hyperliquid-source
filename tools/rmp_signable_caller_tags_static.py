@@ -9,6 +9,17 @@ This tool pins who calls those two callers and how the tag argument is
 produced at every reaching path of those call sites, without executing
 the captured code.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -231,10 +242,10 @@ def call_census(data):
     base = text['address']
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
     import bisect
     targets = {CALLER_A[0]: 'caller_a', CALLER_B[0]: 'caller_b', SERIALIZER[0]: 'serializer'}
-    found = {role: [] for role in targets.values()}
+    found = strict_dict_comp(((role), ([])) for role in (targets.values()))
     for opcode in (b'\xe8', b'\xe9'):
         idx = blob.find(opcode)
         while idx != -1:
@@ -256,7 +267,7 @@ def analyze(data):
     if len(data) != TARGET_SIZE:
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
-    by_start = {e['start']: e for e in extents}
+    by_start = strict_dict_comp(((e['start']), (e)) for e in (extents))
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     owners = {}
     bodies = {}
