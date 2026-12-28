@@ -661,7 +661,7 @@ def verify_historical(data):
 def to_tsv(rows):
     require(bool(rows), 'empty evidence table')
     out = io.StringIO(newline='')
-    writer = csv.DictWriter(out, fieldnames=list(rows[0]), delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(out, fieldnames=list(rows[0]), delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue().encode('utf-8')
