@@ -120,7 +120,7 @@ def verify_cases(text: str) -> int:
 
 
 def verify_records() -> None:
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     if records["target_sha256"] != TARGET_SHA256:
         raise ValueError("wrong records target")
     selected = {(row["start"], row["end"]): row["sha256"] for row in records["windows"]}
