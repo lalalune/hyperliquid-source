@@ -289,6 +289,8 @@ def _refuse_surrogate_text(value, active=()):
         items = value.items() if type(value) is dict else enumerate(value)
         for key, item in items:
             if type(value) is dict:
+                if type(key) is not str:
+                    raise ValueError('render requires exact str keys')
                 _refuse_surrogate_text(key, active)
             _refuse_surrogate_text(item, active)
 
