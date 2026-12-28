@@ -83,7 +83,7 @@ for fname, minimum in (("main.txt", 100), ("helper.txt", 50)):
 # 5. FDE ranges.
 frames = subprocess.run(
     ["readelf", "--debug-dump=frames-interp", str(BIN)],
-    capture_output=True, text=True).stdout
+    capture_output=True, text=True, check=True).stdout
 if "pc=0000000005d4a3f0..0000000005d4a698" not in frames:
     fail("main FDE not found")
 if "pc=0000000005d49530..0000000005d496cd" not in frames:
@@ -115,7 +115,7 @@ for addr in (MAIN_START, HELPER_START):
     if struct.pack("<Q", addr) in data:
         fail(f"stored qword for {hex(addr)} found")
 relocs = subprocess.run(
-    ["readelf", "-rW", str(BIN)], capture_output=True, text=True).stdout
+    ["readelf", "-rW", str(BIN)], capture_output=True, text=True, check=True).stdout
 if "5d4a3f0" in relocs or "5d49530" in relocs:
     fail("relocation names a routine address")
 
