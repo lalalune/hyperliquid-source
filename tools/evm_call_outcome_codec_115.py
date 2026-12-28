@@ -735,8 +735,8 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None, gas_k
     result words, inner calls as (role, argument)).  `fail` is None, 'gas' or
     'bytes'; the keyword arguments only exist to express the negative
     controls."""
-    if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
-        raise ValueError('recon_envelope requires exact tuple of bytes names')
+    if type(names) is not tuple or not names or any(type(n) is not bytes or len(n) > 31 for n in names):
+        raise ValueError('recon_envelope requires exact tuple of fixstr-length bytes names')
     if type(tag) is not int or not 0 <= tag < len(names):
         raise ValueError('recon_envelope requires exact int tag inside the name table')
     if type(flag) is not int or flag not in (0, 1):
