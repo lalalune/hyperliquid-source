@@ -62,6 +62,17 @@ research/work-items/RE-005-node115-shared-debug-vtables/.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -275,7 +286,7 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
+    secs = strict_dict_comp(((s["name"]), (s)) for s in (sections(data)))
     mapping: dict[int, dict] = {}
     counts = {"relative": 0, "glob_dat": 0, "jump_slot": 0, "total": 0}
     for name in (".rela.dyn", ".rela.plt"):
@@ -299,9 +310,8 @@ def relocations(data: bytes) -> dict:
 
 def body_map(data: bytes) -> dict[int, dict]:
     _, rows, _ = fde_extents(data)
-    return {f["start"]: {"start": f["start"], "end": f["end"],
-                         "bytes": f["end"] - f["start"]}
-            for f in rows if f["end"] > f["start"]}
+    return strict_dict_comp(((f["start"]), ({"start": f["start"], "end": f["end"],
+                         "bytes": f["end"] - f["start"]})) for f in (rows) if (f["end"] > f["start"]))
 
 
 def cell(rel: dict, data: bytes, va: int) -> tuple[str, int]:
@@ -566,12 +576,12 @@ def analyze(data: bytes) -> dict:
     targets = set(census)
     pat = re.compile(rb"(?:\x48|\x4c)\x8d[\x05\x0d\x15\x1d\x2d\x35\x3d]"
                      rb"(....)", re.S)
-    rip_sites: dict[int, list[int]] = {b: [] for b in census}
+    rip_sites: dict[int, list[int]] = strict_dict_comp(((b), ([])) for b in (census))
     for m in pat.finditer(raw):
         tgt = tb + m.start() + 7 + struct.unpack("<i", m.group(1))[0]
         if tgt in targets:
             rip_sites[tgt].append(tb + m.start())
-    movabs: dict[int, list[int]] = {b: [] for b in census}
+    movabs: dict[int, list[int]] = strict_dict_comp(((b), ([])) for b in (census))
     abs_pat = re.compile(rb"\x48\xb8(........)\x00\x00", re.S)
     for m in abs_pat.finditer(raw):
         val = struct.unpack("<Q", m.group(1))[0]
@@ -584,7 +594,7 @@ def analyze(data: bytes) -> dict:
     reloc_cells = set(rel["map"])
     rip_spans = [(s - 3, s + 4) for lst in rip_sites.values()
                  for s in lst]
-    raw_hits: dict[int, list[int]] = {b: [] for b in census}
+    raw_hits: dict[int, list[int]] = strict_dict_comp(((b), ([])) for b in (census))
     for sec in sections(data):
         if sec["name"] not in (".data.rel.ro", ".rodata", ".data",
                                ".got", ".got.plt"):
