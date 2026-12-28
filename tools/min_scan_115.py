@@ -192,6 +192,11 @@ def scan(nodes, query):
     unmatched nodes, or 0 when there is none (including an empty
     outer list and a null query counting every node)."""
     _exact_list(nodes, "nodes")
+    # Validate the query shape before the walk: over an empty
+    # node list the per-node dispatch never ran, so an unknown
+    # query shape silently answered 0 like a null query.
+    if not _is_null_qword(query) and type(query) not in (LinearQuery, HashQuery):
+        raise ValueError("unknown query shape")
     best = 0
     for node in nodes:
         _need(node, KeyRecord, "node")
