@@ -37,6 +37,8 @@ def read(data, va, n):
     # Corruption controls edit the image as a bytearray.
     if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
+    if va < 0 or n < 0:
+        raise ValueError('read va/n must be non-negative')
     matches = [s for s in sections(data) if s['type'] != 8
                and (s.get('flags', 2) & 2) and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
