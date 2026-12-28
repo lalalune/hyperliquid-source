@@ -126,8 +126,8 @@ def strict_lines(text):
     out = []
     prev = None
     for line in text.splitlines():
-        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
-                or _OBJDUMP_CONT_RE.match(line):
+        if not line.strip() or _OBJDUMP_BANNER_RE.fullmatch(line) \
+                or _OBJDUMP_CONT_RE.fullmatch(line):
             continue
         if not STRICT_RE.match(line):
             raise ValueError(
