@@ -17,6 +17,8 @@ def load_verify():
 class TestLsdaSectionAudit115(unittest.TestCase):
     def test_manifest_and_static_audit(self):
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-lsda-section-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'native7.tsv', 'offline.log', 'summary.json', 'verify.py'])
         self.assertTrue(manifest)
         for line in manifest:
             want, rel = line.split("  ", 1)
