@@ -45,10 +45,10 @@ def build(negative=False):
                   '-o', f'lib{name}.rlib', src, edition=2024 if jem else 2021)
         src = HERE/'qc.rs'
         if negative:
-            local = src.read_text().replace('sort_by(support::cmp_key)', 'sort_by(|a, b| a.0.cmp(&b.0))')
-            check(local != src.read_text(), 'missing comparator')
+            local = src.read_text(encoding="utf-8").replace('sort_by(support::cmp_key)', 'sort_by(|a, b| a.0.cmp(&b.0))')
+            check(local != src.read_text(encoding="utf-8"), 'missing comparator')
             src = tmp/'qc.rs'
-            src.write_text(local)
+            src.write_text(local, encoding="utf-8")
         rustc('--crate-type=bin', '--emit=obj', '-Ccodegen-units=16', '-Crelocation-model=pie',
               '--extern', 'bincode_fork=libbincode_fork.rlib', '--extern', 'support=libsupport.rlib',
               '--extern', 'jem_shim=libjem_shim.rlib', '--crate-name=node', src)
@@ -165,9 +165,9 @@ def main():
             raise ValueError('accepted corruption')
         print('two builds identical, 17 corruptions rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           blob == (HERE/'bodies.bin').read_bytes(), 'committed outputs differ')
     if args.register:
         register(rec, blob)
