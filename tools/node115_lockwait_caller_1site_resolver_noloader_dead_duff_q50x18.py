@@ -450,13 +450,13 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 704", END - START == 704)
-    prev = fdes[i - 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
     check("prev FDE 0x639ee80..0x639f140",
           prev == (0x639EE80, 0x639F140), str(prev))
     check("prev gap 0 (prev FDE ends at window start 0x639f140)", START - prev[1] == 0 and all(b == 0xCC for b in node[toff(prev[1]):toff(START)]))
     check("prev FDE starts endbr64 (0xf3)",
           node[toff(prev[0])] == 0xF3)
-    nxt = fdes[i + 1]
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("next FDE 0x639f400..0x639f6b8 (#372 window)",
           nxt == (0x639F400, 0x639F6B8), str(nxt))
     check("next gap 0 (next FDE starts at window end 0x639f400)", nxt[0] - END == 0 and all(b == 0xCC for b in node[toff(END):toff(nxt[0])]))
