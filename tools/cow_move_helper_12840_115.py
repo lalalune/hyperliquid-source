@@ -273,6 +273,12 @@ def cow_move_helper(mem, this, refs, old, alloc):
     this = _addr(mem, this, OBJECT_SIZE, "this")
     old = _addr(mem, old, OBJECT_SIZE, "old")
     refs = _exact(refs, "stored pointer")
+    # The destination is a fresh allocation: a source object that
+    # partially overlaps it (without being it) would have its
+    # list headers/counts overwritten by the prologue before they
+    # are read, so refuse the overlap before the first store.
+    if old != this and this < old + OBJECT_SIZE and old < this + OBJECT_SIZE:
+        raise ValueError("source object overlaps destination object")
     # Step 1: prologue field writes, in instruction order.
     _wr64(mem, this + 0x00, this)
     _wr64(mem, this + 0x08, this)
