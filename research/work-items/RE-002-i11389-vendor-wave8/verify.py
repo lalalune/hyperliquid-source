@@ -392,12 +392,12 @@ def run_source_controls(elf_path: Path, cargo_home: Path) -> list[dict[str, Any]
             shutil.copytree(HARNESS, hcopy)
             # Rewrite relative vendor paths from temp dir to actual repo paths
             ct = hcopy / "Cargo.toml"
-            ct_txt = ct.read_text()
+            ct_txt = ct.read_text(encoding="utf-8")
             ct_txt = ct_txt.replace('"../../../../', f'"{ROOT.as_posix()}/')
-            ct.write_text(ct_txt)
+            ct.write_text(ct_txt, encoding="utf-8")
 
             src_file = hcopy / ctrl["rel_path"]
-            txt = src_file.read_text()
+            txt = src_file.read_text(encoding="utf-8")
             if ctrl["find"] not in txt:
                 raise RuntimeError(f"control {ctrl['name']} find snippet missing in {ctrl['rel_path']}")
             txt = txt.replace(ctrl["find"], ctrl["replace"], 1)
@@ -405,7 +405,7 @@ def run_source_controls(elf_path: Path, cargo_home: Path) -> list[dict[str, Any]
                 if ef not in txt:
                     raise RuntimeError(f"control {ctrl['name']} extra_edit missing: {ef}")
                 txt = txt.replace(ef, er)
-            src_file.write_text(txt)
+            src_file.write_text(txt, encoding="utf-8")
 
             funcs = build_package(hcopy / "Cargo.toml", ctrl_target, spec["package"], spec["rustflags"], cargo_home)
             size = spec["end"] - spec["start"]
@@ -452,7 +452,7 @@ def write_manifest() -> None:
         and not p.name.endswith(".pyc")
     )
     lines = [f"{sha256_file(HERE / rel)}  {rel}" for rel in files]
-    (HERE / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
+    (HERE / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def check_manifest() -> int:
@@ -461,7 +461,7 @@ def check_manifest() -> int:
         raise RuntimeError("MANIFEST.sha256 missing")
     entries = [
         line.strip().split("  ", 1)
-        for line in manifest.read_text().splitlines()
+        for line in manifest.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
     for digest, rel in entries:
@@ -531,7 +531,7 @@ def main() -> int:
             "negative_controls": src_controls,
             "records": recs1,
         }
-        (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         log_lines = [
             f"packet=RE-002-i11389-vendor-wave8",
             f"target_sha256={NODE115_SHA256}",
@@ -551,7 +551,7 @@ def main() -> int:
             log_lines.append(
                 f"  source_control {nc['name']} target={nc['target_id']} rejected={nc['rejected']} reason={nc['reason']} min_diffs={nc['min_non_reloc_diffs']}"
             )
-        (HERE / "offline.log").write_text("\n".join(log_lines) + "\n")
+        (HERE / "offline.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
         write_manifest()
         print(f"GENERATED RE-002-i11389-vendor-wave8: {len(recs1)} FDEs, {payload['total_bytes']} B, {payload['total_raw_equal']} B raw-eq, bodies_sha256={payload['bodies_sha256']}")
         return 0
@@ -559,7 +559,7 @@ def main() -> int:
     if args.check:
         n_man = check_manifest()
         committed_bodies = (HERE / "bodies.bin").read_bytes()
-        committed = json.loads((HERE / "records.json").read_text())
+        committed = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         if committed_bodies != bodies1:
             raise RuntimeError(
                 f"rebuilt bodies.bin mismatch: rebuilt={sha256_bytes(bodies1)} committed={sha256_bytes(committed_bodies)}"
