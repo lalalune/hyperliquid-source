@@ -132,6 +132,13 @@ fn perp_deploy_selectors_and_margin_ids_match_both_native_writers() {
     assert_eq!(compare_forms(vectors), [489, 353]);
 }
 
+#[test]
+fn perp_deploy_coin_maps_match_both_native_writers() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-perp-deploy-maps-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [462, 327]);
+}
+
 fn compare_forms(vectors: &str) -> [usize; 2] {
     let mut counts = [0; 2];
     for line in vectors.lines().skip(1) {
