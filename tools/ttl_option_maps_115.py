@@ -109,7 +109,8 @@ def lookup(map_addr: int, key: str) -> bool:
 def ttl_has_own_pack_and_flags() -> bool:
     """The ttl entry carries its own pack/flags, not the others'."""
     entry = entry_for(0x6509440)
-    assert entry is not None
+    if not (entry is not None):
+        raise AssertionError
     return (entry["pack"] == 0x2 and entry["flags"] == 0x0
             and entry["pack"] != MAP_ENTRIES[0x6509480][2]
             and entry["flags"] != MAP_ENTRIES[0x6509480][3])
