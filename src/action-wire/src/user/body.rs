@@ -64,6 +64,21 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
             votes::read(bytes, &mut r)?.encode(mode).ok()
         }
         20 => None,
+        65 => {
+            // #115 defaults the missing map field to None. An array
+            // must include the slot, even when its value is nil.
+            let mut input = Pack(r.remaining());
+            let using_big_blocks = match (r.mode, fields) {
+                (ContainerMode::Map, 0) if r.done() => None,
+                (ContainerMode::Map, 1) => {
+                    input.buffered_key(&["usingBigBlocks"])?;
+                    value(input.0)?
+                }
+                (ContainerMode::Array, 1) => value(input.0)?,
+                _ => return None,
+            };
+            L1Action::EvmUserModify { using_big_blocks }.encode(mode).ok()
+        }
         52 if allow_multi => {
             let multi = DecodedMultiSig::decode(bytes)?;
             let child = rewrite(multi.action, mode, false)?;

@@ -100,6 +100,17 @@ fn validator_and_signer_variant_keys_follow_the_native_reader() {
 fn spot_variants_and_profile_fields_match_both_native_writers() {
     let vectors =
         include_str!("../../../research/work-items/RE-010-i3912-spot-profile-keys-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [698, 647]);
+}
+
+#[test]
+fn evm_user_modify_matches_both_native_writers() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-evm-switch-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [76, 34]);
+}
+
+fn compare_forms(vectors: &str) -> [usize; 2] {
     let mut counts = [0; 2];
     for line in vectors.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
@@ -119,5 +130,5 @@ fn spot_variants_and_profile_fields_match_both_native_writers() {
         );
         counts[usize::from(ok)] += 1;
     }
-    assert_eq!(counts, [698, 647]);
+    counts
 }

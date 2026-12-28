@@ -171,7 +171,7 @@ enum Step {
     SpotToken(spot_token_deployment::Request),
     TokenAction(spot_token_actions::Request),
     SubAccountSpotSend(spot_send::SubAccountSend),
-    BigBlocks(bool),
+    BigBlocks(Option<bool>),
     DisplayName(String),
     ClaimRewards,
     StartFeeTrial([String; 4]),
@@ -646,10 +646,7 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                 }
             }
             ("evmUserModify", _) => match body.l1_action() {
-                Some(L1Action::EvmUserModify { using_big_blocks: Some(big) }) => Step::BigBlocks(big),
-                Some(L1Action::EvmUserModify { using_big_blocks: None }) => {
-                    return Err(refuse("evmUserModify without a value is not implemented"));
-                }
+                Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
                 _ => return Err(refuse("malformed")),
             },
             ("stakingLinkDisableTradingUser", _) => match body.user_signed().map(|signed| signed.action) {
@@ -1981,10 +1978,13 @@ impl Planned {
                 paid.map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             // `0x2c1d590`
-            Step::BigBlocks(_) if state.started.as_ref().is_some_and(|started| !started.evm_enabled) => {
+            Step::BigBlocks(_) if state.started.as_ref().map(|s| s.evm_enabled)
+                .or_else(|| state.l1_to_evm.as_ref().map(|s| s.enabled)) == Some(false) => {
                 ActionResult::Rejected(TAG_NO_EVM)
             }
-            Step::BigBlocks(on) => {
+            // Payload 2 skips the entry lookup after the enabled check.
+            Step::BigBlocks(None) => ActionResult::Applied,
+            Step::BigBlocks(Some(on)) => {
                 if let Some(started) = state.started {
                     started.evm_users.insert(signer);
                 }
@@ -2528,7 +2528,7 @@ mod tests {
     #[test]
     fn an_agent_acts_for_its_owner_from_the_next_block() {
         let mut ledgers = with_owner();
-        let act = |nonce| (AGENT, nonce, Step::BigBlocks(true));
+        let act = |nonce| (AGENT, nonce, Step::BigBlocks(Some(true)));
         let rows = vec![act(START), (OWNER, START, approve(AGENT, None)), act(START + 1)];
         assert_eq!(at(&mut ledgers, START, rows), [UNKNOWN, APPLIED, UNKNOWN]);
         // A refused signer has not used its nonce.
@@ -2537,7 +2537,7 @@ mod tests {
         assert_eq!(ledgers.settings.big_block_users, [OWNER].into());
 
         // The nonces are those of the key, and the owner can use the same one.
-        let rows = vec![act(START), (OWNER, START + 1, Step::BigBlocks(false)), act(START + 1)];
+        let rows = vec![act(START), (OWNER, START + 1, Step::BigBlocks(Some(false))), act(START + 1)];
         assert_eq!(at(&mut ledgers, START, rows), [ActionResult::Rejected(0xcd), APPLIED, APPLIED]);
         assert_eq!(ledgers.replay.rings.keys().copied().collect::<Vec<_>>(), [OWNER, AGENT]);
         // Other actions are those of the key itself.
@@ -2602,7 +2602,7 @@ mod tests {
     fn a_replaced_agent_acts_for_six_more_seconds() {
         const NEXT: Address = [0xa2; 20];
         let mut ledgers = with_owner();
-        let act = |key, nonce| (key, nonce, Step::BigBlocks(true));
+        let act = |key, nonce| (key, nonce, Step::BigBlocks(Some(true)));
         at(&mut ledgers, START, vec![(OWNER, START, approve(AGENT, None))]);
         at(&mut ledgers, START, vec![(OWNER, START + 1, approve(NEXT, None))]);
         // Until the first is gone there is no other change.
@@ -2624,7 +2624,7 @@ mod tests {
         let name = format!("bot valid_until {end}");
         let rows = vec![(OWNER, START, approve(AGENT, Some(&name))), (USER, START, approve([0xa4; 20], None))];
         assert_eq!(at(&mut ledgers, START, rows), [APPLIED, APPLIED]);
-        let act = |nonce| vec![(AGENT, nonce, Step::BigBlocks(true))];
+        let act = |nonce| vec![(AGENT, nonce, Step::BigBlocks(Some(true)))];
         // Past its time, but the clocks less 10 seconds are in the same hour.
         for (index, time) in [end - 5_000, end + 9_999].into_iter().enumerate() {
             assert_eq!(at(&mut ledgers, time, act(end + index as u64)), [APPLIED], "{time}");
@@ -2673,7 +2673,7 @@ mod tests {
         assert_eq!(one(&mut ledgers, USER, approve(key(5), None)), rejected(0x54));
         ledgers.perps.balances.insert(key(6), 0);
         assert_eq!(one(&mut ledgers, USER, approve(key(6), None)), rejected(0x55));
-        assert_eq!(at(&mut ledgers, START, vec![(key(6), START, Step::BigBlocks(true))]), [APPLIED]);
+        assert_eq!(at(&mut ledgers, START, vec![(key(6), START, Step::BigBlocks(Some(true)))]), [APPLIED]);
     }
 
     #[test]
@@ -2718,7 +2718,7 @@ mod tests {
     #[test]
     fn big_blocks_are_switched_for_one_user_and_back() {
         let mut ledgers = Ledgers::new(ChainName::Testnet);
-        let set = |user, on| (user, Step::BigBlocks(on));
+        let set = |user, on| (user, Step::BigBlocks(Some(on)));
         // Repeating a choice is not an error.
         let on = vec![set(USER, true), set(USER, true), set([8; 20], true), set([9; 20], false)];
         assert_eq!(steps(&mut ledgers, on), [APPLIED; 4]);
