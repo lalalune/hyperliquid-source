@@ -15,6 +15,61 @@ import re
 import struct
 import subprocess
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
@@ -65,7 +120,7 @@ def strip_header(text):
         line = line.replace("\trep movsq %ds:(%rsi),%es:(%rdi)",
                             "\trep movsq (%rsi),(%rdi)")
         out.append(line)
-    return "\n".join(out).strip()
+    return _strip_strict("\n".join(out))
 
 
 def rel32_target(data, call_va):
@@ -77,7 +132,7 @@ def rel32_target(data, call_va):
 def parse_hex(s):
     if type(s) is str:
         try:
-            value = int(s.strip(), 16)
+            value = int(_strip_strict(s), 16)
         except ValueError:
             return None
     elif type(s) is int:
@@ -246,7 +301,7 @@ def main():
     man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
     n_entries = 0
     for line in man:
-        line = line.strip()
+        line = _strip_strict(line)
         if not line:
             continue
         digest, rel = line.split(None, 1)
