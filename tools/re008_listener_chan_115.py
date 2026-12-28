@@ -376,6 +376,81 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x93 and window[pos + 1] == 0xFD and window[pos + 2] in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F) and window[pos + 3] == 0x67:
+        # AVX512DQ VFPCLASSSD, the masked scalar
+        # form (EVEX.LIG.66.0F3A.W1 67 /r ib with
+        # writemask aaa=k1-k7, pp=66, m-mmmm=0F3A;
+        # P0 & 0x9F == 0x93 fixes m-mmmm=0F3A and
+        # EVEX.R = EVEX.R' = 1, as the destination
+        # is a k register and R/R' extension is
+        # native #UD, P1 exactly 0xFD fixes W=1
+        # and EVEX.vvvv=1111 (reserved, there is
+        # no src1 operand), P2 in 09-0F fixes
+        # z=0, L'L=00, EVEX.b=0, V'=1, aaa=1-7):
+        # the destination is the ModRM reg field
+        # (k0-7) and the source the r/m field, an
+        # xmm register (low 64 bits only) or
+        # mem64 (disp8 scaled by 8), followed by
+        # imm8; imm8 and the writemask register
+        # are packed in cc as imm8 | aaa << 8. A
+        # source above xmm15 (B/X extension) is
+        # rejected, as only xmm0-15 are modelled.
+        # The unmasked form (aaa=0), L'L=01/10,
+        # W=0 (the scalar single form), opcode 66
+        # (the packed form) and xmm16-31 source
+        # forms execute natively as separate
+        # variants; z (even masked), EVEX.b with
+        # a register or memory operand, L'L=11,
+        # pp other than 66, m-mmmm 00/0F38,
+        # EVEX.vvvv other than 1111, EVEX.V' = 0,
+        # R/R' = 0, the reserved P0 bit, opcode
+        # 65/68, and a legacy prefix or REX
+        # before the EVEX prefix are native #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vfpclasssd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vfpclasssd", ("k", reg), operand, 8, cc=imm8 | (aaa << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,6 +1508,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfpclasssd":
+            # AVX512DQ VFPCLASSSD (EVEX.LIG.66.0F3A.W1
+            # 67 /r ib, masked, writemask aaa in
+            # cc >> 8, imm8 in cc & 0xFF): classify
+            # the low double-precision source; result
+            # bit 0 is set when its class is selected
+            # by imm8: bit 0 QNaN, bit 1 +0, bit 2
+            # -0, bit 3 +inf, bit 4 -inf, bit 5
+            # denormal (either sign), bit 6 negative
+            # finite (a negative denormal matches
+            # bits 5 and 6), bit 7 SNaN. A positive
+            # finite value matches no class.
+            # Destination k = result AND writemask,
+            # old destination ignored (no merging),
+            # bits above bit 0 zeroed; writemask read
+            # before destination written, so
+            # destination may alias the writemask.
+            # Native-verified per imm8 bit and
+            # writemask value.
+            src = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            writemask = self.k[(row.cc >> 8) & 7]
+            sign = src >> 63
+            exp = (src >> 52) & 0x7FF
+            frac = src & 0x000FFFFFFFFFFFFF
+            if exp == 0x7FF:
+                if frac:
+                    classes = (0,) if frac >> 51 else (7,)
+                else:
+                    classes = (4,) if sign else (3,)
+            elif exp == 0 and not frac:
+                classes = (2,) if sign else (1,)
+            elif exp == 0:
+                classes = (5, 6) if sign else (5,)
+            elif sign:
+                classes = (6,)
+            else:
+                classes = ()
+            result = 1 if any((row.cc & 0xFF) >> c & 1 for c in classes) else 0
+            self.k[row.a[1]] = result & writemask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
