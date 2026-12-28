@@ -1,0 +1,12 @@
+Linux x86-64 node #115, #3927 CLI destructor. Base 5681eb3f756315553746c7684c2ec8a25887cf51. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 677486, different bytes in fields 0, filled rows 2322, rebuild equal to the target 861, recorded addresses 3816, rows 16770, rows without a type 1206, windows 861, windows without a finding 861
+types: 2 4788, 22 16, 23 8, 4 5643, 41 442, 42 3, 9 4664, None 1206
+reached: .bss 14, .data 310, .data.rel.ro 1710, .plt 684, .rodata 2432, .text 11254, import 342, thread-local 24
+global symbols: 107, at two addresses: none
+functions reached: 2021, without a window at the snapshot: 9 (58243 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 500, .data.rel.ro without a data window 3, .rodata with a data window 947
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed
