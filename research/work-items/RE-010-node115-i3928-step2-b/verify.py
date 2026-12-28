@@ -381,8 +381,8 @@ def main():
             print('Passed final build', i+1)
     for name, contents in [('records.json', json.dumps(result, indent=2)+'\n'), ('target.asm', asm)]:
         if '--write' in sys.argv:
-            (HERE/name).write_text(contents)
-        check((HERE/name).read_text() == contents, 'stale '+name)
+            (HERE/name).write_text(contents, encoding="utf-8")
+        check((HERE/name).read_text(encoding="utf-8") == contents, 'stale '+name)
     for b in result['bodies']:
         print(b['va'], 'raw', b['raw_equal'], '/', b['length'], 'outside RELA', b['unmasked'],
               'placed', b['placed_equal'], 'FDE', len(b['frame']['placed_fde'])//2,
