@@ -137,5 +137,5 @@ if __name__ == '__main__':
     path = HERE / 'records.json'
     result = render()
     if sys.argv[1:] == ['--write']:
-        path.write_text(result)
+        path.write_text(result, encoding="utf-8")
     require(path.read_bytes() == result.encode(), 'record drift')
