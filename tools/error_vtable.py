@@ -103,6 +103,26 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -378,7 +398,7 @@ def bodies(data, fdes):
 def run_pins(data, role):
     start = BODIES[role]
     for rel, want, _ in PINS.get(role, []):
-        got = read(data, start + rel, len(bytes.fromhex(want)))
+        got = read(data, start + rel, len(_fromhex_strict(want)))
         require(got.hex() == want,
                 f'{role} pin at {start + rel:#x} changed')
 
