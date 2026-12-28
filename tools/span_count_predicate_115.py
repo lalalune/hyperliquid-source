@@ -37,6 +37,13 @@ def _exact_int(value, name):
     return value
 
 
+def _qword(value, name):
+    value = _exact_int(value, name)
+    if value < 0 or value > MASK64:
+        raise ValueError("%s outside u64 range" % name)
+    return value
+
+
 def span_count_predicate(obj):
     """Apply the 0x5f6ea90 rule.
 
@@ -55,9 +62,9 @@ def span_count_predicate(obj):
     for offset in (0x00, 0x08, 0x10):
         if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
-    first = _exact_int(obj[0x00], "field 0x00") & MASK64
-    begin = _exact_int(obj[0x08], "field 0x08") & MASK64
-    end = _exact_int(obj[0x10], "field 0x10") & MASK64
+    first = _qword(obj[0x00], "field 0x00")
+    begin = _qword(obj[0x08], "field 0x08")
+    end = _qword(obj[0x10], "field 0x10")
     raw = (end - begin) & MASK64
     signed = raw - (1 << 64) if raw >> 63 else raw
     shifted = signed >> 7
@@ -76,8 +83,8 @@ def loop_steps(begin, end):
     # Begin/end are the qwords at [rbx+0x20]/[rbx+0x28] and the
     # cursor is a qword, so read both at 64-bit width exactly as
     # site_disposition does: bits above bit 63 never participate.
-    begin = _exact_int(begin, "begin") & MASK64
-    end = _exact_int(end, "end") & MASK64
+    begin = _qword(begin, "begin")
+    end = _qword(end, "end")
     if end <= begin:
         raise ValueError("loop_steps needs a nonempty range")
     span = end - begin
@@ -107,8 +114,8 @@ def site_disposition(pred, begin, end, stack70):
     # is only compared on the empty-range arm.
     if _exact_int(pred, "pred") & 0xFF == 0:
         return "cleanup"
-    begin = _exact_int(begin, "begin") & MASK64
-    end = _exact_int(end, "end") & MASK64
+    begin = _qword(begin, "begin")
+    end = _qword(end, "end")
     if begin == end:
         stack70 = _exact_int(stack70, "stack70")
         return "followup" if stack70 & 0xFF == 0 else "block-0x5fa1674"
