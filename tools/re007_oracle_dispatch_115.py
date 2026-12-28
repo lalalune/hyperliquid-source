@@ -2178,12 +2178,14 @@ def model_body(fx, cfg, mut=()):
     rec = cfg["record_out"]
     ev = bytearray(0x2B8)
     ev[0:8] = p64(5 if "ev_tag" in mut else 4)
+    if len(rec[:120]) != 120: raise ValueError('strict-slice-assign: value must be exactly 120 bytes')
     ev[8:0x80] = rec[:0x78]
     ev[0x80:0x88] = p64(NICHE + 4)
     ev[0x98:0xA0] = p64(nonce)
     ev[0xA0:0xA4] = p32(date)
     ev[0xA4:0xA8] = p32(secs)
     ev[0xA8:0xAC] = p32(nanos)
+    if len(key) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     ev[0xAC:0xC0] = key
     cap, ptr, length = fx.gq(events), fx.gq(events + 8), fx.gq(events + 0x10)
     if length == cap:
