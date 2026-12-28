@@ -274,7 +274,7 @@ def run(build, out):
                   rejected=rejected, records=records, operand_controls=controls)
     for filename, data in zip(FILES, (original, placed, searched), strict=True):
         (out / filename).write_bytes(data)
-    (out / "comparison.json").write_text(json.dumps(result, indent=2)+"\n")
+    (out / "comparison.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
     return result
 
 
