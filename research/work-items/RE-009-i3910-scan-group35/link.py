@@ -5,7 +5,7 @@ P=pathlib.Path
 cc='/usr/bin/cc'
 argv=[]
 for arg in sys.argv[1:]:
-    argv.extend(shlex.split(P(arg[1:]).read_text()) if arg.startswith('@') else [arg])
+    argv.extend(shlex.split(P(arg[1:]).read_text(encoding="utf-8")) if arg.startswith('@') else [arg])
 dst=P(argv[argv.index('-o')+1])
 if not dst.name.startswith('app-'):
     os.execv(cc,[cc]+sys.argv[1:])
