@@ -14,6 +14,17 @@ three bodies is flipped to show the comparison can tell, and deliberately wrong 
 caught. No objdump or readelf output is parsed, and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -400,7 +411,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image, patches)
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         self.relative = relative
         machine.slots = {}
         hooks = ((SLOT_OVERFLOW, self.on_overflow), (SLOT_LOG, self.on_log), (SLOT_PANIC, self.on_panic))
@@ -460,7 +471,7 @@ class Harness:
 
     def tree_blob(self, blob, tree, rows, container):
         root, height, order, nodes = tree
-        base = {id(node): TREE + index * NODE_STRIDE for index, node in enumerate(nodes)}
+        base = strict_dict_comp(((id(node)), (TREE + index * NODE_STRIDE)) for index, node in (enumerate(nodes)))
         parent = {}
         for node in nodes:
             for position, kid in enumerate(node["kids"]):
