@@ -268,7 +268,7 @@ def native_rows(text,start,end):
     require_exact_int(end, 'end')
     rows=[]
     for line in text.splitlines():
-        match=re.match(r'^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}\s+)+)(.*)$',line)
+        match=re.fullmatch(r'^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}\s+)+)(.*)$',line)
         if not match:continue
         address=int(match[1],16)
         if not start<=address<end:continue
