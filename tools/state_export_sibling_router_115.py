@@ -23,6 +23,31 @@ import hashlib
 import json
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -743,7 +768,7 @@ def run_all(out_dir=None, probe_step=11):
             if rows and k % 2 == 0:
                 rows.write("%s\t%d\t%s\t%s\t%d\t%d\t%s\t%d\t%d\t%s\t%d\t%s\n" % (
                     body, k, case["path"].hex(), case["name"].hex(), case["ctag"], case["tag"], case["kind"],
-                    case["parent_rc"], case["write_rc"], ret if isinstance(ret, str) else hex(ret), len(log),
+                    case["parent_rc"], case["write_rc"], ret if isinstance(ret, str) else _hex_strict(ret), len(log),
                     digest(ret, log)))
             if k % probe_step == 0:
                 probes.append((k, case))
@@ -780,7 +805,7 @@ def main(argv):
         f.write("body\tcontrol\tdetected\n")
         for body, name, det in controls:
             f.write("%s\t%s\t%d\n" % (body, name, int(det)))
-    names = [{"index": i, "address": hex(a), "length": n,
+    names = [{"index": i, "address": _hex_strict(a), "length": n,
               "bytes_hex": bytes(image.data[image.file_offset(a):image.file_offset(a) + n]).hex()}
              for i, (a, n) in enumerate(UNIT_NAMES)]
     (out / "unit_names.json").write_text(json.dumps(names, indent=1) + "\n")
@@ -792,7 +817,7 @@ def main(argv):
             every.append(va)
             va += image.fetch(va).size
         miss = [v for v in every if v not in COVER[body]]
-        cover[body] = {"instructions": len(every), "executed": len(every) - len(miss), "not_executed": [hex(v) for v in miss]}
+        cover[body] = {"instructions": len(every), "executed": len(every) - len(miss), "not_executed": [_hex_strict(v) for v in miss]}
     summary = {"binary_sha256": SHA, "coverage": cover, "cases": total, "case_digest_chain_sha256": chain, "listed_cases": "every second case index is listed in cases.tsv", "mismatches": bad, "per_body": per,
                "controls_attempted": len(controls), "controls_detected": len(detected),
                "controls_undetected": [c[:2] for c in controls if not c[2]]}
