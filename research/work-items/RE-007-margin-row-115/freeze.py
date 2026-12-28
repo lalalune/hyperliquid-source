@@ -46,15 +46,15 @@ def freeze(out,objdump):
   if hashlib.sha256(im.data).hexdigest()!=native.SHA:raise ValueError('capture changed')
   record=dict(target_sha256=native.SHA,base='05bc2de303c05525b71e7e257426e741bc66a390',rows=len(expected.splitlines()),outcomes=dict(Counter(s.split(b':')[0].decode() for s in expected.splitlines())),point_counts=dict(Counter(s.split(b'\t')[0].decode() for s in inputs.splitlines())),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),owners=owners,selected_bytes=sum(b-a for a,b in native.RANGES),selected_instructions=len(selected),spans=[[hex(a),hex(b)] for a,b in native.RANGES],visited_addresses=sorted(seen),new_rust_exists=False,captured_process_executed=False,normalization='two fresh post-lookup entries plus independent fresh post-doubling-diagnostic point; nonzero b premise; actual RET RAX and RSP, unchanged input bytes; B/H before opaque diagnostic entry, not native errors or composed handler trace',gnu_version=subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0])
   out.mkdir(parents=True);(out/'inputs.tsv').write_bytes(inputs);(out/'expected.tsv').write_bytes(expected);p=native.PACKET
-  (p/'FREEZE.json').write_text(json.dumps(record,indent=2)+'\n');(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n')
-  for name,text in exports:(p/name).write_text(text)
-  (p/'owners.capstone.tsv').write_text(''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip()+'\n' for i in sorted(all_rows,key=lambda x:x.address)))
+  (p/'FREEZE.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n', encoding="utf-8")
+  for name,text in exports:(p/name).write_text(text, encoding="utf-8")
+  (p/'owners.capstone.tsv').write_text(''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip()+'\n' for i in sorted(all_rows,key=lambda x:x.address)), encoding="utf-8")
   pairs=list(zip(inputs.decode().splitlines(),expected.decode().splitlines()));lookup=dict(pairs);chosen=dict(pairs[::max(1,len(pairs)//36)])
   for c in controls:
    key='\t'.join(map(str,c['input']));chosen[key]=lookup[key]
   for row in [(0,0,1,0),(0,5,1,2),(0,5,1,3),(1,6,1,1),(1,5,1,1),(1,0,1,1),(1,(1<<63)-1,1,native.cpu.U64),(1,1<<63,1,0),(2,0,1,0),(2,0,1,native.cpu.U64)]:
    key='\t'.join(map(str,row));chosen[key]=lookup[key]
-  (p/'target-smoke.tsv').write_text(''.join(a+'\t'+b+'\n' for a,b in chosen.items()));print('FREEZE PASS',record['rows'],record['outcomes'],record['point_counts'],'selected',record['selected_bytes'],record['selected_instructions'],'controls',len(controls),'smokes',len(chosen))
+  (p/'target-smoke.tsv').write_text(''.join(a+'\t'+b+'\n' for a,b in chosen.items()), encoding="utf-8");print('FREEZE PASS',record['rows'],record['outcomes'],record['point_counts'],'selected',record['selected_bytes'],record['selected_instructions'],'controls',len(controls),'smokes',len(chosen))
  finally:im.close()
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--objdump',type=Path,required=True);a=p.parse_args();freeze(a.output.resolve(),a.objdump.resolve())
