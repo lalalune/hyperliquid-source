@@ -381,6 +381,64 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x27:
+        # AVX512F VGETMANTSS, EVEX.LIG.66.0F3A.W0
+        # 27 /r ib register-source form: pp=66,
+        # m-mmmm=0F3A, EVEX.W=0.  Dest xmm is
+        # ModRM reg (EVEX.R inverted for xmm8-15;
+        # EVEX.R' must be 1, checked by the 0x13
+        # mask, which also forces m-mmmm=0F3A, so
+        # dest stays in xmm0-15), src1 xmm is
+        # EVEX.vvvv inverted (EVEX.V'=1 in P2, so
+        # src1 stays in xmm0-15), src2 is ModRM
+        # r/m xmm (EVEX.B inverted for xmm8-15;
+        # EVEX.X=0 with mod=3 would make src2
+        # xmm16-31), followed by imm8; src1 and
+        # imm8 are packed in cc as src1 | imm8
+        # << 4.  EVEX.L'L is ignored (LIG):
+        # L'L=01/10 execute natively as the same
+        # scalar form and are accepted, L'L=11
+        # is native #UD.  Only the plain
+        # unmasked form is accepted (EVEX.b=0,
+        # aaa=0, z=0, EVEX.V'=1, i.e. P2 in
+        # 08/28/48): a memory src2 (m32, disp8
+        # scaled by 4), EVEX.b=1 (SAE with a
+        # register src2, native-valid), aaa != 0
+        # with or without z (masked form,
+        # native-valid), z=1 with aaa=0 (native
+        # #UD), L'L=11, EVEX.V'=0 (src1
+        # xmm16-31), EVEX.R'=0 (dest xmm16-31),
+        # src2 xmm16-31, EVEX.W=1 (the float64
+        # scalar sibling vgetmantsd,
+        # native-valid), pp other than 66
+        # (native #UD), m-mmmm 00/0F (native
+        # #UD), opcode 26 (packed sibling; with
+        # this vvvv it is native #UD) or 28
+        # (native #UD), reserved EVEX bits incl.
+        # EVEX.U=0, and a legacy prefix or REX
+        # before EVEX are rejected (native #UD
+        # for L'L=11, z with aaa=0, pp != 66,
+        # m-mmmm 00/0F, opcode 26/28 here,
+        # reserved bits incl. EVEX.U=0, and a
+        # legacy prefix or REX; memory src2,
+        # EVEX.b SAE register form, masked form,
+        # EVEX.W=1 and xmm16-31 operands execute
+        # natively as separate variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vgetmantss memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vgetmantss source xmm16-31 at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vgetmantss", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | (imm8 << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1554,91 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetmantss":
+            # AVX512F VGETMANTSS, EVEX.LIG.66.0F3A.W0
+            # 27 /r ib, register source: the
+            # normalized mantissa of the low
+            # float32 of src2 (row.b, ModRM r/m)
+            # is written to dest bits 31:0; dest
+            # bits 127:32 are copied from src1
+            # (EVEX.vvvv, packed in cc low bits,
+            # imm8 in cc >> 4).  imm8[1:0] selects
+            # the interval: 0 = [1, 2), 1 = [0.5,
+            # 2) (mantissa in [1, 2) when the
+            # unbiased exponent is even, halved to
+            # [0.5, 1) when odd), 2 = [0.5, 1),
+            # 3 = [0.75, 1.5) (halved when mantissa
+            # >= 1.5).  imm8[2] forces a positive
+            # sign, imm8[3] yields the indefinite
+            # QNaN 0xFFC00000 for a negative
+            # nonzero source (including -inf, but
+            # not -0); imm8[7:4] is ignored.  Zero
+            # and inf give 1.0 (sign per imm8[2]);
+            # a NaN is returned with SNaN quieted
+            # and sign and payload preserved,
+            # exempt from both controls.
+            # Denormals are normalized first.
+            # Both sources are read before the
+            # dest is written, so dest may alias
+            # either source.  No flags are
+            # affected.  Native-verified incl.
+            # src2 3/5/-3/6 across imm8 0-15,
+            # exponent parity and the 1.5
+            # boundary, sign-zero and
+            # QNaN-if-negative controls, SNaN
+            # quieting, inf and signed zero,
+            # denormal normalization, ignored high
+            # imm8 bits, src1 bits 127:32 copied,
+            # L'L=01/10 executing as this form,
+            # memory src2 (disp8 scaled by 4),
+            # EVEX.b SAE and masked forms
+            # executing, and #UD for L'L=11, z
+            # with aaa=0, pp != 66, m-mmmm 00/0F,
+            # opcode 26/28 with this vvvv,
+            # reserved bits incl. EVEX.U=0, and a
+            # legacy prefix or REX before EVEX;
+            # memory src2, EVEX.b, masked,
+            # EVEX.W=1 and xmm16-31 forms execute
+            # natively and are rejected at decode
+            # as separate variants.
+            src1_value = self.xmm[row.cc & 15]
+            imm8 = (row.cc >> 4) & 0xFF
+            a = self.xmm[row.b[1]] & MASK[4]
+            sign = a & 0x80000000
+            exp = (a >> 23) & 0xFF
+            frac = a & 0x7FFFFF
+            if exp == 0xFF and frac:
+                result_bits = a | 0x400000
+            elif sign and imm8 & 8 and (exp or frac):
+                result_bits = 0xFFC00000
+            else:
+                out_sign = 0 if imm8 & 4 else sign
+                if exp == 0xFF or (exp == 0 and frac == 0):
+                    result_bits = out_sign | 0x3F800000
+                else:
+                    if exp == 0:
+                        sig = frac
+                        e = -149
+                        while sig < 0x800000:
+                            sig <<= 1
+                            e -= 1
+                        e += 1
+                    else:
+                        sig = frac | 0x800000
+                        e = exp - 127
+                    out_frac = sig & 0x7FFFFF
+                    interval = imm8 & 3
+                    if interval == 0:
+                        out_exp = 127
+                    elif interval == 2:
+                        out_exp = 126
+                    elif interval == 1:
+                        out_exp = 127 if e % 2 == 0 else 126
+                    else:
+                        out_exp = 126 if sig >= 0xC00000 else 127
+                    result_bits = (out_sign | (out_exp << 23)
+                                   | out_frac)
+            self.xmm[row.a[1]] = (src1_value & ~MASK[4]) | result_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
