@@ -2146,7 +2146,10 @@ def display_rows(image):
         if tag == TAG_BAND:
             rows.append((tag, arm, "%#x" % target, compact_text(image, target)))
             continue
-        length = window[window.find(b"\xba", at) + 1]
+        mov = window.find(b"\xba", at)
+        if mov < 0 or mov + 1 >= len(window):
+            raise EvidenceError("no length byte after mov in the arm of %#x" % tag)
+        length = window[mov + 1]
         rows.append((tag, arm, "%#x" % target, bytes(blob[image.offset(target):image.offset(target) + length]).decode("ascii")))
     return rows
 
