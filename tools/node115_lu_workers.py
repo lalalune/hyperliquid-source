@@ -148,7 +148,11 @@ def have_gnu_objdump():
     try:
         out = subprocess.run(["objdump", "--version"],
                              capture_output=True, text=True).stdout
-    except FileNotFoundError:
+    except OSError:
+        # Missing is not the only absent spelling: an objdump that
+        # exists but cannot execute (permission denied, bad
+        # interpreter) crashed the verifier raw instead of taking
+        # the same absent-tool path.
         return False
     return out.startswith("GNU objdump")
 
