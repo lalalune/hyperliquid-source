@@ -378,7 +378,7 @@ PLAIN_REGS = ({"rax", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp", "rbx"}
 def canon(op):
     if op is None:
         return None
-    base = op.strip().lstrip("%")
+    base = op.strip().removeprefix("%")
     if base in ("eax", "ax", "al"):
         return "rax"
     if base in ("ecx", "cx", "cl"):
@@ -1480,7 +1480,7 @@ def main():
     ok = True
     for line in man.strip().splitlines():
         h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+        name = name.strip().removeprefix("*")
         if name == "MANIFEST.sha256":
             ok = False
             break
