@@ -141,7 +141,7 @@ def build(directory):
 
 def site(line):
     """Which of the four annotated calls a source line of the probe belongs to."""
-    text = (HERE / 'harness/bin/src/tracker.rs').read_text().split('\n')
+    text = (HERE / 'harness/bin/src/tracker.rs').read_text(encoding="utf-8").split('\n')
     code = text[line - 1].strip()
     # Both alerts are the only statement of an if block, so the condition above names them.
     return next(k for k in SITES if k in (text[line - 2] if code.startswith('alert(') else code))
@@ -209,11 +209,11 @@ def main():
                              'source': {'offset': len(data), 'body_sha256': sha(body)}, 'relocations': relocations})
                 data += body
             blob.write_bytes(data)
-            path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1) + '\n')
-        for w in json.loads(path.read_text())['windows']:
+            path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1) + '\n', encoding="utf-8")
+        for w in json.loads(path.read_text(encoding="utf-8"))['windows']:
             _, body, relocations = found[w['start']]
             assert sha(body) == w['source']['body_sha256'] and relocations == w['relocations'], 'rebuild differs'
-    verify(target, json.loads(path.read_text()), blob.read_bytes())
+    verify(target, json.loads(path.read_text(encoding="utf-8")), blob.read_bytes())
 
 
 if __name__ == '__main__':
