@@ -16,6 +16,47 @@ NaN/Infinity, exact field sets and exact types, records in band order).
 frames.txt, window.txt and MANIFEST.sha256 are likewise exact texts, not
 substring or prefix matches.
 '''
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 import hashlib
 import json
@@ -633,7 +674,7 @@ def verify(packet=None, target=None):
         (packet / 'evidence.json').read_text(encoding='utf-8'))
     validate(actual, evidence)
     validate_frames((packet / 'frames.txt').read_text(encoding='utf-8'), rows)
-    smallest = min(actual, key=lambda item: item[2])
+    smallest = strict_min((actual), key=(lambda item: item[2]))
     validate_window((packet / 'window.txt').read_text(encoding='utf-8'),
                     smallest)
     check_manifest(packet)
