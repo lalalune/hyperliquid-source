@@ -983,6 +983,7 @@ def entry_bytes(tag, old, address):
     """Expected bytes of one appended 0x58-byte journal entry (sentinel where untouched)."""
     e = bytearray([0xa5]) * ENTRY
     e[0] = tag
+    if len(address) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     e[1:0x15] = address
     if tag == 3:
         # The 36-byte copy starts three bytes before the old balance; those three bytes are
