@@ -184,19 +184,19 @@ def main(argv):
     have, f = node(b), HERE / "builds.json"
     if argv[:1] == ["--variants"]:
         g = HERE / "variants.json"
-        doc = json.loads(g.read_text()) if g.exists() else {}
+        doc = json.loads(g.read_text(encoding="utf-8")) if g.exists() else {}
         for name, root in (a.split("=", 1) for a in argv[1:]):
             q = {c: [x for _, x in pairs(have[c], m)] for c, m in read_build(root)[0].items()}
             doc[name] = {c: [len(x), misplaced(x)] for c, x in q.items()}
             print(name, doc[name])
-        g.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        g.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         return doc
-    raw = json.loads(f.read_text()) if f.exists() else {}
+    raw = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     for r, u in (a.rsplit("=", 1) for a in argv if "=" in a):
         got, own = read_build(r)
         raw[u] = {"own": own, "bodies": {c: {h: v for h, v in sorted(m.items()) if h in set(have[c].values())}
                                          for c, m in got.items()}}
-        f.write_text(json.dumps(raw, separators=(",", ":"), sort_keys=True) + "\n")
+        f.write_text(json.dumps(raw, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     raw = {u: raw[u] for u in sorted(raw, key=int)}
     doc = results(have, {u: x["bodies"] for u, x in raw.items()})
     for c, x in doc.items():
@@ -213,7 +213,7 @@ def main(argv):
         doc[c]["at_16"] = objects(have[c], raw["16"]["bodies"][c], [m for m in marks if lo <= m <= hi])
         print(c, "known object ends (unit before, unit after):", doc[c]["at_16"]["object_ends"])
     if "--write" in argv:
-        (HERE / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        (HERE / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return doc
 
 
