@@ -61,7 +61,7 @@ def bridge(image, cap, body, adjacent, patches=None):
 
 def main():
     image = X.load_image()
-    head = bytes.fromhex((HERE.parent/'blob-canonical-wire/corrupt.tsv').read_text().split()[0])
+    head = bytes.fromhex((HERE.parent/'blob-canonical-wire/corrupt.tsv').read_text(encoding="utf-8").split()[0])
     follow = frame(bytes(3))
     require(len(head) == 109 and head[-1] == 255, 'fixture')
     visited = set()
