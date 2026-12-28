@@ -57,10 +57,20 @@ def _field(obj, name, label):
     every other malformed spelling gets. Only the field actually
     read is checked, so the unread name label stays unread.
     """
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching flag/buffer_80/buffer_70 (and a class
+    # attribute spelling a deleted slot), so the teardown read
+    # a flag/token nobody stored under the documented name.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name)) from None
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (label, name))
 
 
 class Record:
