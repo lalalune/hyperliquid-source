@@ -1306,6 +1306,7 @@ class ModelExt(Sim):
             new = max(2 * self.cap, 4)
             self.heap.append(bytearray([HEAP_FILL]) * (new * 32))
             self.blk, self.cap = len(self.heap) - 1, new
+        if len(item) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         self.heap[self.blk][self.k * 32:self.k * 32 + 32] = item
         self.items.append(bytes(item))
         self.k += 1
@@ -1471,6 +1472,7 @@ class ModelBytes(Sim):
                     new = max(2 * self.cap, 4)
                     self.heap.append(bytearray([HEAP_FILL]) * (new * 32))
                     self.blk, self.cap = len(self.heap) - 1, new
+                if len(item) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
                 self.heap[self.blk][i * 32:i * 32 + 32] = item
                 self.items.append(bytes(item))
                 i += 1
