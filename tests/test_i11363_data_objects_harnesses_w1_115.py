@@ -34,6 +34,8 @@ class TestI11363DataObjectsHarnessesW1(unittest.TestCase):
 
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11363-data-objects-harnesses-w1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'objects.bin', 'offline.log', 'records.json', 'verify.py'])
         lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for ln in lines:
