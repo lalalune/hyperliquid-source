@@ -69,6 +69,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -484,7 +509,7 @@ def read(va, data, size=None):
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def check(condition, message):
@@ -510,8 +535,8 @@ def owners(data):
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
-        records[role] = {'start': hex(start), 'end': hex(end),
-                         'file_offset': hex(offset),
+        records[role] = {'start': _hex_strict(start), 'end': _hex_strict(end),
+                         'file_offset': _hex_strict(offset),
                          'bytes': end - start, 'sha256': digest}
     return records
 
@@ -526,7 +551,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = {_hex_strict(va): expected for va, expected in rows}
     return records
 
 
@@ -578,10 +603,10 @@ def tables(data):
         check(method == DISPATCHER_START[role],
               f'table method mismatch at {base:#x}')
         check(align == 8, f'table align mismatch at {base:#x}')
-        records.append({'base': hex(base), 'family': family,
-                        'dispatcher': role, 'drop': hex(drop),
-                        'size': hex(size), 'align': hex(align),
-                        'method': hex(method),
+        records.append({'base': _hex_strict(base), 'family': family,
+                        'dispatcher': role, 'drop': _hex_strict(drop),
+                        'size': _hex_strict(size), 'align': _hex_strict(align),
+                        'method': _hex_strict(method),
                         'spawn': SPAWN_OF[role],
                         'caller': CALLER_OF[SPAWN_OF[role]]})
     return records
@@ -600,8 +625,8 @@ def slots(data):
         rows = rela.get(slot)
         check(bool(rows), f'slot {label} {slot:#x} has no relocation')
         typ, sym, add = rows[0]
-        rec = {'slot': hex(slot), 'type': typ,
-               'target': hex(add) if typ == 8 else None}
+        rec = {'slot': _hex_strict(slot), 'type': typ,
+               'target': _hex_strict(add) if typ == 8 else None}
         if sym:
             rec['symbol'] = name(sym)
         records[label] = rec
@@ -614,7 +639,7 @@ def slots(data):
         typ, sym, add = rows[0]
         check(name(sym) == 'pthread_join',
               f'slot {slot:#x} is not pthread_join')
-        join_slots[hex(slot)] = {'type': typ, 'symbol': 'pthread_join'}
+        join_slots[_hex_strict(slot)] = {'type': typ, 'symbol': 'pthread_join'}
     records['pthread_join_slots'] = join_slots
     return records
 
@@ -652,12 +677,12 @@ def lea_census(data):
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
             body = _containing(starts, va)
-            out.setdefault(hex(tgt), []).append(
-                {'site': hex(va), 'body': hex(body)})
+            out.setdefault(_hex_strict(tgt), []).append(
+                {'site': _hex_strict(va), 'body': _hex_strict(body)})
     expect = {}
     for base_va, _, role in ENTRIES:
         spawn = SPAWN_OF[role]
-        expect[hex(base_va)] = OWNERS[spawn][0]
+        expect[_hex_strict(base_va)] = OWNERS[spawn][0]
     check(set(out) == set(expect), 'lea census coverage mismatch')
     for entry, sites in out.items():
         check(len(sites) == 1, f'entry {entry} lea count != 1')
@@ -679,7 +704,7 @@ def _e8_census(data, targets):
         tgt = va + 5 + disp
         if tgt in inv:
             body = _containing(starts, va)
-            out[inv[tgt]].append({'site': hex(va), 'body': hex(body)})
+            out[inv[tgt]].append({'site': _hex_strict(va), 'body': _hex_strict(body)})
     return out
 
 
@@ -712,7 +737,7 @@ def take_idiom_census(data):
                     if kinds == {'testb', 'zero'})
     check(bodies == [OWNERS['join_a'][0], OWNERS['join_x5'][0]],
           'take-idiom census != the two pinned join bodies')
-    return {'bodies': [hex(b) for b in bodies], 'count': len(bodies)}
+    return {'bodies': [_hex_strict(b) for b in bodies], 'count': len(bodies)}
 
 
 def _slot_sites(data, slot):
@@ -724,8 +749,8 @@ def _slot_sites(data, slot):
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.end())[0]
         if va + 6 + disp == slot:
-            out.append({'site': hex(va),
-                        'body': hex(_containing(starts, va)),
+            out.append({'site': _hex_strict(va),
+                        'body': _hex_strict(_containing(starts, va)),
                         'kind': 'jmp' if tb[m.start() + 1] == 0x25
                                 else 'call'})
     return out
@@ -735,9 +760,9 @@ def pthread_census(data):
     join_used = _slot_sites(data, JOIN_SLOT_USED)
     join_unused = _slot_sites(data, JOIN_SLOT_UNUSED)
     bodies = sorted({r['body'] for r in join_used})
-    check(bodies == sorted([hex(OWNERS['join_a'][0]),
-                            hex(OWNERS['join_x5'][0]),
-                            hex(OWNERS['other_join'][0])]),
+    check(bodies == sorted([_hex_strict(OWNERS['join_a'][0]),
+                            _hex_strict(OWNERS['join_x5'][0]),
+                            _hex_strict(OWNERS['other_join'][0])]),
           'pthread_join caller bodies mismatch')
     check(join_unused == [], 'unused pthread_join slot has sites')
     detach = _slot_sites(data, DETACH_SLOT)
@@ -765,7 +790,7 @@ def detach_census(data):
     expect['caller_v2'] = 0
     records = {}
     for role, want in expect.items():
-        start = hex(OWNERS[role][0])
+        start = _hex_strict(OWNERS[role][0])
         got = sorted(by_body.get(start, []))
         check(len(got) == want,
               f'detach sites in {role}: {len(got)} != {want}')
@@ -788,8 +813,8 @@ def join_census(data):
     jx = out['join_x5']
     check(len(jx) == 3, 'join_x5 call count != 3')
     check({r['body'] for r in jx} ==
-          {hex(OWNERS['join_x5_consumer_a'][0]),
-           hex(OWNERS['join_x5_consumer_b'][0])},
+          {_hex_strict(OWNERS['join_x5_consumer_a'][0]),
+           _hex_strict(OWNERS['join_x5_consumer_b'][0])},
           'join_x5 caller bodies mismatch')
     jc = out['join_consumer_a']
     check(len(jc) == 1 and
@@ -809,7 +834,7 @@ def join_census(data):
     slots_to = {}
     for role in ('join_a', 'join_x5', 'other_join', 'caller_v2'):
         start = OWNERS[role][0]
-        slots_to[role] = [hex(s) for s, t in rel.items() if t == start]
+        slots_to[role] = [_hex_strict(s) for s, t in rel.items() if t == start]
     check(slots_to['join_a'] == [] and slots_to['join_x5'] == [],
           'a RELATIVE slot points at a join body')
     check(slots_to['other_join'] == ['0x64e7388'],
@@ -823,7 +848,7 @@ def join_census(data):
 def fates(data):
     records = {}
     for base, family, role in ENTRIES:
-        records[role] = {'entry': hex(base), 'family': family,
+        records[role] = {'entry': _hex_strict(base), 'family': family,
                          'spawn': SPAWN_OF[role],
                          'caller': CALLER_OF[SPAWN_OF[role]],
                          'fate': FATES[role]}
@@ -841,8 +866,8 @@ def prev_packet_check(data):
 
 def objdump_range(data, start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
