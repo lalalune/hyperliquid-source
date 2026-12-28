@@ -27,6 +27,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -171,7 +191,7 @@ def _slot_refs_all(rows):
     out = {}
     for addr in sorted(rows):
         raw, _text = _check_row(addr, rows[addr])
-        blob = bytes.fromhex(raw)
+        blob = _fromhex_strict(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             out[addr] = ('call', _qword(
                 addr + 6 + struct.unpack('<i', blob[2:6])[0], 'slot'))
@@ -660,7 +680,7 @@ def _decode(data, secs, start, end):
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
-                and addr == last + len(bytes.fromhex(rows[last][0])):
+                and addr == last + len(_fromhex_strict(rows[last][0])):
             rows[last] = (rows[last][0] + raw, rows[last][1])
         else:
             rows[addr] = (raw, text)
@@ -669,7 +689,7 @@ def _decode(data, secs, start, end):
     for addr in sorted(rows):
         if addr != cursor:
             raise AssertionError(f'decode gap at {addr:#x} != {cursor:#x}')
-        cursor += len(bytes.fromhex(rows[addr][0]))
+        cursor += len(_fromhex_strict(rows[addr][0]))
     if cursor != end:
         raise AssertionError(f'decode ends at {cursor:#x} != {end:#x}')
     return rows
@@ -907,7 +927,7 @@ def _slot_refs(rows, slot):
     calls, loads = [], []
     for addr in sorted(rows):
         raw, _text = _check_row(addr, rows[addr])
-        blob = bytes.fromhex(raw)
+        blob = _fromhex_strict(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             if addr + 6 + struct.unpack('<i', blob[2:6])[0] == slot:
                 calls.append(addr)
@@ -1005,7 +1025,7 @@ def _e8_target(rows, addr):
     raw, _text = _check_row(addr, rows[addr])
     if len(raw) != 10 or not raw.startswith('e8'):
         raise ValueError(f'row at {addr:#x} is not an e8 rel32 call: {raw!r}')
-    target = addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
+    target = addr + 5 + struct.unpack('<i', _fromhex_strict(raw[2:10]))[0]
     return _qword(target, 'e8 target')
 
 
