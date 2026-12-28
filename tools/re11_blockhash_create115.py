@@ -40,6 +40,25 @@ import json
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -98,7 +117,7 @@ class Image:
         rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
-            where, info, addend = struct.unpack_from("<QQq", data, pos)
+            where, info, addend = _unpack_from_strict("<QQq", data, pos)
             if info & 0xffffffff == 8:
                 self.relative[where] = addend & M64
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
@@ -117,11 +136,11 @@ class Image:
             raise ValueError(f"dynsym index {sym_idx} out of range")
         shoff = struct.unpack_from("<Q", self.data, 40)[0]
         entsize = struct.unpack_from("<H", self.data, 58)[0]
-        sh_link = struct.unpack_from("<I", self.data, shoff + ds_idx * entsize + 40)[0]
+        sh_link = _unpack_from_strict("<I", self.data, shoff + ds_idx * entsize + 40)[0]
         if sh_link >= len(self.secs) or self.secs[sh_link]["type"] != 3:
             raise ValueError(f"invalid .dynsym sh_link {sh_link}")
         st = self.secs[sh_link]
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
+        name_off = _unpack_from_strict("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
         if name_off >= st["size"]:
             raise ValueError(f"dynsym name offset {name_off} outside string table")
         start = st["offset"] + name_off
@@ -215,19 +234,19 @@ def decode(code, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
-                disp = struct.unpack_from("<i", code, q)[0]
+                disp = _unpack_from_strict("<i", code, q)[0]
                 q += 4
         elif rm == 5 and mod == 0:
             base = "rip"
-            disp = struct.unpack_from("<i", code, q)[0]
+            disp = _unpack_from_strict("<i", code, q)[0]
             q += 4
         else:
             base = rm | ((rex & 1) << 3)
         if mod == 1:
-            disp = struct.unpack_from("<b", code, q)[0]
+            disp = _unpack_from_strict("<b", code, q)[0]
             q += 1
         elif mod == 2:
-            disp = struct.unpack_from("<i", code, q)[0]
+            disp = _unpack_from_strict("<i", code, q)[0]
             q += 4
         form["rm"] = ("m", base, index, scale, disp)
         return q
@@ -248,21 +267,21 @@ def decode(code, va):
     elif op == 0x69:
         p = modrm(p)
         if opsize == 16:
-            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            form["imm"] = _unpack_from_strict("<h", code, p)[0]
             p += 2
         else:
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            form["imm"] = _unpack_from_strict("<i", code, p)[0]
             p += 4
     elif op == 0x6b:
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<b", code, p)[0]
+        form["imm"] = _unpack_from_strict("<b", code, p)[0]
         p += 1
     elif op in (0x3d, 0x05):
         if opsize == 16:
-            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            form["imm"] = _unpack_from_strict("<h", code, p)[0]
             p += 2
         else:
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            form["imm"] = _unpack_from_strict("<i", code, p)[0]
             p += 4
     elif op in (0x0c, 0x1c, 0x3c, 0x24):
         form["imm"] = code[p]
@@ -283,24 +302,24 @@ def decode(code, va):
         p += 1
     elif op in (0x83, 0xc1, 0x80):
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<b", code, p)[0] if op != 0xc1 else code[p]
+        form["imm"] = _unpack_from_strict("<b", code, p)[0] if op != 0xc1 else code[p]
         p += 1
     elif op in (0x81, 0xc7):
         p = modrm(p)
         if opsize == 16:
-            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            form["imm"] = _unpack_from_strict("<h", code, p)[0]
             p += 2
         else:
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            form["imm"] = _unpack_from_strict("<i", code, p)[0]
             p += 4
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
             if opsize == 16:
-                form["imm"] = struct.unpack_from("<h", code, p)[0]
+                form["imm"] = _unpack_from_strict("<h", code, p)[0]
                 p += 2
             else:
-                form["imm"] = struct.unpack_from("<i", code, p)[0]
+                form["imm"] = _unpack_from_strict("<i", code, p)[0]
                 p += 4
     elif op == 0xa8:
         form["imm"] = code[p]
@@ -311,10 +330,10 @@ def decode(code, va):
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
-        form["rel"] = struct.unpack_from("<b", code, p)[0]
+        form["rel"] = _unpack_from_strict("<b", code, p)[0]
         p += 1
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
-        form["rel"] = struct.unpack_from("<i", code, p)[0]
+        form["rel"] = _unpack_from_strict("<i", code, p)[0]
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
