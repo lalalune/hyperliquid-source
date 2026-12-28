@@ -141,7 +141,7 @@ def main():
     fresh = subprocess.run(
         ["objdump", "-d", "--start-address=0x6349780", "--stop-address=0x6349bd9",
          os.path.join(ROOT, "artifacts", "node", "115", "hl-node")],
-        capture_output=True, text=True, timeout=120).stdout.splitlines()
+        capture_output=True, text=True, timeout=120, check=True).stdout.splitlines()
     exhibit = open(os.path.join(PACKET, "bintableinit_caller_walk_rsp_2sites.objdump.txt"),
                    errors="replace").read().splitlines()
 
