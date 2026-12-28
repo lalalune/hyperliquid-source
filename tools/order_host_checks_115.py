@@ -18,6 +18,17 @@ and compares every run with independent pure-Python rules. Only the panic helper
 
 Usage: python3 tools/order_host_checks_115.py --out <folder>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -729,7 +740,7 @@ def ring_eval_for(body):
     def evaluate(image, c, flaw=None):
         m = new_machine(image, panic_hooks(image))
         where = {}
-        place_u64_map(m, c.box, MAP, "u64", {k: k for k in c.box.keys}, where)
+        place_u64_map(m, c.box, MAP, "u64", strict_dict_comp(((k), (k)) for k in (c.box.keys)), where)
         put_word(m, KEYP, c.key)
         m.set_reg(RDI, MAP)
         m.set_reg(RSI, KEYP)
@@ -747,7 +758,7 @@ def ring_eval_for(body):
 
 def gen_map_get(rng):
     box = make_u64_map(rng)
-    vals = {k: rng.word() for k in box.keys}
+    vals = strict_dict_comp(((k), (rng.word())) for k in (box.keys))
     return Box(box=box, vals=vals, key=pick_key(rng, box.keys))
 
 
@@ -772,7 +783,7 @@ def map_get_eval(image, c, flaw=None):
 
 def gen_check_a(rng):
     box = make_u64_map(rng)
-    vals = {k: rng.pick((0, 0, 1, 2, 3, 255)) for k in box.keys}
+    vals = strict_dict_comp(((k), (rng.pick((0, 0, 1, 2, 3, 255)))) for k in (box.keys))
     nreg = rng.pick((1, 2, 3, 5))
     regs = [pick_key(rng, box.keys) for _ in range(nreg)]
     idx = rng.below(nreg + (1 if rng.below(9) == 0 else 0))
@@ -888,7 +899,7 @@ def gen_check_b(rng):
     for mp in (a, b):
         imap_with_table(rng, mp, None)
     universe = a.universe
-    a.vals = {k: rng.pick(b.keys + universe[:3]) if b.keys and rng.below(3) else rng.pick(universe) for k in a.keys}
+    a.vals = strict_dict_comp(((k), (rng.pick(b.keys + universe[:3]) if b.keys and rng.below(3) else rng.pick(universe))) for k in (a.keys))
     tree_keys = sorted(rng.sample_distinct(universe, rng.pick((0, 0, 1, 3, 6, 12))))
     height = 0
     plan = None
@@ -935,7 +946,7 @@ def place_tree_set(m, plan, height, at):
 def check_b_eval(image, c, flaw=None):
     m = new_machine(image, panic_hooks(image))
     place_imap(m, 0, CTX, c.a.table, c.a.keys, c.a.vals, 24, 8, 0x10, c.a.sip)
-    place_imap(m, 1, CTX + 0x90, c.b.table, c.b.keys, {k: 0 for k in c.b.keys}, 160, 0x98, None, c.b.sip)
+    place_imap(m, 1, CTX + 0x90, c.b.table, c.b.keys, strict_dict_comp(((k), (0)) for k in (c.b.keys)), 160, 0x98, None, c.b.sip)
     place_tree_set(m, c.plan, c.height, CTX + 0x1b8)
     m.set_reg(RDI, CTX)
     m.set_reg(RSI, c.key)
@@ -953,9 +964,9 @@ def gen_check_c(rng):
     for mp in (a, b, cm):
         imap_with_table(rng, mp, None)
     universe = a.universe
-    a.vals = {k: rng.pick(b.keys) if b.keys and rng.below(4) else rng.pick(universe) for k in a.keys}
-    b.vals = {k: rng.pick(cm.keys) if cm.keys and rng.below(4) else rng.pick(universe) for k in b.keys}
-    cm.vals = {k: (rng.pick(list(a.vals.values())) if a.vals and rng.below(2) else rng.pick(universe)) for k in cm.keys}
+    a.vals = strict_dict_comp(((k), (rng.pick(b.keys) if b.keys and rng.below(4) else rng.pick(universe))) for k in (a.keys))
+    b.vals = strict_dict_comp(((k), (rng.pick(cm.keys) if cm.keys and rng.below(4) else rng.pick(universe))) for k in (b.keys))
+    cm.vals = strict_dict_comp(((k), (rng.pick(list(a.vals.values())) if a.vals and rng.below(2) else rng.pick(universe))) for k in (cm.keys))
     key = rng.pick(a.keys) if a.keys and rng.below(2) else pick_key(rng, a.keys + universe)
     panic = None
     which = rng.pick((None, None, None, "a", "b", "c"))
