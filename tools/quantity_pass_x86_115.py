@@ -1498,11 +1498,12 @@ class Machine:
             self.zf = count == 0
             self.put(row.a, row.width, count)
         elif op == "bsf":
+            # Zero source: ZF=1, destination unchanged, exactly
+            # as this file's BSR handler already does.
             source = self.get(row.b, row.width)
             self.zf = source == 0
-            if source == 0:
-                raise Halt("bsf of zero at %#x" % row.va)
-            self.put(row.a, row.width, (source & -source).bit_length() - 1)
+            if source:
+                self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "popcnt":
             source = self.get(row.b, row.width)
             self.cf = self.of = self.sf = self.pf = self.af = False
