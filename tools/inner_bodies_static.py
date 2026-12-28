@@ -19,6 +19,17 @@ census of direct stores and memcpy destinations into its range before
 the call.  GOT slot references are resolved from the raw instruction
 bytes (ff15/ff25/rip-relative loads), never from objdump comments.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -161,7 +172,7 @@ def _last_writer(rows, reg, before, window=16):
 def _bindings(rows, call, regs=('rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9'),
               window=16):
     _require_fields('_last_writer')
-    return {reg: _last_writer(rows, reg, call, window) for reg in regs}
+    return strict_dict_comp(((reg), (_last_writer(rows, reg, call, window))) for reg in (regs))
 
 
 def _slot_refs_all(rows):
@@ -187,8 +198,7 @@ def _slot_refs_all(rows):
 
 def _direct_calls(rows):
     _require_fields('_e8_target', '_hx')
-    return {_hx(a): _hx(_e8_target(rows, a)) for a in sorted(rows)
-            if rows[a][1].startswith('call') and rows[a][0].startswith('e8')}
+    return strict_dict_comp(((_hx(a)), (_hx(_e8_target(rows, a)))) for a in (sorted(rows)) if (rows[a][1].startswith('call') and rows[a][0].startswith('e8')))
 
 
 def _memcpy_sites(rows):
@@ -343,8 +353,7 @@ def _inner_body(rows):
     return {
         'argument_saves': saves,
         'direct_calls': direct,
-        'slot_refs': {_hx(a): [kind, _hx(slot)]
-                      for a, (kind, slot) in sorted(slots.items())},
+        'slot_refs': strict_dict_comp(((_hx(a)), ([kind, _hx(slot)])) for a, (kind, slot) in (sorted(slots.items()))),
         'memcpy_slot_refs': [_hx(a) for a, (_k, slot) in sorted(slots.items())
                              if slot == MEMCPY_SLOT],
         'store_census': {'total': len(stores), 'by_base': by_base,
@@ -456,8 +465,7 @@ def _helper(rows, name):
         'store_total': len(stores),
         'stores_by_non_rsp_base': by_base,
         'direct_calls': _direct_calls(rows),
-        'slot_refs': {_hx(a): [kind, _hx(slot)]
-                      for a, (kind, slot) in sorted(_slot_refs_all(rows).items())},
+        'slot_refs': strict_dict_comp(((_hx(a)), ([kind, _hx(slot)])) for a, (kind, slot) in (sorted(_slot_refs_all(rows).items()))),
         'memcpy_calls': memcpys,
         'prologue_reads': {'query': sorted(reads['query']),
                            'context': sorted(reads['context'])},
