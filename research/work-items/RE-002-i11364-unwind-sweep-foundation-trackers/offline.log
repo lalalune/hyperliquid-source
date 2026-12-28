@@ -1,0 +1,132 @@
+RE-001 #3906 / RE-002 #11364. Offline Linux x86-64 node #115.
+Selected output, excluding warnings and local scratch paths.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-trackers/build.sh <scratch>
+    Finished `release` profile [optimized] target(s) in 10.89s
+    Finished `release` profile [optimized] target(s) in 9.84s
+    Finished `release` profile [optimized] target(s) in 40.07s
+    Finished `release` profile [optimized] target(s) in 37.04s
+running 4 tests
+test expiry_and_all_substrings ... ok
+test failed_reload_preserves_value_and_stamp_then_retries ... ok
+test named_messagepack_and_json_are_distinct ... ok
+test only_absent_tracker_is_initialized ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects
+0x1503330 830 bytes, unwind equal, 24 fields
+0x1503670 869 bytes, unwind equal, 25 fields
+0x15039e0 869 bytes, unwind equal, 25 fields
+0x1503d50 862 bytes, unwind equal, 24 fields
+0x1504330 1127 bytes, unwind equal, 24 fields
+0x1504c10 1127 bytes, unwind equal, 24 fields
+0x1507f10 3047 bytes, unwind equal, 25 fields
+0x150cd90 241 bytes, unwind equal, 0 fields
+0x1549950 1224 bytes, unwind equal, 27 fields
+0x1549e20 1341 bytes, unwind equal, 47 fields
+0x154a360 1341 bytes, unwind equal, 47 fields
+0x154f600 124 bytes, unwind equal, 2 fields
+0x154f680 236 bytes, unwind equal, 2 fields
+0x16e5710 1155 bytes, unwind equal, 41 fields
+0x1740070 857 bytes, unwind equal, 24 fields
+0x2c7f100 595 bytes, unwind equal, 23 fields
+0x57d1dc0 1087 bytes, unwind equal, 40 fields
+0x57d2200 980 bytes, unwind equal, 34 fields
+18 functions, 17912 placed bytes, 458 operands
+Both reader controls 885 vs 869 bytes. Six new Foundation unwind verdicts.
+python3 -B -m unittest -v tests/test_foundation_tracker_frames_115.py
+test_changed_opcode (tests.test_foundation_tracker_frames_115.TrackerFrames.test_changed_opcode) ... ok
+test_different_reload_field (tests.test_foundation_tracker_frames_115.TrackerFrames.test_different_reload_field) ... ok
+test_lost_control_spill (tests.test_foundation_tracker_frames_115.TrackerFrames.test_lost_control_spill) ... ok
+test_matcher_binding (tests.test_foundation_tracker_frames_115.TrackerFrames.test_matcher_binding) ... ok
+test_missing_loader (tests.test_foundation_tracker_frames_115.TrackerFrames.test_missing_loader) ... ok
+test_offline_replay (tests.test_foundation_tracker_frames_115.TrackerFrames.test_offline_replay) ... ok
+test_other_node (tests.test_foundation_tracker_frames_115.TrackerFrames.test_other_node) ... ok
+test_rehashed_bad_cfa (tests.test_foundation_tracker_frames_115.TrackerFrames.test_rehashed_bad_cfa) ... ok
+test_wrong_name_behind_promoted_pointer (tests.test_foundation_tracker_frames_115.TrackerFrames.test_wrong_name_behind_promoted_pointer) ... ok
+test_wrong_rule_reader (tests.test_foundation_tracker_frames_115.TrackerFrames.test_wrong_rule_reader) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.622s
+
+OK
+Foundation inventory and imported ledger
+5247 functions 4302998 bytes
+unwind Counter({'equal': 4980, 'unassessed': 267})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
+PR #55780 d01929f616a98225c8a284c75071f721714658e7
+src/hl-node/src/send_slack_alert.rs SHA-256 before and after
+c13b14817170d5c46eb16adeaebfe92bd54c982c9cdaf076f6ec58855e5171b0 076092c6b930d7eb615e4c8117a2c7d07030a5f2e2d18e698f33410e790c3ad3
+First build with system OpenSSL 4
+  This crate is only compatible with OpenSSL (version 1.0.1 through 1.1.1, or 3), or LibreSSL 2.5
+Second build with cached OpenSSL 3.6.5
+warning: librocksdb-sys@0.11.0+8.1.1: rocksdb/db/blob/blob_file_meta.h:28:7: error: 'uint64_t' has not been declared
+Retried with cached OpenSSL 3.6.5 and CXXFLAGS=-include cstdint
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --target-dir <scratch> --lib send_slack_alert
+cargo +1.95.0 check --locked --offline --manifest-path src/hl-node/Cargo.toml --target-dir <scratch> --bins --profile test
+    Finished `test` profile [unoptimized] target(s) in 2m 16s
+running 23 tests
+test send_slack_alert::tests::a_grounded_default_write_failure_panics_at_the_initializer_line ... ok
+test send_slack_alert::tests::an_undecodable_ack_list_reports_once_through_the_reentrant_sink ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_reports_at_load_and_again_in_the_handler ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_still_lets_the_ack_default_be_written ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::the_third_report_prints_only_the_lazy_mutex_line ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::report_lines_follow_templates_0x448a8e_0x448b05_and_0x448b64 ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::the_panic_report_follows_the_std_hook_and_note ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+test send_slack_alert::tests::an_unmapped_default_write_failure_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::reports_made_before_the_ack_panic_are_printed_first ... ok
+test send_slack_alert::tests::an_unreadable_tracker_is_reported_and_not_overwritten_with_the_default ... ok
+test send_slack_alert::tests::quoted_runner_texts_are_grounded_only_when_they_reparse ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test send_slack_alert::tests::decodable_ack_lists_are_silent_and_bad_ack_records_are_reported ... ok
+test send_slack_alert::tests::move_and_runner_texts_are_grounded_only_for_this_tracker ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 566 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized] target(s) in 20.36s
+Checked local source digests and replayed check.py for each of these seven existing packets
+research/work-items/RE-012-i3929-send-slack-alert-acks
+research/work-items/RE-012-i3929-send-slack-alert-default-write-panic
+research/work-items/RE-012-i3929-send-slack-alert-ignores
+research/work-items/RE-012-i3929-send-slack-alert-move-failure
+research/work-items/RE-012-i3929-send-slack-alert-reentrant
+research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting
+research/work-items/RE-012-i3929-send-slack-alert
+FDE [0x1544990,0x1544af2) 98 instructions: no +0x90..+0xef operand off a non-stack base
+FDE [0x1509b70,0x150acf5) 861 instructions: no +0x90..+0xef operand off a non-stack base
+FDE [0x150b310,0x150baaf) 362 instructions: no +0x90..+0xef operand off a non-stack base
+FDE [0x154bec0,0x154c0bb) 109 instructions: no +0x90..+0xef operand off a non-stack base
+control FDE 0x150c020 81 instructions: 6 ack-range operands
+  0x150c0c2 movups xmmword ptr [rbx + 0x90], xmm0
+  0x150c0c9 movups xmmword ptr [rbx + 0xa0], xmm1
+  0x150c0d0 movups xmmword ptr [rbx + 0xb0], xmm2
+  0x150c0d7 movups xmmword ptr [rbx + 0xc0], xmm3
+  0x150c0e6 movups xmmword ptr [rbx + 0xd0], xmm0
+  0x150c0f5 movups xmmword ptr [rbx + 0xe0], xmm0
+19 instruction anchors, 3 data strings, 1 slot and 10 FDE starts match; 35 changed bytes, 1 moved slot and 1 planted load are each reported once
+11 unwind rows from the unwraps to the executor are cleanup or none
+54 instruction anchors, 9 data records and 11 slots match; 63 changed bytes, 11 moved slots and 1 catching row are each reported once
+36 instruction anchors, 2 data strings, 2 slots and 6 FDE starts match; 60 changed bytes and 2 moved slots are each reported once
+62 instruction anchors, 11 data records and 9 slots match
+controls: 73 one-bit changes and 9 moved slots each reported once
+fs:[-0x638] stores: ['0x27745a8', '0x56185f8', '0x56186d8'], none inside the 11 path FDEs
+71 instruction anchors, 12 data strings, 6 slots and 15 FDE starts match; 83 changed bytes, 6 moved slots and 1 planted store are each reported once
+17 instruction anchors, 1 data record and 1 slot match; 3 exact FDEs; byte window node115-vendored-crates-storage-restore-copy-5c67050 covers the quoter (1284 bytes)
+controls: 18 one-bit changes, 2 mask-bit changes and 1 moved slot each reported once
+1 dispatch entry, 82 instruction anchors, 13 data strings, 1 locations, 8 slots, 0 table entries and 10 FDE starts match; 148 changed bytes and 8 moved slots are each reported once

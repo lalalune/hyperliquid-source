@@ -561,3 +561,51 @@ python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py -k 
 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked \
   --manifest-path src/l1-shared/Cargo.toml --target-dir "$(mktemp -d work/portfolio.XXXXXXXX)" -j3
 ```
+
+## Mixed token units in capped outflows
+
+RE-001 #3914, node #115 as pinned above, base c8530e9c5ab.
+The [decimal replay](decimals.py) replaces the equal-decimal assumption
+for the three outflow paths in [portfolio.py](portfolio.py). The harness
+populates metadata at offsets 0x48 and 0x49 within each 344-byte token
+row. The active index is 17 and one or two other tokens follow. Both
+quote callers and the nested settlement use the original division
+routine through 0x64dfaf8. The reserve clock stays fixed.
+
+* 0x434f7b0 subtracts size decimals from wei decimals. Bits 0 through
+  4 of the gap select powers of ten. With factor F equal to ten raised
+  to that gap, the denominator at 0x434f7de is the **wide** product
+  100 times F. Supply rounds down and debt rounds up. The strict value
+  bound still applies after rounding.
+* 0x4217e81 reads the same pair. At 0x4217e97 the input times F is
+  divided by the price. The free value uses the 10^15 clamp followed
+  by multiplication by 100 and rounds down. The minimum uses 10^8 and
+  rounds up. A nonzero high word after rounding means no u64 result.
+* Reversed decimals and gaps 20, 32 and 255 reach the panic slot at
+  0x434f8ee and 0x4217f78 with l1/src/spot_meta.rs:1206:57.
+  TokenPosition::new returns None at that boundary. The replay stops
+  before panic handling. No claim covers validity under token admission.
+
+The [rows](decimals.txt) include a withdrawal with price 50000003,
+decimals 2 and 21, supply 500 and debt 100. The minimum exceeds u64.
+The maximum and explicit 499 fail with byte 12. Explicit 500 closes the
+position successfully and moves 500. Eagerly rejecting the conversion
+would reject this full close. The Rust path now checks the minimum for
+an explicit amount only when the resulting balance is nonzero.
+
+The [log](decimals.log) covers 292 pairs of maximum quotes and 1,460
+settlements with 715 successes, 53 empty results and refusals 1, 7 and
+12. Patching either subtraction to use offset 0x49 twice changes a
+179-unit borrow in all three callers. It becomes a health refusal
+without the valuation factor, or 17 without the inverse factor.
+The unscaled API uses F equal to one. All earlier single-token and
+portfolio fixtures remain unchanged. No byte window, general pricing
+rule, changed-clock result or progress gate follows.
+
+```sh
+p=research/work-items/RE-001-i3914-bole-quote-115
+python3 -B "$p/decimals.py"
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py
+cargo +1.95.0 test --offline --locked --manifest-path src/l1-shared/Cargo.toml \
+  --target-dir "$(mktemp -d work/decimals.XXXXXXXX)" -j3
+```

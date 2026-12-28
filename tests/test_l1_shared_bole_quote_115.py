@@ -66,3 +66,9 @@ class BoleQuote(unittest.TestCase):
         packet = root / "research/work-items/RE-001-i3914-bole-quote-115"
         output = subprocess.check_output([sys.executable, "-B", str(packet / "portfolio.py")], cwd=root)
         self.assertEqual(output, (packet / "portfolio.log").read_bytes())
+
+    def test_portfolio_decimals(self):
+        root = Path(__file__).resolve().parents[1]
+        packet = root / "research/work-items/RE-001-i3914-bole-quote-115"
+        output = subprocess.check_output([sys.executable, "-B", str(packet / "decimals.py")], cwd=root)
+        self.assertEqual(output, (packet / "decimals.log").read_bytes())
