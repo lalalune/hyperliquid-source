@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 '''Compare the independently compiled u32 probe with static Node #115 evidence.'''
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import argparse
 import hashlib
@@ -72,10 +83,7 @@ def evaluate(machine, data, mode, limit, count, alignment):
     input_address = engine.BUFFER + 1024 + alignment
     for index, value in enumerate(data):
         machine.store(input_address + index, 1, value)
-    saved = {
-        register: 0xabcddcba00000000 + register
-        for register in (engine.RBX, engine.RBP, engine.R12, engine.R13, engine.R14, engine.R15)
-    }
+    saved = strict_dict_comp(((register), (0xabcddcba00000000 + register)) for register in ((engine.RBX, engine.RBP, engine.R12, engine.R13, engine.R14, engine.R15)))
     for register, value in saved.items():
         machine.setreg(register, value)
     arguments = [engine.BUFFER, input_address, len(data), mode, limit, count]
@@ -148,7 +156,7 @@ def native_record(data):
         for role, table in native.COPY_TABLES.items()
     }
     return dict(owners=owners, copies=copies, slow=native.slow_semantics(data),
-                selected_relocations={hex(slot): relocs[slot] for slot in (native.SLOW_SLOT, native.CTOR_SLOT)},
+                selected_relocations=strict_dict_comp(((hex(slot)), (relocs[slot])) for slot in ((native.SLOW_SLOT, native.CTOR_SLOT))),
                 constructor_boundary=native.CTOR_BODY.hex())
 
 
