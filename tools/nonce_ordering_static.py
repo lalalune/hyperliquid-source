@@ -91,6 +91,13 @@ def ordered(params,physical,head,count):
     # read only when a pair obligation reaches them.
     if type(physical) not in (list,tuple):raise ValueError('physical ring must be an exact list/tuple')
     pairs=obligations(len(physical),head,count)
+    # Every nonce in the window is a u64 word, not only the ones a
+    # pair obligation reaches: a one-element window returned True
+    # for 2**64 / -1 because no pair ever compared it.
+    for i in range(count):
+        value=physical[(head+i)%len(physical)] if physical else None
+        if type(value) is not int or not 0<=value<=U64:
+            raise ValueError('window value outside raw u64 content domain')
     if pairs and (type(params) not in (list,tuple) or len(params)!=2):
         raise ValueError('params must be the exact two span opcodes')
     return all(relation(params[kind],physical[a],physical[b]) for kind,a,b in pairs)
