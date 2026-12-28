@@ -13,6 +13,17 @@ The tool reads every relocation, FDE extent and code byte from the ELF file, run
 concrete x86-64 evaluator (no external programs, the binary is never executed), compares each case with one
 pure-Python reconstruction and shows that wrong reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1470,7 +1481,7 @@ def sweep_padded(image, lo, hi):
 
 def body_rows(image):
     _, fdes = fde_extents.eh_frame_records(image.data, image.secs)
-    ext = {f["start"]: f["end"] for f in fdes}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes))
     out = {}
     for s in list(EXTENTS) + [HELPER]:
         if s not in ext:
