@@ -23,6 +23,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 FAILS = []
 PASSES = [0]
@@ -87,14 +106,14 @@ def parse_eh_frame(data):
     out = {}
     pos = 0
     while pos < size:
-        length = struct.unpack_from("<I", data, base + pos)[0]
+        length = _unpack_from_strict("<I", data, base + pos)[0]
         if length == 0:
             break
-        cie_id = struct.unpack_from("<I", data, base + pos + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, base + pos + 4)[0]
         if cie_id != 0:
             p = base + pos + 8
-            init = struct.unpack_from("<i", data, p)[0] + p
-            rng = struct.unpack_from("<I", data, p + 4)[0]
+            init = _unpack_from_strict("<i", data, p)[0] + p
+            rng = _unpack_from_strict("<I", data, p + 4)[0]
             out[init] = rng
         pos += 4 + length
     return out
@@ -225,7 +244,7 @@ def main():
     # 6. .rela.dyn leaf slots + opt children array order.
     rela = {}
     for i in range(60723):
-        roff, info, add = struct.unpack_from("<QQq", data, 0x6be8 + i * 24)
+        roff, info, add = _unpack_from_strict("<QQq", data, 0x6be8 + i * 24)
         rela[roff] = add
 
     def cstr(va):
@@ -262,7 +281,7 @@ def main():
     }
     for va, (width, want) in vals.items():
         fmt = "<Q" if width == 8 else "<I"
-        got = struct.unpack_from(fmt, data, va - 0x3000)[0]
+        got = _unpack_from_strict(fmt, data, va - 0x3000)[0]
         check(got == want, ".data %#x = %#x != %#x" % (va, got, want))
 
     # 8. Whole-.text E8 census (single pass over E8 bytes).
@@ -277,7 +296,7 @@ def main():
     e91c0_sites = []
     pos = text.find(b"\xe8")
     while pos != -1 and pos + 5 <= len(text):
-        rel = struct.unpack_from("<i", text, pos + 1)[0]
+        rel = _unpack_from_strict("<i", text, pos + 1)[0]
         tgt = text_va + pos + 5 + rel
         if tgt in counts:
             counts[tgt] += 1
