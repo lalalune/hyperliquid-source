@@ -113,7 +113,17 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
     dest_name = "vector" if count > INLINE_CAPACITY else "inline"
     dest = _exact_list(_require(collection, dest_name), dest_name)
     _callable(aggregate, "aggregate")
+    refcount_before = _require(payload, "refcount")
     amount = _exact_int(aggregate(payload), "aggregate return")
+    # The aggregate callback may have rewritten the operands read
+    # above: applying the transfer to the stale count/destination/
+    # target would append the payload to an orphaned buffer while
+    # incrementing the collection count, losing it. Refuse first.
+    if _exact_int(_require(collection, "count"), "count") & MASK64 != count \
+            or _require(collection, dest_name) is not dest \
+            or not subtract_target or subtract_target[0] != target \
+            or _require(payload, "refcount") != refcount_before:
+        raise ValueError("aggregate mutated the transfer state")
     return count, target, dest, amount
 
 
@@ -193,8 +203,16 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         # included) before the pop, so a refused transfer
         # cannot leave the payload popped and the size
         # decremented behind it.
+        list_before, size_before = list2, size
         count, target, dest, amount = _transfer_arm_reads(
             subtract_target, collection, payload, aggregate)
+        # Likewise the aggregate must not rewrite the drain list
+        # itself: popping after it swapped/popped list2 would drop
+        # a different payload than the one transferred.
+        if _require(obj, "list2") is not list_before \
+                or _exact_int(_require(obj, "size"), "size") != size_before \
+                or not list_before or list_before[-1] is not payload:
+            raise ValueError("aggregate mutated the drain list")
         # The aggregate may have respelled a store key while it
         # ran; refuse before the pop so nothing is half-drained.
         _check_store_key(obj, "size")
