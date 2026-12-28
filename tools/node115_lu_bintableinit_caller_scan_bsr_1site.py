@@ -724,7 +724,7 @@ def main(argv=()):
     check("site rejoin mov rsi",
           "mov" in by_addr[0x636309A] and "0x8(%rsp),%rsi" in by_addr[0x636309A])
     check("site rejoin jmp 0x6362fca",
-          "jmp" in by_addr[0x636309F] and "6362fca" in by_addr[0x636309F])
+          "jmp" in by_addr[0x636309F] and (re.search(r"(?<![A-Za-z0-9_])6362fca(?![0-9a-fA-F])", by_addr[0x636309F]) is not None))
 
     jmps = []
     for l in lines:
@@ -742,16 +742,16 @@ def main(argv=()):
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x6362FB7])
     check("canary check sub fs",
-          "sub" in by_addr[0x6363053] and "%fs:0x28" in by_addr[0x6363053])
+          "sub" in by_addr[0x6363053] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x6363053]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x636305C and t == 0x6363253 for a, t in jmps))
 
     check("threshold table lea 0x67277c0",
-          "lea" in by_addr[0x6363020] and "67277c0" in by_addr[0x6363020])
+          "lea" in by_addr[0x6363020] and (re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", by_addr[0x6363020]) is not None))
     check("lu-miss lea 0x6511a00",
-          "lea" in by_addr[0x636323F] and "6511a00" in by_addr[0x636323F])
+          "lea" in by_addr[0x636323F] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x636323F]) is not None))
     check("epilogue lea 0x6511a00",
-          "lea" in by_addr[0x6363073] and "6511a00" in by_addr[0x6363073])
+          "lea" in by_addr[0x6363073] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x6363073]) is not None))
     check("bsr block movabs 0x7000000000000000",
           "movabs" in by_addr[0x63630F0] and
           "0x7000000000000000" in by_addr[0x63630F0])
