@@ -795,6 +795,9 @@ def register_ttl_objects(registry=None):
     copy."""
     if registry is None:
         registry = ObjectRegistry()
+    if any(getattr(lib, "name", None) == LIBRARY_NAME
+           for lib in registry.libraries.items):
+        raise ValueError("TTL library is already registered")
     library = ObjectLibrary(LIBRARY_NAME)
     registry.append_library(library)
     fn = StdFunction(CREATOR, REGISTER_MANAGER, REGISTER_INVOKER,
