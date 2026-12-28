@@ -1,4 +1,15 @@
 """Count selected compiled-code comparisons, never infer whole-module coverage."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -377,7 +388,7 @@ def load_coverage(root, registry_path, components):
         return value
     for path in pinned:
         evidence(path)
-    component_targets = {c['id']: c['artifact'] for c in components}
+    component_targets = strict_dict_comp(((c['id']), (c['artifact'])) for c in (components))
     require(len(component_targets) == len(components), 'Duplicate component id')
     manifest_doc = loads_evidence(read('provenance/artifacts.json'))
     require(isinstance(manifest_doc, dict), 'Invalid artifact manifest')
@@ -388,7 +399,7 @@ def load_coverage(root, registry_path, components):
     manifest_paths = [x['path'] for x in manifest_files]
     require(len(set(manifest_paths)) == len(manifest_paths),
             'Duplicate path in artifact manifest')
-    manifest = {x['path']: x for x in manifest_files}
+    manifest = strict_dict_comp(((x['path']), (x)) for x in (manifest_files))
     targets, images, code_sections = {}, {}, {}
     section_tables, dynamic_relocations = {}, {}
     for name, target in coverage_targets.items():
@@ -551,19 +562,12 @@ def load_coverage(root, registry_path, components):
         for (_, prev_end), (next_start, _) in zip(target_intervals, target_intervals[1:]):
             require(prev_end <= next_start, 'Overlapping target windows would double count bytes')
     result = {**({'extent_mismatches': extent_mismatches} if extent_mismatches else {}),
-        'targets': targets, 'windows': rows, 'components': {
-        c['id']: summarize([r for r in rows if r['component'] == c['id'] and r['target'] == c['artifact'] and 'dependency' not in r])
-        for c in components}, 'totals': {name: summarize([r for r in rows if r['target'] == name])
-                                        for name in targets},
-        'dependencies': {name: {dep: summarize([r for r in rows if r['target'] == name and r.get('dependency') == dep])
-                               for dep in sorted({r['dependency'] for r in rows if r['target'] == name and 'dependency' in r})}
-                         for name in targets}}
+        'targets': targets, 'windows': rows, 'components': strict_dict_comp(((c['id']), (summarize([r for r in rows if r['component'] == c['id'] and r['target'] == c['artifact'] and 'dependency' not in r]))) for c in (components)), 'totals': strict_dict_comp(((name), (summarize([r for r in rows if r['target'] == name]))) for name in (targets)),
+        'dependencies': strict_dict_comp(((name), ({dep: summarize([r for r in rows if r['target'] == name and r.get('dependency') == dep])
+                               for dep in sorted({r['dependency'] for r in rows if r['target'] == name and 'dependency' in r})})) for name in (targets))}
     if data_rows:
         result['data_windows'] = data_rows
-        result['data_totals'] = {name: summarize([r for r in data_rows if r['target'] == name])
-                                 for name in targets}
-        result['data_sections'] = {
-            name: {section: summarize([r for r in data_rows if r['target'] == name and r['section'] == section])
-                   for section in sorted({r['section'] for r in data_rows if r['target'] == name})}
-            for name in targets}
+        result['data_totals'] = strict_dict_comp(((name), (summarize([r for r in data_rows if r['target'] == name]))) for name in (targets))
+        result['data_sections'] = strict_dict_comp(((name), ({section: summarize([r for r in data_rows if r['target'] == name and r['section'] == section])
+                   for section in sorted({r['section'] for r in data_rows if r['target'] == name})})) for name in (targets))
     return result
