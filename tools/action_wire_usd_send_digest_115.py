@@ -150,7 +150,10 @@ def word_uint(value: int) -> bytes:
 
 def word_address(value: str) -> bytes:
     _exact(value, str, "address")
-    raw = bytes.fromhex(value.removeprefix("0x"))
+    body = value.removeprefix("0x")
+    if any(c not in "0123456789abcdefABCDEF" for c in body):
+        raise ValueError("address must be plain hex")
+    raw = bytes.fromhex(body)
     if len(raw) != 20:
         raise ValueError("address must contain exactly 20 bytes")
     return bytes(12) + raw
