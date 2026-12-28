@@ -579,7 +579,7 @@ def json_text(value):
 
 def tsv_text(columns, rows):
     out = io.StringIO(newline='')
-    writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(columns)
     writer.writerows(rows)
     return out.getvalue()
