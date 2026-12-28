@@ -173,6 +173,9 @@ def indexed_group_ratio(key_text, bound, groups):
         return False, None
     if bound is None:
         raise ValueError("bound is required")
+    bound = _exact_int("bound", bound)
+    if bound < -(1 << 31) or bound > (1 << 31) - 1:
+        raise ValueError("bound must be a signed 32-bit field value")
     # The bound is the signed 32-bit field at [outer + 0x778],
     # sign-extended for the unsigned compare (cmp %rax,%rsi; jae):
     # bits above bit 31 are not part of it, so read it at native
