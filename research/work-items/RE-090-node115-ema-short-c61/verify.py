@@ -8,7 +8,7 @@ TARGET='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 if hashlib.sha256(BIN.read_bytes()).hexdigest()!=TARGET: raise SystemExit('target hash mismatch')
 with tempfile.TemporaryDirectory() as td:
     subprocess.check_call([sys.executable,str(ROOT/'tools/fde_extents.py'),'--release','115','--output-dir',td],stdout=subprocess.DEVNULL)
-    rows=(pathlib.Path(td)/'node-115-fde.tsv').read_text().splitlines()
+    rows=(pathlib.Path(td)/'node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
     if not any(r.startswith(f'{START:#x}\t{END:#x}\t{END-START}\t.text\t{FDE:#x}\t') for r in rows): raise SystemExit('FDE boundary mismatch')
 obj=subprocess.check_output(['objdump','-d','--insn-width=16','--start-address='+hex(START),'--stop-address='+hex(END),str(BIN)],text=True)
 got={}
