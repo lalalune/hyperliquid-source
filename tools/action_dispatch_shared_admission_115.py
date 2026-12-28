@@ -6,6 +6,26 @@ import hashlib
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -154,12 +174,12 @@ def verify_records(data, rows):
         code_sites = parse_site_values(row['code120_sites'], 2)
         tag_sites = parse_site_values(row['tag0f_sites'], 2)
         for site_s, expected_hex in code_sites:
-            site, expected = int(site_s, 16), bytes.fromhex(expected_hex)
+            site, expected = int(site_s, 16), _fromhex_strict(expected_hex)
             if not va <= site < fde['end']:
                 raise EvidenceError(f'0x120 marker outside FDE at {site:#x}')
             verify_marker(data, text, site, expected, '0x120 store')
         for site_s, expected_hex in tag_sites:
-            site, expected = int(site_s, 16), bytes.fromhex(expected_hex)
+            site, expected = int(site_s, 16), _fromhex_strict(expected_hex)
             if not va <= site < fde['end']:
                 raise EvidenceError(f'0x0f tag marker outside FDE at {site:#x}')
             verify_marker(data, text, site, expected, '0x0f tag')
