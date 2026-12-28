@@ -228,6 +228,14 @@ def section_table(blob):
         # (type 8) occupies no file bytes.
         if row[1] != 8 and row[5] and row[4] + row[5] > len(blob):
             raise AssertionError("section " + label + " extends past end of file")
+        # The two sections this checker reads bodies from are loaded
+        # PROGBITS; type/flags were dropped from the table, so a
+        # NOBITS or non-allocated alias carrying the pinned
+        # coordinates supplied file bytes it does not hold.
+        if label in (RODATA["name"], DATAREL["name"]) and (
+                row[1] != 1 or not row[2] & 0x2):
+            raise AssertionError(
+                "section " + label + " is not allocated PROGBITS")
         table[label] = {"addr": row[3], "offset": row[4], "size": row[5]}
     print("SECTIONS count=" + str(shnum) + " shstrndx=" + str(shstrndx))
     return table
