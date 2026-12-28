@@ -58,11 +58,11 @@ INDEX_LEAF = 0x5F6C740
 GROUP_SUM = 0x5F6C300
 LEAF = 0x5DA4DE0
 
-_MASK64 = (1 << 64) - 1
+_MASK64 = (1 << 64) - 1  # kept for name compatibility; reads below pin the literal so a rebound _MASK64 cannot narrow them
 
 
 def _wrap_signed(value):
-    value &= _MASK64
+    value &= ((1 << 64) - 1)
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
@@ -102,7 +102,7 @@ def index_leaf(index_array, i):
     _exact_list(index_array, "index array")
     if index < 0 or index >= len(index_array):
         raise IndexError("index entry missing")
-    return _exact(index_array[index], "index value", _MASK64)
+    return _exact(index_array[index], "index value", ((1 << 64) - 1))
 
 
 def leaf_sum(group):
@@ -117,11 +117,11 @@ def leaf_sum(group):
     total = 0
     for element in _exact_list(group["pointers"], "pointers"):
         # 0x5da4e11: test %rdx,%rdx treats exact zero 64-bit pointer qword as null.
-        if element is None or (type(element) is int and (element & _MASK64) == 0):
+        if element is None or (type(element) is int and (element & ((1 << 64) - 1)) == 0):
             break
         _exact_dict(element, "element", {"size_field"})
         total = _wrap_signed(
-            total + _exact(element["size_field"], "size_field", _MASK64))
+            total + _exact(element["size_field"], "size_field", ((1 << 64) - 1)))
     return total
 
 
@@ -157,7 +157,7 @@ def downward_scan(n, groups, index_array):
         b = group_sum(groups, n)
         # Native: cmp %rax,%r15; jb — jump (return i + 1) when a < b
         # unsigned, where r15 = a (index value) and rax = b (group sum).
-        if (a & _MASK64) < (b & _MASK64):
+        if (a & ((1 << 64) - 1)) < (b & ((1 << 64) - 1)):
             return _signed32(i + 1)
         i = _signed32(i - 1)
         if i == 0:
