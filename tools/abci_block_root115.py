@@ -905,7 +905,7 @@ def write_tsv(path, rows):
     need(bool(rows), 'cannot write an empty table')
     columns = list(dict.fromkeys(key for row in rows for key in row))
     with path.open('w', encoding='ascii', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, delimiter='\t', lineterminator='\n')
+        writer = csv.DictWriter(handle, fieldnames=columns, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writeheader()
         writer.writerows(rows)
 
