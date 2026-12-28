@@ -113,6 +113,17 @@ IOOptions it builds, its delegation to 0x604c7b0). Its full body
 reconstruction is an open unknown and a natural follow-up.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import random
@@ -609,7 +620,7 @@ def _check_binding(p):
     census / model. Returns a JSON-able dict."""
     check = p["check"]
     data = _read_binary()
-    by_start = {r["start"]: r for r in _read_census()}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (_read_census()))
     if check == "body_hash":
         start, end = int(p["start"], 16), int(p["end"], 16)
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -796,7 +807,7 @@ def generate_cases(seed=115):
 def _bindings_rows():
     """600 structural checks against the live binary + census."""
     data = _read_binary()
-    by_start = {r["start"]: r for r in _read_census()}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (_read_census()))
     rows = []
 
     def add(cid, param, expected):
