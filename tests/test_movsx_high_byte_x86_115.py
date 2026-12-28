@@ -16,11 +16,12 @@ def decode(module, code):
 
 
 class MovsxHighByteTests(unittest.TestCase):
-    def test_movsx_byte_source_rejects_high_byte_registers(self):
+    def test_movsx_byte_source_decodes_high_byte_registers(self):
         for module in MODULES:
-            for code in ([0x0F, 0xBE, 0xC4], [0x0F, 0xBE, 0xC7]):
-                with self.assertRaises(module.EvidenceError):
-                    decode(module, code)
+            for code, reg in (([0x0F, 0xBE, 0xC4], 0), ([0x0F, 0xBE, 0xC7], 3)):
+                row = decode(module, code)
+                self.assertEqual((row.op, row.b, row.cc),
+                                 ("movsx", ("h", reg), 1))
 
     def test_movsx_other_sources_still_decode(self):
         for module in MODULES:
