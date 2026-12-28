@@ -179,6 +179,15 @@ class ProcessIsolationTests(unittest.TestCase):
              "    def test_case(self): pass\n", ['-m', 'unittest', 'discover']),
             ('test_function.py', "def check(ok): assert ok\ncheck(True)\n"
              "def test_function(): pass\n", ['-m', 'pytest', '-q']),
+            # An imported plain Test* class is collected by pytest, not
+            # by unittest discovery, so it must route like an assigned one.
+            ('test_imported_class.py', "from helpers import TestPlain\n",
+             ['-m', 'pytest', '-q']),
+            ('test_imported_alias.py', "from helpers import Plain as TestPlain\n",
+             ['-m', 'pytest', '-q']),
+            ('test_imported_case.py', "from unittest import TestCase\n"
+             "class Tests(TestCase):\n    def test_case(self): pass\n",
+             ['-m', 'unittest', 'discover']),
         ]
         for name, source, expected in cases:
             self.write(name, source)

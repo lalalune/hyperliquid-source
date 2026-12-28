@@ -257,6 +257,13 @@ def test_command(python, start, path):
              and node.name.startswith('test_'))
             or (isinstance(node, ast.ImportFrom)
                 and any((alias.asname or alias.name).startswith('test_')
+                        # An imported plain Test* class is collected by
+                        # pytest, not unittest discovery, exactly like an
+                        # assigned one above; the unittest TestCase import
+                        # itself is not such a class.
+                        or ((alias.asname or alias.name).startswith('Test')
+                            and not (node.module in ('unittest', 'unittest.case')
+                                     and alias.name == 'TestCase'))
                         for alias in node.names))
             or (isinstance(node, (ast.Assign, ast.AnnAssign))
                 and isinstance(node.value, (ast.Lambda, ast.Name,
