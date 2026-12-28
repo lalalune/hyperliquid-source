@@ -10,6 +10,15 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Synchronous reply at 0x5a5dbc0
+
+The [placement](../RE-012-i3927-rpc-reply-placement/README.md) adds
+six direct calls. New destinations are membership at 0x4fac7e0, range
+at 0x4dce320 and collection at 0x5acca00. All three have registrations.
+[Both decoders](rpc-reply.log) agree on 8,688 sites in 900 functions.
+Of 2,385 destinations, 434 are counted, 1,949 have other windows and
+two lack comparisons.
+
 ## Map quorum check at 0x56471b0
 
 The [placement](../RE-012-i3927-map-quorum-placement/README.md) adds

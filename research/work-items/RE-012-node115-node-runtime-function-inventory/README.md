@@ -34,15 +34,19 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 870 | 695,546 | 870 (870 raw-equal), 695,546 B |
+| A registered | 871 | 697,275 | 871 (871 raw-equal), 697,275 B |
 | B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **899** | **1,074,897** | **870** |
+| **Counted** | **900** | **1,076,626** | **871** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [RPC reply](../RE-012-i3927-rpc-reply-placement/README.md)
+at 0x5a5dbc0 adds one A row from the request task at 0x5a60a50.
+The [recount](rpc-reply.log) leaves 29 B rows and 15 disputed owners.
 
 The [map quorum check](../RE-012-i3927-map-quorum-placement/README.md)
 at 0x56471b0 adds an A row through four gossip call sites. The

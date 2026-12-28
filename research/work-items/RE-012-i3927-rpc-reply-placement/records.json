@@ -1,0 +1,3054 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": {
+    "research/work-items/RE-012-i3927-rpc-reply/model.rs": "f0b9694ee259b2604bbc9b1f2ff5688279bef9b2e5993d8798bc74dab888aed7",
+    "research/work-items/RE-012-i3927-rpc-reply/compiler.py": "062e8eaaa77fc06df0dc73212ef6f99c8a7dffc1296b088585d4608b6212d033",
+    "research/work-items/RE-012-node115-client-cache-map/probe/base/src/l1_map/entry.rs": "dc85bc2579aa3a694ff2b329f7e83758c823909f6c1a61fca0d0b25831fa54e0",
+    "research/work-items/RE-012-node115-client-cache-map/probe/base/src/l1_map/mod.rs": "db9c0ae4e8b178499506fe46af0eeb8008aac835ca33da8aadd6d28652b95d9a",
+    "research/work-items/RE-012-node115-client-cache-map/probe/base/src/lib.rs": "06cc6689abceb27ea8c7122037baf9868c8880c14d1fef225f4cc78a26027877",
+    "research/work-items/RE-012-node115-client-cache-map/probe/hl/src/main.rs": "c7d6dfb511065583573879c964e4a1d32038817c29d79ecb0afac7d4497e5024",
+    "research/work-items/RE-012-node115-client-cache-map/probe/node/src/gossip_rpc.rs": "799e56e1037e737b303e3cd9fe127cfc738b8411dd7ba646a11e16710772f68c",
+    "research/work-items/RE-012-node115-client-cache-map/probe/node/src/lib.rs": "aa97fea46368e50b0240c6dc199665f71dc667244566b4c299d7578730ed9f32",
+    "research/work-items/RE-012-node115-client-cache-map/probe/node/src/maps.rs": "5fdee78e071a608ca2d845c99f713701b7bfa4f1b679cb3acec399c768a5019e",
+    "research/work-items/RE-012-node115-client-cache-map/probe/Cargo.lock": "68859519c6a8bca5534f32db69ceb6d398f89fd4a6ca9b244503989c12c5b40e",
+    "research/work-items/RE-012-node115-client-cache-map/probe/Cargo.toml": "b1aa63dc637663aaa414d3b07baf0187e7553253eb81ca1bdc0146afcededec6",
+    "research/work-items/RE-012-node115-client-cache-map/probe/base/Cargo.toml": "2c8c529205a1f7aa76a41306ea9105b068eebafbfd937089338e134fa42447ce",
+    "research/work-items/RE-012-node115-client-cache-map/probe/hl/Cargo.toml": "594365bdd83014938ca8b45f54c0d0a362d61fd1aeaf9bf82b47d35a11ee245f",
+    "research/work-items/RE-012-node115-client-cache-map/probe/node/Cargo.toml": "2f90509cfefacd247cbafddc0926582778e33fdf57f8832f065a74c9c688f0f9",
+    "research/work-items/RE-012-i3927-rpc-reply-placement/compiler.py": "d011c77baa8a0ea0a75308107955f0ee1a28d40eaa5a3aee332d4196c171f516",
+    "research/work-items/RE-012-i3927-rpc-reply/verify.py": "09e616d311e53a316d1cfc23a628e81ac1abe42cfcaaccadb46a28e7fb0e925c",
+    "research/work-items/RE-012-i3927-rpc-reply/records.json": "23fad08551fca6d8c79223cc0f4ba3676f9da0bf83989973a6214fc506f38fdb"
+  },
+  "plain": {
+    "compiler": {
+      "name": "_ZN4node5model7Context5reply17hfb7220cf400db63aE",
+      "body": "554157415641554154534881eca80000004889fb488b014885c0741e83f801756a4883c608488d7b08e80000000048c70304000000e99d0200004c8b61084c8b79104989f5488d7e0889d689d5e80000000089e981fd7f0000010f94c208c280fa01757841be010000004c897c24184d29e70f839f0000004c89e541bc01000000488b442418e9350200004c8b36b10131c0f0410fb04e100f8568020000410f104618410f104e28410f1056380f1153200f114b100f110331c9b001f0410fb04e100f840f0200004983c6104c89f731f6ff1500000000e9fb01000080f90a74830fb6c141be010000003dc00000000f84b60100003dac0000000f85bd01000089c82500f000003d001000000f8452ffffffe9a60100004983ff63760b41bc02000000e9980100004c896424084d8b6518498d4424104889442410b20131c0f0410fb05424100f85ce010000894c2471c644247000488d7c2420ff15000000008b44242089c6c1fe0d8d4eff31d285f67f22ba0100000029f24869d21f85eb5148c1ea27ffc269f29001000001f169d24fc5fdffc1e80425ff01000001d069d1b5050000c1fa024863c94869c91f85eb514889ce48c1ee3f48c1f92501f129c8c1f90201d001c805c506f5ff48984869c0805101008b4c24248b5424284801c14869c1e80300004869ca83de1b4348c1e9324801c131c04885c9480f4fc1498b8c24700100004889c24809ca48c1ea200f84d600000031d248f7f1498b8c24780100004839c8760849898424780100004839c8488d0500000000488944242048c74424280e0000000f2805000000000f114424300f974424404983c418488d7c24204c89e6e80000000049ffc7488d742470b9102700004c89e74c89fae80000000089c531c9b001488b7c2410f00fb00f4c89e80f85970000004084ed0f84a200000041bc03000000eb1589c82500ff00003d00a800000f84a7fdffff4531e44c8973084c89631048896b184889432048c703030000004889d84881c4a80000005b415c415d415e415f5dc331d2f7f1498b8c24780100004839c80f8727ffffffe92affffff498d7e10ba00ca9a3bff1500000000e984fdffff498d7c2410ba00ca9a3bff150000000089e9e91bfeffff31f6ff15000000004c89e84084ed0f855effffff488b304c8d7e10b10131c0f00fb04e100f850c03000048b80100000000000080488b5648488d48ff4839ca7543488b56504885d20f84d2010000488b7e584889d14885ff0f84bf0000004989f84983e007746c4531c94889d1488b891801000049ffc14d39c875f14989f84d29c8eb55488b4e604885c90f848f010000488b7e504c8b46584531c94939d04989d24d0f42d14e8d1c0149ffcb4d29d04b8d0c404939d3490f42d1488d0ccf4883c1084929d34b8d145b488d14d7e93b0100004889d14989f84883ff08723e488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b89180100004983c0f875c24c8b46584d85c00f84c30000004c89c74883e70774234531c9440fb792120100004a8b94d21801000049ffc14c39cf75e84c89c74c29cfeb034c89c74983f8080f828a000000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c2180100004883c7f80f8576ffffff0fb7ba120100004885ff74276683b91201000000741d488d14fa4881c2b0000000488b394839472875294883c7604889f9eb3a31c9b001f0410fb00f41be0100000041bc040000000f8454fdffffe9e3000000488d8fb8000000483987b8000000488d4728480f44c84883c1304c8b2941be0100000041bc050000004c396c24080f86980000004c8b2a41bc06000000488b4c24184c39e9760748894c2408eb7e4883c648488b442408488944242048894c2428c644243000488d7c2470488d542420e800000000488b8424a000000048894424500f104424700f108c24800000000f109424900000000f295424400f294c24300f29442420488d7c2458488d742420e8000000004c8b642458488b44246048894424084c8b6c24684531f631c9b001f0410fb00f4c89e8488b6c24080f846cfcffff4c89ff31f6ff15000000004c89e8e959fcffff4c89ffba00ca9a3b4989f6ff15000000004c89f6e9dbfcffff4889c331c9b001f0410fb00f741f4c89ff31f6ff1500000000eb124889c331c9b001488b542410f00fb00a75084889dfe800000000488b7c241031f6ff1500000000ebe9ff1500000000",
+      "fields": [
+        {
+          "offset": 42,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8snapshot17hc95cd0bcfd538998E"
+        },
+        {
+          "offset": 78,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8contains17h90e24151fb87c3aaE"
+        },
+        {
+          "offset": 211,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 348,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "now"
+        },
+        {
+          "offset": 566,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lalloc_b37238c29631ff4a99644a6993eb0a4c"
+        },
+        {
+          "offset": 587,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI21_0"
+        },
+        {
+          "offset": 614,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5reset17hac1c0dd1c27e761eE"
+        },
+        {
+          "offset": 638,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model6charge17h1dc549a8b32a8175E"
+        },
+        {
+          "offset": 785,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 806,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 821,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1506,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5range17hc853174e2997804aE"
+        },
+        {
+          "offset": 1570,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model7collect17hb7cee3f1d57f4874E"
+        },
+        {
+          "offset": 1627,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1652,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 1685,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1713,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 1726,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1734,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ]
+    },
+    "target_fields": [
+      [
+        42,
+        4,
+        83542800
+      ],
+      [
+        79,
+        4,
+        83544032
+      ],
+      [
+        211,
+        9,
+        105779000
+      ],
+      [
+        337,
+        9,
+        105777552
+      ],
+      [
+        569,
+        2,
+        9668209
+      ],
+      [
+        590,
+        2,
+        4535600
+      ],
+      [
+        613,
+        4,
+        90272624
+      ],
+      [
+        637,
+        4,
+        94221216
+      ],
+      [
+        794,
+        9,
+        105775608
+      ],
+      [
+        814,
+        9,
+        105775608
+      ],
+      [
+        830,
+        9,
+        105779000
+      ],
+      [
+        1512,
+        4,
+        81584928
+      ],
+      [
+        1573,
+        4,
+        95209984
+      ],
+      [
+        1620,
+        9,
+        105779000
+      ],
+      [
+        1645,
+        9,
+        105775608
+      ],
+      [
+        1678,
+        9,
+        105779000
+      ],
+      [
+        1705,
+        4,
+        104794704
+      ],
+      [
+        1717,
+        9,
+        105779000
+      ],
+      [
+        1725,
+        9,
+        105772224
+      ]
+    ],
+    "model_fields": [
+      [
+        42,
+        4,
+        83542800
+      ],
+      [
+        78,
+        4,
+        83544032
+      ],
+      [
+        211,
+        9,
+        105779000
+      ],
+      [
+        348,
+        9,
+        105777552
+      ],
+      [
+        566,
+        2,
+        9668209
+      ],
+      [
+        587,
+        2,
+        4535600
+      ],
+      [
+        614,
+        4,
+        90272624
+      ],
+      [
+        638,
+        4,
+        94221216
+      ],
+      [
+        785,
+        9,
+        105775608
+      ],
+      [
+        806,
+        9,
+        105775608
+      ],
+      [
+        821,
+        9,
+        105779000
+      ],
+      [
+        1506,
+        4,
+        81584928
+      ],
+      [
+        1570,
+        4,
+        95209984
+      ],
+      [
+        1627,
+        9,
+        105779000
+      ],
+      [
+        1652,
+        9,
+        105775608
+      ],
+      [
+        1685,
+        9,
+        105779000
+      ],
+      [
+        1713,
+        4,
+        104794704
+      ],
+      [
+        1726,
+        9,
+        105779000
+      ],
+      [
+        1734,
+        9,
+        105772224
+      ]
+    ],
+    "raw_equal": 317,
+    "frames": [
+      {
+        "range": 1729,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203d6020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b35012e00ca020000ca02b702940d008105dc060000dd0b4cf90c00a90c5e0000870d0bbb0d01920d1b0000ad0d0cbb0d017f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            330,
+            0,
+            0
+          ],
+          [
+            330,
+            311,
+            1684,
+            0
+          ],
+          [
+            641,
+            860,
+            0,
+            0
+          ],
+          [
+            1501,
+            76,
+            1657,
+            0
+          ],
+          [
+            1577,
+            94,
+            0,
+            0
+          ],
+          [
+            1671,
+            11,
+            1723,
+            1
+          ],
+          [
+            1682,
+            27,
+            0,
+            0
+          ],
+          [
+            1709,
+            12,
+            1723,
+            1
+          ]
+        ]
+      },
+      {
+        "range": 1738,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203d0020e38410e30420e28420e20420e18420e10410e08410ee0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b35012e00d5020000d502ad029b0d008205d5060000d70b4f800d00a60c6800008e0d0bc40d01990d1c0000b50d0dc40d017f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            341,
+            0,
+            0
+          ],
+          [
+            341,
+            301,
+            1691,
+            0
+          ],
+          [
+            642,
+            853,
+            0,
+            0
+          ],
+          [
+            1495,
+            79,
+            1664,
+            0
+          ],
+          [
+            1574,
+            104,
+            0,
+            0
+          ],
+          [
+            1678,
+            11,
+            1732,
+            1
+          ],
+          [
+            1689,
+            28,
+            0,
+            0
+          ],
+          [
+            1717,
+            13,
+            1732,
+            1
+          ]
+        ]
+      }
+    ],
+    "instructions": [
+      410,
+      410
+    ]
+  },
+  "early": {
+    "compiler": {
+      "name": "_ZN4node5model7Context5reply17hfb7220cf400db63aE",
+      "body": "554157415641554154534881ec980000004889fb488b014885c0741e83f801756a4883c608488d7b08e80000000048c70304000000e9a3020000488b69084c8b79104989f5488d7e0889d64189d4e8000000004489e14181fc7f0000010f94c208c280fa01757541be010000004c897c24084929ef0f839c00000041bc01000000488b442408e93b0200004c8b36b10131c0f0410fb04e100f8571020000410f104618410f104e28410f1056380f1153200f114b100f110331c9b001f0410fb04e100f84150200004983c6104c89f731f6ff1500000000e90102000080f90a74860fb6c141be010000003dc00000000f84bc0100003dac0000000f85c301000089c82500f000003d001000000f8455ffffffe9ac0100004983ff630f878801000048896c2420498b6d18488d451048890424b20131c0f00fb055100f85e2010000894c2461c644246000488d7c2414ff15000000008b5424148b4424188b4c241c4189d041c1f80d418d70ff31ff4585c07f25bf010000004429c74869ff1f85eb5148c1ef27ffc74469c7900100004401c669ff4fc5fdffc1ea0481e2ff01000001fa69feb5050000c1ff024863f64869f61f85eb514989f049c1e83f48c1fe254401c629f2c1fe0201fa01f281c2c506f5ff4863d24869d2805101004801c289c84869c083de1b4348c1e8324869cae80300004801c131c04885c9480f4fc1488b8d700100004889c24809ca48c1ea200f84db00000031d248f7f14c8d6518488b8d780100004839c87607488985780100004839c8488d0500000000488944242848c74424300e0000000f2805000000000f114424380f97442448488d7c24284c89e6e80000000049ffc7488d742460b9102700004c89e74c89fae80000000089c531c9b001488b3c24f00fb00f4c89e80f85a20000004084ed0f84ad00000041bc03000000eb1d41bc02000000eb1589c82500ff00003d00a800000f84a4fdffff4531e44c8973084c89631048896b184889432048c703030000004889d84881c4980000005b415c415d415e415f5dc331d2f7f14c8d6518488b8d780100004839c80f8722ffffffe924ffffff498d7e10ba00ca9a3bff1500000000e97bfdffff488d7d10ba00ca9a3bff15000000004489e1e907feffff31f6ff15000000004c89e84084ed0f8553ffffff488b304c8d7e10b10131c0f00fb04e100f85fc02000048b80100000000000080488b5648488d48ff4839ca488b6c24207543488b56504885d20f84d2010000488b7e584889d14885ff0f84bf0000004989f84983e007746c4531c94889d1488b891801000049ffc14d39c875f14989f84d29c8eb55488b4e604885c90f848f010000488b7e504c8b46584531c94939d04989d24d0f42d14e8d1c0149ffcb4d29d04b8d0c404939d3490f42d1488d0ccf4883c1084929d34b8d145b488d14d7e93b0100004889d14989f84883ff08723e488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b89180100004983c0f875c24c8b46584d85c00f84c30000004c89c74883e70774234531c9440fb792120100004a8b94d21801000049ffc14c39cf75e84c89c74c29cfeb034c89c74983f8080f828a000000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c2180100004883c7f80f8576ffffff0fb7ba120100004885ff74276683b91201000000741d488d14fa4881c2b0000000488b12488b094839412875264c8b6960eb3a31c9b001f0410fb00f41be0100000041bc040000000f844cfdffffe9ce000000488d79284c8d81b8000000483981b80000004c0f44c74d8b68304c39ed761e488b4424084839d0762241be0100000041bc060000004989d54889c5eb7f41be0100000041bc05000000eb714883c64848896c24604889442468c644247000488d7c2428488d542460e8000000000f104424280f104c24380f105424480f294424600f294c24700f29942480000000488b4424584889842490000000488d7c2428488d742460e8000000004c8b642428488b6c24304c8b6c24384531f631c9b001f0410fb00f4c89e80f8479fcffff4c89ff31f6ff15000000004c89e8e966fcffff4989f64c89ffba00ca9a3bff15000000004c89f6e9ebfcffff4889c331c9b001f0410fb00f741e4c89ff31f6ff1500000000eb114889c331c9b001488b1424f00fb00a75084889dfe800000000488b3c2431f6ff1500000000ebeaff1500000000",
+      "fields": [
+        {
+          "offset": 42,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8snapshot17hc95cd0bcfd538998E"
+        },
+        {
+          "offset": 79,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8contains17h90e24151fb87c3aaE"
+        },
+        {
+          "offset": 211,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 337,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "now"
+        },
+        {
+          "offset": 569,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lalloc_b37238c29631ff4a99644a6993eb0a4c"
+        },
+        {
+          "offset": 590,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI21_0"
+        },
+        {
+          "offset": 613,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5reset17hac1c0dd1c27e761eE"
+        },
+        {
+          "offset": 637,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model6charge17h1dc549a8b32a8175E"
+        },
+        {
+          "offset": 794,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 814,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 830,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1512,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5range17hc853174e2997804aE"
+        },
+        {
+          "offset": 1573,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model7collect17hb7cee3f1d57f4874E"
+        },
+        {
+          "offset": 1620,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1645,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 1678,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1705,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 1717,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1725,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ]
+    },
+    "target_fields": [
+      [
+        42,
+        4,
+        83542800
+      ],
+      [
+        79,
+        4,
+        83544032
+      ],
+      [
+        211,
+        9,
+        105779000
+      ],
+      [
+        337,
+        9,
+        105777552
+      ],
+      [
+        569,
+        2,
+        9668209
+      ],
+      [
+        590,
+        2,
+        4535600
+      ],
+      [
+        613,
+        4,
+        90272624
+      ],
+      [
+        637,
+        4,
+        94221216
+      ],
+      [
+        794,
+        9,
+        105775608
+      ],
+      [
+        814,
+        9,
+        105775608
+      ],
+      [
+        830,
+        9,
+        105779000
+      ],
+      [
+        1512,
+        4,
+        81584928
+      ],
+      [
+        1573,
+        4,
+        95209984
+      ],
+      [
+        1620,
+        9,
+        105779000
+      ],
+      [
+        1645,
+        9,
+        105775608
+      ],
+      [
+        1678,
+        9,
+        105779000
+      ],
+      [
+        1705,
+        4,
+        104794704
+      ],
+      [
+        1717,
+        9,
+        105779000
+      ],
+      [
+        1725,
+        9,
+        105772224
+      ]
+    ],
+    "model_fields": [
+      [
+        42,
+        4,
+        83542800
+      ],
+      [
+        79,
+        4,
+        83544032
+      ],
+      [
+        211,
+        9,
+        105779000
+      ],
+      [
+        337,
+        9,
+        105777552
+      ],
+      [
+        569,
+        2,
+        9668209
+      ],
+      [
+        590,
+        2,
+        4535600
+      ],
+      [
+        613,
+        4,
+        90272624
+      ],
+      [
+        637,
+        4,
+        94221216
+      ],
+      [
+        794,
+        9,
+        105775608
+      ],
+      [
+        814,
+        9,
+        105775608
+      ],
+      [
+        830,
+        9,
+        105779000
+      ],
+      [
+        1512,
+        4,
+        81584928
+      ],
+      [
+        1573,
+        4,
+        95209984
+      ],
+      [
+        1620,
+        9,
+        105779000
+      ],
+      [
+        1645,
+        9,
+        105775608
+      ],
+      [
+        1678,
+        9,
+        105779000
+      ],
+      [
+        1705,
+        4,
+        104794704
+      ],
+      [
+        1717,
+        9,
+        105779000
+      ],
+      [
+        1725,
+        9,
+        105772224
+      ]
+    ],
+    "raw_equal": 1644,
+    "frames": [
+      {
+        "range": 1729,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203d6020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b35012e00ca020000ca02b702940d008105dc060000dd0b4cf90c00a90c5e0000870d0bbb0d01920d1b0000ad0d0cbb0d017f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            330,
+            0,
+            0
+          ],
+          [
+            330,
+            311,
+            1684,
+            0
+          ],
+          [
+            641,
+            860,
+            0,
+            0
+          ],
+          [
+            1501,
+            76,
+            1657,
+            0
+          ],
+          [
+            1577,
+            94,
+            0,
+            0
+          ],
+          [
+            1671,
+            11,
+            1723,
+            1
+          ],
+          [
+            1682,
+            27,
+            0,
+            0
+          ],
+          [
+            1709,
+            12,
+            1723,
+            1
+          ]
+        ]
+      },
+      {
+        "range": 1729,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203d6020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b35012e00ca020000ca02b702940d008105dc060000dd0b4cf90c00a90c5e0000870d0bbb0d01920d1b0000ad0d0cbb0d017f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            330,
+            0,
+            0
+          ],
+          [
+            330,
+            311,
+            1684,
+            0
+          ],
+          [
+            641,
+            860,
+            0,
+            0
+          ],
+          [
+            1501,
+            76,
+            1657,
+            0
+          ],
+          [
+            1577,
+            94,
+            0,
+            0
+          ],
+          [
+            1671,
+            11,
+            1723,
+            1
+          ],
+          [
+            1682,
+            27,
+            0,
+            0
+          ],
+          [
+            1709,
+            12,
+            1723,
+            1
+          ]
+        ]
+      }
+    ],
+    "instructions": [
+      410,
+      410
+    ]
+  },
+  "compiler_result": {
+    "compiler": {
+      "name": "_ZN4node5model7Context5reply17hfb7220cf400db63aE",
+      "body": "554157415641554154534881ec980000004889fb488b014885c0741e83f801756a4883c608488d7b08e80000000048c70304000000e9a3020000488b69084c8b79104989f5488d7e0889d64189d4e8000000004489e14181fc7f0000010f94c208c280fa0175754c897c240841be010000004929ef0f839c00000041bc01000000488b442408e93b0200004c8b36b10131c0f0410fb04e100f8571020000410f104618410f104e28410f1056380f1153200f114b100f110331c9b001f0410fb04e100f84150200004983c6104c89f731f6ff1500000000e90102000080f90a74860fb6c141be010000003dc00000000f84bc0100003dac0000000f85c301000089c82500f000003d001000000f8455ffffffe9ac0100004983ff630f878801000048896c2420498b6d18488d451048890424b20131c0f00fb055100f85e2010000894c2461c644246000488d7c2414ff15000000008b5424148b4424188b4c241c4189d041c1f80d418d70ff31ff4585c07f25bf010000004429c74869ff1f85eb5148c1ef27ffc74469c7900100004401c669ff4fc5fdffc1ea0481e2ff01000001fa69feb5050000c1ff024863f64869f61f85eb514989f049c1e83f48c1fe254401c629f2c1fe0201fa01f281c2c506f5ff4863d24869d2805101004801c289c84869c083de1b4348c1e8324869cae80300004801c131c04885c9480f4fc1488b8d700100004889c24809ca48c1ea200f84db00000031d248f7f14c8d6518488b8d780100004839c87607488985780100004839c8488d0500000000488944242848c74424300e0000000f2805000000000f114424380f97442448488d7c24284c89e6e80000000049ffc7488d742460b9102700004c89e74c89fae80000000089c531c9b001488b3c24f00fb00f4c89e80f85a20000004084ed0f84ad00000041bc03000000eb1d41bc02000000eb1589c82500ff00003d00a800000f84a4fdffff4531e44c8973084c89631048896b184889432048c703030000004889d84881c4980000005b415c415d415e415f5dc331d2f7f14c8d6518488b8d780100004839c80f8722ffffffe924ffffff498d7e10ba00ca9a3bff1500000000e97bfdffff488d7d10ba00ca9a3bff15000000004489e1e907feffff31f6ff15000000004c89e84084ed0f8553ffffff488b304c8d7e10b10131c0f00fb04e100f85fc02000048b80100000000000080488b5648488d48ff4839ca488b6c24207543488b56504885d20f84d2010000488b7e584889d14885ff0f84bf0000004989f84983e007746c4531c94889d1488b891801000049ffc14d39c875f14989f84d29c8eb55488b4e604885c90f848f010000488b7e504c8b46584531c94939d04989d24d0f42d14e8d1c0149ffcb4d29d04b8d0c404939d3490f42d1488d0ccf4883c1084929d34b8d145b488d14d7e93b0100004889d14989f84883ff08723e488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b8918010000488b89180100004983c0f875c24c8b46584d85c00f84c30000004c89c74883e70774234531c9440fb792120100004a8b94d21801000049ffc14c39cf75e84c89c74c29cfeb034c89c74983f8080f828a000000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c218010000440fb782120100004a8b94c2180100004883c7f80f8576ffffff0fb7ba120100004885ff74276683b91201000000741d488d14fa4881c2b0000000488b12488b094839412875264c8b6960eb3a31c9b001f0410fb00f41be0100000041bc040000000f844cfdffffe9ce000000488d79284c8d81b8000000483981b80000004c0f44c74d8b68304c39ed761e488b4424084839d0762241be0100000041bc060000004989d54889c5eb7f41be0100000041bc05000000eb714883c64848896c24604889442468c644247000488d7c2428488d542460e8000000000f104424280f104c24380f105424480f294424600f294c24700f29942480000000488b4424584889842490000000488d7c2428488d742460e8000000004c8b642428488b6c24304c8b6c24384531f631c9b001f0410fb00f4c89e80f8479fcffff4c89ff31f6ff15000000004c89e8e966fcffff4c89ffba00ca9a3b4989f6ff15000000004c89f6e9ebfcffff4889c331c9b001f0410fb00f741e4c89ff31f6ff1500000000eb114889c331c9b001488b1424f00fb00a75084889dfe800000000488b3c2431f6ff1500000000ebeaff1500000000",
+      "fields": [
+        {
+          "offset": 42,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8snapshot17hc95cd0bcfd538998E"
+        },
+        {
+          "offset": 79,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8contains17h90e24151fb87c3aaE"
+        },
+        {
+          "offset": 211,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 337,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "now"
+        },
+        {
+          "offset": 569,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lalloc_b37238c29631ff4a99644a6993eb0a4c"
+        },
+        {
+          "offset": 590,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI21_0"
+        },
+        {
+          "offset": 613,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5reset17hac1c0dd1c27e761eE"
+        },
+        {
+          "offset": 637,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model6charge17h1dc549a8b32a8175E"
+        },
+        {
+          "offset": 794,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 814,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 830,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1512,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5range17hc853174e2997804aE"
+        },
+        {
+          "offset": 1573,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model7collect17hb7cee3f1d57f4874E"
+        },
+        {
+          "offset": 1620,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1645,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E"
+        },
+        {
+          "offset": 1678,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1705,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 1717,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E"
+        },
+        {
+          "offset": 1725,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ]
+    },
+    "target_fields": [
+      [
+        42,
+        4,
+        83542800
+      ],
+      [
+        79,
+        4,
+        83544032
+      ],
+      [
+        211,
+        9,
+        105779000
+      ],
+      [
+        337,
+        9,
+        105777552
+      ],
+      [
+        569,
+        2,
+        9668209
+      ],
+      [
+        590,
+        2,
+        4535600
+      ],
+      [
+        613,
+        4,
+        90272624
+      ],
+      [
+        637,
+        4,
+        94221216
+      ],
+      [
+        794,
+        9,
+        105775608
+      ],
+      [
+        814,
+        9,
+        105775608
+      ],
+      [
+        830,
+        9,
+        105779000
+      ],
+      [
+        1512,
+        4,
+        81584928
+      ],
+      [
+        1573,
+        4,
+        95209984
+      ],
+      [
+        1620,
+        9,
+        105779000
+      ],
+      [
+        1645,
+        9,
+        105775608
+      ],
+      [
+        1678,
+        9,
+        105779000
+      ],
+      [
+        1705,
+        4,
+        104794704
+      ],
+      [
+        1717,
+        9,
+        105779000
+      ],
+      [
+        1725,
+        9,
+        105772224
+      ]
+    ],
+    "model_fields": [
+      [
+        42,
+        4,
+        83542800
+      ],
+      [
+        79,
+        4,
+        83544032
+      ],
+      [
+        211,
+        9,
+        105779000
+      ],
+      [
+        337,
+        9,
+        105777552
+      ],
+      [
+        569,
+        2,
+        9668209
+      ],
+      [
+        590,
+        2,
+        4535600
+      ],
+      [
+        613,
+        4,
+        90272624
+      ],
+      [
+        637,
+        4,
+        94221216
+      ],
+      [
+        794,
+        9,
+        105775608
+      ],
+      [
+        814,
+        9,
+        105775608
+      ],
+      [
+        830,
+        9,
+        105779000
+      ],
+      [
+        1512,
+        4,
+        81584928
+      ],
+      [
+        1573,
+        4,
+        95209984
+      ],
+      [
+        1620,
+        9,
+        105779000
+      ],
+      [
+        1645,
+        9,
+        105775608
+      ],
+      [
+        1678,
+        9,
+        105779000
+      ],
+      [
+        1705,
+        4,
+        104794704
+      ],
+      [
+        1717,
+        9,
+        105779000
+      ],
+      [
+        1725,
+        9,
+        105772224
+      ]
+    ],
+    "raw_equal": 1665,
+    "frames": [
+      {
+        "range": 1729,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203d6020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b35012e00ca020000ca02b702940d008105dc060000dd0b4cf90c00a90c5e0000870d0bbb0d01920d1b0000ad0d0cbb0d017f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            330,
+            0,
+            0
+          ],
+          [
+            330,
+            311,
+            1684,
+            0
+          ],
+          [
+            641,
+            860,
+            0,
+            0
+          ],
+          [
+            1501,
+            76,
+            1657,
+            0
+          ],
+          [
+            1577,
+            94,
+            0,
+            0
+          ],
+          [
+            1671,
+            11,
+            1723,
+            1
+          ],
+          [
+            1682,
+            27,
+            0,
+            0
+          ],
+          [
+            1709,
+            12,
+            1723,
+            1
+          ]
+        ]
+      },
+      {
+        "range": 1729,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203d6020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b35012e00ca020000ca02b702940d008105dc060000dd0b4cf90c00a90c5e0000870d0bbb0d01920d1b0000ad0d0cbb0d017f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            330,
+            0,
+            0
+          ],
+          [
+            330,
+            311,
+            1684,
+            0
+          ],
+          [
+            641,
+            860,
+            0,
+            0
+          ],
+          [
+            1501,
+            76,
+            1657,
+            0
+          ],
+          [
+            1577,
+            94,
+            0,
+            0
+          ],
+          [
+            1671,
+            11,
+            1723,
+            1
+          ],
+          [
+            1682,
+            27,
+            0,
+            0
+          ],
+          [
+            1709,
+            12,
+            1723,
+            1
+          ]
+        ]
+      }
+    ],
+    "instructions": [
+      410,
+      410
+    ]
+  },
+  "early_remaining": [
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    1632,
+    1634,
+    1635,
+    1636,
+    1637,
+    1638,
+    1639,
+    1640,
+    1641,
+    1642
+  ],
+  "records": [
+    {
+      "start": "0x5a5dbc0",
+      "length": 1729,
+      "fields": [
+        {
+          "offset": 42,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8snapshot17hc95cd0bcfd538998E",
+          "address": 83542800
+        },
+        {
+          "offset": 79,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model8contains17h90e24151fb87c3aaE",
+          "address": 83544032
+        },
+        {
+          "offset": 211,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E",
+          "address": 105779000
+        },
+        {
+          "offset": 337,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "now",
+          "address": 105777552
+        },
+        {
+          "offset": 569,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lalloc_b37238c29631ff4a99644a6993eb0a4c",
+          "address": 9668209
+        },
+        {
+          "offset": 590,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI21_0",
+          "address": 4535600
+        },
+        {
+          "offset": 613,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5reset17hac1c0dd1c27e761eE",
+          "address": 90272624
+        },
+        {
+          "offset": 637,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model6charge17h1dc549a8b32a8175E",
+          "address": 94221216
+        },
+        {
+          "offset": 794,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E",
+          "address": 105775608
+        },
+        {
+          "offset": 814,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E",
+          "address": 105775608
+        },
+        {
+          "offset": 830,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E",
+          "address": 105779000
+        },
+        {
+          "offset": 1512,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model5range17hc853174e2997804aE",
+          "address": 81584928
+        },
+        {
+          "offset": 1573,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4node5model7collect17hb7cee3f1d57f4874E",
+          "address": 95209984
+        },
+        {
+          "offset": 1620,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E",
+          "address": 105779000
+        },
+        {
+          "offset": 1645,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h29c9885ea9574122E",
+          "address": 105775608
+        },
+        {
+          "offset": 1678,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E",
+          "address": 105779000
+        },
+        {
+          "offset": 1705,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "address": 104794704
+        },
+        {
+          "offset": 1717,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h25ea3fb730ef1414E",
+          "address": 105779000
+        },
+        {
+          "offset": 1725,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "address": 105772224
+        }
+      ],
+      "raw_differences": [
+        42,
+        43,
+        44,
+        45,
+        79,
+        80,
+        81,
+        82,
+        211,
+        212,
+        213,
+        337,
+        338,
+        339,
+        569,
+        570,
+        571,
+        572,
+        590,
+        591,
+        592,
+        593,
+        613,
+        614,
+        615,
+        616,
+        637,
+        638,
+        639,
+        640,
+        794,
+        795,
+        796,
+        814,
+        815,
+        816,
+        830,
+        831,
+        832,
+        1512,
+        1513,
+        1514,
+        1515,
+        1573,
+        1574,
+        1575,
+        1620,
+        1621,
+        1622,
+        1645,
+        1646,
+        1647,
+        1678,
+        1679,
+        1680,
+        1705,
+        1706,
+        1707,
+        1717,
+        1718,
+        1719,
+        1725,
+        1726,
+        1727
+      ],
+      "fixed_equal": 1653,
+      "sha256": "5d9b8d4faa0106747b55edfc16afc1e706f6f7a0aeb979b95803bab4e6523320",
+      "remaining": []
+    }
+  ],
+  "replay": {
+    "normal": {
+      "cases": 928,
+      "target": {
+        "reached": 388,
+        "bytes": 1657,
+        "unseen": [
+          [
+            1657,
+            1729
+          ]
+        ]
+      },
+      "model": {
+        "reached": 388,
+        "bytes": 1657,
+        "unseen": [
+          [
+            1657,
+            1729
+          ]
+        ]
+      }
+    },
+    "faults": [
+      [
+        23238288,
+        0,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "throw",
+              23238288,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        23238288,
+        1,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "throw",
+              23238288,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        23238288,
+        2,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "throw",
+              23238288,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        23238288,
+        3,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "throw",
+              23238288,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        23238288,
+        2,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "throw",
+              23238288,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "counter"
+            ]
+          ]
+        ]
+      ],
+      [
+        23238288,
+        3,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "throw",
+              23238288,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "counter"
+            ]
+          ]
+        ]
+      ],
+      [
+        90272624,
+        0,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "throw",
+              90272624,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        90272624,
+        1,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "throw",
+              90272624,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        90272624,
+        2,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "throw",
+              90272624,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        90272624,
+        3,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "throw",
+              90272624,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        90272624,
+        2,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "throw",
+              90272624,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "counter"
+            ]
+          ]
+        ]
+      ],
+      [
+        90272624,
+        3,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "throw",
+              90272624,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "counter"
+            ]
+          ]
+        ]
+      ],
+      [
+        94221216,
+        0,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "throw",
+              94221216,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        94221216,
+        1,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "throw",
+              94221216,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        94221216,
+        2,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "throw",
+              94221216,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        94221216,
+        3,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "throw",
+              94221216,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        94221216,
+        2,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "throw",
+              94221216,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "counter"
+            ]
+          ]
+        ]
+      ],
+      [
+        94221216,
+        3,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "throw",
+              94221216,
+              "counter"
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "counter"
+            ]
+          ]
+        ]
+      ],
+      [
+        81584928,
+        0,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ],
+            [
+              "cache",
+              "acquire",
+              0
+            ],
+            [
+              "throw",
+              81584928,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        81584928,
+        1,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ],
+            [
+              "cache",
+              "acquire",
+              1
+            ],
+            [
+              "cache",
+              "slow lock"
+            ],
+            [
+              "throw",
+              81584928,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        81584928,
+        2,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              0
+            ],
+            [
+              "throw",
+              81584928,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "cache",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        81584928,
+        3,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              1
+            ],
+            [
+              "cache",
+              "slow lock"
+            ],
+            [
+              "throw",
+              81584928,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "cache",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        81584928,
+        2,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              0
+            ],
+            [
+              "throw",
+              81584928,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "cache"
+            ]
+          ]
+        ]
+      ],
+      [
+        81584928,
+        3,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              1
+            ],
+            [
+              "cache",
+              "slow lock"
+            ],
+            [
+              "throw",
+              81584928,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "cache"
+            ]
+          ]
+        ]
+      ],
+      [
+        95209984,
+        0,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ],
+            [
+              "cache",
+              "acquire",
+              0
+            ],
+            [
+              "range",
+              11,
+              20,
+              0
+            ],
+            [
+              "throw",
+              95209984,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        95209984,
+        1,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              1
+            ],
+            [
+              "cache",
+              "acquire",
+              1
+            ],
+            [
+              "cache",
+              "slow lock"
+            ],
+            [
+              "range",
+              11,
+              20,
+              0
+            ],
+            [
+              "throw",
+              95209984,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              1
+            ]
+          ]
+        ]
+      ],
+      [
+        95209984,
+        2,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              0
+            ],
+            [
+              "range",
+              11,
+              20,
+              0
+            ],
+            [
+              "throw",
+              95209984,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "cache",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        95209984,
+        3,
+        false,
+        [
+          "resume",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              1
+            ],
+            [
+              "cache",
+              "slow lock"
+            ],
+            [
+              "range",
+              11,
+              20,
+              0
+            ],
+            [
+              "throw",
+              95209984,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "cache",
+              "slow unlock"
+            ]
+          ]
+        ]
+      ],
+      [
+        95209984,
+        2,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              0
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              0
+            ],
+            [
+              "range",
+              11,
+              20,
+              0
+            ],
+            [
+              "throw",
+              95209984,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "cache"
+            ]
+          ]
+        ]
+      ],
+      [
+        95209984,
+        3,
+        true,
+        [
+          "abort",
+          [
+            [
+              "known",
+              false
+            ],
+            [
+              "counter",
+              "acquire",
+              1
+            ],
+            [
+              "counter",
+              "slow lock"
+            ],
+            [
+              "clock"
+            ],
+            [
+              "reset",
+              1,
+              1
+            ],
+            [
+              "charge",
+              10,
+              10000
+            ],
+            [
+              "counter",
+              "release",
+              3
+            ],
+            [
+              "counter",
+              "slow unlock"
+            ],
+            [
+              "cache",
+              "acquire",
+              1
+            ],
+            [
+              "cache",
+              "slow lock"
+            ],
+            [
+              "range",
+              11,
+              20,
+              0
+            ],
+            [
+              "throw",
+              95209984,
+              "cache"
+            ],
+            [
+              "cache",
+              "release",
+              3
+            ],
+            [
+              "throw",
+              96163408,
+              "cache"
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "traces_sha256": "294b4145eced96473b84c36028e91240ee5b0e1ab4ff108cccb4401d2279cd2b"
+}

@@ -1,0 +1,8 @@
+RE-012 #3927 synchronous RPC reply. Linux x86-64, node #115, static only. Base 8631a4cd44244c030c5a8043e105f34aa9ce6279
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
+{"counted_functions": 900, "distinct_targets": 2385, "by_class": {"counted": {"targets": 434, "bytes": 490540}, "registered": {"targets": 1949, "bytes": 912171}, "unregistered": {"targets": 2, "bytes": 49274}}, "unregistered_by_inventory_set": {"not listed": {"targets": 1, "bytes": 9054}, "open": {"targets": 1, "bytes": 40220}}, "unregistered_called_from_a_compared_window": {"targets": 1, "bytes": 40220}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 900, call/jump/lea sites 8688, targets 2385, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected

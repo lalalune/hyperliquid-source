@@ -28,7 +28,7 @@ class NodeRuntimeRelocationAudit115(unittest.TestCase):
     def test_fields_and_changed_inputs(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("windows 870, windows without a finding 870", run.stdout)
+        self.assertIn("windows 871, windows without a finding 871", run.stdout)
         self.assertIn("PASS, 8 of 8 changed inputs noticed", run.stdout)
 
     def test_linked_rows_match_the_original_packets(self):
