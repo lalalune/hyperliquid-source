@@ -69,7 +69,7 @@ class Linker:
 
     def load_imports(self):
         """Symbol bindings established by an earlier packet, rechecked against dynamic relocations."""
-        pinned = json.loads(BINDINGS.read_text())
+        pinned = json.loads(BINDINGS.read_text(encoding="utf-8"))
         out = {(kind, stem(name)): va for kind, name, va in pinned['bindings']}
         for name, va in pinned['allocator'].items():
             if len(self.slots[va]) == 1:
@@ -240,8 +240,8 @@ class Linker:
 
 def inputs():
     """Compiler descriptions and the original registry entries, frozen by --collect."""
-    symbols = json.loads((HERE / 'symbols.json').read_text())
-    windows = json.loads((HERE / 'previous.json').read_text())['windows']
+    symbols = json.loads((HERE / 'symbols.json').read_text(encoding="utf-8"))
+    windows = json.loads((HERE / 'previous.json').read_text(encoding="utf-8"))['windows']
     require([w['id'] for w in windows] == [r['id'] for r in symbols['windows']], 'Frozen inputs differ')
     return symbols, windows
 
@@ -358,20 +358,20 @@ def main():
     args = parser.parse_args()
     if args.collect:
         by_id = {w['id']: w for w in load_registry(ROOT)['windows']}
-        rows = [by_id[r['id']] for r in json.loads((HERE / 'symbols.json').read_text())['windows']]
+        rows = [by_id[r['id']] for r in json.loads((HERE / 'symbols.json').read_text(encoding="utf-8"))['windows']]
         require(all(r['relocations'] for r in rows), 'Inputs are already linked')
         (HERE / 'previous.json').write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':'),
-                                                       ensure_ascii=False) + '\n')
+                                                       ensure_ascii=False) + '\n', encoding="utf-8")
     document, output, previous, _ = build()
     text = json.dumps(document, separators=(',', ':')) + '\n'
     if args.write:
-        (HERE / 'comparison.json').write_text(text)
+        (HERE / 'comparison.json').write_text(text, encoding="utf-8")
         (HERE / 'placed.bin').write_bytes(output)
         WITNESS.update_registry(REL, [
             (r['id'], registered(b, r, i)) for i, (b, r) in enumerate(zip(previous, document['records'], strict=True))])
     elif not args.dry_run:
         require((HERE / 'placed.bin').read_bytes() == output, 'placed.bin differs from the replay')
-        require((HERE / 'comparison.json').read_text() == text, 'comparison.json differs from the replay')
+        require((HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'comparison.json differs from the replay')
     print(json.dumps(document['summary'], indent=1))
 
 
