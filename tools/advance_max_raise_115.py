@@ -20,10 +20,9 @@ def _u64(value, label):
     # width: bits above bit 63 (or a sign representation) never
     # participate. Bool/non-integer inputs are still refused, and
     # so is an int subclass: a qword field holds an exact integer.
-    if type(value) is not int:
-        raise ValueError("%s is not an unsigned 64-bit value: %r"
-                         % (label, value))
-    return value & MASK64
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError("%s is not an unsigned 64-bit value" % label)
+    return value
 
 
 def _exact_obj(obj, offsets):
