@@ -472,11 +472,18 @@ class Emu:
                 return None
             raise Fault('ff ext %d' % ext)
         if op == 0xE8:
+            # 66h without REX.W (opsz 2 here) makes this callw rel16,
+            # not the rel32 form modelled here.
+            if opsz == 2:
+                raise Fault('opsize16 near branch at %#x' % start)
             rel = struct.unpack_from('<i', d, i)[0]
             self.record('call', (start + i + 4 + rel) & MASK)
             r[0] = 0
             return fin(i + 4)
         if op in (0xE9, 0xEB):
+            # 66h without REX.W makes E9 jmpw rel16, not rel32.
+            if op == 0xE9 and opsz == 2:
+                raise Fault('opsize16 near branch at %#x' % start)
             if op == 0xE9:
                 rel, n = struct.unpack_from('<i', d, i)[0], 4
             else:
