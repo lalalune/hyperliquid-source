@@ -179,6 +179,10 @@ def framer(fdes):
            or type(f.get('end')) is not int for f in fdes):
         raise ValueError('framer requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    # Overlapping/duplicate extents make frame() pick the later start,
+    # shadowing the frame that actually contains the address.
+    if any(ordered[i]['start'] < ordered[i-1]['end'] for i in range(1, len(ordered))):
+        raise ValueError('framer FDE extents overlap')
     starts = [f['start'] for f in ordered]
 
     def frame(va):
