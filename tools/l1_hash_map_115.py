@@ -33,6 +33,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -48,7 +49,9 @@ STEP_A, STEP_B = 0x5a07ec0, 0x5a08720
 DROP_GLUE = 0x5a4c8a0
 NAME_SLICE, LOCATION = 0x64b7f70, 0x64b7f80
 
-FIXED = {
+# Pinned instruction table: a caller mutating an entry must
+# not rewrite which bytes bind() checks.
+FIXED = MappingProxyType({
     # insert + trim
     0x5a04708: 'e8a3a13cff',              # call 0x4dce8b0 (insert)
     0x5a0470d: '488b5318',                # mov rdx, [rbx+0x18]   (len)
@@ -100,7 +103,7 @@ FIXED = {
     0x5a0707c: 'e8dfd93dff',              # call 0x4de4a60
     # drop glue
     0x5a4c8ac: '488b87e0030000',          # mov rax, [rdi+0x3e0]
-}
+})
 
 
 def _qword(value, name):
