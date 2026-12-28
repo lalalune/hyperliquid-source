@@ -36,7 +36,7 @@ def verify():
     packet = HERE.parent / "RE-009-node115-abci-evm-filter-identity"
     rebuilt = {}
     for index, binary in [("compiled.json", "bodies.bin"), ("paired.json", "paired.bin")]:
-        rows = json.loads((packet/index).read_text())
+        rows = json.loads((packet/index).read_text(encoding="utf-8"))
         require(rows["target_sha256"] == SHA256, "formatter target")
         raw = (packet/binary).read_bytes()
         for row in rows["records"]:
