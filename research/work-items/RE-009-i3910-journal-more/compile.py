@@ -25,7 +25,7 @@ def run(cmd, **kwargs):
 
 def external(name, directory=DEPS, path=None):
     if name == "serde":
-        path = Path((OUT / "serde").read_text().strip())
+        path = Path((OUT / "serde").read_text(encoding="utf-8").strip())
     if path is None:
         path, = directory.glob(f"lib{name}-*.rlib")
     return ["--extern", f"{name}={path}"]
@@ -53,11 +53,11 @@ def frame(label, kind, single=False):
     shutil.copyfile(HERE / "frame.rs", out / "frame.rs")
     shutil.copyfile(WI / "RE-009-i3910-journal-reference/allocator.rs", out / "allocator.rs")
     for file in ("liner.rs", "record_writer.rs"):
-        source = (ROOT / "src/node115-base/src" / file).read_text()
+        source = (ROOT / "src/node115-base/src" / file).read_text(encoding="utf-8")
         source = source.replace("    pub fn writer(", "    #[inline(never)]\n    pub fn writer(")
         source = source.replace("    stream: Liner,", "    pub(crate) stream: Liner,")
         source = source.replace("    gate: FlushGate,", "    pub(crate) gate: FlushGate,")
-        (out / file).write_text(source)
+        (out / file).write_text(source, encoding="utf-8")
     args = RUSTC + ["--edition=2024", "-Ccodegen-units=16", "-Clto=thin", "--cfg", kind,
                     "-L", f"dependency={WRITER}"]
     for name in ("serde", "alloy_primitives", "serde_json"):
@@ -76,7 +76,7 @@ def revm():
     # Same valid-allocation guard as RE-009-i3910-journal-legacy. No REVM changes.
     REVM.mkdir()
     cache = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo")) / "registry/cache"
-    packages = tomllib.loads((OUT / "probe/Cargo.lock").read_text())["package"]
+    packages = tomllib.loads((OUT / "probe/Cargo.lock").read_text(encoding="utf-8"))["package"]
     for name in ("bitvec-1.1.1", "revm-primitives-41.0.0", "revm-bytecode-41.0.0"):
         checksum, = [r["checksum"] for r in packages if r["name"] + "-" + r["version"] == name]
         archive, = cache.glob(f"*/{name}.crate")
@@ -86,11 +86,11 @@ def revm():
         with tarfile.open(archive) as tar:
             tar.extractall(REVM, filter="data")
     ops = REVM / "bitvec-1.1.1/src/vec/ops.rs"
-    source = ops.read_text()
+    source = ops.read_text(encoding="utf-8")
     guard = "if self.bitspan != BitSpan::<Mut, T, O>::EMPTY {"
     if source.count(guard) != 1:
         raise ValueError("bitvec Drop changed")
-    ops.write_text(source.replace(guard, "if self.capacity != 0 && " + guard[3:]))
+    ops.write_text(source.replace(guard, "if self.capacity != 0 && " + guard[3:]), encoding="utf-8")
 
     def library(name, package, deps, opts=()):
         flags = RUSTC + ["--edition=2021", "--crate-type", "lib", "--crate-name", name, "-Clinker-plugin-lto",
