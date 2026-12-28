@@ -949,7 +949,7 @@ def select_suffix(key, selector):
 def render_tsv(head, rows):
     _exact_tsv(head, rows)
     out = io.StringIO(newline='')
-    writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(head)
     writer.writerows(rows)
     return out.getvalue().encode('utf-8')
