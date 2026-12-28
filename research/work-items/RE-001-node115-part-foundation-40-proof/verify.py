@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
 
     output = run(src)
     narrow = Path(tmp) / "narrow.rs"
-    narrow.write_text(src.read_text().replace(r"value == '\n'", "value as u8 == 10"))
+    narrow.write_text(src.read_text(encoding="utf-8").replace(r"value == '\n'", "value as u8 == 10"), encoding="utf-8")
     wrong = run(narrow).splitlines()
 actual = output.splitlines()
 for row, want, got in zip(rows, expected, actual, strict=True):
