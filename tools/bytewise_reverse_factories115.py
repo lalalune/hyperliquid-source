@@ -301,7 +301,8 @@ class ComparatorObject:
     def name(self):
         """Name() via vtable slot +0x70: the class-name string."""
         slot = PRIMARY_SLOTS[self.family][0x70]
-        assert slot == FACTORIES[self.family]["name_fn"]
+        if not (slot == FACTORIES[self.family]["name_fn"]):
+            raise AssertionError
         return FACTORIES[self.family]["class_name"]
 
 
@@ -408,7 +409,8 @@ def generate_cases(seed=115):
     rng.shuffle(cases)
     for i, c in enumerate(cases):
         c["id"] = f"case-{i:04d}"
-    assert len(cases) == 2400
+    if not (len(cases) == 2400):
+        raise AssertionError
     return cases
 
 
@@ -445,18 +447,21 @@ def replay_case(case):
     if kind == "first-call":
         f = make_factory(family)
         obj = f.call()
-        assert f.guard == 1 and f.allocations == 1
+        if not (f.guard == 1 and f.allocations == 1):
+            raise AssertionError
         return [("construct", hex(id(obj)))], "constructed"
     if kind == "repeat-call":
         f = make_factory(family)
         first = f.call()
         second = f.call()
-        assert first is second and f.allocations == 1
+        if not (first is second and f.allocations == 1):
+            raise AssertionError
         return [("repeat", "same-pointer")], "same-pointer"
     if kind == "acquire-zero":
         f = make_factory(family, pre_initialized=True)
         obj = f.call()
-        assert obj is f.instance and f.allocations == 1
+        if not (obj is f.instance and f.allocations == 1):
+            raise AssertionError
         return [("acquire-zero", "existing-instance")], "existing-instance"
     if kind == "alloc-fail":
         f = make_factory(family, fail_alloc=True)
@@ -465,17 +470,20 @@ def replay_case(case):
             raise AssertionError("alloc should have thrown")
         except GuardAbort:
             pass
-        assert f.guard == 0 and f.instance is None
+        if not (f.guard == 0 and f.instance is None):
+            raise AssertionError
         f.fail_alloc = False
         obj = f.call()
-        assert f.guard == 1 and obj is f.instance
+        if not (f.guard == 1 and obj is f.instance):
+            raise AssertionError
         return [("abort", "guard-abort"), ("retry", "constructed")], \
             "guard-abort-then-retry-ok"
     if kind == "stub-call":
         f = make_factory(family)
         first = f.call_via_stub()
         second = f.call()
-        assert first is second and f.allocations == 1
+        if not (first is second and f.allocations == 1):
+            raise AssertionError
         return [("stub", "same-pointer")], "stub-same-pointer"
     if kind == "name-slot":
         f = make_factory(family)
@@ -484,25 +492,34 @@ def replay_case(case):
     if kind == "primary-slot":
         spec = FACTORIES[family]
         slots = PRIMARY_SLOTS[family]
-        assert slots[0x70] == spec["name_fn"]
-        assert slots[0x00] != slots[0x08]
+        if not (slots[0x70] == spec["name_fn"]):
+            raise AssertionError
+        if not (slots[0x00] != slots[0x08]):
+            raise AssertionError
         return [("primary-slots", "match")], "slots-match"
     if kind == "secondary-slot":
         spec = FACTORIES[family]
-        assert SECONDARY_SLOTS[family][0x00] != 0
-        assert spec["secondary_vptr"] == spec["primary_vptr"] + 0xF8
-        assert SECONDARY_OFFSET_TO_TOP == -32
+        if not (SECONDARY_SLOTS[family][0x00] != 0):
+            raise AssertionError
+        if not (spec["secondary_vptr"] == spec["primary_vptr"] + 0xF8):
+            raise AssertionError
+        if not (SECONDARY_OFFSET_TO_TOP == -32):
+            raise AssertionError
         return [("secondary-slots", "match")], "slots-match"
     if kind == "layout-zero":
         obj = ComparatorObject(family)
         for off in ZERO_OFFSETS:
-            assert obj.read_qword(off) == 0
-        assert obj.primary_vptr() == FACTORIES[family]["primary_vptr"]
-        assert obj.secondary_vptr() == FACTORIES[family]["secondary_vptr"]
+            if not (obj.read_qword(off) == 0):
+                raise AssertionError
+        if not (obj.primary_vptr() == FACTORIES[family]["primary_vptr"]):
+            raise AssertionError
+        if not (obj.secondary_vptr() == FACTORIES[family]["secondary_vptr"]):
+            raise AssertionError
         return [("layout", "zeroed")], "zeroed-fields"
     if kind == "shared-source":
-        assert FACTORIES["bytewise"]["body_sha256"] != \
-            FACTORIES["reverse"]["body_sha256"]
+        if not (FACTORIES["bytewise"]["body_sha256"] != \
+            FACTORIES["reverse"]["body_sha256"]):
+            raise AssertionError
         return [("source", SHARED_SOURCE_SHA256[:16])], \
             "shared-source-hash"
     if kind == "stub-identity":
