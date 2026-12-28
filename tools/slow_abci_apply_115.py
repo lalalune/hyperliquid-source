@@ -32,6 +32,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -219,7 +230,7 @@ def bind(data, fdes):
     if extent(fdes, 0x5a34e49)[0] != DRIVER:
         raise ValueError('driver extent changed')
     rel = relative_relocations(data)
-    locs = {hex(va): location(data, rel, va) for va in (LOC_COLLECT, LOC_CONSUMER, LOC_TOO_MANY)}
+    locs = strict_dict_comp(((hex(va)), (location(data, rel, va))) for va in ((LOC_COLLECT, LOC_CONSUMER, LOC_TOO_MANY)))
     if not all(path.endswith(('rayon/src/iter/collect/mod.rs', 'rayon/src/iter/collect/consumer.rs'))
                for path, _, _ in locs.values()):
         raise ValueError('collect Locations changed')
