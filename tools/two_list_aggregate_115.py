@@ -83,6 +83,13 @@ def aggregate(list1, list2, distinguished=None):
     # Refuse a malformed range before any payload is read.
     list1 = _range(list1, "list1")
     list2 = _range(list2, "list2")
+    # The distinguished object at +0x20 is not a list node: if the
+    # same payload is also listed, its terms are added and then
+    # subtracted, cancelling the subtraction entirely.
+    if list2 and distinguished is not None and any(
+            payload is distinguished for payload in list1 + list2):
+        raise ValueError("distinguished payload must not be a "
+                         "listed payload")
     total = 0
     for payload in list1:
         total = (total + element_terms(payload)) & MASK
