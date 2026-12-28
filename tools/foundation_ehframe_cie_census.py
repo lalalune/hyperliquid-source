@@ -71,6 +71,8 @@ def _exact_int(value, what):
 
 
 def _leb(buf, off, end, signed, what):
+    if type(off) is not int or type(end) is not int or not 0 <= off <= end <= len(buf):
+        raise CheckError('%s span outside input' % what)
     result = 0
     shift = 0
     start = off
@@ -141,6 +143,8 @@ def read_encoded(buf, off, enc, field_va, end=None):
         raise CheckError('DW_EH_PE encoding 0x%x is not a byte' % enc)
     if end is None:
         end = len(buf)
+    if type(off) is not int or type(end) is not int or not 0 <= off <= end <= len(buf):
+        raise CheckError('encoded pointer span outside input')
     fmt = enc & 0x0f
     app = enc & 0x70
     if fmt == 0x01:
