@@ -174,6 +174,7 @@ class CompositeObject:
         # None stands for a null +0x1f8 buffer pointer.
         self.second_buffer_size = second_buffer_size
         self.second_end_reset = False
+        self.torn_down = False
         self.head_count = head_count
         # ptr_begin/ptr_end are opaque buffer identities (None
         # for a null pointer); ptr_cap_size is +0x60 minus
@@ -197,6 +198,8 @@ def teardown_composite(obj):
     if type(obj) is not CompositeObject:
         raise ValueError("null object" if obj is None
                          else "not a CompositeObject")
+    if obj.__dict__.get("torn_down"):
+        return []
     # Read every slot exactly once and validate everything
     # that can refuse before the first event or mutation, so
     # a shape-blind post-construction assignment (or a lying
@@ -218,6 +221,7 @@ def teardown_composite(obj):
     ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
     ptr_cap_size = (_qword("ptr_cap_size", _field(obj, "ptr_cap_size", "object"))
                     if ptr_begin is not None else None)
+    obj.torn_down = True
     events = []
     # Phase 1: member.
     if member is not None:
