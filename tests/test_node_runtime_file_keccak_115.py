@@ -15,6 +15,8 @@ PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-file-keccak-p01
 class NodeRuntimeFileKeccakTests(unittest.TestCase):
     def test_manifest_and_offline_lock(self) -> None:
         self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-node-runtime-file-keccak-p01/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'placed.bin', 'records.json', 'verify.py'])
         rows = [r.split("  ", 1) for r in (PACKET / "MANIFEST.sha256").read_text().split("\n") if r]
         self.assertGreaterEqual(len(rows), 11)
         for digest, rel in rows:
