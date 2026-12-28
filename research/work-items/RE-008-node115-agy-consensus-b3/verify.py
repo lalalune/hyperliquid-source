@@ -178,7 +178,7 @@ def audit_placement(rebuilt: bytes, placed: bytes, native: bytes, start_va: int,
 
 def run_self_test() -> None:
     target = load_target_image()
-    rec_doc = json.loads((HERE / "records.json").read_text())
+    rec_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     require(rec_doc["target_sha256"] == TARGET_SHA256, "records target_sha256 mismatch")
     rebuilt_all = (HERE / "rebuilt.bin").read_bytes()
     placed_all = (HERE / "placed.bin").read_bytes()
@@ -240,7 +240,7 @@ def run_rebuild_check() -> None:
     ver = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     require(ver == TOOLCHAIN, f"unexpected rustc version: {ver}")
 
-    rec_doc = json.loads((HERE / "records.json").read_text())
+    rec_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     rebuilt_ref = (HERE / "rebuilt.bin").read_bytes()
     placed_ref = (HERE / "placed.bin").read_bytes()
     target = load_target_image()
@@ -270,7 +270,7 @@ def run_rebuild_check() -> None:
         mut_src = td_path / "mut_src"
         shutil.copytree(HERE / "src", mut_src)
         p5 = mut_src / "cons_595c600.rs"
-        p5.write_text(p5.read_text().replace(".max()", ".min()"))
+        p5.write_text(p5.read_text(encoding="utf-8").replace(".max()", ".min()"), encoding="utf-8")
         mut_rejected = False
         try:
             compile_probes(mut_src, td_path / "b_mut", env)
@@ -396,17 +396,17 @@ def run_generate() -> None:
         },
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(rec_doc, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(rec_doc, indent=2) + "\n", encoding="utf-8")
 
     shard_doc = {
         "schema_version": 1,
         "target": "node115",
         "windows": shard_windows,
     }
-    (ROOT / SHARD_REL).write_text(json.dumps(shard_doc, indent=2) + "\n")
+    (ROOT / SHARD_REL).write_text(json.dumps(shard_doc, indent=2) + "\n", encoding="utf-8")
 
     bw_path = ROOT / "research/byte-windows.json"
-    bw = json.loads(bw_path.read_text())
+    bw = json.loads(bw_path.read_text(encoding="utf-8"))
     if SHARD_REL not in bw["shards"]:
         bw["shards"].append(SHARD_REL)
     ev = bw["evidence_sha256"]
@@ -417,7 +417,7 @@ def run_generate() -> None:
         "research/work-items/RE-008-node115-agy-consensus-b3/records.json",
     ):
         ev[rel] = sha256_bytes((ROOT / rel).read_bytes())
-    bw_path.write_text(json.dumps(bw, separators=(",", ":"), ensure_ascii=True) + "\n")
+    bw_path.write_text(json.dumps(bw, separators=(",", ":"), ensure_ascii=True) + "\n", encoding="utf-8")
     print("GENERATED:", rec_doc["summary"])
 
 
