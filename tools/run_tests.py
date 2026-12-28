@@ -6,6 +6,17 @@ release that memory after each file without changing any tests or suppressing
 their ordinary unittest output. Packages need a separate discovery design;
 refuse them instead of silently omitting their tests or load_tests hooks.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import ast
 import os
@@ -321,7 +332,7 @@ def select_files(files, shard=None, only=None):
                 and not isinstance(name, bytes) and Path(name).name
                 for name in only):
             raise ValueError('only selection is not a list of file names')
-        names = {path.name: path for path in files}
+        names = strict_dict_comp(((path.name), (path)) for path in (files))
         missing = sorted(name for name in only if Path(name).name not in names)
         if missing:
             raise ValueError('not in the test inventory: ' + ', '.join(missing))
