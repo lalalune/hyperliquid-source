@@ -35,7 +35,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="i3925-abi-ctl-") as tmp:
         work = Path(tmp) / "pkt"
         shutil.copytree(HERE / "harness", work / "harness")
-        (work / "harness/src/main.rs").write_text(ALT)
+        (work / "harness/src/main.rs").write_text(ALT, encoding="utf-8")
         D.V.HERE = work
         D.V.BIN_NAME = "hl_i3925_subacct_abi"
         D.V.SYMBOL_PART = "3alt17h"
