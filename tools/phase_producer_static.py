@@ -86,6 +86,31 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -814,7 +839,7 @@ def read(va, data, size=None):
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def read_string(va, data):
@@ -856,8 +881,8 @@ def owners(data):
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
-            'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+            'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
     return records
 
@@ -872,7 +897,7 @@ def check_pins(data):
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
+            records[role] = {_hex_strict(int(OWNERS[role][0], 16) + rel): expected
                              for rel, expected, _ in rows}
     return records
 
@@ -1002,7 +1027,7 @@ def _counts(table):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.lstrip('+'): [_hex_strict(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -1029,7 +1054,7 @@ def caller_census(data):
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
             calls[CENSUS_SUBJECTS[target]].append(
-                {'site': hex(va), 'containing_fde': containing(va)})
+                {'site': _hex_strict(va), 'containing_fde': containing(va)})
         i = body.find(b'\xe8', i + 1)
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
@@ -1037,7 +1062,7 @@ def caller_census(data):
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
-            tails[CENSUS_SUBJECTS[target]].append(hex(va))
+            tails[CENSUS_SUBJECTS[target]].append(_hex_strict(va))
         i = body.find(b'\xe9', i + 1)
     lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
     for rex in (b'\x48', b'\x4c', b'\x49', b'\x4d'):
@@ -1049,7 +1074,7 @@ def caller_census(data):
                           struct.unpack_from('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(
-                        hex(base + j))
+                        _hex_strict(base + j))
             j = body.find(rex, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     for name, sites in calls.items():
@@ -1131,7 +1156,7 @@ def ff15_sites_in_body(data, role, slot):
     while i != -1:
         va = start + i
         if va + 6 + struct.unpack_from('<i', body, i + 2)[0] == slot:
-            sites.append(hex(va))
+            sites.append(_hex_strict(va))
         i = body.find(b'\xff\x15', i + 1)
     return sites
 
@@ -1146,12 +1171,12 @@ def got_census(data):
               got[2] == spec['callee'],
               f'GOT slot {slot:#x} relocation mismatch')
         refs = rip_references(data, slot)
-        sites = [hex(va) for va in refs]
+        sites = [_hex_strict(va) for va in refs]
         check(sites == spec['ff15_sites'],
               f'GOT slot {slot:#x} reference census mismatch: {sites}')
         records[name] = {
-            'slot': hex(slot), 'relocation': 'R_X86_64_RELATIVE',
-            'callee': hex(spec['callee']),
+            'slot': _hex_strict(slot), 'relocation': 'R_X86_64_RELATIVE',
+            'callee': _hex_strict(spec['callee']),
             'rip_relative_references': sites}
     got = entries.get(COPY_SLOT)
     check(got is not None and got[0] == 6 and got[2] == 0,
@@ -1162,13 +1187,13 @@ def got_census(data):
     check(sites == COPY_CALL_SITES,
           f'copy call sites in lvl4_c mismatch: {sites}')
     records['copy_slot'] = {
-        'slot': hex(COPY_SLOT), 'relocation': 'R_X86_64_GLOB_DAT',
+        'slot': _hex_strict(COPY_SLOT), 'relocation': 'R_X86_64_GLOB_DAT',
         'symbol': symbol, 'lvl4_c_ff15_sites': sites}
     got = entries.get(CONFIG_SLOT)
     check(got is not None and got[0] == 8 and got[2] == 0x1506840,
           'config slot relocation mismatch')
     records['config_slot'] = {
-        'slot': hex(CONFIG_SLOT), 'relocation': 'R_X86_64_RELATIVE',
+        'slot': _hex_strict(CONFIG_SLOT), 'relocation': 'R_X86_64_RELATIVE',
         'callee': hex(0x1506840)}
     return records
 
@@ -1180,10 +1205,10 @@ def key_cell_census(data):
     _, raw = read(KEY_CELL, data, 8)
     check(struct.unpack('<Q', raw)[0] == 0,
           'key cell file contents are not zero')
-    refs = [hex(va) for va in rip_references(data, KEY_CELL)]
+    refs = [_hex_strict(va) for va in rip_references(data, KEY_CELL)]
     check(refs == ['0x2cef902'],
           f'key cell reference census mismatch: {refs}')
-    return {'cell': hex(KEY_CELL), 'file_qword': '0x0',
+    return {'cell': _hex_strict(KEY_CELL), 'file_qword': '0x0',
             'relocation': None, 'rip_relative_references': refs}
 
 
@@ -1211,16 +1236,16 @@ def lvl4c_frame_census(data):
                     continue
                 key = f'{r}_{label}'
                 records.setdefault(key, {})[off.lstrip('+')] = \
-                    [hex(va) for va in vas]
+                    [_hex_strict(va) for va in vas]
     for key, want in LVL4C_FRAME.items():
         if key.startswith('entry_slot'):
             continue
         check(records.get(key, {}) == want,
               f'lvl4_c frame census mismatch {key}: '
               f'{records.get(key, {})}')
-    entry_stores = [hex(va) for va in
+    entry_stores = [_hex_strict(va) for va in
                     stores.get('rsp', {}).get('+0x18', [])]
-    entry_loads = [hex(va) for va in
+    entry_loads = [_hex_strict(va) for va in
                    loads.get('rsp', {}).get('+0x18', [])]
     check(entry_stores == LVL4C_FRAME['entry_slot_stores'],
           f'entry slot stores mismatch: {entry_stores}')
@@ -1278,12 +1303,12 @@ def analyze(data):
                      'snapshot': SNAPSHOT},
         'packet': WORK_ITEM,
         'captured_code_executed': False,
-        'copy_slot': hex(COPY_SLOT),
+        'copy_slot': _hex_strict(COPY_SLOT),
         'owners': owner_records,
         'pins': pin_records,
         'got_census': got_census(data),
         'key_cell': key_cell_census(data),
-        'builder_key_string': {'va': hex(KEY_STRING), 'length': 7,
+        'builder_key_string': {'va': _hex_strict(KEY_STRING), 'length': 7,
                                'value': key_string,
                                'note': 'length-prefixed in the '
                                        'code (edi = 0x7 at the '
