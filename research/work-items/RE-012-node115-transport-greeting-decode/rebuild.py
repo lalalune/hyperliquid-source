@@ -88,18 +88,18 @@ def replay(directory=None, write=False):
     if directory:
         source, obj = capture(directory)
     else:
-        source = bytes.fromhex(code.read_text())
-        obj = json.loads(record.read_text())["object"]
+        source = bytes.fromhex(code.read_text(encoding="utf-8"))
+        obj = json.loads(record.read_text(encoding="utf-8"))["object"]
     result = measure(load_image(), source, obj)
     if write:
         require(directory is not None, "writing requires a rebuild")
-        code.write_text(source.hex() + "\n")
-        record.write_text(json.dumps(result, indent=2) + "\n")
-    saved = json.loads(record.read_text())
+        code.write_text(source.hex() + "\n", encoding="utf-8")
+        record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    saved = json.loads(record.read_text(encoding="utf-8"))
     require(symbol_name(saved["object"]["symbol"]) == symbol_name(obj["symbol"]),
             "decoder symbol changed")
     saved["object"]["symbol"] = obj["symbol"]
-    require(result == saved and source == bytes.fromhex(code.read_text()),
+    require(result == saved and source == bytes.fromhex(code.read_text(encoding="utf-8")),
             "rebuild or comparison drift")
     return result
 
