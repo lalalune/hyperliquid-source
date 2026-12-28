@@ -100,9 +100,10 @@ def release(ref, events):
     name = _field(ref, "name")
     low = _dword("low", _field(ref, "low"))
     high = _dword("high", _field(ref, "high"))
-    if low == 0 and high == 0:
-        # Refuse before writing the masked halves back: a
-        # refused release must leave the target untouched.
+    if low == 0:
+        # The low half reaching zero already ran the destructor;
+        # releasing again (high half still nonzero) wrapped it to
+        # 0xffffffff with no event. Refuse before writing back.
         raise ValueError(f"{name}: release of a zero-count target")
     ref.low, ref.high = low, high
     if (ref.high << 32) | ref.low == SENTINEL:
@@ -162,7 +163,7 @@ def teardown(holder):
             else:
                 low = _dword("low", _field(ref, "low"))
                 high = _dword("high", _field(ref, "high"))
-            if low == 0 and high == 0:
+            if low == 0:
                 raise ValueError(
                     f"{_field(ref, 'name')}: "
                     "release of a zero-count target")
