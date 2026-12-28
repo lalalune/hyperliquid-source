@@ -529,6 +529,7 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     trace.append("free_scratch")
     old = owner.cache
     owner.cache = new_cache
+    owner.already_built = True
     trace.append("install_cache")
     if not _is_null_qword(old):
         old.teardown(fn_registry, trace)
