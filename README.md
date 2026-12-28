@@ -95,7 +95,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **55%** | 855 of 926 | 1,228 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **55%** | 856 of 927 | 1,229 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -201,9 +201,18 @@ records. Three callers account for 177 direct calls.
 [Six production monitor functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-monitor/)
 match 1,944 bytes after placement and all six unwind records. Both
 watch-list copies share a 143-byte cleanup helper with the client loop.
-The loop at `0x1565f40` still lacks an exact match.
 
-Across the full list, 5,001 unwind records match exactly and 246 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [client monitor](research/work-items/RE-001-i3906-foundation-client-monitor/)
+checks its restart delay before skipping file checks in the first minute of
+each hour. Only stale files and age errors increase the daily restart count.
+The Rust probe recovers all four start calls at `0x1565f40`. Its loop is
+6,351 bytes against 6,334 in node #115, and the exception tables differ.
+
+The [file-age and active-index reads](research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/)
+match all 2,689 bytes after placing 45 operands. Both unwind records
+match including padding. Earlier builds added four bytes to each record.
+
+Across the full list, 5,003 unwind records match exactly and 244 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -238,7 +247,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [855 of 890 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [9 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Six methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [856 of 891 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [8 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Six methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |

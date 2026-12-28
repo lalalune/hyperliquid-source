@@ -16,6 +16,7 @@ pub mod cadence;
 pub mod calendar_hour;
 pub mod cgroup_v2;
 pub mod cid;
+pub mod client_monitor;
 pub mod comparison_entry;
 pub mod crit_msg;
 pub mod curl;

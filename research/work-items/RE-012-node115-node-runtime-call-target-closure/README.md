@@ -10,6 +10,14 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Boxed startup cleanup at 0x2c85400
+
+The [inlined join](../RE-012-i3927-nested-startup-drop/README.md)
+accounts for 14 more direct references to seven previously registered
+targets. The [two decoders](nested-startup.log) agree on 8,544 sites
+in 891 functions. Of 2,363 targets, 427 are counted, 1,928 have other
+registrations and eight lack windows (56,041 bytes).
+
 ## Outcome metadata cache lock at 0x25034f0
 
 Both callers now reach a [compared constructor](../RE-012-i3927-outcome-lock-placement/README.md).

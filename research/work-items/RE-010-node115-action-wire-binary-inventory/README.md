@@ -9,6 +9,16 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Order settings readers, #3912
+
+The [four branches for both settings](../RE-010-i3912-order-setting-votes-115/)
+and the [type names at the corresponding MessagePack arms](../RE-001-i3914-tracker-modes-115/)
+resolve 0x46af290 and 0x46b79c0 as action-wire under R1, probable.
+Both JSON bodies remain unmatched. This adds 1,610 bytes to the denominator.
+The inventory has 5,915 functions, 5,906 placed matches and nine missing
+(140,206 bytes). Of 294 undecided functions, 43 have no window. No registry
+moves or gate changes.
+
 ## SetBole pretty JSON, #3912
 
 [The 18 DD branches](../RE-010-i3912-set-bole-pretty-115/) identify
