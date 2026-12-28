@@ -49,6 +49,17 @@ itself is the header), where the other three callers pass
 record +0x18.  Static evidence only; no captured code is
 executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -447,9 +458,9 @@ def transfer_census(data):
                                       + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    by_start = {f['start']: f for f in fs}
-    wanted = {v: k for k, v in CENSUS_TARGETS.items()}
-    found = {name: {'calls': [], 'jmps': []} for name in CENSUS_TARGETS}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fs))
+    wanted = strict_dict_comp(((v), (k)) for k, v in (CENSUS_TARGETS.items()))
+    found = strict_dict_comp(((name), ({'calls': [], 'jmps': []})) for name in (CENSUS_TARGETS))
     for opcode, kind in ((b'\xe8', 'calls'), (b'\xe9', 'jmps')):
         i = raw.find(opcode)
         while i != -1:
@@ -499,7 +510,7 @@ def analyze(data):
             raise ValueError('pair-destroy difference resolves to '
                              'different targets')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
