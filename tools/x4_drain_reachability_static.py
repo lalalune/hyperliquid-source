@@ -78,6 +78,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -362,7 +381,7 @@ def rela_entries(data):
     dyn = next(s for s in secs if s['name'] == '.rela.dyn')
     out = {}
     for i in range(dyn['size'] // 24):
-        off, info, add = struct.unpack_from(
+        off, info, add = _unpack_from_strict(
             '<QQq', data, dyn['offset'] + i * 24)
         out.setdefault(off, []).append((info & 0xffffffff, add))
     return out
@@ -425,7 +444,7 @@ def reference_census(data):
             i = m.start()
             if i + 5 > len(seg):
                 continue
-            rel = struct.unpack_from('<i', seg, i + 1)[0]
+            rel = _unpack_from_strict('<i', seg, i + 1)[0]
             tgt = va0 + i + 5 + rel
             if tgt in targets:
                 raw_branch_hits.append(
@@ -497,7 +516,7 @@ def reference_census(data):
                 modrm = seg[i + 1]
                 if modrm & 0xC7 != 0x05:
                     continue
-                disp = struct.unpack_from('<i', seg, i + 2)[0]
+                disp = _unpack_from_strict('<i', seg, i + 2)[0]
                 tgt = va0 + i + 6 + disp
                 if tgt in targets:
                     found[tgt]['rip_relative'].append(
@@ -515,7 +534,7 @@ def reference_census(data):
                 modrm = seg[i + 1]
                 if modrm & 0xC7 != 0x05 or (modrm >> 3) & 7 not in (2, 4):
                     continue
-                disp = struct.unpack_from('<i', seg, i + 2)[0]
+                disp = _unpack_from_strict('<i', seg, i + 2)[0]
                 tgt = va0 + i + 6 + disp
                 if tgt in targets:
                     found[tgt]['rip_relative'].append(
@@ -589,24 +608,24 @@ def _enc_read(buf, p, enc, base_va):
     fmt = enc & 0x0F
     appl = enc & 0x70
     if fmt == 0x00:
-        val = struct.unpack_from('<Q', buf, p)[0]
+        val = _unpack_from_strict('<Q', buf, p)[0]
         p += 8
     elif fmt == 0x01:
         val, p = _uleb(buf, p)
     elif fmt == 0x02:
-        val = struct.unpack_from('<H', buf, p)[0]
+        val = _unpack_from_strict('<H', buf, p)[0]
         p += 2
     elif fmt == 0x03:
-        val = struct.unpack_from('<I', buf, p)[0]
+        val = _unpack_from_strict('<I', buf, p)[0]
         p += 4
     elif fmt == 0x04:
-        val = struct.unpack_from('<Q', buf, p)[0]
+        val = _unpack_from_strict('<Q', buf, p)[0]
         p += 8
     elif fmt == 0x0B:
-        val = struct.unpack_from('<i', buf, p)[0]
+        val = _unpack_from_strict('<i', buf, p)[0]
         p += 4
     elif fmt == 0x0C:
-        val = struct.unpack_from('<q', buf, p)[0]
+        val = _unpack_from_strict('<q', buf, p)[0]
         p += 8
     else:
         raise ValueError(f'unsupported LSDA encoding {enc:#x}')
@@ -632,16 +651,16 @@ def parse_lsda(data, lsda_va, func_start):
         field_va = base + p
         fmt = lpbase_enc & 0x0F
         if fmt == 0x03:
-            val = struct.unpack_from('<I', raw, p)[0]
+            val = _unpack_from_strict('<I', raw, p)[0]
             p += 4
         elif fmt == 0x0B:
-            val = struct.unpack_from('<i', raw, p)[0]
+            val = _unpack_from_strict('<i', raw, p)[0]
             p += 4
         elif fmt == 0x00:
-            val = struct.unpack_from('<Q', raw, p)[0]
+            val = _unpack_from_strict('<Q', raw, p)[0]
             p += 8
         elif fmt == 0x04:
-            val = struct.unpack_from('<Q', raw, p)[0]
+            val = _unpack_from_strict('<Q', raw, p)[0]
             p += 8
         else:
             raise ValueError(f'lpbase encoding {lpbase_enc:#x}')
