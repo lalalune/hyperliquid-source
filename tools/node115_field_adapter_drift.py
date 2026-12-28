@@ -4,6 +4,17 @@
 Static bytes and metadata only. No captured/native/compiler/evaluator execution.
 The explicit official artifact is a compatibility provider, not an original-build claim.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -311,7 +322,7 @@ def derive(target, archive):
             selected_source.append(row)
     need(len(selected_source) == 1, 'source selected adapter pointer is ambiguous')
     needed = {got_slots[0]} | {vtable['target_VA'] + r['offset'] for r in source_pointers}
-    dynamic = {slot: [] for slot in needed}
+    dynamic = strict_dict_comp(((slot), ([])) for slot in (needed))
     for row in image.rela_rows(image.named('.rela.dyn')):
         if row['offset'] in needed:
             dynamic[row['offset']].append(row)
