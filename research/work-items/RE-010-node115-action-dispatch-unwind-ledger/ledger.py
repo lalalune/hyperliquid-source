@@ -25,6 +25,7 @@ import csv
 import io
 import json
 import sys
+import struct
 from collections import Counter
 from pathlib import Path
 
@@ -227,7 +228,49 @@ def wave_records(target, frames):
     unwind.require(seen == frames.keys(), 'unexpected wave frame')
 
 
+def checked_name_parser(target, model, record, body):
+    """Replay only the parse object in RE-005-i3912-asset-neighbors.
+
+    owners.py:frame_record requires PC32 references to .text.parse,
+    .gcc_except_table.parse and DW.ref.rust_eh_personality at extraction.
+    Place only those references and the FDE's backward CIE distance.
+    """
+    start, end = record['start'], record['end']
+    unwind.require((start, end) == (0x44b7020, 0x44b76d8), 'name parser extent')
+    unwind.require(body == bytes.fromhex(model['body']) and len(model['fields']) == 33, 'name parser body')
+    row = dict(start=start, end=end, relocations=model['fields'], source_body_sha256=model['sha256'],
+               target_body_sha256=record['sha256'])
+    actual = bind(target, row, body)
+    desc = model['unwind']
+    cie, fde = bytearray.fromhex(desc['cie']), bytearray.fromhex(desc['fde'])
+    unwind.require(len(cie) == 32 and len(fde) == 84 and
+                   desc['fde_offset'] + 4 - struct.unpack_from('<I', fde, 4)[0] == desc['cie_offset'],
+                   'name parser CIE reference')
+    unwind.require(cie[19:23] == fde[8:12] == fde[17:21] == bytes(4), 'name parser relocation fields')
+    pos, base, table = actual['fde'], actual['cie_va'], actual['lsda_va']
+    unwind.require((pos, base, table) == (record['fde'], 0x103d604, record['lsda']) and
+                   actual['personality'] == 'rust_eh_personality', 'name parser references')
+    struct.pack_into('<i', cie, 19, 0x64efa28 - base - 19)
+    struct.pack_into('<ii', fde, 4, pos + 4 - base, start - pos - 8)
+    struct.pack_into('<i', fde, 17, table - pos - 17)
+    unwind.require(cie == target._record_bytes(base) and fde == target._record_bytes(pos)
+                   and fde.hex() == record['fde_bytes'], 'name parser frame drift')
+    # Compare the two trailing alignment bytes too, beyond the parsed call sites.
+    lsda = bytes.fromhex(model['lsda'])
+    offset = target._offset('.gcc_except_table', table)
+    unwind.require(len(lsda) == 48 and lsda == actual['lsda'] + bytes(2)
+                   and lsda == target.data[offset:offset + 48] and lsda.hex() == record['table'],
+                   'name parser table drift')
+    return 'equal'
+
+
 def additional_records(target):
+    packet = ITEMS / 'RE-005-i3912-asset-neighbors'
+    doc = json.loads((packet / 'owners.json').read_bytes())
+    unwind.require(doc['target_sha256'] == unwind.SHA256, 'name parser target digest')
+    record = doc['records']['parse']
+    verdict = checked_name_parser(target, doc['models']['parse'], record, (packet / 'name-unplaced.bin').read_bytes())
+    yield record['start'], record['end'], verdict, packet.name
     yield from wave_records(target, json.loads((PACKET / 'wave_frames.json').read_bytes()))
     for family, addresses in AD23.items():
         packet = ITEMS / ('RE-010-i3924-ad23-' + family)

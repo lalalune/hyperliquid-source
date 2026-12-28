@@ -28,8 +28,8 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         target = ledger['unwind'].load_target()
         records = list(ledger['additional_records'](target))
         self.assertEqual(len(records), len({row[0] for row in records}))
-        self.assertEqual(len(records), 41)
-        self.assertEqual(sum(end - start for start, end, _, _ in records), 78967)
+        self.assertEqual(len(records), 42)
+        self.assertEqual(sum(end - start for start, end, _, _ in records), 80687)
         with (PACKET / 'ledger.tsv').open() as fh:
             current = {int(r['start'], 16): r for r in csv.DictReader(fh, delimiter='\t')}
         for start, end, verdict, source in records:
@@ -111,11 +111,33 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing or duplicate wave frame'):
             list(check(target, frames))
 
+    def test_name_parser_placement(self):
+        ledger = runpy.run_path(str(PACKET / 'ledger.py'))
+        target = ledger['unwind'].load_target()
+        packet = PACKET.parent / 'RE-005-i3912-asset-neighbors'
+        doc = json.loads((packet / 'owners.json').read_bytes())
+        record, model = doc['records']['parse'], doc['models']['parse']
+        body = (packet / 'name-unplaced.bin').read_bytes()
+        check = ledger['checked_name_parser']
+        self.assertEqual(check(target, model, record, body), 'equal')
+        for field, offset in [('cie', 19), ('fde', 4), ('fde', 8), ('fde', 17), ('fde', 38), ('cie', 25)]:
+            changed = bytearray.fromhex(model['unwind'][field])
+            changed[offset] ^= 1
+            edited = dict(model['unwind'], **{field: changed.hex()})
+            with self.subTest(field=field, offset=offset), self.assertRaisesRegex(ValueError, 'name parser'):
+                check(target, dict(model, unwind=edited), record, body)
+        # Altering both the saved table and compiler bytes cannot fool replay.
+        table = model['lsda'][:-2] + '01'
+        with self.assertRaisesRegex(ValueError, 'name parser table drift'):
+            check(target, dict(model, lsda=table), dict(record, table=table), body)
+        with self.assertRaisesRegex(ValueError, 'name parser extent'):
+            check(target, model, doc['records']['spot'], body)
+
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
         self.assertEqual((s['windows'], s['bytes']), (838, 845203))
-        self.assertEqual(s['by_status'], {'equal': [770, 762660], 'open': [12, 26688], 'padding': [56, 55855]})
-        self.assertEqual(s['open_by_reason'], {'no-record': [12, 26688]})
+        self.assertEqual(s['by_status'], {'equal': [771, 764380], 'open': [11, 24968], 'padding': [56, 55855]})
+        self.assertEqual(s['open_by_reason'], {'no-record': [11, 24968]})
 
     def test_padding_direction(self):
         out = subprocess.run([sys.executable, str(PACKET / 'padding.py')], capture_output=True, text=True)

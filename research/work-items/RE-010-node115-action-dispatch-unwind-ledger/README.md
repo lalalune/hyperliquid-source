@@ -14,13 +14,13 @@ order iterator at 0x27881a0 now belongs to Foundation. Staking owns the
 
 | Verdict | Windows | Text bytes |
 | --- | ---: | ---: |
-| Equal | 770 | 762,660 |
+| Equal | 771 | 764,380 |
 | Alignment padding | 56 | 55,855 |
-| No record | 12 | 26,688 |
+| No record | 11 | 24,968 |
 
 On this same 838-window set, the prior derivation left 53 windows without
-records. The additional comparisons resolve 41 covering 78,967 text bytes.
-Thirty are equal. Ten have extra alignment bytes on the compiler side
+records. The additional comparisons resolve 42 covering 80,687 text bytes.
+Thirty-one are equal. Ten have extra alignment bytes on the compiler side
 and one on the node side.
 These are code extents associated with the records, not new code matches.
 
@@ -31,6 +31,15 @@ code byte outside the reported relocation fields. It compares the compiler
 frame to the node directly, including the CIE, CFA, personality, exception
 table and types. The pending check has no exception table. Its saved CFI
 omits the zero augmentation length byte, which is checked separately.
+
+The name parser at 0x44b7020 uses the [two-build owner
+record](../RE-005-i3912-asset-neighbors/owners-offline.log). Its extractor
+checks the three relocation symbols. The ledger compares the code outside
+the 33 recorded relocation fields and places the three
+frame references plus the backward CIE distance. The 32-byte CIE,
+84-byte FDE and 48-byte exception table, including two alignment bytes,
+match the node. The two neighboring functions have unequal extents and
+are excluded.
 
 Sixteen records come from recompiling the two early waves, the L1Map fold,
 three governance handlers, one rate vote, three spot deploy handlers and
