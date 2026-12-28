@@ -101,11 +101,11 @@ def build(replace=None):
         shutil.copytree(HERE / "harness", tmp / "ws")
         if replace:
             main = tmp / "ws/app/src/main.rs"
-            src = main.read_text()
+            src = main.read_text(encoding="utf-8")
             for old, new in replace:
                 check(src.count(old) == 1, "anchor " + old[:40])
                 src = src.replace(old, new)
-            main.write_text(src)
+            main.write_text(src, encoding="utf-8")
         env = dict(os.environ, RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0",
                    CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16")
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--target-dir", str(tmp / "t")],
@@ -216,7 +216,7 @@ def main():
         check(nb != dtgt, "no-swap control reproduces 0x5b2d7c0")
         return
     if a.check:
-        rec = json.loads(rp.read_text())
+        rec = json.loads(rp.read_text(encoding="utf-8"))
         blob = bp.read_bytes()
         d, p = rec["records"]
         b1 = blob[:d["source_length"]]
@@ -228,11 +228,11 @@ def main():
     else:
         rep, body = report(build())
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + "\n")
+            rp.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
             bp.write_bytes(body)
             print("WROTE records.json bodies.bin")
         else:
-            check(json.loads(rp.read_text()) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
+            check(json.loads(rp.read_text(encoding="utf-8")) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
     show(rep)
     print("CHECK OK" if a.check else "REBUILD OK")
 
