@@ -193,18 +193,18 @@ def main():
     a = ap.parse_args()
     img = X.load_image()
     hexf, recf = HERE / "rebuilt.hex", HERE / "records.json"
-    blob = bytes.fromhex(hexf.read_text().strip()) if hexf.exists() else b""
-    recs = json.loads(recf.read_text())["records"] if recf.exists() else []
+    blob = bytes.fromhex(hexf.read_text(encoding="utf-8").strip()) if hexf.exists() else b""
+    recs = json.loads(recf.read_text(encoding="utf-8"))["records"] if recf.exists() else []
     if a.build or a.write:
         log = []
         nb, nr = records_from_build(img, log)
         if a.write:
-            hexf.write_text(nb.hex() + "\n")
-            recf.write_text(json.dumps({"records": nr}, indent=1) + "\n")
+            hexf.write_text(nb.hex() + "\n", encoding="utf-8")
+            recf.write_text(json.dumps({"records": nr}, indent=1) + "\n", encoding="utf-8")
             total = sum(r["source_length"] for r in nr)
             raw = sum(r["raw_equal_bytes"] for r in nr)
             log.append("functions %d, bytes %d, raw-equal %d, non-relocation diffs 0" % (len(nr), total, raw))
-            (HERE / "offline.log").write_text("\n".join(log) + "\n")
+            (HERE / "offline.log").write_text("\n".join(log) + "\n", encoding="utf-8")
             print("\n".join(log))
             return 0
         if nb != blob or [r["source_body_sha256"] for r in nr] != [r["source_body_sha256"] for r in recs]:
