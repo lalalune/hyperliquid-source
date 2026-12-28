@@ -235,7 +235,15 @@ def check_ingest_behind(source, third, selector, status):
         rec2 = (_qword(_field(third, "f40", "third"), "third+0x40"),
                 (_qword(_field(third, "f48", "third"),
                         "third+0x48") - 8) & MASK64)
-        wrapped = wrapper_value(index, selector_obj, rec1, rec2, selector)
+        # Pin the selector-inversion wrapper locally: a rebound
+        # wrapper_value must not decide the gate in place of the
+        # selector oracle's inverted result.
+        if not callable(selector):
+            raise ValueError("selector oracle must be callable")
+        selector_result = selector(selector_obj, index, rec1, rec2)
+        if type(selector_result) is not int:
+            raise ValueError("selector oracle must return an exact integer")
+        wrapped = (selector_result & MASK32) ^ 1
     else:
         wrapped = 1
     if (wrapped & 0xff) == 0:
