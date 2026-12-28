@@ -191,6 +191,16 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     _exact_list(events, "events")
     events.append(("acquire",))
     if not _is_null_pointer(_field(slot, "record")):
+        # A presented key that differs from the stored key must
+        # not be served the record built for the stored key.
+        try:
+            presented = _bytes_like(x, "X")
+        except ValueError:
+            presented = None
+        if presented is not None and len(presented) >= KEY_SIZE:
+            stored = _field(slot, "key")
+            if type(stored) is bytearray and bytes(stored) != presented[:KEY_SIZE]:
+                raise ValueError("cached record was built for a different key")
         out.write_dword(0x00, 11)
         out.write_word(0x04, 0)
         out.write_qword(0x08, 0)
