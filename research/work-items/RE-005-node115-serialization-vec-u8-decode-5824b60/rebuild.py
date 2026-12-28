@@ -77,8 +77,8 @@ def jemalloc_deps(tmp):
     (ws / "src").mkdir(parents=True)
     (ws / "Cargo.toml").write_text("[package]\nname = 'jem'\nversion = '0.1.0'\nedition = '2021'\n\n"
                                    "[dependencies]\ntikv-jemallocator = '=0.6.0'\n\n"
-                                   "[profile.release]\nopt-level = 3\nlto = 'thin'\noverflow-checks = true\n")
-    (ws / "src/lib.rs").write_text("")
+                                   "[profile.release]\nopt-level = 3\nlto = 'thin'\noverflow-checks = true\n", encoding="utf-8")
+    (ws / "src/lib.rs").write_text("", encoding="utf-8")
     shutil.copy(ROOT / LOCK, ws / "Cargo.lock")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "-p", "tikv-jemallocator"],
                    cwd=ws, check=True, capture_output=True)
@@ -144,7 +144,7 @@ def main():
     tgt = load_target()
     rp, bp = HERE / "records.json", HERE / "bodies.bin"
     if a.check:
-        rec = json.loads(rp.read_text())["records"][0]
+        rec = json.loads(rp.read_text(encoding="utf-8"))["records"][0]
         body = bp.read_bytes()
         check(sha(body) == rec["body_sha256"], "bodies.bin digest")
         rep = report(rec["compiled_symbol"], body, [{k: r[k] for k in ("offset", "width", "kind", "addend", "symbol")}
@@ -154,11 +154,11 @@ def main():
         name, body, rel = build(a.jemalloc_deps)
         rep = report(name, body, rel, tgt)
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + "\n")
+            rp.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
             bp.write_bytes(body)
             print("WROTE records.json bodies.bin")
         else:
-            check(json.loads(rp.read_text()) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
+            check(json.loads(rp.read_text(encoding="utf-8")) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
     r = rep["records"][0]
     for f in r["relocations"]:
         print(f"  reloc +{f['offset']} kind {f['kind']} {f['symbol'] or '(local)'} -> node field points at {f['target_field_destination']}")
