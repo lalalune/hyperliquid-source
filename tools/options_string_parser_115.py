@@ -86,7 +86,7 @@ def next_token(text, start):
         end += 1
     if end < size and text[end] != ";":
         return AFTER_NESTED, "", None
-    return None, trim(text[start + 1:close]), _byte_offset(text, end)
+    return None, trim(text[start + 1:close]).strip(SPACE), _byte_offset(text, end)
 
 
 def parse(text):
@@ -102,7 +102,7 @@ def parse(text):
         if text[sign] != "=":
             return INVALID_ARGUMENT, UNEXPECTED_CHAR, entries
         key = trim(text[at:sign])
-        if not key:
+        if not key.strip(SPACE):
             return INVALID_ARGUMENT, EMPTY_KEY, entries
         error, value, end = next_token(text, _byte_offset(text, sign + 1))
         if error:
