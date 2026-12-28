@@ -1008,13 +1008,13 @@ def classify_accesses(text, regs):
 
 
 def _counts(table):
-    return {reg: {off.lstrip('+'): len(vas)
+    return {reg: {off.removeprefix("+"): len(vas)
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.removeprefix("+"): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -1064,7 +1064,7 @@ def classified_census(data):
                 for off, vas in table.get('r14', {}).items():
                     kept = [va for va in vas if va <= bound]
                     if kept:
-                        out[off.lstrip('+')] = len(kept)
+                        out[off.removeprefix("+")] = len(kept)
             check(seg_loads == spec['r14_segment_loads'],
                   f'{role} r14 segment loads mismatch: {seg_loads}')
             check(seg_other == spec['r14_segment_read_dst'],
