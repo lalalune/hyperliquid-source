@@ -91,15 +91,15 @@ def semantic_controls(image,dec,p):
     return count
 
 def main():
-    inputs=json.loads((HERE/'inputs.json').read_text())
+    inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
     for name,digest in inputs['support_sha256'].items():
         need(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,'support digest '+name)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes();need(hashlib.sha256(data).hexdigest()==PIN,'target digest');need(capstone.__version__=='5.0.7','decoder version')
     image=support.Image(data);_,fs=eh_frame_records(data,image.sections)
     dec=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);dec.detail=True
     actual=inspect(image,dec,fs)
-    if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(actual,indent=2)+'\n')
-    expected=json.loads((HERE/'records.json').read_text());need(actual==expected,'evidence replay')
+    if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(actual,indent=2)+'\n', encoding="utf-8")
+    expected=json.loads((HERE/'records.json').read_text(encoding="utf-8"));need(actual==expected,'evidence replay')
     count=semantic_controls(image,dec,expected)
     # Full-u64 certificate for the observed mul-high/shift selector, no sampling.
     m=0x346dc5d63886594b; scale=1<<75; d=10000
