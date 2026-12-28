@@ -1,0 +1,8 @@
+RE-012 #3927 NV history merges. Linux x86-64, node #115, static only. Base f8074b42a8b43cd96b195c0a25d15393f9deb451
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
+{"counted_functions": 897, "distinct_targets": 2375, "by_class": {"counted": {"targets": 433, "bytes": 490178}, "registered": {"targets": 1940, "bytes": 903830}, "unregistered": {"targets": 2, "bytes": 49274}}, "unregistered_by_inventory_set": {"not listed": {"targets": 1, "bytes": 9054}, "open": {"targets": 1, "bytes": 40220}}, "unregistered_called_from_a_compared_window": {"targets": 1, "bytes": 40220}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 897, call/jump/lea sites 8670, targets 2375, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected
