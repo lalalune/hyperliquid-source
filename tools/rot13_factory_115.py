@@ -30,6 +30,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
@@ -48,7 +51,7 @@ def _bytes_like(value):
     # A multi-dimensional (or 0-d) view is C-contiguous yet
     # flattens through bytes() the same way: the transform
     # would walk a 1-D buffer the caller never supplied.
-    if type(value) not in (bytes, bytearray, memoryview) or (
+    if (type(value) is not bytes and type(value) is not bytearray and type(value) is not memoryview) or (
             type(value) is memoryview and (value.ndim != 1
                                            or not value.c_contiguous)):
         raise ValueError("data must be a bytes-like buffer")
