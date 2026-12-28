@@ -204,21 +204,28 @@ def reset_cctx(ctx, free=_default_free):
             and not callable(custom_free):
         raise ValueError('custom free must be callable')
     freed = []
-    if workspace is not None:
-        if custom_free is not None:
-            custom_free(ctx.get(0x378), workspace)
-        else:
-            free(workspace)
-        freed.append(workspace)
-    # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
-    cdict = _null_to_none(ctx.get(0xE68))
-    if cdict is not None:
-        if type(cdict) is not CDict or cdict.freed:
-            raise ValueError('reset CDict slot must hold a live exact CDict or null')
-        free_cdict(cdict)
-        freed.append(cdict)
-    for off in range(0xE48, 0xE90, 8):
-        ctx[off] = 0
+    try:
+        if workspace is not None:
+            if custom_free is not None:
+                custom_free(ctx.get(0x378), workspace)
+            else:
+                free(workspace)
+            freed.append(workspace)
+    finally:
+        # Cleanup must not be skipped when the workspace free
+        # raises: the CDict is still released and the slots are
+        # zeroed, so a retry reset cannot double-free either.
+        # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
+        cdict = _null_to_none(ctx.get(0xE68))
+        try:
+            if cdict is not None:
+                if type(cdict) is not CDict or cdict.freed:
+                    raise ValueError('reset CDict slot must hold a live exact CDict or null')
+                free_cdict(cdict)
+                freed.append(cdict)
+        finally:
+            for off in range(0xE48, 0xE90, 8):
+                ctx[off] = 0
     return freed
 
 
