@@ -7,6 +7,25 @@ import mmap
 from pathlib import Path
 import shutil
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-ring-spans'
@@ -131,16 +150,16 @@ def collect(m):
     # The authenticated header's sorted table must bind the same start and FDE.
     hdr=0xb9ea40
     need(m[hdr:hdr+4] == bytes.fromhex('011b033b'), 'unwind header encoding changed')
-    n=struct.unpack_from('<I',m,hdr+8)[0]
+    n=_unpack_from_strict('<I',m,hdr+8)[0]
     lo,hi=0,n
     while lo<hi:
         mid=(lo+hi)//2
-        st=hdr+struct.unpack_from('<i',m,hdr+12+8*mid)[0]
+        st=hdr+_unpack_from_strict('<i',m,hdr+12+8*mid)[0]
         if st<START: lo=mid+1
         else: hi=mid
     need(lo+1<n, 'unwind index entry missing')
-    st, fde=struct.unpack_from('<ii',m,hdr+12+8*lo)
-    next_st=hdr+struct.unpack_from('<i',m,hdr+12+8*(lo+1))[0]
+    st, fde=_unpack_from_strict('<ii',m,hdr+12+8*lo)
+    next_st=hdr+_unpack_from_strict('<i',m,hdr+12+8*(lo+1))[0]
     need(hdr+st==START and hdr+fde==FDE and next_st==0x4561fe0, 'unwind index changed')
     padding=m[START-0x1000+SIZE:next_st-0x1000]
     need(padding==b'\xcc'*10, 'padding changed')
@@ -152,7 +171,7 @@ def collect(m):
             p=m.find(bytes((opcode,)),p,end-4)
             if p<0: break
             site=p+0x1000
-            if site+5+struct.unpack_from('<i',m,p+1)[0]==START:
+            if site+5+_unpack_from_strict('<i',m,p+1)[0]==START:
                 candidates.append({'site':site,'opcode':opcode,'bytes':m[p:p+5].hex()})
             p+=1
     candidates.sort(key=lambda row:row['site'])
@@ -163,14 +182,14 @@ def collect(m):
     l,r=0,n
     while l<r:
         mid=(l+r)//2
-        st=hdr+struct.unpack_from('<i',m,hdr+12+8*mid)[0]
+        st=hdr+_unpack_from_strict('<i',m,hdr+12+8*mid)[0]
         if st<parent: l=mid+1
         else: r=mid
     need(l<n, 'parent missing from unwind index')
-    ps,pf=struct.unpack_from('<ii',m,hdr+12+8*l)
+    ps,pf=_unpack_from_strict('<ii',m,hdr+12+8*l)
     parent_fde=hdr+pf
-    need(hdr+ps==parent and parent_fde+8+struct.unpack_from('<i',m,parent_fde+8)[0]==parent
-         and struct.unpack_from('<I',m,parent_fde+12)[0]==0x332, 'parent FDE changed')
+    need(hdr+ps==parent and parent_fde+8+_unpack_from_strict('<i',m,parent_fde+8)[0]==parent
+         and _unpack_from_strict('<I',m,parent_fde+12)[0]==0x332, 'parent FDE changed')
     branch=m[0x3c1560f-0x1000:0x3c15611-0x1000]
     need(branch[:1]==b'\x71' and 0x3c15611+struct.unpack('<b',branch[1:])[0]==0x3c15665,
          'caller branch target changed')
@@ -184,7 +203,7 @@ def collect(m):
     need(location==bytes.fromhex('00000000000000001700000000000000aa02000001000000'), 'location changed')
     hits=[]
     for p in range(0x6be8,0x6be8+0x163cc8,24):
-        addr, info, addend=struct.unpack_from('<QQq',m,p)
+        addr, info, addend=_unpack_from_strict('<QQq',m,p)
         if addr==slot: hits.append((info,addend,p))
     need(len(hits)==1 and hits[0][0]==8, 'location relocation changed')
     pathaddr=hits[0][1]; path=m[pathaddr:pathaddr+23]
