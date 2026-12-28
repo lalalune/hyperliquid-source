@@ -1161,10 +1161,12 @@ def sl_build_table(c, mut=frozenset()):
         setc(i, 0x80)
     for i, key in c["decoys"]:  # FULL bytes carrying a chosen h2 with a different address
         setc(i, key[0])
+        if len(key[1]) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         mem[ctrl_off - (i + 1) * SL_BUCKET:ctrl_off - (i + 1) * SL_BUCKET + 20] = key[1]
     for addr, slot in sorted(c["placed"].items()):
         h = sl_addr_hash(addr, c["secret"], c["seed"], mut)
         setc(slot, h >> 57)
+        if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         mem[ctrl_off - (slot + 1) * SL_BUCKET:ctrl_off - (slot + 1) * SL_BUCKET + 20] = addr
     for i in range(nb):
         mem[ctrl_off + i] = ctrl[i]
@@ -1205,6 +1207,7 @@ def sl_setup(m, c):
     put(it, SL_I_STACK_LEN, 8, c["n"])
     put(it, SL_I_GAS, 8, c["gas"])
     it[SL_I_SPEC] = c["spec"]
+    if len(c['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     it[SL_I_ADDR:SL_I_ADDR + 20] = c["addr"]
     host = m.add_region(SL_HOST_AT, SL_HOST_SIZE, bytes([SL_HOST_FILL]) * SL_HOST_SIZE)
     put(host, SL_H_PARAMS, 8, SL_PARAMS_AT)
@@ -1824,6 +1827,7 @@ def ar_interp_bytes(c, s):
     b = bytearray(c["interp_fill"])
     put(b, AR_I_STACK_PTR, 8, AR_STK_AT)
     put(b, AR_I_STACK_LEN, 8, s["len"])
+    if len(c['self_addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     b[AR_I_ADDR:AR_I_ADDR + 20] = c["self_addr"]
     put(b, AR_I_GASREC + AR_G_REMAINING, 8, s["gas"])
     b[AR_I_SPEC] = c["spec"]
@@ -1846,6 +1850,7 @@ def ar_param_bytes(c):
 def ar_acct_bytes(c):
     b = bytearray(c["acct_fill"])
     put(b, AR_A_BAL, 32, c["balance"])
+    if len(c['hash']) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     b[AR_A_HASH:AR_A_HASH + 32] = c["hash"]
     put(b, AR_A_NONCE, 8, c["nonce"])
     put(b, AR_A_CODE, 8, 0 if c["code_len"] is None else AR_CREC_AT)
@@ -2537,6 +2542,7 @@ def tw_model(c, mut=frozenset()):
         edits.append(("journal", "cap", cap + TW_GROW_BY))
     rec = bytearray(TW_REC)
     rec[0] = TW_REC_TAG if "tag_0b" not in mut else 0x0b
+    if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     rec[1:0x15] = addr
     rec[0x18:0x38] = key.to_bytes(32, "little")
     rec[0x38:0x58] = (old if "journal_new" not in mut else value).to_bytes(32, "little")
