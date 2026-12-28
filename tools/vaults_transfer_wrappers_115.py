@@ -769,7 +769,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -818,8 +818,16 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+        # BSR defines only ZF; CF/OF/SF/AF/PF are undefined and poisoned
+        # to None, so a condition reading one must halt instead of
+        # consuming a stale value.  JE/JNE (ZF only) still work.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s read after an instruction that leaves it "
+                           "undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -915,6 +923,8 @@ class Machine:
         elif op == "pop":
             self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("CF read after an instruction that leaves it undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -1166,6 +1176,8 @@ class Machine:
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
+            # Only ZF is defined by BSR (Intel SDM); poison the rest.
+            self.cf = self.of = self.sf = self.pf = self.af = None
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
