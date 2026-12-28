@@ -1,5 +1,30 @@
 from pathlib import Path
 import sys,hashlib,json,struct
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -117,4 +142,4 @@ if __name__=='__main__':
  print('five node115 physical ABI paths: marker precommit and overflow projection PASS')
  for a,b,width,abi in SITES:
   va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
-  print(json.dumps({'owner':hex(a),'end':hex(b),'abi':abi,'location':hex(location),'relative_addend':hex(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
+  print(json.dumps({'owner':_hex_strict(a),'end':_hex_strict(b),'abi':abi,'location':_hex_strict(location),'relative_addend':_hex_strict(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
