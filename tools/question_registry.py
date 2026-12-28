@@ -499,8 +499,26 @@ def load_questions(root=ROOT):
 
 
 def record_contradiction(root, question_id, *, url, summary, against_review_url):
-    """Link a contradictory finding without modifying accepted evidence status or reviews."""
+    """Link a contradictory finding without modifying accepted evidence status or reviews.
+
+    The entry is validated against the same contract load_questions
+    enforces, before anything is written: previously an invalid url
+    or blank summary was written first and only rejected by the
+    load_questions call afterwards, leaving the registry file itself
+    corrupted so every later load failed the same way. If the
+    post-write load still rejects the registry (a pre-existing defect
+    elsewhere in it), the original bytes are restored, so a failed
+    recording never mutates the registry.
+    """
+    if not isinstance(question_id, str) or not QUESTION_ID.fullmatch(question_id):
+        raise ValueError(f"invalid question_id {question_id!r}")
+    if not isinstance(url, str) or not (PR_REF.fullmatch(url)
+                                        or ISSUE_REF.fullmatch(url)):
+        raise ValueError(f"{question_id}: invalid contradiction url {url!r}")
+    if not isinstance(summary, str) or not summary.strip():
+        raise ValueError(f"{question_id}: contradiction summary must be non-empty")
     path = root / "research/questions" / f"{question_id}.json"
+    original = path.read_bytes()
     row = read_json(path, root=root)
     review_urls = {entry["url"] for entry in row.get("evidence_review", [])}
     if against_review_url not in review_urls:
@@ -513,8 +531,12 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
         "status": "open",
     })
     row["contradictions"] = contradictions
-    path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    return load_questions(root)
+    try:
+        path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        return load_questions(root)
+    except Exception:
+        path.write_bytes(original)
+        raise
 
 
 def validate_reservations(data, known_question_ids, now=None):
