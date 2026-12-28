@@ -142,9 +142,9 @@ out={'target_sha256':SHA,'residual_count':69,'named_array_edges':sum(e['kind']==
      'edges':edges,'indexed':indexed,'functions':[function_record(f) for f in functions],
      'anchors':{hex(a):b for a,b in anchors.items()},'root_references':rootrefs}
 if '--write' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(out,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(out,indent=2)+'\n', encoding="utf-8")
 else:
-    assert out==json.loads((HERE/'observations.json').read_text()), 'record drift'
+    assert out==json.loads((HERE/'observations.json').read_text(encoding="utf-8")), 'record drift'
 # Semantic mutations are applied after authentication, only to in-memory models.
 controls=[]
 def reject(name,fn):
