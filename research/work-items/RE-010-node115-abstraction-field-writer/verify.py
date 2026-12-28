@@ -123,7 +123,7 @@ def functions(path):
 
 
 def build():
-    if "registry+" in (HARNESS / "Cargo.lock").read_text():
+    if "registry+" in (HARNESS / "Cargo.lock").read_text(encoding="utf-8"):
         raise RuntimeError("harness/Cargo.lock names a registry package")
     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as out:
         env = dict(os.environ, CARGO_HOME=home, CARGO_TARGET_DIR=out, RUSTFLAGS="-C save-temps")
@@ -193,7 +193,7 @@ def check_operands(records):
 def generate():
     target, built = Target(), build()
     blob, offsets, records = bytearray(), {}, []
-    for spec in json.loads((PACKET / "specs.json").read_text()):
+    for spec in json.loads((PACKET / "specs.json").read_text(encoding="utf-8")):
         hits = [n for n in sorted(built) if all(p in n for p in spec["symbol"])]
         for text in spec["starts"]:
             va, why = int(text, 16), None
@@ -230,7 +230,7 @@ def generate():
     check_operands(records)
     doc = {"target_sha256": TARGET_SHA, "bodies_sha256": hashlib.sha256(blob).hexdigest(), "records": records}
     (PACKET / "bodies.bin").write_bytes(blob)
-    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def verify(target, doc, blob):
@@ -307,7 +307,7 @@ def main():
     if args.generate:
         generate()
     target = Target()
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob = (PACKET / "bodies.bin").read_bytes()
     verify(target, doc, blob)
     recs = doc["records"]
