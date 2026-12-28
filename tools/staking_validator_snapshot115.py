@@ -391,6 +391,16 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos + 1] == 0x73
+            and (window[pos + 2] >> 3) & 7 == 3):
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vpsrldq", ("x", rm[1]), rm,
+                      w=32 if vex_l else 16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1232,6 +1242,19 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vpsrldq":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            src = ymm[row.b[1]] if row.width == 32 else self.xmm[row.b[1]]
+            count = row.target
+            result = 0
+            for half in range(bits // 128):
+                lane = (src >> (128 * half)) & ((1 << 128) - 1)
+                result |= ((lane >> (8 * count)) if count < 16 else 0) << (128 * half)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
