@@ -5,8 +5,8 @@ import json
 
 root = Path("research")
 prior = root / "work-items/RE-001-node115-vaults-binary-inventory/weak.tsv"
-print(next(row for row in prior.read_text().splitlines() if row.startswith("0x3694920\t")))
-rows = json.loads((root / "byte-windows/vaults-lead.json").read_text())["windows"]
+print(next(row for row in prior.read_text(encoding="utf-8").splitlines() if row.startswith("0x3694920\t")))
+rows = json.loads((root / "byte-windows/vaults-lead.json").read_text(encoding="utf-8"))["windows"]
 [w] = [r for r in rows if r["start"] == 0x3694920]
 print(w["id"], w["label"])
 s = w["source"]
