@@ -120,6 +120,13 @@ def destroy_loop_vector(vector, step, element_strings):
         raise ValueError("loop vector with a zero begin and nonzero end")
     if len(elements) != (end - begin) // step:
         raise ValueError("loop vector element count does not match its span")
+    if begin != 0 and cap < end:
+        # Capacity end bounds the allocation the walk reads:
+        # a cap before end destroys elements past the capacity
+        # and then sized-deletes a truncated array. Refuse
+        # before any element string is disposed. A null begin
+        # keeps cap unread, as pinned.
+        raise ValueError("loop vector capacity end is before its end")
     deletes = []
     for element in elements:
         _exact_keys("loop element", element, set(element_strings))
