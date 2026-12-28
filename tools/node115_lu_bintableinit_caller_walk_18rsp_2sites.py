@@ -14,6 +14,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -875,7 +900,7 @@ def main(argv=()):
               call_target(site, data) == target)
     bti = [a for a, m, o in calls if call_target(a, data) == 0x63D9880]
     check("bin_table_init sites exactly 2", bti == [0x63D41A9, 0x63D4244],
-          "got %s" % [hex(a) for a in bti])
+          "got %s" % [_hex_strict(a) for a in bti])
     miss = [a for a, m, o in calls if call_target(a, data) == 0x63D9700]
     check("lu-miss sites 0", miss == [], "got %s" % miss)
 
@@ -931,7 +956,7 @@ def main(argv=()):
     check("tail-jump exits exactly 3",
           sorted(t for _, t in outside) == sorted(
               [0x63637F0, 0x6363260, 0x63BD6C0]),
-          "got %s" % [(hex(a), hex(t)) for a, t in outside])
+          "got %s" % [(_hex_strict(a), _hex_strict(t)) for a, t in outside])
     for a, t in outside:
         prev = [p for p in parsed if a - 40 <= p[0] < a]
         epi = any(m == "add" and "$0x1a0,%rsp" in o for _, m, o in prev)
@@ -957,7 +982,7 @@ def main(argv=()):
             if (WIN_START + (i - base)) + 5 + rel == 0x63D9880:
                 hits.append(WIN_START + (i - base))
     check("raw e8 sites match objdump sites",
-          hits == [0x63D41A9, 0x63D4244], "got %s" % [hex(h) for h in hits])
+          hits == [0x63D41A9, 0x63D4244], "got %s" % [_hex_strict(h) for h in hits])
 
     # ---- .eh_frame -------------------------------------------------------
     EH_OFF = 0xCA6ED8
