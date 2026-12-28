@@ -12,6 +12,17 @@ each body and of the real leaf writers (array header and Compound::end of both s
 cases, with the inner serializers as argument-checking contract stubs, and compares the written bytes, the result
 record, the ordered fallible-call list and every inner argument. The binary is never executed.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -997,14 +1008,14 @@ class Machine:
         elif op == 0x0fbd:
             a = self.get(f["rm"], size, f, va)
             if f["rep"]:  # lzcnt: dest = size and CF set on a zero source
-                res = size - a.bit_length() if a else size
+                res = size - strict_bit_length((a)) if a else size
                 self.cf, self.zf, self.of = a == 0, res == 0, None
                 self.set_reg(f["reg"], size, res, f)
             else:  # bsr: a zero source sets ZF and leaves the destination unchanged
                 self.zf = a == 0
                 self.cf = self.of = None
                 if a:
-                    self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                    self.set_reg(f["reg"], size, strict_bit_length((a)) - 1, f)
         elif op == 0x0feb:  # por
             if not f["p66"]:
                 fail(f"unsupported 0feb form at {va:#x}")
