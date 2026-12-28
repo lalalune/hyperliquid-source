@@ -9,6 +9,26 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -107,7 +127,7 @@ def capstone_rows(text):
     for line in text.splitlines():
         fields = line.split("\t")
         need(len(fields) == 4, "Capstone row fields")
-        rows.append((int(fields[0], 16), bytes.fromhex(fields[1])))
+        rows.append((int(fields[0], 16), _fromhex_strict(fields[1])))
     return rows
 
 
@@ -117,7 +137,7 @@ def gnu_rows(text):
     for line in text.splitlines():
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(\S.*)?$", line)
         if match:
-            rows.append((int(match[1], 16), bytes.fromhex(match[2])))
+            rows.append((int(match[1], 16), _fromhex_strict(match[2])))
     return rows
 
 
