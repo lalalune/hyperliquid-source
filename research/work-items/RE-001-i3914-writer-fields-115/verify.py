@@ -33,9 +33,9 @@ def source():
     return rows
 
 
-def extract(directory, rows):
+def extract(directory, rows, *, waves=('wave2', 'wave3', 'wave4'), follow=None):
     records, children = {}, {}
-    for wave in ('wave2', 'wave3', 'wave4'):
+    for wave in waves:
         files = sorted((directory/(wave+'.objects')).glob('*.o'))
         defs = C['Definitions'](directory, wave)
         raw = {o.data: o for o, _, _ in defs.positions}
@@ -64,11 +64,18 @@ def extract(directory, rows):
                         digest = seen[pos] = sha(encoded(child))
                         children[digest] = child
                     links[str(off)] = [name, seen[pos]]
-                same.append(dict(symbol=short(s[0]), code=code.hex(), fields=fields, links=links,
-                                 unwind=V['frame'](obj.frame(s[3], s[4]))))
+                item = dict(symbol=short(s[0]), code=code.hex(), fields=fields, links=links,
+                            unwind=V['frame'](obj.frame(s[3], s[4])))
+                if follow:
+                    follow(defs, (obj, s[3], s[4], s[5]), item)
+                same.append(item)
             yes = [f for f in same if f['symbol'] == short(r['symbol'])]
             no = [f for f in same if f['symbol'] != short(r['symbol'])]
-            require(len(yes) == 1 and len(no) <= 1, 'candidate count')
+            if follow:
+                require(1 <= len(yes) <= 3 and not no, 'writer instances')
+                yes.sort(key=encoded)
+            else:
+                require(len(yes) == 1 and len(no) <= 1, 'candidate count')
             records[key] = yes + no
     return dict(functions=records, children=children, target_sha256=uc.SHA256)
 

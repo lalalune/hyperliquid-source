@@ -63,3 +63,27 @@ class WriterFields(unittest.TestCase):
         self.assertEqual((len(calls), len(set(calls))), (18, 10))
         self.assertEqual(calls.count('0x4651d20'), 2)
         self.assertEqual(calls.count('0x43bd910'), 7)
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_unit_key_map_writers(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'maps.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'maps.log').read_bytes())
+
+    def test_nested_value_state_routes(self):
+        paths = rows('map-paths.tsv')
+        self.assertEqual(Counter(r['verdict'] for r in paths), {'match': 6, 'extent': 12})
+        matches = {(r['start'], r['mode']): r['addresses'].split()[-1] for r in paths if r['verdict'] == 'match'}
+        for a, direct, buffered in [('0x536d0f0', '0x5366d20', '0x53669c0'),
+                                    ('0x536deb0', '0x5366180', '0x5368ac0'),
+                                    ('0x536f000', '0x53685f0', '0x53697e0')]:
+            self.assertEqual((matches[a, 'direct'], matches[a, 'buffered']), (direct, buffered))
+        fields = rows('maps.tsv')
+        self.assertEqual(len({(r['start'], r['offset']) for r in fields}), 122)
+        self.assertEqual(len({r['start'] for r in fields}), 40)
+        edges = rows('map-edges.tsv')
+        self.assertEqual(Counter(r['verdict'] for r in edges), {'match': 125, 'extent': 161, 'body': 2})
+        self.assertEqual({r['destination']: len(r['differences'].split(',')) for r in edges
+                          if r['verdict'] == 'body'}, {'0x22158f0': 174, '0x22583b0': 174})
+        headers = [r for r in edges if r['role'].endswith(('write_map_len', 'write_array_len'))]
+        self.assertEqual(len(headers), 93)
+        self.assertEqual({(r['node'], r['verdict']) for r in headers}, {('713', 'match'), ('735', 'match')})
