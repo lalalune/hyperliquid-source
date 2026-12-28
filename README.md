@@ -187,7 +187,13 @@ The [six SmallMap constructors](research/work-items/RE-002-i11364-unwind-sweep-f
 match across 34 caller sites and add six unwind verdicts. Of their 41
 direct Rust helpers, 40 match. The annotation collector still differs
 in cleanup.
-Across the full list, 4,986 unwind records match exactly and 261 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+
+[Five SmallMap readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap-readers/)
+match all 4,461 bytes after placement and all five unwind records. Two
+MessagePack readers share one compiled body. Their growth slots point to
+the same function, but they call different map constructors.
+
+Across the full list, 4,991 unwind records match exactly and 256 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
