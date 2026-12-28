@@ -172,7 +172,7 @@ def main():
             out = subprocess.run(
                 ["objdump", "-d", f"--start-address={va:#x}",
                  f"--stop-address={va + 6:#x}", str(BIN)],
-                capture_output=True, text=True).stdout
+                capture_output=True, text=True, check=True).stdout
             for line in out.splitlines():
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ("call" in line or "jmp" in line)):
@@ -183,7 +183,7 @@ def main():
         if data.count(struct.pack("<Q", target)) != 0:
             fail("stored qword references found")
     relocs = subprocess.run(["readelf", "-r", str(BIN)],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, check=True).stdout
     global_hits = []
     for ln in relocs.splitlines():
         f = ln.split()
