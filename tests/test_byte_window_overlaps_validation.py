@@ -134,6 +134,28 @@ class ByteWindowOverlapsValidation(unittest.TestCase):
                             "shards": ["s.json", "./s.json"]},
                       "s.json": {"windows": []}})
 
+    def test_symlinked_shard_outside_worktree_is_refused(self):
+        # The shard path is contained lexically, but the file is a
+        # symlink to a clean registry outside the worktree: reading
+        # it reported no overlaps for windows the repository does
+        # not hold, instead of the documented exit 2.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            outside = root / "outside.json"
+            outside.write_text(json.dumps({"windows": []}))
+            work = root / "work"
+            (work / "research").mkdir(parents=True)
+            (work / REG).write_text(json.dumps(
+                {"windows": [code("a", 0, 8)], "shards": ["s.json"]}))
+            (work / "s.json").symlink_to(outside)
+            result = subprocess.run([sys.executable, str(TOOL)], cwd=work,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2,
+                             result.stdout + result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("s.json exists but is not readable",
+                          result.stderr)
+
     def test_window_rows_need_ids_targets_and_unique_ids(self):
         for row in ({"target": "node115", "start": 0, "end": 8},
                     code("", 0, 8), code(7, 0, 8), code(["a"], 0, 8),
