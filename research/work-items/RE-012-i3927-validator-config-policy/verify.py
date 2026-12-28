@@ -186,7 +186,7 @@ def check(data, ordered):
 
 
 def rust_literals():
-    src = RUST.read_text()
+    src = RUST.read_text(encoding="utf-8")
     m = re.search(r'pub const WRITE_ASSERTION: &str = "((?:[^"\\]|\\.)*)";', src)
     need(m is not None, 'WRITE_ASSERTION not found in the Rust model')
     rust = m.group(1).encode().decode('unicode_escape')
@@ -236,8 +236,8 @@ def main():
     out = json.dumps(rec, indent=1, sort_keys=True) + '\n'
     path = HERE / 'records.json'
     if '--write' in sys.argv:
-        path.write_text(out)
-    elif path.read_text() != out:
+        path.write_text(out, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != out:
         print('FAIL: records.json differs; rerun with --write after review')
         return 1
     print(f'OK: key required, sentry_ips default empty, 2 duplicate checks, sentry limit at {len(rec["sentry_limit_sites"])} sites, '
