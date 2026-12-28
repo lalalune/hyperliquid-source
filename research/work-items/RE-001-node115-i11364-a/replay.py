@@ -118,5 +118,5 @@ for name, (lang, off, blob) in sources.items():
         assert place(bad, va, slot) != target
     print('rejected single-bit changes at', len(blob)-(4 if slot else 0), 'nonrelocated positions')
     rows.append(f'.eh_frame\t{va:#x}\t{va+len(blob):#x}\t{counts[va]}\t{lang}.o\t{off:#x}\t{name}\t{hex(slot) if slot else "-"}\t{digest(target)}')
-(out/'candidates.tsv').write_text('\n'.join(rows)+'\n')
+(out/'candidates.tsv').write_text('\n'.join(rows)+'\n', encoding="utf-8")
 print('PASS', sum(map(len, targets.values())), 'placed CIE bytes')
