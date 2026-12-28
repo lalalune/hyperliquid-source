@@ -142,6 +142,32 @@ def chain_dispatch(owner, events):
                      "counter") & MASK32
     previous = _exact(_field(owner, "previous", "owner"),
                       "previous handler") & MASK64
+    # Pre-validate the walk before the acquire event and the
+    # counter store: a null head / ending chain / zero handler
+    # used to raise only after the counter had incremented, so
+    # each refused retry moved it again with no dispatch.
+    _node = _field(owner, "head_node", "owner")
+    _previous = previous
+    for _step in range(5):
+        if _is_null_pointer(_node):
+            raise ValueError("null head node at owner +0x318"
+                             if _step == 0 else
+                             "chain ends at step %d before a dispatch"
+                             % (_step - 1))
+        if type(_node) is not Node:
+            raise ValueError("head node must be an exact Node"
+                             if _step == 0 else
+                             "link at step %d must be an exact Node"
+                             % (_step - 1))
+        _handler = _exact(_node.handler(), "handler") & MASK64
+        if _step < 4 and _handler == _previous:
+            _previous = _handler
+            _node = _field(_node, "link", "node")
+            continue
+        if _handler == 0:
+            raise ValueError(
+                "resolved handler is 0; the binary would jump to 0")
+        break
     events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
     owner.counter = (counter + 1) & MASK32
     events.append("counter at owner +0x1444 incremented to %d"
