@@ -205,7 +205,7 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
         elif isinstance(rel, dict):
             p = rel["path"]
             if p not in json_cache:
-                json_cache[p] = json.loads((REPO_ROOT / p).read_text())
+                json_cache[p] = json.loads((REPO_ROOT / p).read_text(encoding="utf-8"))
             cur = json_cache[p]
             for key in rel.get("pointer", []):
                 cur = cur[key]
