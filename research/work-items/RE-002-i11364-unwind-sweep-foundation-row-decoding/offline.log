@@ -1,0 +1,76 @@
+RE-001 #3906 and RE-002 #11364. Offline build with selected output. Base revision at rebuild follows.
+168a9f4338c5b1b74e3de1519096972f1b176b36
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4  src/node115-base/src/l1_map.rs
+8dab3f6d3f0b8a9eaff54bce0021385fff7701ed379a5a704785651dc4174856  src/node115-base/src/l1_map_read.rs
+db1ac95f5e01c124545686bf412e13dfb2b90097c5dc683e19e09dd7889e7e98  src/node115-base/src/lib.rs
+af1710d10f8c1185c08452f53d3f238795ca4fb2cff665f39a916148912bc751  src/node115-base/tests/map_bulk.rs
+d6f9aa2bd28339c48e4c3764f25159ad5b74e16624d4a1ca1acacf34ac3a9f21  tests/test_foundation_row_decoding_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-row-decoding/build.sh
+rebuilt 2 bodies equal to bodies.bin
+0x5981140 814 bytes 755 raw equal 17 fields 28 lsda
+0x5987bc0 838 bytes 779 raw equal 17 fields 28 lsda
+verified 2 functions 1652 bytes
+controls rejected: 14 not applicable: 4
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fresh objects match the packet.
+0x596c600 1269 bytes, 12 placements, unwind equal, 4 differences, fb97f524146d9666031e00b8295d665aac617a1976125dd5facb3cb08a943d86
+0x5970900 1268 bytes, 12 placements, unwind equal, 0 differences, 19e3cc1dc0b3471ec224ed765cae69d8f8db3e5eb6e92f62fbcfaed59790b93b
+0x5973d20 1349 bytes, 12 placements, unwind equal, 0 differences, 1cd83a1ae0e6ea80c28bdca43854ac9e6ab42c4110dab2555e0e46dc3016e073
+0x59835f0 1369 bytes, 12 placements, unwind equal, 0 differences, 26cc8aa0ebeb7f3baef7cb707d5100e9498d89cd38f2c175891a4bad33d26887
+3 exact functions, 3986 bytes. Vault spill differences excluded.
+test read_messagepack_maps_and_pair_sequences ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test read_messagepack_maps_and_pair_sequences ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base reader matches all eight probe bodies and frames. Staged Vault still differs at four offsets.
+Text readers 0x5981140 and 0x5987bc0, 1652 bytes, 34 placements, both frames exact.
+16-unit control at 0x5981140 has four extra CFA padding bytes.
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-row-decoding/replay.py
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Text readers 0x5981140 and 0x5987bc0, 1652 bytes, 34 placements, both frames exact.
+16-unit control at 0x5981140 has four extra CFA padding bytes.
+python3 -B -m unittest -v tests/test_foundation_row_decoding_115.py
+test_changed_grow_operand (tests.test_foundation_row_decoding_115.RowDecoding.test_changed_grow_operand) ... ok
+test_complete_records (tests.test_foundation_row_decoding_115.RowDecoding.test_complete_records) ... ok
+test_key_failure_cannot_drop_the_pending_key (tests.test_foundation_row_decoding_115.RowDecoding.test_key_failure_cannot_drop_the_pending_key) ... ok
+test_padding_is_significant (tests.test_foundation_row_decoding_115.RowDecoding.test_padding_is_significant) ... ok
+test_shortened_frame (tests.test_foundation_row_decoding_115.RowDecoding.test_shortened_frame) ... ok
+test_wrong_integer_decoder (tests.test_foundation_row_decoding_115.RowDecoding.test_wrong_integer_decoder) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.263s
+
+OK
+cargo +1.95.0 test --locked --offline -j4 --manifest-path src/node115-base/Cargo.toml
+test l1_map_read::tests::initial_row_capacity_is_bounded_in_bytes ... ok
+test only_completed_rows_can_report_a_duplicate ... ok
+test reading_stops_at_the_end_marker_independently_of_the_hint ... ok
+331 passed, 0 failed, 0 ignored
+cargo +1.95.0 test --locked --offline -j4 --manifest-path src/node115-base/Cargo.toml --features tokio-supervision
+test l1_map_read::tests::initial_row_capacity_is_bounded_in_bytes ... ok
+test only_completed_rows_can_report_a_duplicate ... ok
+test reading_stops_at_the_end_marker_independently_of_the_hint ... ok
+348 passed, 0 failed, 0 ignored
+Registry join with provisional Foundation inventory
+5247 functions 4302998 bytes
+unwind Counter({'equal': 5064, 'unassessed': 183})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check stopped in verify (also observed before edits)
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1

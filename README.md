@@ -281,7 +281,13 @@ add four exact unwind records covering 3,419 bytes. The plain and
 instrumented task launches enter cleanup at different addresses and then
 share the same release path.
 
-Across the full list, 5,062 unwind records match exactly and 185 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [MessagePack row reader](research/work-items/RE-002-i11364-unwind-sweep-foundation-row-decoding/)
+caps the initial reservation at 1 MiB and checks for duplicates after
+decoding the last row. Two text-key readers add exact unwind records
+covering 1,652 bytes. If a value fails to decode, the reader releases
+the pending key before dropping the completed rows.
+
+Across the full list, 5,064 unwind records match exactly and 183 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
