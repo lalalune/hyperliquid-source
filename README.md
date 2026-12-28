@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,904 of 5,920 | 9,244 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,905 of 5,921 | 9,245 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,517 of 6,547 | 4,922 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
@@ -183,7 +183,22 @@ The [alert tracker comparison](research/work-items/RE-002-i11364-unwind-sweep-fo
 reproduces both constructors, readers and writers together with rule
 matching and reload. The CLI now preserves unreadable tracker files.
 The tracker builds add six unwind verdicts.
-Across the full list, 4,980 unwind records match exactly and 267 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [six SmallMap constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/)
+match across 34 caller sites and add six unwind verdicts. Of their 41
+direct Rust helpers, 40 match. The annotation collector still differs
+in cleanup.
+
+[Five SmallMap readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap-readers/)
+match all 4,461 bytes after placement and all five unwind records. Two
+MessagePack readers share one compiled body. Their growth slots point to
+the same function, but they call different map constructors.
+
+The [base crate](src/node115-base/src/l1_map_iter.rs) now supports reverse
+iteration over borrowed L1Map rows. [Four iterator functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-next-back/)
+and both tree helpers match 1,682 bytes after placement and all six unwind
+records. Three callers account for 177 direct calls.
+
+Across the full list, 4,995 unwind records match exactly and 252 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

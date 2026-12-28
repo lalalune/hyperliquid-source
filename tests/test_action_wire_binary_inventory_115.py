@@ -72,6 +72,13 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('research/work-items/RE-010-node115-action-wire-binary-inventory/README.md', row['evidence'])
         self.assertFalse(row['gates']['identity'])
 
+    def test_pretty_reference_oracle_change(self):
+        r, = [r for r in self.table if r['start'] == '0x46b4230']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '899', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-oracle-pretty-46b4230')
+        self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])
+        self.assertIn('0x28e1150', r['evidence'])
+
     def test_oracle_price_validator(self):
         r, = [r for r in self.table if r['start'] == '0x46c73f0']
         self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2906', 'raw-equal'))
