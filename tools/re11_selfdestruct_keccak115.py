@@ -383,6 +383,7 @@ def sd_regions(c):
     it = bytearray([base.INTERP_FILL]) * INTERP_SIZE
     put(it, 0x28, 8, STK_AT)
     put(it, 0x30, 8, c["n"])
+    if len(c['self']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     it[0x78:0x8c] = c["self"]
     put(it, 0x188, 8, c["gas"])
     put(it, 0x190, 8, c["g190"])
@@ -490,7 +491,9 @@ def sd_model(c, sim, k, mut=frozenset()):
         tgt = frame_target(word)
         me = sim.rd(INTERP_AT + 0x78, 20)
         frame = bytearray([STALE]) * 0x148
+        if len(tgt) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         frame[8:0x1c] = tgt
+        if len(me) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         frame[0x20:0x34] = me
         base_cost = gP(0x90) + gP(0x80)
         if base_cost >> 64:
@@ -534,6 +537,7 @@ def sd_model(c, sim, k, mut=frozenset()):
             r9 = 1
         end_me = lookup(me, "self2")
         oldbal = sim.rd(end_me - 0x68, 32)
+        if len(oldbal) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         frame[0x40:0x60] = oldbal
         fl = sim.u(end_me - 4, 1)
         c40 = (hf >= 0x0b) and not fl & 0x80
@@ -564,8 +568,11 @@ def sd_model(c, sim, k, mut=frozenset()):
                 ev.append(("transfer", 0x270, tgt.hex(), oldbal.hex()))
             else:
                 ev.append(("burn", 0x270, oldbal.hex()))
+            if len(oldbal) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             frame[0xc0:0xe0] = oldbal
+            if len(me) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             frame[0x80:0x94] = me
+            if len(tgt) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             frame[0x60:0x74] = tgt
             r10 = r13_a
             kind, r13 = 1, r13_a
@@ -573,7 +580,9 @@ def sd_model(c, sim, k, mut=frozenset()):
             sim.wr(end_me - 0x68, bytes(32))
             ev.append(("transfer", 0x270, tgt.hex(), oldbal.hex()))
             pack = me[1:20] + tgt
+            if len(pack) != 39: raise ValueError('strict-slice-assign: value must be exactly 39 bytes')
             frame[0x100:0x127] = pack
+            if len(oldbal) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             frame[0xc0:0xe0] = oldbal
             frame[0x80:0x94] = pack[0:20]
             frame[0x60:0x73] = tgt[1:20]
