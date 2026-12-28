@@ -218,7 +218,7 @@ def run(out):
                   lockfile_sha256=sha((NAME["HERE"] / "Cargo.lock").read_bytes()),
                   capstone=capstone.__version__,
                   compiler=subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
-    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
