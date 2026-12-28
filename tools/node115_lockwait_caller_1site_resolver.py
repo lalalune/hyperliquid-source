@@ -495,7 +495,7 @@ def main():
           str(tgt.get(0x63BF680, 0)))
     check("lock-wait site is 0x63a4df4",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bf680" in l) == [0x63A4DF4])
+                 if (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None)) == [0x63A4DF4])
     check("resolver 0x6365150 called 0 times", tgt.get(0x6365150, 0) == 0,
           str(tgt.get(0x6365150, 0)))
     check("count call 0x634eba0 NOT called (0 times)",
@@ -505,14 +505,14 @@ def main():
                  if "6388310" in l) == [0x63A4DA4])
     check("load helper 0x63bfb90 called 1 time at 0x63a4dc4",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bfb90" in l) == [0x63A4DC4])
+                 if (re.search(r"(?<![A-Za-z0-9_])63bfb90(?![0-9a-fA-F])", l) is not None)) == [0x63A4DC4])
     check("stack_chk_fail plt call 1 at 0x63a4fc3",
           tgt.get(0x63F0D70, 0) == 1, str(tgt.get(0x63F0D70, 0)))
     check("trylock plt call 1 at 0x63a4d2b",
           tgt.get(0x63F17B0, 0) == 1, str(tgt.get(0x63F17B0, 0)))
     check("unlock plt call 1 at 0x63a4d6e",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63f0b70" in l) == [0x63A4D6E])
+                 if (re.search(r"(?<![A-Za-z0-9_])63f0b70(?![0-9a-fA-F])", l) is not None)) == [0x63A4D6E])
     check("no #321 window call", tgt.get(0x63C9650, 0) == 0,
           str(tgt.get(0x63C9650, 0)))
     plt_calls = [l for l in calls if "@plt" in l]
@@ -522,7 +522,7 @@ def main():
           len({re.search(r"\tcall\s+([0-9a-f]+)", l).group(1)
                for l in plt_calls}) == 3)
     check("no internal .text call is counted as PLT",
-          not any(("6388310" in l or "63bfb90" in l or "63bf680" in l)
+          not any(("6388310" in l or (re.search(r"(?<![A-Za-z0-9_])63bfb90(?![0-9a-fA-F])", l) is not None) or (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None))
                   and "@plt" in l for l in calls))
     for _w, _a in (("#314", 0x63495B0), ("#315", 0x6353A70),
                   ("#316", 0x6355900), ("#317", 0x63577F0),
@@ -583,11 +583,11 @@ def main():
           [0x63A4D38, 0x63A4D58, 0x63A4D64, 0x63A4D64, 0x63A4DA0, 0x63A4DE4, 0x63A4DE4, 0x63A4DF0, 0x63A4E08, 0x63A4EA6, 0x63A4EB5, 0x63A4EC4, 0x63A4ED3, 0x63A4EE2, 0x63A4EF1, 0x63A4F09, 0x63A4F09, 0x63A4F78, 0x63A4F8E, 0x63A4F8E, 0x63A4F8E, 0x63A4F8E, 0x63A4F8E, 0x63A4F8E, 0x63A4F8E, 0x63A4F9B, 0x63A4FB2, 0x63A4FC3],
           str(sorted(jump_target(l) for l in jmps)))
     check("endbr64 count 1",
-          sum(1 for l in lines if "endbr64" in l) == 1)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", l) is not None)) == 1)
     check("entry is endbr64 at 0x63a4cf0",
-          "endbr64" in by_addr[START])
+          (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", by_addr[START]) is not None))
     check("canary present: 2 fs:0x28 lines",
-          sum(1 for l in lines if "%fs:0x28" in l) == 2)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", l) is not None)) == 2)
     check("canary load at 0x63a4d1b",
           "mov" in by_addr[0x63A4D1B] and "%fs:0x28,%rax" in by_addr[0x63A4D1B])
     check("canary save to 0x8(%rsp) at 0x63a4d24",
@@ -595,15 +595,15 @@ def main():
     check("canary check sub at 0x63a4d78",
           "sub" in by_addr[0x63A4D78] and "%fs:0x28,%rax" in by_addr[0x63A4D78])
     check("canary fail jne to stack_chk_fail at 0x63a4d81",
-          "jne" in by_addr[0x63A4D81] and "63a4fc3" in by_addr[0x63A4D81])
+          "jne" in by_addr[0x63A4D81] and (re.search(r"(?<![A-Za-z0-9_])63a4fc3(?![0-9a-fA-F])", by_addr[0x63A4D81]) is not None))
     check("TLS flag check absent: 0 fs:0x330 lines",
-          sum(1 for l in lines if "%fs:0x330" in l) == 0)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", l) is not None)) == 0)
     check("no prefetch instructions",
           not any("prefetch" in l for l in lines))
     check("tzcnt 0",
           [l for l in lines if mnemonic_of(l) == "tzcnt"] == [])
     check('entry endbr64 at 0x63a4cf0',
-          'endbr64' in by_addr[0x63A4CF0])
+          (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", by_addr[0x63A4CF0]) is not None))
     check('push %r15 at 0x63a4cf4',
           'push' in by_addr[0x63A4CF4] and '%r15' in by_addr[0x63A4CF4])
     check('mutex lea 0x67121a0 at 0x63a4cf6',
@@ -974,7 +974,7 @@ def main():
           all(_guard_r12d(k) == 0 for k in range(8)),
           str([_guard_r12d(k) for k in range(8)]))
     check("loop-guard jb at 0x63a4e4a targets the writeback",
-          "jb" in by_addr[0x63A4E4A] and "63a4f8e" in by_addr[0x63A4E4A])
+          "jb" in by_addr[0x63A4E4A] and (re.search(r"(?<![A-Za-z0-9_])63a4f8e(?![0-9a-fA-F])", by_addr[0x63A4E4A]) is not None))
     # Reaching definitions: per-register IN sets at the lock-wait site
     # and the ret. ENTRY is the caller's value at the window entry;
     # CALL(x) is a call-clobber at x.
