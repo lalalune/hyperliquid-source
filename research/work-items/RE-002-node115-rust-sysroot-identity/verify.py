@@ -673,7 +673,7 @@ def main():
         saved = json.loads(out.read_text())
         lib = None
         import subprocess
-        sysroot = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True).stdout.strip()
+        sysroot = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True, check=True).stdout.strip()
         lib = Path(sysroot) / 'lib/rustlib/x86_64-unknown-linux-gnu/lib'
         fresh = run(lib)
         saved.pop('control_rustc_1_94_1', None)
