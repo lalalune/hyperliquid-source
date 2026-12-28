@@ -215,11 +215,13 @@ def load_boundaries(path):
     rows = []
     with open(path) as handle:
         header = handle.readline()
-        assert header.strip() == "index\tboundary"
+        if not (header.strip() == "index\tboundary"):
+            raise AssertionError
         for line in handle:
             index, value = line.split("\t")
             rows.append((int(index), int(value)))
-    assert [index for index, _ in rows] == list(range(len(rows)))
+    if not ([index for index, _ in rows] == list(range(len(rows)))):
+        raise AssertionError
     return [value for _, value in rows]
 
 
