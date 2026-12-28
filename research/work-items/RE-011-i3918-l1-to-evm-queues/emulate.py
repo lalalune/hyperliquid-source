@@ -460,8 +460,8 @@ def main():
     files, stats = generate(image)
     for name, text in files.items():
         if args.write:
-            (HERE / name).write_text(text)
-        elif (HERE / name).read_text() != text:
+            (HERE / name).write_text(text, encoding="utf-8")
+        elif (HERE / name).read_text(encoding="utf-8") != text:
             sys.exit("%s differs from the run" % name)
     print("states=%d" % (files["states.tsv"].count("\n") - 1), " ".join("%s=%s" % kv for kv in stats.items()))
     if args.self_test:
