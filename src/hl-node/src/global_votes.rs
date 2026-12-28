@@ -3,7 +3,7 @@
 //! same for the IP of a node, `l`, the markets of the main DEX at their open
 //! interest cap (`0x28cf7b7`), the bridge choices `ccc`, `fff`, `BB(L)` and
 //! `BB(o)`, the USDC choices `BB(b)`, `BB(i)` and `BB(l)`, `EE` for failed ERC-20
-//! transfers, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
+//! transfers, `ii` for the contract request switch, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
 //! Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
@@ -51,6 +51,7 @@ pub(crate) enum Choice {
     IgnoreStop(bool),
     /// BB(l) sets the token zero contract or unsets its initial balance.
     SetUsdcContract(Address),
+    SetL1TransfersEnabled(bool),
     /// BB(b) clears the record surplus of token zero.
     ResetUsdcSurplus,
     /// BB(i) reduces held transfers in receiver order.
@@ -72,6 +73,7 @@ pub(crate) enum Choice {
 pub(crate) enum Selected {
     HardPolicy(HardPolicy),
     SetUsdcContract(Address),
+    SetL1TransfersEnabled(bool),
 }
 
 impl Choice {
@@ -88,6 +90,7 @@ impl Choice {
                 }
                 Self::SubtractHeld(rows)
             }
+            GlobalVote::ii(enabled) => Self::SetL1TransfersEnabled(enabled),
             GlobalVote::EE(discard) => Self::ResolveTransfer(discard),
             GlobalVote::l(assets) => Self::MarketsAtCap(assets.into_iter().collect()),
             GlobalVote::ccc(vote) => Self::DepositWait(vote.t.to_owned()),
@@ -111,6 +114,7 @@ impl Choice {
             Self::SetUsdcContract(a) => GlobalVote::BB(UpperBb::LowerL(BbAddress { a: *a })),
             Self::ResetUsdcSurplus => GlobalVote::BB(UpperBb::B),
             Self::SubtractHeld(rows) => GlobalVote::BB(UpperBb::I(rows.clone())),
+            Self::SetL1TransfersEnabled(enabled) => GlobalVote::ii(*enabled),
             Self::ResolveTransfer(discard) => GlobalVote::EE(*discard),
             Self::MarketsAtCap(assets) => GlobalVote::l(assets.iter().copied().collect()),
             Self::DepositWait(t) => GlobalVote::ccc(VoteBbb { t }),
@@ -212,8 +216,8 @@ impl Freeze {
         Self { votes, height: Some(92), withdrawals_stopped: true }
     }
 
-    /// `Err` is a #115 tag. A success does not say whether the vote decided,
-    /// except for `XX`: the caller has to set the policy that it returns.
+    /// `Err` is a #115 tag. The caller applies a returned selection to the
+    /// rest of the block state. Other decisions are applied here.
     /// `height` is that of the block with the vote. `set_at_cap` stores the
     /// markets of `l`.
     #[allow(clippy::too_many_arguments)]
@@ -244,6 +248,7 @@ impl Freeze {
                 return hard_policy(&UpperXx { n, q, i }).map(Selected::HardPolicy).map(Some).map_err(|error| error.status());
             }
             Choice::SetUsdcContract(a) => return Ok(Some(Selected::SetUsdcContract(a))),
+            Choice::SetL1TransfersEnabled(enabled) => return Ok(Some(Selected::SetL1TransfersEnabled(enabled))),
             Choice::ResetUsdcSurplus => {
                 if let Some(state) = transfers {
                     state.highest_rest = evm::u256::U256::ZERO;
