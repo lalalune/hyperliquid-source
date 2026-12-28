@@ -186,6 +186,11 @@ def error_wrap(mem, out, value, env):
     cleanup = getattr(env, "cleanup", None)
     if not callable(wrap) or not callable(cleanup):
         raise ValueError("env must supply callable wrap/cleanup")
+    # Snapshot the drop callees before the wrap call too: they are
+    # fixed functions in the binary, so a wrap callee rebinding
+    # env.drop_b/drop_tagged must not redirect the drop.
+    drop_b = getattr(env, "drop_b", None)
+    drop_tagged = getattr(env, "drop_tagged", None)
     # Build the 32-byte stack descriptor before entering the try block:
     # the LSDA landing pad at 0x50df49d covers only the wrap call at
     # 0x50df438 (0x5101070), not stack setup at 0x50df40a..0x50df433.
@@ -208,14 +213,12 @@ def error_wrap(mem, out, value, env):
     if (disc - 1) & MASK64 < 3:
         return result
     if disc == 0:
-        drop_b = getattr(env, "drop_b", None)
         if not callable(drop_b):
             raise ValueError("env must supply a callable drop_b")
         drop_b(_rd64(mem, value + 0x10))
         return result
     if tag == 0:
         return result
-    drop_tagged = getattr(env, "drop_tagged", None)
     if not callable(drop_tagged):
         raise ValueError("env must supply a callable drop_tagged")
     drop_tagged(_rd64(mem, value + 0x08), tag, 0)
