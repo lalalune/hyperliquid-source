@@ -152,5 +152,24 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class VaBytesExtentTests(unittest.TestCase):
+    def test_read_must_stay_inside_its_section_and_the_file(self):
+        import lu_lazylock_consumers as lu
+        secs = [{'type': 1, 'address': 0x1000, 'size': 10, 'offset': 0}]
+        self.assertEqual(lu.va_bytes(b'0123456789', secs, 0x1008, 2), b'89')
+        # Crossing the section end used to return the following file
+        # bytes, a negative size a truncated slice, and a section
+        # claiming bytes past EOF a short read: all attested as the
+        # requested extent.
+        for args in ((b'0123456789', secs, 0x1008, 4),
+                     (b'0123456789', secs, 0x1002, -1),
+                     (b'0123456789',
+                      [{'type': 1, 'address': 0x1000, 'size': 10,
+                        'offset': 8}], 0x1000, 4)):
+            with self.assertRaisesRegex(
+                    ValueError, 'negative|overruns|file-backed'):
+                lu.va_bytes(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
