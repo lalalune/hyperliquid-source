@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 pointer formatter 0x15eadd0 of the flag-group chain."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -268,7 +279,7 @@ def analyze(data):
     if census['direct'] or census['relocation_references'] or \
        census['rip_relative_refs']!=EXPECTED_RIP_REFS or census['address_as_data']!=0:
         raise ValueError('reference census changed')
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     owners=[]
     for role,(a,b,sha) in OWNERS.items():
         if (a,b) not in fdes:
