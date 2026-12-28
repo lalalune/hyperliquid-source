@@ -108,9 +108,9 @@ def _exact_string(node):
     # The +0x20 string is modelled as exact str: a bytes/list/
     # dict spelling has a length too, and would spell the
     # inline/heap dispose size without being the string.
-    if type(node.s) is not str:
+    if type(_field(node, "s")) is not str:
         raise ValueError("node string is not an exact str")
-    return node.s
+    return _field(node, "s")
 
 
 def _validate_source(root):
@@ -129,10 +129,30 @@ def _validate_source(root):
         if type(node) is not Node:
             raise ValueError("source node is not an exact Node")
         _exact_string(node)
-        _exact("tag", node.tag, MASK32)
-        _exact("extra40", node.extra40, MASK64)
-        stack.append(node.child)
-        stack.append(node.next)
+        _exact("tag", _field(node, "tag"), MASK32)
+        _exact("extra40", _field(node, "extra40"), MASK64)
+        stack.append(_field(node, "child"))
+        stack.append(_field(node, "next"))
+
+
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
 
 
 class Node:
@@ -171,14 +191,14 @@ class Container:
 def _dispose(node, events):
     """Dispose one node's string (binary order: the only string)."""
     _exact_string(node)
-    if not node.s_inline:
-        events.append(("dispose", node.label, len(node.s) + 1))
+    if not _field(node, "s_inline"):
+        events.append(("dispose", _field(node, "label"), len(_field(node, "s")) + 1))
 
 
 def _build(node, src):
     """Rebuild the string from src."""
     node.s = _exact_string(src)
-    node.s_inline = len(src.s) <= 15
+    node.s_inline = len(_field(src, "s")) <= 15
 
 
 def _pop(pool):
@@ -190,7 +210,7 @@ def _pop(pool):
         return None
     if type(head) is not Node:
         raise ValueError("pool head is not an exact Node")
-    nxt = _ptr(head.link)
+    nxt = _ptr(_field(head, "link"))
     if nxt is not None and type(nxt) is not Node:
         raise ValueError("pool link is not an exact Node")
     pool[1] = nxt
@@ -235,7 +255,7 @@ def _teardown(node, events, seen):
         kind, current = stack.pop()
         if kind == "finish":
             _dispose(current, events)
-            events.append(("delete", current.label, 0x48))
+            events.append(("delete", _field(current, "label"), 0x48))
             continue
         current = _ptr(current)
         if current is None:
@@ -245,9 +265,9 @@ def _teardown(node, events, seen):
         if id(current) in seen:
             raise ValueError("cyclic tree")
         seen.add(id(current))
-        stack.append(("walk", current.next))
+        stack.append(("walk", _field(current, "next")))
         stack.append(("finish", current))
-        stack.append(("walk", current.child))
+        stack.append(("walk", _field(current, "child")))
 
 
 def rebuilder(src, link, pool, events, counter):
@@ -274,13 +294,13 @@ def rebuilder(src, link, pool, events, counter):
         if node is None:
             node = Node("fresh%d" % counter[0])
             counter[0] += 1
-            events.append(("alloc", node.label, 0x48))
+            events.append(("alloc", _field(node, "label"), 0x48))
             _build(node, source)
         else:
             _dispose(node, events)
             _build(node, source)
-        node.tag = _exact("tag", source.tag, MASK32)
-        node.extra40 = _exact("extra40", source.extra40, MASK64)
+        node.tag = _exact("tag", _field(source, "tag"), MASK32)
+        node.extra40 = _exact("extra40", _field(source, "extra40"), MASK64)
         node.link = link_value
         node.next = None
         node.child = None
@@ -290,10 +310,10 @@ def rebuilder(src, link, pool, events, counter):
             previous.next = node
         if root is None:
             root = node
-        next_source = _ptr(source.next)
+        next_source = _ptr(_field(source, "next"))
         if next_source is not None:
             stack.append((next_source, node, None, node))
-        child_source = _ptr(source.child)
+        child_source = _ptr(_field(source, "child"))
         if child_source is not None:
             stack.append((child_source, node, node, None))
     return root
@@ -305,9 +325,9 @@ def assign(dst, src, events):
     if type(dst) is not Container or type(src) is not Container \
             or type(events) is not list:
         raise ValueError("assign needs exact Containers and events list")
-    old_root = _ptr(dst.root)
-    old_last = _ptr(dst.slot20)
-    src_root = _ptr(src.root)
+    old_root = _ptr(_field(dst, "root"))
+    old_last = _ptr(_field(dst, "slot20"))
+    src_root = _ptr(_field(src, "root"))
     if old_root is not None and type(old_root) is not Node:
         raise ValueError("destination root is not an exact Node")
     if old_last is not None and old_last != HEADER \
@@ -319,11 +339,11 @@ def assign(dst, src, events):
     count = None
     if src_root is not None:
         _validate_source(src_root)
-        count = _exact("count", src.count, MASK64)
+        count = _exact("count", _field(src, "count"), MASK64)
     pool = [old_root, None]
     if old_root is not None:
         if isinstance(old_last, Node):
-            old_next = _ptr(old_last.next)
+            old_next = _ptr(_field(old_last, "next"))
             pool[1] = old_next if old_next is not None else old_last
         old_root.link = None
     dst.root = None
@@ -333,11 +353,11 @@ def assign(dst, src, events):
     if src_root is not None:
         rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
         last10 = rebuilt
-        while last10.next is not None:
-            last10 = last10.next
+        while _field(last10, "next") is not None:
+            last10 = _field(last10, "next")
         last18 = rebuilt
-        while last18.child is not None:
-            last18 = last18.child
+        while _field(last18, "child") is not None:
+            last18 = _field(last18, "child")
         dst.root = rebuilt
         dst.slot18 = last10
         dst.slot20 = last18
