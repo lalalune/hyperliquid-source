@@ -569,8 +569,13 @@ def model_reward_selection(percentiles, rows, total):
         raise ValueError('reward row outside integer bounds')
     if not rows:
         return [0 for _ in percentiles]
-    cursor, accumulated, result = 0, rows[0][0], []
+    result = []
     for pct in percentiles:
+        # Select each percentile from the first row: a shared
+        # cursor only moves forward, so a descending percentile
+        # inherited the row a larger percentile had advanced to
+        # even though its own threshold is covered earlier.
+        cursor, accumulated = 0, rows[0][0]
         scaled = (pct * float(total)) / 100.0
         if math.isnan(scaled) or scaled <= 0.0:
             threshold = 0
