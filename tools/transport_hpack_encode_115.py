@@ -15,6 +15,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1967,7 +1988,7 @@ def wide_compare(row, image):
     """A compare against a bound of 0x10000 or more only differs for inputs larger than the 4 MB emulator heap, so it is not mutated."""
     if row.op != "cmp" or row.imm_size is None:
         return False
-    value = int.from_bytes(image.blob[image.offset(row.va + row.imm_at):image.offset(row.va + row.imm_at) + row.imm_size], "little", signed=True)
+    value = _int_from_bytes_strict(image.blob[image.offset(row.va + row.imm_at):image.offset(row.va + row.imm_at) + row.imm_size], "little", signed=True, _expected_width=(row.imm_size))
     return abs(value) >= 0x10000
 
 
