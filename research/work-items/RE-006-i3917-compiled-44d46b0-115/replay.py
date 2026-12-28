@@ -58,11 +58,11 @@ def body(a):
 
 
 def baseline():
-    row, = json.loads((root/'research/byte-windows/foundation-pretty-un-row.json').read_text())['windows']
+    row, = json.loads((root/'research/byte-windows/foundation-pretty-un-row.json').read_text(encoding="utf-8"))['windows']
     ref = body(0x44d46b0)
     check(len(ref) == 770 and sha256(ref).hexdigest() == row['target_body_sha256'], 'target body')
     prior = row['prior_candidate']
-    rel = json.loads((root/prior['relocations']['path']).read_text())['records'][0]['relocations']
+    rel = json.loads((root/prior['relocations']['path']).read_text(encoding="utf-8"))['records'][0]['relocations']
     fields = {i for r in rel for i in range(r['offset'], r['offset']+r['width'])}
     check(len(rel) == 20 and len(fields) == 80, 'fields')
     yield f'44d46b0 {sha256(ref).hexdigest()} fields={len(rel)}'
