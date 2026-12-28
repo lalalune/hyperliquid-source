@@ -38,6 +38,8 @@ def _load_rebuild():
 class SerializationEncodeToVec115Tests(unittest.TestCase):
     def test_manifest_sha256_valid(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'app.rs', 'bincode_fork.rs', 'bodies.bin', 'caller_a.rs', 'offline.log', 'rebuild.py', 'records.json'])
         self.assertTrue(manifest.is_file())
         entries = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
         self.assertGreaterEqual(len(entries), 7)
