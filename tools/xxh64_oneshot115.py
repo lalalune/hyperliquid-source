@@ -41,6 +41,17 @@ implementation of the public XXH64 specification (while loops, plain
 mergeRound helper) and against a streaming state machine fed in
 chunks, on 2400 deterministic cases. The node binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -612,8 +623,7 @@ def generate(data, dest):
                      'census_symbol': CENSUS_SYMBOL,
                      'census_body_sha256': CENSUS_BODY},
         'contract': 'xxh64(data: *const u8, n: usize, seed: u64) -> u64',
-        'primes': {name: {'site': f'{site:#x}', 'value': f'{value:#018x}'}
-                   for name, site, value in PRIME_SITES},
+        'primes': strict_dict_comp(((name), ({'site': f'{site:#x}', 'value': f'{value:#018x}'})) for name, site, value in (PRIME_SITES)),
         'strength_reduction': {
             'site': f'{P1P2_SITE:#x}',
             'constant': f'{P1_TIMES_P2:#018x}',
