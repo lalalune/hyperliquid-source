@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent
 
-rows = [line.rstrip('\n').split('\t') for line in (PACKET / 'inventory.tsv').read_text().splitlines()[1:]]
+rows = [line.rstrip('\n').split('\t') for line in (PACKET / 'inventory.tsv').read_text(encoding="utf-8").splitlines()[1:]]
 own = {int(r[0], 16): int(r[1], 16) for r in rows if r[6] == 'serialization'}
-cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
+cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))
 found = {}
 for w in cov['windows']:
     if w.get('target') == 'node115' and own.get(w['start']) == w['end']:
