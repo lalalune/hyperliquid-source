@@ -21,6 +21,31 @@ import sys
 from pathlib import Path
 
 import numpy as np
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 GLOBAL = 0x64fee20
 GLOBAL_END = 0x64fee38          # base + 0x18 (Once word included)
@@ -199,13 +224,13 @@ class Elf:
         rela = self.relas()
         if slot not in rela:
             return {'kind': 'file_value',
-                    'value': hex(struct.unpack(
+                    'value': _hex_strict(struct.unpack(
                         '<Q', self.read(slot, 8))[0])}
         typ, sym, add = rela[slot]
         if typ == 8:
             b = self.body_of(add)
-            return {'kind': 'RELATIVE', 'target': hex(add),
-                    'body': [hex(b[0]), hex(b[1])] if b else None}
+            return {'kind': 'RELATIVE', 'target': _hex_strict(add),
+                    'body': [_hex_strict(b[0]), _hex_strict(b[1])] if b else None}
         name = self._syms[sym] if sym < len(self._syms) else str(sym)
         return {'kind': {6: 'GLOB_DAT', 7: 'JUMP_SLOT'}.get(typ, str(typ)),
                 'symbol': name}
@@ -223,7 +248,7 @@ def analyze(data):
     for name, anchor in BODY_ANCHORS.items():
         s, e = elf.body_of(anchor)
         bodies[name] = {
-            'start': hex(s), 'end': hex(e), 'bytes': e - s,
+            'start': _hex_strict(s), 'end': _hex_strict(e), 'bytes': e - s,
             'sha256': hashlib.sha256(elf.read(s, e - s)).hexdigest(),
         }
     rec['bodies'] = bodies
@@ -231,9 +256,9 @@ def analyze(data):
     # ---- global born state ----
     born = elf.read(GLOBAL, 0x20)
     rec['global_state'] = {
-        'address': hex(GLOBAL),
+        'address': _hex_strict(GLOBAL),
         'born_bytes': born.hex(),
-        'once_word': hex(struct.unpack_from('<Q', born, 0x18)[0]),
+        'once_word': _hex_strict(struct.unpack_from('<Q', born, 0x18)[0]),
         'value_words_zero': born[:0x18] == b'\0' * 0x18,
     }
 
@@ -268,13 +293,13 @@ def analyze(data):
             if start is not None:
                 site = tva + start
                 body = elf.body_of(site)
-                out.append({'site': hex(site),
-                            'body': hex(body[0]) if body else None})
+                out.append({'site': _hex_strict(site),
+                            'body': _hex_strict(body[0]) if body else None})
         return out
 
     census = {}
     for off in (0x00, 0x04, 0x08, 0x10, 0x18):
-        census[hex(off)] = verified_sites(GLOBAL + off)
+        census[_hex_strict(off)] = verified_sites(GLOBAL + off)
     rec['absolute_census'] = census
     rec['neighbor_xadd_sites'] = verified_sites(NEIGHBOR)
 
@@ -290,14 +315,14 @@ def analyze(data):
                 break
             n += 1
             start = j + 1
-        imm[hex(addr)] = n
+        imm[_hex_strict(addr)] = n
     rec['imm64_census'] = imm
 
     # ---- E8 direct-call census (vectorised) ----
     def e8_callers(target):
         idx = np.nonzero(b[:-4] == 0xe8)[0].astype(np.int64)
         tg = tva + idx + 5 + disp[idx + 1].astype(np.int64)
-        return sorted(hex(tva + int(i)) for i in idx[tg == target])
+        return sorted(_hex_strict(tva + int(i)) for i in idx[tg == target])
 
     rec['e8_callers'] = {
         'entry_init': e8_callers(BODY_ANCHORS['entry_init']),
@@ -317,18 +342,18 @@ def analyze(data):
     for i in idx[tg == GOT_SLOTS['send']]:
         site = tva + int(i)
         body = elf.body_of(site)
-        ff15.append({'site': hex(site),
-                     'body': hex(body[0]) if body else None})
+        ff15.append({'site': _hex_strict(site),
+                     'body': _hex_strict(body[0]) if body else None})
     rec['send_call_sites'] = sorted(ff15, key=lambda d: d['site'])
 
     # ---- wake vtable ----
     vt = {}
     for i in range(6):
         slot = WAKE_VTABLE + 8 * i
-        vt[hex(8 * i)] = elf.resolve(slot)
-    rec['wake_vtable'] = {'base': hex(WAKE_VTABLE), 'slots': vt}
+        vt[_hex_strict(8 * i)] = elf.resolve(slot)
+    rec['wake_vtable'] = {'base': _hex_strict(WAKE_VTABLE), 'slots': vt}
     rec['wake_vtable_refs'] = verified_sites(WAKE_VTABLE)
-    rec['wake_byte'] = {'address': hex(WAKE_BYTE),
+    rec['wake_byte'] = {'address': _hex_strict(WAKE_BYTE),
                         'value': elf.read(WAKE_BYTE, 1).hex()}
 
     # ---- byte pins ----
