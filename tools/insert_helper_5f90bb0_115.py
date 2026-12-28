@@ -163,7 +163,7 @@ def _exact_factor(value):
     # max_load_factor is a native double: bool never aliases 1.0,
     # and an exact int past the double range refuses instead of
     # crashing raw in float().
-    if type(value) not in (int, float):
+    if type(value) is not int and type(value) is not float:
         raise ValueError("max_load_factor must be a number")
     try:
         value = float(value)
@@ -365,6 +365,9 @@ def _validate_state(state, bucket_count):
     buckets = state["buckets"]
     if type(nodes) is not dict:
         raise ValueError("nodes must be an exact dict")
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
     if type(buckets) is not list or len(buckets) != bucket_count:
         raise ValueError("buckets must be an exact list with one "
                          "slot per bucket")
