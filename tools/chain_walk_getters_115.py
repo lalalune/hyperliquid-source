@@ -132,7 +132,15 @@ def run_getter(outer, slot_offset, out):
                 raise ValueError("out must be an exact one-element list")
             if not callable(node["handler"]):
                 raise ValueError("handler must be callable")
-            result = node["handler"](node)
+            _saved_out = out[0]
+            try:
+                result = node["handler"](node)
+            except BaseException:
+                # A handler that wrote/resized *out and then
+                # raised left its mutation behind despite the
+                # untouched promise; restore the saved contents.
+                out[:] = [_saved_out]
+                raise
             # The store is a qword write: bool/float/complex and
             # Decimal/Fraction results are malformed qwords and
             # refuse with out untouched (Decimal(0)/Fraction(0)
@@ -143,12 +151,14 @@ def run_getter(outer, slot_offset, out):
             # e.g. None) pass.
             if isinstance(result, (bool, float, complex, Decimal,
                                    Fraction)):
+                out[:] = [_saved_out]
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
             if isinstance(result, int) and type(result) is not int:
                 # An int subclass is not the exact qword either:
                 # it would be stored unmasked as an opaque token
                 # instead of the qword it spells.
+                out[:] = [_saved_out]
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
             # The handler may have resized ``out`` while it ran;
@@ -157,6 +167,7 @@ def run_getter(outer, slot_offset, out):
             # IndexError on a cleared list or storing into a
             # longer list the caller did not spell.
             if type(out) is not list or len(out) != 1:
+                out[:] = [_saved_out]
                 raise ValueError("out must be an exact one-element list")
             out[0] = result & MASK64 if type(result) is int else result
             return 1
