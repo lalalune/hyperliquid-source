@@ -105,6 +105,8 @@ def _check_bits(bits):
     # The f64 at +0x00 is one qword: read its bit pattern at
     # native 64-bit width. Base-type masking bypasses a subclass's
     # __and__ while retaining its stored integer value.
+    if bits < 0 or bits > _MASK64:
+        raise ValueError("bits must fit one 64-bit qword")
     return int.__and__(bits, _MASK64)
 
 
