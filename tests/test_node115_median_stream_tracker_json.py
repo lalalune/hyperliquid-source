@@ -14,6 +14,8 @@ class MedianStreamTrackerJson(Packet, unittest.TestCase):
 
     def test_manifest_and_safe_source(self):
         # One crate at the packet root; its allocator and drop helpers need unsafe code.
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-median-stream-tracker-json/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'census.json', 'compare.py', 'plan.json', 'src/main.rs', 'src/structs.rs'])
         for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
