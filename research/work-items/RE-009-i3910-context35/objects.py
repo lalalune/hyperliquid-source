@@ -86,4 +86,4 @@ def capture(deps):
 
 if __name__ == "__main__":
     result = capture(Path(sys.argv[1]))
-    Path(sys.argv[2]).write_text(json.dumps(result, indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
