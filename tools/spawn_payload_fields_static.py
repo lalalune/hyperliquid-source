@@ -965,7 +965,7 @@ def classify_accesses(text, regs):
         table.setdefault(reg, {}).setdefault(off, []).append(va)
 
     for ln in text.splitlines():
-        m = _LINE.match(ln)
+        m = _LINE.fullmatch(ln)
         if not m:
             continue
         va, ins = int(m.group(1), 16), m.group(2).strip()
@@ -1248,7 +1248,7 @@ def _synced_instructions(data, fstart, fend):
         Path(name).unlink()
     out = {}
     for ln in text.splitlines():
-        m = re.match(r'^\s*([0-9a-f]+):\t(.*)$', ln)
+        m = re.fullmatch(r'^\s*([0-9a-f]+):\t(.*)$', ln)
         if not m:
             continue
         va = int(m.group(1), 16)
