@@ -28,6 +28,25 @@ import re
 import struct
 import sys
 import types
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -270,9 +289,9 @@ def panic_locations(image, start, end):
         if index < 0 or index + 13 > len(code):
             return out
         if code[index + 7:index + 9] == b"\xff\x15":
-            slot = start + index + 13 + struct.unpack_from("<i", code, index + 9)[0]
+            slot = start + index + 13 + _unpack_from_strict("<i", code, index + 9)[0]
             if slot == SLOT_PANIC:
-                out.append(start + index + 7 + struct.unpack_from("<i", code, index + 3)[0])
+                out.append(start + index + 7 + _unpack_from_strict("<i", code, index + 3)[0])
         index += 1
 
 
@@ -799,7 +818,7 @@ def scan_call_sites(image):
     out = []
     for index in range(len(code) - 6):
         if code[index] == 0xFF and code[index + 1] == 0x15:
-            target = start + index + 6 + struct.unpack_from("<i", code, index + 2)[0]
+            target = start + index + 6 + _unpack_from_strict("<i", code, index + 2)[0]
             if target in slots:
                 out.append((start + index, slots[target]))
     return out
