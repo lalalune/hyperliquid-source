@@ -321,13 +321,21 @@ def teardown(table, free):
            and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD
            for entry in table.entries) and not callable(free):
         raise ValueError("free must be callable")
+    first_error = None
     for entry in reversed(table.entries):
         if (not _is_null_pointer(entry.obj)
                 and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD):
-            free(entry.obj)
-            freed.append(entry.obj)
+            try:
+                free(entry.obj)
+            except Exception as err:  # keep freeing the rest; no retry double-free
+                if first_error is None:
+                    first_error = err
+            else:
+                freed.append(entry.obj)
     table.entries = []
     table.alive = False
+    if first_error is not None:
+        raise first_error
     return freed
 
 
