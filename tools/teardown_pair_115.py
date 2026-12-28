@@ -113,6 +113,24 @@ def cleanup_sequence(first, middle, third, deletes):
     function; the function's wider behavior is not claimed.
     """
     _exact_deletes(deletes)
+    # Validate all three objects (and refuse aliased ones, whose
+    # storage would be released/cleared twice) before recording
+    # any delete or clearing anything: a malformed middle/third
+    # object otherwise stranded the first object's sized delete
+    # in `deletes`, so a retry after fixing it released the
+    # first storage a second time.
+    if first is middle or first is third or middle is third:
+        raise ValueError("cleanup objects must not alias each other")
+    for obj in (first, third):
+        _exact_dict(obj)
+        _require_fields(obj, (0x00,))
+        if _qword("begin", obj[0x00]) != 0:
+            _require_fields(obj, (0x10,))
+            _qword("capacity_end", obj[0x10])
+    _exact_dict(middle)
+    _require_fields(middle, (0x00, 0x190, 0x198))
+    for offset in (0x00, 0x190, 0x198):
+        _qword("field", middle[offset])
     result = release_storage(first)
     if result is not None:
         deletes.append(result)
