@@ -16,6 +16,25 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -292,7 +311,7 @@ def rel32_scan(data, text, target):
             if pos < 0:
                 break
             va = text['address'] + pos - text['offset']
-            destination = va + 5 + struct.unpack_from('<i', data, pos + 1)[0]
+            destination = va + 5 + _unpack_from_strict('<i', data, pos + 1)[0]
             if destination == target:
                 hits.append({'va': va, 'opcode': hex(opcode), 'target': destination,
                              'file_offset': pos, 'bytes': data[pos:pos + 5].hex()})
@@ -311,7 +330,7 @@ def source_record(data, secs, caller_rows):
     demand(rel['size'] % 24 == 0, 'truncated RELA section')
     matches = []
     for pos in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        destination, info, addend = struct.unpack_from('<QQq', data, pos)
+        destination, info, addend = _unpack_from_strict('<QQq', data, pos)
         if destination == slot:
             matches.append({'file_offset': pos, 'slot': destination, 'info': info,
                             'addend': addend, 'bytes': data[pos:pos + 24].hex()})
