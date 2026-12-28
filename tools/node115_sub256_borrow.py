@@ -14,6 +14,26 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'RE-001-node115-sub256-borrow'
@@ -245,7 +265,7 @@ def check_frames(data, secs):
         for role, va, expected in (('fde_record', fde_va, fde_hex), ('cie_record', cie_va, cie_hex)):
             off = file_offset(secs, va, 4)
             length = struct.unpack_from('<I', data, off)[0] + 4
-            require(length == len(bytes.fromhex(expected)), 'frame record length changed')
+            require(length == len(_fromhex_strict(expected)), 'frame record length changed')
             raw = read_va(data, secs, va, length)
             require(raw.hex() == expected, 'frame record bytes changed')
             row[role] = {'va': va, 'file_offset': off, 'hex': raw.hex(), 'sha256': sha(raw)}
