@@ -112,7 +112,7 @@ assert rebuilt.keys() == source.keys()
 with open("work/index/node-115-fde.tsv") as f:
     frames = {(int(r["start_va"], 16), int(r["end_va"], 16)) for r in
               csv.DictReader(f, delimiter="\t") if r["section"] == ".text"}
-windows = json.loads(Path("research/byte-windows/fp-vaults.json").read_text())["windows"]
+windows = json.loads(Path("research/byte-windows/fp-vaults.json").read_text(encoding="utf-8"))["windows"]
 methods = {}
 for w in windows:
     fn = w["start"]
@@ -183,4 +183,4 @@ print("rejected per method: displaced literal reference and shifted literal")
 (out/"tables.bin").write_bytes(blob)
 for filename, payload in [("records", dict(sha256=identity, tables=rows)),
                           ("candidates", dict(schema_version=1, windows=[], data_windows=candidates))]:
-    (out/(filename+".json")).write_text(json.dumps(payload, indent=2)+"\n")
+    (out/(filename+".json")).write_text(json.dumps(payload, indent=2)+"\n", encoding="utf-8")
