@@ -9,6 +9,17 @@ separates the XCR0-derived terms from the CPUID-derived ones: which
 fields of A (R13 at the suffix) and B (RDX at the suffix) each XCR0
 term drives, and hence which fields of the published words C0-C2.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -509,7 +520,7 @@ def frame_records(data,fdes,role,a,b,sha):
 
 
 def analyze(data):
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     owners=[frame_records(data,fdes,role,a,b,sha) for role,(a,b,sha) in OWNERS.items()]
     trace(data)
     sites,rela_hits=call_census(data)
@@ -715,7 +726,7 @@ def value_taint(ins):
     'may carry XCR0 value bits'; it enters only at the leaf call result.
     Flag-mediated selection is not value flow (see LIMITS)."""
     addrs=sorted(ins)
-    index={a:i for i,a in enumerate(addrs)}
+    index=strict_dict_comp(((a), (i)) for i,a in (enumerate(addrs)))
     def branch_target(a,mn,ops):
         m=re.match(r'^([0-9a-f]+)\b',ops)
         return int(m.group(1),16) if m else None
@@ -737,7 +748,7 @@ def value_taint(ins):
         else:
             edges[a]=[nxt] if nxt is not None else []
     blocks=sorted(leaders)
-    entry={b:({r:False for r in REGS},{}) for b in blocks}
+    entry=strict_dict_comp(((b), ((strict_dict_comp(((r), (False)) for r in (REGS)),{}))) for b in (blocks))
     changed=True
     while changed:
         changed=False
@@ -756,7 +767,7 @@ def value_taint(ins):
                     for t in nxts:
                         if t in entry:
                             es,em=entry[t]
-                            ns={r:es[r] or state[r] for r in REGS}
+                            ns=strict_dict_comp(((r), (es[r] or state[r])) for r in (REGS))
                             nm=dict(em)
                             for k,v in mem.items():
                                 nm[k]=nm.get(k,False) or v
@@ -766,7 +777,7 @@ def value_taint(ins):
                 if nxt is None or nxt in leaders:
                     if nxt is not None and nxt in entry:
                         es,em=entry[nxt]
-                        ns={r:es[r] or state[r] for r in REGS}
+                        ns=strict_dict_comp(((r), (es[r] or state[r])) for r in (REGS))
                         nm=dict(em)
                         for k,v in mem.items():
                             nm[k]=nm.get(k,False) or v
@@ -816,7 +827,7 @@ def generate(binary,output):
             raise ValueError('xcr0 composition taint sanity failed at the mask field')
         report['value_taint']={
             'method':'forward may-taint over decoded blocks; taint enters only as the leaf call result in rax and the conservative caller-saved set; cpuid outputs and immediates are untainted; flag-mediated selection propagates selected values only',
-            'suffix_entry':{r:suffix_state[r] for r in REGS},
+            'suffix_entry':strict_dict_comp(((r), (suffix_state[r])) for r in (REGS)),
             'r12_tainted_blocks':tainted_blocks['r12'],
             'r15_tainted_blocks':tainted_blocks['r15'],
             'mask_field_block_r14_tainted':True}
