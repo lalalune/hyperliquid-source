@@ -28,6 +28,17 @@ returns a box. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -106,7 +117,7 @@ def call_census(data, targets):
             any(type(t) is not int for t in targets) or len(set(targets)) != len(targets):
         raise ValueError('call census requires exact bytes data and unique exact int targets')
     base, code = text(data)
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
