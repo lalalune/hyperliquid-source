@@ -190,6 +190,14 @@ CENSUS_21B_STRUCT_FIELD_FDE = (0x5A897E0, 0x5A8A1CC)
 CENSUS_21B_RSP_SLOTS = 20
 
 
+# Value snapshots: _pinned_keys alone checked only the key sets,
+# so a mutated MAP/CTOR_PACK/BUILDDBOPTIONS_READS entry value
+# spelled a foreign offset/pack/read under a pinned name.
+_MAP_PINNED = {name: tuple(entry) for name, entry in MAP.items()}
+_CTOR_PACK_PINNED = {dst: tuple(srcs) for dst, srcs in CTOR_PACK.items()}
+_READS_PINNED = dict(BUILDDBOPTIONS_READS)
+
+
 def _pinned(name, expected):
     # DBOPTIONS_TAIL is the corrected tail table: dropped,
     # dboptions_tail_field spelled every tail byte as no
@@ -257,11 +265,15 @@ def _pinned_map():
         'bgerror_resume_retry_interval', 'db_host_id', 'rate_limiter',
         'rate_limiter_bytes_per_sec', 'allow_data_in_errors',
         'listeners', 'enforce_single_del_contracts'})
+    if MAP != _MAP_PINNED:
+        raise ValueError("MAP constant is not the pinned value")
 
 
 def _pinned_ctor_pack():
     _pinned_keys('CTOR_PACK', {
         0x158, 0x15c, 0x190, 0x194, 0x196, 0x197, 0x108, 0x10c, 0x10e})
+    if CTOR_PACK != _CTOR_PACK_PINNED:
+        raise ValueError("CTOR_PACK constant is not the pinned value")
 
 
 def _pinned_reads():
@@ -271,6 +283,9 @@ def _pinned_reads():
                  'max_total_wal_size', 'delete_obsolete_files_period_micros',
                  'max_open_files', 'bytes_per_sync', 'wal_bytes_per_sync',
                  'strict_bytes_per_sync', 'max_background_flushes'})
+    if BUILDDBOPTIONS_READS != _READS_PINNED:
+        raise ValueError(
+            "BUILDDBOPTIONS_READS constant is not the pinned value")
 
 
 def _exact(value, name, mask=(1 << 64) - 1):
