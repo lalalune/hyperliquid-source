@@ -42,6 +42,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1589,7 +1620,7 @@ def generate(out_dir, data=None, rows_every=None):
         eofs_of.append((fns['vr'].eof, fns['ext'].eof))
         for kind, fn in fns.items():
             calls = sum(1 for i in fn.insns if i.op in ('call', 'callr'))
-            tsv['functions'].append('\t'.join(map(str, (si, kind, hx(fn.start), KINDS[kind]['size'], hx(fn.lsda),
+            tsv['functions'].append(_join_tsv_strict('\t', map(str, (si, kind, hx(fn.start), KINDS[kind]['size'], hx(fn.lsda),
                                                         len(fn.insns), calls, hx(KINDS[kind]['frame']),
                                                         hx(fn.eof) if fn.eof else '-'))))
             for s, e, lp, a in fn.sites:
@@ -1618,7 +1649,7 @@ def generate(out_dir, data=None, rows_every=None):
                 edges |= m.edges
             if idx % every == si:
                 res = got[1] if got[0] == 'ret' else got
-                tsv['cases'].append('\t'.join([str(si), str(idx)] + case_row(c) + [
+                tsv['cases'].append(_join_tsv_strict('\t', [str(si), str(idx)] + case_row(c) + [
                     key, (doc_text(res[1]) if res[0] == 'ok' else res[1].hex()[:64]) if got[0] == 'ret' else '-',
                     events_text(got[2] if got[0] == 'ret' else got[1])[:200],
                     ','.join(hx(x) for x in got[3]) if got[0] == 'ret' else '-']))
