@@ -11,6 +11,8 @@ PKT = ROOT / "research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins"
 
 class L1SharedQuorumAndGetTwins115Test(unittest.TestCase):
     def test_manifest_sha256_and_zero_registry(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/src/lib.rs', 'records.json', 'verify.py'])
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
