@@ -157,6 +157,13 @@ def run(first_object, second_object, third_value, fourth_struct,
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
+    if lookup_result is not None:
+        _exact_shape(lookup_result, LookupResult, "lookup result")
+        if _exact(lookup_result.field28, "field28", MASK64):
+            if _exact(lookup_result.first_byte, "first byte", 0xFF) == 0:
+                _callable(acquire, "acquire")
+                _callable(release, "release")
+            _callable(dispatch, "dispatch")
 
     node = _null_to_none(fourth_struct.head)
     torn_down = set()
