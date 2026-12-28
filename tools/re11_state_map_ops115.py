@@ -505,6 +505,7 @@ def make_install_case(s, n, image):
         hash_ = bytes(b)
     elif ck in ("hit", "hit_edge", "hit_late") and placed:
         hash_ = (placed[-1] if ck == "hit_late" else s.pick(placed))[1]
+    if len(hash_) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     acct[0x48:0x68] = hash_
     if ck == "has_code":
         put(acct, 0x70, 8, OLDARC_AT)
@@ -609,6 +610,7 @@ class InstallModel:
         old = ctrl[slot]
         set_ctrl(ctrl, nb - 1, slot, hh >> 57, self.mut)
         at = nb * 40 - (slot + 1) * 40
+        if len(h) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         tbl[at:at + 32] = h
         put(tbl, at + 32, 8, new)
         tbl[ctrl_off:] = ctrl
