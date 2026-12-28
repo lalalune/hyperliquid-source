@@ -185,7 +185,9 @@ def _field(record, name):
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     _exact_record(obj, "object")
-    return (_u64(_field(obj, "field10")) + LEAF_ADDEND) & MASK64
+    # Leaf addend is the pinned 62: a rebound LEAF_ADDEND
+    # module constant must not sum a foreign addend.
+    return (_u64(_field(obj, "field10")) + 62) & MASK64
 
 
 def distinct_key_sum(head, nodes, objects):
