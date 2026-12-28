@@ -87,6 +87,12 @@ def count_getter(member788):
     if diff % 16:
         raise ValueError(
             "entry range span is not a whole number of 16-byte entries")
+    # Each entry is two qwords, so the range itself is
+    # qword-aligned: a whole-entry span starting at offset 4
+    # (begin=4, end=20) counted one entry no entry range can
+    # hold, and the twin getters would read it misaligned.
+    if _wrap64(sub["begin"]) % 8 or _wrap64(sub["end"]) % 8:
+        raise ValueError("entry range is not qword-aligned")
     return 1, diff >> 4
 
 
