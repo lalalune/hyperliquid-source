@@ -362,6 +362,10 @@ def find_shortest_separator(start, limit):
     """Transliteration of `FindShortestSeparator` (0x61bd9e0)."""
     start = _checked_bytes(start, "start")
     limit = _checked_bytes(limit, "limit")
+    if start >= limit:
+        # No separator can satisfy start <= sep < limit; the
+        # old code returned start itself, outside the bound.
+        raise ValueError("separator requires start < limit")
     buf = bytearray(start)
     n = min(len(buf), len(limit))
     i = 0
