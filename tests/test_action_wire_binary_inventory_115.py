@@ -181,6 +181,77 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_vote_and_deployment_key_readers(self):
+        packet = PACKET.with_name('RE-010-i3912-vote-deploy-key-readers-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        readers = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, *name, method, table, error, size, fields, trials, _ = line.split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                self.assertIn(' '.join(name + [method]), row['evidence'])
+                readers[address] = method
+        self.assertEqual(len(readers), 63)
+        calls = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115') / 'offline.log'
+        edges = [line.split()[-1] for line in calls.read_text().splitlines() if line.startswith('visit_bytes ')]
+        linked = [a for a in edges if a in readers]
+        self.assertEqual((len(linked), len(set(linked))), (21, 18))
+        self.assertTrue(all(readers[a] == 'visit_bytes' for a in linked))
+
+    def test_vote_and_deployment_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        selectors = {}
+        for line in output.decode().splitlines():
+            if not line.startswith('0x'):
+                continue
+            address, *name, caller, size, fields = line.split(' exact unwind ')[0].split()
+            row = by_address[address]
+            self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                             ('anchor', 'action-wire', 'raw-equal', size))
+            selectors[address] = ' '.join(name)
+            self.assertIn(selectors[address], row['evidence'])
+        self.assertEqual(len(selectors), 63)
+        for address in ('0x1f9f490', '0x394baf0', '0x567e280'):
+            self.assertEqual(selectors[address], 'GasAuctionChange')
+        for address in ('0x1fac230', '0x394abd0', '0x56826e0'):
+            self.assertEqual(selectors[address], 'GossipPriorityGasAuctionChange')
+        shared = 'GasAuctionChange and GossipPriorityGasAuctionChange'
+        self.assertEqual({a for a, name in selectors.items() if name == shared}, {'0x1deb540', '0x3f7cd50'})
+
+    def test_five_nested_action_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-five-action-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        selectors, callers, children = set(), set(), {}
+        for line in output.decode().splitlines():
+            if line.startswith('visit_bytes '):
+                _, selector, child = line.split()
+                children[selector] = child
+            elif line.startswith('0x'):
+                address, *name, caller, size, fields = line.split(' exact unwind ')[0].split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['bytes']), ('anchor', size))
+                self.assertIn(' '.join(name), row['evidence'])
+                selectors.add(address)
+                callers.add(caller)
+        self.assertEqual((len(selectors), len(callers), len(children)), (29, 27, 23))
+        self.assertEqual(children['0x1fa2c60'], '0x28659c0')
+        self.assertNotIn('0x28659c0', {r['start'] for r in rows('undecided.tsv')})
+        self.assertEqual(selectors - children.keys(),
+                         {'0x1fa2890', '0x39426c0', '0x1dec610', '0x1e1fba0', '0x3f7c4f0', '0x3fb8db0'})
+        self.assertTrue(selectors.isdisjoint({'0x1e215b0', '0x3f7acf0', '0x3fbb040'}))
+        for address in selectors | callers | set(children.values()):
+            row = by_address[address]
+            self.assertEqual((row['registered_owner'], row['window']), ('action-wire', 'raw-equal'), address)
+
     def test_order_setting_selectors(self):
         packet = PACKET.with_name('RE-010-i3912-order-setting-selectors-115')
         output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)

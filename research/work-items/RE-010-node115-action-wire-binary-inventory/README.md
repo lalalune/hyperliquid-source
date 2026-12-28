@@ -9,6 +9,33 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Vote and HIP3 key readers, #3912
+
+[63 readers](../RE-010-i3912-vote-deploy-key-readers-115/) now have
+typed anchors in action-wire. The replay checks 11 ordered arrays of
+names, 1,182 jump slots and 10,756 key inputs. These previously placed
+readers cover 14,743 bytes. The inventory counts 6,213 matches in 6,220
+functions. Seven bodies covering 138,596 bytes remain open.
+
+## Vote and deployment selectors, #3912
+
+[63 selectors](../RE-010-i3912-vote-deploy-selectors-115/) move from
+vendored crates to action-wire. Type references separate six buffered
+D and E readers while two JSON bodies serve both gas auction changes.
+All 40,911 placed bytes and 63 unwind records compare equal.
+The inventory counts 6,150 matches in 6,157 functions. Seven bodies
+covering 138,596 bytes remain open.
+
+## Five nested action enums, #3912
+
+[29 selectors](../RE-010-i3912-five-action-selectors-115/) move from
+vendored crates to action-wire. The ordered arrays identify the template
+role, contract finalization, USDC routing, address encoding and retracement
+readers. All 24,567 placed bytes and 29 unwind records compare equal.
+Three JSON routing conflicts with Bridge2 remain outside the count.
+The inventory counts 6,087 matches in 6,094 functions. Seven bodies
+covering 138,596 bytes remain open.
+
 ## TWAP and trailing stop selectors, #3912
 
 [Sixteen selector bodies](../RE-010-i3912-order-setting-selectors-115/)

@@ -1,0 +1,12 @@
+RE-012 #3927 synchronous RPC reply. Linux x86-64, node #115, static only. Base 8631a4cd44244c030c5a8043e105f34aa9ce6279
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 697275, different bytes in fields 0, filled rows 2820, rebuild equal to the target 871, recorded addresses 4312, rows 17268, rows without a type 1206, windows 871, windows without a finding 871
+types: 2 4920, 22 18, 23 8, 4 5781, 41 442, 42 3, 9 4890, None 1206
+reached: .bss 14, .data 328, .data.rel.ro 1767, .plt 694, .rodata 2480, .text 11588, import 371, thread-local 26
+global symbols: 126, at two addresses: none
+functions reached: 2069, without a window at the snapshot: 4 (52227 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 517, .data.rel.ro without a data window 3, .rodata with a data window 966
+rebuilt with another size: 0
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

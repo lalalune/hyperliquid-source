@@ -7,6 +7,7 @@
 
 pub mod agent_tracker;
 pub mod agent_wire;
+pub mod block_start;
 pub mod bole_quote;
 pub mod chain_ext;
 pub mod decimal_scaler;

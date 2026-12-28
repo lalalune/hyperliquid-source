@@ -59,7 +59,7 @@ The published #115 code catalogue leaves **6,363,407 bytes** outside raw equalit
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 67 of 102 | **66%** |
-| Node code matched | 30.9 of 33.2 MB | **93%** |
+| Node code matched | 31.0 of 33.3 MB | **93%** |
 | All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 3 of 23 | 13% |
@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,058 of 6,074 | 9,491 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,213 of 6,229 | 9,571 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -89,13 +89,13 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 745 of 748 | 1,367 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **88%** | 955 of 994 | 1,138 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 915 of 954 | 1,128 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 609 of 644 | 920 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,352 | 3,403 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,687 of 1,743 | 2,691 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,202 of 1,342 | 3,401 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **56%** | 870 of 933 | 1,236 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **56%** | 871 of 933 | 1,236 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -276,7 +276,12 @@ add six exact unwind records. If releasing the old writer fails, the
 rotating byte writer installs its 80-byte replacement before resuming
 the unwind. A failure during preparation leaves the old writer in place.
 
-Across the full list, 5,058 unwind records match exactly and 189 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Settings and worker launch](research/work-items/RE-002-i11364-unwind-sweep-foundation-supervision/)
+add four exact unwind records covering 3,419 bytes. The plain and
+instrumented task launches enter cleanup at different addresses and then
+share the same release path.
+
+Across the full list, 5,062 unwind records match exactly and 185 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -311,7 +316,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [870 of 899 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,382 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [871 of 900 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,385 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |

@@ -137,3 +137,59 @@ replay returns `[["set1", 968, 916, 916], ["set2", 968, 916, 916],
 captured nor reconstructed code is executed. This repair adds no coverage or
 completion claim. Full repository tests, catalogue and integration validation
 remain the coordinator's responsibility.
+
+## #3914 follow-up on the linked selector and published sets
+
+Base 38c7ff6426a, same #115 digest. The earlier dispatcher used
+`ChainCfg([u8; 64])`. It cannot show which 24-byte value or constructor
+the node's three static references select. [dispatch.py](dispatch.py)
+links the three BTreeSet constructors from this packet into one binary
+with a typed selector. This is an offline linkage experiment. No generated
+binary or node code runs natively.
+
+At 16 codegen units and opt-level 2 a combined source produced a 231-byte
+selector with a shared return. At opt-level 3 the selector reached 240
+bytes but the first constructor shrank to 207. The two rustc invocations
+keep the sets at 2 and selector at 3. The path and position of the local
+panic are input constraints. Two independent builds were byte-identical.
+
+The selector at 0x46f3fc0 agrees outside 19 four-byte fields. The [17
+data references](dispatch.tsv) include the four relative arm offsets,
+three static bases and their Once state at +24 on both paths, the panic
+message, two full source locations and the Once vtable. Each 32-byte
+static has a zero-filled pointer slot with the matching initializer as
+its RELATIVE addend. Its final eight bytes encode 3. The [build log](dispatch.log)
+includes both vtable methods and the two indirect callees. Across these
+eight functions 3,593 of 3,884 bytes agree before placement and 3,584
+fixed bytes agree after separating 75 four-byte fields. The constructors
+retain the original boundary checks. There is no recursive comparison
+of every reference inside std or the BTree methods.
+
+[Cold replay](cold.py) binds the five 32-byte statics to private writable
+interpreter storage. It follows the real single-threaded Once path, tree
+insertions and wrapper clone, with allocator and libc hooks only. The
+[22 visited entries](cold-fdes.tsv) include all five initializers.
+[Six cold calls](cold-paths.tsv) publish [the observed keys](cold-keys.tsv).
+The next call in each pair returns the same tree with no new Once entry
+or change in allocations. A cold Mainnet wrapper builds the four-element
+set first and then the distinct five-element set.
+
+In the two tag checks at 0x2aeb90a and 0x2cb6f2a, synthetic stack keys
+are compared through the #115 iterator. Tags 0 through 2 bypass the loop.
+Tag 3 runs the fifth initializer on the first miss. Each of five hits
+stops after its one-based position. Flipping one bit in each of 20 byte
+positions per key gives 200 misses over both loops, each consuming the
+five keys and the iterator's end. These are instruction slices ending at
+the branch destinations. The rest of the two poll bodies, concurrency
+and poisoning are outside the replay. No ownership or gate change.
+
+Reproduce the [interpreter log](cold.log), comparison and [Rust tests](../../../src/l1-shared/tests/chain_selectors.rs)
+from the root.
+
+```sh
+p=research/work-items/RE-010-node115-chain-ext-address-sets
+python3 -B "$p/dispatch.py" | diff -u "$p/dispatch.log" -
+python3 -B "$p/cold.py" | diff -u "$p/cold.log" -
+python3 -B -m unittest discover -s tests -p test_l1_shared_address_sets_115.py
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --target-dir "$PWD/work/chain-selector-test"
+```
