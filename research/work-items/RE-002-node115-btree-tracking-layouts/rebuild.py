@@ -86,7 +86,7 @@ def layout(raw, a):
 
 def prior(body, matches):
     previous = {}
-    for line in (HERE / "previous.txt").read_text().splitlines():
+    for line in (HERE / "previous.txt").read_text(encoding="utf-8").splitlines():
         va, uid, source, digest = line.split()
         a = int(va, 16)
         require(a in matches and a not in previous and sha(body(a)) == digest, "prior extent")
@@ -284,7 +284,7 @@ def run(out):
                   records=records, linked_sha256=sha(linked), unmatched_leaves=missed)
     for name, data in zip(ARCHIVES, (original, linked), strict=True):
         (out / name).write_bytes(data)
-    (out / "linked-comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+    (out / "linked-comparison.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
     for status in ("new", "upgrade"):
         for masked in (False, True):
             group = [q for q in records if q["status"] == status and bool(q["relocations"]) == masked]
