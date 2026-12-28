@@ -26,6 +26,38 @@ import re
 import struct
 import subprocess
 import sys
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -135,7 +167,7 @@ def main():
     rela_out = subprocess.run(["readelf", "-r", binary_path], capture_output=True, text=True).stdout
     rel = {}
     n_relative = 0
-    for line in rela_out.splitlines():
+    for line in _splitlines_strict(rela_out):
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             rel[int(m.group(1), 16)] = int(m.group(2), 16)
@@ -154,7 +186,7 @@ def main():
         raw = open(os.path.join(packet_dir, name + ".hex"), "rb").read()
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
-        txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
+        txt = _splitlines_strict(open(os.path.join(packet_dir, name + ".objdump.txt")).read())
         strict = sum(1 for l in txt if STRICT_RE.match(l))
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
@@ -165,7 +197,7 @@ def main():
     frames = subprocess.run(["readelf", "--debug-dump=frames", binary_path],
                             capture_output=True, text=True).stdout
     fdes = {}
-    for line in frames.splitlines():
+    for line in _splitlines_strict(frames):
         m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
             fdes[int(m.group(1), 16)] = int(m.group(2), 16)
@@ -204,7 +236,7 @@ def main():
         else:
             check(calls == ["63f0d70"], "%s single call is __stack_chk_fail PLT" % name)
         bad = []
-        for l in txt.splitlines():
+        for l in _splitlines_strict(txt):
             m = re.match(r"\s*([0-9a-f]+):\t[0-9a-f ]+\t(j\w+|call)\s+([0-9a-f]+)", l)
             if m:
                 tgt = int(m.group(3), 16)
