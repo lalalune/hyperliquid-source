@@ -115,7 +115,7 @@ def main():
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==TARGET,"node #115")
     t=time.time(); res={}; log=[]
-    want_m,want_w=mv.VECTORS.read_text(),wv.VECTORS.read_text()
+    want_m,want_w=mv.VECTORS.read_text(encoding="utf-8"),wv.VECTORS.read_text(encoding="utf-8")
     for fill in FILLS:
         mtext,wtext,store=res[fill]=run_all(image,fill)
         same=mtext==want_m and wtext==want_w
@@ -162,10 +162,10 @@ def main():
                  value_0x1f4=trace)
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
     if a.save:
-        (HERE/"records.json").write_text(body); (HERE/"replay.log").write_text(text)
+        (HERE/"records.json").write_text(body, encoding="utf-8"); (HERE/"replay.log").write_text(text, encoding="utf-8")
     else:
-        require((HERE/"records.json").read_text()==body,"record drift")
-        require((HERE/"replay.log").read_text().split("seconds")[0]==text.split("seconds")[0],"log drift")
+        require((HERE/"records.json").read_text(encoding="utf-8")==body,"record drift")
+        require((HERE/"replay.log").read_text(encoding="utf-8").split("seconds")[0]==text.split("seconds")[0],"log drift")
     print("ok")
 
 
