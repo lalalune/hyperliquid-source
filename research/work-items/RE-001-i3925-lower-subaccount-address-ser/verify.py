@@ -124,7 +124,7 @@ if __name__=='__main__':
     require(a==b,'two clean builds differ')
     print('two clean builds equal; extent mismatch retained, zero identity credit')
     path=HERE/'candidates.json'
-    if '--record' in sys.argv:path.write_text(json.dumps(a,indent=2)+'\n')
+    if '--record' in sys.argv:path.write_text(json.dumps(a,indent=2)+'\n', encoding="utf-8")
     else:require(
-        canonical_candidates(json.loads(path.read_text())) == canonical_candidates(a),
+        canonical_candidates(json.loads(path.read_text(encoding="utf-8"))) == canonical_candidates(a),
         'candidate snapshot changed')
