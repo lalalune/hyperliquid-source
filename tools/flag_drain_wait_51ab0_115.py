@@ -153,6 +153,12 @@ class DrainWait:
                      _field(self, "on_unlock_700")):
             if not callable(hook):
                 raise ValueError("hooks must be callable")
+        # Both flag bytes are modelled state, so refuse an invalid
+        # spelling before the entry trace or any hook runs; the
+        # flags are still re-read at their tests below because a
+        # hook may legitimately clear either byte meanwhile.
+        _flag_byte(_field(holder, "flag_drain"))
+        _flag_byte(_field(holder, "flag_wait"))
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
         _field(self, "trace").append(("entry_noop", LOCK_SLOT))
         # Drain path: if the drain flag byte reads nonzero, release
