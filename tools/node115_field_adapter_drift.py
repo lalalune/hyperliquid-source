@@ -386,7 +386,7 @@ def generate(binary, libcore, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--libcore', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
