@@ -126,7 +126,7 @@ def errors(v, obj, cand, rt, users):
     # rather than the 306-byte specialization in the new error link.
     caplog = WORK/"RE-001-node115-utils-two-word-fastpath/backtrace-dispatch/offline.log"
     check(trace == unique_got(v,capture) and v.sizes[capture] == 412 and
-          f"{capture:#x} linked 412 {sha(v.at(capture,412))}" in caplog.read_text().splitlines(),
+          f"{capture:#x} linked 412 {sha(v.at(capture,412))}" in caplog.read_text(encoding="utf-8").splitlines(),
           "separate backtrace source")
     check(len(peers) == 5 and all((r[98],r[106]) == (rt["free"],rt["resume"]) for r in peers), "message peers")
     # Verify that the compiler's local 167-byte constructors are single
@@ -364,4 +364,4 @@ if __name__ == "__main__":
     print("PASS two simultaneous redactions", result["target"])
     for k, p in result["plans"].items():
         print(k,p["key"],len(p["placed"])//2,p["sha256"],"open",[f["offset"] for f in p["fields"] if f["to"] is None])
-    Path(sys.argv[2]).write_text(json.dumps(result,indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
