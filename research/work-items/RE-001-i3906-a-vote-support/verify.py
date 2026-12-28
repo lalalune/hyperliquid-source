@@ -53,7 +53,7 @@ def check_helpers(node):
     for pc, folder, name in [(DQ, "foundation-vecdeque-insert-variants", "windows.json"),
                              (BT, "alt-vote-maps", "records.json")]:
         packet = HERE.parent / ("RE-001-node115-" + folder)
-        row, = [r for r in json.loads((packet / name).read_text())["records"] if r["start"] == pc]
+        row, = [r for r in json.loads((packet / name).read_text(encoding="utf-8"))["records"] if r["start"] == pc]
         start = row["source_offset"]
         code = (packet / "bodies.bin").read_bytes()[start:start + row["end"] - pc]
         check(digest(code) == row["source_body_sha256"], "helper excerpt")
@@ -91,11 +91,11 @@ def build():
         for file in ("Cargo.lock", "Cargo.toml", "main.rs"):
             shutil.copy(HERE / file, cwd)
         shutil.copy(shared.BASE / "vote_support.rs", cwd)
-        key = (HERE.parent / "RE-001-node115-alt-vote-ordering/src/action.rs").read_text()
-        (cwd / "action.rs").write_text(key.replace("crate::l1_map::L1Map", "crate::ordered::L1Map"))
+        key = (HERE.parent / "RE-001-node115-alt-vote-ordering/src/action.rs").read_text(encoding="utf-8")
+        (cwd / "action.rs").write_text(key.replace("crate::l1_map::L1Map", "crate::ordered::L1Map"), encoding="utf-8")
         source = shared.project().replace("    pub fn or_default(", "    #[inline(never)]\n    pub fn or_default(")
         (cwd / shared.PATH).parent.mkdir(parents=True)
-        (cwd / shared.PATH).write_text(source)
+        (cwd / shared.PATH).write_text(source, encoding="utf-8")
         target = "x86_64-unknown-linux-gnu"
         out = work / "foundation-a-vote-target"
         subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
