@@ -78,8 +78,8 @@ def main():
         words = expected[name].split("|")[2].split()
         kinds["panic" if words[0] == "panic" else "with orders" if words[1] != "0" else "without orders"] += 1
     if "--write" in sys.argv:
-        VECTORS.write_text("\n".join(expected.values()) + "\n")
-    check(VECTORS.read_text().splitlines() == list(expected.values()), "%d calls equal vectors.txt: %s" % (len(todo), dict(sorted(kinds.items()))))
+        VECTORS.write_text("\n".join(expected.values()) + "\n", encoding="utf-8")
+    check(VECTORS.read_text(encoding="utf-8").splitlines() == list(expected.values()), "%d calls equal vectors.txt: %s" % (len(todo), dict(sorted(kinds.items()))))
     if "--twins" in sys.argv:
         for copy in COPIES:
             twin = Market(image, None, copy)
