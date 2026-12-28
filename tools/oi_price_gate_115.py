@@ -416,6 +416,10 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xd9 and not opsize and not rep and not repne
+            and window[pos] == 0xeb):
+        pos += 1
+        return finish("fldpi", w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1243,6 +1247,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fldpi":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            stack.append(math.pi)
         else:
             self.step_vector(row, op)
         return row.next
