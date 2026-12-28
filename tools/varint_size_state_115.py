@@ -72,6 +72,7 @@ def evaluate(image,which,value,count,flag=0):
  if any(type(v) is not int for v in (which,value,count,flag)) or not 0<=which<len(SITES):raise ValueError('domain')
  a,b,width,abi=SITES[which]
  if not 0<=value<1<<width or not 0<=count<=cpu.U64 or not 0<=flag<=255:raise ValueError('domain')
+ if flag and abi!='direct-rcx':raise ValueError('domain: flag is only read on the direct-rcx site')
  m=Machine(image);m.counter=RECORD+0x10 if abi=='inline' else COUNTER
  m.set_reg(cpu.RAX,0x1234);m.set_reg(cpu.RSP,cpu.STACK+128);m.set_reg(cpu.RDI,OUT)
  put(m,m.counter,count);put(m,OUT,0x55);put(m,cpu.STACK+128,cpu.RETURN_MARK)
