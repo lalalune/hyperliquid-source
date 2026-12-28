@@ -5,6 +5,17 @@ The selected offsets and byte patterns are static analysis witnesses, not a
 full x86 decoder or an execution model. This collector executes no target
 code and calls no external program.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import csv
@@ -482,7 +493,7 @@ class Image:
         self.fdes = sorted(fdes, key=lambda x: (x['start'], x['end'], x['fde']))
         self.starts = [f['start'] for f in self.fdes]
         require(len(self.starts) == len(set(self.starts)), 'duplicate FDE start')
-        self.index = {e['start']: e for e in entries}
+        self.index = strict_dict_comp(((e['start']), (e)) for e in (entries))
         require(len(self.index) == len(entries), 'duplicate unwind index start')
         self._relocs = None
 
