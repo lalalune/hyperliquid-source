@@ -44,7 +44,7 @@ def build(toolchain, out, cache):
     # Use only freshly unpacked archive contents, even when a local source cache exists.
     vendor = out / "vendor"
     vendor.mkdir()
-    for item in tomllib.loads((MANIFEST / "Cargo.lock").read_text())["package"]:
+    for item in tomllib.loads((MANIFEST / "Cargo.lock").read_text(encoding="utf-8"))["package"]:
         if "checksum" not in item:
             continue
         folder = item["name"] + "-" + item["version"]
@@ -58,7 +58,7 @@ def build(toolchain, out, cache):
         hashes = {str(path.relative_to(directory)): digest(path.read_bytes())
                   for path in directory.rglob("*") if path.is_file()}
         (directory / ".cargo-checksum.json").write_text(json.dumps(
-            dict(package=item["checksum"], files=hashes)))
+            dict(package=item["checksum"], files=hashes)), encoding="utf-8")
     env = os.environ.copy()
     env.update({name.upper(): str(toolchain / name) for name in ("ar", "ranlib")})
     env["CC"] = str(toolchain / "gcc")
