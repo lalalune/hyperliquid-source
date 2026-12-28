@@ -12,6 +12,17 @@ specification. Conditions are then flipped on the bytes to show that the compari
 is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -2155,7 +2166,7 @@ def spec_next(case, variant=""):
         words[1] = (at + LIST_STRIDE) & MASK[8]
         return dict(rax=at, rdx=(at + 0x10) & MASK[8], words=words)
     front_node, height, idx, back_node, back_idx = words[1], words[2], words[3], words[4], words[6]
-    by_addr = dict((n.addr, n) for n in case.nodes)
+    by_addr = strict_dict(((n.addr, n) for n in case.nodes))
     if front_node == 0:
         if back_node != 0:
             return dict(stop=("panic", PANIC_NO_FRONT_NODE))
