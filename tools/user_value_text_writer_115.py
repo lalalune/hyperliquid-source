@@ -286,6 +286,35 @@ def bind(data):
 
 
 def render(result):
+    # bind() evidence is exact dict/list/str/int/bool/None text.
+    # Without a gate json.dumps emitted a lone surrogate as an
+    # invalid JSON escape, NaN as bare NaN, tuple as array and
+    # int keys as strings, as if fabricated values were evidence.
+    def check(value, active=()):
+        if type(value) is str:
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("render requires exact UTF-8 evidence") from None
+            return
+        if type(value) in (int, bool, type(None)):
+            return
+        if type(value) in (list, dict):
+            if id(value) in active:
+                raise ValueError("render requires exact UTF-8 evidence")
+            active = active + (id(value),)
+            items = value.items() if type(value) is dict else enumerate(value)
+            for key, item in items:
+                if type(value) is dict:
+                    if type(key) is not str:
+                        raise ValueError("render requires exact UTF-8 evidence")
+                    check(key, active)
+                check(item, active)
+            return
+        raise ValueError("render requires exact UTF-8 evidence")
+    if type(result) is not dict:
+        raise ValueError("render requires an exact dict result")
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
