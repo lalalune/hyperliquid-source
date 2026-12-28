@@ -120,6 +120,23 @@ MSG_OPTION_NOT_CHANGEABLE = "Option not changeable: "
 MASK64 = (1 << 64) - 1
 
 
+def _exact_str(value, name):
+    # A std::string operand read exactly: a str subclass can lie
+    # through strip/find/compare, and a non-string must not choose
+    # an arm by comparing unequal to everything.
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _exact_holder(value, name):
+    # The one-element out-slot list: a tuple/str/dict spelling
+    # cannot receive the store the native out-parameter makes.
+    if type(value) is not list or not value:
+        raise ValueError("%s must be an exact one-element list" % name)
+    return value
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
@@ -575,6 +592,7 @@ def trim(text):
     """0x61d11f0: copy ``text`` with leading and trailing
     isspace() removed. Both scans stop where they meet, so
     all-whitespace text keeps its last character."""
+    text = _exact_str(text, "text")
     return text.strip(" \t\n\v\f\r") or text[-1:]
 
 
@@ -585,6 +603,10 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    text = _exact_str(text, "text")
+    if type(start) is not int:
+        raise ValueError("start must be an exact integer")
+    _exact_holder(cursor_out, "cursor_out")
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.
@@ -677,6 +699,9 @@ def parse_options(name, ctx_map):
 def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
     """0x609a410: normalize ``name`` into the out-string.
     Returns (status, out_string)."""
+    name = _exact_str(name, "name")
+    fallback = _exact_str(fallback, "fallback")
+    default_name = _exact_str(default_name, "default_name")
     if not name or name == default_name:
         return Status.ok(), fallback
     if "=" not in name:
@@ -705,7 +730,10 @@ def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
 def value_byte03(value):
     """The byte at value+0x03: the top byte of the +0x00 u32,
     which gates find_e70's slot-0x28 call."""
-    return (value.code >> 24) & 0xFF
+    code = getattr(value, "code", None)
+    if type(code) is not int:
+        raise ValueError("value code must be an exact integer")
+    return ((code & 0xFFFFFFFF) >> 24) & 0xFF
 
 
 class TableNode:
@@ -829,6 +857,8 @@ def ends_with(haystack, suffix):
     """0x61d1390: 1 when the suffix fits and the haystack's
     last len(suffix) bytes equal it, else 0. An empty suffix
     returns 1."""
+    haystack = _exact_str(haystack, "haystack")
+    suffix = _exact_str(suffix, "suffix")
     if len(suffix) > len(haystack):
         return 0
     if not suffix:
@@ -841,6 +871,8 @@ def str_compare(a, b):
     shorter length, else the signed length difference
     (clamped to the int32 range, as the 0x7fffffff tail
     comparison does)."""
+    a = _exact_str(a, "a")
+    b = _exact_str(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         d = ord(a[i]) - ord(b[i])
@@ -859,6 +891,8 @@ def move_assign(dst_holder, src):
     is a one-element list receiving the moved value; the
     source is reset to empty by the caller when it models
     the source string object."""
+    _exact_holder(dst_holder, "dst_holder")
+    src = _exact_str(src, "src")
     dst_holder[0] = src
     return src
 
@@ -870,6 +904,7 @@ def hash_name_find(key, table):
     stored hash, then the name length, then memcmp. A node
     whose hash falls in a different bucket ends the walk.
     Returns the matched node or None."""
+    key = _exact_str(key, "key")
     h = hash_bytes(key)
     bucket = h % table.bucket_count
     for node in table._bucket_nodes(bucket):
@@ -886,6 +921,7 @@ def hash_name_find(key, table):
 def _lookup_walk(key, table):
     """One name search in ``table``: the linear walk while
     the count is <= 20, else the hash-bucket find."""
+    key = _exact_str(key, "key")
     if table.count <= LINEAR_WALK_LIMIT:
         for node in table.nodes:
             if len(node.name) == len(key) and node.name == key:
