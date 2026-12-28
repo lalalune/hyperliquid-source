@@ -402,7 +402,7 @@ impl Exchange {
         snapshots: &SnapshotStore,
         caller: Address,
         action: &GlobalVote<'_>,
-        token_name: impl FnOnce(usize) -> &'a [u8],
+        token_name: impl FnMut(usize) -> &'a [u8],
     ) -> Result<bool, GlobalActionError> {
         if !self
             .select_global(chain, snapshots, caller, action)
@@ -425,12 +425,13 @@ impl Exchange {
 
     /// Apply an already selected action at 0x28cd7a0. The spot metadata
     /// projection stores decimals only. Supply the name from the same row
-    /// (+0x38/+0x40) on demand. The cc action uses the current block clock.
+    /// (+0x38/+0x40) on demand. ggg scans names from row zero for each
+    /// requested token. The cc action uses the current block clock.
     pub fn apply_global<'a>(
         &mut self,
         chain: u8,
         action: &GlobalVote<'_>,
-        token_name: impl FnOnce(usize) -> &'a [u8],
+        mut token_name: impl FnMut(usize) -> &'a [u8],
     ) -> Result<(), GlobalActionError> {
         use GlobalVote as V;
         let settings = &mut self.global_settings;
@@ -521,6 +522,7 @@ impl Exchange {
             V::AA(v) => settings.hip3_no_cross = v,
             V::CC(v) => settings.dex_abstraction_enabled = v,
             V::KK(v) => self.outcome.flagged = v,
+            V::ggg(ref rows) => self.apply_oracle_links(rows, token_name)?,
             V::iii(ref rows) => {
                 let main = self.main_for_vote()?;
                 oracle_map::apply(&main.perp_meta, &mut main.prices.pmpo, rows)?;

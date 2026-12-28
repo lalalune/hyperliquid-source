@@ -7,7 +7,7 @@ use GlobalActionError::Unsupported;
 impl Exchange {
     // The token's stored list determines priority, even when a different
     // ordering of the same pairs appears in the universe.
-    fn vote_spot_pairs(&self, token: Token) -> Result<&[SpotAsset], GlobalActionError> {
+    pub(super) fn vote_spot_pairs(&self, token: Token) -> Result<&[SpotAsset], GlobalActionError> {
         if token.0 >= self.spot_meta.tokens.len() as u64 {
             return Err(Unsupported);
         }
@@ -18,7 +18,7 @@ impl Exchange {
             .map_or(&[], Vec::as_slice))
     }
 
-    fn direct_quote_pair(
+    pub(super) fn direct_quote_pair(
         &self,
         pairs: &[SpotAsset],
     ) -> Result<Option<SpotAsset>, GlobalActionError> {

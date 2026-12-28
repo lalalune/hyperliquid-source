@@ -27,13 +27,15 @@ use clearinghouse::{
 use dex_registry::{registry::Pdi, schema::DexMetadata};
 use node115_assets::{
     price_list_retain::{CapContext, Price, Sizes},
-    PerpAsset, Px,
+    PerpAsset, Px, SpotAsset,
 };
 use std::{collections::BTreeMap, time::Duration};
 
 /// What the clearinghouse keeps of its prices besides the prices themselves.
 #[derive(Clone, Debug, Default)]
 pub struct PerpPriceState {
+    /// Oracle +0x110. Vote ggg links a perp to a spot pair.
+    pub psro: BTreeMap<PerpAsset, SpotAsset>,
     /// Oracle +0x130 and +0x150 in the main clearinghouse. These are the
     /// serialized field names. The iii and ppp votes store nonzero prices.
     pub pmpo: BTreeMap<PerpAsset, Px>,
