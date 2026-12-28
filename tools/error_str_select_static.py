@@ -21,6 +21,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-error-str-select'
@@ -129,28 +154,28 @@ def analyze(data):
         got = read(data, va, n)[1]
         if got.hex() != owner[f'{kind}_bytes_hex']:
             raise ValueError(f'error-str-select {kind} bytes changed')
-        raw[kind] = {'va': hex(va), 'bytes_hex': got.hex()}
+        raw[kind] = {'va': _hex_strict(va), 'bytes_hex': got.hex()}
 
     # 7. The branchless length/pointer relation, enumerated for the boolean domain.
     examples = []
     for disc in (0, 1):
         pointer, length = model(spec, disc)
-        examples.append({'discriminant': disc, 'data_pointer': hex(pointer),
+        examples.append({'discriminant': disc, 'data_pointer': _hex_strict(pointer),
                          'length': length, 'text': strings[str(pointer)]})
-    if examples[0] != {'discriminant': 0, 'data_pointer': hex(p['zero_pointer']),
+    if examples[0] != {'discriminant': 0, 'data_pointer': _hex_strict(p['zero_pointer']),
                        'length': 17, 'text': 'invalid character'}:
         raise ValueError('error-str-select discriminant-0 relation changed')
-    if examples[1] != {'discriminant': 1, 'data_pointer': hex(p['nonzero_pointer']),
+    if examples[1] != {'discriminant': 1, 'data_pointer': _hex_strict(p['nonzero_pointer']),
                        'length': 14, 'text': 'invalid length'}:
         raise ValueError('error-str-select discriminant-1 relation changed')
 
     return {
         'target_sha256': SHA,
         'spec_sha256': SPEC_SHA,
-        'owner': {'start': hex(a), 'end': hex(b), 'bytes': b - a,
-                  'instructions': owner['instructions'], 'file_offset': hex(off),
+        'owner': {'start': _hex_strict(a), 'end': _hex_strict(b), 'bytes': b - a,
+                  'instructions': owner['instructions'], 'file_offset': _hex_strict(off),
                   'body_sha256': owner['body_sha256'], 'frames': raw},
-        'vtable_slot': hex(slot['address']),
+        'vtable_slot': _hex_strict(slot['address']),
         'relation': 'data = (b==0)? &"invalid character" : &"invalid length"; len = 3*(b^1)+14',
         'examples': examples,
         'captured_code_executed': False,
