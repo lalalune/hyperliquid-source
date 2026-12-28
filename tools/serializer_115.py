@@ -303,6 +303,10 @@ def hex_encode(data, uppercase_flag):
     """
     if type(data) is not bytes or type(uppercase_flag) is not int:
         raise ValueError('exact bytes data and exact int flag required')
+    if uppercase_flag not in (0, 1):
+        # Truthiness let 2/-1 spell the flag-1 hex arm, a
+        # flag value the helper never defines.
+        raise ValueError('hex flag must be 0 or 1')
     if not uppercase_flag:
         return data
     out = bytearray()
