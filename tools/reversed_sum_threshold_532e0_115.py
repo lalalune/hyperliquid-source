@@ -146,9 +146,12 @@ def evaluate_range(elements):
     """The sum/threshold decision over an already-ordered range."""
     elements = _elements(elements, "elements")
     total = sum_second_fields(elements)
-    if total <= THRESHOLD:
+    # Pinned 0x7fff/8, not the mutable THRESHOLD/SHIFT
+    # globals: rebinding THRESHOLD to 0 let a sum of 256
+    # pass a threshold it is far below.
+    if total <= 0x7FFF:
         return False
-    return (total >> SHIFT) >= len(elements)
+    return (total >> 8) >= len(elements)
 
 
 def check(holder, global_pair=()):
