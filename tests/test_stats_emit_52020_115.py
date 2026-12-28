@@ -23,6 +23,12 @@ def check(name, condition):
     CHECKS.append(name)
 
 
+def _deleted(field):
+    temp = TempString("heap-ptr", 7, False)
+    del temp.__dict__[field]
+    return temp
+
+
 def run(obj, produce, emit):
     events = []
     result = stats_emit(obj, produce, emit, events)
@@ -344,6 +350,23 @@ def main():
                   % (bad,), True)
         check("Decimal/Fraction temp pointer refuses before emit: %r"
               % (bad,), calls == [] and events == [])
+    # Missing/deleted fields refuse as ValueError, not raw
+    # KeyError/AttributeError.
+    for name, make_obj, make_produce in [
+        ("missing ptr_0x548 slot",
+         lambda: {"field_0x360": "sink"}, produce),
+        ("deleted temp pointer", lambda: dict(good_obj),
+         lambda slot, field: _deleted("pointer")),
+        ("deleted temp capacity", lambda: dict(good_obj),
+         lambda slot, field: _deleted("capacity")),
+    ]:
+        calls.clear()
+        events = []
+        try:
+            stats_emit(make_obj(), make_produce, emit, events)
+            check("%s accepted" % name, False)
+        except ValueError:
+            check("%s refused as ValueError" % name, True)
     print("%d checks pass" % len(CHECKS))
 
 
