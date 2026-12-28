@@ -225,7 +225,12 @@ The [registration retry](research/work-items/RE-002-i11364-unwind-sweep-foundati
 and its two name helpers match all three unwind records. The second insertion
 releases the mutex and frees the suffixed name on unwind.
 
-Across the full list, 5,017 unwind records match exactly and 230 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [book user map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/)
+at `0x5970100` and `0x597dba0` belong to Spot and Perp respectively.
+The market diagnostics and both decode paths distinguish the copies.
+Both unwind records match. Several called helpers still differ.
+
+Across the full list, 5,019 unwind records match exactly and 228 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
