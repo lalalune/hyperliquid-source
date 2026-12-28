@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 
 def validate(native_file, rust_file):
     requests = generate()
-    native = native_file.read_text().splitlines()
+    native = native_file.read_text(encoding="utf-8").splitlines()
     assert native[0] == f"# bytewise leveldb.BytewiseComparator max {MAX}"
     for line,applied in zip(native[1:5], [0,42,MAX,OFF], strict=True):
         seq = 0 if applied==OFF else applied
@@ -21,7 +21,7 @@ def validate(native_file, rust_file):
         label,*fields = line.split()
         assert label not in actual
         actual[label] = fields
-    rust = rust_file.read_text().splitlines()
+    rust = rust_file.read_text(encoding="utf-8").splitlines()
     assert len(rust) == len(requests)
     counters = Counter()
     for (name,(request,want,native_want)),observed in zip(requests.items(),rust,strict=True):
@@ -59,7 +59,7 @@ def validate(native_file, rust_file):
     assert not actual
     assert counters == Counter(I=93,O=30,R=39,corruption=16,opened=107,restrict=4)
     # The two original mislabeled requests are now explicit controls.
-    original = dict(s.split(" ",1) for s in (HERE/"initial.log").read_text().splitlines())
+    original = dict(s.split(" ",1) for s in (HERE/"initial.log").read_text(encoding="utf-8").splitlines())
     revised = dict(s.split(" ",1) for s in rust)
     assert len(original)==160
     assert original.pop("limit")==revised.pop("tiny-limit")
