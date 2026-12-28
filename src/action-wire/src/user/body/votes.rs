@@ -5,7 +5,7 @@ use super::{ContainerMode, Head, Pack, DEPTH};
 use crate::user::{
     named::{Decode, Reader},
     nested::{
-        global::{GlobalVote as Vote, ScalarKey, Setting, UpperBb, UpperTt},
+        global::{GlobalVote as Vote, PpG, ScalarKey, Setting, UpperBb, UpperPp, UpperTt},
         outcome::{OutcomeOperation as Operation, ValidatorL1Vote},
     },
     VoteGlobalSelector,
@@ -36,6 +36,14 @@ pub(super) fn read<'a>(bytes: &'a [u8], r: &mut Reader<'a>) -> Option<Vote<'a>> 
         _ => Vote::decode(bytes)?,
     };
     match &mut vote {
+        // These slots can contain zero in synthetic native writer inputs.
+        // 0x38d96c0 refuses zero before either writer sees the vote.
+        Vote::o(0) | Vote::bb(0) | Vote::jj(0) | Vote::ooo(0) => return None,
+        Vote::g(table) if table.margin_tiers.iter().any(|t| t.max_leverage == 0) => return None,
+        Vote::J(request) if request.margin_table_id == 0 => return None,
+        Vote::gg(v) if v.s == 0 => return None,
+        Vote::tt(v) if v.r == 0 => return None,
+        Vote::PP(UpperPp::G(PpG::E(v))) if v.n == 0 => return None,
         Vote::c(v) => unique(v)?,
         Vote::h(v) => {
             if v.iter().any(|(_, n)| *n == 0) {
