@@ -282,8 +282,9 @@ def analyze(data):
     md.detail = True
 
     slot_entries = [r for r in rels if r['offset'] == SLOT]
-    assert len(slot_entries) == 1 and slot_entries[0]['type'] == 8 \
-        and slot_entries[0]['addend'] == CALLER
+    if not (len(slot_entries) == 1 and slot_entries[0]['type'] == 8 \
+        and slot_entries[0]['addend'] == CALLER):
+        raise AssertionError
 
     census = {}
     verified = {}
@@ -295,8 +296,9 @@ def analyze(data):
         verified[name] = verify_candidates(data, exec_secs, cands,
                                            target, md)
     slot_hits = verified['slot']
-    assert all(h['mnemonic'] == 'call' and h['form'] == 'ripmem'
-               for h in slot_hits)
+    if not (all(h['mnemonic'] == 'call' and h['form'] == 'ripmem'
+               for h in slot_hits)):
+        raise AssertionError
 
     abs_refs = absolute_disp_refs(data, secs, (SLOT, CALLER), md)
     copies = stored_copies(data, rela_sec, (SLOT, CALLER))
