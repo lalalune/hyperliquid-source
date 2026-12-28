@@ -335,13 +335,13 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
         raise ValueError('Parsed unwind count differs from retained inventory')
     prefix.parent.mkdir(parents=True, exist_ok=True)
     with tsv.open('w', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'fde_va', 'cie_va', 'lsda_va', 'unwind_index'])
         for f in ordered:
             writer.writerow([hex(f['start']), hex(f['end']), f['end'] - f['start'], f['section'], hex(f['fde']),
                              hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']), f.get('index', '')])
     with gaps_path.open('w', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'int3_only'])
         for g in gaps:
             writer.writerow([hex(g['start']), hex(g['end']), g['end'] - g['start'], g['section'], str(g['int3_only']).lower()])
