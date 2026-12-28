@@ -430,7 +430,7 @@ def marker_count(data, secs, relocs):
     length = struct.unpack_from('<Q', raw, 8)[0]
     _, content, _ = span(data, secs, ptr, length)
     prefix = b'variant index 0 <= i < '
-    if not content.startswith(prefix) or not content[len(prefix):].isdigit():
+    if not content.startswith(prefix) or not (content[len(prefix):].isascii() and content[len(prefix):].isdigit()):
         raise ValueError('unexpected bound diagnostic')
     return int(content[len(prefix):]), ptr, content.decode('ascii')
 
@@ -745,7 +745,7 @@ def compare_94(data, names):
     length=struct.unpack_from('<Q',descriptor,8)[0]
     _,marker,_=span(data,secs,marker_va,length)
     prefix=b'variant index 0 <= i < '
-    if not marker.startswith(prefix) or not marker[len(prefix):].isdigit():
+    if not marker.startswith(prefix) or not (marker[len(prefix):].isascii() and marker[len(prefix):].isdigit()):
         raise ValueError('historical bound diagnostic changed')
     count=int(marker[len(prefix):])
     old=[pair(data,secs,relocs,0x5668288+i*16)['text'] for i in range(count)]
