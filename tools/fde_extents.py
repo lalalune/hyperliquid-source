@@ -326,6 +326,25 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     summary_path = prefix.with_name(prefix.name + '.json')
     if binary.resolve() in (tsv.resolve(), gaps_path.resolve(), summary_path.resolve()):
         raise ValueError('FDE output would overwrite the binary')
+    # resolve() compares spellings, not files: a hardlink alias of the
+    # binary at an output name resolves to a different path yet is the
+    # same inode, so writing that output overwrote the binary the check
+    # above exists to protect (elf_index.generate refuses the same
+    # alias). Outputs hardlinked to each other likewise let a later
+    # payload overwrite an earlier one. Compare (st_dev, st_ino) for
+    # outputs that already exist.
+    def _same_file(left, right):
+        try:
+            a, b = left.stat(), right.stat()
+        except OSError:
+            return False
+        return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+    outputs = (tsv, gaps_path, summary_path)
+    if any(_same_file(binary, output) for output in outputs):
+        raise ValueError('FDE output would overwrite the binary')
+    if any(_same_file(a, b) for i, a in enumerate(outputs)
+           for b in outputs[i + 1:]):
+        raise ValueError('FDE outputs alias each other')
     data = binary.read_bytes()
     if expected_artifact is not None and (len(data) != expected_artifact['size']
             or hashlib.sha256(data).hexdigest() != expected_artifact['sha256']):
