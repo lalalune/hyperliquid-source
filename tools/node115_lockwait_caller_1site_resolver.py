@@ -7,6 +7,61 @@ import re
 import struct
 import subprocess
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver"
 START = 0x63A4CF0
@@ -149,7 +204,7 @@ def strict_lines(text):
     out = []
     prev = None
     for line in text.splitlines():
-        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+        if not _strip_strict(line) or _OBJDUMP_BANNER_RE.match(line) \
                 or _OBJDUMP_CONT_RE.match(line):
             continue
         if not STRICT_RE.match(line):
@@ -166,7 +221,7 @@ def strict_lines(text):
 
 
 def addr_of(line):
-    return int(line.split(":", 1)[0].strip(), 16)
+    return int(_strip_strict(line.split(":", 1)[0]), 16)
 
 
 def mnemonic_of(line):
@@ -180,7 +235,7 @@ def operands_of(line):
     parts = line.split("\t")
     if len(parts) < 3:
         return ""
-    text = parts[2].strip()
+    text = _strip_strict(parts[2])
     toks = text.split(None, 1)
     return toks[1] if len(toks) > 1 else ""
 
@@ -224,8 +279,8 @@ def dst_reg(line):
     if not ops:
         return None
     # Strip any objdump comment ("# ...").
-    ops = ops.split("#")[0].strip()
-    parts = [p.strip() for p in ops.split(",")]
+    ops = _strip_strict(ops.split("#")[0])
+    parts = [_strip_strict(p) for p in ops.split(",")]
     if not parts:
         return None
     last = parts[-1]
@@ -1455,9 +1510,9 @@ def main():
     # MANIFEST: exactly 5 entries, packet files only, sha256 matches.
     man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
     ok = True
-    for line in man.strip().splitlines():
+    for line in _strip_strict(man).splitlines():
         h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+        name = _strip_strict(name).lstrip("*")
         if name == "MANIFEST.sha256":
             ok = False
             break
@@ -1465,8 +1520,8 @@ def main():
             ok = False
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST entries 5", len(_strip_strict(man).splitlines()) == 5,
+          str(len(_strip_strict(man).splitlines())))
     check("MANIFEST has no tools/tests entries",
           not any("tools/" in l or "tests/" in l
                   for l in man.splitlines()))
@@ -1474,8 +1529,8 @@ def main():
                     "lockwait_caller_1site_resolver.hex",
                     "lockwait_caller_1site_resolver.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
-          {l.split(None, 1)[1].strip().lstrip("*")
-           for l in man.strip().splitlines()} == expect_names)
+          {_strip_strict(l.split(None, 1)[1]).lstrip("*")
+           for l in _strip_strict(man).splitlines()} == expect_names)
 
     # EVIDENCE + README presence.
     check("EVIDENCE.md present",
