@@ -1096,6 +1096,7 @@ def initial(c):
     put(R["interp"], I_STACK_LEN, 8, c["n"])
     for f, v in ((I_GAS, c["gas"]), (I_RESERVE, c["reserve"]), (I_RESERVED, c["reserved"]), (I_REFUND, c["refund"])):
         put(R["interp"], f, 8, v)
+    if len(c['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     R["interp"][I_ADDR:I_ADDR + 20] = c["addr"]
     R["interp"][I_STATIC], R["interp"][I_SPEC] = c["static"], c["spec"]
     put(R["host"], H_PARAMS, 8, BASES["params"])
