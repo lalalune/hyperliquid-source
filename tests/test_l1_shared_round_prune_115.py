@@ -60,6 +60,8 @@ class RoundPrune(unittest.TestCase):
         self.assertEqual(row["source"]["body_sha256"], self.doc["placed_sha256"])
         self.assertEqual(row["target_body_sha256"], self.doc["placed_sha256"])
         self.assertNotIn("relocations", row)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3914-round-prune-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.py', 'candidate.json', 'placed.bin', 'prune.bin', 'records.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(sha256((PKT / name).read_bytes()).hexdigest(), digest)
