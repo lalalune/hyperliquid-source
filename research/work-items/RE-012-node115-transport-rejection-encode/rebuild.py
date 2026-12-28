@@ -92,13 +92,13 @@ def replay(directory=None, write=False):
     if directory:
         source, obj = capture(directory)
     else:
-        source, obj = bytes.fromhex(code.read_text()), json.loads(record.read_text())["object"]
+        source, obj = bytes.fromhex(code.read_text(encoding="utf-8")), json.loads(record.read_text(encoding="utf-8"))["object"]
     result = measure(image(), source, obj)
     if write:
         require(directory is not None, "writing requires a rebuild")
-        record.write_text(json.dumps(result, indent=2) + "\n")
-        code.write_text(source.hex() + "\n")
-    require(result == json.loads(record.read_text()) and source == bytes.fromhex(code.read_text()),
+        record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        code.write_text(source.hex() + "\n", encoding="utf-8")
+    require(result == json.loads(record.read_text(encoding="utf-8")) and source == bytes.fromhex(code.read_text(encoding="utf-8")),
             "replay drift")
     return result
 
