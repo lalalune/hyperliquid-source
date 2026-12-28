@@ -653,7 +653,15 @@ def format_cell(value):
     if value is None:
         return ''
     if isinstance(value, int):
+        if not 0 <= value < (1 << 64):
+            raise ValueError('format_cell int must be a qword value')
         return hex(value)
+    if any(ch in value for ch in '\t\r\n'):
+        raise ValueError('format_cell text contains a TSV delimiter')
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('format_cell text must be UTF-8') from None
     return value
 
 
