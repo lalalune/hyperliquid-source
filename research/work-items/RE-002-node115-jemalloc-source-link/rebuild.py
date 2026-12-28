@@ -63,7 +63,7 @@ def probe(directory, tmp):
         subprocess.run([linker, "-flavor", "gnu", "-pie", "-e", "_rjem_" + symbols[0], "--gc-sections",
                         "--unresolved-symbols=ignore-all", *["-u_rjem_" + n for n in symbols[1:]], archive,
                         "-Map=" + str(layout), "-o", result], check=True)
-        return ELFFile(io.BytesIO(result.read_bytes())), layout.read_text().splitlines()
+        return ELFFile(io.BytesIO(result.read_bytes())), layout.read_text(encoding="utf-8").splitlines()
 
     _, negative = link([s for s in ROOTS if s != "rallocx"])
     require(sum(":(.text." in line for line in negative) == 1164, "omit rallocx control")
