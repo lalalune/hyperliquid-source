@@ -103,7 +103,9 @@ def lookup(map_addr: int, key: str):
     if type(key) is not str:
         raise ValueError("key must be an exact string")
     entry = MAPS.get(_map_addr(map_addr))
-    if entry is None or entry["key"] != key:
+    if entry is None:
+        raise KeyError("unknown map address")
+    if entry["key"] != key:
         return None
     # Hand out a copy: returning the stored dict let any caller
     # rewrite the pinned .bss map contents (key/pack/flags/sites)
