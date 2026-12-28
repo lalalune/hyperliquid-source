@@ -1049,6 +1049,7 @@ def rate_run(image, x, mult):
 def rowget_spec(length, base, idx, mut=()):
     if type(length) is not int or type(base) is not int or type(idx) is not int or type(mut) is not tuple:
         raise ValueError("rowget spec requires exact int length/base/idx and tuple mut")
+    length &= U64; idx &= U64
     if idx > length if "idx_gt" in mut else idx >= length:
         return "panic_row"
     return (base + idx * (0x511 if "stride" in mut else ROW_STRIDE)) & U64
