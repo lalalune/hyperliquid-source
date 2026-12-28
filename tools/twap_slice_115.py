@@ -202,6 +202,30 @@ def to_float(bits):
 def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
+def sse_arith(op, a, b):
+    """Scalar double add/sub/mul/div on raw bits with the x86 NaN rules:
+    the first NaN operand wins and is quieted, a freshly created NaN is
+    the indefinite value 0xfff8000000000000.  Going through Python floats
+    instead returns the second NaN operand when both are NaN."""
+    for bits in (a, b):
+        if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | (1 << 51)
+    x, y = to_float(a), to_float(b)
+    if op == "add":
+        r = x + y
+    elif op == "sub":
+        r = x - y
+    elif op == "mul":
+        r = x * y
+    elif y == 0:
+        if x == 0:
+            return 0xFFF8000000000000
+        r = math.copysign(math.inf, math.copysign(1.0, x) * math.copysign(1.0, y))
+    else:
+        r = x / y
+    return 0xFFF8000000000000 if r != r else to_bits(r)
+
+
 
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at")
@@ -1372,20 +1396,12 @@ class Machine:
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            if op == "addsd":
-                result = left + right
-            elif op == "subsd":
-                result = left - right
-            elif op == "mulsd":
-                result = left * right
-            elif op == "divsd":
-                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
-            elif op == "minsd":
-                result = left if left < right else right
+            if op in ("minsd", "maxsd"):
+                left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+                result = left if (left < right if op == "minsd" else left > right) else right
+                self.set_low(row.a[1], to_bits(result))
             else:
-                result = left if left > right else right
-            self.set_low(row.a[1], to_bits(result))
+                self.set_low(row.a[1], sse_arith(op[:3], self.low(row.a), self.low(row.b)))
         elif op in ("addss", "subss", "mulss", "divss", "minss", "maxss"):
             # Scalar single precision: only the low dword of the
             # destination changes; bits 127:32 are preserved.
