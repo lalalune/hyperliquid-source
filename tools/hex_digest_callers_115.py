@@ -33,6 +33,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, TARGET, SHA256, read_va, fixed, relative_relocations, text, direct_calls
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-hex-digest-callers-115'
 SLOT, ENCODER, TABLE = 0x64e4d08, 0x2eabb50, 0x455d40
@@ -223,7 +248,7 @@ def bind(data, fdes):
     for (cap, length), sites in sorted(shapes.items(), key=lambda kv: -len(kv[1])):
         table['%d_bytes' % length] = {
             'capacity': cap, 'output_chars': cap - 2, 'trim': 0, 'sites': len(sites),
-            'functions': len({fn(v) for v in sites}), 'first_sites': [hex(v) for v in sites[:5]],
+            'functions': len({fn(v) for v in sites}), 'first_sites': [_hex_strict(v) for v in sites[:5]],
             'functions_loading_tag_strings': string_ties(data, fdes, {fn(v) for v in sites}),
         }
     return {
@@ -232,7 +257,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'encoder': {
-            'fn': hex(ENCODER), 'slot': hex(SLOT), 'table': hex(TABLE),
+            'fn': _hex_strict(ENCODER), 'slot': _hex_strict(SLOT), 'table': _hex_strict(TABLE),
             'arguments': 'rdi out, rsi capacity, rdx bytes, rcx length, r8b trim',
             'requires': 'capacity > 2*length + 1', 'prefix': '0x',
             'trim': 'skip the first byte high digit when it is 0 and r8b is set',
@@ -242,10 +267,10 @@ def bind(data, fdes):
             'fixed_shape_sites': sum(len(v) for v in shapes.values()), 'other_sites': len(other),
         },
         'fixed_shapes': table,
-        'leaf_sites_in_32_byte_shape': [hex(v) for v in LEAF_SITES],
-        'other_sites': [{'site': hex(v), 'function': hex(fn(v)),
+        'leaf_sites_in_32_byte_shape': [_hex_strict(v) for v in LEAF_SITES],
+        'other_sites': [{'site': _hex_strict(v), 'function': _hex_strict(fn(v)),
                          'trim': 'set earlier' if t is None else t} for v, t in other],
-        'slot_loads': [hex(v) for v in loads],
+        'slot_loads': [_hex_strict(v) for v in loads],
         'gates_changed': False,
     }
 
