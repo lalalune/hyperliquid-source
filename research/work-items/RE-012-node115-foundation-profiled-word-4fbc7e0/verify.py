@@ -204,7 +204,7 @@ def main():
     else:
         body = (PACKET / BODY).read_bytes()
         record = build(target_data, body)
-        old = json.loads((PACKET / "records.json").read_text())["records"][0]
+        old = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))["records"][0]
         record["operand_pairs"] = old["operand_pairs"]
         record["model_lsda_equal"] = old["model_lsda_equal"]
         require(sorted(record["operand_pairs"]) == sorted(set(record["target_destinations"])), "pair keys")
@@ -213,8 +213,8 @@ def main():
     text = json.dumps(doc, indent=1) + chr(10)
     if args.write:
         (PACKET / BODY).write_bytes(body)
-        (PACKET / "records.json").write_text(text)
-    require((PACKET / "records.json").read_text() == text, "records.json differs")
+        (PACKET / "records.json").write_text(text, encoding="utf-8")
+    require((PACKET / "records.json").read_text(encoding="utf-8") == text, "records.json differs")
     print(json.dumps({"bytes": record["bytes"], "relocation_bytes": record["relocation_bytes"],
                       "raw_differing_bytes": record["raw_differing_bytes"],
                       "non_relocation_differences": len(record["non_relocation_difference_offsets"]),
