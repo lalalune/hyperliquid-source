@@ -174,8 +174,11 @@ add four exact records. Both vault readers build 72-byte rows and compare
 add six exact records and show how two different cleanup branches handle
 the same row layouts.
 [Critical-message initialization and lock scopes](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-locks/)
-add eleven exact records. Five source locations differ, and the 4,485-byte
-handler called under the mutex remains open.
+add eleven exact records. Five source locations differ.
+The [critical-message handler](research/work-items/RE-001-i3906-critical-handler-accounting/)
+now tracks admitted messages by file and line, counts ignored messages, and
+selects a destination after refreshing the rules. All three typed map entry
+helpers match #115. The full 4,485-byte handler still differs.
 The [metric writers and buffered append](research/work-items/RE-002-i11364-unwind-sweep-foundation-metrics/)
 now match in one build. Three new unwind records cover the Stats, Sample
 and Delta writers. Twelve callees still have different lengths.
