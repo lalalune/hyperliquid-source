@@ -121,9 +121,19 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
             COMPARE.check_rebuild(changed, self.models)
 
     def test_manifest(self):
+        entries = []
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            if not line.strip():
+                continue
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
+            entries.append(name)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            ['README.md', 'bodies.bin', 'callers.py', 'cases.json', 'compare.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/sampler/Cargo.toml', 'harness/sampler/src/lib.rs', 'harness/src/chainreads.rs', 'harness/src/counted.rs', 'harness/src/freezes.rs', 'harness/src/installs.rs', 'harness/src/l1map.rs', 'harness/src/l1reads.rs', 'harness/src/lock.rs', 'harness/src/main.rs', 'harness/src/model.rs', 'harness/src/reads.rs', 'harness/src/tests.rs', 'harness/src/tracker.rs', 'harness/src/writes.rs', 'model.json', 'offline.log', 'records.json', 'result.json'],
+        )
+        self.assertEqual(len(entries), 26)
 
     def test_replay(self):
         self.assertEqual(self.fresh, self.stored)
