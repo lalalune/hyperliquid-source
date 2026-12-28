@@ -78,13 +78,13 @@ def main() -> int:
     for target, role in sorted(TARGETS.items()):
         for site in call_sites(data, target):
             rows.append(f"{target:#x}\t{target:#x}\t{site:#x}\t{role}")
-    (OUT / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (OUT / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lea = lea_sites(data, BSS_STRING)
     rows = ["address\tlea_site\trole"]
     for site in lea:
         rows.append(f"{BSS_STRING:#x}\t{site:#x}\t.bss string referenced (serializer null-object string, identity open)")
-    (OUT / "bss-string-lea.tsv").write_text("\n".join(rows) + "\n")
+    (OUT / "bss-string-lea.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     relocs: dict[int, int] = {}
     out = subprocess.run(["readelf", "-rW", str(BIN)],
@@ -102,7 +102,7 @@ def main() -> int:
         elif slot == 15:
             note = "slot 15 = GetId 0x5d32a30 (shared with BBT)"
         rows.append(f"0x64cdad0\t{slot}\t{slot * 8:#x}\t{tgt if tgt is None else hex(tgt)}\t{note}")
-    (OUT / "vtables.tsv").write_text("\n".join(rows) + "\n")
+    (OUT / "vtables.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("callers.tsv:", sum(1 for _ in open(OUT / 'callers.tsv')) - 1, "sites")
     print("bss-string-lea.tsv:", len(lea), "sites")
     print("vtables.tsv:", sum(1 for _ in open(OUT / 'vtables.tsv')) - 1, "slots")
