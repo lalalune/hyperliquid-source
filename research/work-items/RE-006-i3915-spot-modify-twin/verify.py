@@ -99,7 +99,7 @@ def main():
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==TARGET,"node #115")
     t=time.time()
-    cases=list(scenarios.all_scenarios()); want=blocks(VECTORS.read_text())
+    cases=list(scenarios.all_scenarios()); want=blocks(VECTORS.read_text(encoding="utf-8"))
     require(len(cases)==len(want),"scenario count")
     same=0; hit=set(); sinks=set(); steps=0; ops=0
     for case,b in zip(cases,want):
@@ -138,8 +138,8 @@ def main():
                  twin=dict(at=hex(TWIN),size=len(body(TWIN)),sha256=hashlib.sha256(body(TWIN)).hexdigest()),
                  sink_reads=rows,controls=controls)
     text=json.dumps(records,indent=1,sort_keys=True)+"\n"
-    if a.save: (HERE/"records.json").write_text(text); (HERE/"replay.log").write_text("\n".join(f"{v:#x}" for v in sorted(hit))+"\n")
-    else: require((HERE/"records.json").read_text()==text,"record drift")
+    if a.save: (HERE/"records.json").write_text(text, encoding="utf-8"); (HERE/"replay.log").write_text("\n".join(f"{v:#x}" for v in sorted(hit))+"\n", encoding="utf-8")
+    else: require((HERE/"records.json").read_text(encoding="utf-8")==text,"record drift")
     print("ok")
 
 
