@@ -34,15 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 858 | 677,473 | 855 (855 raw-equal), 669,776 B |
+| A registered | 859 | 678,977 | 856 (856 raw-equal), 671,280 B |
 | B own-location | 14 | 137,934 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **890** | **1,064,610** | **855** |
+| **Counted** | **891** | **1,066,114** | **856** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [boxed startup cleanup](../RE-012-i3927-nested-startup-drop/README.md)
+at 0x2c85400 adds 1,504 bytes to A. It has two counted callers and a third
+wrapper registered under consensus. The [new comparison](nested-startup.log)
+leaves 35 unmatched functions and all 15 disputed registrations open.
 
 The [outcome metadata lock](../RE-012-i3927-outcome-lock-placement/README.md)
 at 0x25034f0 moves from open to A. [Recounting](outcome-lock.log) adds
