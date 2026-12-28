@@ -216,7 +216,7 @@ def disasm(path, start, end):
          '--stop-address=%#x' % end, str(path)], text=True)
     insns = []
     for line in out.splitlines():
-        m = LINE.match(line)
+        m = LINE.fullmatch(line)
         if m:
             text = ' '.join(m.group(3).split())
             insns.append((int(m.group(1), 16), text))
