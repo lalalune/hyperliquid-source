@@ -9,6 +9,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -323,7 +348,7 @@ def require(data, secs, va, expected):
         raise ValueError('require requires exact bytes data/expected and int va')
     actual = get(data, secs, va, len(expected))
     if actual != expected:
-        raise ValueError('unexpected selected instruction or literal at ' + hex(va))
+        raise ValueError('unexpected selected instruction or literal at ' + _hex_strict(va))
     return actual
 
 
@@ -336,14 +361,14 @@ def decode_branch(raw, va):
         length, delta, condition = 6, struct.unpack_from('<i', raw, 2)[0], raw[1] & 15
     else:
         raise ValueError('unsupported selected branch')
-    return {'bytes': raw[:length].hex(), 'fallthrough_va': hex(va + length),
+    return {'bytes': raw[:length].hex(), 'fallthrough_va': _hex_strict(va + length),
             'taken_va': hex(va + length + delta), 'condition_code': condition}
 
 
 def checked_branch(raw, va, expected_target):
     result = decode_branch(raw, va)
     if int(result['taken_va'], 16) != expected_target:
-        raise ValueError('selected branch target mismatch at ' + hex(va))
+        raise ValueError('selected branch target mismatch at ' + _hex_strict(va))
     return result
 
 
@@ -401,7 +426,7 @@ def relocations(data, secs, required):
             name_off, sym_info, sym_other, sym_section, sym_value, sym_size = struct.unpack_from('<IBBHQQ', data, sym_off)
             symbol_meta = {'binding': sym_info >> 4, 'type': sym_info & 15,
                            'visibility': sym_other & 3, 'section_index': sym_section,
-                           'value': hex(sym_value), 'size': sym_size}
+                           'value': _hex_strict(sym_value), 'size': sym_size}
             if name_off >= strings['size']:
                 raise ValueError('dynamic symbol name outside table')
             begin = strings['offset'] + name_off
@@ -412,10 +437,10 @@ def relocations(data, secs, required):
         else:
             raise ValueError('unsupported selected relocation')
         slot_offset = file_offset(secs, va, 8)
-        result[va] = {'slot_va': hex(va), 'slot_file_offset': hex(slot_offset), 'record_file_offset': hex(off),
-                      'r_info': hex(info), 'type': typ, 'symbol_index': symbol_index,
+        result[va] = {'slot_va': _hex_strict(va), 'slot_file_offset': _hex_strict(slot_offset), 'record_file_offset': _hex_strict(off),
+                      'r_info': _hex_strict(info), 'type': typ, 'symbol_index': symbol_index,
                       'symbol': symbol, 'symbol_metadata': symbol_meta,
-                      'addend_va': hex(addend) if typ == 8 else None,
+                      'addend_va': _hex_strict(addend) if typ == 8 else None,
                       'record_hex': data[off:off + 24].hex()}
     if set(result) != wanted:
         raise ValueError('missing selected relocation')
@@ -583,8 +608,8 @@ def selected_name_anchors(data, secs, rels, base, expected):
         length = struct.unpack('<Q', get(data, secs, slot + 8, 8))[0]
         if length != len(wanted) or get(data, secs, ptr, length) != wanted:
             raise ValueError('name descriptor bytes or length disagree')
-        rows.append({'index': index, 'slot_va': hex(slot), 'slot_file_offset': hex(file_offset(secs, slot, 16)),
-                     'text_va': hex(ptr), 'text_file_offset': hex(file_offset(secs, ptr, length)),
+        rows.append({'index': index, 'slot_va': _hex_strict(slot), 'slot_file_offset': _hex_strict(file_offset(secs, slot, 16)),
+                     'text_va': _hex_strict(ptr), 'text_file_offset': _hex_strict(file_offset(secs, ptr, length)),
                      'length': length, 'text': wanted.decode('ascii')})
     return rows
 
@@ -612,9 +637,9 @@ def make_name_rows(data, secs):
         length = struct.unpack_from('<I', insn, 8)[0]
         name = get(data, secs, text_va, length)
         result.append({'input_byte': tag, 'packed_word': word, 'index': word - 2,
-                       'table_entry_va': hex(slot), 'relative_offset': displacement,
-                       'arm_va': hex(arm), 'arm_hex': insn.hex(), 'text_va': hex(text_va),
-                       'text_file_offset': hex(file_offset(secs, text_va, length)),
+                       'table_entry_va': _hex_strict(slot), 'relative_offset': displacement,
+                       'arm_va': _hex_strict(arm), 'arm_hex': insn.hex(), 'text_va': _hex_strict(text_va),
+                       'text_file_offset': _hex_strict(file_offset(secs, text_va, length)),
                        'length': length, 'text': name.decode('ascii')})
     if [row['text'] for row in result] != ['Local', 'XyzSandbox', 'XyzTestnet', 'Xyz']:
         raise ValueError('unexpected selected display names')
@@ -670,15 +695,15 @@ def collect(data):
         fs = fde_by_start.get(start, [])
         idx = index_by_start.get(start)
         if len(fs) != 1 or fs[0]['end'] != end or idx is None or idx['fde'] != fs[0]['fde']:
-            raise ValueError('selected FDE/index mismatch at ' + hex(start))
+            raise ValueError('selected FDE/index mismatch at ' + _hex_strict(start))
         raw = get(data, secs, start, end - start)
         f = fs[0]
-        funcs.append({'role': role, 'start_va': hex(start), 'end_va_exclusive': hex(end),
-                      'size': len(raw), 'file_offset': hex(file_offset(secs, start, len(raw))),
-                      'fde_va': hex(f['fde']), 'cie_va': hex(f['cie']),
-                      'lsda_va': None if f['lsda'] is None else hex(f['lsda']),
+        funcs.append({'role': role, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end),
+                      'size': len(raw), 'file_offset': _hex_strict(file_offset(secs, start, len(raw))),
+                      'fde_va': _hex_strict(f['fde']), 'cie_va': _hex_strict(f['cie']),
+                      'lsda_va': None if f['lsda'] is None else _hex_strict(f['lsda']),
                       'body_sha256': hashlib.sha256(raw).hexdigest()})
-        bodies.append({'role': role, 'start_va': hex(start), 'end_va_exclusive': hex(end), 'bytes': raw.hex()})
+        bodies.append({'role': role, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end), 'bytes': raw.hex()})
 
     needed = {slot for _, _, kind, slot, _ in TRANSFERS if kind == 'slot'}
     needed.update((0x64e10f8, 0x64e0918, 0x64e0ee8, 0x64004e8))
@@ -695,33 +720,33 @@ def collect(data):
     for role, va, kind, target, resolved in TRANSFERS:
         observed_kind, observed_target, raw = decode_transfer(get(data, secs, va, 6), va)
         if observed_kind != kind or observed_target != target:
-            raise ValueError('selected call target mismatch at ' + hex(va))
+            raise ValueError('selected call target mismatch at ' + _hex_strict(va))
         record = None if kind == 'direct' else rels[target]
         actual_resolved = None if record is None or record['addend_va'] is None else int(record['addend_va'], 16)
         if resolved is not None and actual_resolved != resolved:
             raise ValueError('selected call relocation mismatch')
-        transfers.append({'role': role, 'site_va': hex(va), 'file_offset': hex(file_offset(secs, va, len(raw))),
-                          'bytes': raw.hex(), 'kind': kind, 'direct_target_or_slot_va': hex(target),
-                          'slot_addend_va': '' if actual_resolved is None else hex(actual_resolved),
+        transfers.append({'role': role, 'site_va': _hex_strict(va), 'file_offset': _hex_strict(file_offset(secs, va, len(raw))),
+                          'bytes': raw.hex(), 'kind': kind, 'direct_target_or_slot_va': _hex_strict(target),
+                          'slot_addend_va': '' if actual_resolved is None else _hex_strict(actual_resolved),
                           'dynamic_symbol': '' if record is None or record['symbol'] is None else record['symbol']})
 
     refs = []
     for role, va, target in REFS:
         raw = get(data, secs, va, 7)
         if decode_rip(raw, va) != target:
-            raise ValueError('selected RIP-relative target mismatch at ' + hex(va))
-        refs.append({'role': role, 'site_va': hex(va), 'file_offset': hex(file_offset(secs, va, 7)),
-                     'bytes': raw.hex(), 'target_va': hex(target)})
+            raise ValueError('selected RIP-relative target mismatch at ' + _hex_strict(va))
+        refs.append({'role': role, 'site_va': _hex_strict(va), 'file_offset': _hex_strict(file_offset(secs, va, 7)),
+                     'bytes': raw.hex(), 'target_va': _hex_strict(target)})
 
     branch_rows = []
     for role, va, target in BRANCHES:
         decoded = checked_branch(get(data, secs, va, 6), va, target)
-        branch_rows.append({'role': role, 'site_va': hex(va), **decoded})
+        branch_rows.append({'role': role, 'site_va': _hex_strict(va), **decoded})
 
     literal_rows = []
     for role, va, expected in LITERALS:
         raw = require(data, secs, va, expected)
-        literal_rows.append({'role': role, 'va': hex(va), 'file_offset': hex(file_offset(secs, va, len(raw))),
+        literal_rows.append({'role': role, 'va': _hex_strict(va), 'file_offset': _hex_strict(file_offset(secs, va, len(raw))),
                              'length': len(raw), 'bytes': raw.hex()})
     require(data, secs, 0x63f89a0, struct.pack('<Q', 9))
     require(data, secs, 0x464716, b'NvTestnet')
@@ -730,8 +755,8 @@ def collect(data):
     window_rows = []
     for role, start, end in WINDOWS:
         raw = get(data, secs, start, end - start)
-        window_rows.append({'role': role, 'start_va': hex(start), 'end_va_exclusive': hex(end),
-                            'file_offset': hex(file_offset(secs, start, len(raw))), 'bytes': raw.hex()})
+        window_rows.append({'role': role, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end),
+                            'file_offset': _hex_strict(file_offset(secs, start, len(raw))), 'bytes': raw.hex()})
 
     prelude = prelude_constants(data, secs)
     constants = selector_constants(data, secs)
@@ -849,9 +874,9 @@ def collect(data):
         for initial in (0, 1, (1 << 64) - 2, (1 << 64) - 1):
             for changed in (False, True):
                 for success in (False, True):
-                    state_rows.append({'mode': mode, 'initial_count': hex(initial),
+                    state_rows.append({'mode': mode, 'initial_count': _hex_strict(initial),
                                        'date_changed': int(changed), 'process_result_nonerror': int(success),
-                                       'count_at_boundary': hex(counter_model(mode, initial, changed, success)),
+                                       'count_at_boundary': _hex_strict(counter_model(mode, initial, changed, success)),
                                        'outcome': 'result_copy' if success else 'error_handler'})
     diagnostic = get(data, secs, 0x464893, len(b'variant index 0 <= i < 79'))
     context_names = selected_name_anchors(data, secs, rels, 0x63f8788,
@@ -927,9 +952,9 @@ def historical_compare(old, new):
     ):
         require(old, old_secs, old_va, raw)
         require(new, new_secs, new_va, raw)
-        pairs.append({'role': role, 'bytes': raw.hex(), 'old_va': hex(old_va),
-                      'old_file_offset': hex(file_offset(old_secs, old_va, len(raw))),
-                      'new_va': hex(new_va), 'new_file_offset': hex(file_offset(new_secs, new_va, len(raw)))})
+        pairs.append({'role': role, 'bytes': raw.hex(), 'old_va': _hex_strict(old_va),
+                      'old_file_offset': _hex_strict(file_offset(old_secs, old_va, len(raw))),
+                      'new_va': _hex_strict(new_va), 'new_file_offset': _hex_strict(file_offset(new_secs, new_va, len(raw)))})
     old_refs = ((0x13cd525, 0x1fae07), (0x13cd5be, 0x1e4c77),
                 (0x164f840, 0x1fc0ec), (0x164fbae, 0x1ef5f5))
     old_rips = []
@@ -937,7 +962,7 @@ def historical_compare(old, new):
         raw = get(old, old_secs, va, 7)
         if decode_rip(raw, va) != target:
             raise ValueError('historical RIP-relative reference mismatch')
-        old_rips.append({'site_va': hex(va), 'target_va': hex(target), 'bytes': raw.hex()})
+        old_rips.append({'site_va': _hex_strict(va), 'target_va': _hex_strict(target), 'bytes': raw.hex()})
     old_indices, new_indices = (0, 31, 32, 33, 75), (0, 32, 33, 34, 78)
     rel_old = relocations(old, old_secs, [0x5668288 + 16 * i for i in old_indices])
     rel_new = relocations(new, new_secs, [0x63f8788 + 16 * i for i in new_indices])
