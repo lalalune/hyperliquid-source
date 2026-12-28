@@ -27,12 +27,12 @@ def main():
     for title, edits in VARIANTS.items():
         with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as out:
             shutil.copy(PACKET / "build.sh", src)
-            text = (PACKET / "replies.rs").read_text()
+            text = (PACKET / "replies.rs").read_text(encoding="utf-8")
             for old, new in edits:
                 if old not in text:
                     raise SystemExit("edit not applicable: " + old)
                 text = text.replace(old, new)
-            Path(src, "replies.rs").write_text(text)
+            Path(src, "replies.rs").write_text(text, encoding="utf-8")
             run = subprocess.run(["bash", str(Path(src, "build.sh")), out], cwd=str(verify.ROOT), capture_output=True, text=True)
             if run.returncode:
                 raise SystemExit(run.stderr[-3000:])
