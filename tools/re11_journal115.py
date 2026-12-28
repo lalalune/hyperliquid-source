@@ -25,6 +25,27 @@ import json
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -414,7 +435,7 @@ def model_write(c, mem, coff, mut=frozenset()):
         jcap += GROW_STEP
     push(0xb if "tag_a" not in mut else 0xa)
     tab[end - 0x48:end - 0x28] = c["val"] if "value_off" not in mut else bytes(32)
-    old = int.from_bytes(tab[end - 0x20:end - 0x18], "little")
+    old = _int_from_bytes_strict(tab[end - 0x20:end - 0x18], "little", _expected_width=((end - 0x18) - (end - 0x20)))
     count = c["count"]
     if old != 0:
         count = (count - 1) & M64
@@ -451,7 +472,7 @@ def write_case(s, idx):
     raw = rand_raw(s)
     raw[:20] = key
     flags_set = mode in ("hit-set",) or (mode != "hit" and s.below(4) == 0)
-    fl = int.from_bytes(raw[0xa4:0xa8], "little")
+    fl = _int_from_bytes_strict(raw[0xa4:0xa8], "little", _expected_width=(4))
     fl = (fl | 4) if flags_set else (fl & ~4)
     raw[0xa4:0xa8] = (fl & 0xffffffff).to_bytes(4, "little")
     old_ref = s.pick([0, CNT_AT, CNT_AT, CNT_AT])
@@ -521,8 +542,8 @@ def run_write(m, c, base, slots, mem, coff):
 
     def grow(mc):
         jsb = next(buf for lo, hi, buf in mc.regions if lo == JS_AT)
-        cap = int.from_bytes(jsb[J_JCAP:J_JCAP + 8], "little")
-        ln = int.from_bytes(jsb[J_JLEN:J_JLEN + 8], "little")
+        cap = _int_from_bytes_strict(jsb[J_JCAP:J_JCAP + 8], "little", _expected_width=(8))
+        ln = _int_from_bytes_strict(jsb[J_JLEN:J_JLEN + 8], "little", _expected_width=(8))
         ev.append(("grow", mc.regs[7] - JS_AT + J_JCAP - 0x18, cap, ln))
         put(jsb, J_JCAP, 8, cap + GROW_STEP)
         for r in clobber:
