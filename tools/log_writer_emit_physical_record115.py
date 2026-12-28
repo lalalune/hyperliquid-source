@@ -386,7 +386,7 @@ def build_header(type_value, length, log_number, crc_masked):
     LE32 when recyclable]."""
     recyclable = is_recyclable(type_value)
     header = bytearray(11 if recyclable else 7)
-    struct.pack_into("<I", header, 0, crc_masked)
+    struct.pack_into("<I", header, 0, crc_masked & MASK32)
     struct.pack_into("<H", header, 4, length & 0xFFFF)
     header[6] = type_value & 0xFF
     if recyclable:
