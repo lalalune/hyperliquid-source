@@ -112,9 +112,9 @@ PAD_FOR_CLEANUP = 0x5A52512
 def _exact(value, bits, name):
     """Read a native field at exact width: bool/float spellings refuse,
     wide values wrap to the field width."""
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value < (1 << bits):
         raise ValueError(f"{name} must be an exact {bits}-bit integer")
-    return value & ((1 << bits) - 1)
+    return value
 
 def _field(obj, name):
     """Read a modelled field, refusing a deleted one cleanly."""
