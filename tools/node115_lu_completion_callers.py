@@ -54,6 +54,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1432,7 +1452,7 @@ def _validate_tables():
             if type(shown) is not str \
                     or not re.fullmatch(r"e8[0-9a-f]{8}", shown):
                 raise ValueError("call bytes are not exact")
-            rel = struct.unpack("<i", bytes.fromhex(shown)[1:5])[0]
+            rel = struct.unpack("<i", _fromhex_strict(shown)[1:5])[0]
             if site + 5 + rel != target:
                 raise ValueError("call does not target its table entry")
     for site, shown in CITED_GATE.items():
@@ -1442,7 +1462,7 @@ def _validate_tables():
                 or len(shown) % 2:
             raise ValueError("cited gate bytes are not exact")
     gate_call = CITED_GATE[0x4FB539E]
-    rel = struct.unpack("<i", bytes.fromhex(gate_call)[1:5])[0]
+    rel = struct.unpack("<i", _fromhex_strict(gate_call)[1:5])[0]
     if 0x4FB539E + 5 + rel != COMPLETION_START:
         raise ValueError("cited gate call does not target completion")
     for sites, lo, hi in (
@@ -1570,7 +1590,7 @@ def _hex_exhibit(raw, name, lo, hi):
     if not re.fullmatch(r"[0-9a-f]+\n", text):
         raise ValueError(
             "%s is not one lowercase unspaced hex line" % what)
-    claimed = bytes.fromhex(text[:-1])
+    claimed = _fromhex_strict(text[:-1])
     if len(claimed) != hi - lo:
         raise ValueError("%s length is not exact" % what)
     return claimed
@@ -1990,7 +2010,7 @@ def verify(root, packet_dir, binary_path):
                     fail(f"call at {site:#x} targets "
                          f"{site + 5 + rel:#x}")
         for site, hexbytes in CITED_GATE.items():
-            size = len(bytes.fromhex(hexbytes))
+            size = len(_fromhex_strict(hexbytes))
             off = _mapped_offset(sections, site, size, 0x1000,
                                  "cited gate site")
             if image[off:off + size].hex() != hexbytes:
