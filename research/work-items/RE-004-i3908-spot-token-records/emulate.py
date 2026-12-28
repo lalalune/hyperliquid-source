@@ -434,7 +434,7 @@ MUTATIONS = [
 def self_test():
     base = render(table())
     status = 0
-    if base != (HERE / "cases.tsv").read_text():
+    if base != (HERE / "cases.tsv").read_text(encoding="utf-8"):
         print("cases.tsv differs from a fresh run")
         status = 1
     else:
@@ -465,10 +465,10 @@ def main(argv=None):
     files = {"cases.tsv": render(rows), "summary.json": json.dumps(summary(rows), indent=1, sort_keys=True) + "\n"}
     if a.write:
         for name, text in files.items():
-            (HERE / name).write_text(text)
+            (HERE / name).write_text(text, encoding="utf-8")
         print(json.dumps(summary(rows), indent=1, sort_keys=True))
         return 0
-    bad = [n for n, t in files.items() if (HERE / n).read_text() != t]
+    bad = [n for n, t in files.items() if (HERE / n).read_text(encoding="utf-8") != t]
     print("verify:", "ok" if not bad else "differs: " + ", ".join(bad))
     return 1 if bad else 0
 
