@@ -432,13 +432,28 @@ def insert_call_sites(data):
 
 def rela_entries(data):
     entries = {}
+    seen_section = False
     for section in sections(data):
         if section['name'] != '.rela.dyn':
             continue
+        # A second .rela.dyn, a non-RELA section answering to
+        # the name, a truncated tail entry, or a duplicate
+        # offset silently merged/overwrote entries, so the
+        # slot/Location censuses could pass on a relocation
+        # table that is not the one pinned.  Fail closed.
+        check(not seen_section, 'duplicate .rela.dyn section')
+        seen_section = True
+        check(section['type'] == 4, '.rela.dyn is not SHT_RELA')
+        check(section['size'] % 24 == 0,
+              '.rela.dyn has a truncated entry')
         blob = data[section['offset']:
                     section['offset'] + section['size']]
-        for i in range(0, len(blob) - 23, 24):
+        check(len(blob) == section['size'],
+              '.rela.dyn overruns the artifact')
+        for i in range(0, len(blob), 24):
             off, info, addend = struct.unpack_from('<QQq', blob, i)
+            check(off not in entries,
+                  f'duplicate relocation offset {off:#x}')
             entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
     return entries
 
