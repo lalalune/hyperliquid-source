@@ -16,6 +16,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -745,12 +770,12 @@ def main(argv=()):
         if m:
             jmps.append((addr_of(l), int(m.group(2), 16)))
     check("jump lines 55", len(jmps) == 55, str(len(jmps)))
-    outside = [(hex(a), hex(t)) for a, t in jmps
+    outside = [(_hex_strict(a), _hex_strict(t)) for a, t in jmps
                if not (START <= t < END)]
     check("no jump leaves window", not outside, str(outside))
     for blk, je in ((0x63EDB80, 0x63ED9C4), (0x63EDC58, 0x63EDA1E)):
         tg = [a for a, t in jmps if t == blk]
-        check("block %s single je entry" % hex(blk), tg == [je], str(tg))
+        check("block %s single je entry" % _hex_strict(blk), tg == [je], str(tg))
 
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x63ED8D8])
@@ -777,7 +802,7 @@ def main(argv=()):
                   0x63EDDF6, 0x63EDE08, 0x63EDE1A, 0x63EDE27]
     check("all 16 slot compares are cmp",
           all(mnemonic_of(by_addr[a]) == "cmp" for a in slot_addrs),
-          str([(hex(a), mnemonic_of(by_addr[a])) for a in slot_addrs
+          str([(_hex_strict(a), mnemonic_of(by_addr[a])) for a in slot_addrs
                if mnemonic_of(by_addr[a]) != "cmp"]))
     check("scan-B slot1 reversed compare",
           "0x110(%r11)" in by_addr[0x63EDD34])
