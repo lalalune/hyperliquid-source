@@ -26,6 +26,17 @@ no Debug formatter that names them was found (see the README limits).
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -250,12 +261,12 @@ def bind(data, fdes):
     name, fields = decode_field5(data)
     if name != 'Position':
         raise ValueError('Position Debug struct name changed')
-    by_offset = {f['offset']: f for f in fields}
+    by_offset = strict_dict_comp(((f['offset']), (f)) for f in (fields))
     if len(by_offset) != 5 or set(by_offset) != set(POSITION_KEYS.values()):
         raise ValueError('Position Debug offsets do not match the serde writer')
     if {off: f['name'] for off, f in by_offset.items()} != POSITION_DEBUG_NAMES:
         raise ValueError('Position Debug field names changed')
-    vt_fmt = {f['name']: rel.get(f['vtable'] + 0x18) for f in fields}
+    vt_fmt = strict_dict_comp(((f['name']), (rel.get(f['vtable'] + 0x18))) for f in (fields))
     if vt_fmt['leverage'] != LEVERAGE_DEBUG or vt_fmt['cum_funding'] != CUM_DEBUG:
         raise ValueError('field vtables changed')
     calls = slot_calls(data, FIELD5_SLOT)
@@ -353,7 +364,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     table = {k: v['long'] for k, v in result['position_item']['short_to_long'].items()}
-    table.update({'f.' + k: v['long'] for k, v in result['f_struct']['short_to_long'].items()})
+    table.update(strict_dict_comp((('f.' + k), (v['long'])) for k, v in (result['f_struct']['short_to_long'].items())))
     print('position %s' % table)
     return 0
 
