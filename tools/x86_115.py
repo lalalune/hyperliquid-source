@@ -1416,10 +1416,12 @@ class Machine:
             self.zf = source == 0
             self.unsupported_flags.discard("zf")
             self.unsupported_flags.update(("cf", "of", "sf", "pf", "af"))
-            if source == 0:
-                raise Halt("%s of zero at %#x" % (op, row.va))
-            index = source.bit_length() - 1 if op == "bsr" else (source & -source).bit_length() - 1
-            self.put(row.a, width, index)
+            # Zero source: ZF=1 and the destination is left
+            # unchanged (the repo-wide convention for the
+            # architecturally undefined destination), not a halt.
+            if source:
+                index = source.bit_length() - 1 if op == "bsr" else (source & -source).bit_length() - 1
+                self.put(row.a, width, index)
         elif op == "popcnt":
             source = self.get(row.b, width)
             self.cf = self.of = self.sf = self.pf = self.af = False
