@@ -9,6 +9,14 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Vote and HIP3 key readers, #3912
+
+[63 readers](../RE-010-i3912-vote-deploy-key-readers-115/) now have
+typed anchors in action-wire. The replay checks 11 ordered arrays of
+names, 1,182 jump slots and 10,756 key inputs. These previously placed
+readers cover 14,743 bytes. The inventory counts 6,213 matches in 6,220
+functions. Seven bodies covering 138,596 bytes remain open.
+
 ## Vote and deployment selectors, #3912
 
 [63 selectors](../RE-010-i3912-vote-deploy-selectors-115/) move from

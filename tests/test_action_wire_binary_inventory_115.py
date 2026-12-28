@@ -181,6 +181,27 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_vote_and_deployment_key_readers(self):
+        packet = PACKET.with_name('RE-010-i3912-vote-deploy-key-readers-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        readers = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, *name, method, table, error, size, fields, trials, _ = line.split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                self.assertIn(' '.join(name + [method]), row['evidence'])
+                readers[address] = method
+        self.assertEqual(len(readers), 63)
+        calls = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115') / 'offline.log'
+        edges = [line.split()[-1] for line in calls.read_text().splitlines() if line.startswith('visit_bytes ')]
+        linked = [a for a in edges if a in readers]
+        self.assertEqual((len(linked), len(set(linked))), (21, 18))
+        self.assertTrue(all(readers[a] == 'visit_bytes' for a in linked))
+
     def test_vote_and_deployment_selectors(self):
         packet = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115')
         output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
