@@ -61,6 +61,37 @@ def test_user_key_strips_trailer():
     assert call_slot(InternalIteratorBase(key=b"k" + b"\x00" * 8), 11) == b"k"
 
 
+def test_user_key_refuses_key_shorter_than_trailer():
+    # Slot [11] strips the 8-byte trailer: a shorter internal key
+    # has no user key and must refuse, not silently spell b""; a
+    # str/list key is not the pinned Slice bytes either.
+    for bad in (b"", b"abc", b"1234567", "abcdefghij", [1] * 10):
+        try:
+            call_slot(InternalIteratorBase(key=bad), 11)
+        except ValueError as exc:
+            assert "8-byte trailer" in str(exc)
+        else:
+            raise AssertionError(f"user_key accepted {bad!r}")
+    # Exactly the trailer is a valid empty user key.
+    assert call_slot(InternalIteratorBase(key=b"\x00" * 8), 11) == b""
+    # Both BlockBasedTableIterator paths refuse the same way.
+    bbti = BlockBasedTableIterator(BlockIter(key=b"abc"))
+    try:
+        call_slot(bbti, 11)
+    except ValueError as exc:
+        assert "8-byte trailer" in str(exc)
+    else:
+        raise AssertionError("bbti user_key accepted short block key")
+    bbti2 = BlockBasedTableIterator(
+        BlockIter(key=INTERNAL_KEY), index_iter=FakeIndexIter(b"abc"))
+    bbti2.is_at_first_key_from_index = True
+    try:
+        call_slot(bbti2, 11)
+    except ValueError as exc:
+        assert "8-byte trailer" in str(exc)
+    else:
+        raise AssertionError("bbti user_key accepted short index key")
+
 def test_bbti_user_key_paths():
     block = BlockIter(key=INTERNAL_KEY)
     index = FakeIndexIter(INTERNAL_KEY)
