@@ -143,7 +143,10 @@ def _exact_buckets(value, name):
     # The bucket array is a list of headers or None: a dict would
     # alias slots by key, a str would read characters as headers,
     # and a list subclass can spell a header per read.
-    if type(value) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(value) is not list and type(value) is not tuple:
         raise ValueError("%s must be an exact list/tuple, got %s"
                          % (name, type(value).__name__))
     return value
