@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-002: node115 runtime mask tag and two source-associated initializers, static only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -113,11 +124,11 @@ def analyze(data):
             site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('runtime RIP binding changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])))
     if any(rels.get(int(a))!=tuple(row) for a,row in spec['relocations'].items()):raise ValueError('runtime relocation changed')
     path=b'l1/src/utils.rs'
     if read(data,0x44ada0,len(path))[1]!=path or read(data,0x646e9b0,16)[1]!=struct.pack('<QII',len(path),28,43):raise ValueError('runtime caller source Location changed')
-    _,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs};owners=[]
+    _,fs,_=fde_extents(data);frames=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs));owners=[]
     for o in spec['owners']:
         a,b=o['start'],o['end']
         if (a,b) not in frames:raise ValueError('runtime FDE changed')
