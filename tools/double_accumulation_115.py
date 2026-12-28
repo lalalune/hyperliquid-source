@@ -211,7 +211,24 @@ def _ieee_div_mul(g, acc, rem):
 
 
 def run(obj, arg2):
-    """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None."""
+    """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None.
+
+    A refusal part-way through the pass (a missing index/group
+    read after the baseline cache store) restores the prior cache
+    instead of leaving the half-accumulated value behind.
+    """
+    had_cache = type(obj) is dict and any(
+        type(k) is str and k == "cache" for k in obj)
+    saved_cache = obj["cache"] if had_cache else None
+    try:
+        return _run_pass(obj, arg2)
+    except Exception:
+        if had_cache:
+            obj["cache"] = saved_cache
+        raise
+
+
+def _run_pass(obj, arg2):
     flag = _exact("flag", _require(obj, "flag"))
     # cmpb $0,0xa90(%rdi): only the flag low byte is read. A set
     # flag resets the cache and returns before any other field
