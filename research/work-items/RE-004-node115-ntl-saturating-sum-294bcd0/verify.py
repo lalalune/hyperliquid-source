@@ -309,7 +309,7 @@ def stage_callers(image):
 
 def stage_objdump(image):
     tool = shutil.which('objdump')
-    if not tool or 'GNU' not in subprocess.run([tool, '--version'], capture_output=True, text=True).stdout.splitlines()[0]:
+    if not tool or 'GNU' not in subprocess.run([tool, '--version'], capture_output=True, text=True, check=True).stdout.splitlines()[0]:
         return None
     out = subprocess.run([tool, '-d', '-M', 'intel', f'--start-address={START:#x}', f'--stop-address={END:#x}', str(TARGET)],
                          capture_output=True, text=True, check=True).stdout
@@ -327,7 +327,7 @@ def stage_objdump(image):
             last = address
     live = {i.address: i.bytes.hex() for i in decode_window(image, START, END, 'objdump')}
     require(rows == live, 'objdump', 'GNU objdump and Capstone disagree on instruction boundaries or bytes')
-    return f'GNU objdump agrees on {len(rows)} instruction boundaries and bytes ({subprocess.run([tool, "--version"], capture_output=True, text=True).stdout.splitlines()[0]})'
+    return f'GNU objdump agrees on {len(rows)} instruction boundaries and bytes ({subprocess.run([tool, "--version"], capture_output=True, text=True, check=True).stdout.splitlines()[0]})'
 
 
 # ---- corruption controls --------------------------------------------------------------------
