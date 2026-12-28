@@ -748,8 +748,14 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # SF/ZF/PF are undefined after mul/imul/div and poisoned to None;
+        # a condition code that reads one must halt, not consume stale bits.
+        if code in (4, 5, 6, 7, 14, 15) and self.zf is None:
+            raise Halt("ZF read after mul/imul/div leaves it undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("SF read after mul/imul/div leaves it undefined")
         if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+            raise Halt("PF read after mul/imul/div leaves it undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -830,7 +836,10 @@ class Machine:
     def step(self, row):
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
-            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+            # Only CF/OF are defined by mul/imul; div/idiv define no flags.
+            # SF/ZF/PF are undefined (Intel SDM): poison them instead of
+            # keeping stale values a later jcc/setcc/cmov would consume.
+            self.sf = self.zf = self.pf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
