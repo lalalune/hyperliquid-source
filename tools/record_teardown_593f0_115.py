@@ -93,4 +93,6 @@ def record_teardown(holder):
         ops.append("return_null_buffer")
     else:
         ops.append(("free_buffer", _qword("buffer", buffer)))
+    holder["elements"] = []
+    holder["buffer"] = None
     return ops
