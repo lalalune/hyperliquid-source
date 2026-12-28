@@ -248,7 +248,7 @@ def main():
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--export", action="store_true", help="rewrite disassembly.txt")
     args = parser.parse_args()
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == records["target_sha256"], "target SHA-256")
     require(capstone.__version__ == records["capstone"], "Capstone version")
@@ -257,8 +257,8 @@ def main():
     functions = check(image, records, fdes)
     listing = export(functions)
     if args.export:
-        (HERE / "disassembly.txt").write_text(listing)
-    require((HERE / "disassembly.txt").read_text() == listing, "retained disassembly")
+        (HERE / "disassembly.txt").write_text(listing, encoding="utf-8")
+    require((HERE / "disassembly.txt").read_text(encoding="utf-8") == listing, "retained disassembly")
 
     rejected = []
     for control in records["controls"]:
