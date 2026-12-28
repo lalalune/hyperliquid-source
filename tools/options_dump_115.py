@@ -453,7 +453,8 @@ def dump_lines(opts):
             # name, the last included; 0x60b5e69..0x60b5ec2 copies the
             # whole stream buffer, so nothing is trimmed.
             out.append(_py_fmt(fmt) % "".join(
-                _text(name, key) + ";" for name in opts.get(key, [])))
+                _text(name, key).split("\x00", 1)[0] + ";"
+                for name in opts.get(key, [])))
             continue
         if line in (87, 88, 89) and _is_null_qword(opts.get("blob_cache")):
             continue
