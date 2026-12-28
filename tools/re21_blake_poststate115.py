@@ -4,6 +4,17 @@
 Only pinned ELF data is read.  No machine instructions are executed and the
 small instruction recognizers accept only the shapes used by this packet.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -363,7 +374,7 @@ def collect_source_locations(data, sec):
 
 def selected_frames(data, sec):
     _, all_fdes = eh_frame_records(data, sec)
-    wanted = {start: (role, end) for role, start, end in FUNCTIONS}
+    wanted = strict_dict_comp(((start), ((role, end))) for role, start, end in (FUNCTIONS))
     chosen = {}
     for fde in all_fdes:
         start = fde['start']
@@ -658,7 +669,7 @@ def tsv(rows, fields):
     writer = csv.DictWriter(stream, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore')
     writer.writeheader()
     for row in rows:
-        writer.writerow({k: '' if row.get(k) is None else row.get(k, '') for k in fields})
+        writer.writerow(strict_dict_comp(((k), ('' if row.get(k) is None else row.get(k, ''))) for k in (fields)))
     return stream.getvalue().encode('ascii')
 
 
@@ -725,7 +736,7 @@ def collect(data):
         'windows.tsv': tsv(windows, ['label', 'va', 'file_offset', 'section', 'byte_count', 'raw_hex']),
         'edges.tsv': tsv(edges, ['label', 'kind', 'site_va', 'file_offset', 'section', 'raw_hex', 'target_va']),
         'rip-references.tsv': tsv(rip_rows, ['label', 'site_va', 'file_offset', 'section', 'raw_hex', 'target_va']),
-        'relocations.json': json_bytes({str(hex(k)): rels[k] for k in sorted(RELATIVE)} | {'dynamic_symbol': rels['symbol']}),
+        'relocations.json': json_bytes(strict_dict_comp(((str(hex(k))), (rels[k])) for k in (sorted(RELATIVE))) | {'dynamic_symbol': rels['symbol']}),
         'literals.json': json_bytes(literal_rows),
         'source-locations.json': json_bytes(locations),
         'status-table.json': json_bytes({'status_table': statuses}),
