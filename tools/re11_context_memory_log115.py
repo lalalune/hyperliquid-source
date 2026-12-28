@@ -18,6 +18,17 @@ external programs; the binary is never executed; imports, allocators and out-of-
 stubs named in each part) and compares every case with a pure-Python reconstruction.  Negative controls show
 that wrong reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1511,7 +1522,7 @@ def rd_static_evidence(image):
         fail("CALLDATALOAD .got slot does not import memcpy")
     rows = fde_rows(image, list(RD_CLAIMED))
     decoded, funcs = {}, {}
-    names = {b: (op, name) for op, (b, name) in RD_BODIES.items()}
+    names = strict_dict_comp(((b), ((op, name))) for op, (b, name) in (RD_BODIES.items()))
     for f in RD_CLAIMED:
         lo, hi = rows[f]
         decoded[f] = rd_sweep_padded(image, lo, hi)
@@ -2483,10 +2494,10 @@ def mr_generate(out):
     dep_hit = sorted(va for va in seen if not any(fdes[MR_BODIES[o]][0] <= va < fdes[MR_BODIES[o]][1] for o in MR_OPS))
     const = {
         "binary_sha256": SHA256,
-        "opcode_tables": {f"{t:#x}": {mr_name(op): f"{image.relative[t + 8 * op]:#x}" for op in MR_OPS} for t in MR_OP_TABLES},
+        "opcode_tables": strict_dict_comp(((f"{t:#x}"), (strict_dict_comp(((mr_name(op)), (f"{image.relative[t + 8 * op]:#x}")) for op in (MR_OPS)))) for t in (MR_OP_TABLES)),
         "pinned_bytes": [{"va": f"{va:#x}", "bytes": b, "meaning": t} for va, b, t in MR_CHECKED],
         "got_slots": [{"slot": f"{g:#x}", "target": f"{t:#x}", "import": n} for g, t, n in mr_got_rows(image)],
-        "panic_sites": {f"{k:#x}": v for k, v in sorted(MR_PANIC_SITES.items())},
+        "panic_sites": strict_dict_comp(((f"{k:#x}"), (v)) for k, v in (sorted(MR_PANIC_SITES.items()))),
         "empty_hash_immediate": f"{mr_empty_hash_imm(image):064x}",
         "fields": {"interp": {"memory_record": MR_I_MEM, "memory_base": MR_I_BASE, "stack_ptr": MR_I_STACK_PTR,
                               "stack_len": MR_I_STACK_LEN, "bytecode_record": MR_I_CODE, "words": MR_I_WORDS,
@@ -2506,7 +2517,7 @@ def mr_generate(out):
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
-        "cases_per_opcode": {mr_name(op): sum(1 for r in rows if r[0]["op"] == op) for op in MR_OPS},
+        "cases_per_opcode": strict_dict_comp(((mr_name(op)), (sum(1 for r in rows if r[0]["op"] == op))) for op in (MR_OPS)),
         "handler_instructions": total, "handler_instructions_executed": hit,
         "dependency_instruction_addresses_executed": len(dep_hit),
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
@@ -3102,7 +3113,7 @@ def lg_static_evidence(image):
         fail("memcpy slot does not name memcpy")
     rows = fde_rows(image, list(LG_CLAIMED))
     decoded, funcs = {}, {}
-    names = {b: (op, name) for op, (b, name) in LG_BODIES.items()}
+    names = strict_dict_comp(((b), ((op, name))) for op, (b, name) in (LG_BODIES.items()))
     for f in LG_CLAIMED:
         lo, hi = rows[f]
         decoded[f] = lg_sweep_padded(image, lo, hi)
@@ -3133,14 +3144,12 @@ def lg_static_evidence(image):
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
     out = {"binary_sha256": SHA256, "functions": funcs, "opcode_table_slots": lg_opcode_slots(image),
            "checked_bytes": checks,
-           "got_slots": {f"{s:#x}": {"role": r, "target": (f"{image.relative[s]:#x}" if s != LG_MEMCPY_SLOT
-                                                         else "import " + image.import_name(s))}
-                         for s, r in sorted(LG_GOT_ROLES.items())},
+           "got_slots": strict_dict_comp(((f"{s:#x}"), ({"role": r, "target": (f"{image.relative[s]:#x}" if s != LG_MEMCPY_SLOT
+                                                         else "import " + image.import_name(s))})) for s, r in (sorted(LG_GOT_ROLES.items()))),
            "bytes_vtables": {"static_empty": f"{LG_VT_STATIC:#x}",
                              "even_pointer": f"{image.relative[LG_VT_EVEN_SLOT]:#x}",
                              "odd_pointer": f"{image.relative[LG_VT_ODD_SLOT]:#x}",
-                             "drop_entries": {f"{vt:#x}": f"{image.word(vt + LG_DROP_OFF):#x}" for vt in
-                                              (LG_VT_STATIC, image.relative[LG_VT_EVEN_SLOT], image.relative[LG_VT_ODD_SLOT])}},
+                             "drop_entries": strict_dict_comp(((f"{vt:#x}"), (f"{image.word(vt + LG_DROP_OFF):#x}")) for vt in ((LG_VT_STATIC, image.relative[LG_VT_EVEN_SLOT], image.relative[LG_VT_ODD_SLOT])))},
            "interpreter_offsets": {"memory_object": f"{LG_I_MEMOBJ:#x}", "memory_offset": f"{LG_I_MEM_OFF:#x}",
                                    "stack_ptr": f"{LG_I_STACK_PTR:#x}", "stack_len": f"{LG_I_STACK_LEN:#x}",
                                    "address": f"{LG_I_ADDR:#x}", "memory_words": f"{LG_I_MEM_WORDS:#x}",
