@@ -153,6 +153,8 @@ def parse_version_str(s):
         return Status(K_CORRUPTION, MSG_VERSION_FORMAT), None
     if first == s.rfind(b"."):
         return Status(K_CORRUPTION, MSG_VERSION_FORMAT_NOPERIOD), None
+    if any(part == b"" for part in s.split(b".")):
+        return Status(K_CORRUPTION, MSG_VERSION_FORMAT_NOPERIOD), None
     value = 0
     for ch in s:
         if ch == 0x2E:  # '.'
