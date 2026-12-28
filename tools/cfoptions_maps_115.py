@@ -398,7 +398,9 @@ def _coerce(entry, raw):
             raise ValueError(f"unknown enum name: {raw!r}")
         return registry[raw]
     if t == 20:
-        return [v.strip() for v in raw.split(":")] if raw else []
+        if type(raw) is not str:
+            raise ValueError(f"bad type 20 value: {raw!r}")
+        return [v.strip(" \t\n\v\f\r") for v in raw.split(":")] if raw else []
     if t == 10:
         return option._parse_scalar(t, raw)
     if t in (9, 23):
