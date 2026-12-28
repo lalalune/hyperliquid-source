@@ -15,6 +15,34 @@ import re
 import struct
 import subprocess
 import sys
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups16-20-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -100,7 +128,7 @@ def parse_sections():
     r = run(["readelf", "-S", "--wide", BINARY])
     secs = {}
     for line in r.stdout.splitlines():
-        parts = line.split()
+        parts = _split_strict(line)
         if len(parts) >= 6 and parts[0].startswith("["):
             try:
                 secs[parts[1]] = (int(parts[3], 16), int(parts[4], 16), int(parts[5], 16))
@@ -335,7 +363,7 @@ def main():
         lines = objdump_lines(s, e)
         text = "\n".join(l for _, _, l in lines)
         for (mn, sub) in LOAD_CHECKS[name]:
-            found = any((mn in l.split("\t")[-1].split()[0] if "\t" in l else False) and sub in l
+            found = any((mn in _split_strict(l.split("\t")[-1])[0] if "\t" in l else False) and sub in l
                         for _, _, l in lines)
             if not found:
                 fail("%s missing load %s %s" % (name, mn, sub))
@@ -356,7 +384,7 @@ def main():
         bad_jumps = []
         calls = []
         for a, m, l in lines:
-            parts = l.split("\t")[-1].split()
+            parts = _split_strict(l.split("\t")[-1])
             if not parts:
                 continue
             mn = parts[0]
