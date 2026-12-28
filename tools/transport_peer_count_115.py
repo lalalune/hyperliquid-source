@@ -10,6 +10,17 @@ rule lists must all disagree. No objdump or readelf output is parsed and the bin
 
     python3 tools/transport_peer_count_115.py --out <dir>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1121,7 +1132,7 @@ def erase_patches(subject):
         for va in sorted(table):
             row = table[va]
             if row.op == "bswap":
-                yield "erase-bswap-%x" % va, {va + k: 0x90 for k in range(row.size)}
+                yield "erase-bswap-%x" % va, strict_dict_comp(((va + k), (0x90)) for k in (range(row.size)))
 
 
 def boundary_controls(image):
@@ -1167,7 +1178,7 @@ def code_digest(image, start, end):
 def analyse(image):
     subject = Subject(image)
     cases = list(case_stream(CASE_COUNT))
-    flaw_mismatch = {flaw: 0 for flaw in SPEC_FLAWS}
+    flaw_mismatch = strict_dict_comp(((flaw), (0)) for flaw in (SPEC_FLAWS))
     flaw_first = {}
     sample_rows, total, steps, wakes, kinds, shapes = [], 0, 0, 0, {}, {}
     budgets = []
