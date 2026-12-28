@@ -34,12 +34,12 @@ def build(out, deps, expanded, model=None, chrono=None, primitive=None, support_
     if expanded:
         shutil.copyfile(HERE/'lookup.rs',lookup)
     src = out/'caps.rs'
-    src.write_text(src.read_text().replace('#[global_allocator]', 'mod allocator { #[global_allocator]')
-                   .replace('= tikv_jemallocator::Jemalloc;', '= tikv_jemallocator::Jemalloc; }'))
-    tags = (MODEL/'tags.rs').read_text().replace('pub enum Error {','#[repr(u16)] pub enum L1Error {')
+    src.write_text(src.read_text(encoding="utf-8").replace('#[global_allocator]', 'mod allocator { #[global_allocator]')
+                   .replace('= tikv_jemallocator::Jemalloc;', '= tikv_jemallocator::Jemalloc; }'), encoding="utf-8")
+    tags = (MODEL/'tags.rs').read_text(encoding="utf-8").replace('pub enum Error {','#[repr(u16)] pub enum L1Error {')
     tags = tags.replace(',E342,',',UnknownPdi,').replace('E0([u64; 11])','E0([u128; 6])')
     support = out/'support.rs'
-    support.write_text(model if model is not None else tags+'\n'+(HERE/'format.rs').read_text())
+    support.write_text(model if model is not None else tags+'\n'+(HERE/'format.rs').read_text(encoding="utf-8"), encoding="utf-8")
     def external(lib):
         path, = deps.glob('lib'+lib+'-*.rlib')
         return ['--extern',lib+'='+str(path)]
@@ -239,6 +239,6 @@ if __name__=='__main__':
     result = run(Path(sys.argv[1]).resolve())
     path = HERE/'error.json'
     if sys.argv[2:]==['--write']:
-        path.write_text(result)
-    require(result==path.read_text(),'error replay')
+        path.write_text(result, encoding="utf-8")
+    require(result==path.read_text(encoding="utf-8"),'error replay')
     print('PASS 225 cases, two builds, opcode, redirect, missing field, table shift')
