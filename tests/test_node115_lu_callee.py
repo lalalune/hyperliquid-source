@@ -35,7 +35,7 @@ def strict_lines(s, e):
     out = subprocess.run(
         ["objdump", "-d", f"--start-address={hex(s)}",
          f"--stop-address={hex(e)}", str(BIN)],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     return [ln for ln in out.splitlines()
             if re.match(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S", ln)]
 
@@ -93,13 +93,13 @@ class TestCalleeEvidence(unittest.TestCase):
 
     def test_fde_boundaries(self):
         frames = subprocess.run(["objdump", "--dwarf=frames", str(BIN)],
-                                capture_output=True, text=True).stdout
+                                capture_output=True, text=True, check=True).stdout
         self.assertIn("pc=00000000063c1030..00000000063c1360", frames)
         self.assertIn("pc=00000000063b2630..00000000063b2850", frames)
 
     def test_got_absence(self):
         out = subprocess.run(["readelf", "-SW", str(BIN)],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, check=True).stdout
         secs = {}
         for line in out.splitlines():
             m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+"
@@ -119,7 +119,7 @@ class TestCalleeEvidence(unittest.TestCase):
     def test_manifest_coverage(self):
         out = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
                              cwd=PACKET, capture_output=True,
-                             text=True).stdout
+                             text=True, check=True).stdout
         self.assertNotIn("FAILED", out)
         self.assertEqual(out.count(": OK"), 16)
 
