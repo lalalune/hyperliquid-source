@@ -19,6 +19,8 @@ class GreetingRecords115(unittest.TestCase):
         cls.bodies = (ITEM / "bodies.bin").read_bytes()
 
     def test_registered_comparison(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-ser-a-greeting-records/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/probe.rs', 'offline.log', 'records.json', 'verify.py'])
         subprocess.run(["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], cwd=ITEM, check=True)
         V["verify"](self.saved, self.bodies, self.tgt, self.image)
         reg = V["bp"].load_registry(ROOT)
