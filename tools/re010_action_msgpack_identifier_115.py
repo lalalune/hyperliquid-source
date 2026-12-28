@@ -30,6 +30,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1094,7 +1125,7 @@ def generate(out_dir, data=None):
     for c in copies:
         raw = img.read(c.start, c.end - c.start)
         pads = sorted({s[2] for s in c.sites if s[2]})
-        lines.append('\t'.join([c.label, hex(c.start), hex(c.end), str(c.end - c.start), str(len(c.insns)),
+        lines.append(_join_tsv_strict('\t', [c.label, hex(c.start), hex(c.end), str(c.end - c.start), str(len(c.insns)),
                                 hashlib.sha256(raw).hexdigest(), hex(c.marker_va), hex(c.ext_va),
                                 hex(c.lsda or 0), ','.join(hex(p) for p in pads)]
                                + [hex(c.by_role[r]) for r in ROLES]
@@ -1102,13 +1133,13 @@ def generate(out_dir, data=None):
     (out / 'copies.tsv').write_text('\n'.join(lines) + '\n')
 
     # tables.tsv: marker tag -> arm (offset from function start), per copy ------
-    lines = ['table\ttag\t' + '\t'.join(f'{c.label}_arm_off' for c in copies) + '\tsame']
+    lines = ['table\ttag\t' + _join_tsv_strict('\t', (f'{c.label}_arm_off' for c in copies)) + '\tsame']
     for t in range(MARKER_TABLE_LEN):
         offs = [c.marker_arms[t] - c.start for c in copies]
-        lines.append(f'marker\t{t:#04x}\t' + '\t'.join(hex(o) for o in offs) + f'\t{int(len(set(offs)) == 1)}')
+        lines.append(f'marker\t{t:#04x}\t' + _join_tsv_strict('\t', (hex(o) for o in offs)) + f'\t{int(len(set(offs)) == 1)}')
     for t in range(EXT_TABLE_LEN):
         offs = [c.ext_arms[t] - c.start for c in copies]
-        lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + '\t'.join(hex(o) for o in offs)
+        lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + _join_tsv_strict('\t', (hex(o) for o in offs))
                      + f'\t{int(len(set(offs)) == 1)}')
     (out / 'tables.tsv').write_text('\n'.join(lines) + '\n')
     ud2 = [i.va - base.start for i in base.insns if i.op == 'ud2']
@@ -1136,7 +1167,7 @@ def generate(out_dir, data=None):
         if i % CASE_STRIDE and want[0][0] not in RARE_KINDS:
             continue
         listed += 1
-        lines.append('\t'.join([str(i), inp.hex() or '-', fmt(peek) if peek else '-', hex(depth), str(flag),
+        lines.append(_join_tsv_strict('\t', [str(i), inp.hex() or '-', fmt(peek) if peek else '-', hex(depth), str(flag),
                                 fmt(knob), fmt(want[0]), fmt(want[1]) or '-', fmt(want[2])]
                                + ['ok' if g else 'MISMATCH' for g in got_all]))
     (out / 'cases.tsv').write_text('\n'.join(lines) + '\n')
