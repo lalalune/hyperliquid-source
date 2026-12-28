@@ -466,7 +466,7 @@ def select_callsite(rows, address, size):
 
 def tsv(headings, rows):
     out = io.StringIO(newline='')
-    writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(headings)
     writer.writerows(rows)
     return out.getvalue().encode('ascii')
