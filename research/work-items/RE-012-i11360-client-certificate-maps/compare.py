@@ -137,9 +137,9 @@ def main():
     for name, lines in (("vectors.tsv", rows), ("fdes.tsv", records), ("native.tsv", evidence)):
         path = HERE / name
         if args.write:
-            path.write_text("".join(lines))
+            path.write_text("".join(lines), encoding="utf-8")
         else:
-            require(path.read_text() == "".join(lines), name)
+            require(path.read_text(encoding="utf-8") == "".join(lines), name)
     print(base.DIGEST, f"reads={len(rows)-1} writes={writes} changed={changes}", dict(machine.events))
 
 
