@@ -368,6 +368,64 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 7 and window[pos + 2] & 0x60 != 0x60 and window[pos + 3] == 0x55:
+        # AVX512F VFIXUPIMMSD, the masked scalar
+        # form EVEX.NDS.LIG.66.0F3A.W1 55 /r ib
+        # with writemask aaa=k1-k7 and z merging
+        # or zeroing: pp=66, m-mmmm=0F3A,
+        # EVEX.W=1.  Dest xmm is ModRM reg
+        # (EVEX.R inverted for xmm8-15; EVEX.R'
+        # must be 1, checked by the 0x13 mask,
+        # which also forces the reserved P0 bits
+        # to zero and m-mmmm=0F3A, so dest stays
+        # in xmm0-15), src1 xmm is EVEX.vvvv
+        # inverted (EVEX.V'=1 in P2, so src1
+        # stays in xmm0-15), the fixup table is
+        # ModRM r/m xmm (EVEX.B inverted for
+        # xmm8-15; EVEX.X=0 with mod=3 would make
+        # the table xmm16-31), then imm8 follows.
+        # cc packs src1, imm8, aaa and z (cc =
+        # src1 | imm8 << 4 | aaa << 12 | z << 15).
+        # EVEX.L'L is ignored (LIG): L'L=01/10
+        # execute natively as the same scalar
+        # form and are accepted, L'L=11 is native
+        # #UD.  Only the masked register-table
+        # form is accepted (EVEX.b=0, aaa=1-7,
+        # EVEX.V'=1): the unmasked form (aaa=0,
+        # native-valid), z with aaa=0 (native
+        # #UD), a memory table (m64, disp8 scaled
+        # by 8, native-valid), EVEX.b=1 (SAE with
+        # a register table, native-valid; native
+        # #UD with memory), L'L=11, EVEX.V'=0
+        # (src1 xmm16-31, native-valid),
+        # EVEX.R'=0 (dest xmm16-31, native-valid),
+        # table xmm16-31 (native-valid), EVEX.W=0
+        # (the masked float32 scalar sibling,
+        # native-valid), pp other than 66 (native
+        # #UD), m-mmmm other than 0F3A (native #UD
+        # for 00/0F38), opcode 54 (masked packed
+        # float64 sibling, native-valid) or 56
+        # (native #UD), reserved EVEX bits incl.
+        # EVEX.U=0 (native #UD), and a legacy
+        # prefix or REX before EVEX (native #UD)
+        # are rejected.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        z = (window[pos + 2] >> 7) & 1
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vfixupimmsd memory table at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vfixupimmsd table xmm16-31 at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vfixupimmsd", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | imm8 << 4 | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1510,114 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfixupimmsd":
+            # AVX512F VFIXUPIMMSD, EVEX.NDS.LIG.66.0F3A.W1
+            # 55 /r ib, masked register table:
+            # writemask aaa=k1-k7 and z are packed
+            # in cc with src1 and imm8 (cc = src1 |
+            # imm8 << 4 | aaa << 12 | z << 15).
+            # Only writemask bit 0 matters for this
+            # scalar form.  When it is set, the low
+            # float64 of src1 (EVEX.vvvv) is
+            # classified into one of 8 tokens
+            # (0 QNaN, 1 SNaN, 2 zero of either
+            # sign, 3 +1.0, 4 -inf, 5 +inf,
+            # 6 negative finite incl. -1.0 and
+            # negative denormals, 7 positive finite
+            # other than +1.0 incl. positive
+            # denormals; no MXCSR is modelled, so
+            # DAZ is off and denormals classify as
+            # ordinary values), the 4-bit response
+            # for that token is read from bits
+            # 4*j+3:4*j of the low 32 bits of the
+            # table operand (row.b, ModRM r/m), and
+            # the response is written to the low
+            # qword of the dest xmm (row.a, ModRM
+            # reg).  When writemask bit 0 is clear,
+            # merging (z=0) preserves the old dest
+            # low qword and zeroing (z=1) writes
+            # +0.0 there.  Dest bits 127:64 are
+            # copied from src1 in every case,
+            # masked off or not.  Responses:
+            # 0 preserve the old dest low qword,
+            # 1 pass src1 through, 2 QNaN of src1
+            # (sign kept, quiet bit set, NaN payload
+            # kept, non-NaN gives sign with
+            # 0x7FF8...), 3 indefinite QNaN
+            # 0xFFF8000000000000, 4 -inf, 5 +inf,
+            # 6 infinity with the src1 sign, 7 -0.0,
+            # 8 +0.0, 9 -1.0, 10 +1.0, 11 0.5,
+            # 12 90.0, 13 pi/2 (0x3FF921FB54442D18),
+            # 14 largest float64, 15 negative
+            # largest float64.  imm8 only selects
+            # MXCSR fault reporting natively (bit 0
+            # zero -> ZE, bit 1 zero -> IE, bit 2
+            # +1.0 -> ZE, bit 3 +1.0 -> IE, bit 4
+            # SNaN -> IE, bit 5 -inf -> IE, bit 6
+            # negative finite -> IE, bit 7 +inf ->
+            # IE), and only when writemask bit 0 is
+            # set; with no MXCSR modelled it does
+            # not change the result.  All operands
+            # incl. the writemask are read before
+            # the dest is written, so dest may alias
+            # src1 or the table.  EFLAGS are not
+            # affected.  Native-verified incl.
+            # merging and zeroing under writemask
+            # values 0/1/2/3/0xFE/0xFF/0x8000/0x8001
+            # (only bit 0 matters, src1 upper qword
+            # always copied), response 0 under both
+            # z values, all 8 token classes masked
+            # on and off, MXCSR fault bits set only
+            # when masked on (suppressed when masked
+            # off), dest aliasing src1 and the
+            # table masked on/off, the masked memory
+            # table form, and #UD for L'L=11, z with
+            # aaa=0, pp != 66, m-mmmm 00/0F38,
+            # opcode 56, reserved bits incl.
+            # EVEX.U=0, EVEX.b with memory, and a
+            # legacy prefix or REX before EVEX;
+            # L'L=01/10 are ignored (LIG) and decode
+            # as this same form, while the unmasked
+            # form, memory table, EVEX.b SAE,
+            # EVEX.W=0, opcode 54 and xmm16-31 forms
+            # execute natively and are rejected at
+            # decode as separate variants.
+            src1_value = self.xmm[row.cc & 15]
+            src_bits = src1_value & MASK[8]
+            if self.k[(row.cc >> 12) & 7] & 1:
+                table = self.xmm[row.b[1]] & 0xFFFFFFFF
+                exponent = (src_bits >> 52) & 0x7FF
+                fraction = src_bits & 0x000FFFFFFFFFFFFF
+                if exponent == 0x7FF and fraction:
+                    tok = 0 if fraction >> 51 else 1
+                elif not (src_bits & 0x7FFFFFFFFFFFFFFF):
+                    tok = 2
+                elif src_bits == 0x3FF0000000000000:
+                    tok = 3
+                elif src_bits == 0xFFF0000000000000:
+                    tok = 4
+                elif src_bits == 0x7FF0000000000000:
+                    tok = 5
+                elif src_bits >> 63:
+                    tok = 6
+                else:
+                    tok = 7
+                response = (table >> (4 * tok)) & 0xF
+                if response == 0:
+                    result_bits = self.xmm[row.a[1]] & MASK[8]
+                elif response == 1:
+                    result_bits = src_bits
+                elif response == 2:
+                    result_bits = (src_bits & 0x8000000000000000) | 0x7FF8000000000000 | (fraction if exponent == 0x7FF else 0)
+                elif response == 6:
+                    result_bits = (src_bits & 0x8000000000000000) | 0x7FF0000000000000
+                else:
+                    result_bits = (0, 0, 0, 0xFFF8000000000000, 0xFFF0000000000000, 0x7FF0000000000000, 0, 0x8000000000000000, 0, 0xBFF0000000000000, 0x3FF0000000000000, 0x3FE0000000000000, 0x4056800000000000, 0x3FF921FB54442D18, 0x7FEFFFFFFFFFFFFF, 0xFFEFFFFFFFFFFFFF)[response]
+            elif row.cc >> 15:
+                result_bits = 0
+            else:
+                result_bits = self.xmm[row.a[1]] & MASK[8]
+            self.xmm[row.a[1]] = (src1_value & ~MASK[8]) | result_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
