@@ -102,7 +102,8 @@ def read_at(data, section, va, size):
             type(value) is not int or not 0 <= value < 1 << 64
             for value in (address, section_size, section_offset)):
         raise ValueError('read_at requires exact section name/address/size/offset')
-    require(address <= va and va + size <= address + section_size,
+    require(address <= va and va + size <= address + section_size
+            and va + size <= 1 << 64 and address + section_size <= 1 << 64,
             f'{va:#x}: span is outside {name}')
     offset = section_offset + va - address
     require(offset + size <= len(data), f'{va:#x}: span is outside file')
