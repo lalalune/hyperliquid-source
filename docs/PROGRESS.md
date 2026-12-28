@@ -15,17 +15,17 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 689,011 | 865 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,144,706 | 5,959 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,157,256 | 5,970 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,302,382 | 1,212 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,236,143 | 1,700 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 1,001,060 | 958 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,150,701 | 1,051 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,139,692 | 1,045 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 728,298 | 486 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 386,587 | 262 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 487,350 | 388 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,075,830 | 616 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,235,011 | 755 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,233,470 | 750 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 797,082 | 631 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 1,498,426 | 856 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 397,770 | 667 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17948 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17949 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -59,7 +59,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 134,517/135,313 | 99.41173% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,846/17,948 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,847/17,949 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109648,9 +109648,9 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
-| [l1/spot_meta SpotDeployAction (16-variant) RMP visit_str (0x287ca20)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x287ca20..0x287cd56` | first-party clean-room rebuild | 822/822 (100.00%) |
-| [l1/spot_meta SpotDeployAction (16-variant) RMP visit_str (0x53570d0)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x53570d0..0x5357406` | first-party clean-room rebuild | 822/822 (100.00%) |
-| [l1/spot_meta SpotDeployAction (16-variant) JSON visit_str (0x287cd60)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x287cd60..0x287d0b5` | first-party clean-room rebuild | 853/853 (100.00%) |
+| [SpotDeployAction visit_str for all sixteen variants (0x287ca20)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x287ca20..0x287cd56` | first-party clean-room rebuild | 822/822 (100.00%) |
+| [SpotDeployAction visit_str for all sixteen variants (0x53570d0)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x53570d0..0x5357406` | first-party clean-room rebuild | 822/822 (100.00%) |
+| [SpotDeployAction visit_str for all sixteen variants (0x287cd60)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x287cd60..0x287d0b5` | first-party clean-room rebuild | 853/853 (100.00%) |
 | [l1/spot_meta TokenSpec::wei_per_sz (0x3c4b280)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x3c4b280..0x3c4b30c` | first-party clean-room rebuild | 140/140 (100.00%) |
 | [l1/spot_meta SpotMeta::first_spot_for_token (0x3c47660)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x3c47660..0x3c4769a` | first-party clean-room rebuild | 58/58 (100.00%) |
 | [l1/spot_meta SpotMeta::spot_for_quote (0x3c47ae0)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x3c47ae0..0x3c47b59` | first-party clean-room rebuild | 121/121 (100.00%) |
@@ -109728,8 +109728,8 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [serde Visitor::expecting (tuple struct Wei) (0x26a16e0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x26a16e0..0x26a16f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct Wei) (0x43514a0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x43514a0..0x43514b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct Wei) (0x4e39740)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4e39740..0x4e39759` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets enum visit_bytes [registerToken, registerToken2, userGenesis, ... (16 total)] (0x287b3f0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x287b3f0..0x287bf0a` | first-party clean-room rebuild | 2,842/2,842 (100.00%) |
-| [assets enum visit_bytes [registerToken, registerToken2, userGenesis, ... (16 total)] (0x53565b0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x53565b0..0x53570ca` | first-party clean-room rebuild | 2,842/2,842 (100.00%) |
+| [SpotDeployAction visit_bytes for all sixteen variants (0x287b3f0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x287b3f0..0x287bf0a` | first-party clean-room rebuild | 2,842/2,842 (100.00%) |
+| [SpotDeployAction visit_bytes for all sixteen variants (0x53565b0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x53565b0..0x53570ca` | first-party clean-room rebuild | 2,842/2,842 (100.00%) |
 | [&Perp::fmt](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x241e280..0x241e3a8` | first-party clean-room rebuild | 296/296 (100.00%) |
 | [SpotMeta::sz_to_f64_zero_fast](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x269d6a0..0x269d725` | first-party clean-room rebuild | 133/133 (100.00%) |
 | [Spot::fmt](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x2cc9bc0..0x2cc9ce5` | first-party clean-room rebuild | 293/293 (100.00%) |
@@ -109777,7 +109777,7 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [assets PerpMeta::px_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x593d920..0x593da30` | first-party clean-room rebuild | 272/272 (100.00%) |
 | [assets SpotMeta::sz_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x593da30..0x593db22` | first-party clean-room rebuild | 242/242 (100.00%) |
 | [assets assets struct visit_bytes [ntl, toPerp] (0x23ca740)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x23ca740..0x23ca81a` | first-party clean-room rebuild | 218/218 (100.00%) |
-| [assets assets enum visit_bytes [registerToken, registerToken2, userGenesis, ... (16 total)] (0x287bf10)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x287bf10..0x287ca1c` | first-party clean-room rebuild | 2,828/2,828 (100.00%) |
+| [SpotDeployAction visit_bytes for all sixteen variants (0x287bf10)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x287bf10..0x287ca1c` | first-party clean-room rebuild | 2,828/2,828 (100.00%) |
 | [assets assets struct visit_bytes [destination, token, wei] (0x288a2c0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x288a2c0..0x288a400` | first-party clean-room rebuild | 320/320 (100.00%) |
 | [assets assets struct visit_bytes [frozenUser, token] (0x2890de0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x2890de0..0x2890ede` | first-party clean-room rebuild | 254/254 (100.00%) |
 | [assets assets struct visit_bytes [token, role] (0x299eff0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x299eff0..0x299f0ca` | first-party clean-room rebuild | 218/218 (100.00%) |
@@ -122420,11 +122420,11 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [l1/c_staking StakerRoleKind (2-variant) RMP visit_str (0x299ec70)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x299ec70..0x299ecd2` | first-party clean-room rebuild | 98/98 (100.00%) |
 | [l1/c_staking StakerRoleKind (2-variant) RMP visit_str (0x46938c0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x46938c0..0x4693922` | first-party clean-room rebuild | 98/98 (100.00%) |
 | [l1/c_staking StakerRoleKind (2-variant) RMP visit_str (0x50b8010)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x50b8010..0x50b8072` | first-party clean-room rebuild | 98/98 (100.00%) |
-| [l1/c_staking CValidatorChangeProfile fields (7f) RMP visit_str (0x2890740)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x2890740..0x289086b` | first-party clean-room rebuild | 299/299 (100.00%) |
-| [l1/c_staking CValidatorChangeProfile fields (7f) RMP visit_str (0x4467c30)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4467c30..0x4467d5b` | first-party clean-room rebuild | 299/299 (100.00%) |
-| [l1/c_staking CValidatorChangeProfile fields (7f) RMP visit_str (0x535e200)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x535e200..0x535e32b` | first-party clean-room rebuild | 299/299 (100.00%) |
-| [l1/c_staking CValidatorChangeProfile fields (7f) JSON visit_str (0x28905f0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x28905f0..0x2890732` | first-party clean-room rebuild | 322/322 (100.00%) |
-| [l1/c_staking CValidatorChangeProfile fields (7f) JSON visit_str (0x4467ae0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4467ae0..0x4467c22` | first-party clean-room rebuild | 322/322 (100.00%) |
+| [CValidatorAction::changeProfile visit_str for all seven fields (0x2890740)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x2890740..0x289086b` | first-party clean-room rebuild | 299/299 (100.00%) |
+| [CValidatorAction::changeProfile visit_str for all seven fields (0x4467c30)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4467c30..0x4467d5b` | first-party clean-room rebuild | 299/299 (100.00%) |
+| [CValidatorAction::changeProfile visit_str for all seven fields (0x535e200)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x535e200..0x535e32b` | first-party clean-room rebuild | 299/299 (100.00%) |
+| [CValidatorAction::changeProfile visit_str for all seven fields (0x28905f0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x28905f0..0x2890732` | first-party clean-room rebuild | 322/322 (100.00%) |
+| [CValidatorAction::changeProfile visit_str for all seven fields (0x4467ae0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4467ae0..0x4467c22` | first-party clean-room rebuild | 322/322 (100.00%) |
 | [l1/c_staking TreasuryStakerConfig fields (5f) RMP visit_str (0x28916b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x28916b0..0x28917ca` | first-party clean-room rebuild | 282/282 (100.00%) |
 | [l1/c_staking TreasuryStakerConfig fields (5f) RMP visit_str (0x4699fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4699fc0..0x469a0da` | first-party clean-room rebuild | 282/282 (100.00%) |
 | [l1/c_staking TreasuryStakerConfig fields (5f) RMP visit_str (0x50ba750)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x50ba750..0x50ba86a` | first-party clean-room rebuild | 282/282 (100.00%) |
