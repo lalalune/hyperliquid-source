@@ -21,6 +21,17 @@ This tool binds that word to a named field:
 So cls element +0x58 is meta.collateralToken. The captured binary is not
 executed; objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import math
@@ -115,7 +126,7 @@ def bind(data):
         'component': 'abci',
         'clearinghouse_matcher': {
             'fn': hex(MATCHER), 'table': hex(MATCHER_TABLE),
-            'indices': {n: i for n, i in MATCHER_NAMES.values()},
+            'indices': strict_dict_comp(((n), (i)) for n, i in (MATCHER_NAMES.values())),
         },
         'clearinghouse_layout': {
             'serializer': hex(CH_SER),
