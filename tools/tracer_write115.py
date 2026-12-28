@@ -478,7 +478,8 @@ def _gen_write(rng):
         tr = Tracer(FakeClock(clock), skip_flags=flags,
                     writer=FakeWriter())
         status = tr.write(data)
-        assert status.ok() and not tr.writer.written
+        if not (status.ok() and not tr.writer.written):
+            raise AssertionError
         rows.append(("write",
                      f"{clock}|{flags}|0|{1 << 26}|0|0|{data.hex()}",
                      f"SKIP|{tr.clock.calls}"))
@@ -492,7 +493,8 @@ def _gen_write(rng):
         tr = Tracer(FakeClock(clock), max_trace_file_size=max_size,
                     writer=FakeWriter(file_size=fsize))
         status = tr.write(data)
-        assert status.ok() and not tr.writer.written
+        if not (status.ok() and not tr.writer.written):
+            raise AssertionError
         rows.append(("write",
                      f"{clock}|0|0|{max_size}|{fsize}|0|{data.hex()}",
                      f"SKIP|{tr.clock.calls}"))
@@ -545,7 +547,8 @@ def _gen_write(rng):
             data = bytes(rng.randrange(256) for _ in range(dlen))
         tr = Tracer(FakeClock(clock), writer=FakeWriter())
         status = tr.write(data)
-        assert status.ok() and len(tr.writer.written) == 1
+        if not (status.ok() and len(tr.writer.written) == 1):
+            raise AssertionError
         rows.append(("write",
                      f"{clock}|0|0|{1 << 26}|0|0|{data.hex()}",
                      tr.writer.written[0].hex()))
@@ -586,7 +589,8 @@ def generate_cases():
     rows += _gen_write(rng)
     rows += _gen_write_payload(rng)
     rows += _gen_encode_varint32(rng)
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
