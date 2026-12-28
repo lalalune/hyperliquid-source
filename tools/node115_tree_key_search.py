@@ -202,8 +202,9 @@ def search(root, depth, query, nodes):
         node = None
         for address, candidate in nodes.items():
             if type(address) is int and address & mask == root:
+                if node is not None:
+                    raise ValueError('duplicate masked node address')
                 node = candidate
-                break
         if node is None:
             raise ValueError('node address is not mapped')
         if type(node) is not tuple or len(node) != 2:
