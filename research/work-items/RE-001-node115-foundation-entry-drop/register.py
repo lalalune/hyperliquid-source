@@ -11,7 +11,7 @@ LABEL = ("base drop_in_place of the 0xb0-byte process entry (String, Vec<String>
 
 
 def windows(rel):
-    proof = json.loads((HERE / "records.json").read_text())
+    proof = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     out = []
     for i, r in enumerate(proof["records"]):
         out.append(dict(
@@ -31,13 +31,13 @@ def windows(rel):
 def main():
     rel = HERE.relative_to(ROOT).as_posix()
     found = windows(rel)
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=found), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=found), separators=(",", ":")) + "\n", encoding="utf-8")
     path = ROOT / "research/byte-windows.json"
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     index["shards"] = sorted({*index["shards"], SHARD})
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(found), "in", SHARD)
 
 
