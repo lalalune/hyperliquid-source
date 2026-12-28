@@ -80,7 +80,10 @@ def _bytes_like(value, name):
     # into a byte string that exists nowhere contiguous in the
     # buffer, so hash115 would hash gathered bytes the native
     # pointer/length pair never named.
-    if type(value) in (bytes, bytearray):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(value) is bytes or type(value) is bytearray:
         return bytes(value)
     if type(value) is memoryview and value.ndim == 1 \
             and value.c_contiguous:
@@ -135,7 +138,7 @@ def probe_check(words, count, rounds, hash32):
     # The probe table words are an exact list/tuple of qwords:
     # a dict would alias slots by key and a list subclass can
     # spell a different word on each round's read.
-    if type(words) not in (list, tuple):
+    if type(words) is not list and type(words) is not tuple:
         raise ValueError("probe words must be an exact list/tuple")
     count = _exact(count, "probe count", MASK32)
     rounds = _exact(rounds, "probe rounds", MASK32)
@@ -292,7 +295,7 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
                     # before the max store, so a refused
                     # spelling cannot leave the max updated
                     # with the string unreplaced.
-                    if type(pairs) not in (list, tuple):
+                    if type(pairs) is not list and type(pairs) is not tuple:
                         raise ValueError("pairs must be an exact "
                                          "list/tuple")
                     if type(out_string) is not list or not out_string:
