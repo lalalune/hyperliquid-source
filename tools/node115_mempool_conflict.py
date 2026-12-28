@@ -128,6 +128,11 @@ def canonical_export(raw):
     if type(raw) is not bytes:
         raise ValueError('Export input must be exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
+    # Empty input has no line to terminate: joining zero lines and
+    # appending the terminator invented a newline record that was
+    # never in the export.
+    if not raw:
+        return b''
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
 def main():
