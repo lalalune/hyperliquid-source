@@ -29,7 +29,7 @@ with (ROOT/'artifacts/node/115/hl-node').open('rb') as f:
    fdes[hex(a)]=dict(size=struct.unpack_from('<I',r,12)[0],fde_va=hex(v),fde_prefix_hex=r.hex(),header_va=hex(h['sh_addr']+12+8*i),header_hex=hd[12+8*i:20+8*i].hex())
  records=[dict(name=n,va=hex(a),size=l,hex=at(a,l).hex(),sha256=sha(at(a,l))) for n,a,l in ranges]
  out=dict(target_sha256=sha(raw),base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),coordinator_commit=subprocess.check_output(['git','rev-parse','refs/remotes/coordinator/w14'],cwd=ROOT,text=True).strip(),ranges=records,fdes=fdes,relocations=rels)
- P.joinpath('evidence.json').write_text(json.dumps(out,indent=2)+'\n')
- P.joinpath('target.asm').write_text(subprocess.check_output(['objdump','-d','-Mintel','--start-address=0x469b1d0','--stop-address=0x469b4ae',str(ROOT/'artifacts/node/115/hl-node')],text=True).replace(str(ROOT)+'/',''))
-P.joinpath('target.asm').write_text('\n'.join(line.rstrip() for line in P.joinpath('target.asm').read_text().splitlines())+'\n')
+ P.joinpath('evidence.json').write_text(json.dumps(out,indent=2)+'\n', encoding="utf-8")
+ P.joinpath('target.asm').write_text(subprocess.check_output(['objdump','-d','-Mintel','--start-address=0x469b1d0','--stop-address=0x469b4ae',str(ROOT/'artifacts/node/115/hl-node')],text=True).replace(str(ROOT)+'/',''), encoding="utf-8")
+P.joinpath('target.asm').write_text('\n'.join(line.rstrip() for line in P.joinpath('target.asm').read_text(encoding="utf-8").splitlines())+'\n', encoding="utf-8")
 print('Captured complete 734-byte lookup FDE and ownership records')
