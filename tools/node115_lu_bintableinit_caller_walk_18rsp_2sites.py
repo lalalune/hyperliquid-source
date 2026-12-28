@@ -5,6 +5,17 @@ Byte reads only; the node binary is never executed. Exit 0 iff every
 check passes. Run from the worktree root or anywhere (ROOT is derived
 from this file: tools/ sits one level below the worktree root).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -838,7 +849,7 @@ def main(argv=()):
           parsed[-1][0] == 0x63D4284 and parsed[-1][1] == "jmp" and
           "63bd6c0" in parsed[-1][2])
 
-    by_addr = {a: (m, o) for a, m, o in parsed}
+    by_addr = strict_dict_comp(((a), ((m, o))) for a, m, o in (parsed))
 
 
     def has(addr, mnemonic, operand_sub=""):
