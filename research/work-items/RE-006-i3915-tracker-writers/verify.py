@@ -149,13 +149,13 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     for crate in ("g2", "lib", "app"):
         shutil.copytree(base / crate, p / crate)
     app = p / "app/Cargo.toml"
-    app.write_text(app.read_text().split("[dependencies.tikv")[0] +
-                   '[dependencies.p19_g2]\npath="../g2"\n')
+    app.write_text(app.read_text(encoding="utf-8").split("[dependencies.tikv")[0] +
+                   '[dependencies.p19_g2]\npath="../g2"\n', encoding="utf-8")
     (p / "app/src/main.rs").write_bytes((here / "probe.rs").read_bytes())
     shutil.copytree("src/node-runtime/vendor/rmp-0.8.15", p / "rmp")
     shutil.copytree("src/node-runtime/vendor/rmp-serde-1.3.0", p / "codec")
     group = p / "g2/src/lib.rs"
-    group.write_text(group.read_text().replace("pub fn run() {", "pub fn run() { keep_model();") + """
+    group.write_text(group.read_text(encoding="utf-8").replace("pub fn run() {", "pub fn run() { keep_model();") + """
 use serde::Serialize;
 #[derive(Serialize, Default)]
 struct OpenOrderTracker {
@@ -168,8 +168,8 @@ type Named<'a> = &'a mut rmp_serde::Serializer<
 fn keep_model() {
     std::hint::black_box(<OpenOrderTracker as Serialize>::serialize::<Named> as *const ());
 }
-""")
-    (p / "Cargo.toml").write_text(manifest)
+""", encoding="utf-8")
+    (p / "Cargo.toml").write_text(manifest, encoding="utf-8")
     (p / "Cargo.lock").write_bytes((here / "Cargo.lock").read_bytes())
     triple = "x86_64-unknown-linux-gnu"
     subprocess.run(["cargo", "+1.95.0", "rustc", "-p", "p19_app", "--target", triple,
