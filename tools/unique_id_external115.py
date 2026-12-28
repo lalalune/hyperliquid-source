@@ -95,7 +95,10 @@ def _bytes_like(value, name):
     # override __bytes__ and substitute a different id than the
     # buffer it was constructed with, decoding words nobody
     # supplied as the unique_id.
-    if type(value) in (bytes, bytearray):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(value) is bytes or type(value) is bytearray):
         return bytes(value)
     if type(value) is memoryview:
         # tobytes() compacts a strided view, so an interleaved
