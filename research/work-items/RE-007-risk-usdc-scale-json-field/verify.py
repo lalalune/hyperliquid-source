@@ -44,13 +44,13 @@ def build():
         out = Path(tmp).resolve()
         shutil.copytree(BASE/'src', out/'src')
         shutil.copyfile(BASE/'Cargo.lock', out/'Cargo.lock')
-        manifest = (BASE/'Cargo.toml').read_text().replace('"../', '"' + str(BASE.parent) + '/')
-        (out/'Cargo.toml').write_text(manifest)
+        manifest = (BASE/'Cargo.toml').read_text(encoding="utf-8").replace('"../', '"' + str(BASE.parent) + '/')
+        (out/'Cargo.toml').write_text(manifest, encoding="utf-8")
         shutil.copyfile(HERE/'lib.rs', out/'src/lib.rs')
         path = out/'src/main.rs'
-        path.write_text(path.read_text().replace('structs::all();', 'structs::all(); structs::extra();'))
+        path.write_text(path.read_text(encoding="utf-8").replace('structs::all();', 'structs::all(); structs::extra();'), encoding="utf-8")
         path = out/'src/first.rs'
-        path.write_text(path.read_text() + (HERE/'root.rs').read_text())
+        path.write_text(path.read_text(encoding="utf-8") + (HERE/'root.rs').read_text(encoding="utf-8"), encoding="utf-8")
         env = dict(os.environ, CARGO_HOME=str(out/'home'), CARGO_TARGET_DIR=str(out/'target'),
                    CARGO_BUILD_JOBS='2', CARGO_INCREMENTAL='0', RUSTFLAGS=FLAGS)
         env.pop('CARGO_ENCODED_RUSTFLAGS', None)
