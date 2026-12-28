@@ -168,3 +168,31 @@ class ReaderFields(unittest.TestCase):
             failed = [r for r in edges if r['verdict'] == 'body']
             self.assertEqual(len(failed), count)
             self.assertTrue(all((r['start'] == '0x333a320') == (table == 'normal') for r in failed))
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_hyperliquidity_guards(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'hyper.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'hyper.log').read_bytes())
+
+    def test_guard_defaults_and_pointer_cleanup(self):
+        with (PACKET/'guard.tsv').open() as f:
+            guards = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len({(r['start'], r['offset']) for r in guards}), 13)
+        self.assertEqual(len({r['start'] for r in guards}), 8)
+        self.assertEqual({(r['literal'], r['millis'], r['last_bucket'], r['bucket_millis']) for r in guards},
+                         {('0x464984', '31536000000', '10512000', '3000')})
+        with (PACKET/'hyper.tsv').open() as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len({r['start'] for r in rows}), 12)
+        self.assertEqual(sum(int(r['unrecorded']) for r in rows), 189)
+        with (PACKET/'hyper-edges.tsv').open() as f:
+            edges = list(csv.DictReader(f, delimiter='\t'))
+        primary = [r for r in edges if r['build'] != 'hpp']
+        self.assertEqual(len(primary), 494)
+        self.assertEqual(sum(r['verdict'] == 'match' for r in primary), 344)
+        failed = [r for r in primary if r['verdict'] == 'body']
+        self.assertEqual([r['start'] for r in failed], ['0x3090750']*8)
+        alternate = {r['offset']: r for r in edges if r['build'] == 'hpp'}
+        for r in failed:
+            other = alternate[r['offset']]
+            self.assertEqual((other['destination'], other['verdict']), (r['destination'], 'match'))

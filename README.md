@@ -59,7 +59,7 @@ The published #115 code catalogue leaves **6,363,407 bytes** outside raw equalit
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 67 of 102 | **66%** |
-| Node code matched | 30.7 of 33.1 MB | **93%** |
+| Node code matched | 30.8 of 33.1 MB | **93%** |
 | All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 3 of 23 | 13% |
@@ -80,8 +80,8 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,906 of 5,922 | 9,247 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,517 of 6,547 | 4,922 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,928 of 5,944 | 9,326 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,545 | 4,921 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -221,7 +221,16 @@ now builds with its counter, tolerance-file reader and command reader.
 All four bodies and unwind records match, adding two new registry entries.
 The quoting helper and both caller-location records still differ.
 
-Across the full list, 5,014 unwind records match exactly and 233 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [registration retry](research/work-items/RE-002-i11364-unwind-sweep-foundation-registration/)
+and its two name helpers match all three unwind records. The second insertion
+releases the mutex and frees the suffixed name on unwind.
+
+The [book user map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/)
+at `0x5970100` and `0x597dba0` belong to Spot and Perp respectively.
+The market diagnostics and both decode paths distinguish the copies.
+Both unwind records match. Several called helpers still differ.
+
+Across the full list, 5,019 unwind records match exactly and 228 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

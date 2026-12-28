@@ -72,7 +72,7 @@ def check(nd, t, doc, data, *, tracker=None, expected=None):
                 require(k == 9 and code[off-2:off] == b'\xff\x15' and
                         nd.i.got[address] == 'import:memcpy', 'memcpy slot')
                 form, dest = 'indirect', address
-            elif tracker and k == 9 and code[off-3:off].hex() in ('4c8b25', '4c8b2d', '4c8b3d', '488b2d'):
+            elif tracker and k == 9 and code[off-3:off].hex() in ('4c8b25', '4c8b2d', '4c8b3d', '488b2d', '488b1d'):
                 form, dest = 'load', nd.i.got[address]
                 require(d[1] == '_rjem_sdallocx' and t.slots[address] == hex(dest), 'agent allocator')
             elif k == 9 and code[off-3:off] == bytes.fromhex('4c8b3d'):
@@ -110,8 +110,13 @@ def check(nd, t, doc, data, *, tracker=None, expected=None):
                         try:
                             status, delta = C['compare'](t, dest, record)
                         except ValueError as exc:
-                            if expected is None or dest != 0x46dd7f0 or str(exc) != 'callee frame':
+                            if expected is None or str(exc) != 'callee frame':
                                 raise
+                            # Only a four-byte CFA padding discrepancy is recorded here.
+                            # It is a negative result even when the instructions agree.
+                            node = C['V']['frame'](t.frame(dest))
+                            require(size in (19, 938) and
+                                    record['unwind'] == dict(node, cfa=node['cfa']+'00000000'), 'callee frame')
                             status = 'unwind'
                     if status == 'match':
                         spans.add((size, len(record['fields']), len(record['unwind']['sites'] or [])))
