@@ -8,7 +8,7 @@ from proof import (
 
 
 def baseline(b):
-    previous = json.loads((FP / "records.json").read_text())
+    previous = json.loads((FP / "records.json").read_text(encoding="utf-8"))
     require(previous["target_sha256"] == TARGET, "baseline digest")
     old = {row["pc"]: row for row in previous["sites"] if int(row["start"], 16) in (JOURNAL, ENCODE, DEC)
            and row["mechanism"].startswith("bytes_")}
