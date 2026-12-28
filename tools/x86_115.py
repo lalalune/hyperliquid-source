@@ -619,6 +619,11 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep:
+            # F3 0F 58/59/5C/5D/5E/5F ADDSS/MULSS/SUBSS/MINSS/DIVSS/MAXSS: scalar single, one lane.
+            reg, rm = modrm(True)
+            return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss",
+                           0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1559,6 +1564,33 @@ class Machine:
                                        if row.b[0] == "x" else self.get(row.b, 8))
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
+        elif op in ("addss", "subss", "mulss", "divss", "minss", "maxss"):
+            lanes = []
+            for operand in (row.a, row.b):
+                bits = (self.xmm[operand[1]] if operand[0] == "x"
+                        else self.memory.read(self.address(operand), 4)) & MASK[4]
+                lanes.append(bits)
+            left_bits, right_bits = lanes
+            left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+            right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+            if op in ("minss", "maxss"):
+                # x86 returns the source operand when the lanes are unordered or equal
+                # (so both zeros give the source's sign), exactly like minsd/maxsd below.
+                lower = left < right if op == "minss" else left > right
+                bits = left_bits if lower else right_bits
+            elif (left_bits >> 23) & 0xFF == 0xFF and left_bits & 0x7FFFFF:
+                bits = left_bits | 0x400000
+            elif (right_bits >> 23) & 0xFF == 0xFF and right_bits & 0x7FFFFF:
+                bits = right_bits | 0x400000
+            else:
+                double = sse_arith({"addss": "add", "subss": "sub", "mulss": "mul", "divss": "div"}[op],
+                                   to_bits(left), to_bits(right))
+                value = to_float(double)
+                try:
+                    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+                except OverflowError:
+                    bits = 0x7F800000 | (SIGN[4] if value < 0 else 0)
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
             if op in ("addsd", "divsd", "subsd", "mulsd"):
                 self.set_low(row.a[1], sse_arith(op[:3], self.low(row.a), self.low(row.b)))
