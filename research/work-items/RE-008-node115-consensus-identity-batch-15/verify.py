@@ -114,8 +114,8 @@ def build():
         crates = sorted(d.name for d in (tmp / "vendor").iterdir())
         patches = "".join(f'{name.rsplit("-", 1)[0]} = {{ path = "vendor/{name}" }}\n' for name in crates)
         (tmp / "src").mkdir()
-        (tmp / "src/lib.rs").write_text("")
-        (tmp / "Cargo.toml").write_text(MANIFEST+patches)
+        (tmp / "src/lib.rs").write_text("", encoding="utf-8")
+        (tmp / "Cargo.toml").write_text(MANIFEST+patches, encoding="utf-8")
         subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--release", "--offline", "--target-dir=target"],
                        check=True, cwd=tmp, stderr=subprocess.DEVNULL)
         deps = "target/release/deps"
@@ -163,7 +163,7 @@ def slots(target):
 
 def callers(target, records):
     """Every function is called from the closure packet or from another function here."""
-    packet = json.loads((HERE.parent / "RE-008-node115-consensus-closure/records.json").read_text())
+    packet = json.loads((HERE.parent / "RE-008-node115-consensus-closure/records.json").read_text(encoding="utf-8"))
     closure = {int(f["start_va"], 16) for row in packet["files"] for f in row["fdes"]}
     check(closure.issuperset(CALLERS), "closure packet")
     starts = {r["start"] for r in records}
@@ -230,8 +230,8 @@ def main():
                   got=got, block_bytes=blocks, call_sites=callers(target, records), records=records)
     for name, text in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(text+"\n")
-        check((HERE / name).read_text() == text+"\n", name)
+            (HERE / name).write_text(text+"\n", encoding="utf-8")
+        check((HERE / name).read_text(encoding="utf-8") == text+"\n", name)
     for r in records:
         c = r["comparison"]
         print(hex(r["start"]), r["role"], r["end"]-r["start"], "bytes,", c["raw_equal_bytes"], "raw,",
