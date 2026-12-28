@@ -267,7 +267,7 @@ def human_size(u):
     value = float(_exact(u, "byte count"))
     for unit in ("KB", "MB", "GB"):
         value *= 1.0 / 1024.0
-        if value < 1024.0:
+        if value < 1024.0 and "%.2f" % value != "1024.00":
             return "%.2f %s" % (value, unit)
     value *= 1.0 / 1024.0
     return "%.2f TB" % value
