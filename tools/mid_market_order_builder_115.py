@@ -192,6 +192,16 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def sse_arith(op, a, b):
+    """Scalar double add/sub/mul on raw bits with the x86 NaN rules: the first NaN operand wins and is quieted, a new NaN is the indefinite value."""
+    for bits in (a, b):
+        if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | (1 << 51)
+    x, y = to_float(a), to_float(b)
+    r = x + y if op == "add" else x - y if op == "sub" else x * y
+    return 0xFFF8000000000000 if r != r else to_bits(r)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at")
 
@@ -1261,14 +1271,11 @@ class Machine:
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "minsd", "maxsd"):
+            if op in ("addsd", "subsd", "mulsd"):
+                self.set_low(row.a[1], sse_arith(op[:3], self.low(row.a), self.low(row.b)))
+                return
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            if op == "addsd":
-                result = left + right
-            elif op == "subsd":
-                result = left - right
-            elif op == "mulsd":
-                result = left * right
-            elif op == "minsd":
+            if op == "minsd":
                 result = left if left < right else right
             else:
                 result = left if left > right else right

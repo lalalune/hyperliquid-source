@@ -181,6 +181,16 @@ def f64_bits(x):
         raise ValueError('f64 bits require an exact float')
     return struct.unpack("<Q", struct.pack("<d", x))[0]
 
+def _sse_arith_bits(op, a, b):
+    """Scalar/packed double add/sub/mul/div on raw bits with the x86 NaN rules: the first NaN operand wins and is quieted, a new NaN is the indefinite value."""
+    for bits in (a, b):
+        if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | (1 << 51)
+    x, y = struct.unpack("<d", struct.pack("<Q", a))[0], struct.unpack("<d", struct.pack("<Q", b))[0]
+    r = x + y if op == "add" else x - y if op == "sub" else x * y if op == "mul" else _ieee_div(x, y)
+    return 0xFFF8000000000000 if r != r else f64_bits(r)
+
+
 
 def eq_ignore_ascii_case(a, b):
     if type(a) is not bytes or type(b) is not bytes:
@@ -374,22 +384,15 @@ class Machine(cpu.Machine):
             elif two == 0x15:                         # unpckhps: dwords d2 s2 d3 s3
                 dw, sw = struct.unpack("<4I", dst), struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", dw[2], sw[2], dw[3], sw[3])
-            elif two == 0x5C and scalar:              # subsd: low lane, high preserved
-                self.xmm[reg] = struct.pack("<d", d0 - s0) + dst[8:]
-            elif two == 0x5C:                         # subpd (66)
-                self.xmm[reg] = struct.pack("<dd", d0 - s0, d1 - s1)
-            elif two == 0x58 and packed66:            # addpd (66): both lanes
-                self.xmm[reg] = struct.pack("<dd", d0 + s0, d1 + s1)
-            elif two == 0x58:                         # addsd
-                self.xmm[reg] = struct.pack("<d", d0 + s0) + dst[8:]
-            elif two == 0x59 and packed66:            # mulpd (66): both lanes
-                self.xmm[reg] = struct.pack("<dd", d0 * s0, d1 * s1)
-            elif two == 0x59:                         # mulsd: low lane, high preserved
-                self.xmm[reg] = struct.pack("<d", d0 * s0) + dst[8:]
-            elif two == 0x5E and packed66:            # divpd (66): both lanes
-                self.xmm[reg] = struct.pack("<dd", _ieee_div(d0, s0), _ieee_div(d1, s1))
-            elif two == 0x5E:                         # divsd
-                self.xmm[reg] = struct.pack("<d", _ieee_div(d0, s0)) + dst[8:]
+            elif two in (0x58, 0x59, 0x5C, 0x5E):
+                op = {0x58: "add", 0x59: "mul", 0x5C: "sub", 0x5E: "div"}[two]
+                db = struct.unpack("<QQ", dst)
+                sb = struct.unpack("<QQ", src)
+                low = _sse_arith_bits(op, db[0], sb[0])
+                if scalar:                            # scalar: low lane, high preserved
+                    self.xmm[reg] = struct.pack("<Q", low) + dst[8:]
+                else:                                 # packed (66): both lanes
+                    self.xmm[reg] = struct.pack("<QQ", low, _sse_arith_bits(op, db[1], sb[1]))
             else:                                     # ucomisd: ZF set when equal or unordered
                 unordered = d0 != d0 or s0 != s0
                 self.flags = [d0 < s0 or unordered, d0 == s0 or unordered, False, False, unordered]  # ucomisd PF=1 iff unordered
