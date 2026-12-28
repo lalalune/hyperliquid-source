@@ -159,6 +159,8 @@ def record_reset(obj, record, build, emit, events):
     temp = build("temp-slot", record)
     if type(temp) is not TempString or type(temp.inline) is not bool:
         raise ValueError("build must return an exact TempString")
+    if not temp.inline:
+        _qword(getattr(temp, "capacity", None), "temp capacity")
     events.append("build called")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
