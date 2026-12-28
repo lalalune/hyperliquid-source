@@ -61,8 +61,9 @@ def _ptr(value, name):
         # token: a subclass 0 must not pass as a non-null slot.
         raise ValueError("%s is not a pointer value" % name)
     if type(value) is int:
-        masked = value & MASK64
-        return masked if masked else None
+        if not 0 <= value <= MASK64:
+            raise ValueError("%s is not a pointer value" % name)
+        return value if value else None
     return value
 
 
@@ -99,9 +100,11 @@ def fallback_lookup(obj, query, index, callee):
         raise ValueError("index must be an integer")
     # The index arrives in rdx: the callee and the array both see
     # its low qword.
-    index &= MASK64
+    if not 0 <= index <= MASK64:
+        raise ValueError("index must be an integer in native width")
     if type(query) is int:
-        query &= MASK64
+        if not 0 <= query <= MASK64:
+            raise ValueError("query is not a pointer value")
     elif isinstance(query, numbers.Number):
         # Bool, int-subclass, float and complex spellings never
         # reach the callee as the qword they claim to be.
