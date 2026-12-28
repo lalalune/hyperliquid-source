@@ -1126,7 +1126,7 @@ def render_question_catalogue(root=ROOT):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--refresh-ownership", action="store_true",
                         help="read current issue/PR metadata with gh; never writes to GitHub")
     parser.add_argument("--status", action="store_true",
