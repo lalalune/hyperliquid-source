@@ -23,6 +23,18 @@ CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 CS.detail = True
 
 
+EXPECTED_README_MD_EXACT = ['# RE-001 #3929 · PriorityRateTracker gpc writer', '', 'Orderbook, Linux x86-64 node #115, artifacts/node/115/hl-node, SHA-256', '`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.', 'Reference f76d25817e. Static analysis only. No gate requested.', '', '## Evidence', '', 'All addresses are ELF VAs, ends exclusive. Both rows were empty-attribution', 'entries in RE-001-node115-fde-residual-ledger-s3. The family signature in', 'RE-001-node115-foundation-owner-evidence suggested fees or risk. The caller', 'and literals resolve this ambiguity.', '', '| Parent | Keys gpa,gpc | Call | Writer FDE | gm | Entry writer | Decimal |', '|---|---|---|---|---|---|---|', '| 0x2baeb50 | 0x60d26e | 0x2baec25 | 0x2baef20..0x2baf126 | 0x60d24e | 0x2590810 | 0x25fba40 |', '| 0x3bf00b0 | 0x7bae4a | 0x3bf0185 | 0x3bf0420..0x3bf0626 | 0x7bae2d | 0x4648c20 | 0x46ef580 |', '', 'The first parent is registered as PriorityRateTracker in fp-orderbook.', 'Both parents load adjacent three-byte keys at +0x58 and +0x7f and', 'pass their field at +0xa0 to this writer at +0xd5. Each writer begins', 'an object, passes the two-byte string gm and its value address to', 'serialize_entry, and finishes the object with indentation. Both entries', 'load one qword at +0x1c and call a 322-byte decimal formatter at +0x50.', 'The overflow locations are serde_json/src/ser.rs 2022:9 and 2032:9.', 'These observations support the gpc field and GossipPriorityParams', 'gm u64 model of RE-001-node115-p08-book-drop/harness/l/src/exch.rs.', 'Type spelling and the meaning of gm remain inferences. The bound', 'operands, caller slices, full target hex and frame programs are in', 'comparison.json. The check covers those direct edges only.', '', '## Implementation and comparison', '', "The MIT probe adapts RE-009-node115-abci-multisig-signers-json's", 'workspace and retains its extra serialization and reserve users to', 'keep the generic calls out of line. Only GossipPriorityParams is the', 'candidate. The surrounding types are probe inputs. Two independent', 'release builds yield one 518-byte STT_FUNC, stored once. Its two', 'in-lane placements have 476 and 479 raw equal bytes. Each matches', '474/474 outside eleven four-byte RELA fields, all with addend -4.', 'The comparator checks the gm literal, direct destinations, two panic', 'locations and three GOT slots, then places observed VA or slot minus', 'field VA minus four. Both reconstructed placements agree in full.', 'Addresses come from #115. Neither constitutes an independent link', 'prediction. CIE, CFA program and range agree, with no LSDA. The', 'census finds a third matching placement 0x547b120 outside this lane,', 'excluded from registration.', '', 'Flipping the low bit of each target byte rejects equality outside', 'the fields or against the placed result. Shortening the frame by', 'one fails the range check. Tests exercise decimal width transitions,', 'the high bit and u64::MAX. They test the model. The probe entry', 'helper measures 275 bytes against 258 in the node. No helper credit.', 'Reserve, panic and memcpy implementations, exact global placement,', 'other callers, data and vtable closure and whole-node identity remain', 'open. Next resolve the entry helper code generation difference.', '', '## Reproduce', '', 'From repository root, Linux x86-64, Python 3.12.3, Capstone 5.0.7,', 'rustc 1.95.0 (59807616e), ThinLTO, 16 CGUs (2 for sig), overflow', 'checks, serde 1.0.229 and serde_json 1.0.154. Use cached locked', 'dependencies. Only independent Rust tests run.', '', '    set -eo pipefail', '    p=research/work-items/RE-001-node115-priority-gm', '    (cd "$p" && sha256sum -c MANIFEST.sha256)', '    bash "$p/build.sh" i69first', '    bash "$p/build.sh" i69second', '    python3 "$p/check.py" work/i69first work/i69second | diff -u "$p/offline.log" -', '    make verify catalogue-check', '', 'For initial registration append --register to the checker command', 'and run make catalogue. The registration uses vaults_registry_i3925', 'with the fp-orderbook shard. The checker reuses the object reader and', 'literal bindings of RE-009-node115-abci-config-readers.']
+
+def readme_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_README_MD_EXACT else 'README.md'
+
+EXPECTED_MANIFEST_SHA256_EXACT = ['aafe1aaf618ef863e92ee412fcf5a51f3b3f1094e1348b86a6e9f8c92d140132  README.md', 'aa09576f505bf8b223ee532a4df07c57d5168df569ae72bf2491ccccb26afdbb  lib.rs', '7a3283ba87e432f081e9ce9101d588176cfe4ac3c401667bec63648e283a25aa  main.rs', 'e0761798e1ede4346b3f57f24cba28504e337b100aa851f6e3bfefeddc24fb45  build.sh', '0000000000000000000000000000000000000000000000000000000000000000  check.py', '9acbcad7c43c28ab89c80dd7d8848307d4dfbd1873cd9bc6050235378b84c689  comparison.json', 'b2c091fe58d277caa497539142375bd93e7bbf6698cbebdf4b5d819707479a87  bodies.bin', 'd57863c53b0cab8e281171d932833deb42aa9eb3fae724a0aaa663b8fb3112e5  offline.log']
+
+def manifest_sha256_exact_mismatch(lines):
+    import re as _re
+    norm = [_re.sub(r'^[0-9a-f]{64}(  (?:.*/)?check\.py)$', '0' * 64 + r'\1', l) for l in lines]
+    return None if norm == EXPECTED_MANIFEST_SHA256_EXACT else 'MANIFEST.sha256'
+
 def extract(root):
     objects = sorted((root/"target/release/deps").glob("app-*.sig-*.rcgu.o"))
     fn, = h.functions(objects, "GossipPriorityParams")
@@ -130,6 +142,12 @@ def register(doc, files):
 
 
 if __name__ == "__main__":
+    from pathlib import Path as _ExactPath
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch((_exact_dir / 'README.md').read_text().splitlines()):
+        raise AssertionError('README.md exact mismatch')
+    if manifest_sha256_exact_mismatch((_exact_dir / 'MANIFEST.sha256').read_text().splitlines()):
+        raise AssertionError('MANIFEST.sha256 exact mismatch')
     assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
     node = h.Node()
     image = unwind.Image(node.data, unwind.TARGET_NAMES)
