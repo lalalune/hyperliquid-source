@@ -89,6 +89,14 @@ class Image:
         self.by_name = {s['name']: s for s in self.secs}
         self.relative = {}
         rd = self.by_name['.rela.dyn']
+        # Refuse a section whose size is not an exact multiple
+        # of the 24-byte entry size: `size // 24` silently
+        # truncates, dropping a trailing partial entry from
+        # the scan. Exact multiples are unchanged.
+        if rd['size'] % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % rd['size'])
         for i in range(rd['size'] // 24):
             off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
             if info & 0xffffffff == 8:
@@ -116,6 +124,10 @@ class Image:
             raise Fault(f'{va:#x} is not a PLT jmp stub')
         slot = va + 6 + struct.unpack('<i', stub[2:])[0]
         rp = self.by_name['.rela.plt']
+        if rp['size'] % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % rp['size'])
         for i in range(rp['size'] // 24):
             off, info, _ = struct.unpack_from('<QQq', self.data, rp['offset'] + i * 24)
             if off == slot and info & 0xffffffff == 7:
