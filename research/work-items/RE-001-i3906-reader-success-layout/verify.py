@@ -110,7 +110,7 @@ check(relative[slot] == 0x635de30, "allocator")
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=2", "-Cllvm-args=-inline-threshold=225", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
@@ -118,7 +118,7 @@ def build(source):
         return {k:v for obj in objects for k,v in extract(obj, "first|second|Front|Back|dispose").items()}
 
 
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 funcs = build(source)
 tables = {int(r["start_va"],16):int(r["lsda_va"],16)
           for r in csv.DictReader(fde.decode().splitlines(),delimiter="\t") if r["lsda_va"]}
