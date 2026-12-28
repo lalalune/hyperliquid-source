@@ -179,6 +179,12 @@ def seek_gate(table, holder28, target_len, levels, words, count,
         return ("inner", inner_valid, counters, timer_add)
 
     # 0x5f08d01: cmpq $0x0,0x28(%rbx) tests the table pointer at 64-bit width.
+    # holder28/target_len are qword fields of the seek: they
+    # were never read on any arm, so a malformed spelling
+    # (text, surrogate, float) silently produced the same
+    # outcome as a well-formed seek instead of refusing.
+    _exact(holder28, "holder28")
+    _exact(target_len, "target_len")
     if table is None or (type(table) is int and (table & MASK64) == 0):
         return inner()
     if chain_gate(levels) == "inner":
