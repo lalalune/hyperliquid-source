@@ -23,7 +23,7 @@ MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
 def pinned(name):
-    rows = dict(line.split("  ")[::-1] for line in (FIRST / "MANIFEST.sha256").read_text().splitlines())
+    rows = dict(line.split("  ")[::-1] for line in (FIRST / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines())
     data = (FIRST / name).read_bytes()
     require(sha(data) == rows[name], name + " differs from the first packet MANIFEST")
     return data
