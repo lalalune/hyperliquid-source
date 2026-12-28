@@ -80,13 +80,16 @@ def check_fde(fdes):
 
 
 def direct_target(site, encoding):
-    if len(encoding) != 5 or encoding[0] not in (0xe8, 0xe9):
+    if type(site) is not int or not 0 <= site < 1 << 64 \
+            or type(encoding) is not bytes or len(encoding) != 5 \
+            or encoding[0] not in (0xe8, 0xe9):
         raise ValueError('Not a direct rel32 call or jump')
     return site + 5 + struct.unpack('<i', encoding[1:])[0]
 
 
 def validate_caller(site, encoding):
-    if site not in EXPECTED_CALLERS or encoding[0] != 0xe8 or direct_target(site, encoding) != START:
+    if site not in EXPECTED_CALLERS or direct_target(site, encoding) != START \
+            or encoding[0] != 0xe8:
         raise ValueError('Unexpected direct call target or site')
 
 
