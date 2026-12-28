@@ -61,6 +61,26 @@ STRING_OFFSETS = STRINGS_BEFORE_TREES + STRINGS_AFTER_TREES
 NODE_SIZE = 0x60
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
@@ -71,11 +91,11 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
-        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
+        if type(_field(self, "kind")) is not str or _field(self, "kind") not in ("inline", "heap"):
             raise ValueError("bad string kind")
-        if self.kind != "heap":
+        if _field(self, "kind") != "heap":
             return None
-        return (_qword("capacity", self.capacity) + 1) & MASK64
+        return (_qword("capacity", _field(self, "capacity")) + 1) & MASK64
 
 
 class Node:
@@ -93,7 +113,7 @@ def _check_string(field, heap_seen=None):
     if type(field) is not StringField:
         raise ValueError("bad string field")
     field.delete_size()
-    if heap_seen is not None and field.kind == "heap":
+    if heap_seen is not None and _field(field, "kind") == "heap":
         # One heap field object models one owned buffer at one
         # offset; the same field in two slots (another offset,
         # or a node's string A/B) would emit its sized delete
@@ -118,19 +138,19 @@ def _check_list(head, seen, heap_seen=None):
         if _is_null_qword(node):
             continue
         if strings_checked:
-            _check_string(node.str_b, heap_seen)
-            _check_string(node.str_a, heap_seen)
-            stack.append((node.next, False))
+            _check_string(_field(node, "str_b"), heap_seen)
+            _check_string(_field(node, "str_a"), heap_seen)
+            stack.append((_field(node, "next"), False))
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
             raise ValueError("cyclic tree at node")
-        if type(node.label) is not str:
+        if type(_field(node, "label")) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
         stack.append((node, True))
-        stack.append((node.child, False))
+        stack.append((_field(node, "child"), False))
 
 
 def _destroy_list(head, deletes, seen):
@@ -145,14 +165,14 @@ def _destroy_list(head, deletes, seen):
         if _is_null_qword(node):
             continue
         if child_done:
-            size = node.str_b.delete_size()
+            size = _field(node, "str_b").delete_size()
             if size is not None:
-                deletes.append(("delete-string-B", node.label, size))
-            size = node.str_a.delete_size()
+                deletes.append(("delete-string-B", _field(node, "label"), size))
+            size = _field(node, "str_a").delete_size()
             if size is not None:
-                deletes.append(("delete-string-A", node.label, size))
-            deletes.append(("delete-node", node.label, NODE_SIZE))
-            stack.append((node.next, False))
+                deletes.append(("delete-string-A", _field(node, "label"), size))
+            deletes.append(("delete-node", _field(node, "label"), NODE_SIZE))
+            stack.append((_field(node, "next"), False))
             continue
         if not isinstance(node, Node):
             raise ValueError("dangling node reference")
@@ -160,7 +180,7 @@ def _destroy_list(head, deletes, seen):
             raise ValueError("cyclic tree at node")
         seen.add(id(node))
         stack.append((node, True))
-        stack.append((node.child, False))
+        stack.append((_field(node, "child"), False))
 
 
 def destroy_object(obj):
