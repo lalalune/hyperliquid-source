@@ -66,6 +66,8 @@ class CliDropGlue(unittest.TestCase):
                 V["place"](self.image, dict(self.compiler, **{name: value}))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-cli-drop-glue/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'cli.rs', 'compiler.json', 'fold.json', 'offline.log', 'placed.bin', 'records.json', 'tables.bin', 'verify.py'])
         for line in (P/"MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(sha256((P/name).read_bytes()).hexdigest(), digest)
