@@ -119,7 +119,8 @@ def _snprintf(buf, offset, maxlen, text):
     # though the C %s conversion stops there.
     if type(buf) is not bytearray or type(offset) is not int \
             or type(maxlen) is not int or offset < 0 or maxlen < 0 \
-            or offset > len(buf):
+            or offset > len(buf) \
+            or (maxlen > 0 and offset + maxlen > len(buf)):
         raise TypeError("snprintf buffer/offset/maxlen must be exact")
     data = _c_string(text).encode("utf-8")
     if maxlen > 0 and offset + min(len(data), maxlen - 1) + 1 > len(buf):
