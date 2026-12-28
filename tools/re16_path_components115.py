@@ -25,6 +25,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -432,7 +457,7 @@ def compare_next_back(res, cbuf, path, front, back, root, want, sites):
     ok = ok and struct.unpack_from("<Q", cbuf, 0)[0] == PATH_AT + PRE and base.u(cbuf, 8, 8) == n \
         and cbuf[0x38] == f and cbuf[0x39] == b and cbuf[0x3a] == root
     names = {6: "RootDir", 7: "CurDir", 8: "ParentDir", 9: "Normal", 0x0a: "None"}
-    text = f"{names.get(tag, hex(tag))} len={n} state={f}{b}"
+    text = f"{names.get(tag, _hex_strict(tag))} len={n} state={f}{b}"
     if comp is not None and comp[0] in (8, 9):
         text += f" piece={comp[1]}+{comp[2]}"
     return ok, text if ok else f"MISMATCH want={want} tag={tag:#x} len={base.u(cbuf, 8, 8)} state={cbuf[0x38]}{cbuf[0x39]}"
