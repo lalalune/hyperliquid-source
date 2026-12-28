@@ -84,7 +84,7 @@ def build(tmp, fixed):
     run(*common, "--crate-type=bin", "--emit=obj", "-Csave-temps")
     paths = sorted(tmp.glob("cg.cg.*.rcgu.o"))
     defs, gates = {}, {}
-    prior = {r["va"]:r for r in json.loads((OLD/"records.json").read_text())["functions"]}
+    prior = {r["va"]:r for r in json.loads((OLD/"records.json").read_text(encoding="utf-8"))["functions"]}
     for path in paths:
         obj = unwind.Object(path.read_bytes())
         for names, sec, at, size in obj.functions():
@@ -105,7 +105,7 @@ def build(tmp, fixed):
                 gates[va] = child(obj, sec, 57)
     require(len(gates) == 2 and len(set(gates.values())) == 1, "shared get")
     selected = {GET:gates[0x52562e0]}
-    script = (HERE/"layout.ld").read_text()
+    script = (HERE/"layout.ld").read_text(encoding="utf-8")
     frames = {}
     for va,(token,n,key,refs) in FDE.items():
         name = selected[va]
@@ -122,8 +122,8 @@ def build(tmp, fixed):
                 index, pos = code_ref(obj, obj.relocations(sec)[off])
                 require(pos == -4 and len(obj.section(index)) == 24, "Location input")
                 script = script.replace(LOC[dest][0], path.name+"("+obj.section_name(index)+")")
-    (tmp/"probe.ld").write_text(script)
-    (tmp/"local.ver").write_text("{ local: *; };\n")
+    (tmp/"probe.ld").write_text(script, encoding="utf-8")
+    (tmp/"local.ver").write_text("{ local: *; };\n", encoding="utf-8")
     run(LLD, "-flavor", "gnu", "--gc-sections", "--emit-relocs", "--no-relax", "-shared",
         "--version-script=local.ver", "-Bsymbolic", "-T", "probe.ld", *[p.name for p in paths], "-o", "probe")
     return ELFFile(io.BytesIO((tmp/"probe").read_bytes())), frames, selected
@@ -255,8 +255,8 @@ def main():
     data = json.dumps(result,indent=2)+"\n"
     path = HERE/"records-both-writers.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(data)
-    require(data == path.read_text(), "records")
+        path.write_text(data, encoding="utf-8")
+    require(data == path.read_text(encoding="utf-8"), "records")
     print("RE-010 #3924 node #115", SHA)
     for row in result["rows"]:
         print(hex(row["va"]), row["n"], "raw", row["raw"], "outside", row["outside"], row["unwind"])
