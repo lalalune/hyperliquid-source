@@ -86,9 +86,9 @@ GUARD_MESSAGE_PANICKING = "`async fn` resumed after panicking"
 
 
 def _read(value, name, mask):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & mask
+    if type(value) is not int or not 0 <= value <= mask:
+        raise ValueError("%s must be an exact integer in native width" % name)
+    return value
 
 
 class Env:
