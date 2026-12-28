@@ -6,7 +6,7 @@ import native,parser,capstone
 def audit(objdump):
  image=native.Image()
  if hashlib.sha256(image.data).hexdigest()!=native.SHA:raise ValueError('target mismatch')
- frozen=json.loads((native.PACKET/'PARSER-FREEZE.json').read_text());owners=[];exports=[];gnu=[]
+ frozen=json.loads((native.PACKET/'PARSER-FREEZE.json').read_text(encoding="utf-8"));owners=[];exports=[];gnu=[]
  cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
  by={}
  for spec in frozen['owners']:
@@ -42,6 +42,6 @@ def audit(objdump):
   if rip(site)!=slot or rels[slot]!=target:raise ValueError('helper binding mismatch')
   helpers.append(dict(site=hex(site),slot=hex(slot),target=hex(target),closed=False))
  report=dict(target_sha256=native.SHA,owners=owners,parser_call=dict(site=hex(call.address),target=hex(parser.LEAF),stub=False),source_location=dict(va='0x63fe480',path='base/src/u.rs',line=line,column=column),bindings=bindings,unclosed_helpers=helpers,captured_process_executed=False,whole_caller_equivalence=False)
- (native.PACKET/'owners.capstone.tsv').write_text(''.join(exports));(native.PACKET/'owners.gnu.txt').write_text(''.join(gnu));(native.PACKET/'audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (native.PACKET/'owners.capstone.tsv').write_text(''.join(exports), encoding="utf-8");(native.PACKET/'owners.gnu.txt').write_text(''.join(gnu), encoding="utf-8");(native.PACKET/'audit.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");print(json.dumps(report))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--objdump',type=Path,required=True);a=p.parse_args();audit(a.objdump.resolve())
