@@ -7,6 +7,17 @@ the ELF entry `_start`, its glibc `__libc_start_main` call, and the Rust
 executed; only file-backed bytes, RIP displacements and dynamic relocations are
 read. Boundaries come from the authenticated FDE index, not inferred sizes.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -147,7 +158,7 @@ def anchors_ok(data, anchors):
 
 def relocations(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    return {o: (i, v) for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])}
+    return strict_dict_comp(((o), ((i, v))) for o, i, v in (struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])))
 
 
 def dynsym_name(data, index):
