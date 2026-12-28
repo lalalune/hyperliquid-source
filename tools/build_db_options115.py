@@ -520,7 +520,12 @@ def build_db_options(immutable, mutable):
         elif kind == "ptr":
             output[name] = value
         elif kind == "bool":
-            output[name] = 1 if value else 0
+            if type(value) is bool:
+                output[name] = int(value)
+            elif type(value) is int and value in (0, 1):
+                output[name] = value
+            else:
+                raise ValueError("%s must be an exact bool" % name)
         elif kind == "u8":
             # 1-byte enums (info_log_level, wal_recovery_mode,
             # wal_compression, lowest_used_cache_tier): the full
