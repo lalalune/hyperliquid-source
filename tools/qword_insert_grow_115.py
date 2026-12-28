@@ -58,9 +58,9 @@ def _exact_shape(value, kind, name):
 
 def _exact_qword(value, name):
     """Read a native qword field/operand at exact integer width."""
-    if type(value) is not int:
-        raise QwordInsertGrowError("%s must be an exact integer" % name)
-    return value & QWORD_MASK
+    if type(value) is not int or not 0 <= value <= QWORD_MASK:
+        raise QwordInsertGrowError("%s must be an exact integer in native width" % name)
+    return value
 
 
 def new_capacity_for_size(size):
@@ -77,7 +77,8 @@ def new_capacity_for_size(size):
     # negative spelling is its two's-complement qword (-1 is
     # 2**64 - 1, whose doubling wraps onto the maximum-capacity
     # arm), instead of being refused or capped as a huge size.
-    size &= QWORD_MASK
+    if not 0 <= size <= QWORD_MASK:
+        raise QwordInsertGrowError("size must be an exact integer in native width")
     if size == MAX_ELEMENTS:
         raise LengthError("vector::_M_realloc_insert: size at maximum")
     if size == 0:
@@ -153,6 +154,8 @@ def append_group_element(groups, capacities, index, value, refcounts):
     # 0x5f78065 movslq %esi,%rsi: the index is the signed low dword,
     # so 2**32 is group 0. A negative dword addresses an entry
     # before the array and stays refused by the bounds guard.
+    if not -(1 << 31) <= index < (1 << 32):
+        raise QwordInsertGrowError("group index must be an exact integer in native width")
     index &= DWORD_MASK
     if index >> 31:
         index -= 1 << 32
