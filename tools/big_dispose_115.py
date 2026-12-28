@@ -105,6 +105,17 @@ is the name of its BASE typeinfo 0x64ca638 (RELATIVE record at
 correctly; #3304 itself is not edited.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 BIG_DISPOSE = 0x5F061B0
@@ -375,7 +386,7 @@ def depth_limit(count):
         raise ValueError("count must be a non-negative integer")
     if count == 0:
         return -2
-    return 2 * (count.bit_length() - 1)
+    return 2 * (strict_bit_length((count)) - 1)
 
 
 def _check_range(pairs, first, last):
