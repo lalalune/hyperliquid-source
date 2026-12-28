@@ -84,6 +84,17 @@ raw scans and every E8 site is re-validated as an instruction
 start inside its containing FDE.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -642,7 +653,7 @@ def raw_candidates(text_bytes, text_va):
 def load_fdes(data):
     summary, fdes, gaps = fde_extents(data)
     starts = sorted(fde['start'] for fde in fdes)
-    by_start = {fde['start']: fde for fde in fdes}
+    by_start = strict_dict_comp(((fde['start']), (fde)) for fde in (fdes))
     return summary, fdes, starts, by_start
 
 
@@ -666,7 +677,7 @@ def call_site_census(data, starts, by_start):
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     text_va = text['address']
     targets = (set(EXPECTED_SITES) | set(EXPECTED_CALLER_SETS))
-    sites = {target: {} for target in targets}
+    sites = strict_dict_comp(((target), ({})) for target in (targets))
     for match in re.finditer(rb'\xe8', text_bytes):
         i = match.start()
         if i + 5 > len(text_bytes):
@@ -835,9 +846,8 @@ def analyze(data, binary):
             'range': [hx(start), hx(end)],
             'size': end - start,
             'sha256': spec['sha256'],
-            'pins': {hx(k): v for k, v in spec['pins'].items()},
-            'calls': {hx(k): hx(v)
-                      for k, v in spec['calls'].items()},
+            'pins': strict_dict_comp(((hx(k)), (v)) for k, v in (spec['pins'].items())),
+            'calls': strict_dict_comp(((hx(k)), (hx(v))) for k, v in (spec['calls'].items())),
         }
 
     boundaries = {}
@@ -863,9 +873,8 @@ def analyze(data, binary):
         check_pins(f'window {name}', spec, rows)
         windows[name] = {
             'range': [hx(start), hx(end)],
-            'pins': {hx(k): v for k, v in spec['pins'].items()},
-            'calls': {hx(k): hx(v)
-                      for k, v in spec['calls'].items()},
+            'pins': strict_dict_comp(((hx(k)), (v)) for k, v in (spec['pins'].items())),
+            'calls': strict_dict_comp(((hx(k)), (hx(v))) for k, v in (spec['calls'].items())),
         }
 
     miss_targets = {}
@@ -892,10 +901,7 @@ def analyze(data, binary):
 
     call_sites = {}
     for target, site_map in sites.items():
-        call_sites[hx(target)] = {
-            hx(site): hx(caller)
-            for site, caller in sorted(site_map.items())
-        }
+        call_sites[hx(target)] = strict_dict_comp(((hx(site)), (hx(caller))) for site, caller in (sorted(site_map.items())))
 
     counters = {
         'find_call_sites': sum(
