@@ -370,6 +370,43 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x4D:
+        # AVX512F VRCP14SS, plain unmasked
+        # register form only
+        # (EVEX.NDS.LIG.128.66.0F38.W0 4D /r,
+        # pp=66, m-mmmm=0F38; P0 mask 0x1F==0x12
+        # fixes EVEX.R'=1 and m-mmmm, P1 mask
+        # 0x87==0x05 fixes W=0, EVEX.U=1, pp=66,
+        # P2 in 08/28/48 fixes z=0, EVEX.b=0,
+        # EVEX.V'=1, aaa=0): dest is the ModRM
+        # reg field, src1 is EVEX.vvvv inverted
+        # (packed in cc), src2 the r/m field, an
+        # xmm register (mod=3 only). EVEX.L'L is
+        # ignored (LIG): L'L=01/10 execute
+        # natively as the same scalar form and
+        # are accepted. Registers above xmm15
+        # (EVEX R' or V' clear, B/X extension)
+        # are rejected, as only xmm0-15 are
+        # modelled. Masked, memory source, W=1
+        # (vrcp14sd), opcode 4F and xmm16-31
+        # forms execute natively as separate
+        # variants; pp other than 66, m-mmmm
+        # 00/0F/0F3A, EVEX.U=0, EVEX.b with a
+        # register or memory operand, L'L=11,
+        # z without a mask, opcode 4C/4E, and a
+        # legacy prefix or REX before EVEX are
+        # native #UD.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3 or vex_x:
+            raise EvidenceError("vrcp14ss register at %#x" % va)
+        return finish("vrcp14ss", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1429,6 +1466,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrcp14ss":
+            # AVX512F VRCP14SS (EVEX.NDS.LIG.128
+            # .66.0F38.W0 4D /r, unmasked register
+            # form): dest bits 31:0 are an
+            # approximation of 1/src2 low f32
+            # with maximum relative error 2^-14,
+            # dest bits 127:32 are copied from
+            # src1 (cc). The model computes the
+            # reciprocal directly in double
+            # precision and rounds to f32, well
+            # inside that bound (hardware differs
+            # in the low bits, e.g. 3 gives
+            # 0x3EAAAA80 natively). A NaN in src2
+            # is returned SNaN-quieted with sign
+            # and payload preserved; signed zero
+            # gives infinity of the same sign;
+            # infinity gives a zero of the same
+            # sign; a tiny denormal whose
+            # reciprocal overflows gives infinity
+            # of the same sign. Src1 low lane and
+            # old dest are ignored; both sources
+            # are read before dest is written.
+            src1 = self.xmm[row.cc]
+            a = self.vector(row.b) & 0xFFFFFFFF
+            sign = a & 0x80000000
+            exp = (a >> 23) & 0xFF
+            frac = a & 0x7FFFFF
+            if exp == 0xFF and frac:
+                lane_bits = a | 0x400000
+            elif exp == 0xFF:
+                lane_bits = sign
+            elif exp == 0 and not frac:
+                lane_bits = sign | 0x7F800000
+            else:
+                value = struct.unpack(
+                    "<f", struct.pack("<I", a))[0]
+                try:
+                    lane_bits = struct.unpack(
+                        "<I", struct.pack(
+                            "<f", 1.0 / value))[0]
+                except OverflowError:
+                    lane_bits = sign | 0x7F800000
+            self.xmm[row.a[1]] = (
+                (src1 & ~0xFFFFFFFF) | lane_bits)
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
