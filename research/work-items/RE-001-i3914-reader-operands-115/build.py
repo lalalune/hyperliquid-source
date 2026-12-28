@@ -16,13 +16,24 @@ TARGET_VENDOR = "/home/ubuntu/hl/code_Mainnet/z_vendor"
 BUILDS = ("global-votes", "trading-state", "p05-second", "wave20")
 
 
-def build(folder, name):
+def build(folder, name, keep_io=False):
     path = folder / name
     objects = folder / (name + ".objects")
     if name not in BUILDS or path.exists():
         raise ValueError("expected a fresh directory and a reader probe")
     objects.mkdir()
     H["stage"](name, path)
+    if keep_io:
+        if name != "global-votes":
+            raise ValueError("the IO probe requires global-votes")
+        src = path / "l/src/lib.rs"
+        text = src.read_text()
+        start = "#[inline(never)]\npub fn exercise_all(b: &[u8]) {"
+        if text.count(start) != 1:
+            raise ValueError("exercise entry")
+        visitor = (HERE / "keep_io.rs").read_text()
+        use = "\n    let _ = std::hint::black_box(rmp_serde::Deserializer::from_read_ref(b).deserialize_any(KeepIo));"
+        src.write_text(text.replace(start, visitor + start + use))
     vendor = {"serde_core": VENDOR / "serde_core-1.0.229"}
     if name == "global-votes":
         vendor["rmp-serde"] = VENDOR / "rmp-serde-1.3.0"
@@ -58,4 +69,7 @@ if __name__ == "__main__":
     folder = Path(sys.argv[1]).resolve()
     folder.mkdir(exist_ok=True)
     for name in sys.argv[2:] or BUILDS:
-        build(folder, name)
+        if name == "global-votes-pointer":
+            build(folder, "global-votes", keep_io=True)
+        else:
+            build(folder, name)

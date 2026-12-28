@@ -62,10 +62,10 @@ def combine(found):
     return result
 
 
-def capture(directory, rows):
+def capture(directory, rows, builds=BUILDS):
     """Select by the earlier unlinked section digest and Rust name, independent of the ELF."""
     result = {}
-    for build in BUILDS:
+    for build in builds:
         files = sorted((directory / (build + ".objects")).glob("*.o"))
         data = {f.name: f.read_bytes() for f in files}
         objects = R["Built"](data.items())

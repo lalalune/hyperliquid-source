@@ -2,6 +2,7 @@
 from collections import Counter
 import contextlib
 import csv
+import copy
 import io
 import json
 from pathlib import Path
@@ -47,6 +48,30 @@ class Edges(unittest.TestCase):
                 self.assertTrue(chain.compare(w)["relocation_qualified"])
                 targets.remove(a)
         self.assertFalse(targets)
+
+    def test_both_io_conventions(self):
+        io_drop = runpy.run_path(str(PACKET / "io_drop.py"))
+        saved = json.loads((PACKET / "io.json").read_bytes())
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            io_drop["replay"](saved, self.target, self.image)
+        self.assertEqual(out.getvalue(), (PACKET / "io.log").read_text())
+        for form in ("206", "209"):
+            for reason in ("dispatch cells", "success destination", "callee frame", "cleanup code"):
+                with self.subTest(form=form, reason=reason):
+                    doc = copy.deepcopy(saved)
+                    chain = doc[form]["chain"]
+                    if reason == "dispatch cells":
+                        chain["68"]["table"][6] += 1
+                    elif reason == "success destination":
+                        for calls in doc[form]["success"].values():
+                            calls[0] += 1
+                    elif reason == "callee frame":
+                        chain["io"]["unwind"]["sites"].pop()
+                    else:
+                        chain["56"]["body"]["code"] = "00" + chain["56"]["body"]["code"][2:]
+                    with self.assertRaisesRegex(ValueError, reason + "|opposite ABI"):
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            io_drop["replay"](doc, self.target, self.image)
 
     def test_destination_and_helper_controls(self):
         row = c["V"]["source"]()[0]
