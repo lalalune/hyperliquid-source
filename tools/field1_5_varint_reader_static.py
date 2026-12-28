@@ -257,6 +257,8 @@ def slow_semantics(data):
 
 
 def fast_marker_outcome(marker):
+    if type(marker) is not int or not 0 <= marker <= 255:
+        raise ValueError('marker must be an exact byte')
     if marker < 251:
         return {'outcome': 'value', 'payload': 'marker itself',
                 'consumed': 1}
@@ -275,6 +277,8 @@ def fast_marker_outcome(marker):
 
 def slow_outcome(marker, total):
     """total is the remaining byte count including the marker byte."""
+    if type(marker) is not int or not 0 <= marker <= 255 or type(total) is not int or total < 0:
+        raise ValueError('marker/total must be an exact byte/count')
     if total == 0:
         return {'outcome': 'need', 'additional': 1, 'consumed': 0}
     if marker < 251:
