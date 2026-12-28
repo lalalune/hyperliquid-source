@@ -156,6 +156,8 @@ def model(data, cursor, end):
     end = _qword(end, 'end')
     if cursor == end:
         return 0, None, cursor
+    if cursor > end:
+        raise ValueError('cursor past end')
     # The routine dereferences the cursor only on this arm, so
     # the byte spelling is checked here, not on the empty arm
     # above: a list/dict/str was walked as bytes (a list element
@@ -173,7 +175,7 @@ def model(data, cursor, end):
         raise ValueError('first byte inaccessible')
     b = data[cursor]
     n = 1 if b < 0x80 else 2 if b <= 0xdf else 3 if b < 0xf0 else 4
-    if cursor + n > len(data):
+    if cursor + n > len(data) or cursor + n > end:
         raise ValueError('continuation byte inaccessible')
     if n == 1:
         value = b
