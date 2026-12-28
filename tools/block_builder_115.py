@@ -337,6 +337,10 @@ class BlockBuilder:
     # -- Add (0x612a1b0) -------------------------------------------
 
     def add(self, key, value, value_delta=None):
+        # A finished builder is terminal until reset(): appending
+        # after finish() would write entries after the trailer.
+        if self.finished:
+            raise ValueError("add after finish; reset() to reuse")
         # Key/value/delta are native Slices: refuse non-buffer
         # spellings up front, before any restart bookkeeping or
         # buffer append, so a refusal leaves the builder intact
@@ -408,6 +412,11 @@ class BlockBuilder:
     # -- Finish (0x6129c10) ----------------------------------------
 
     def finish(self):
+        # finished was set but never checked, so a second finish()
+        # appended a second restart array + trailer and returned a
+        # corrupt, longer block.
+        if self.finished:
+            raise ValueError("finish() called twice; reset() to reuse")
         for restart in self.restarts:
             self.buffer.append((restart & MASK32).to_bytes(4, "little"))
         flag = 0
