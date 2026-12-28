@@ -128,6 +128,11 @@ class Ref:
         if not isinstance(frees, list):
             raise ValueError("frees must be a list")
         packed = self.packed
+        if packed & MASK32 == 0:
+            # Releasing a ref with no strong count left wrapped
+            # the dword to 0xffffffff instead of refusing the
+            # over-release.
+            raise ValueError("release with zero strong count")
         self.strong = packed & MASK32
         self.weak = packed >> 32
         if packed == SPECIAL_PACKED:
@@ -191,11 +196,22 @@ def _validate(obj):
         raise ValueError("destroy takes an Obj")
     if type(_field(obj, "frees", "object")) is not list:
         raise ValueError("frees must be an exact list")
+    refs = []
     for ref in (_field(obj, "ptr38", "object"),
                 _field(obj, "ptr28", "object")):
         ref = _null_to_none(ref)
         if ref is not None:
             _check_ref(ref)
+            refs.append(ref)
+    # Each slot holds one strong reference: the same Ref in both
+    # slots is released twice, so a strong count below the number
+    # of slots spelling it over-releases -- strong 1 in both slots
+    # wrapped to 0xffffffff after destroying the object. Refuse
+    # before anything is mutated, as this validation pass exists
+    # to do; a legitimately shared ref (strong >= slots) is fine.
+    for ref in refs:
+        if (ref.packed & MASK32) < refs.count(ref):
+            raise ValueError("ref strong count below slot count")
     vec = _field(obj, "vec", "object")
     if type(vec) is not tuple or len(vec) != 3:
         raise ValueError(
