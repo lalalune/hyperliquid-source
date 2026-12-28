@@ -417,7 +417,11 @@ def extract(data):
     caller_rows = []
     for call in calls:
         site = call['va']
-        owner = ordered[bisect.bisect_right(ordered_starts, site)-1]
+        _owner_index = bisect.bisect_right(ordered_starts, site)-1
+        if _owner_index < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
+        owner = ordered[_owner_index]
         require(owner['start'] <= site and site+8 <= owner['end'], 'caller outside FDE')
         result_test = decode_one(read(site+5, 3), 0, site+5)
         require(result_test['op'] == 'test' and
