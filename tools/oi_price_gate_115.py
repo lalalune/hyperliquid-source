@@ -803,6 +803,13 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # SF/ZF/PF are undefined after mul/imul (poisoned to None);
+        # a cc that reads one must not consume an invented/stale value.
+        # cc 4-7 read ZF, 8/9 SF, 10/11 PF, 12/13 SF, 14/15 ZF+SF.
+        if ((code in (4, 5, 6, 7, 14, 15) and self.zf is None)
+                or (code in (8, 9, 12, 13, 14, 15) and self.sf is None)
+                or (code in (10, 11) and self.pf is None)):
+            raise Halt("flag read after mul/imul leaves SF/ZF/PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -885,6 +892,11 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3"):
+            # Only CF/OF are defined by mul/imul; SF/ZF/PF (and AF)
+            # are undefined, so poison them instead of inventing a
+            # value from the truncated product or leaving them stale.
+            self.sf = self.zf = self.pf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -1191,6 +1203,8 @@ class Machine:
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "lahf":
+            if self.sf is None or self.zf is None or self.pf is None:
+                raise Halt("lahf after mul/imul leaves SF/ZF/PF undefined")
             # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
             # copy and reads as 0, like the other unmodelled flag bits.
             ah = (int(self.sf) << 7 | int(self.zf) << 6
