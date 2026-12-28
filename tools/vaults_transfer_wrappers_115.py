@@ -2030,8 +2030,10 @@ def spec_a(case, k, v=frozenset()):
     if tag_of(case.rec) == SUCCESS and "err_always" not in v:
         out[0] = 0xE
         if "ok_copies" in v:
+            if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
             out[0x10:0x80] = case.rec
     else:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
     return ("return", "", bytes(out), b""), log
@@ -2049,6 +2051,7 @@ def spec_b(case, k, v=frozenset()):
     if tag_of(case.rec) == SUCCESS:
         out[0] = 0xE
     else:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
     return ("return", "", bytes(out), b""), log
@@ -2058,6 +2061,7 @@ def spec_c(case, k, v=frozenset()):
     out, log = blank(), []
     log.append(("first", case.u32))
     if tag_of(case.rec) != SUCCESS:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
         return ("return", "", bytes(out), b""), log
@@ -2070,9 +2074,11 @@ def spec_c(case, k, v=frozenset()):
     first = case.rec
     log.append(("second", struct.unpack_from("<Q", first, 8)[0], struct.unpack_from("<Q", first, 0x10)[0]))
     out[0] = 5
+    if len(first[:15]) != 15: raise ValueError('strict-slice-assign: value must be exactly 15 bytes')
     out[1:0x10] = first[:15]
     if "second_tag_checked" in v and tag_of(case.rec2) != SUCCESS:
         out[0] = 0xF
+    if len(case.rec2) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
     out[0x10:0x80] = case.rec2
     return ("return", "", bytes(out), b""), log
 
@@ -2090,6 +2096,7 @@ def spec_d(case, k, v=frozenset()):
         return ("return", "", bytes(out), b""), log
     log.append(("check", struct.pack("<QI", case.stamp, case.word).hex()))
     if tag_of(case.rec) != SUCCESS:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0:0x70] = case.rec
         return ("return", "", bytes(out), b""), log
     if (case.rec[2] != 1) if "flag_nonzero" not in v else (case.rec[2] == 0):
@@ -2130,6 +2137,7 @@ def spec_f(case, k, v=frozenset()):
         out[0] = 0xC
         out[1:0x20] = case.rec[:7] + case.rec[8:0x20]
     else:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
     return ("return", "", bytes(out), b""), log
@@ -2141,6 +2149,7 @@ def spec_g(case, k, v=frozenset()):
     if tag_of(case.rec) == SUCCESS:
         out[0] = 0xE
     else:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
     return ("return", "", bytes(out), b""), log
@@ -2152,6 +2161,7 @@ def spec_h(case, k, v=frozenset()):
     if tag_of(case.rec) == SUCCESS:
         out[0] = 0xE
     else:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
     return ("return", "", bytes(out), b""), log
@@ -2176,6 +2186,7 @@ def spec_i(case, k, v=frozenset()):
         out[0] = 1 if "ok_tag_zero" not in v else 0
         out[1:0x20] = case.rec[:7] + case.rec[8:0x20]
     else:
+        if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0x10:0x80] = case.rec
         out[0] = 0xF
     return ("return", "", bytes(out), b""), log
@@ -2213,6 +2224,7 @@ def spec_j(case, k, v=frozenset()):
     log.append(("pair", first, byte, second, case.tail.hex()))
     out[0] = 4
     out[1:0x10] = (struct.pack("<Q", cap1) + struct.pack("<Q", ptr1))[:15]
+    if len(case.rec) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
     out[0x10:0x80] = case.rec
     return ("return", "", bytes(out), b""), log
 
