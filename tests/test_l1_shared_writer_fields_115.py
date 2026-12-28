@@ -155,3 +155,46 @@ class WriterFields(unittest.TestCase):
         self.assertEqual({(r['destination'], r['result'], r['differences']) for r in edges
                           if r['compiled'] == r['node'] == '417'},
                          {('0x25e85a0', 'body', '296,300,301'), ('0x4e380c0', 'match', '')})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_block_context_replay_and_distinct_time_calls(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'checkpoint.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'checkpoint.log').read_bytes())
+        records = rows('checkpoint.tsv')
+        writers = [r for r in records if r['role'] == 'owned']
+        self.assertEqual(len(writers), 4)
+        self.assertEqual([sum(int(r[k]) for r in writers) for k in
+                          ('compiled', 'raw', 'fixed', 'data', 'calls')], [3971, 3439, 3387, 54, 92])
+        self.assertEqual(len({r['start'] for r in records if r['verdict'] == 'match'}), 52)
+        self.assertEqual(len({r['start'] for r in records if r['verdict'] == 'extent'}), 19)
+        fields = rows('checkpoint-fields.tsv')
+        for caller, target in [('0x276a2d0', '0x282f170'), ('0x421d2c0', '0x4309920')]:
+            self.assertEqual([r['destination'] for r in fields
+                              if r['caller'] == caller and r['offset'] in ('765', '805')], [target, target])
+
+    def test_block_context_key_order(self):
+        import json
+        import lzma
+        import runpy
+        x = runpy.run_path(str(PACKET/'checkpoint.py'))
+        with lzma.open(x['ARCHIVE']) as f:
+            doc = json.load(f)
+        for tag, g in doc.items():
+            x['schema'](g, tag)
+            keys = [d for _, _, _, d in g['functions']['0']['rel'] if d[0] == 'bytes']
+            keys[0][1], keys[1][1] = keys[1][1], keys[0][1]
+            with self.assertRaisesRegex(ValueError, 'wire order'):
+                x['schema'](g, tag)
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_block_context_nonce_control(self):
+        import json
+        import lzma
+        import runpy
+        x = runpy.run_path(str(PACKET/'checkpoint.py'))
+        with lzma.open(x['ARCHIVE']) as f:
+            doc = json.load(f)
+        with lzma.open(x['X']['PATH']) as f:
+            doc['exchange']['functions']['0'] = json.load(f)['functions']['0']
+        with self.assertRaisesRegex(ValueError, 'nonce convention'):
+            x['controls'](doc, x['uc'].load_target())

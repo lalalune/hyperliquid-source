@@ -8,6 +8,7 @@ src=research/work-items/RE-001-node115-first-party-serialize-wave4-census/harnes
 case ${2:-ctx} in
     ctx) tag=ctx; vectors=vectors ;;
     oracle) tag=change; vectors=oracle_vectors ;;
+    exchange) tag=exchange; vectors=vectors ;;
     *) exit 2 ;;
 esac
 mkdir "$d/ctx" "$d/$tag.objects"
@@ -29,6 +30,10 @@ s = s.replace('    exercise_ser_json::<SerStructFam6>();',
               '    exercise_ser_json::<Context>();\n    exercise_ser_json::<VoteStatus>();')
 Path(sys.argv[2]).write_text(s)
 PY
+if [[ $tag == exchange ]]; then
+    sed -i '1,4s/Debug, serde::Serialize/Debug/' "$d/ctx/src/context.rs"
+    cat "$p/checkpoint.rs" >>"$d/ctx/src/context.rs"
+fi
 if [[ $tag == change ]]; then
     cp "$p/oracle.rs" "$d/ctx/src/oracle.rs"
     cp "$p/oracle_vectors.rs" "$d/ctx/src/bin/"

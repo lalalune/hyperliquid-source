@@ -17,7 +17,7 @@ ALLOC = {'_rjem_malloc': 0x6355830, '_rjem_rallocx': 0x635a790, '_rjem_realloc':
          '_rjem_mallocx': 0x63577f0, '_rjem_sdallocx': 0x635de30}
 
 
-def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Context$'):
+def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Context$', stop=()):
     defs = C['Definitions'](directory, tag)
     files = sorted((directory/(tag+'.objects')).glob('*.o'))
     built = R['Built']([(p.name, p.read_bytes()) for p in files])
@@ -34,7 +34,8 @@ def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Cont
         seen[pos] = key
         item = records[key] = C['helper'](*pos)
         item['symbol'] = C['short'](defs.positions[pos[:3]][1][0])
-        if depth == 3 or item['symbol'].endswith('11collect_str'):
+        if (depth == 3 or item['symbol'].endswith('11collect_str') or
+                any(n == size and item['symbol'].endswith(name) for size, name in stop)):
             continue
         code, fields = built.function(*loc[pos])
         require(code.hex() == item['code'], 'object code')
@@ -58,7 +59,8 @@ def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Cont
     return dict(target=uc.SHA256, functions=records)
 
 
-def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
+def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT, gaps=None, observed=None):
+    gaps = {} if gaps is None else gaps
     functions = doc['functions']
     require(doc['target'] == uc.SHA256, 'target')
     if roots == ROOTS:
@@ -75,6 +77,12 @@ def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
         reached[a] = key
         code = bytes.fromhex(h['code'])
         state, delta = C['compare'](t, a, h)
+        if observed is not None:
+            observed[a] = (key, state)
+        if a in gaps:
+            require(state == 'extent' and (len(code), t.fdes[a]['end']-a) == gaps[a], 'callee extent')
+            mismatch.add(a)
+            continue
         if a in collect:
             require(state == 'extent' and len(code) == 306 and t.fdes[a]['end'] == a+316 and
                     h['symbol'].endswith('11collect_str'), 'collect mismatch')
@@ -120,7 +128,7 @@ def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
                     if a in roots:
                         stats['root calls'] += 1
             table.append('\t'.join([hex(a), str(off), hex(addr), hex(dest) if isinstance(dest, int) else dest, role]))
-    require(set(reached.values()) == functions.keys() and mismatch == set(collect), 'reachability')
+    require(set(reached.values()) == functions.keys() and mismatch == set(collect) | gaps.keys(), 'reachability')
     print('node #115', uc.SHA256)
     print('Rust records', len(functions), 'node addresses', len(reached), 'matching', len(reached)-len(mismatch))
     print(dict(sorted(stats.items())))
