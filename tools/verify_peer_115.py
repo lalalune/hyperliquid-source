@@ -36,6 +36,31 @@ from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -240,10 +265,10 @@ def bind(data):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'transport',
-        'resume_table': {'table': hex(RESUME_TABLE), 'targets': [hex(t) for t in targets]},
+        'resume_table': {'table': _hex_strict(RESUME_TABLE), 'targets': [_hex_strict(t) for t in targets]},
         'start_state': {
             'copies': '+0x1 dword -> +0x5 and +0x9; +0x10 = 1; +0x28 = &+0x9',
-            'awaits': hex(GOSSIP_RPC) + ' (name gossip_rpc_request, 18 bytes; 10.0 at +0x470)',
+            'awaits': _hex_strict(GOSSIP_RPC) + ' (name gossip_rpc_request, 18 bytes; 10.0 at +0x470)',
             'pending_tag': '0x45',
             'continue_tag': '0x44; any other tag is returned as is',
         },
@@ -271,9 +296,9 @@ def bind(data):
                         'with the dword, +0x1250 and +0x126c..+0x1278 via 0x2d4e730; seed +0x1248 released',
         },
         'census': {
-            'direct_calls_to_verify': [hex(v) for v in verify_calls],
-            'direct_calls_to_gossip_rpc': [hex(v) for v in gossip_calls],
-            'direct_calls_to_mark_verified': [hex(v) for v in mark_calls],
+            'direct_calls_to_verify': [_hex_strict(v) for v in verify_calls],
+            'direct_calls_to_gossip_rpc': [_hex_strict(v) for v in gossip_calls],
+            'direct_calls_to_mark_verified': [_hex_strict(v) for v in mark_calls],
         },
         'gates_changed': False,
     }
