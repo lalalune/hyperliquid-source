@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 raw-transaction forwarding observations from ELF bytes."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -408,7 +419,7 @@ def find_relocations(image, specifications=RELOCATIONS):
     if len(secs) != 1 or secs[0]['type'] != 4 or secs[0]['size'] % 24:
         raise EvidenceError('unsupported dynamic relocation section')
     sec = secs[0]
-    want = {address: (name, expected) for name, address, expected in specifications}
+    want = strict_dict_comp(((address), ((name, expected))) for name, address, expected in (specifications))
     if len(want) != len(specifications):
         raise EvidenceError('duplicate requested relocation')
     found = {}
@@ -633,10 +644,10 @@ def within_pinned(site, length):
 def selected_extents(image):
     secs, index = unwind_index(image.data)
     _, fdes = eh_frame_records(image.data, secs)
-    by_fde = {f['fde']: f for f in fdes}
+    by_fde = strict_dict_comp(((f['fde']), (f)) for f in (fdes))
     if len(by_fde) != len(fdes):
         raise EvidenceError('duplicate unwind record')
-    by_start = {item['start']: item for item in index}
+    by_start = strict_dict_comp(((item['start']), (item)) for item in (index))
     selected = {}
     for name, start in FUNCTIONS:
         if start not in by_start:
