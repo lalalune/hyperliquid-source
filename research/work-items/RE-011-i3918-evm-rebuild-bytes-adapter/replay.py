@@ -135,9 +135,9 @@ results={}
 for label in ['build-a','build-b',*mutations]:
     dest=WORK/label; dest.mkdir(exist_ok=True)
     # Copy current crate sources into isolated mutation/build directories.
-    for p in source.glob('*.rs'): (dest/p.name).write_text(p.read_text())
+    for p in source.glob('*.rs'): (dest/p.name).write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
     if label in mutations:
-        p=dest/'lib.rs'; old,new=mutations[label]; text=p.read_text(); assert text.count(old)==1; p.write_text(text.replace(old,new))
+        p=dest/'lib.rs'; old,new=mutations[label]; text=p.read_text(encoding="utf-8"); assert text.count(old)==1; p.write_text(text.replace(old,new), encoding="utf-8")
     lib=dest/'libnode115_read_precompile_result.rlib'
     run(['rustc','--edition=2021','--crate-type=rlib','--crate-name=node115_read_precompile_result','-C','opt-level=3','--remap-path-prefix',f'{dest}=/recovered',str(dest/'lib.rs'),'-o',str(lib)])
     exe=dest/'probe'
@@ -149,7 +149,7 @@ for label in ['build-a','build-b',*mutations]:
     else: assert not bad,[(cases[i],got[i],expected[i]) for i in bad[:2]]
     results[label]={'mismatches':len(bad),'rlib_sha256':sha(lib.read_bytes())}
 assert results['build-a']['rlib_sha256']==results['build-b']['rlib_sha256']
-(WORK/'target-cases.tsv').write_text('\n'.join(' '.join(map(str,c))+'\t'+r for c,r in zip(cases,expected))+'\n')
+(WORK/'target-cases.tsv').write_text('\n'.join(' '.join(map(str,c))+'\t'+r for c,r in zip(cases,expected))+'\n', encoding="utf-8")
 relocs=image.relative_addends({0x64df508,0x64df4a0})
 assert relocs[0x64df4a0][1]==0x635de30
 with (ROOT/'artifacts/node/115/hl-node').open('rb') as f:
@@ -158,5 +158,5 @@ with (ROOT/'artifacts/node/115/hl-node').open('rb') as f:
     symbol=elf.get_section(sec['sh_link']).get_symbol(memcpy['r_info_sym']).name
     assert memcpy['r_info_type']==6 and symbol=='memcpy' and memcpy['r_addend']==0
 report={'target_sha256':c.SHA115,'body':{'start':hex(start),'end':hex(end),'sha256':sha(body),'instructions':len(ins),'reached':len(reached)},'compiler':run(['rustc','--version']).stdout.strip(),'capstone':capstone.__version__,'cases':len(cases),'synthetic_header_error_lengths':wide_lengths,'target_branch_corruption_detected':True,'memcpy_relocation':{'slot':'0x64df508','type':6,'symbol':symbol,'addend':0},'results':results,'case_output_sha256':sha((WORK/'target-cases.tsv').read_bytes()),'relocations':{hex(k):{'file_offset':hex(v[0]),'addend':hex(v[1])} for k,v in relocs.items()},'unreached':[hex(i.address) for i in ins if i.address not in reached],'sources':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [source/'lib.rs',PACKET/'probe.rs',PACKET/'replay.py']}}
-(PACKET/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
+(PACKET/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n', encoding="utf-8")
 print(json.dumps(report,indent=2))
