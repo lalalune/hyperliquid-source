@@ -94,7 +94,7 @@ def setup(directory, packet, edit=None):
         crate(name, digest, directory / (name.rsplit('-', 1)[0] + '-fork'))
     subprocess.run(['patch', '-p1', '-s', '-i', str(E.ROOT / packet['hyper_patch'])], check=True, cwd=directory / 'hyper-fork')
     manifest = directory / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('@VENDOR@', str(FIXED / 'vendor')))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('@VENDOR@', str(FIXED / 'vendor')), encoding="utf-8")
     (directory / 'vendor').symlink_to(E.ROOT / 'src/hl-node/vendor')
     if edit:
         edit(directory)
@@ -106,8 +106,8 @@ def compile_units(directory, units, target):
     for old in [*deps.glob('*hl_hf_probe*'), *deps.glob('*.rcgu.o')]:
         old.unlink(missing_ok=True)
     manifest = directory / 'Cargo.toml'
-    text = manifest.read_text().split('[profile.release.package.hl_hf_probe]')[0]
-    manifest.write_text(text + f'[profile.release.package.hl_hf_probe]\ncodegen-units = {units}\n')
+    text = manifest.read_text(encoding="utf-8").split('[profile.release.package.hl_hf_probe]')[0]
+    manifest.write_text(text + f'[profile.release.package.hl_hf_probe]\ncodegen-units = {units}\n', encoding="utf-8")
     env = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_INCREMENTAL='0', CARGO_TARGET_DIR=str(target))
     E.require(not FIXED.is_symlink(), f'{FIXED} is in use')
     FIXED.symlink_to(directory)
@@ -205,10 +205,10 @@ def controls(image, records, data):
 def register(image, records, packet):
     rel = HERE.relative_to(E.ROOT).as_posix()
     rows = E.windows(image, records, packet, rel)
-    (E.ROOT / packet['shard']).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n')
+    (E.ROOT / packet['shard']).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n', encoding="utf-8")
     registry = E.ROOT / 'research/byte-windows.json'
     digests = {f'{rel}/{name}': E.digest((HERE / name).read_bytes()) for name in ('bodies.bin', 'records.json')}
-    registry.write_text(E.edit_registry(registry.read_text(), digests, packet['shard']))
+    registry.write_text(E.edit_registry(registry.read_text(encoding="utf-8"), digests, packet['shard']), encoding="utf-8")
     print('registered', len(rows), 'windows,', sum(w['end'] - w['start'] for w in rows), 'bytes')
 
 
@@ -218,7 +218,7 @@ def main():
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--callees', action='store_true')
     args = parser.parse_args()
-    packet = json.loads((HERE / 'packet.json').read_text())
+    packet = json.loads((HERE / 'packet.json').read_text(encoding="utf-8"))
     image = E.Image(E.S.NODE.read_bytes())
     records_path, bodies_path = HERE / 'records.json', HERE / 'bodies.bin'
     if args.build:
@@ -226,13 +226,13 @@ def main():
         records, data = build(args.build.resolve(), packet, image)
         text = json.dumps(dict(target_sha256=E.S.SHA, records=records), separators=(',', ':')) + '\n'
         if args.write:
-            records_path.write_text(text)
+            records_path.write_text(text, encoding="utf-8")
             bodies_path.write_bytes(data)
             register(image, records, packet)
         else:
-            E.require(records_path.read_text() == text and bodies_path.read_bytes() == data, 'build differs from the stored result')
+            E.require(records_path.read_text(encoding="utf-8") == text and bodies_path.read_bytes() == data, 'build differs from the stored result')
             print('build reproduces the stored result')
-    records, data = json.loads(records_path.read_text())['records'], bodies_path.read_bytes()
+    records, data = json.loads(records_path.read_text(encoding="utf-8"))['records'], bodies_path.read_bytes()
     print(json.dumps(replay(image, records, data), sort_keys=True))
     print('negative controls rejected:', controls(image, records, data))
     if args.callees:
