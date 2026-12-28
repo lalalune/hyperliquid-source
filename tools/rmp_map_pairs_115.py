@@ -13,6 +13,17 @@ runs the real bytes of the collect bodies, the B-tree iterators, the key/value s
 rmp leaf writers on generated cases, with faults injected at any leaf call, and compares written bytes, result
 record, the ordered leaf/stub call list, the deferred-state records and frees.  The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1454,7 +1465,7 @@ def install(m, image, copy):
     m.calls, m.entries, m.frees, m.reserves, m.bufend_rec = [], [], [], [], None
     m.heap = None
     roles = COPIES[copy]
-    m.role_of = {roles[r]: r for r in LEAF_ROLES + STUB_ROLES + ("entry",)}
+    m.role_of = strict_dict_comp(((roles[r]), (r)) for r in (LEAF_ROLES + STUB_ROLES + ("entry",)))
     if getattr(m, "extents", None) is None:
         m.extents = extents(image)
     ext = m.extents
@@ -1732,7 +1743,7 @@ def call_rows(image, va, end):
 
 
 def symbolic(image, copy, rows, lo, hi):
-    names = {a: r for r, a in COPIES[copy].items()}
+    names = strict_dict_comp(((a), (r)) for r, a in (COPIES[copy].items()))
     gots = {MALLOC_GOT: "malloc", FREE_GOT: "free", HEX_GOT: "hex"}
     gots.update(PANIC_GOTS)
     out = []
@@ -1857,7 +1868,7 @@ def coverage(image, ext, seen):
             insns = [v for v, _ in sweep(image, va, ext[va])]
             missing = [v for v in insns if v not in seen]
             runs, start, prev = [], None, None
-            idx = {v: i for i, v in enumerate(insns)}
+            idx = strict_dict_comp(((v), (i)) for i, v in (enumerate(insns)))
             for v in missing:
                 if start is None or idx[v] != idx[prev] + 1:
                     if start is not None:
@@ -1924,7 +1935,7 @@ def generate(out, n=CASES, controls=True):
     summary = {"binary_sha256": SHA256, "cases": len(cases), "mismatches": 0, "all_case_rows_sha256": digest.hexdigest(),
                "sample_every": SAMPLE_EVERY, "modes": {m: sum(1 for c in cases if c["mode"] == m) for m in sorted(set(MODES))},
                "panics": {}, "faults_injected": sum(1 for c in cases if c["fault"] >= 0),
-               "coverage": {f"{cp}:{role}": [hit, total] for cp, role, _, total, hit, _ in cov}}
+               "coverage": strict_dict_comp(((f"{cp}:{role}"), ([hit, total])) for cp, role, _, total, hit, _ in (cov))}
     for got in results:
         if got["panic"]:
             summary["panics"][got["panic"]] = summary["panics"].get(got["panic"], 0) + 1
