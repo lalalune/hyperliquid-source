@@ -1,0 +1,193 @@
+import pathlib
+import struct
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import action_timed_router_115  # noqa: E402
+import action_wire_nonce_admission_115  # noqa: E402
+import book_peer_clear_115  # noqa: E402
+import evm_blake2f_compress115  # noqa: E402
+import fees_credit_caller_115  # noqa: E402
+
+MODS = (action_timed_router_115, action_wire_nonce_admission_115, book_peer_clear_115, evm_blake2f_compress115, fees_credit_caller_115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None, mem=None, k=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.k = [0xFF] * 8
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (k or {}).items():
+        machine.k[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    for addr, value in (mem or {}).items():
+        machine.memory.write(addr, 16, value)
+    machine.step(dec(mod, raw))
+    return machine
+
+
+
+# vunpcklps xmm1{k2}, xmm2, xmm3 (merging / zeroing)
+def base(z=0):
+    return [0x62, 0xF1, 0x6C, 0x8A if z else 0x0A, 0x14, 0xCB]
+
+
+HIGH = [0x62, 0x51, 0x2C, 0x0F, 0x14, 0xCB]  # xmm9{k7}, xmm10, xmm11
+MEM = [0x62, 0xF1, 0x6C, 0x0A, 0x14, 0x08]  # xmm1{k2}, xmm2, [rax]
+MEM16 = [0x62, 0xF1, 0x6C, 0x8A, 0x14, 0x48, 0x01]  # {z} [rax+16]
+SIB = [0x62, 0xB1, 0x6C, 0x0B, 0x14, 0x0C, 0x01]  # {k3} [rcx+r8]
+ALIAS = [0x62, 0xF1, 0x74, 0x0A, 0x14, 0xCB]  # xmm1{k2}, xmm1, xmm3
+ALIAS2 = [0x62, 0xF1, 0x6C, 0x0A, 0x14, 0xC9]  # xmm1{k2}, xmm2, xmm1
+
+
+def pack(values):
+    result = 0
+    for lane, value in enumerate(values):
+        result |= struct.unpack("<I", struct.pack("<f", value))[0] << (32 * lane)
+    return result
+
+
+def pack_bits(values):
+    result = 0
+    for lane, value in enumerate(values):
+        result |= value << (32 * lane)
+    return result
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                row = dec(mod, base())
+                self.assertEqual((row.op, row.a, row.b, row.cc, row.size, row.width),
+                                 ("vunpcklps", ("x", 1), ("x", 3), (2 << 8) | 2 << 12, 6, 16))
+                row = dec(mod, base(z=1))
+                self.assertEqual(row.cc, (2 << 8) | 2 << 12 | 1 << 15)
+                row = dec(mod, HIGH)
+                self.assertEqual((row.a, row.b, row.cc),
+                                 (("x", 9), ("x", 11), (10 << 8) | 7 << 12))
+                row = dec(mod, MEM)
+                self.assertEqual((row.a, row.b, row.cc),
+                                 (("x", 1), ("m", 0, None, 1, 0, False), (2 << 8) | 2 << 12))
+                row = dec(mod, MEM16)
+                self.assertEqual((row.b, row.cc, row.size),
+                                 (("m", 0, None, 1, 16, False), (2 << 8) | 2 << 12 | 1 << 15, 7))
+                row = dec(mod, SIB)
+                self.assertEqual((row.b, row.cc),
+                                 (("m", 1, 8, 1, 0, False), (2 << 8) | 3 << 12))
+                # unmasked, z without mask, EVEX.b reg/mem,
+                # L'L 01/10/11, V'=0, pp 66/F3/F2, W=1,
+                # m-mmmm 00/0F38/0F3A, opcode 15,
+                # dest/src1/src2 above xmm15, legacy/REX
+                for raw in ([0x62, 0xF1, 0x6C, 0x08, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x88, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x1A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x1A, 0x14, 0x08],
+                            [0x62, 0xF1, 0x6C, 0x2A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x4A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x6A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x02, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6D, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6F, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0xEC, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0xED, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF0, 0x6C, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF2, 0x6C, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF3, 0x6C, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x0A, 0x15, 0xCB],
+                            [0x62, 0xE1, 0x6C, 0x0A, 0x14, 0xCB],
+                            [0x62, 0xB1, 0x6C, 0x0A, 0x14, 0xCB],
+                            [0x66, 0x62, 0xF1, 0x6C, 0x0A, 0x14, 0xCB],
+                            [0x48, 0x62, 0xF1, 0x6C, 0x0A, 0x14, 0xCB]):
+                    with self.assertRaises(mod.EvidenceError):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        # Native vectors: src1 [1, 5, -3, -5], src2 [2, 4, -4, -2]
+        # interleave low lanes -> [1, 2, 5, 4]
+        src1 = pack([1.0, 5.0, -3.0, -5.0])
+        src2 = pack([2.0, 4.0, -4.0, -2.0])
+        old = pack_bits([0xAAAAAAAA, 0xBBBBBBBB,
+                         0xCCCCCCCC, 0xDDDDDDDD])
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                m = run(mod, base(), {1: old, 2: src1, 3: src2},
+                        k={2: 0xF})
+                self.assertEqual(m.xmm[1], pack([1.0, 2.0, 5.0, 4.0]))
+                m = run(mod, base(), {1: old, 2: src1, 3: src2},
+                        k={2: 0x5})
+                self.assertEqual(m.xmm[1], pack_bits(
+                    [0x3F800000, 0xBBBBBBBB, 0x40A00000, 0xDDDDDDDD]))
+                m = run(mod, base(z=1), {1: old, 2: src1, 3: src2},
+                        k={2: 0x5})
+                self.assertEqual(m.xmm[1], pack_bits(
+                    [0x3F800000, 0, 0x40A00000, 0]))
+                m = run(mod, base(), {1: old, 2: src1, 3: src2},
+                        k={2: 0})
+                self.assertEqual(m.xmm[1], old)
+                m = run(mod, base(z=1), {1: old, 2: src1, 3: src2},
+                        k={2: 0xF0})
+                self.assertEqual(m.xmm[1], 0)
+                m = run(mod, base(), {1: old, 2: src1, 3: src2},
+                        k={2: 0xA})
+                self.assertEqual(m.xmm[1], pack_bits(
+                    [0xAAAAAAAA, 0x40000000, 0xCCCCCCCC, 0x40800000]))
+                # SNaN payloads copied bit-exact, active lanes only
+                sn1 = pack_bits([0x7F800001, 0xFF800002,
+                                 0x7F800003, 0x7F800004])
+                sn2 = pack_bits([0x7F800011, 0x7F800012,
+                                 0x7F800013, 0x7F800014])
+                m = run(mod, base(), {1: old, 2: sn1, 3: sn2},
+                        k={2: 0xF})
+                self.assertEqual(m.xmm[1], pack_bits(
+                    [0x7F800001, 0x7F800011, 0xFF800002, 0x7F800012]))
+                m = run(mod, base(), {1: old, 2: sn1, 3: sn2},
+                        k={2: 0x5})
+                self.assertEqual(m.xmm[1], pack_bits(
+                    [0x7F800001, 0xBBBBBBBB, 0xFF800002, 0xDDDDDDDD]))
+                m = run(mod, HIGH, {10: src1, 11: src2})
+                self.assertEqual(m.xmm[9], pack([1.0, 2.0, 5.0, 4.0]))
+                m = run(mod, MEM, {2: src1}, {0: 0x1000}, {0x1000: src2})
+                self.assertEqual(m.xmm[1], pack([1.0, 2.0, 5.0, 4.0]))
+                m = run(mod, MEM16, {2: src1}, {0: 0x1000},
+                        {0x1000: pack([9.5, 9.5, 9.5, 9.5]),
+                         0x1010: src2})
+                self.assertEqual(m.xmm[1], pack([1.0, 2.0, 5.0, 4.0]))
+                # Alias dest=src1 (old = src1) mask 5 native
+                m = run(mod, ALIAS, {1: src1, 3: src2}, k={2: 0x5})
+                self.assertEqual(m.xmm[1], pack([1.0, 5.0, 5.0, -5.0]))
+                # Alias dest=src2 (old = src2) mask 5 native
+                m = run(mod, ALIAS2, {1: src2, 2: src1}, k={2: 0x5})
+                self.assertEqual(m.xmm[1], pack([1.0, 4.0, 5.0, -2.0]))
+
+
+if __name__ == "__main__":
+    unittest.main()
