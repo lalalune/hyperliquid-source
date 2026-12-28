@@ -186,6 +186,16 @@ def final_acc(data):
 
 def hash_seedless(data):
     """Hash `data` (contract: len >= 241) with the body at 0x61c2890."""
-    _require_fields('MASK', 'PRIME64_1', '_bytes_like', '_merge', 'final_acc')
+    _require_fields('MASK', 'PRIME64_1', 'SECRET', '_avalanche',
+                    '_bytes_like', '_rd64', 'final_acc')
     data = _bytes_like(data, "data")
-    return _merge(final_acc(data), (len(data) * PRIME64_1) & MASK)
+    # Pin the closing merge locally: a rebound _merge must not
+    # replace the pinned fold/avalanche over the accumulators.
+    acc = final_acc(data)
+    total = (len(data) * PRIME64_1) & MASK
+    for i in range(4):
+        x = acc[2 * i] ^ _rd64(SECRET, 11 + 16 * i)
+        y = acc[2 * i + 1] ^ _rd64(SECRET, 11 + 16 * i + 8)
+        product = x * y
+        total = (total + ((product & MASK) ^ (product >> 64))) & MASK
+    return _avalanche(total)
