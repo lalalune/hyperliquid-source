@@ -78,11 +78,11 @@ class Target(B.Image):
 def registered():
     """Labels by start, and the sorted extents, of every #115 window outside this shard."""
     labels, spans = {}, []
-    registry = json.loads(REGISTRY.read_text())
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     lists = [registry["windows"]]
     for path in registry["shards"]:
         if path != SHARD and (ROOT / path).exists():
-            lists.append(json.loads((ROOT / path).read_text())["windows"])
+            lists.append(json.loads((ROOT / path).read_text(encoding="utf-8"))["windows"])
     for windows in lists:
         for w in windows:
             if w["target"] == "node115":
@@ -214,7 +214,7 @@ def write(directory):
                         "raw_equal_bytes": sum(a == b for a, b in zip(body, image.body(start))), "references": rows})
     (HERE / "bodies.bin").write_bytes(bodies)
     payload = {"schema_version": 1, "target": "node115", "target_sha256": B.SHA, "sources": sources, "records": records}
-    (HERE / "records.json").write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+    (HERE / "records.json").write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def need(value, text):
@@ -281,7 +281,7 @@ def controls(image, bodies, payload):
 def register():
     _, spans = registered()
     image = Target(B.NODE.read_bytes())
-    payload = json.loads((HERE / "records.json").read_text())
+    payload = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     used, windows = set(), []
     for record in payload["records"]:
         start, end, source = record["start"], record["end"], payload["sources"][record["source"]]
@@ -302,13 +302,13 @@ def register():
             "evidence": f"{REL}/records.json",
             "relocations": {"path": f"{REL}/records.json", "pointer": ["sources", record["source"], "relocations"]}})
         used.add(record["source"])
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
-    registry = json.loads(REGISTRY.read_text())
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n", encoding="utf-8")
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     if SHARD not in registry["shards"]:
         registry["shards"].append(SHARD)
     for name in ("bodies.bin", "records.json"):
         registry["evidence_sha256"][f"{REL}/{name}"] = sha((HERE / name).read_bytes())
-    REGISTRY.write_text(json.dumps(registry, ensure_ascii=False, separators=(",", ":")) + "\n")
+    REGISTRY.write_text(json.dumps(registry, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     total = sum(w["end"] - w["start"] for w in windows)
     print(f"registered {len(windows)} windows, {total} bytes")
 
@@ -327,7 +327,7 @@ def main():
     if args.register:
         return register()
     image, bodies = Target(B.NODE.read_bytes()), (HERE / "bodies.bin").read_bytes()
-    payload = json.loads((HERE / "records.json").read_text())
+    payload = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     for name, value in sorted(verify(image, bodies, payload).items()):
         print(f"{name}: {value}")
     for record in payload["records"]:
