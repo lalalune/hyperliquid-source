@@ -809,6 +809,10 @@ class Machine:
     def condition(self, code):
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
+        if code in (4, 5, 6, 7, 14, 15) and self.zf is None:
+            raise Halt("zero flag read after an instruction that leaves ZF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -892,7 +896,9 @@ class Machine:
     def step(self, row):
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
-            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+            # SF/ZF/PF are undefined after mul/imul/div (only CF/OF are
+            # defined); poison them so jcc/setcc/pushf cannot read stale values
+            self.sf = self.zf = self.pf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -1210,6 +1216,8 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
+            if self.sf is None or self.zf is None or self.pf is None:
+                raise Halt("pushf after an instruction that leaves SF/ZF/PF undefined")
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
