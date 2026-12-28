@@ -62,7 +62,7 @@ def check_digest():
     actual = hashlib.sha256(BINARY.read_bytes()).hexdigest()
     if actual != DIGEST:
         fail("digest mismatch: %s" % actual)
-    provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     entries = [f for f in provenance["files"]
                if f["path"] == "artifacts/node/115/hl-node"]
     if not entries or entries[0]["sha256"] != DIGEST:
@@ -70,7 +70,7 @@ def check_digest():
 
 
 def check_manifest():
-    lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+    lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
     if not lines:
         fail("empty manifest")
     seen = set()
@@ -112,7 +112,7 @@ def check_excerpts():
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
-        stored = (PACKET / name).read_text()
+        stored = (PACKET / name).read_text(encoding="utf-8")
         if text != stored:
             fail("excerpt mismatch for %s" % name)
         instructions = parse_excerpt(stored)
@@ -152,7 +152,7 @@ def check_frames():
                  "pc=0000000005d4cfd0..0000000005d4d041"):
         if want not in text:
             fail("frame range missing: %s" % want)
-        if want not in (PACKET / "frames.txt").read_text():
+        if want not in (PACKET / "frames.txt").read_text(encoding="utf-8"):
             fail("frames.txt missing: %s" % want)
 
 
@@ -164,7 +164,7 @@ def check_relocations():
         for line in text.splitlines():
             if ("%x" % target) in line and "RELATIVE" in line:
                 fail("unexpected RELATIVE line for %#x: %s" % (target, line))
-    if (PACKET / "relocations.txt").read_text() != "":
+    if (PACKET / "relocations.txt").read_text(encoding="utf-8") != "":
         fail("relocations.txt is not empty")
 
 
@@ -182,7 +182,7 @@ def check_census():
     out = subprocess.run(
         [sys.executable, str(PACKET / "census.py")],
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
-    rows = (PACKET / "callers.tsv").read_text().splitlines()[1:]
+    rows = (PACKET / "callers.tsv").read_text(encoding="utf-8").splitlines()[1:]
     tsv_calls = {}
     tsv_jumps = {}
     tsv_callers = {}
@@ -234,7 +234,7 @@ def check_census():
 
 
 def check_records():
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:
