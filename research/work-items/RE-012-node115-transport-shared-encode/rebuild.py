@@ -64,8 +64,8 @@ def check_rejection(directory):
     name, = (n for n in units.all if n.startswith("_ZN9rejection6inline"))
     poll = units.child(units.func(None, (name, "", 0, 0, 0)), 3, "13write_bincode")
     obj, _, section, source = units.child(poll, 67, "5write6encode")
-    old = json.loads((REJECTION / "records.json").read_text())["object"]["relocations"]
-    require(source == bytes.fromhex((REJECTION / "rebuilt.hex").read_text())
+    old = json.loads((REJECTION / "records.json").read_text(encoding="utf-8"))["object"]["relocations"]
+    require(source == bytes.fromhex((REJECTION / "rebuilt.hex").read_text(encoding="utf-8"))
             and [list(r[:3]) for r in obj.rela(section)]
             == [[r["offset"], r["kind"], r["addend"]] for r in old], "rejection sibling")
 
@@ -131,8 +131,8 @@ def scheduler(im):
 def sized(im):
     # Registered two-pass body for the shared handle, matched in an earlier packet.
     packet = HERE.parent / "RE-012-node115-greeting-write"
-    row = json.loads((packet / "records.json").read_text())["records"][2]
-    code = bytes.fromhex((packet / "rebuilt.hex").read_text())[494:494+329]
+    row = json.loads((packet / "records.json").read_text(encoding="utf-8"))["records"][2]
+    code = bytes.fromhex((packet / "rebuilt.hex").read_text(encoding="utf-8"))[494:494+329]
     masked = {r["offset"] + i for r in row["relocations"] for i in range(4)}
     hits = []
     for a, e in im.fde_ends.items():
@@ -220,15 +220,15 @@ def replay(directory=None, write=False):
         source, obj = capture(directory)
         check_rejection(directory)
     else:
-        source, obj = bytes.fromhex(paths[0].read_text()), json.loads(paths[2].read_text())["object"]
+        source, obj = bytes.fromhex(paths[0].read_text(encoding="utf-8")), json.loads(paths[2].read_text(encoding="utf-8"))["object"]
     placed, row = build(image(), source, obj)
     if write:
         require(directory is not None, "writing requires a rebuild")
-        paths[0].write_text(source.hex() + "\n")
-        paths[1].write_text(placed.hex() + "\n")
-        paths[2].write_text(json.dumps(row, indent=1) + "\n")
-    require(row == json.loads(paths[2].read_text()) and placed == bytes.fromhex(paths[1].read_text())
-            and source == bytes.fromhex(paths[0].read_text()), "replay drift")
+        paths[0].write_text(source.hex() + "\n", encoding="utf-8")
+        paths[1].write_text(placed.hex() + "\n", encoding="utf-8")
+        paths[2].write_text(json.dumps(row, indent=1) + "\n", encoding="utf-8")
+    require(row == json.loads(paths[2].read_text(encoding="utf-8")) and placed == bytes.fromhex(paths[1].read_text(encoding="utf-8"))
+            and source == bytes.fromhex(paths[0].read_text(encoding="utf-8")), "replay drift")
     require(row["comparison"]["raw_equal"], "placed code")
     return row
 
