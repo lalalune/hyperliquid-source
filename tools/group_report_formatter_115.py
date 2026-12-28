@@ -127,6 +127,8 @@ def _snprintf(buf, offset, text):
     the would-be length. Only offset > BUFFER_SIZE (rem < 0) underflows
     size_t and raises ValueError.
     """
+    if type(buf) is not str or type(text) is not str or type(offset) is not int or offset < 0 or any(0xD800 <= ord(c) <= 0xDFFF for c in buf + text):
+        raise ValueError('snprintf requires exact str buf/text and non-negative exact int offset')
     rem = BUFFER_SIZE - offset
     if rem < 0:
         raise ValueError("snprintf remaining size underflow at offset %d" % offset)
