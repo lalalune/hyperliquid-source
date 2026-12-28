@@ -106,6 +106,10 @@ def check_location(elf, relocations):
 
 
 def check_frames(frames):
+    # A failed readelf capture handed over as bytes/None/int
+    # crashed raw in re.finditer instead of refusing like
+    # every other checked input in this module.
+    require(type(frames) is str, 'frames must be exact text')
     rows = [(m[0], int(m[1], 16), int(m[2], 16))
             for m in re.finditer(r'^.* FDE .*?pc=([0-9a-f]+)\.\.([0-9a-f]+).*$',
                                  frames, re.M)]
