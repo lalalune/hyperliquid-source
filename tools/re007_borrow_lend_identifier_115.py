@@ -36,6 +36,17 @@ out-of-range inputs must all be caught.
 Only the standard library, the repository's shared ELF/unwind parsers and the
 merged margin-identifier tool are used.  The capture is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -580,7 +591,7 @@ def build(data, sample_rows=4800):
     by_start = fde_index(image)
     functions, insn_rows, table_rows, callee_rows, int_rows = [], [], [], [], []
     case_rows, path_counts, damage_rows = [], {}, []
-    flaw_counts = {f: 0 for f in Flaws.ALL}
+    flaw_counts = strict_dict_comp(((f), (0)) for f in (Flaws.ALL))
     total = ok = 0
     all_cases = case_list()
     controls = control_subset(all_cases)
@@ -636,7 +647,7 @@ def build(data, sample_rows=4800):
         for tag_from, tag_to in ((4, 1), (13, 12), (15, 14), (12, 14)):
             new = struct.pack('<i', dict(entries)[tag_to] - table)
             pos = table + 4 * (tag_from - 1)
-            found = run_damage(data, entry, family, form, {pos + k: new[k] for k in range(4)}, controls)
+            found = run_damage(data, entry, family, form, strict_dict_comp(((pos + k), (new[k])) for k in (range(4))), controls)
             damage_rows.append(('0x%x' % entry, 'table_tag%d_as_tag%d' % (tag_from, tag_to), '0x%x' % pos,
                                 '4 bytes', 'detected' if found else 'UNDETECTED', found or '-'))
     range_rows = []
