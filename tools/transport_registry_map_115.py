@@ -2638,7 +2638,8 @@ def state_controls(image):
     expected = model.copy()
     expected.reserve(5, False)
     _, _, actual = rig.call_reserve(model, 5, False)
-    assert tables_match(actual, expected)
+    if not (tables_match(actual, expected)):
+        raise AssertionError
     results = []
     bent = expected.copy()
     bent.ctrl[3] ^= 0x01
