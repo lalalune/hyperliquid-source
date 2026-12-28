@@ -135,6 +135,7 @@ def parse_block(case):
     block = bytearray((0x40 + 3 * index) & 0xFF for index in range(0x58))
     if case.parse[0] == "ok":
         block[0] = 0x0C
+        if len(case.addr) != 20: raise ValueError('strict-slice-assign: case.addr must be exactly 20 bytes')
         block[8:0x1C] = case.addr
         struct.pack_into("<Q", block, 0x20, case.parse[1] & TOP)
     else:
