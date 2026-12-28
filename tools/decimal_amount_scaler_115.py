@@ -297,7 +297,10 @@ def model_round(a):
 
 def model_fract(a):
     na, sa, ma = parts(a)
-    return pack(na, sa, ma % 10 ** sa)
+    fract = ma % 10 ** sa
+    # A zero fraction is canonical zero like model_round's:
+    # keeping na packed -0.00, a second serialization of zero.
+    return pack(na if fract else 0, sa, fract)
 
 
 def model_sub(a, b):
