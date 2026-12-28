@@ -26,6 +26,17 @@ with the rmp writers, value serializers, RawVec::reserve, finish_grow and the pa
 stubs, and compares the ordered calls, every byte appended to the Vec, the final capacity and length, the iterator
 and counter state, the 24-byte result record and the callee-saved registers. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1114,11 +1125,11 @@ FAMILY_BODIES = {
     "a": {"vec": 0x22ea250, "ser": 0x22ea5f0, "send": 0x233baf0, "seq": 0x251abd0},
     "b": {"vec": 0x38c1280, "ser": 0x38c1040, "send": 0x391a6f0, "seq": 0x450b020},
 }
-KIND_OF = {va: k for fam in FAMILY_BODIES.values() for k, va in fam.items()}
-FAMILY_OF = {va: f for f, fam in FAMILY_BODIES.items() for va in fam.values()}
+KIND_OF = strict_dict_comp(((va), (k)) for fam in (FAMILY_BODIES.values()) for k, va in (fam.items()))
+FAMILY_OF = strict_dict_comp(((va), (f)) for f, fam in (FAMILY_BODIES.items()) for va in (fam.values()))
 BODIES = tuple(FAMILY_BODIES["a"].values()) + tuple(FAMILY_BODIES["b"].values())
 KIND_NAME = {"vec": "record_vec", "ser": "record_ser", "send": "send_to_evm_data_ser", "seq": "chain_seq"}
-BODY_NAME = {va: f"{KIND_NAME[KIND_OF[va]]}/{FAMILY_OF[va]}" for va in BODIES}
+BODY_NAME = strict_dict_comp(((va), (f"{KIND_NAME[KIND_OF[va]]}/{FAMILY_OF[va]}")) for va in (BODIES))
 
 # Callees that stay outside the reconstruction. Each becomes a recording contract stub.
 #   reserve     - RawVec::reserve(vec, len, additional, 1, 1): grows capacity, never returns an error
@@ -1144,8 +1155,8 @@ STUBS = (
     ("u256_ser", "nested", 0x29fe6a0, 0x43c43a0),
     ("dest_ser", "nested", 0x22f2a20, 0x44dad80),
 )
-ROLE_KIND = {r: k for r, k, _, _ in STUBS}
-ROLE_VA = {"a": {r: va for r, _, va, _ in STUBS}, "b": {r: vb for r, _, _, vb in STUBS}}
+ROLE_KIND = strict_dict_comp(((r), (k)) for r, k, _, _ in (STUBS))
+ROLE_VA = {"a": strict_dict_comp(((r), (va)) for r, _, va, _ in (STUBS)), "b": strict_dict_comp(((r), (vb)) for r, _, _, vb in (STUBS))}
 
 # The record, in serialization order. (key, value kind, record offset, how the inline-Vec body writes the key)
 #   uint - u64 passed by value; b160 - 20-byte address by pointer; u256 - 32-byte word by pointer;
@@ -1768,7 +1779,7 @@ def all_cases(scale=1.0):
 # ---------------------------------------------------------------- static rows
 def extents(image):
     rows = fde_rows(image, set(BODIES))
-    return {va: rows[va][1] for va in BODIES}
+    return strict_dict_comp(((va), (rows[va][1])) for va in (BODIES))
 
 
 def direct_calls(image, va, end):
@@ -1821,8 +1832,8 @@ def flag_tests(insns):
 def body_row(image, ext, va):
     insns = sweep(image, va, ext[va])
     calls = direct_calls(image, va, ext[va])
-    role_of = {v: r for r, v in ROLE_VA[FAMILY_OF[va]].items()}
-    role_of.update({b: KIND_NAME[KIND_OF[b]] for b in FAMILY_BODIES[FAMILY_OF[va]].values()})
+    role_of = strict_dict_comp(((v), (r)) for r, v in (ROLE_VA[FAMILY_OF[va]].items()))
+    role_of.update(strict_dict_comp(((b), (KIND_NAME[KIND_OF[b]])) for b in (FAMILY_BODIES[FAMILY_OF[va]].values())))
     role_of[image.word(PANIC_GOT)] = "add_overflow_panic"
     names = rip_texts(image, insns)
     leas = [(v + f["len"] + f["rm"][4]) & M64 for v, f in insns
@@ -1989,7 +2000,7 @@ def generate(out, scale=1.0):
         fail("node #115 digest mismatch")
     image = Image(data)
     ext = extents(image)
-    rows = {va: body_row(image, ext, va) for va in BODIES}
+    rows = strict_dict_comp(((va), (body_row(image, ext, va))) for va in (BODIES))
     check_static(rows)
     cases = all_cases(scale)
     results, bad, m = evaluate(image, cases)
