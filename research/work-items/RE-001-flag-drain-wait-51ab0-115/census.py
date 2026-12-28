@@ -48,7 +48,7 @@ def main() -> None:
             out = subprocess.run(
                 ["objdump", "-d", f"--start-address={va:#x}",
                  f"--stop-address={va + 6:#x}", BIN],
-                capture_output=True, text=True).stdout
+                capture_output=True, text=True, check=True).stdout
             for line in out.splitlines():
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ("call" in line or "jmp" in line)):
@@ -60,7 +60,7 @@ def main() -> None:
             print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
             ok = False
     relocs = subprocess.run(["readelf", "-r", BIN],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, check=True).stdout
     for target, expected in EXPECTED_RELOCS.items():
         hits = []
         for ln in relocs.splitlines():
