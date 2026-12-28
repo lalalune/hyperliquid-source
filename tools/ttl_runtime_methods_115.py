@@ -133,6 +133,8 @@ def is_expired(value, ttl, clock):
     and the add is 64-bit (mov -0x4(%rdx,%rax,1),%eax; add %rbx,%rax),
     so the sum does NOT wrap at 32 bits.
     """
+    if type(ttl) is not int:
+        raise ValueError("ttl must be an exact integer")
     ttl = _i32(ttl)
     if ttl <= 0:
         return False
@@ -140,6 +142,8 @@ def is_expired(value, ttl, clock):
         now = clock.get_current_time()
     except ClockFailure:
         return False
+    if type(now) is not int:
+        raise ValueError("clock reading must be an exact integer")
     return (read_timestamp(value) + ttl) < now
 
 
