@@ -291,6 +291,10 @@ def hash32(data, seed=SEED, mut=()):
 
 def probe(data, off, num_probes, h, log2_line, mut=()):
     """Test num_probes bits of one cache line starting at byte offset off; h is the key hash."""
+    # Zero/negative probes tested no bits and returned True, so a
+    # may-match query answered yes without reading the filter at all.
+    if type(num_probes) is not int or num_probes < 1:
+        raise ValueError("num_probes must be a positive exact int")
     delta = rol32(h, 14 if "rol14" in mut else (17 if "ror15" in mut else 15))
     bits = log2_line + (2 if "mask2" in mut else 4 if "mask4" in mut else 3)
     mask = ((1 << (bits & 31)) - 1) & M32
