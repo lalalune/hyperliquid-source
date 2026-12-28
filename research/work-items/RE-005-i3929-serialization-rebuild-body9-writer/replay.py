@@ -146,13 +146,13 @@ def static(candidate):
     return record,asm
 
 def behavior(folder):
-    src=(P/'body9_vec.rs').read_text()+'\n#[cfg(test)] mod tests {\n'+(P/'checks.rs').read_text()+'\n}\n'
+    src=(P/'body9_vec.rs').read_text(encoding="utf-8")+'\n#[cfg(test)] mod tests {\n'+(P/'checks.rs').read_text(encoding="utf-8")+'\n}\n'
     variants={'positive':src,
               'wrong-tag7':src.replace('7u32.encode(e)?','6u32.encode(e)?'),
               'omit-hash':src.replace('self.h.encode(e)?;',''),
               'wrong-integer-order':src.replace('self.n.encode(e)?; self.h.encode(e)?;','self.h.encode(e)?; self.n.encode(e)?;')}
     for name,s in variants.items():
-        path=folder/(name+'.rs');path.write_text(s)
+        path=folder/(name+'.rs');path.write_text(s, encoding="utf-8")
         run(['rustc','+1.95.0',*FLAGS,'--test','--crate-name=body9_checks','--extern',f'bincode_model={folder}/libbincode_model.rlib',path,'-o',folder/name])
         r=subprocess.run([folder/name,'--nocapture'],capture_output=True,text=True)
         if name=='positive':assert r.returncode==0,r.stdout+r.stderr;print(r.stdout.strip(),flush=True)
@@ -167,6 +167,6 @@ if __name__=='__main__':
     print(f'PASS two identical compiler bodies: {len(first[0])} bytes, {len(first[1])} relocations; 2120/2120 non-relocation bytes; all call/data destinations',flush=True)
     print('PASS complete FDE/CFG, 9-entry jump table, helper hashes, incoming xrefs, 2244 byte + 9 table corruptions',flush=True)
     for name,content in {'observations.json':json.dumps(rec,indent=2)+'\n','target.asm':asm,'compiled.hex':first[0].hex()+'\n'}.items():
-        if args.write:(P/name).write_text(content)
-        else:assert (P/name).read_text()==content,name
+        if args.write:(P/name).write_text(content, encoding="utf-8")
+        else:assert (P/name).read_text(encoding="utf-8")==content,name
     behavior(W/'one')
