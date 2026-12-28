@@ -100,6 +100,10 @@ def last_slot_scan(count, entries, first, second):
     if idx <= 0:
         return count, events
     entries = _exact_entries(entries)
+    if type(entries) is dict:
+        for needed in range(1, idx + 1):
+            if not any(type(key) is int and key == needed for key in entries):
+                raise ValueError("entries has no exact integer index %d" % needed)
     while True:
         # A sparse dict keyed by True/1.0 hash-equals index 1
         # without being it, and a missing index crashes with a
