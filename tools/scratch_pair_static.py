@@ -11,6 +11,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-scratch-name-pair'
@@ -127,7 +146,7 @@ def consumer_flag_trace(data):
     def at(va,n):
         return body[va-start:va-start+n]
     def rip_target(va,insn_len,disp_at):
-        return va+insn_len+struct.unpack_from('<i',body,disp_at-start)[0]
+        return va+insn_len+_unpack_from_strict('<i',body,disp_at-start)[0]
     # Load: cmp byte [cell+0],0 / setne al / and al,[cell+1].
     _pin(body,start,0x15a3bc5,'803d','flag load cmp opcode')
     if rip_target(0x15a3bc5,7,0x15a3bc5+2)!=ACCESSOR_CELL or at(0x15a3bc5+6,1)!=b'\x00':
@@ -204,7 +223,7 @@ def direct_callers(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==ACCESSOR:
+        if base+index+5+_unpack_from_strict('<i',body,index+1)[0]==ACCESSOR:
             count+=1
         index=body.find(b'\xe8',index+1)
     return count
