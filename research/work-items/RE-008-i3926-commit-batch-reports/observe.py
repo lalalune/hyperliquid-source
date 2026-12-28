@@ -45,7 +45,7 @@ def fixture():
     path = "../../../research/work-items/RE-008-node115-consensus-multistep-trace/trace.tsv"
     if text.count(path) != 1:
         raise ValueError("trace include")
-    return text.replace(path, "trace.tsv") + "\n" + (HERE / "observe.rs").read_text(), trace
+    return text.replace(path, "trace.tsv") + "\n" + (HERE / "observe.rs").read_text(encoding="utf-8"), trace
 
 
 def observe(out):
@@ -57,7 +57,7 @@ def observe(out):
     folder.mkdir()
     main, data = fixture()
     (folder / "trace.tsv").write_bytes(data)
-    (folder / "program.rs").write_text(main)
+    (folder / "program.rs").write_text(main, encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--error-format=short", "--test",
                     "program.rs", "-Ldependency="+str(deps / "debug/deps"), "--extern",
                     "node115_consensus="+str(deps / "debug/libnode115_consensus.rlib"),
