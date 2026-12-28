@@ -54,6 +54,8 @@ def load_spec():
 
 def read(data,va,n):
     data=_data(data);va=_qword('va',va);n=_qword('n',n)
+    if n<=0:
+        raise ValueError('read requires a positive exact int n')
     if va+n>(1<<64):
         raise ValueError('read range wraps the qword address space')
     matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
