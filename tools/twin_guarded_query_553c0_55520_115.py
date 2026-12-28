@@ -53,6 +53,9 @@ _UNSET = object()
 
 def _is_null(value):
     # A pointer slot holding the qword 0 is null, however spelled.
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
     return value is None or (type(value) is int
                              and value & ((1 << 64) - 1) == 0)
 
@@ -140,7 +143,7 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         # record), refuses before either store.
         if type(temp) is not Triple or temp is out:
             raise ValueError("inner query did not return an exact temp triple")
-        if type(temp.ptr) in (bool, float):
+        if (type(temp.ptr) is bool or type(temp.ptr) is float):
             raise ValueError("temp pointer is not a pointer token/qword")
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
