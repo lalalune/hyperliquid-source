@@ -622,6 +622,13 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two == 0xF0 and repne and not (opsize or rep):
+            # F2 0F F0 LDDQU xmm, m128: the unaligned load; the
+            # register form is #UD.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("lddqu register operand at %#x" % va)
+            return finish("lddqu", ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1788,6 +1795,8 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "lddqu":
+            self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
