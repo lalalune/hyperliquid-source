@@ -376,6 +376,62 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0x7E and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x35:
+        # AVX512F/VL VPMOVQD, the masked
+        # EVEX.128 register-destination form,
+        # merging or zeroing (EVEX.128.F3.0F38
+        # .W0 35 /r with writemask aaa=k1-k7,
+        # pp=F3, m-mmmm=0F38; P0 low nibble
+        # 0010 fixes the reserved bits and
+        # m-mmmm=0F38, P1 == 0x7E fixes W=0,
+        # EVEX.vvvv=1111 reserved, EVEX.U=1 and
+        # pp=F3, P2 bits 6:3 = 0001 fix L'L=00,
+        # EVEX.b=0 and EVEX.V'=1, aaa=1-7, z
+        # either): matching the reversed operand
+        # direction of these down-conversions,
+        # the source is the ModRM reg field and
+        # the destination the r/m field, both
+        # xmm registers (mod=3 only); aaa and z
+        # pack into cc as aaa | z << 15.
+        # Registers above xmm15 (EVEX.R/R'
+        # extending the source, EVEX.B/X
+        # extending the destination) are
+        # rejected, as only xmm0-15 are modelled.
+        # The memory-destination form (mod != 3)
+        # is rejected explicitly rather than
+        # modelled, as with the unmasked form:
+        # natively the masked merging memory
+        # destination executes and the masked
+        # zeroing one is #UD. The unmasked form
+        # (aaa=0), wider-source L'L=01/10,
+        # opcode 34 (vpmovqw), opcode 25
+        # (vpmovsqd), pp=66 (vpmovzxdq) and
+        # xmm16-31 forms execute natively as
+        # separate variants; z without a mask,
+        # EVEX.b, pp none or F2, m-mmmm 00, 0F
+        # or 0F3A, L'L=11, EVEX.W=1, EVEX.vvvv
+        # other than 1111, EVEX.U=0, EVEX.V'=0,
+        # the reserved EVEX P0 bit, and a legacy
+        # prefix or REX before the EVEX prefix
+        # are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmovqd memory dest at %#x" % va)
+        dest = rm | evex_b | evex_x
+        source = reg | evex_r | evex_rr
+        if dest > 15 or source > 15:
+            raise EvidenceError("vpmovqd register at %#x" % va)
+        return finish("vpmovqd", ("x", dest), ("x", source), 16,
+                      cc=aaa | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -794,6 +850,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1433,6 +1490,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovqd":
+            # AVX512F/VL VPMOVQD
+            # (EVEX.128.F3.0F38.W0 35 /r, masked
+            # EVEX.128 quadword-to-dword
+            # truncation, merging or zeroing,
+            # register dest): the low dword of
+            # each of the two quadword lanes of
+            # the source (row.b, the ModRM reg
+            # field) truncates into the low 64
+            # bits of the destination (row.a,
+            # the r/m field), no saturation.
+            # The writemask is per dword lane
+            # over those two lanes: a set mask
+            # bit takes the truncated dword, a
+            # clear bit keeps the old
+            # destination dword under merging
+            # or is zeroed under z. The upper
+            # 64 destination bits are always
+            # zeroed, merging as well as
+            # zeroing. row.cc packs the
+            # writemask register aaa (bits 2:0)
+            # and z (bit 15). Mask bits above
+            # lane 1 are ignored. Writemask,
+            # source and the old destination
+            # are read before the destination
+            # write, so it may alias the
+            # source. Native-verified.
+            source = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            writemask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(2):
+                if (writemask >> lane) & 1:
+                    lane_bits = (source >> (64 * lane)) & 0xFFFFFFFF
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_bits << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
