@@ -29,6 +29,31 @@ from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import read_va, fixed, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -102,7 +127,7 @@ def bind(data):
         if text is not None:
             if read_va(data, target, len(text)) != text:
                 raise ValueError(f'string at {target:#x} changed')
-            refs[text.decode()] = hex(va)
+            refs[text.decode()] = _hex_strict(va)
     fixed(data, 0x445dda5, '81f16d6f0000')
     fixed(data, 0x445de6a, 'b96c6e7367')
     fixed(data, 0x445de8a, '48b968616c7465645f61')
@@ -114,23 +139,23 @@ def bind(data):
         'task': 'RE-008',
         'component': 'abci',
         'clearinghouse_matcher': {
-            'fn': hex(MATCHER), 'table': hex(MATCHER_TABLE),
+            'fn': _hex_strict(MATCHER), 'table': _hex_strict(MATCHER_TABLE),
             'indices': {n: i for n, i in MATCHER_NAMES.values()},
         },
         'clearinghouse_layout': {
-            'serializer': hex(CH_SER),
+            'serializer': _hex_strict(CH_SER),
             'meta': '+0x0', 'user_states': '+0x60', 'oracle': '+0x148',
             'total_net_deposit': '+0x4a8',
         },
         'perp_meta_layout': {
-            'serializer': hex(PM_SER),
+            'serializer': _hex_strict(PM_SER),
             'universe': '+0x0', 'collateralTokenName': '+0x18',
             'marginTableIdToMarginTable': '+0x30', 'pdi': '+0x50',
             'collateralToken': '+0x58',
         },
         'perp_meta_visitors': {
-            'seq': hex(PM_SEQ) + ': element 3 -> +0x58 at 0x2f884ab, pdi -> +0x50 at 0x2f884a7',
-            'map': hex(PM_MAP) + ': store +0x58 at 0x30eaddb',
+            'seq': _hex_strict(PM_SEQ) + ': element 3 -> +0x58 at 0x2f884ab, pdi -> +0x50 at 0x2f884a7',
+            'map': _hex_strict(PM_MAP) + ': store +0x58 at 0x30eaddb',
         },
         'field_58': 'Clearinghouse.meta.collateralToken',
         'name_refs': refs,
