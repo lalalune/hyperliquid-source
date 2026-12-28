@@ -923,7 +923,7 @@ def render(result):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(base.TARGET))
     ap.add_argument('--every', type=int, default=4, help='write every Nth case row (the table hash covers all rows)')
