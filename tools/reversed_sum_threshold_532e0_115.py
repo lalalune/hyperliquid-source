@@ -91,7 +91,10 @@ def _second_field(element):
     # stays unvalidated; the second is the summed qword.
     if type(element) is not tuple or len(element) != 2:
         raise ValueError("element is not an exact (first, second) tuple")
-    return _exact_int(element[1], "second field") & MASK64
+    value = _exact_int(element[1], "second field")
+    if value < 0 or value > MASK64:
+        raise ValueError("second field outside u64 range")
+    return value
 
 
 class Holder:
