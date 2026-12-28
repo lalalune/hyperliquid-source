@@ -28,7 +28,7 @@ def read(va, size):
 
 row_pattern = re.compile(r"^\s*([a-f0-9]+):\t([a-f0-9 ]+)\s+\t")
 rows = {}
-for line in Path(__file__).with_name("windows.txt").read_text().splitlines():
+for line in Path(__file__).with_name("windows.txt").read_text(encoding="utf-8").splitlines():
     match = row_pattern.match(line)
     if match:
         rows[int(match[1], 16)] = bytes.fromhex(match[2])
