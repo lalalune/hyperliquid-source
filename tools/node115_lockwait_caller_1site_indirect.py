@@ -455,7 +455,7 @@ def main():
           str(tgt.get(0x63BF680, 0)))
     check("lock-wait site is 0x636a61e",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bf680" in l) == [0x636A61E])
+                 if (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None)) == [0x636A61E])
     check("resolver 0x6365150 called 0 times", tgt.get(0x6365150, 0) == 0,
           str(tgt.get(0x6365150, 0)))
     check("stack_chk_fail plt call 1 at 0x636a670",
@@ -467,8 +467,8 @@ def main():
           len({re.search(r"\tcall\s+([0-9a-f]+)", l).group(1)
                for l in plt_calls}) == 3)
     check("no internal .text call is counted as PLT",
-          not any("63c27b0" in l and "@plt" in l for l in calls)
-          and not any("63ef5e0" in l and "@plt" in l for l in calls))
+          not any((re.search(r"(?<![A-Za-z0-9_])63c27b0(?![0-9a-fA-F])", l) is not None) and "@plt" in l for l in calls)
+          and not any((re.search(r"(?<![A-Za-z0-9_])63ef5e0(?![0-9a-fA-F])", l) is not None) and "@plt" in l for l in calls))
     for _w, _a in (("#314", 0x63495B0), ("#315", 0x6353A70),
                   ("#316", 0x6355900), ("#317", 0x63577F0),
                   ("#318", 0x635A7A0), ("#319", 0x635C6D0),
@@ -517,43 +517,43 @@ def main():
            0x636A619, 0x636A630, 0x636A640, 0x636A660, 0x636A660, 0x636A670],
           str(sorted(jump_target(l) for l in jmps)))
     check("endbr64 count 0",
-          sum(1 for l in lines if "endbr64" in l) == 0)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", l) is not None)) == 0)
     check("entry is push %r15 at 0x636a140, NOT endbr64",
           "push" in by_addr[START] and "%r15" in by_addr[START])
     check("canary present: 2 fs:0x28 lines",
-          sum(1 for l in lines if "%fs:0x28" in l) == 2)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", l) is not None)) == 2)
     check("canary load at 0x636a16e",
           "mov" in by_addr[0x636A16E] and "%fs:0x28,%rax" in by_addr[0x636A16E])
     check("canary check sub at 0x636a36c",
           "sub" in by_addr[0x636A36C] and "%fs:0x28,%rax" in by_addr[0x636A36C])
     check("canary fail jne to stack_chk_fail at 0x636a375",
-          "jne" in by_addr[0x636A375] and "636a670" in by_addr[0x636A375])
+          "jne" in by_addr[0x636A375] and (re.search(r"(?<![A-Za-z0-9_])636a670(?![0-9a-fA-F])", by_addr[0x636A375]) is not None))
     check("TLS flag check present: 2 fs:0x330 lines",
-          sum(1 for l in lines if "%fs:0x330" in l) == 2)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", l) is not None)) == 2)
     check("TLS cmp at 0x636a41f",
           "cmpb" in by_addr[0x636A41F] and "%fs:0x330(%rcx)" in by_addr[0x636A41F])
     check("TLS cmp at 0x636a48a",
           "cmpb" in by_addr[0x636A48A] and "%fs:0x330(%rax)" in by_addr[0x636A48A])
     check("0x330 access at 0x636a600 is plain memory, NOT %fs",
-          "cmpb" in by_addr[0x636A600] and "%fs:0x330" not in by_addr[0x636A600])
+          "cmpb" in by_addr[0x636A600] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", by_addr[0x636A600]) is None))
     check("no size-table lea 0x6727a00 anywhere",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no byte-table lea 0x67277c0 anywhere",
-          not any("67277c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no fallback-table lea 0x6728140 anywhere",
           not any("6728140" in l for l in lines))
     check("no node-table lea 0x65096c0 anywhere",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no lu-miss .bss 0x6511a00 anywhere",
-          not any("6511a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no shr $0x1c anywhere (no 10-bit tag extract)",
           not any("shr" in l and "$0x1c" in l for l in lines))
     check("size-table lea 0x6728180 at 0x636a1ed",
           "lea" in by_addr[0x636A1ED] and "6728180" in by_addr[0x636A1ED])
     check("sentinel lea 0x64df1a0 at 0x636a221",
-          "lea" in by_addr[0x636A221] and "64df1a0" in by_addr[0x636A221])
+          "lea" in by_addr[0x636A221] and (re.search(r"(?<![A-Za-z0-9_])64df1a0(?![0-9a-fA-F])", by_addr[0x636A221]) is not None))
     check("bss mov 0x6711b34 at 0x636a29b",
-          "mov" in by_addr[0x636A29B] and "6711b34" in by_addr[0x636A29B])
+          "mov" in by_addr[0x636A29B] and (re.search(r"(?<![A-Za-z0-9_])6711b34(?![0-9a-fA-F])", by_addr[0x636A29B]) is not None))
     check("bss lea 0x6712374 at 0x636a2a5",
           "lea" in by_addr[0x636A2A5] and "6712374" in by_addr[0x636A2A5])
     check("no prefetch instructions",
@@ -587,11 +587,11 @@ def main():
     check("indirect r15 def mov 0x8(rdx) at 0x636a238",
           "mov" in by_addr[0x636A238] and "0x8(%rdx),%r15" in by_addr[0x636A238])
     check("trylock call at 0x636a4e1",
-          "call" in by_addr[0x636A4E1] and "63f17b0" in by_addr[0x636A4E1])
+          "call" in by_addr[0x636A4E1] and (re.search(r"(?<![A-Za-z0-9_])63f17b0(?![0-9a-fA-F])", by_addr[0x636A4E1]) is not None))
     check("lock-wait call at 0x636a61e",
-          "call" in by_addr[0x636A61E] and "63bf680" in by_addr[0x636A61E])
+          "call" in by_addr[0x636A61E] and (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", by_addr[0x636A61E]) is not None))
     check("unlock call at 0x636a5a9",
-          "call" in by_addr[0x636A5A9] and "63f0b70" in by_addr[0x636A5A9])
+          "call" in by_addr[0x636A5A9] and (re.search(r"(?<![A-Za-z0-9_])63f0b70(?![0-9a-fA-F])", by_addr[0x636A5A9]) is not None))
     check("waited-flag set movb $0x1,0x88(r13) at 0x636a623",
           "movb" in by_addr[0x636A623] and "$0x1,0x88(%r13)" in by_addr[0x636A623])
     check("waited-flag clear movb $0,0x88(r13) at 0x636a59d",
@@ -873,7 +873,7 @@ def main():
           secmap[".data.rel.ro"][3] <= 0x64DF1A0
           < secmap[".data.rel.ro"][3] + secmap[".data.rel.ro"][5])
     check("no 0x65096c0 referenced (no node table in this window)",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     txt = secmap[".text"]
     check("window inside .text",
           txt[3] <= START and END <= txt[3] + txt[5])
