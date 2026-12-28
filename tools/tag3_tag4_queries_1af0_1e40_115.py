@@ -186,7 +186,10 @@ def pick_handler(links):
     comparisons pass (the thirteenth link's slot is then called
     unconditionally). One link deeper than the tag-5/tag-6 twins,
     whose walk compares eleven links and calls the twelfth."""
-    if type(links) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(links) is not list and type(links) is not tuple):
         raise ValueError("links must be a plain sequence of slots")
     if len(links) < 13:
         raise ValueError("the walk needs thirteen reachable links")
