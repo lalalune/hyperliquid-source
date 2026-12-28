@@ -153,6 +153,11 @@ def run_kernel(image, lo, mid, hi, e2, positive, is64, rounding):
 # Independent specification, written from the listing.
 # ---------------------------------------------------------------------------
 def div10_round(x, mut=()):
+    # x is the unsigned 96-bit mantissa: floor division rounded
+    # a negative spelling's magnitude the wrong way (-15 -> -1)
+    # and a wide spelling rounded past the kernel's width.
+    if type(x) is not int or not 0 <= x < (1 << 96):
+        raise cpu.ToolError("mantissa outside u96")
     q, r = divmod(x, 10)
     if "floor_trim" in mut:
         return q
