@@ -18,6 +18,8 @@ class L1MapSerde(unittest.TestCase):
         cls.doc = cls.mod.base.verify()     # bytes, extents, digests and one flipped byte per window
 
     def test_manifest_and_safe_source(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/agents.rs', 'harness/l/src/book.rs', 'harness/l/src/bridge.rs', 'harness/l/src/exch.rs', 'harness/l/src/lib.rs', 'harness/l/src/mine.rs', 'harness/l/src/oracle_hip3.rs', 'harness/l/src/records.rs', 'harness/l/src/small.rs', 'harness/l/src/spot_evm.rs', 'harness/l/src/trackers.rs', 'harness/l/src/votes.rs', 'harness/l2/Cargo.toml', 'harness/l2/src/lib.rs', 'harness/l3/Cargo.toml', 'harness/l3/src/lib.rs', 'harness/l4/Cargo.toml', 'harness/l4/src/lib.rs', 'harness/m/Cargo.toml', 'harness/m/src/lib.rs', 'harness/m/src/map.rs', 'harness/m/src/read.rs', 'harness/m2/Cargo.toml', 'harness/m2/src/lib.rs', 'harness/m2/src/map.rs', 'harness/m2/src/prealloc.rs', 'harness/m2/src/read.rs', 'harness/u/Cargo.toml', 'harness/u/src/lib.rs', 'offline.log', 'plan.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
