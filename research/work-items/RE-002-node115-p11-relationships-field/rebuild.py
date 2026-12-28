@@ -127,9 +127,9 @@ def prepare():
     path, old, new = PATCH
     if os.environ.get('CONTROL') == 'unpatched':
         new = old
-    text = (copy / path).read_text()
+    text = (copy / path).read_text(encoding="utf-8")
     require(text.count(old) == 1, 'patch context')
-    (copy / path).write_text(text.replace(old, new))
+    (copy / path).write_text(text.replace(old, new), encoding="utf-8")
     return copy
 
 
@@ -263,7 +263,7 @@ def label(r):
 
 
 def register(image, stored):
-    shard = json.loads(SHARD.read_text()) if SHARD.exists() else {'schema_version': 1, 'windows': []}
+    shard = json.loads(SHARD.read_text(encoding="utf-8")) if SHARD.exists() else {'schema_version': 1, 'windows': []}
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     seen, added = set(), []
     for index, r in enumerate(stored):
@@ -282,7 +282,7 @@ def register(image, stored):
             evidence=f'{REL}/comparison.json',
             relocations=dict(path=f'{REL}/comparison.json', pointer=['records', index, 'relocations'])))
     shard['windows'] += added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -302,14 +302,14 @@ def main():
             return
         print('compiled functions', len(compiled), 'matched FDEs', len(stored))
         if args.write:
-            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n')
+            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n', encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            old = json.loads(document.read_text())['records']
+            old = json.loads(document.read_text(encoding="utf-8"))['records']
             require([(r['start'], r['source_body_sha256']) for r in old] ==
                     [(r['start'], r['source_body_sha256']) for r in stored], 'build differs from stored result')
             print('build reproduces the stored result')
-    stored = json.loads(document.read_text())['records']
+    stored = json.loads(document.read_text(encoding="utf-8"))['records']
     print(json.dumps(measure(image, stored, bodies.read_bytes())))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
