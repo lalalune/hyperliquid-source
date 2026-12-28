@@ -23,6 +23,31 @@ import pathlib
 import struct
 import sys
 import types
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -461,7 +486,7 @@ def resolve_eval(image, c, flaw=None):
         ok = how == "panic" and a == exp[1] and b[:len(exp[2])] == exp[2]
     else:
         ok = (how, a, b) == exp
-    kind = "panic-" + a if how == "panic" else STATUS.get(a, hex(a))
+    kind = "panic-" + a if how == "panic" else STATUS.get(a, _hex_strict(a))
     return ok, f"{kind} kind={'big' if (c.kinds[c.index[c.idx]] if c.idx < len(c.index) and c.index[c.idx] < len(c.kinds) else 0) > 8 else 'ok'}", "-", m
 
 
@@ -743,7 +768,7 @@ def market_eval(image, c, flaw=None):
         ok = how == "panic" and b[:4] == exp[2][:4] and log == exp[3]
     else:
         ok = (how, a, b, log) == exp
-    name = "panic-bounds" if how == "panic" else STATUS.get(a, hex(a))
+    name = "panic-bounds" if how == "panic" else STATUS.get(a, _hex_strict(a))
     sig = "+".join(entry[0] for entry in log) or "-"
     return ok, f"{c.box.kind}-set -> {name}", sig, m
 
@@ -921,7 +946,7 @@ def margin_eval(image, c, flaw=None):
         if isinstance(want, tuple) and want[1] is None and b is not None:     # lower bound absent: the field is stack garbage
             b = (b[0], None, b[2])
         ok = (how, a, b, log) == exp
-        name = STATUS.get(a, hex(a))
+        name = STATUS.get(a, _hex_strict(a))
     sig = "+".join(entry[0] for entry in log) or "-"
     return ok, f"a={'-' if c.a is None else 'set'} b={'-' if c.b is None else 'set'} -> {name}", sig, m
 
