@@ -108,13 +108,13 @@ def measure(t,image,a,unit,fs,bindings):
 
 
 def replay(t,tmp,deps):
-    source = (HERE/'pool.rs').read_text()
+    source = (HERE/'pool.rs').read_text(encoding="utf-8")
     path = routes(t)
     image = unwind.Image(t.data)
     def build(name,model):
         dst = tmp/name
         dst.mkdir()
-        (dst/'run.rs').write_text(model)
+        (dst/'run.rs').write_text(model, encoding="utf-8")
         alloc, = deps.glob('libtikv_jemallocator-*.rlib')
         subprocess.run([*fold.base.BASE,'-Ccodegen-units=8','-Crelocation-model=pie',
                         '--crate-type=bin','-Clto=thin','-Csave-temps','-Clinker=true',
