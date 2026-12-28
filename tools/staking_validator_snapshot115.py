@@ -391,6 +391,18 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x38
+            and (0x20 <= window[pos + 1] <= 0x25
+                 or 0x30 <= window[pos + 1] <= 0x35)):
+        names = ("pmovsxbw", "pmovsxbd", "pmovsxbq", "pmovsxwd",
+                 "pmovsxwq", "pmovsxdq", "pmovzxbw", "pmovzxbd",
+                 "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq")
+        name = names[window[pos + 1] - 0x20 if window[pos + 1] < 0x30
+                     else window[pos + 1] - 0x30 + 6]
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1232,6 +1244,19 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op.startswith(("pmovsx", "pmovzx")):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 8))
+            shapes = {"bw": (1, 2), "bd": (1, 4), "bq": (1, 8),
+                      "wd": (2, 4), "wq": (2, 8), "dq": (4, 8)}
+            src_size, dst_size = shapes[op[-2:]]
+            result = 0
+            for index in range(16 // dst_size):
+                lane = (src >> (8 * src_size * index)) & ((1 << (8 * src_size)) - 1)
+                if op.startswith("pmovsx") and lane >> (8 * src_size - 1):
+                    lane |= ((1 << (8 * dst_size)) - 1) ^ ((1 << (8 * src_size)) - 1)
+                result |= lane << (8 * dst_size * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
