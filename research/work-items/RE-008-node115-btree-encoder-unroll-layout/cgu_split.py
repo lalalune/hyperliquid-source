@@ -71,7 +71,7 @@ def main():
     work = Path(sys.argv[1] if len(sys.argv) > 1 else L.ROOT / 'work/re008-cgu-split').resolve()
     work.mkdir(parents=True, exist_ok=True)
     os.chdir(work)
-    Path('c.rs').write_text(L.SRC[0].read_text() + '\n' + L.SRC[1].read_text())
+    Path('c.rs').write_text(L.SRC[0].read_text(encoding="utf-8") + '\n' + L.SRC[1].read_text(encoding="utf-8"), encoding="utf-8")
     fl = [f for f in L.FLAGS if f != 'lto=off'][:-1]
     sh('rustc', '+1.95.0', *fl, '-C', 'codegen-units=1', '-C', 'no-prepopulate-passes', '--emit=llvm-bc', '-o', 'u.bc', 'c.rs')
     names = defined(sh('llvm-dis-22', 'u.bc', '-o', '-'))
