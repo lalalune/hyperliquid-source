@@ -26,7 +26,7 @@ EDGES = [signed['ROLES'][role] for role in SEQ]
 
 
 def build(control=None):
-    src = (HERE/'pair.rs').read_text()
+    src = (HERE/'pair.rs').read_text(encoding="utf-8")
     if control == 'order':
         src = src.replace('AddressKey, AddressKey, u32, u64', 'AddressKey, AddressKey, u64, u32')
     elif control == 'inline':
@@ -179,9 +179,9 @@ def main():
     if args.controls:
         controls(tgt, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(json.loads(json.dumps(rec)) == json.loads((HERE/'records.json').read_text()) and
+    check(json.loads(json.dumps(rec)) == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
