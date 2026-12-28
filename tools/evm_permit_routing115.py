@@ -871,7 +871,7 @@ def tsv(columns, rows):
                 cells.append(_printable(cell, 'TSV cell', allow_empty=True))
         rendered.append(cells)
     buf = io.StringIO(newline='')
-    writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(buf, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(columns)
     writer.writerows(rendered)
     return buf.getvalue().encode('utf-8')
