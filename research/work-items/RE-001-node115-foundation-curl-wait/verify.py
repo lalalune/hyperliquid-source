@@ -62,7 +62,18 @@ def context(im,refs):
     return evidence
 
 
+EXPECTED_BACKEND_RS_EXACT = ['pub use bound::Temp;', 'use node115_base::curl::Prepared;', '#[inline(never)]', 'pub fn consume(prepared: Prepared<Temp>) -> anyhow::Result<()> {', '    prepared.wait_with(|spec| bound::wait(spec))', '}']
+
+def backend_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BACKEND_RS_EXACT else 'backend.rs'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if backend_rs_exact_mismatch(open(_exact_dir / 'backend.rs').read().splitlines()):
+        raise AssertionError('backend.rs exact mismatch')
     index,_ = curl['owned']['release']['inputs'](directory)
     refs = im.relative()
     callers = context(im,refs)
