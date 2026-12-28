@@ -13,7 +13,7 @@ from rebuild import READER, SRC
 def build(work, control):
     out = work / ('callback' if control else 'direct')
     out.mkdir()
-    reader, source = READER.read_text(), SRC.read_text()
+    reader, source = READER.read_text(encoding="utf-8"), SRC.read_text(encoding="utf-8")
     start = source.rindex('#[inline(never)]', 0, source.index('fn savep<'))
     save = source[start:source.index('#[inline(never)]', start + 1)]
     call = 'savep(v, path, transport_savep::stage)'
@@ -34,10 +34,10 @@ pub fn load(path: &str) -> anyhow::Result<AlertConfig> {
     read_from_file(path)
 }
 """.replace('CALL', call)
-    model += reader[reader.index('pub mod ext_a'):] + (HERE/'roots.rs').read_text()
-    (out/'model.rs').write_text(model)
-    (out/'driver.rs').write_text((BASE/'driver.rs').read_text().replace(
-        'store as *const (),', 'store as *const (), named as *const (), pretty as *const (),'))
+    model += reader[reader.index('pub mod ext_a'):] + (HERE/'roots.rs').read_text(encoding="utf-8")
+    (out/'model.rs').write_text(model, encoding="utf-8")
+    (out/'driver.rs').write_text((BASE/'driver.rs').read_text(encoding="utf-8").replace(
+        'store as *const (),', 'store as *const (), named as *const (), pretty as *const (),'), encoding="utf-8")
     deps = work/'locked/release/deps'
     args = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=yes',
             '-Ccodegen-units=8', '-L', f'dependency={deps}', '--out-dir', str(out)]
