@@ -173,7 +173,22 @@ class RecordVector:
         path ran."""
         _require_fields(self, "items", "capacity")
         for existing in self.items:
-            _require_fields(existing, "key", "a", "b")
+            _require_fields(existing, "key", "a", "b", "storage")
+            # Validate existing records' values, not only their
+            # presence: the fast path otherwise appends beside a
+            # record mutated after construction (non-str key,
+            # bool qword, stale SSO/heap storage) that the growth
+            # path would have refused while relocating it.
+            try:
+                storage, _ = string_storage(existing.key)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("existing record key is invalid") from exc
+            if existing.storage != storage:
+                raise ValueError("existing record storage is stale")
+            _exact(existing.a, "record field a")
+            _exact(existing.b, "record field b")
+            if type(existing.a) is not int or type(existing.b) is not int:
+                raise ValueError("existing record fields must be exact")
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
         self.capacity = _exact(self.capacity, "capacity")
