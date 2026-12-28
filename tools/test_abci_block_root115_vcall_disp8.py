@@ -11,10 +11,25 @@ class FakeImage:
     def __init__(self, raw):
         self.raw = bytes.fromhex(raw).ljust(8, b"\x90")
 
+    BASE = 0x1000
+
+    def _check(self, va, size):
+        # The previous double ignored `va` and always returned the
+        # blob prefix (or the va itself), so a decoder reading at
+        # the wrong address still saw the intended bytes.
+        offset = va - self.BASE
+        if offset < 0 or size < 0 or offset + size > len(self.raw):
+            raise AssertionError(
+                f"read outside image: va={va:#x} size={size} "
+                f"image=[{self.BASE:#x}, {self.BASE + len(self.raw):#x})")
+        return offset
+
     def read(self, va, size, executable=False):
-        return self.raw[:size]
+        offset = self._check(va, size)
+        return self.raw[offset:offset + size]
 
     def offset(self, va, size, executable=False):
+        self._check(va, size)
         return va
 
     def containing_fde(self, va):
