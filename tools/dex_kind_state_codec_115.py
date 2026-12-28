@@ -674,6 +674,8 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
             or any(type(k) is not int or type(word) is not int
                    for k, word in value.items()):
         raise ValueError('recon_serialize requires exact dict/int operands')
+    if not 0 <= flag <= 0xff or not 0 <= length <= cap <= MASK or (fail_at is not None and fail_at < 0):
+        raise ValueError('recon_serialize requires a flag byte and 0 <= length <= cap')
     v = variant or {}
     log = []
     w = Writer(cap, length, log, v.get('reserve_inclusive', False))
