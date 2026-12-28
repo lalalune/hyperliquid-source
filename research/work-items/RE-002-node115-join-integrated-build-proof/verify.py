@@ -161,7 +161,7 @@ def static_check():
 
 def build(out):
     lock = Path("src/hl-node/Cargo.lock")
-    packages = tomllib.loads(lock.read_text())["package"]
+    packages = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
     print("hl-node lock", hashlib.sha256(lock.read_bytes()).hexdigest(), len(packages), "packages")
     require(all("source" not in pkg for pkg in packages), "external lock source")
     graph = {pkg["name"]: pkg.get("dependencies", []) for pkg in packages}
