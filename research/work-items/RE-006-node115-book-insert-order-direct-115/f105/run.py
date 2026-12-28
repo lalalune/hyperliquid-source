@@ -411,13 +411,13 @@ def main():
                "mutations_swept=%s\n" % json.dumps({k: v for k, v in muts["swept"].items() if k not in ("unchanged_addresses", "results")}, sort_keys=True) + \
                "total_instructions=%d elapsed=%.2fs\n" % (total_steps, time.time() - t0)
     if args.save:
-        (HERE / "fixtures.json").write_text(fixtures_text)
-        (HERE / "records.json").write_text(records_text)
-        (HERE / "direct.log").write_text(log_text)
+        (HERE / "fixtures.json").write_text(fixtures_text, encoding="utf-8")
+        (HERE / "records.json").write_text(records_text, encoding="utf-8")
+        (HERE / "direct.log").write_text(log_text, encoding="utf-8")
         print("saved", sha256(records_text.encode()), "elapsed %.1fs" % (time.time() - t0))
     else:
-        old_f = (HERE / "fixtures.json").read_text()
-        old_r = (HERE / "records.json").read_text()
+        old_f = (HERE / "fixtures.json").read_text(encoding="utf-8")
+        old_r = (HERE / "records.json").read_text(encoding="utf-8")
         if old_f != fixtures_text or old_r != records_text:
             import difflib
             for label, old, new in (("fixtures", old_f, fixtures_text), ("records", old_r, records_text)):
