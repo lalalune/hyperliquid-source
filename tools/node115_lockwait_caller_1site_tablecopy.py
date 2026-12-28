@@ -985,6 +985,16 @@ def main():
     runtime_table_relocs = 0
     for nm, s in secmap.items():
         if nm == ".rela.dyn":
+            # Refuse a rela section whose size is not an exact
+            # multiple of the 24-byte entry size: `s[5] // 24`
+            # silently truncates, dropping a trailing partial
+            # entry, and the exact-count checks below still pass
+            # (60723*24+23 truncates to 60723). Exact multiples
+            # are unchanged.
+            if s[5] % 24:
+                raise ValueError(
+                    "rela section size %d is not an exact multiple "
+                    "of 24-byte entries" % s[5])
             dyn_total = s[5] // 24
             for j in range(dyn_total):
                 off, info, add = struct.unpack_from(
@@ -998,6 +1008,10 @@ def main():
                 if 0x65096C0 <= off < 0x6509EC0:
                     runtime_table_relocs += 1
         if nm == ".rela.plt":
+            if s[5] % 24:
+                raise ValueError(
+                    "rela section size %d is not an exact multiple "
+                    "of 24-byte entries" % s[5])
             plt_total = s[5] // 24
     check("rela.dyn total 60723", dyn_total == 60723, str(dyn_total))
     check("rela.dyn RELATIVE 59534", rel_count == 59534, str(rel_count))
