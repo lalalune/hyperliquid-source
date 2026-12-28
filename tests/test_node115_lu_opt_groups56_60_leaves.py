@@ -159,7 +159,7 @@ def test_regen_and_strict():
         regen = subprocess.run(
             ['objdump', '-d', '--start-address', hex(s),
              '--stop-address', hex(e), BIN],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         si = [l.strip() for l in stored.splitlines()
               if re.match(r'^\s*[0-9a-f]+:\t', l)]
         ri = [l.strip() for l in regen.splitlines()
