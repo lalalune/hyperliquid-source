@@ -17,13 +17,18 @@ T = B.Target(); md = Cs(CS_ARCH_X86, CS_MODE_64)
 PATH = re.compile(rb'[A-Za-z0-9_./-]+[.]rs')
 reg = byte_progress.load_registry('.')['windows']
 def locs(s, n):
+    import re as _re
+    # Local pattern, not the module-level PATH: a rebound PATH
+    # admitted any relocated string (not just a .rs path) as a
+    # first-party panic Location.
+    _path = _re.compile(rb'[A-Za-z0-9_./-]+[.]rs')
     out = []
     for i in md.disasm(T.at(s, n), s):
-        m = re.search(r'\[rip ([+-]) (0x[0-9a-f]+)\]', i.op_str)
+        m = _re.search(r'\[rip ([+-]) (0x[0-9a-f]+)\]', i.op_str)
         if not m: continue
         dst = i.address + i.size + (int(m.group(2), 16) * (1 if m.group(1) == '+' else -1))
         p = T.rel.get(dst)
-        if isinstance(p, int) and PATH.match(T.at(p, 200)):
+        if isinstance(p, int) and _path.match(T.at(p, 200)):
             ln, l, c = struct.unpack('<QII', T.at(dst + 8, 16))
             out.append((T.at(p, ln).decode(errors='replace'), l, c))
     return out
