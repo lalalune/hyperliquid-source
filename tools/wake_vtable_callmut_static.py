@@ -178,8 +178,9 @@ class Elf:
     def _load_fdes(self):
         hva, hoff, hsz = self.sections['.eh_frame_hdr']
         hdr = self.data[hoff:hoff + hsz]
-        assert hdr[0] == 1 and hdr[1] == 0x1b and hdr[2] == 0x03 \
-            and hdr[3] == 0x3b
+        if not (hdr[0] == 1 and hdr[1] == 0x1b and hdr[2] == 0x03 \
+            and hdr[3] == 0x3b):
+            raise AssertionError
         i = 4
         i += 4  # eh_frame_ptr
         count = struct.unpack_from('<I', hdr, i)[0]
