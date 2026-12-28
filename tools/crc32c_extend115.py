@@ -49,6 +49,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -130,7 +149,7 @@ def read_tables(data, secs):
     tables = {}
     for name, va in TABLES:
         off = file_offset(secs, va, 1024)
-        tables[name] = list(struct.unpack_from('<256I', data, off))
+        tables[name] = list(_unpack_from_strict('<256I', data, off))
     return tables
 
 
@@ -205,7 +224,7 @@ def crc32c_extend(crc, data, tables):
     n = len(data)
     i = 0
     while n - i >= 4:
-        word = struct.unpack_from('<I', data, i)[0]
+        word = _unpack_from_strict('<I', data, i)[0]
         crc ^= word
         crc = (t3[crc & 0xFF] ^ t2[(crc >> 8) & 0xFF]
                ^ t1[(crc >> 16) & 0xFF] ^ t0[(crc >> 24) & 0xFF])
