@@ -191,9 +191,9 @@ def _checked_data(data):
 def xxh64_null(seed, length):
     """The null-input rule: no buffer load, h = seed + P5 + n, avalanche."""
     seed = _exact_seed(seed)
-    if type(length) is not int:
+    if type(length) is not int or not 0 <= length <= MASK64:
         raise ValueError('length must be an exact usize int')
-    return _avalanche((seed + P5 + (length & MASK64)) & MASK64)
+    return _avalanche((seed + P5 + length) & MASK64)
 
 
 def _round_from_pre(pre):
