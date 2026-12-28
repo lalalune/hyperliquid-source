@@ -136,7 +136,7 @@ def main():
     a = ap.parse_args()
     data, secs, rows = load_target()
     rec_path, blob_path = HERE / 'records.json', HERE / 'bodies.bin'
-    saved = json.loads(rec_path.read_text()) if rec_path.exists() else None
+    saved = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
     blob = blob_path.read_bytes() if blob_path.exists() else None
     if a.negatives:
         negatives(data, secs, rows)
@@ -165,7 +165,7 @@ def main():
     r = rep['records'][0]
     print(f"REBUILT {r['start']:#x}..{r['end']:#x} {r['raw_equal_bytes']}/{r['bytes']} B raw-equal")
     if a.write:
-        rec_path.write_text(json.dumps(rep, indent=1) + '\n')
+        rec_path.write_text(json.dumps(rep, indent=1) + '\n', encoding="utf-8")
         blob_path.write_bytes(linked)
         print('WROTE records.json bodies.bin')
     else:
