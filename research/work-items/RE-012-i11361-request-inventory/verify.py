@@ -79,12 +79,12 @@ def main():
     order = [("info", row["request"]) for row in info] + [("evm", row["method"]) for row in evm]
     refusal = {row["request"]: "yes" if row["failure_branch"] != "-" else "no" for row in info}
     if "--measured" in sys.argv:
-        lines = pathlib.Path(sys.argv[sys.argv.index("--measured") + 1]).read_text().split("\n")
+        lines = pathlib.Path(sys.argv[sys.argv.index("--measured") + 1]).read_text(encoding="utf-8").split("\n")
         table = {tuple(line.split("\t")[:2]): line.split("\t") for line in lines if line.count("\t") == 5}
         out = ["\t".join(HEAD)]
         for key in order:
             out.append("\t".join([*table[key], refusal.get(key[1], "-"), EVIDENCE.get(key[1], "-")]))
-        (HERE / "inventory.tsv").write_text("\n".join(out) + "\n")
+        (HERE / "inventory.tsv").write_text("\n".join(out) + "\n", encoding="utf-8")
     found = rows(HERE / "inventory.tsv")
     if list(found[0]) != HEAD or [(row["route"], row["request"]) for row in found] != order or len(order) != 84:
         raise SystemExit("the names or their order differ from the tables of #115")
