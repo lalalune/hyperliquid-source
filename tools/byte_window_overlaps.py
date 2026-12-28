@@ -173,7 +173,7 @@ def collect(read):
         if raw is None:
             malformed(shard, 'listed but not readable')
         registry = _parse(shard, raw)
-        if registry.get('shards'):
+        if registry.get('shards') or ('shards' in registry and registry['shards'] != []):
             # Only an index lists shards; a nested list was silently
             # ignored, leaving every window it named unchecked.
             malformed(shard, 'only a registry index may list shards')
