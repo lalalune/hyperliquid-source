@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Static Node115 flag/two-word evidence, never executes the capture."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -77,15 +88,15 @@ def relocations(data):
                 name=data[at:data.index(b"\0",at)].decode()
             result[slot]=(info&0xffffffff,name,addend)
     if result!=SLOTS: raise ValueError("Indirect helper relocation changed")
-    return {hex(k):list(v) for k,v in sorted(result.items())}
+    return strict_dict_comp(((hex(k)), (list(v))) for k,v in (sorted(result.items())))
 
 def facts(data):
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=TARGET:
         raise ValueError("Wrong complete Node115 artifact")
     secs,table=unwind_index(data)
     _,fdes=eh_frame_records(data,secs)
-    by_start={f["start"]:f for f in fdes}
-    indexed={f["start"]:f["fde"] for f in table}
+    by_start=strict_dict_comp(((f["start"]), (f)) for f in (fdes))
+    indexed=strict_dict_comp(((f["start"]), (f["fde"])) for f in (table))
     for _,start,end,digest in FUNCTIONS:
         f=by_start.get(start)
         if f is None or f["end"]!=end or indexed.get(start)!=f["fde"]:
