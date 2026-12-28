@@ -92,9 +92,9 @@ def _u64(name, value):
     """Read a raw input at native u64 width (modulo 2**64)."""
     # An int-subclass spelling can alias the width mask through
     # its own __and__, as the flag reader already refuses.
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > _MASK64:
         raise TypeError("%s must be an int" % name)
-    return value & _MASK64
+    return value
 
 
 def _f64(name, value):
