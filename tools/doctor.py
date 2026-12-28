@@ -155,6 +155,13 @@ def _executable_file(path):
 def locate_llvm():
     explicit = os.environ.get('LLVM_OBJDUMP', '').strip()
     if explicit:
+        # A bare name is a PATH lookup, as in rea.py's REA_NODE: an
+        # executable file of that name in the current directory is not
+        # what subprocess would run for the bare spelling, so accepting
+        # it here would probe (and attest) a different binary, or none.
+        if os.sep not in explicit and (os.altsep is None
+                                       or os.altsep not in explicit):
+            return shutil.which(explicit)
         # A named file must be runnable, not merely present: returning a
         # non-executable path reports an llvm-objdump that cannot start.
         if _executable_file(Path(explicit)):
