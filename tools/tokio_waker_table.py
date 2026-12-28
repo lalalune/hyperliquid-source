@@ -154,8 +154,11 @@ def read(data: bytes, va: int, size: int) -> bytes:
         raise TypeError('read requires exact int va and size')
     if size <= 0:
         raise ValueError('read requires positive size')
+    # SHT_NOBITS (.bss) occupies no file bytes: its sh_offset names
+    # unrelated file data, so reading through it pins bytes the
+    # loaded image never holds at that VA. File-backed only.
     for sec in sections(data):
-        if not (sec.get("flags", 2) & 2):
+        if sec["type"] == 8 or not (sec.get("flags", 2) & 2):
             continue
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
