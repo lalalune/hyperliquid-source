@@ -157,6 +157,16 @@ def stats_emit(obj, produce, emit, events):
     # non-exact spelling and mask a wide one before emit, the
     # same read _delete_size applies at disposal.
     temp_pointer = _pointer(temp.pointer, "temp pointer")
+    # Snapshot the disposal size before emit: emit receives the
+    # temp pointer and may rewrite the temp object, but the
+    # cleanup frees the temp produce made, not the spelling
+    # emit left behind.
+    delete_size = _delete_size(temp)
+    def dispose_snapshot():
+        if delete_size is not None:
+            events.append("delete temp pointer size %d" % delete_size)
+        else:
+            events.append("temp inline: no free")
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
@@ -166,8 +176,8 @@ def stats_emit(obj, produce, emit, events):
         # the temp, then resume unwinding. The pad runs on every
         # unwind, not only Exception subclasses: a
         # KeyboardInterrupt/SystemExit from emit leaked the temp.
-        _dispose_temp(temp, events)
+        dispose_snapshot()
         raise
     events.append("emit called")
-    _dispose_temp(temp, events)
+    dispose_snapshot()
     return "returned"
