@@ -528,6 +528,63 @@ fn the_end_of_a_block_builds_the_due_evm_blocks() {
     assert!(engine.l1_to_evm().unwrap().usdc_stopped);
 }
 
+/// RE-011-i3918-node-state-reads: the contract of a token reads the height of the block whose end calls it, and
+/// the balance that the transfer in this block has left.
+#[test]
+fn a_contract_reads_the_l1_as_the_transfer_to_it_has_left_it() {
+    use hl_node::l1_to_evm::{EvmContract, L1ToEvm};
+    use node115_base::bucket_guard::BucketGuard;
+    const CONTRACT: Address = [0xc0; 20];
+    let dir = Dir::new("evm-reads");
+    let mut engine = dir.start();
+    for (name, id) in [("HYPE", [0x11; 16]), ("ABC", [0x22; 16])] {
+        engine.register_spot_token(SpotTokenSpec { name: name.into(), sz_decimals: 2, wei_decimals: 8 });
+        engine.set_spot_token_id(if name == "HYPE" { 1 } else { 2 }, id);
+    }
+    engine.install_evm_system_contracts();
+    // transfer(user, wei): slot 0 is the word of 0x0809, slot 1 the first of 0x0801(user, 2).
+    let code = [
+        &[0x60, 0x04, 0x35, 0x5f, 0x52, 0x60, 0x02, 0x60, 0x20, 0x52][..],
+        &[0x60, 0x20, 0x60, 0x80, 0x5f, 0x5f, 0x61, 0x08, 0x09, 0x5a, 0xfa, 0x50],
+        &[0x60, 0x60, 0x60, 0xa0, 0x60, 0x40, 0x5f, 0x61, 0x08, 0x01, 0x5a, 0xfa, 0x50],
+        &[0x60, 0x80, 0x51, 0x5f, 0x55, 0x60, 0xa0, 0x51, 0x60, 0x01, 0x55, 0x00],
+    ]
+    .concat();
+    engine.evm_state_mut().set_contract(CONTRACT, evm::keccak256(&code), code);
+    let mut system = [0; 20];
+    (system[0], system[19]) = (0x20, 2);
+    let body = encode(UserAction::SpotSend {
+        destination: &format_hex_20(&system),
+        token: &format!("ABC:0x{}", "22".repeat(16)),
+        amount: "1.5",
+        time: NOW,
+    });
+    let user = signer(&signed(&body, NOW));
+    for token in [1, 2] {
+        engine.credit_spot_user_balance(user, token, 500_000_000).unwrap();
+    }
+    engine.set_l1_to_evm(Some(L1ToEvm {
+        enabled: true,
+        contracts: [(2, EvmContract { address: CONTRACT, extra_decimals: 0 })].into(),
+        small_guard: BucketGuard { bucket_millis: 1_000, last_bucket: NOW / 1_000 - 1 },
+        ..Default::default()
+    }));
+    let before = engine.latest_height();
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), APPLIED);
+    let slots = |engine: &NodeEngine| {
+        [0, 1].map(|slot: u8| {
+            let mut key = [0; 32];
+            key[31] = slot;
+            u64::from_be_bytes(engine.evm_state().storage_peek(&CONTRACT, &key)[24..].try_into().unwrap())
+        })
+    };
+    assert_eq!(slots(&engine), [before + 1, 350_000_000]);
+    assert_eq!(engine.latest_height(), before + 1);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    assert_eq!(slots(&dir.open()), [before + 1, 350_000_000]);
+}
+
 /// `webData2` and `webData3` report what each user moved in and out, also after a restart:
 /// RE-015-i3921-cum-ledger-writers-115 and RE-015-i3921-web-data-state-115.
 #[test]

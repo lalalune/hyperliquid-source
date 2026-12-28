@@ -1,0 +1,126 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# callbacks
+0x0804: 0x38e1760
+0x0810: 0x38e3cf0
+0x0800: 0x38e1060
+0x0803: 0x38df640
+0x0806: 0x38e76f0
+0x0807: 0x38e8e40
+0x080a: 0x38e5070
+0x080f: 0x38e2e10
+0x0813: 0x38e41f0
+0x0804: 12 error, 9 gas, 19 ok
+0x0810: 9 error, 3 gas, 22 ok
+0x0800: 97 error, 3 gas, 108 ok
+0x0803: 7 ok, 4 stop
+0x0806: 31 error, 3 gas, 34 ok
+0x0807: 22 error, 26 ok
+0x080a: 31 error, 6 gas, 31 ok
+0x080f: 53 error, 3 gas, 60 ok, 8 stop
+0x0813: 88 error, 3 gas, 212 ok
+errors: Asset_N_is_out_of_range., Invalid_input, Invalid_perp_DEX
+# a new sub-account in the table of users
+0 users, sub-account 0x5a5a5a5a..: 1 rows
+3 users, sub-account 0x5a5a5a5a..: 4 rows
+3 users, sub-account 0x01010101..: 3 rows
+# a margin table that the DEX does not have
+0x080a: stopped: panic
+0x0813: stopped: panic
+# controls: one byte of the target changed
+0x38e17d7 0x0804: stakes at context +0x20 -> +0x40: replies differ
+0x38e1de0 0x0804: offset of the array 0x20 -> 0x40: replies differ
+0x38e1cdd 0x0804: wei word -> time word: replies differ
+0x3d7032f 0x0804: 1000 -> 1001 milliseconds in a second: replies differ
+0x3d7033b 0x0804: no floor at 1970: cmovle -> cmovg: replies differ
+0x38e3d5b 0x0810: users at context +0x40 -> +0x20: replies differ
+0x38e3eb8 0x0810: address of a row at +0x48 -> +0x40: replies differ
+0x38e3f6b 0x0810: found -> not found: sete -> setne: replies differ
+0x38e79c3 0x0806: mark at +0x20 -> +0x0 of the prices: replies differ
+0x38e5449 0x080a: margin table -> asset flags: stopped: panic
+0x38e5365 0x080a: size decimals -> margin mode: replies differ
+0x38e3178 0x080f: isolated positions left out: replies differ
+0x38e317d 0x080f: maintenance instead of initial margin: stopped: panic
+0x448b811 0x080f: the sign of a mark price ignored: js -> jo: replies differ
+0x420aee7 0x0813: largest default leverage 20 -> 19: replies differ
+# the read context of an EVM block
+context +0x00: parameter 1, exchange +0x3ac0 (not followed)
+context +0x08: parameter 2, exchange +0x7c0 (DEXes)
+context +0x10: parameter 3, exchange +0x80 (spot)
+context +0x18: parameter 5, exchange +0xa18 (vaults)
+context +0x20: parameter 6, exchange +0xd88 (staking)
+context +0x28: parameter 4, exchange +0x3ad8 (not followed)
+context +0x30: parameter 0, exchange +0x0 (height at +0x28)
+context +0x38: parameter 9, exchange +0x4250 (disabled precompiles)
+context +0x40: parameter 7, exchange +0x968 (users)
+context +0x48: parameter 10, exchange +0x670 (not followed)
+# slots that the contract of the token stored
+height, L1 height 4
+  system transaction: success 1, gas 486657
+height, L1 height 5
+  system transaction: success 1, gas 99857
+height, L1 height 6
+  system transaction: success 1, gas 99857
+   0: 1 20 87f 6
+   1: 1 20 da7 6
+   2: 1 20 882 6
+   3: 1 20 87f 6
+   4: 1 0 a3b 0
+   5: 1 0 77 0
+spot, L1 height 4
+  system transaction: success 1, gas 557687
+   0: 1 60 18ff 1388 2bc 0
+   1: 1 60 18ff 8000000000000000 1 9
+   2: 1 60 18ff 0 0 0
+   3: 1 60 18ff 0 0 0
+   4: 0 0 75a8 0 0 0
+   5: 0 0 75a8 0 0 0
+gas, L1 height 4
+  system transaction: success 1, gas 561981
+   0: 0 0 78 0 0
+   1: 0 0 45f 0 0
+   2: 0 0 460 0 0
+   3: 0 0 87f 0 0
+   4: 1 20 880 4 0
+   5: 1 20 880 4 0
+   6: 1 60 1900 1388 2bc
+   7: 1 60 1900 1388 2bc
+warm, L1 height 4
+  system transaction: success 1, gas 477016
+   0: 6b 6b
+   1: 6b 6b
+   2: 6b 6b
+   3: a2f 6b
+   4: a2f 6b
+   5: 6b 6b
+   6: a2f 6b
+   7: a2f 6b
+   8: 6b 6b
+   9: 6b 6b
+stakes-and-users, L1 height 4
+  system transaction: success 1, gas 696391
+   0: 1 100 297f 20 2 303030303030303030303030303030303030303 2 5265fe8 909090909090909090909090909090909090909 28 192550a6e85
+   1: 1 40 10bf 20 0 0 0 0 0 0 0
+   2: 1 80 18ff 2a 2bc 12c 2 0 0 0 0
+   3: 1 20 c9f 1 0 0 0 0 0 0 0
+   4: 1 20 c9f 0 0 0 0 0 0 0 0
+perps, L1 height 4
+  system transaction: success 1, gas 892185
+   0: 1 20 c9f 6acfc0 0 0 0 0 0 0 0
+   1: 1 20 c9f 5 0 0 0 0 0 0 0
+   2: 0 0 75a8 0 0 0 0 0 0 0 0
+   3: 1 a0 213f 0 0 0 14 0 0 0 0
+   4: 1 a0 213f 0 0 0 3 0 0 0 0
+   5: 1 80 1d1f ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed2979 0 0 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed2979 0 0 0 0
+   6: 0 0 75a8 0 0 0 0 0 0 0 0
+   7: 1 100 297f 20 a0 28 5 28 0 3 4254430000000000000000000000000000000000000000000000000000000000
+# controls: one byte of the target changed
+0x38e3ba4 height at +0x28 -> +0x20 of the state: the chain height differs
+0x38e4b72 token count at +0x38 -> +0x30 of the spot state: the chain spot differs
+0x38e1de0 0x0804: offset of the array 0x20 -> 0x40: the chain stakes-and-users differs
+0x38e79c3 0x0806: mark at +0x20 -> +0x0 of the prices: the chain perps differs
+# replies after order actions
+15 scenarios, 196 operations
+changed replies: 0x0800: 70, 0x0801: 246, 0x0803: 102, 0x080f: 67, 0x0813: 70
+# controls: one byte of the target changed
+0x38e4dc3 0x0801: hold at +0x10 -> entry notional at +0x18 of the balance: the replies of spot, rest-and-cancel differ
+0x38e3178 0x080f: isolated positions left out: the replies of perps, isolated-taker differ

@@ -30,7 +30,7 @@ const OWNER: Address = [0x5d; 20];
 const OTHER: Address = [0x0e; 20];
 const UNIT: u64 = 10_000_000_000;
 
-fn inputs() -> DeployInputs {
+pub(super) fn inputs() -> DeployInputs {
     DeployInputs {
         limits: Hip3Limits {
             total_oi_cap2: 11,

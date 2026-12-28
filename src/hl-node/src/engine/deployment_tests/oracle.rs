@@ -360,6 +360,13 @@ fn new_prices_and_the_daily_roll_survive_a_restart() {
         [(400_000, 225_000), (225_000, 225_000), (225_000, 225_000)]
     );
     let mut node = home.reopen(node);
+    // The read precompiles give the mark and the oracle price of `xyz:B` (RE-011-i3918-node-state-reads).
+    for (suffix, price) in [(0x0806, 225_000), (0x0807, 400_000)] {
+        let reads = crate::engine::read_precompiles::ReadPrecompiles::new(&node);
+        let [asset, price] = [10_001, price].map(|word| evm::U256::from_u64(word).to_be_bytes());
+        let reply = evm::dispatch_read_precompile(suffix, &asset, 3_112, &reads);
+        assert_eq!(reply, evm::ReadPrecompileOutput::Ok { gas_used: 3_112, bytes: price.into() });
+    }
     // The time of the last update is part of the checkpoint.
     let again = set("xyz", &with("4.1"), &[], &full);
     apply(&mut node, OWNER, AT + 2_499, again.clone(), Rejected(0x7c));

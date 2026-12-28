@@ -237,8 +237,17 @@ impl Row<'_> {
     }
 }
 
-/// What the account can withdraw, at `0x446bdd0`.
+/// #115 takes the mark price of each record that `counts`, also of one with size 0, which can be no more than a
+/// chosen leverage here. It stops at a price beyond 63 bits (`0x448b810`).
+fn check_marks(ledger: &PerpLedger, user: &Address, counts: impl Fn(&Choice) -> bool) -> Result<(), String> {
+    let records = ledger.leverages.range((*user, 0)..=(*user, u64::MAX)).filter(|(_, choice)| counts(choice));
+    let mut marks = records.filter_map(|((_, asset), _)| ledger.markets.get(*asset as usize)).map(|market| market.mark_px);
+    if marks.any(|mark| i64::try_from(mark).is_err()) { Err("a mark price out of range".into()) } else { Ok(()) }
+}
+
+/// What the account can withdraw, at `0x446bdd0`. Isolated positions do not count.
 fn withdrawable(ledger: &PerpLedger, user: &Address, cash: i64, rows: &[Row]) -> Result<u64, String> {
+    check_marks(ledger, user, |choice| choice.is_cross)?;
     let position = |row: &Row| quantity_source::Position {
         key: row.asset,
         tag: (!row.choice.is_cross).into(),
@@ -277,6 +286,16 @@ pub(crate) fn withdrawable_of(ledger: &PerpLedger, user: &Address) -> Result<u64
     withdrawable(ledger, user, cash, &rows)
 }
 
+/// Value, margin, notional and raw USD over all positions of an account of the first DEX, as `0x3beb980` returns
+/// them to `0x2b92000` and to the precompile `0x080f` (`0x38e3184`).
+pub(crate) fn initial_totals(ledger: &PerpLedger, user: &Address) -> Result<(i64, u64, u64, i64), String> {
+    check_marks(ledger, user, |_| true)?;
+    let (cash, rows) = holdings(ledger, user)?;
+    // The margin of the leverage needs no margin table.
+    let totals = Totals::new(cash, rows.iter(), MarginRequirement::Initial, &MarginTableStore::new())?;
+    Ok((totals.value, totals.margin, totals.notional, totals.raw))
+}
+
 /// An account that does not exist is answered like an empty one (`0x2b91fba`).
 /// Values that #115 would stop at, and state that is not stored, are an error.
 pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Result<String, String> {
@@ -284,6 +303,7 @@ pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Res
     if !dex.is_empty() {
         return Err("unknown dex".into());
     }
+    check_marks(ledger, user, |_| true)?;
     let (cash, rows) = holdings(ledger, user)?;
 
     let mut tables = MarginTableStore::new();
@@ -480,6 +500,15 @@ mod tests {
             assert!(json(&perps, &A, "", TIME).is_err());
         }
         perps.markets[1].mark_px = 1;
+        // A chosen leverage without a position is a record of size 0 there. `marginSummary` takes its price as well.
+        for is_cross in [true, false] {
+            perps.leverages.insert((B, 0), Choice { is_cross, leverage: 3, margin_table: 50 });
+            for (mark_px, answered) in [(i64::MAX as u64, true), (1 << 63, false)] {
+                perps.markets[0].mark_px = mark_px;
+                assert_eq!(json(&perps, &B, "", TIME).is_ok(), answered, "{is_cross} {mark_px}");
+                assert!(json(&perps, &A, "", TIME).is_ok(), "{is_cross} {mark_px}");
+            }
+        }
         perps.margin_tables.remove(&51);
         assert!(json(&perps, &A, "", TIME).is_err());
     }

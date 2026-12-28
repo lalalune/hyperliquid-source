@@ -68,7 +68,7 @@ fn block(chain: ChainName, ledgers: &mut Ledgers, time_ms: u64, signer: Address,
 }
 
 /// The reply of one operation, without what a block does not tell: whether an accepted order rests.
-fn reply(chain: ChainName, ledgers: &mut Ledgers, time: u64, op: &str) -> String {
+pub(crate) fn reply(chain: ChainName, ledgers: &mut Ledgers, time: u64, op: &str) -> String {
     let f: Vec<_> = op.split(' ').collect();
     let float = |text: &str| text.parse::<f64>().unwrap();
     let step = match f[0] {
@@ -199,15 +199,21 @@ fn is_empty_row(line: &str) -> bool {
         || line.starts_with("cell") && line.ends_with(" 0 0 0 0 0 0")
 }
 
+/// The state of the rig: users with cash and one market.
+pub(crate) fn opened(users: &str, cash: i64) -> Ledgers {
+    let mut ledgers = market("A", 0);
+    ledgers.replay.time_ms = NOW - 1;
+    ledgers.perps.balances = users.chars().map(|c| (user(&c.to_string()), cash)).collect();
+    ledgers
+}
+
 fn differences(text: &str) -> (usize, Vec<String>) {
     let (mut compared, mut failed) = (0, vec![]);
     for scenario in text.split("scenario ").skip(1) {
         let mut ops = scenario.split("\n> ");
         let head: Vec<_> = ops.next().unwrap().split(' ').collect();
         let chain = if head[3].trim() == "0" { ChainName::Local } else { ChainName::Mainnet };
-        let mut ledgers = market("A", 0);
-        ledgers.replay.time_ms = NOW - 1;
-        ledgers.perps.balances = head[1].chars().map(|c| (user(&c.to_string()), head[2].parse().unwrap())).collect();
+        let mut ledgers = opened(head[1], head[2].parse().unwrap());
         for (index, block) in ops.enumerate() {
             let lines: Vec<_> = block.lines().collect();
             let ours = reply(chain, &mut ledgers, NOW + index as u64, lines[0]);

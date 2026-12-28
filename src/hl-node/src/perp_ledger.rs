@@ -37,7 +37,7 @@ use crate::spot_trades::{self, SPOT_ASSETS};
 use crate::global_prices::{Opening, PriceLedger};
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
-use crate::trades::{Live, Trading, Venue, main_dex};
+use crate::trades::{Held, Live, Trading, Venue, main_dex};
 
 mod builder;
 pub use builder::builder_from_json_core;
@@ -231,6 +231,12 @@ impl PerpLedger {
     /// What `user` chose with `updateLeverage` for this market.
     pub fn leverage(&self, user: &Address, asset: u32) -> Option<Choice> {
         self.leverages.get(&(*user, asset.into())).copied()
+    }
+
+    /// The part of the position of `user` that is not in its leverage, also if the size is 0.
+    pub(crate) fn held(&self, user: &Address, asset: u64) -> Option<Held> {
+        let mut held = self.trading.as_ref()?.positions_of(user);
+        held.find_map(|(market, held)| (market == asset).then_some(held))
     }
 
     /// Is `asset` a market of this ledger?

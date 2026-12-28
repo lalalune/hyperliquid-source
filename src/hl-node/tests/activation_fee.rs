@@ -243,6 +243,7 @@ fn refused_withdrawals_change_nothing() {
 }
 
 /// `RE-012-i11361-user-table-role`: a row of the table of users makes a `user`. A send leaves one for both.
+/// The precompile `0x0810` tells a contract the same (`RE-011-i3918-node-state-reads`).
 #[test]
 fn a_send_makes_users_of_both_accounts() {
     let mut net = Net::new("roles");
@@ -254,11 +255,23 @@ fn a_send_makes_users_of_both_accounts() {
     let ask = |engine: NodeEngine| {
         let engine = Arc::new(RwLock::new(engine));
         let bind_addr = ([127, 0, 0, 1], 0).into();
-        let config = HttpServerConfig { bind_addr, serve_info: true, serve_evm_rpc: false };
+        let config = HttpServerConfig { bind_addr, serve_info: true, serve_evm_rpc: true };
         let server = LocalHttpServer::start(Arc::clone(&engine), config).unwrap();
         let roles = [user, NEW, OTHER, A, [0xcc; 20], [0xdd; 20], [0x22; 20]].map(|user| {
             let body = format!(r#"{{"type":"userRole","user":"{}"}}"#, format_hex_20(&user));
             let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+            let read = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{{"to":"0x{:0>40}","data":"0x{:0>64}"}}]}}"#,
+                "810",
+                &format_hex_20(&user)[2..],
+            );
+            let read = http_post(server.local_addr(), "/evm", &read).unwrap().body;
+            let same = match &reply.body[..] {
+                r#"{"role":"user"}"# => format!(r#""result":"0x{:064x}""#, 1),
+                r#"{"role":"missing"}"# => format!(r#""result":"0x{:064x}""#, 0),
+                _ => r#""code":-32000"#.into(),
+            };
+            assert!(read.contains(&same), "{} {read}", reply.body);
             (reply.status_code, if reply.status_code == 200 { reply.body } else { String::new() })
         });
         server.stop();

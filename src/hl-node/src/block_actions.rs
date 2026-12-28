@@ -2375,7 +2375,7 @@ impl ReplayLedger {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     mod begin_block_active;
     mod bundles;
     mod cap_markets_vote;
@@ -2388,13 +2388,13 @@ mod tests {
     mod hard_policy;
     mod halt_market;
     mod link_staking;
-    mod builder_fees;
+    pub(crate) mod builder_fees;
     mod linked_trades;
     mod post_only;
     mod register_referrer;
     mod set_global;
     mod set_referrer;
-    mod spot_orders;
+    pub(crate) mod spot_orders;
     mod state_clocks;
     mod state_orders;
 

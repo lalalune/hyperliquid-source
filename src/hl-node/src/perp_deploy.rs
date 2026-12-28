@@ -33,6 +33,8 @@ use dex_registry::registry::{
     oracle::{AppendError, Clearinghouse},
     tables::{IndexedMetadata, MarginTables},
 };
+#[cfg(test)]
+use dex_registry::schema::Hip3Schema;
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3StarState, Hip3State, WireMode};
 use dex_registry::sub_deployers::{Hip3DeployAction, SubDeployerChange};
 use exchange::annotation::{self, Annotation};
@@ -192,6 +194,41 @@ impl Deployment {
     pub(crate) fn row_for_test(&mut self, name: &str) -> &mut PerpDexSlot<Market> {
         let pdi = self.registry.pdi_by_name(name).unwrap();
         self.registry.get_mut(pdi).unwrap()
+    }
+
+    /// A DEX without assets at the end of the list.
+    #[cfg(test)]
+    pub(crate) fn add_for_test(&mut self, name: &str) {
+        let pdi = Pdi(self.registry.len());
+        let house = Clearinghouse {
+            metadata: IndexedMetadata {
+                assets: AssetMetadata { pdi, records: Vec::new() },
+                tables: margin_tables::seed(0),
+            },
+            oracle: Vec::new(),
+            tracked: None,
+            overrides: None,
+        };
+        let state = new_state(exchange_time(0).expect("epoch"));
+        let NewPair { clearinghouse, limits, state, .. } = new_pair(0, house, self.inputs.limits, state, false);
+        let schema = Hip3Schema {
+            name: name.into(),
+            full_name: String::new(),
+            deployer: [0; 20],
+            oracle_updater: None,
+            fee_recipient: None,
+            asset_to_oi_cap: BTreeMap::new(),
+            sub_deployers: Default::default(),
+        };
+        let metadata = DexMetadata::Hip3 {
+            limits,
+            schema: Box::new(schema),
+            state,
+            backstop_liquidator_state: None,
+            ss: None,
+            df: None,
+        };
+        self.registry.register_hip3(metadata, clearinghouse).unwrap();
     }
 
     pub fn hip3_dexes(&self) -> impl Iterator<Item = &PerpDexSlot<Market>> {

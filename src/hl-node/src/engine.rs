@@ -118,6 +118,8 @@ mod evm_l1_effects;
 pub(crate) mod read_precompiles;
 mod referrer_states;
 
+use read_precompiles::ReadPrecompiles;
+
 pub use evm_l1_effects::{
     EvmBlockWithL1EffectsOutput, EvmL1EffectKind, EvmL1EffectOutcome, EvmL1EffectReport,
     EvmL1EffectsError,
@@ -1257,30 +1259,52 @@ impl NodeEngine {
         if let Some(master) = self.ledgers.sub_accounts.owner(address) {
             return Some(UserRole::SubAccount { master });
         }
+        Some(if self.has_user_row(address, &self.ledgers.evm)? { UserRole::User } else { UserRole::Missing })
+    }
+
+    /// Whether the table of users at +0x14d8 has a row for `address`, which is all that `0x0810` asks
+    /// (`0x38e3cf0`). None if this engine cannot tell. See RE-012-i11361-user-table-role for the calls that add one.
+    pub(crate) fn has_user_row(&self, address: &[u8; 20], evm: &EvmStateAdapter) -> Option<bool> {
         // The mark of an unpaid account is a byte of its row.
         if self.ledgers.l1_validators.unpaid.contains(address) {
-            return Some(UserRole::User);
+            return Some(true);
+        }
+        // `0x285d0bd` adds one for a new sub-account. An older ledger file has the sub-account without it.
+        // Those of a state file were made elsewhere.
+        if self.ledgers.started.is_none() && self.ledgers.sub_accounts.owner(address).is_some() {
+            return Some(true);
         }
         match self.ledgers.coverage.has_row(&self.ledgers.claims, &self.ledgers.replay, address)? {
-            true => Some(UserRole::User),
-            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address)).then_some(UserRole::Missing),
+            true => Some(true),
+            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address, evm)).then_some(false),
         }
     }
 
     /// Whether this node knows `address` from something that it can have got without a recorded row: a
-    /// genesis payout, a fee share, stake, the work of a validator, or a credit from the EVM.
-    fn is_mentioned(&self, address: &[u8; 20]) -> bool {
-        let Ledgers { perps, spot, validators, .. } = &self.ledgers;
+    /// genesis payout, a fee share, stake, the work of a validator, a vault, an agent, a credit from the EVM, or
+    /// orders and trades that were given to it. In #115 a resting order adds a row (`0x23f673a`, `0x23f6aea`,
+    /// `0x23fcbd2`), and volumes, positions and days are parts of the perp or spot account. Here they can be without one.
+    fn is_mentioned(&self, address: &[u8; 20], evm: &EvmStateAdapter) -> bool {
+        let Ledgers { perps, spot, spot_trades, books, triggers, twaps, validators, .. } = &self.ledgers;
         let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
         perps.balances.contains_key(address)
             || spot.user_states.contains_key(address)
             || perps.leverages.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
             || perps.reserved_margin(address) != 0
+            || perps.trading.as_ref().is_some_and(|trading| trading.volume(address) != 0)
+            || perps.trading.as_ref().is_some_and(|trading| trading.positions_of(address).next().is_some())
+            || spot_trades.volumes.contains_key(address)
+            || spot_trades.days.range((*address, 0)..=(*address, u32::MAX)).next().is_some()
+            || !books.open_orders_for_user(address).is_empty()
+            || !triggers.orders_for_user(address).is_empty()
+            || twaps.meta.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
             || self.delegator_wei(address) != [0; 4]
             || self.ledgers.l1_validators.mentions(address)
             || validators.validators.iter().any(signs)
             || self.ledgers.collected_builder_fees.contains_key(address)
-            || self.ledgers.evm.account(address).is_some()
+            || evm.account(address).is_some()
+            || self.ledgers.vaults.get(address).is_some()
+            || self.agent_owner(address).is_some()
             || *address == [0x22; 20]
             || *address == [0xff; 20]
             || crate::usd::is_token_system(address)
@@ -2578,6 +2602,29 @@ impl NodeEngine {
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
         sink: &mut dyn evm::L1EffectSink,
     ) -> Result<(evm::BlockOutput, Vec<evm::Transaction>), evm::ExecError> {
+        self.build_evm_block_with(kind, timestamp, &cfg, system, |_, state, env, system| {
+            let cfg = cfg.clone();
+            evm::build_evm_block_from_pools(
+                state, env, cfg, system, pools, read_provider, is_core_writer_action_disabled, sink,
+            )
+        })
+    }
+
+    /// The same with the call of the builder in `build`. The node has no state of the EVM while it runs, so that
+    /// `build` can let the rest of the node answer the read precompiles.
+    fn build_evm_block_with(
+        &mut self,
+        kind: EvmBlockKind,
+        timestamp: u64,
+        cfg: &evm::ExecutorConfig,
+        system: &evm::system_transactions::SystemInputs,
+        build: impl FnOnce(
+            &Self,
+            &mut EvmStateAdapter,
+            HyperEvmBlockEnv,
+            &evm::system_transactions::SystemInputs,
+        ) -> Result<(evm::BlockOutput, Vec<evm::Transaction>), evm::ExecError>,
+    ) -> Result<(evm::BlockOutput, Vec<evm::Transaction>), evm::ExecError> {
         let height = self.evm_head().saturating_add(1);
         let big = kind == EvmBlockKind::Big;
         let base_fee = evm_rpc::gas_price::gas_price_quote(self.latest_evm_parent_gas(big))
@@ -2594,29 +2641,23 @@ impl NodeEngine {
                 system.aligned.entry(token).or_insert(row);
             }
         }
-        let (output, ran) = evm::build_evm_block_from_pools(
-            &mut self.ledgers.evm,
-            env,
-            cfg.clone(),
-            &system,
-            pools,
-            read_provider,
-            is_core_writer_action_disabled,
-            sink,
-        )?;
+        let mut state = std::mem::take(&mut self.ledgers.evm);
+        let built = build(self, &mut state, env, &system);
+        self.ledgers.evm = state;
+        let (output, ran) = built?;
         if let Some(state) = &mut self.ledgers.l1_to_evm {
             state.native.clear();
             state.erc20.clear();
             state.failed.extend(output.system.failed.iter().cloned());
         }
-        self.record_executed_evm_block(height, timestamp, big, base_fee, &cfg, &ran, &output);
+        self.record_executed_evm_block(height, timestamp, big, base_fee, cfg, &ran, &output);
         self.refresh_state_root();
         Ok((output, ran))
     }
 
-    /// Build the due blocks of the EVM and then write the rows of the L1 block. After an error the EVM,
-    /// its blocks, the root and the rows on disk are as before, also if a first block was built.
-    fn end_evm_block(&mut self, kv_writes: &[(Vec<u8>, Vec<u8>)]) -> Result<(), EngineError> {
+    /// Build the due blocks of the EVM and then write the rows of the L1 block `l1_height`. After an error the
+    /// EVM, its blocks, the root and the rows on disk are as before, also if a first block was built.
+    fn end_evm_block(&mut self, l1_height: u64, kv_writes: &[(Vec<u8>, Vec<u8>)]) -> Result<(), EngineError> {
         let time_ms = self.ledgers.replay.time_ms();
         let due = self.ledgers.l1_to_evm.as_ref().is_some_and(|state| {
             let mut state = state.clone();
@@ -2629,7 +2670,7 @@ impl NodeEngine {
         let before = (self.ledgers.evm.clone(), self.evm_blocks.clone(), self.abci_state_root);
         // Without the stores nothing of a block reaches the disk until all of them have passed.
         let stores = (self.exchange_kv_store.take(), self.rpc_kv_store.take());
-        let result = self.build_due_evm_blocks().and_then(|()| self.upsert_evm_kv_batch(kv_writes));
+        let result = self.build_due_evm_blocks(l1_height, &before.0).and_then(|()| self.upsert_evm_kv_batch(kv_writes));
         (self.exchange_kv_store, self.rpc_kv_store) = stores;
         if result.is_ok() {
             (head + 1..=self.evm_head()).for_each(|height| self.sync_live_rpc_block(height));
@@ -2641,8 +2682,10 @@ impl NodeEngine {
 
     /// The part of `0x2c71eb0` for the EVM, at the end of an L1 block: a small block and then a big one,
     /// each if its period has begun. hl-node has no transactions for the pools, so a block has only the
-    /// rows of the L1.
-    fn build_due_evm_blocks(&mut self) -> Result<(), EngineError> {
+    /// rows of the L1. Their contracts read the state of the L1 at this point (`0x2c712c0`), with the height of
+    /// this L1 block. If they use a read that has no answer here, the L1 block is refused, which #115 never does.
+    /// `before` is the state of the EVM before the first of them.
+    fn build_due_evm_blocks(&mut self, l1_height: u64, before: &EvmStateAdapter) -> Result<(), EngineError> {
         let time_ms = self.ledgers.replay.time_ms();
         let refused = |reason: String| EngineError::BlockActions(reason);
         for kind in [EvmBlockKind::Small, EvmBlockKind::Big] {
@@ -2653,17 +2696,19 @@ impl NodeEngine {
                 continue;
             }
             let cfg = evm::ExecutorConfig { chain_id: 996 + self.chain as u64, ..Default::default() };
-            self.build_evm_block_from_pools(
-                kind,
-                time_ms / 1_000,
-                cfg,
-                &Default::default(),
-                &mut Default::default(),
-                None,
-                &|_, _| false,
-                &mut Vec::new(),
-            )
-            .and_then(|(output, _)| {
+            let mut unanswered = false;
+            let built = self.build_evm_block_with(kind, time_ms / 1_000, &cfg, &Default::default(), |node, state, env, rows| {
+                let reads = ReadPrecompiles::in_block(node, l1_height, before);
+                let (pools, sink) = (&mut Default::default(), &mut Vec::new());
+                let built =
+                    evm::build_evm_block_from_pools(state, env, cfg.clone(), rows, pools, Some(&reads), &|_, _| false, sink);
+                unanswered = reads.missing();
+                built
+            });
+            if unanswered {
+                return Err(refused("a block of the EVM uses a read precompile without an answer here".into()));
+            }
+            built.and_then(|(output, _)| {
                 #[cfg(test)]
                 let output = refused_evm_block_tests::with_action(kind, output);
                 self.settle_evm_block(output.l1_effects)
@@ -2880,7 +2925,7 @@ impl NodeEngine {
                     }
                 };
                 // After an error it has put back the EVM, and the other ledgers follow here.
-                if let Err(err) = self.end_evm_block(&kv_writes) {
+                if let Err(err) = self.end_evm_block(block.height, &kv_writes) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
                     return Err(err);
@@ -3795,6 +3840,9 @@ mod vault_summaries_cache_tests;
 
 #[cfg(test)]
 mod refused_evm_block_tests;
+
+#[cfg(test)]
+mod node_state_reads_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {

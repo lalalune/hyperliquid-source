@@ -15,6 +15,9 @@ use hl_node::evm::{
     EvmAccountRecord, ExecutorConfig, HyperEvmPrecompiles, HyperEvmSpecId, L1Effect, Precompiles, keccak256,
 };
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+use hl_node::perp_ledger::PerpMarket;
+use node115_staking::JailingTime;
+use node115_staking::delegation::UserDelegation;
 use serde_json::Value;
 
 const ENV: &str =
@@ -356,25 +359,47 @@ fn state_overrides_change_only_the_simulation() {
 }
 
 /// The read precompiles look at the state of the node, directly or from a contract.
-/// `research/work-items/RE-012-i11361-simulation-reads`.
+/// `research/work-items/RE-012-i11361-simulation-reads` and `RE-011-i3918-node-state-reads`.
 #[test]
 fn simulations_read_the_core_state() {
     let node = Node::start("reads", None);
+    let of_user = format!("{}{}", "0".repeat(24), &format_hex_20(&USER)[2..]);
+    let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
+    // A new node has neither tokens nor markets, and does not say that this one does not exist.
+    for (suffix, data) in [("0801", format!("{of_user}{}", word(0))), ("0806", word(0))] {
+        for method in ["eth_call", "eth_estimateGas"] {
+            let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{data}"}}]"#, read(suffix)));
+            assert_eq!(reply["error"]["code"], -32000, "{method} {suffix}: {reply}");
+        }
+    }
     {
         let mut engine = node.engine.write().unwrap();
         engine.perps_mut().balances.insert(USER, 77);
+        let market = PerpMarket { name: "BTC".into(), sz_decimals: 5, margin_table: 30, oracle_px: 9, mark_px: 10 };
+        engine.perps_mut().markets.push(market);
         engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
         engine.credit_spot_user_balance(USER, 0, 55).unwrap();
         engine.credit_staking_balance(USER, 33);
+        // Until one second after 1970, with validator 7.
+        let locked_until = JailingTime::new(JailingTime::EPOCH.major, 1, 0);
+        let mut validator = [0; 20];
+        validator[19] = 7;
+        let stake = UserDelegation { amount: 20, locked_until };
+        engine.delegations_mut().user_delegations.entry(USER).or_default().insert(validator, stake);
     }
-    let of_user = format!("{}{}", "0".repeat(24), &format_hex_20(&USER)[2..]);
     let call = |to: &str, data: &str| node.rpc("eth_call", &format!(r#"[{{"to":"{to}","data":"0x{data}"}}]"#));
-    let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
     for (suffix, data, want) in [
+        // A user without a position has the leverage of the margin table, but at most 20.
+        ("0800", format!("{of_user}{}", word(0)), vec![0, 0, 0, 20, 0]),
         ("0801", format!("{of_user}{}", word(0)), vec![55, 0, 0]),
         ("0803", of_user.clone(), vec![77]),
-        ("0805", of_user.clone(), vec![0, 33, 0, 0]),
+        ("0804", of_user.clone(), vec![32, 1, 7, 20, 1_000]),
+        ("0805", of_user.clone(), vec![20, 33, 0, 0]),
+        ("0806", word(0), vec![10]),
+        ("0807", word(0), vec![9]),
         ("0809", String::new(), vec![3]),
+        ("080f", format!("{}{of_user}", word(0)), vec![77, 0, 0, 77]),
+        ("0813", format!("{of_user}{}", word(0)), vec![0, 0, 0, 20, 0]),
     ] {
         let want = want.into_iter().map(word).collect::<String>();
         assert_eq!(call(&read(suffix), &data)["result"], format!("0x{want}"), "{suffix}");
@@ -391,9 +416,9 @@ fn simulations_read_the_core_state() {
     assert_eq!(bad_token["error"]["code"], -32003, "{bad_token}");
     // No reason, unlike a standard precompile (`0x2a6b20e`).
     assert_eq!(bad_token["error"]["message"], "EVM error: PrecompileError");
-    // `0x0810` reads the users table, which this node does not keep.
+    // `0x0811` reads the lending positions, which this node does not keep.
     for method in ["eth_call", "eth_estimateGas"] {
-        let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{of_user}"}}]"#, read("0810")));
+        let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{of_user}{}"}}]"#, read("0811"), word(0)));
         assert_eq!(reply["error"]["code"], -32000, "{method} {reply}");
     }
 }
