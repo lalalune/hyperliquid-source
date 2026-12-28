@@ -39,6 +39,8 @@ class LegacyTxJson(unittest.TestCase):
             self.assertEqual(found, ['node115-p12-legacy-tx-json-%x' % w['start']])
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3929-p12-legacy-tx-json/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/main.rs', 'offline.log', 'plan.json', 'record.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
