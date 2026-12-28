@@ -285,6 +285,17 @@ bytes the ctor never writes are modelled as zero (the binary leaves
 them uninitialized). ``make verify`` / ``test`` / ``catalogue-check``
 in a tooled environment is still owed upstream.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -458,8 +469,8 @@ FIELDS = [
     (0x289, "enforce_single_del_contracts", "bool", True),
 ]
 
-FIELD_BY_NAME = {name: (off, kind, default) for off, name, kind, default in FIELDS}
-OFF_TO_NAME = {off: name for off, name, kind, default in FIELDS}
+FIELD_BY_NAME = strict_dict_comp(((name), ((off, kind, default))) for off, name, kind, default in (FIELDS))
+OFF_TO_NAME = strict_dict_comp(((off), (name)) for off, name, kind, default in (FIELDS))
 
 # Shared-pointer field offsets and vector element sizes (binary-pinned).
 SHARED_PTR_FIELDS = ("rate_limiter", "sst_file_manager", "info_log",
@@ -598,7 +609,7 @@ def _scalar_bytes(kind, value):
 def default_fields():
     """The 93 default field values (== the #6337 default ctor)."""
     _require_fields('FIELDS')
-    return {name: default for _off, name, _kind, default in FIELDS}
+    return strict_dict_comp(((name), (default)) for _off, name, _kind, default in (FIELDS))
 
 
 def build_image(fields, role):
@@ -874,8 +885,7 @@ def run_case(inputs):
     if group == "containers":
         src = _source_with_overrides(inputs["overrides"])
         result = copy_db_options(src)
-        heap_hex = {hex(k): v.hex() for k, v in
-                    sorted(result["heap"].items())}
+        heap_hex = strict_dict_comp(((hex(k)), (v.hex())) for k, v in (sorted(result["heap"].items())))
         return {
             "image_sha256": result["image_sha256"],
             "db_paths": _jsonable(result["fields"]["db_paths"]),
@@ -1111,7 +1121,7 @@ def _fde_hashes(data, secs):
         "RE-002-node115-vendor-census" / "census.json"
     census = json.loads(census_path.read_text())
     recs = census if isinstance(census, list) else census.get("records", [])
-    by_start = {r["start"]: r for r in recs}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (recs))
     tva, toff, _tsize = secs[".text"]
     out = {}
     for prefix, start, end in (("ctor", CTOR_START, CTOR_END),
