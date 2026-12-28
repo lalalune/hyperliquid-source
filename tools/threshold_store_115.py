@@ -157,6 +157,12 @@ def collection(obj):
     """
     _exact_obj(obj)
     size = _u64(obj["coll_size"])
+    # The inline count only ever runs 0..8 (the heap arm leaves
+    # it at 8): a size above 8 spliced the heap tail onto a
+    # full inline head, spelling a collection no append
+    # sequence produces.
+    if size > 8:
+        raise ThresholdStoreError("coll_size above the 8 inline slots")
     head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
     tail = (_exact_array(obj["coll_heap"], "coll_heap")
             if size >= 8 else [])
@@ -172,6 +178,8 @@ def _stale_high_dword(slot):
 
 def _append_record(obj, record):
     size = _u64(obj["coll_size"])
+    if size > 8:
+        raise ThresholdStoreError("coll_size above the 8 inline slots")
     if size <= 7:
         # Inline arm (0x5f6c0dd..0x5f6c113): zero low dword + element,
         # increment +0xdd8 inline count (up to 8), then copy low
