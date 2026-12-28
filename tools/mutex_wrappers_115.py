@@ -89,6 +89,10 @@ def run_wrapper(op, mutex, result, error_text):
     if mutex is None or (isinstance(mutex, int)
                          and int.__and__(mutex, (1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
+    if type(mutex) is str and mutex == "":
+        # An empty token names no mutex: it is the null
+        # identity spelled as text, not an opaque pointer.
+        raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
     # must not alias the accepted 0 / fatal 1 codes.
     if type(result) is not int:
