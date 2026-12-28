@@ -71,6 +71,31 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -375,18 +400,18 @@ def _decode_lsda(read, lsda_va, fde_start):
     extent = (tt_base - lsda_va) if tt_base is not None else end + 2
     raw = blob[:extent]
     return {
-        'lsda': hex(lsda_va),
+        'lsda': _hex_strict(lsda_va),
         'lpstart_encoding': lp_enc,
         'ttype_encoding': tt_enc,
-        'ttype_base': hex(tt_base) if tt_base is not None else None,
+        'ttype_base': _hex_strict(tt_base) if tt_base is not None else None,
         'call_site_encoding': cs_enc,
         'call_site_table_bytes': cs_len,
-        'action_table': hex(action_table),
+        'action_table': _hex_strict(action_table),
         'action_table_head_hex': blob[end:end + 2].hex(),
         'raw_bytes_hex': raw.hex(),
         'sha256': hashlib.sha256(raw).hexdigest(),
-        'entries': [{'start': hex(s), 'length': ln,
-                     'landing_pad': hex(p) if p else None,
+        'entries': [{'start': _hex_strict(s), 'length': ln,
+                     'landing_pad': _hex_strict(p) if p else None,
                      'action': a} for s, ln, p, a in entries],
     }, entries
 
@@ -487,16 +512,16 @@ def analyze(data):
         for kind in ('fde', 'cie'):
             va = rec[kind]
             n = struct.unpack('<I', read(va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(va, n)[1].hex()}
-        row = {'role': role, 'start': hex(a), 'end': hex(b),
-               'file_offset': hex(offset), 'bytes': b - a,
+        row = {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+               'file_offset': _hex_strict(offset), 'bytes': b - a,
                'sha256': body_digest, 'frames': records}
         cie = cies[rec['cie']]
-        unwind = {'cie': hex(rec['cie']),
+        unwind = {'cie': _hex_strict(rec['cie']),
                   'augmentation': cie['augmentation'],
-                  'lsda': hex(rec['lsda']) if rec['lsda'] else None,
-                  'personality_slot': (hex(cie['personality_slot'])
+                  'lsda': _hex_strict(rec['lsda']) if rec['lsda'] else None,
+                  'personality_slot': (_hex_strict(cie['personality_slot'])
                                        if cie['personality_slot']
                                        else None),
                   'lsda_encoding': cie['lsda_encoding']}
@@ -519,7 +544,7 @@ def analyze(data):
 
     # (a) The two owner frames and the neighbouring hash bodies are
     # the plain-'zR' shape; unique FDE coverage of both owner ranges.
-    plain = {'cie': hex(ZR_CIE), 'augmentation': 'zR', 'lsda': None,
+    plain = {'cie': _hex_strict(ZR_CIE), 'augmentation': 'zR', 'lsda': None,
              'personality_slot': None, 'lsda_encoding': None}
     for role in ('seeded_hasher', 'absorb', 'prev_variant',
                  'next_variant'):
@@ -538,11 +563,11 @@ def analyze(data):
                           ('caller_b', CALLER_B_LSDA_VA),
                           ('caller_c', CALLER_C_LSDA_VA)):
         unwind = unwinds[role]
-        if unwind['cie'] != hex(ZPLR_CIE) or \
+        if unwind['cie'] != _hex_strict(ZPLR_CIE) or \
                 unwind['augmentation'] != 'zPLR' or \
-                unwind['personality_slot'] != hex(PERSONALITY_SLOT) or \
+                unwind['personality_slot'] != _hex_strict(PERSONALITY_SLOT) or \
                 unwind['lsda_encoding'] != 0x1b or \
-                unwind['lsda'] != hex(lsda_va):
+                unwind['lsda'] != _hex_strict(lsda_va):
             raise ValueError(f'{role} left the personality cluster')
         caller_lsdas[role] = lsda_va
 
@@ -622,9 +647,9 @@ def analyze(data):
                     if e[0] <= site < e[0] + e[1]]
         if covering != [(r_start, r_end - r_start, pad, 0)]:
             raise ValueError(f'coverage changed for site {site:#x}')
-        coverage[hex(site)] = {'caller': role,
-                               'range': [hex(r_start), hex(r_end)],
-                               'landing_pad': hex(pad)}
+        coverage[_hex_strict(site)] = {'caller': role,
+                               'range': [_hex_strict(r_start), _hex_strict(r_end)],
+                               'landing_pad': _hex_strict(pad)}
 
     # Byte pins, direct calls, slot calls.
     for va, want, _label in PINS:
@@ -648,14 +673,14 @@ def analyze(data):
         'boundaries': boundaries,
         'shims': shims,
         'unwind': unwinds,
-        'personality': {'slot': hex(PERSONALITY_SLOT), 'type': 8,
-                        'addend': hex(SHIMS['rust_personality'][0])},
-        'dealloc_slot': {'slot': hex(DEALLOC_SLOT),
-                         'addend': hex(DEALLOC_SHIM)},
+        'personality': {'slot': _hex_strict(PERSONALITY_SLOT), 'type': 8,
+                        'addend': _hex_strict(SHIMS['rust_personality'][0])},
+        'dealloc_slot': {'slot': _hex_strict(DEALLOC_SLOT),
+                         'addend': _hex_strict(DEALLOC_SHIM)},
         'instruction_census': {
             'seeded_hasher': {
                 'instructions': hasher_census['instructions'],
-                'calls': [{'site': hex(s), 'target': hex(t)}
+                'calls': [{'site': _hex_strict(s), 'target': _hex_strict(t)}
                           for s, t in hasher_census['calls']],
                 'branches': {},
                 'divisions': [],
@@ -663,18 +688,18 @@ def analyze(data):
             'absorb': {
                 'instructions': absorb_census['instructions'],
                 'calls': [],
-                'branches': {hex(k): hex(v) for k, v in
+                'branches': {_hex_strict(k): _hex_strict(v) for k, v in
                              sorted(absorb_census['branches'].items())},
                 'divisions': [],
                 'traps': []}},
         'direct_call_census': {
-            hex(HASHER): [hex(s) for s in hasher_sites],
-            hex(ABSORB): [hex(s) for s in absorb_sites]},
+            _hex_strict(HASHER): [_hex_strict(s) for s in hasher_sites],
+            _hex_strict(ABSORB): [_hex_strict(s) for s in absorb_sites]},
         'lsda_tables': tables,
         'call_site_coverage': coverage,
         'siphash_constants': {
-            hex(SIPHASH_CONST_A[0]): SIPHASH_CONST_A[1],
-            hex(SIPHASH_CONST_B[0]): SIPHASH_CONST_B[1]},
+            _hex_strict(SIPHASH_CONST_A[0]): SIPHASH_CONST_A[1],
+            _hex_strict(SIPHASH_CONST_B[0]): SIPHASH_CONST_B[1]},
         'methods': [
             'FDE/CIE records are re-derived from .eh_frame with the '
             'repository eh_frame_records parser; body extents and '
