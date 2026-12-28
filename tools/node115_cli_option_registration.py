@@ -7,6 +7,26 @@ from pathlib import Path
 import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET_BYTES = 105896032
@@ -149,7 +169,7 @@ def derive(image, spec):
     formats = {'u8': ('<B', 1), 'u16': ('<H', 2), 'u32': ('<I', 4), 'i32': ('<i', 4)}
     for row in spec['facts']:
         site = int(row['site'], 16)
-        prefix = bytes.fromhex(row['prefix'])
+        prefix = _fromhex_strict(row['prefix'])
         require(image.read(site, len(prefix)) == prefix, 'fact opcode: ' + row['name'])
         if row['kind'] == 'bytes4':
             value = image.read(site + len(prefix), 4).hex()
@@ -175,10 +195,10 @@ def derive(image, spec):
         expected = (8, 0, int(row['target'], 16))
         require(image.relative_writers(int(row['slot'], 16)) == [expected], 'unique RELATIVE writer')
     by_name = {f['name']: f['value'] for f in facts}
-    a, b = bytes.fromhex(by_name['version-first']), bytes.fromhex(by_name['version-overlap'])
+    a, b = _fromhex_strict(by_name['version-first']), _fromhex_strict(by_name['version-overlap'])
     require(a[-1:] == b[:1], 'overlapping version literal')
     version = (a + b[1:]).decode('ascii')
-    require(version == 'version' and bytes.fromhex(by_name['help-literal']) == b'help', 'special long names')
+    require(version == 'version' and _fromhex_strict(by_name['help-literal']) == b'help', 'special long names')
     return {'targetSHA256': TARGET_SHA256, 'task': 'RE-012', 'component': 'node-runtime',
             'functions': ranges, 'facts': facts, 'calls': calls,
             'relativeWriters': spec['relativeWriters'], 'versionLiteral': version,
