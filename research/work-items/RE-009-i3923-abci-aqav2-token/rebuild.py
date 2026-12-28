@@ -13,21 +13,21 @@ if not probe.exists():
     shutil.copytree(BASE,probe,ignore=shutil.ignore_patterns('target'))
     vendor = Path('src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0').resolve()
     toml = probe/'app/Cargo.toml'
-    toml.write_text(toml.read_text().replace('[dependencies]',f'[dependencies]\nconst-hex="=1.14.0"\nimpl-serde={{path="{vendor}"}}'))
+    toml.write_text(toml.read_text(encoding="utf-8").replace('[dependencies]',f'[dependencies]\nconst-hex="=1.14.0"\nimpl-serde={{path="{vendor}"}}'), encoding="utf-8")
     shutil.copyfile(HERE/'Cargo.lock',probe/'Cargo.lock')
 if sys.argv[2:]==['--fetch']:
     subprocess.run(['cargo','+1.95.0','fetch','--locked','--manifest-path',probe/'Cargo.toml'],check=True)
     sys.exit(0)
 
 app = probe/'app/src/main.rs'
-src = (BASE/'app/src/main.rs').read_text()
-token = (HERE/'token.rs').read_text()
+src = (BASE/'app/src/main.rs').read_text(encoding="utf-8")
+token = (HERE/'token.rs').read_text(encoding="utf-8")
 src = src.replace('fn main() {',token+"""
 fn main() {
     black_box(save_blob as fn(&Blob, &str) -> anyhow::Result<()>);
     black_box(save_token as fn(&Token, &str) -> anyhow::Result<()>);""")
 for mode,old,new in [('tail','    black_box(save_blob as fn(&Blob, &str) -> anyhow::Result<()>);',''),('key','tes: User','set: User'),('size','trs: User','trs: Fixed'),('base','','')]:
-    app.write_text(src.replace(old,new) if old else src)
+    app.write_text(src.replace(old,new) if old else src, encoding="utf-8")
     subprocess.run(['cargo','+1.95.0','build','--locked','--offline','--release','-j4','--target-dir',
                     root/'target','--manifest-path',probe/'Cargo.toml'],
                    env=dict(os.environ,RUSTFLAGS='-Csave-temps'),check=True)
