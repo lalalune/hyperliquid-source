@@ -67,9 +67,9 @@ def scan():
         if w.get('target') == 'node115':
             code.setdefault(w['start'], (w['id'], w['component'], w.get('dependency')))
     taken = []
-    registry = json.loads((ROOT / 'research/data-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     for path in [None] + [p for p in registry['shards'] if p != SHARD]:
-        doc = registry if path is None else json.loads((ROOT / path).read_text())
+        doc = registry if path is None else json.loads((ROOT / path).read_text(encoding="utf-8"))
         for w in doc.get('data_windows', []):
             if w.get('target') == 'node115':
                 taken.append((w['address'], w['address'] + w['size']))
@@ -107,7 +107,7 @@ def scan():
         out.append(dict(address=hex(a), count=n, names=[x[0] for x in run[:n]],
                         name_addresses=[hex(x[1]) for x in run[:n]], run=len(run), functions=[hex(f) for f in sorted(refs[a])],
                         function_windows=[w[0] for w in windows], target_body_sha256=digest(body)))
-    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL)
+    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL, encoding="utf-8")
     for r in out:
         print(r['address'], r['count'], 'of run', r['run'], r['names'], 'referenced by', ' '.join(r['functions']))
     print(len(out), 'name arrays referenced only by risk code windows;', len({tuple(r['names']) for r in out}),
@@ -115,14 +115,14 @@ def scan():
 
 
 def build(directory):
-    arrays = sorted({tuple(r['names']) for r in json.loads((HERE / 'target.json').read_text())['records']})
+    arrays = sorted({tuple(r['names']) for r in json.loads((HERE / 'target.json').read_text(encoding="utf-8"))['records']})
     (directory / 'src').mkdir(parents=True, exist_ok=False)
     (directory / 'Cargo.toml').write_text(NL.join(['[package]', 'name = "risk_name_arrays"', 'version = "0.1.0"',
-                                                   'edition = "2021"', '', '[lib]', 'path = "src/lib.rs"', '']))
+                                                   'edition = "2021"', '', '[lib]', 'path = "src/lib.rs"', '']), encoding="utf-8")
     q = chr(39)
     src = ''.join(chr(35) + '[inline(never)] pub fn a%d() -> &%sstatic [&%sstatic str] { &[%s] }' % (
         i, q, q, ', '.join(json.dumps(x) for x in names)) + NL for i, names in enumerate(arrays))
-    (directory / 'src/lib.rs').write_text(src)
+    (directory / 'src/lib.rs').write_text(src, encoding="utf-8")
     env = dict(os.environ, CARGO_INCREMENTAL='0', RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline'], cwd=directory, env=env, check=True)
 
@@ -156,7 +156,7 @@ def probe_records(directory):
 
 
 def objects(directory):
-    target = json.loads((HERE / 'target.json').read_text())['records']
+    target = json.loads((HERE / 'target.json').read_text(encoding="utf-8"))['records']
     found = probe_records(directory)
     blob, keys = b'', {}
     for key in sorted(found):
@@ -172,7 +172,7 @@ def objects(directory):
                                       for i, t in enumerate(r['name_addresses'])]))
     (HERE / 'probe.bin').write_bytes(blob)
     (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob), probe_records=len(found),
-                                                       records=rows), indent=1) + NL)
+                                                       records=rows), indent=1) + NL, encoding="utf-8")
     print('probe name arrays', len(found), 'for', len(rows), '#115 records')
 
 
@@ -196,7 +196,7 @@ class Node:
 
 def verify():
     node = Node()
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     blob = (HERE / 'probe.bin').read_bytes()
     if digest(blob) != doc['probe_sha256']:
         raise ValueError('probe.bin digest')
@@ -220,17 +220,17 @@ def verify():
 
 
 def taken():
-    reg = json.loads((ROOT / 'research/data-windows.json').read_text())
+    reg = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     out = [(w['address'], w['address'] + w['size'], w['id']) for w in reg['data_windows']]
     for shard in reg['shards']:
         if shard != SHARD:
-            doc = json.loads((ROOT / shard).read_text())
+            doc = json.loads((ROOT / shard).read_text(encoding="utf-8"))
             out += [(w['address'], w['address'] + w['size'], w['id']) for w in doc.get('data_windows', [])]
     return out
 
 
 def register():
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     windows = []
     held, skipped = taken(), []
     for i, r in enumerate(doc['records']):
@@ -250,14 +250,14 @@ def register():
             boundary_basis='array of %d (pointer, length) pairs; the element count is the immediate every referencing function loads with the address' % n,
             evidence=REL + '/records.json',
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL, encoding="utf-8")
     path = ROOT / 'research/data-windows.json'
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2) + NL, encoding="utf-8")
     for a, hit in skipped:
         print(a, 'skipped: already registered by', ','.join(hit))
     print('registered', len(windows), 'data windows', sum(w['size'] for w in windows), 'B')
