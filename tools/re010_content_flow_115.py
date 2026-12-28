@@ -42,6 +42,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -291,7 +312,7 @@ def decode(img, va):
 
     def imm(n):
         nonlocal p
-        v = int.from_bytes(b[p:p + n], 'little')
+        v = _int_from_bytes_strict(b[p:p + n], 'little', _expected_width=(n))
         p += n
         ins.immlen = n
         return v
@@ -738,7 +759,7 @@ class Machine:
             return ('bool', c[1])
         if t in SCALARS:
             name, off, n = SCALARS[t]
-            return (name, int.from_bytes(c[off:off + n], 'little'))
+            return (name, _int_from_bytes_strict(c[off:off + n], 'little', _expected_width=(n)))
         if t in (0xd, 0xf):
             p, ln = struct.unpack_from('<QQ', c, 8)
             if ln > 1 << 20:
@@ -1026,7 +1047,7 @@ NUM = {0xca: (4, 'f32'), 0xcb: (8, 'f64'), 0xcc: (1, 'u8'), 0xcd: (2, 'u16'), 0x
 def be(buf, pos, n):
     if type(buf) not in (bytes, bytearray) or type(pos) is not int or type(n) is not int:
         raise ValueError('be requires exact bytes/bytearray buf and int pos/n')
-    return int.from_bytes(buf[pos:pos + n], 'big')
+    return _int_from_bytes_strict(buf[pos:pos + n], 'big', _expected_width=(n))
 
 
 class Err(Exception):
@@ -1313,7 +1334,7 @@ def same(got, want):
     if got[1][0] == 'ok':
         return got[1][1] == want[1][1]
     out = b'\x01\0\0\0\0\0\0\0' + got[1][1]
-    return all(int.from_bytes(out[o:o + n], 'little') == val for o, (n, val) in want[1][1].items())
+    return all(_int_from_bytes_strict(out[o:o + n], 'little', _expected_width=(n)) == val for o, (n, val) in want[1][1].items())
 
 
 # cases ---------------------------------------------------------------------------
