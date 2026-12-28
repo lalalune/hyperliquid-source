@@ -2424,8 +2424,10 @@ def main():
     # count, so an empty/corrupt cache cannot pass vacuously.
     cand = sorted(prior_corpus.paths(ROOT, os.path.join('*', 'records.json')))
     cand = [os.path.normpath(d) for d in cand
-            if SLUG not in os.path.normpath(d)
-            and os.path.normpath(PACKET) not in os.path.normpath(d)]
+            if SLUG not in os.path.normpath(d).split(os.sep)
+            and os.path.commonpath([os.path.normpath(d),
+                                    os.path.normpath(PACKET)])
+            != os.path.normpath(PACKET)]
     fp = _priors_fingerprint(ROOT, cand)
     cache_path = os.environ.get("HL_PRIORS_CACHE")
     used_cache = False
@@ -2487,7 +2489,9 @@ def main():
     if not slug_hit:
         for d in prior_corpus.paths(ROOT, SLUG):
             dnorm = os.path.normpath(d)
-            if os.path.normpath(PACKET) in dnorm:
+            if os.path.commonpath(
+                    [dnorm, os.path.normpath(PACKET)]) \
+                    == os.path.normpath(PACKET):
                 continue
             same_window = False
             try:
