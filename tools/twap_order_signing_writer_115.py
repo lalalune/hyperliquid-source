@@ -228,7 +228,7 @@ def self_test(data: bytes) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
