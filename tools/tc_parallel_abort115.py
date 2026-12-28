@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Digest-bound static evidence for node115 TC reduction; never executes target code."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import gzip
 import hashlib
@@ -258,8 +269,7 @@ def capture(data):
                 data_indirect_edge=dict(data_slot=0x64b7070,consumer_site=0x4f0c248,
                                          writer=tls_writers[0],scope='actual adapter call [rsi]; TLS initializer semantics remain opaque'),
                 anchor_facts=anchor_facts(elf),
-                fde_overlaps={str(b['start']):[f for f in elf.fdes if f['start']<b['end'] and b['start']<f['end']]
-                              for b in bodies})
+                fde_overlaps=strict_dict_comp(((str(b['start'])), ([f for f in elf.fdes if f['start']<b['end'] and b['start']<f['end']])) for b in (bodies)))
 
 
 def verify(data, expected):
