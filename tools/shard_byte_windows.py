@@ -44,9 +44,16 @@ def _require(ok, message):
 
 
 def _group_name(kind, name):
-    """A component/dependency name that is safe to embed in a shard filename."""
+    """A component/dependency name that is safe to embed in a shard filename.
+
+    The name becomes part of a committed filename, so characters Windows
+    forbids in file names are refused too: a colon would name an NTFS
+    alternate data stream ('fp-a:b.json') and '<>"|?*' cannot be checked
+    out at all, matching artifacts.canonical_manifest_path.
+    """
     _require(bool(isinstance(name, str) and name
              and '/' not in name and '\\' not in name
+             and not any(char in '<>:"|?*' for char in name)
              and name not in ('.', '..')
              and all(ord(char) >= 32 and ord(char) != 127 for char in name)),
              f'byte registry {kind} is not a shard-safe name: {name!r}')
