@@ -133,7 +133,7 @@ def main():
         negatives(data, secs, rows)
         return
     if a.check:
-        saved = json.loads(rec_path.read_text())
+        saved = json.loads(rec_path.read_text(encoding="utf-8"))
         blob = blob_path.read_bytes()
         check(sha(blob) == saved["bodies_sha256"], "bodies.bin digest")
         for r in saved["records"]:
@@ -156,11 +156,11 @@ def main():
     print(f"REBUILT {r['start']:#x}..{r['end']:#x} {r['length']} B, {r['raw_equal_bytes']} raw-equal, "
           f"{r['relocation_count']} relocation fields, 0 non-relocation diffs")
     if a.write:
-        rec_path.write_text(json.dumps(rep, indent=1) + chr(10))
+        rec_path.write_text(json.dumps(rep, indent=1) + chr(10), encoding="utf-8")
         blob_path.write_bytes(fn["body"])
         print("WROTE records.json bodies.bin")
     else:
-        check(json.loads(rec_path.read_text()) == rep and blob_path.read_bytes() == fn["body"],
+        check(json.loads(rec_path.read_text(encoding="utf-8")) == rep and blob_path.read_bytes() == fn["body"],
               "rebuild differs from committed outputs")
     print("REBUILD OK")
 
