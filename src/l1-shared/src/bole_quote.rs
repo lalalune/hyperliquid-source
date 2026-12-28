@@ -71,8 +71,11 @@ impl From<Refused> for SettlementError {
 }
 
 fn convert(value: u64, multiplier: u64, divisor: u64, up: bool) -> Result<u64, Refused> {
+    convert_wide(value, multiplier, divisor.into(), up)
+}
+
+fn convert_wide(value: u64, multiplier: u64, divisor: u128, up: bool) -> Result<u64, Refused> {
     let product = u128::from(value) * u128::from(multiplier);
-    let divisor = u128::from(divisor);
     let mut result = product.checked_div(divisor).ok_or(Refused)?;
     if up && product % divisor != 0 {
         result += 1;
@@ -81,8 +84,8 @@ fn convert(value: u64, multiplier: u64, divisor: u64, up: bool) -> Result<u64, R
 }
 
 // 0x434f832..0x434f844. The comparison is strict and follows rounding.
-fn position_value(wei: u64, price: u64, round_up: bool) -> Result<u64, Refused> {
-    let value = convert(wei, price, 100, round_up)?;
+fn position_value(wei: u64, price: u64, scale: u64, round_up: bool) -> Result<u64, Refused> {
+    let value = convert_wide(wei, price, u128::from(scale) * 100, round_up)?;
     (value < u64::MAX / 100).then_some(value).ok_or(Refused)
 }
 
@@ -279,7 +282,8 @@ pub enum Outflow {
     Withdraw,
 }
 
-/// One-token account with equal token and size decimals. The active leg
+/// One token in an account. The unscaled methods assume equal wei and
+/// size decimals. Use [TokenPosition] for mixed decimals. The active leg
 /// is the borrow leg for Borrow and the supply leg for Withdraw.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SingleTokenAccount {
@@ -334,39 +338,70 @@ impl Valuation {
     }
 }
 
-impl SingleTokenAccount {
+/// A position and its matching reserve, including the native unit conversion
+/// for that token. The reserve clock must equal the simulation time.
+#[derive(Clone, Copy)]
+pub struct TokenPosition<'a> {
+    account: SingleTokenAccount,
+    reserve: &'a Reserve,
+    scale: u64,
+}
+
+impl<'a> TokenPosition<'a> {
+    /// Metadata bytes +0x48 and +0x49. Return None for the native panic
+    /// cases of reversed decimals or a power of ten that does not fit.
+    pub fn new(
+        account: SingleTokenAccount,
+        reserve: &'a Reserve,
+        sz_decimals: u8,
+        wei_decimals: u8,
+    ) -> Option<Self> {
+        let gap = wei_decimals.checked_sub(sz_decimals)?;
+        Some(Self {
+            account,
+            reserve,
+            scale: 10u64.checked_pow(gap.into())?,
+        })
+    }
+
+    // 0x4217e60 multiplies before dividing. Do not round the price itself.
+    fn minimum(self) -> Result<u64, Refused> {
+        convert(100_000_000, self.scale, self.account.price, true)
+    }
+
     // The quote checks the selected margin threshold, so only that
     // weighted sum and the debt from 0x2bbd0b0 are needed here.
     fn valuation(self, r: &Reserve, mode: BoleSimulationMode) -> Result<Valuation, Refused> {
-        let debt = r.borrow.wei(self.borrow.shares, true)?;
-        let held = r.supply.wei(self.supply.shares, false)?;
+        let debt = r.borrow.wei(self.account.borrow.shares, true)?;
+        let held = r.supply.wei(self.account.supply.shares, false)?;
         // The summary values the unweighted supply even without an LTV.
-        position_value(held, self.price, false)?;
-        let weight = mode.collateral_weight(self.ltv).unwrap_or(0);
+        position_value(held, self.account.price, self.scale, false)?;
+        let weight = mode.collateral_weight(self.account.ltv).unwrap_or(0);
         let weighted = convert(held, weight, SCALE, false)?;
         Ok(Valuation {
-            debt: position_value(debt, self.price, true)?,
-            collateral: position_value(weighted, self.price, false)?,
+            debt: position_value(debt, self.account.price, self.scale, true)?,
+            collateral: position_value(weighted, self.account.price, self.scale, false)?,
         })
     }
 
     fn maximum(
         self,
-        r: &Reserve,
         op: Outflow,
         mode: BoleSimulationMode,
-        minimum: u64,
         others: Valuation,
     ) -> Result<u64, Refused> {
+        let r = self.reserve;
         let Valuation { debt, collateral } = self.valuation(r, mode)?.plus(others);
-        let free = collateral.saturating_sub(debt).min(1_000_000_000_000_000) * 100 / self.price;
+        let available = collateral.saturating_sub(debt).min(1_000_000_000_000_000) * 100;
+        let free = convert(available, self.scale, self.account.price, false)?;
+        let minimum = self.minimum()?;
         let side = match op {
             Outflow::Borrow => r.borrow,
             Outflow::Withdraw => r.supply,
         };
         // The second health check skips this supply's weight, retaining
         // every debt, including the active token's own borrow.
-        let budget = match (op, mode.collateral_weight(self.ltv)) {
+        let budget = match (op, mode.collateral_weight(self.account.ltv)) {
             (Outflow::Borrow, _) => Some(free),
             (Outflow::Withdraw, Some(weight)) if debt > others.collateral => {
                 Some(convert(free, SCALE, weight, false)?)
@@ -375,18 +410,103 @@ impl SingleTokenAccount {
         };
         let mut amount = match budget {
             Some(wei) => side.wei(side.shares(wei, false)?, false)?,
-            None => side.wei(self.supply.shares, true)?,
+            None => side.wei(self.account.supply.shares, true)?,
         }
         .min(r.cash);
-        if self.check_utilization {
+        if self.account.check_utilization {
             amount = amount.min(r.available(op, mode.utilization_limit())?);
         }
         match op {
-            Outflow::Borrow => side.limit_increase(amount, self.borrow, minimum),
-            Outflow::Withdraw => side.limit_decrease(amount, self.supply, minimum),
+            Outflow::Borrow => side.limit_increase(amount, self.account.borrow, minimum),
+            Outflow::Withdraw => side.limit_decrease(amount, self.account.supply, minimum),
         }
     }
 
+    /// Settle against the other positions, each supplied exactly once.
+    /// Only the active reserve and selected leg can change.
+    pub fn settle_same_time(
+        self,
+        others: impl IntoIterator<Item = Self>,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        supplied: Option<u64>,
+    ) -> Result<Option<Change>, SettlementError> {
+        if supplied == Some(0) {
+            return Ok(None);
+        }
+        // Round each position before adding. Defer any valuation error
+        // until the path actually requires a health check.
+        let fixed = others
+            .into_iter()
+            .try_fold(Valuation::default(), |sum, token| {
+                token.valuation(token.reserve, mode).map(|v| sum.plus(v))
+            });
+        try_bole_amount(
+            supplied,
+            || self.maximum(op, mode, fixed?).map_err(Into::into),
+            |amount| self.attempt(op, mode, amount, fixed),
+            |_| true,
+        )
+    }
+
+    fn attempt(
+        mut self,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        mut amount: u64,
+        others: Result<Valuation, Refused>,
+    ) -> Result<Option<Change>, SettlementError> {
+        if amount == 0 {
+            return Ok(None);
+        }
+        let mut r = *self.reserve;
+        let equity = r.equity()?;
+        let before = r.balance();
+        let (operation, leg) = match op {
+            Outflow::Borrow => (BoleOperation::Borrow, &mut self.account.borrow),
+            Outflow::Withdraw => (BoleOperation::Withdraw, &mut self.account.supply),
+        };
+        let old = leg.shares;
+        r = r.apply_capped(operation, false, &mut amount, &mut leg.shares, || {})?;
+        if amount == 0 {
+            return Ok(None);
+        }
+        let remaining = match op {
+            Outflow::Borrow => {
+                leg.carried = leg.carried.saturating_add(amount);
+                r.borrow.wei(leg.shares, true)?
+            }
+            Outflow::Withdraw => {
+                leg.carried = convert(leg.carried, leg.shares, old, false)?;
+                r.supply.wei(leg.shares, false)?
+            }
+        };
+        let leg = *leg;
+        if self.account.check_utilization && !mode.accepts_utilization(r.utilization()?) {
+            return Err(SettlementError::Utilization);
+        }
+        if op == Outflow::Borrow || self.account.ltv.is_some() {
+            let Valuation { debt, collateral } = self.valuation(&r, mode)?.plus(others?);
+            if debt > collateral {
+                return Err(SettlementError::Unhealthy);
+            }
+        }
+        if remaining != 0 && remaining < self.minimum()? {
+            return Err(SettlementError::BelowMinimum);
+        }
+        if r.equity()? < equity {
+            return Err(SettlementError::Rejected);
+        }
+        r.finish_same_time(before, amount)?;
+        Ok(Some(Change {
+            moved: amount,
+            reserve: r,
+            leg,
+        }))
+    }
+}
+
+impl SingleTokenAccount {
     /// Maximum borrow or withdrawal, including the trial update and
     /// revaluation. The reserve timestamp must equal the simulation time.
     pub fn quote_same_time(
@@ -426,26 +546,17 @@ impl SingleTokenAccount {
         mode: BoleSimulationMode,
         supplied: Option<u64>,
     ) -> Result<Option<Change>, SettlementError> {
-        if supplied == Some(0) {
-            return Ok(None);
-        }
-        let minimum = convert(100_000_000, 1, self.price, true)?;
-        // Round each position before adding. Defer any valuation error
-        // until the path actually requires a health check.
-        let fixed = others
-            .iter()
-            .try_fold(Valuation::default(), |sum, (token, pool)| {
-                token.valuation(pool, mode).map(|v| sum.plus(v))
-            });
-        try_bole_amount(
-            supplied,
-            || {
-                self.maximum(reserve, op, mode, minimum, fixed?)
-                    .map_err(Into::into)
-            },
-            |amount| self.attempt(*reserve, op, mode, minimum, amount, fixed),
-            |_| true,
-        )
+        let active = TokenPosition {
+            account: self,
+            reserve,
+            scale: 1,
+        };
+        let others = others.iter().map(|&(account, ref reserve)| TokenPosition {
+            account,
+            reserve,
+            scale: 1,
+        });
+        active.settle_same_time(others, op, mode, supplied)
     }
 
     /// Withdrawal and total available outflow at 0x55ded30. The two
@@ -487,62 +598,5 @@ impl SingleTokenAccount {
         }
         *reserve = change.reserve;
         change.moved
-    }
-
-    fn attempt(
-        mut self,
-        mut r: Reserve,
-        op: Outflow,
-        mode: BoleSimulationMode,
-        minimum: u64,
-        mut amount: u64,
-        others: Result<Valuation, Refused>,
-    ) -> Result<Option<Change>, SettlementError> {
-        if amount == 0 {
-            return Ok(None);
-        }
-        let equity = r.equity()?;
-        let before = r.balance();
-        let (operation, leg) = match op {
-            Outflow::Borrow => (BoleOperation::Borrow, &mut self.borrow),
-            Outflow::Withdraw => (BoleOperation::Withdraw, &mut self.supply),
-        };
-        let old = leg.shares;
-        r = r.apply_capped(operation, false, &mut amount, &mut leg.shares, || {})?;
-        if amount == 0 {
-            return Ok(None);
-        }
-        let remaining = match op {
-            Outflow::Borrow => {
-                leg.carried = leg.carried.saturating_add(amount);
-                r.borrow.wei(leg.shares, true)?
-            }
-            Outflow::Withdraw => {
-                leg.carried = convert(leg.carried, leg.shares, old, false)?;
-                r.supply.wei(leg.shares, false)?
-            }
-        };
-        let leg = *leg;
-        if self.check_utilization && !mode.accepts_utilization(r.utilization()?) {
-            return Err(SettlementError::Utilization);
-        }
-        if op == Outflow::Borrow || self.ltv.is_some() {
-            let Valuation { debt, collateral } = self.valuation(&r, mode)?.plus(others?);
-            if debt > collateral {
-                return Err(SettlementError::Unhealthy);
-            }
-        }
-        if remaining != 0 && remaining < minimum {
-            return Err(SettlementError::BelowMinimum);
-        }
-        if r.equity()? < equity {
-            return Err(SettlementError::Rejected);
-        }
-        r.finish_same_time(before, amount)?;
-        Ok(Some(Change {
-            moved: amount,
-            reserve: r,
-            leg,
-        }))
     }
 }

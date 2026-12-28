@@ -256,12 +256,24 @@ fn single_token_outflows_match_quotes_and_in_place_simulation() {
 
 #[test]
 fn portfolio_outflows_keep_debt_when_skipping_active_collateral() {
-    use l1_shared::bole_quote::{Outflow, SingleTokenAccount};
-    use l1_shared::state_guards::BoleSimulationMode;
-    const ONE: u64 = 100_000_000_000_000;
     let rows =
         include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/portfolio.txt");
     assert_eq!(rows.lines().count(), 477);
+    check_portfolios(rows, false);
+}
+
+#[test]
+fn mixed_decimals_in_health_and_minimum() {
+    let rows =
+        include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/decimals.txt");
+    assert_eq!(rows.lines().count(), 293);
+    check_portfolios(rows, true);
+}
+
+fn check_portfolios(rows: &str, scaled: bool) {
+    use l1_shared::bole_quote::{Outflow, SingleTokenAccount, TokenPosition};
+    use l1_shared::state_guards::BoleSimulationMode;
+    const ONE: u64 = 100_000_000_000_000;
     for row in rows.lines().skip(1) {
         let cols: Vec<_> = row.split_ascii_whitespace().collect();
         let op = match cols[0] {
@@ -318,12 +330,34 @@ fn portfolio_outflows_keep_debt_when_skipping_active_collateral() {
             })
             .collect();
         let (&(token, pool), others) = tokens.split_first().unwrap();
+        assert!(TokenPosition::new(token, &pool, 4, 3).is_none());
+        assert!(TokenPosition::new(token, &pool, 0, 20).is_none());
+        let positions: Vec<_> = tokens
+            .iter()
+            .zip(cols[3].split('/'))
+            .map(|(&(account, ref reserve), row)| {
+                let d: Vec<u8> = row.split(',').skip(5).map(|v| v.parse().unwrap()).collect();
+                let [sz, wei] = if scaled {
+                    d.try_into().unwrap()
+                } else {
+                    [0, 0]
+                };
+                TokenPosition::new(account, reserve, sz, wei).unwrap()
+            })
+            .collect();
         assert_eq!(cols.len(), 9);
         for (i, amount) in [None, Some(1), Some(100), Some(499), Some(500)]
             .into_iter()
             .enumerate()
         {
-            let result = token.settle_portfolio_same_time(&pool, others, op, mode, amount);
+            let result =
+                positions[0].settle_same_time(positions[1..].iter().copied(), op, mode, amount);
+            if !scaled {
+                assert_eq!(
+                    result,
+                    token.settle_portfolio_same_time(&pool, others, op, mode, amount)
+                );
+            }
             let actual = match result {
                 Err(error) => format!("R{}", error as u8),
                 Ok(None) => "N".to_owned(),

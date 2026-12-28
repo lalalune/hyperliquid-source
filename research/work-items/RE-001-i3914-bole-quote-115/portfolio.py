@@ -30,7 +30,7 @@ def build(cls, image, patch=None):
     return m
 
 
-def trial(m, data, amount=None):
+def trial(m, data, amount=None, decimals=None):
     op, mode, enabled, target, others = data
     ltv, debt, held, price, index = target
     case, m.mode, prepare = fixture(op, mode, enabled, ltv, debt, held, 350, 1000, 1800, index, price)
@@ -52,6 +52,10 @@ def trial(m, data, amount=None):
         mem.put_bytes(addr, struct.pack("<4Q", TOKEN+i, int(weight is not None), weight or 0, px))
         for k in (0, 32):
             mem.write(addr + 8 + 64 + 24 + k, 8, rate)
+    if decimals is not None:
+        require(len(decimals) == count, "metadata count")
+        for i, pair in enumerate(decimals):
+            mem.put_bytes(CLONE + 512 + (TOKEN+i)*344 + 0x48, bytes(pair))
     before = mem.bytes_at(STATE, CLONE - STATE)
     original = mem.bytes_at(POSITIONS, 40 * count)
     m.run(m.entry, {cpu.RDI: OUT, cpu.RSI: STATE, cpu.RDX: REQUEST})
@@ -103,19 +107,23 @@ def cases():
                                            (HALF, 0, held, 10_000_001, SCALE-1)]
 
 
-def replay(image):
+def replay(image, scaled=None):
     a, b, c = [build(cls, image) for cls in (Trace, Other, Settlement)]
-    rows = ["op mode utilization tokens(ltv,debt,supply,price,index) maximum 1 100 499 500"]
+    columns = "ltv,debt,supply,price,index" + (",sz,wei" if scaled is not None else "")
+    rows = [f"op mode utilization tokens({columns}) maximum 1 100 499 500"]
     stats = Counter()
-    for i, data in enumerate(cases()):
+    inputs = scaled if scaled is not None else ((data, None) for data in cases())
+    for i, (data, decimals) in enumerate(inputs):
         op, mode, enabled, target, others = data
-        left = trial(a, data)
-        right = trial(b, data)
+        left = trial(a, data, decimals=decimals)
+        right = trial(b, data, decimals=decimals)
         require(left == right, f"quote pair {i}")
-        results = [trial(c, data, amount)[0] for amount in (None, 1, 100, 499, 500)]
+        results = [trial(c, data, amount, decimals)[0] for amount in (None, 1, 100, 499, 500)]
         require(left[0] == ("R" if results[0].startswith("R") else results[0]), f"maximum {i}")
         stats.update(s.split(",")[0] for s in results)
-        tokens = "/".join(",".join(map(str, t)) for t in (target, *others))
+        values = (target, *others)
+        digits = decimals or [()] * len(values)
+        tokens = "/".join(",".join(map(str, (*t, *d))) for t, d in zip(values, digits, strict=True))
         rows.append(" ".join(map(str, (op, mode, enabled, tokens, *results))))
     print(len(rows)-1, "per quote caller", sum(stats.values()), "settlements", sorted(stats.items()))
     return "\n".join(rows) + "\n"

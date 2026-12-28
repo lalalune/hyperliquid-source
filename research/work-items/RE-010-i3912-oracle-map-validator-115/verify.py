@@ -24,6 +24,86 @@ HINTS = {
 }
 
 
+LOOKUP = 0x421a8b0
+JOINT = HERE / 'joint.json'
+LOOKUP_TARGETS = {
+    0x64df9f8: ('bcmp', None), 0x64df508: ('memcpy', None),
+    0x64df498: ('handle_error', 0x141e264), 0x64df480: ('_rjem_malloc', 0x6355830),
+    0x64df520: ('panic_const_add_overflow', 0x1681da0),
+    0x64df870: ('panic_const_mul_overflow', 0x1681dc0),
+}
+
+
+def lookup_record(node, name, obj, section, start, length):
+    entries = frames.relocations(obj, section, start, start+length)
+    points = []
+    for offset, kind, symbol, addend in entries:
+        if kind == 2:
+            _, sym, _ = obj.relocations(section)[start+offset]
+            data, at = obj.place((kind, sym, addend+4))
+            rel, string, extra = obj.relocations(data)[at]
+            require(rel == 1, 'PDI path pointer')
+            _, _, idx, base, _ = obj.syms[string]
+            size, line, col = struct.unpack_from('<QII', obj.section(data), at+8)
+            filename = obj.section(idx)[base+extra:base+extra+size].decode()
+            points.append([offset, filename, line, col])
+    frame = unwind.cause(obj.frame(section, start), node.unwind.frame(LOOKUP))
+    return dict(fields=entries, locations=points,
+                frame=frames.record(obj, name, section, start, LOOKUP, 248, frame, HERE.name))
+
+
+def lookup_check(node, doc, record, report=False):
+    name, = [symbol for symbol, _, dest in doc['refers'] if dest == LOOKUP]
+    helper = doc['helpers'][name]
+    body = bytes.fromhex(helper['code'])
+    end = node.ends[LOOKUP]
+    target, edges = node.body(LOOKUP, end), node.operands(LOOKUP, end)
+    require(len(body) == len(target) == 284 and len(edges) == 9, 'lookup extent')
+    require(digest(body) == '62d56eaea55110666c76d2eb107f999ab847a8a60273b6640c1d625aabf10a0a',
+            'RE-004-i3908-b2 unlinked lookup')
+    require([f[0] for f in record['fields']] == sorted(edges), 'lookup fields')
+    require(helper['fields'] == [[i, 4] for i in sorted(edges)], 'mask')
+    require(record['locations'] == [[i, 'l1/src/asset/pdi.rs', 32, 14] for i in (247, 260)], 'PDI')
+    frame = record['frame']
+    require(frame['start'] == LOOKUP and frame['symbol'] == name and frame['literal'] == 248,
+            'lookup frame identity')
+    require(frames.verdict(node, frame) == frame['result'] == 'equal', 'lookup frame')
+    syms = list(node.unwind._symtab('.dynsym', '.dynstr'))
+    sec = node.unwind.secs['.rela.dyn']
+    imports = {slot: syms[info >> 32][0] for slot, info, add in struct.iter_unpack(
+        '<QQq', node.data[sec['offset']:sec['offset']+sec['size']]) if (info & 0xffffffff) == 6 and not add}
+    placed = bytearray(body)
+    for at, kind, symbol, add in record['fields']:
+        use, dest = edges[at]
+        require(add == -4 and body[at:at+4] == bytes(4), 'lookup addend')
+        if at in (247, 260):
+            require(kind == 2 and use == 'lea' and dest == 0x6483fb0, 'overflow reference')
+            path = b'l1/src/asset/pdi.rs'
+            rel, pointer = node.dynamic[dest]
+            require(rel == 8 and node.body(pointer, pointer+len(path)) == path and
+                    node.body(dest+8, dest+24) == struct.pack('<QII', len(path), 32, 14), 'PDI location')
+        else:
+            role, va = LOOKUP_TARGETS[dest]
+            require(kind == 9 and use == 'indirect' and role in symbol, 'lookup callee')
+            if va is None:
+                require(imports[dest] == symbol == role, 'lookup import')
+            else:
+                require(node.dynamic[dest] == (8, va), 'lookup slot')
+        struct.pack_into('<i', placed, at, dest+add-LOOKUP-at)
+        if report:
+            print(f'lookup +{at} {dest:#x}', 'pdi.rs:32:14' if kind == 2 else role)
+    require(placed == target, 'lookup placement')
+    if report:
+        print('lookup fixed 248/248, placed 284/284, CIE/FDE/LSDA equal')
+
+
+def joint(baseline, update):
+    # Keep the original negative comparisons. The new compiler units changed
+    # two helpers and the names of local data symbols. The parent is unchanged.
+    return dict(baseline, refers=update['refers'], locations=update['locations'],
+                helpers={**baseline['helpers'], **update['helpers']})
+
+
 def locations(objects, names):
     found = {}
     for obj in objects:
@@ -72,13 +152,15 @@ def extract(node, folder):
         elif name in functions and name not in helpers:
             (o, k, start, n), = functions[name]
             code, masks = o.body(k, start, n)
+            if target == LOOKUP:
+                lookup = lookup_record(node, name, o, k, start, n)
             want = node.body(target, node.ends[target])
             helpers[name] = dict(code=code.hex(), fields=[list(row) for row in masks],
                                  equal=unwind.same_code(code, masks, want),
                                  unwind=unwind.cause(o.frame(k, start), node.unwind.frame(target)))
     return dict(target_sha256=unwind.SHA256, start=START, end=END, symbol=NAME, body_sha256=digest(body),
                 relocations=fields, refers=refs, locations=locations(objects, data),
-                helpers=helpers, frame=frame), body
+                helpers=helpers, frame=frame), body, lookup
 
 
 def replay(node, doc, body, report=False):
@@ -168,15 +250,31 @@ if __name__ == '__main__':
     require(digest(node.data) == unwind.SHA256, 'wrong node')
     print('Linux x86-64 node #115', unwind.SHA256, hex(START), hex(END))
     require(args.build or not args.write, 'need objects')
-    doc, body = extract(node, args.build) if args.build else (json.loads(DOC.read_bytes()), BODY.read_bytes())
-    placed = replay(node, doc, body, True)
+    baseline, body = json.loads(DOC.read_bytes()), BODY.read_bytes()
+    placed = replay(node, baseline, body)
+    require(placed == PLACED.read_bytes() and baseline['frame'] in frames.stored(), 'original evidence')
+    if args.build:
+        doc, compiled, lookup = extract(node, args.build)
+        changed = {k: v for k, v in doc['helpers'].items() if v != baseline['helpers'].get(k)}
+        update = dict(refers=doc['refers'], locations=doc['locations'], helpers=changed, lookup=lookup)
+        require(compiled == body and joint(baseline, update) == doc, 'parent comparison drift')
+    else:
+        update = json.loads(JOINT.read_bytes())
+        doc = joint(baseline, update)
+    require(replay(node, doc, body, True) == placed, 'joint placement')
+    lookup_check(node, doc, update['lookup'], True)
     if args.controls:
         controls(node, doc, body)
+        for i in range(9):
+            bad = deepcopy(update['lookup'])
+            bad['fields'][i][3] += 1
+            try:
+                lookup_check(node, doc, bad)
+            except ValueError:
+                continue
+            raise ValueError('undetected lookup relocation change')
+        print('9 changed lookup relocations rejected')
     if args.write:
-        DOC.write_text(json.dumps(doc, indent=1) + '\n')
-        BODY.write_bytes(body)
-        PLACED.write_bytes(placed)
+        JOINT.write_text(json.dumps(update, indent=1) + '\n')
     else:
-        require(doc == json.loads(DOC.read_bytes()) and body == BODY.read_bytes() and placed == PLACED.read_bytes(),
-                'build or placement drift')
-        require(doc['frame'] in frames.stored(), 'missing unwind record')
+        require(update == json.loads(JOINT.read_bytes()), 'different joint build')
