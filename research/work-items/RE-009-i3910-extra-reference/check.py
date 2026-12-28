@@ -328,8 +328,8 @@ def main(write):
     for name, text in [('comparison.json', json.dumps(report, sort_keys=True, indent=2) + '\n'),
                        ('placements.tsv', tsv), ('disassembly.tsv', instructions)]:
         if write:
-            (HERE / name).write_text(text)
-        same((HERE / name).read_text(), text)
+            (HERE / name).write_text(text, encoding="utf-8")
+        same((HERE / name).read_text(encoding="utf-8"), text)
     print('PASS')
 
 
