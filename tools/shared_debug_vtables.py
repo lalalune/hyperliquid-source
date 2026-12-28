@@ -438,7 +438,7 @@ def classify(data: bytes, text: dict, fdes: dict, rel: dict,
               0x2D: "rbp", 0x35: "rsi", 0x3D: "rdi"}
     lea_reg = regmap.get(modrm)
     if lea_reg and rex in (0x4C, 0x4D):
-        lea_reg = "r" + str(8 + int(lea_reg[1:])) if lea_reg[1:].isdigit() \
+        lea_reg = "r" + str(8 + int(lea_reg[1:])) if (lea_reg[1:].isascii() and lea_reg[1:].isdigit()) \
             else {"rax": "r8", "rcx": "r9", "rdx": "r10", "rbx": "r11",
                   "rbp": "r13", "rsi": "r14", "rdi": "r15"}[lea_reg]
     entry: dict = {"site": hx(site),
