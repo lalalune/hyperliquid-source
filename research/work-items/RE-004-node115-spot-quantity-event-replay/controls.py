@@ -76,14 +76,14 @@ def main():
         print(f"unmodified: exit {code}, passed {passed}, failed {failed}")
         for name, rel, old, new in CONTROLS:
             path = crate / rel
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             if text.count(old) != 1:
                 print(f"control {name}: pattern not found once in {rel}")
                 bad += 1
                 continue
-            path.write_text(text.replace(old, new))
+            path.write_text(text.replace(old, new), encoding="utf-8")
             code, passed, failed = run(crate, target)
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
             rejected = code != 0 and bool(failed)
             bad += not rejected
             print(f"control {name}: exit {code}, {'rejected' if rejected else 'NOT REJECTED'}, failed {failed}")
