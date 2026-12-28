@@ -6,7 +6,7 @@ import sys
 src = Path(sys.argv[1])
 p = src / "ser.rs"
 assert hashlib.sha256(p.read_bytes()).hexdigest() == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f"
-lines = p.read_text().splitlines(keepends=True)
+lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
 assert lines[618].strip() == "#[inline]"
 lines[618] = "    #[inline(never)]\n"
 for n in (134, 141, 1643, 1654, 189, 645, 668, 691, 717, 1874, 2027):
@@ -64,9 +64,9 @@ if sys.argv[2] == "ordinary":
 else:
     assert sys.argv[2] == "forced"
 s = "".join(lines)
-p.write_text(s)
+p.write_text(s, encoding="utf-8")
 err = src / "error.rs"
-lines = err.read_text().splitlines(keepends=True)
+lines = err.read_text(encoding="utf-8").splitlines(keepends=True)
 idx, = [i for i, line in enumerate(lines) if "fn syntax(" in line]
 lines.insert(idx, "    #[inline(never)]\n")
-err.write_text("".join(lines))
+err.write_text("".join(lines), encoding="utf-8")
