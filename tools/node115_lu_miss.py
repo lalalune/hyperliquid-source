@@ -28,6 +28,38 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -823,9 +855,9 @@ def _objdump_exhibit(name):
     subprocess objdump scrape, whose regex silently dropped lines
     that did not match and counted whatever survived."""
     _name, start, stop, strict_count = _excerpt(name)
-    lines = _decode_text(
+    lines = _splitlines_strict(_decode_text(
         _read_file(PACKET / (name + ".objdump.txt"), "objdump exhibit"),
-        "objdump exhibit").splitlines()
+        "objdump exhibit"))
     claimed = _hex_bytes(
         _read_file(PACKET / (name + ".hex"), "hex exhibit"),
         name + ".hex")
@@ -920,10 +952,10 @@ def check_excerpts(data=None):
         _require(raw == claimed,
                  "%s: binary bytes != %s.hex" % (name, name))
         lines, got_strict = objdump_lines(start, stop)
-        stored = _decode_text(
+        stored = _splitlines_strict(_decode_text(
             _read_file(PACKET / (name + ".objdump.txt"),
                        "objdump exhibit"),
-            "objdump exhibit").splitlines()
+            "objdump exhibit"))
         _require(lines == stored,
                  "%s: objdump lines != %s.objdump.txt" % (name, name))
         _require(got_strict == strict,
