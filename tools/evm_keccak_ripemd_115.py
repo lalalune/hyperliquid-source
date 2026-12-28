@@ -380,6 +380,62 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x52 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] == 0x22:
+        # AVX512F/VL VPMOVSQB
+        # (EVEX.128.F3.0F38 22 /r),
+        # the unmasked register-dest
+        # form only (pp=F3, m-mmmm=
+        # 0F38, EVEX.W=0, EVEX.vvvv=
+        # 1111 reserved, EVEX.U=1):
+        # source xmm (2 qword lanes)
+        # is ModRM reg (EVEX.R
+        # inverted; EVEX.R' must be 1
+        # so it stays in xmm0-15, the
+        # registers modelled here) and
+        # dest xmm is ModRM r/m with
+        # mod=3 (EVEX.B inverted;
+        # EVEX.X must be 1 so dest
+        # stays in xmm0-15); only the
+        # low 2 dest bytes are written
+        # (upper 14 zeroed).  Only
+        # this form is accepted: a
+        # memory dest (m16; native-
+        # valid but unmodelled here,
+        # rejected explicitly below),
+        # a writemask (aaa != 0, with
+        # or without z; no mask
+        # registers modelled), L'L !=
+        # 00 (ymm/zmm source forms,
+        # dest xmm m32/m64), EVEX.R'
+        # = 0 (source xmm16-31),
+        # EVEX.X = 0 (dest xmm16-31),
+        # z with aaa=0, EVEX.b,
+        # EVEX.W = 1, EVEX.vvvv !=
+        # 1111, EVEX.U = 0, EVEX.V' = 0,
+        # pp other than F3 (pp=66 with
+        # opcode 22 is VPMOVSXBQ, a
+        # different instruction),
+        # m-mmmm other than 0F38,
+        # another opcode (12 is
+        # VPMOVUSQB, 23 is VPMOVSDW
+        # and 32 is VPMOVQB, different
+        # instructions), and a legacy
+        # prefix or REX before the
+        # EVEX prefix are all rejected
+        # (native #UD for W=1, vvvv !=
+        # 1111, U=0, V'=0, pp=F2/none,
+        # m-mmmm 0F/0F3A, EVEX.b, z
+        # with aaa=0, L'L=11 and a
+        # legacy prefix or REX).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmovsqb memory dest at %#x" % va)
+        return finish("vpmovsqb", ("x", rm | vex_b), ("x", reg | vex_r), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1511,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovsqb":
+            # AVX512F/VL VPMOVSQB
+            # (EVEX.128.F3.0F38 22 /r),
+            # unmasked, register dest:
+            # dest xmm row.a gets each
+            # of the 2 signed qword
+            # lanes of source xmm row.b
+            # narrowed to a byte with
+            # saturation (clamp to
+            # [-128, 127]), packed into
+            # the low 2 dest bytes with
+            # the upper 14 dest bytes
+            # zeroed.  The source is
+            # read before dest is
+            # written, so dest may alias
+            # the source.  The memory-
+            # dest form (m16) executes
+            # natively but is unmodelled
+            # and rejected at decode, as
+            # are aaa != 0, L'L=01/10 and
+            # the xmm16-31 forms; W=1,
+            # vvvv != 1111, U=0, V'=0,
+            # EVEX.b, z with aaa=0,
+            # L'L=11, pp=F2/none, m-mmmm
+            # 0F/0F3A and a legacy prefix
+            # or REX are native #UD, and
+            # pp=66 / opcodes 12/23/32
+            # are different instructions.
+            src = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(2):
+                qword = src >> (64 * lane) & 0xFFFFFFFFFFFFFFFF
+                signed = qword - (1 << 64) if qword & (1 << 63) else qword
+                byte = max(-128, min(127, signed)) & 0xFF
+                result |= byte << (8 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
