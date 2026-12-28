@@ -108,6 +108,22 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list")
+    # The same node dict twice (or one heap string dict shared by
+    # two slots) is one allocation spelled twice: walking it
+    # would emit its string/node frees twice (double free).
+    # Distinct equal dicts are distinct allocations and stay legal.
+    seen_nodes, seen_strings = set(), set()
+    for node in nodes:
+        if type(node) is dict:
+            if id(node) in seen_nodes:
+                raise ValueError("duplicate node in teardown list")
+            seen_nodes.add(id(node))
+            for slot in ("a", "b"):
+                string = node.get(slot)
+                if type(string) is dict and string.get("inline") is False:
+                    if id(string) in seen_strings:
+                        raise ValueError("heap string shared by two slots")
+                    seen_strings.add(id(string))
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
