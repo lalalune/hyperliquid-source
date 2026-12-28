@@ -129,5 +129,7 @@ def resolve_and_store(host_width, out, value=None, first=b"",
         )
     if nbytes is None:
         return False, resolved
+    if type(out) is not bytearray or len(out) < 8:
+        raise ValueError("out must be a bytearray of at least 8 bytes")
     out[0:nbytes] = (resolved & MASK64).to_bytes(8, "little")[:nbytes]
     return True, resolved
