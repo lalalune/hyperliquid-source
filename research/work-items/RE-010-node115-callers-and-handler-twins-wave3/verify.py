@@ -186,8 +186,8 @@ def build_all():
     # 1. admission-locate-4553090
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         tp = Path(tmp)
-        adm = (PACKETS / "RE-010-node115-dispatch-admission/native.rs").read_text()
-        (tp / "native.rs").write_text(adm)
+        adm = (PACKETS / "RE-010-node115-dispatch-admission/native.rs").read_text(encoding="utf-8")
+        (tp / "native.rs").write_text(adm, encoding="utf-8")
         subprocess.run([
             "rustc", "+1.95.0", "--crate-type=lib", "--edition=2021", "--emit=obj",
             "-Copt-level=3", "-Coverflow-checks=yes", "-Cpanic=unwind", "-Awarnings",
@@ -222,10 +222,10 @@ def build_all():
         tp = Path(tmp)
         for fn in ("user.rs", "other.rs", "types.rs"):
             (tp / fn).write_bytes((w_dir / fn).read_bytes())
-        ms = (w_dir / "main.rs").read_text().replace("pub fn wrapped(", "fn wrapped(").replace(
+        ms = (w_dir / "main.rs").read_text(encoding="utf-8").replace("pub fn wrapped(", "fn wrapped(").replace(
             "    black_box(Exchange::wrapped as *const ());\n", ""
         )
-        (tp / "main.rs").write_text(ms)
+        (tp / "main.rs").write_text(ms, encoding="utf-8")
         subprocess.run([*w_args, "main.rs"], cwd=tmp, check=True)
         objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
         (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if f[0].startswith(wver.SYMBOL)]
@@ -236,7 +236,7 @@ def build_all():
         tp = Path(tmp)
         for fn in ("user.rs", "other.rs"):
             (tp / fn).write_bytes((w_dir / fn).read_bytes())
-        types_rec = (w_dir / "types.rs").read_text().replace(
+        types_rec = (w_dir / "types.rs").read_text(encoding="utf-8").replace(
             "    pub _d: [u8; 0x968 - 0x79],\n    pub usage: IndexMap<UsageKey, Usage, SipState>,",
             "    pub _d: [u8; 0x7c0 - 0x79],\n    pub recorder: [u8; 0xb70],\n    pub _d2: [u8; 0x968 - 0x7c0],\n    pub usage: IndexMap<UsageKey, Usage, SipState>,"
         ).replace(
@@ -268,7 +268,7 @@ def build_all():
         reply
     }"""
         )
-        main_rec = (w_dir / "main.rs").read_text().replace(
+        main_rec = (w_dir / "main.rs").read_text(encoding="utf-8").replace(
             'include!("types.rs");',
             'include!("types.rs");\n#[derive(Clone, Copy)] pub enum Ctx { Outer([u8; 32]), Nested, Inner([u8; 32]) }'
         ).replace(
@@ -302,15 +302,15 @@ def build_all():
             "assert!(offset_of!(Exchange, checks) == 0x40c0);",
             "assert!(offset_of!(Exchange, checks) == 0x40c0 + 0xb70);"
         )
-        (tp / "types.rs").write_text(types_rec)
-        (tp / "main.rs").write_text(main_rec)
+        (tp / "types.rs").write_text(types_rec, encoding="utf-8")
+        (tp / "main.rs").write_text(main_rec, encoding="utf-8")
         subprocess.run([*w_args, "main.rs"], cwd=tmp, check=True)
         objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
         (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if f[0].startswith(wver.SYMBOL)]
         built["recording-wrapped-caller-55f4760"] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
     # 5 & 6. timed & recording cvalidator [17]
-    stk_src = (PACKETS / "RE-008-node115-staking-identity-batch-8/probe.rs").read_text()
+    stk_src = (PACKETS / "RE-008-node115-staking-identity-batch-8/probe.rs").read_text(encoding="utf-8")
     stk_rec = stk_src.replace("c: [u8; 0xb19],", "c: [u8; 0xb19 + 0xb70],")
     for off_hex in ("0xb9a", "0xd88", "0x1060", "0x1090", "0x10e4"):
         stk_rec = stk_rec.replace(f"== {off_hex}", f"== {off_hex} + 0xb70")
@@ -327,7 +327,7 @@ def build_all():
     for key, src in [("timed-cvalidator-560fa10", stk_src), ("recording-cvalidator-560ff80", stk_rec)]:
         with tempfile.TemporaryDirectory(dir=work) as tmp:
             tp = Path(tmp)
-            (tp / "probe.rs").write_text(src)
+            (tp / "probe.rs").write_text(src, encoding="utf-8")
             subprocess.run([
                 "rustc", "+1.95.0", "--crate-type=cdylib", "--edition=2021", "--emit=obj", "--crate-name=probe",
                 "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=16", "-Clto=thin",
@@ -338,7 +338,7 @@ def build_all():
             built[key] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
     # 7 & 8. timed & recording usd_class_transfer [51]
-    usd_base = (PACKETS / "RE-010-node115-text-amount-handler/send.rs").read_text()
+    usd_base = (PACKETS / "RE-010-node115-text-amount-handler/send.rs").read_text(encoding="utf-8")
     for key, uoff in [("timed-usd-class-transfer-58c0ca0", 0x968), ("recording-usd-class-transfer-58c0f80", 0x968 + 0xb70)]:
         src = usd_base.replace(
             "#[derive(Clone, Copy, PartialEq, PartialOrd)]\n#[repr(u8)]\npub enum Class { A, B, C, D, E }\n#[repr(C)]\npub struct Account { head: [u64; 7], word: u32, class: Class }",
@@ -356,8 +356,8 @@ def build_all():
         )
         with tempfile.TemporaryDirectory(dir=work) as tmp:
             tp = Path(tmp)
-            (tp / "dfl.rs").write_text(DFL_RS)
-            (tp / "send.rs").write_text(src)
+            (tp / "dfl.rs").write_text(DFL_RS, encoding="utf-8")
+            (tp / "send.rs").write_text(src, encoding="utf-8")
             rlib = tp / "libdfl.rlib"
             subprocess.run([
                 "rustc", "+1.95.0", "--edition=2021", "--crate-type=rlib", "--crate-name=dfl",
@@ -435,17 +435,17 @@ def main():
             records=records,
         )
         if args.write:
-            (HERE / "rebuilt.hex").write_text(hex_text)
-            (HERE / "records.json").write_text(json.dumps(out, indent=2) + "\n")
+            (HERE / "rebuilt.hex").write_text(hex_text, encoding="utf-8")
+            (HERE / "records.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
         else:
-            require((HERE / "rebuilt.hex").read_text() == hex_text, "rebuilt.hex drift")
-            saved = json.loads((HERE / "records.json").read_text())
+            require((HERE / "rebuilt.hex").read_text(encoding="utf-8") == hex_text, "rebuilt.hex drift")
+            saved = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
             require(saved["rebuilt_sha256"] == out["rebuilt_sha256"], "records.json sha256 drift")
             require(len(saved["records"]) == len(records), "record count drift")
         print(f"REBUILD OK: {len(records)} FDEs, {len(blob)} B, {out['total_relocations']} explicit bound relocs, 0 non-reloc diffs")
     else:
-        saved = json.loads((HERE / "records.json").read_text())
-        blob = bytes.fromhex((HERE / "rebuilt.hex").read_text().strip())
+        saved = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+        blob = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding="utf-8").strip())
         require(d.digest(blob) == saved["rebuilt_sha256"], "rebuilt.hex sha256")
         require(len(saved["records"]) == len(SPECS), "spec count")
         for spec, rec in zip(SPECS, saved["records"], strict=True):
