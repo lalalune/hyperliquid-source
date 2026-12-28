@@ -16,6 +16,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -82,7 +101,7 @@ def parse_eh_frame(data):
     secs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        name, _typ, _fl, addr, offset, size = struct.unpack_from("<IIQQQQ", data, off)
+        name, _typ, _fl, addr, offset, size = _unpack_from_strict("<IIQQQQ", data, off)
         secs.append((name, addr, offset, size))
     shstr = secs[e_shstrndx]
 
@@ -129,10 +148,10 @@ def parse_eh_frame(data):
     cies = {}
     fdes = []
     while off < end:
-        ln = struct.unpack_from("<I", data, off)[0]
+        ln = _unpack_from_strict("<I", data, off)[0]
         if ln == 0 or ln == 0xFFFFFFFF:
             break
-        cid = struct.unpack_from("<I", data, off + 4)[0]
+        cid = _unpack_from_strict("<I", data, off + 4)[0]
         body = off + 8
         if cid == 0:
             ver = data[body]
@@ -153,8 +172,8 @@ def parse_eh_frame(data):
             cie_off = off + 4 - cid
             if cie_off in cies:
                 field_va = eh_addr + (body - eh_off)
-                init = struct.unpack_from("<i", data, body)[0] + field_va
-                rng = struct.unpack_from("<I", data, body + 4)[0]
+                init = _unpack_from_strict("<i", data, body)[0] + field_va
+                rng = _unpack_from_strict("<I", data, body + 4)[0]
                 fdes.append((init, init + rng))
         off += 4 + ln
     return fdes
@@ -166,7 +185,7 @@ def parse_rela(data):
     rel = {}
     total = rela_size // 24
     for i in range(total):
-        off, info, add = struct.unpack_from("<QQq", data, rela_off + i * 24)
+        off, info, add = _unpack_from_strict("<QQq", data, rela_off + i * 24)
         if (info & 0xFFFFFFFF) == 8:
             rel[off] = add
     return rel, total
@@ -336,7 +355,7 @@ def main():
     hits = {h: 0 for h in handlers}
     for i in range(text_size - 5):
         if data[text_off + i] == 0xE8:
-            rel32 = struct.unpack_from("<i", data, text_off + i + 1)[0]
+            rel32 = _unpack_from_strict("<i", data, text_off + i + 1)[0]
             tgt = text_va + i + 5 + rel32
             if tgt in hits:
                 hits[tgt] += 1
@@ -344,7 +363,7 @@ def main():
         ok(c == 0, "handler %#x has %d direct E8 entries" % (h, c))
 
     # .data file value for junk
-    v = struct.unpack_from("<Q", data, 0x64FFB60 - 0x3000)[0]
+    v = _unpack_from_strict("<Q", data, 0x64FFB60 - 0x3000)[0]
     ok(v == 0x0, "junk file value %#x" % v)
 
     # disjointness
