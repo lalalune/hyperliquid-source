@@ -127,15 +127,15 @@ def build(source,output,test=False):
 
 def main():
     ev=inspect()
-    if RECORD:(P/'evidence.json').write_text(json.dumps(ev,indent=2)+'\n')
-    else:require(ev==json.loads((P/'evidence.json').read_text()),'frozen evidence')
+    if RECORD:(P/'evidence.json').write_text(json.dumps(ev,indent=2)+'\n', encoding="utf-8")
+    else:require(ev==json.loads((P/'evidence.json').read_text(encoding="utf-8")),'frozen evidence')
     # Evidence fingerprint controls only: distinct from the behavioral mutants.
     body=b''.join(bytes.fromhex(x[1]) for x in ev['instructions'])
     for i in range(len(body)):
         bad=bytearray(body);bad[i]^=1;require(sha(bad)!=ev['body_sha256'],'corruption control')
     print('Static FDE/CFG/LSDA/call records passed; 716 byte-integrity controls')
     build(P/'map.rs',S/'tests',True);unit=run([str(S/'tests')]);print(unit.strip())
-    if RECORD:(P/'rust-tests.log').write_text(unit.strip()+'\n')
+    if RECORD:(P/'rust-tests.log').write_text(unit.strip()+'\n', encoding="utf-8")
     build(P/'map.rs',S/'candidate');cs=cases();stdin=''.join(' '.join(map(str,c))+'\n' for c in cs)
     want=[expected(c) for c in cs];got=run([str(S/'candidate')],input=stdin).splitlines()
     require(len(got)==len(want),'row count')
@@ -144,8 +144,8 @@ def main():
     if RECORD:
         for start in range(0,len(cs),200):
             lines=['input\texpected\tactual']+[f'{cs[i]}\t{want[i]}\t{got[i]}' for i in range(start,min(start+200,len(cs)))]
-            (P/f'comparison-{start//200:02}.tsv').write_text('\n'.join(lines)+'\n')
-    src=(P/'map.rs').read_text()
+            (P/f'comparison-{start//200:02}.tsv').write_text('\n'.join(lines)+'\n', encoding="utf-8")
+    src=(P/'map.rs').read_text(encoding="utf-8")
     mutations=[('mask-limit','mask > u64::MAX - 17','mask > u64::MAX - 16'),
       ('layout-round','& !15','& !7'),('layout-flags','if size < 16 { 4 }','if size < 16 { 0 }'),
       ('zero-layout','if size != 0','if true'),('sentinel','const NONE: u64 = 1 << 63','const NONE: u64 = (1 << 63) + 1'),
@@ -154,13 +154,13 @@ def main():
       ('value-ownership','value.live = false','value.live = true'),('drop-order','drop(value);\n        drop(key);','drop(key);\n        drop(value);')]
     logs=[]
     for name,old,new in mutations:
-        require(old in src,'mutant anchor');path=S/f'mutant_{name.replace("-","_")}.rs';path.write_text(src.replace(old,new))
+        require(old in src,'mutant anchor');path=S/f'mutant_{name.replace("-","_")}.rs';path.write_text(src.replace(old,new), encoding="utf-8")
         build(path,S/'mutant');bad=run([str(S/'mutant')],input=stdin).splitlines()
         mismatches=[i for i,(a,b) in enumerate(zip(want,bad)) if a!=b]
         require(mismatches,f'survived {name}')
         i=mismatches[0];logs.append({'mutant':name,'mismatches':len(mismatches),'first_input':cs[i],'expected':want[i],'actual':bad[i]})
     print(f'PASS {len(logs)} semantic source mutants rejected')
-    if RECORD:(P/'mutations.json').write_text(json.dumps(logs,indent=2)+'\n')
+    if RECORD:(P/'mutations.json').write_text(json.dumps(logs,indent=2)+'\n', encoding="utf-8")
     # Fresh native compilation comparison, with no operand masks or transplantation.
     with open(S/'candidate','rb') as stream:
         elf=ELFFile(stream);sym=next(s for s in elf.get_section_by_name('.symtab').iter_symbols() if s.name=='decode_map')
@@ -169,12 +169,12 @@ def main():
                 'raw_equal':body==compiled,'comparison':'complete extent; no masks; safe adapter ABI differs from native',
                 'compiler':run(['rustc','+1.95.0','--version']).strip(),'flags':['--edition=2024','-C','opt-level=2','--remap-path-prefix','<repository-root>=.']}
     print(json.dumps(comparison))
-    if RECORD:(P/'compiled-comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
-    else:require(comparison==json.loads((P/'compiled-comparison.json').read_text()),'fresh compiler/path drift')
+    if RECORD:(P/'compiled-comparison.json').write_text(json.dumps(comparison,indent=2)+'\n', encoding="utf-8")
+    else:require(comparison==json.loads((P/'compiled-comparison.json').read_text(encoding="utf-8")),'fresh compiler/path drift')
     # Python source/path independence check, not a Cargo or registry hash.
     require('/home/user/' not in src and str(R) not in src,'machine path in Rust')
     if not RECORD:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1);require(sha((P/name).read_bytes())==digest,'manifest '+name)
     print('PASS replay')
 if __name__=='__main__':main()
