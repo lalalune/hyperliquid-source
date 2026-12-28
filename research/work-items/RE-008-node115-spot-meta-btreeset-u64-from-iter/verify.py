@@ -188,7 +188,7 @@ def main():
     args = parser.parse_args()
     version = output("rustc", "+1.95.0", "-V").strip()
     require(version == "rustc 1.95.0 (59807616e 2026-04-14)", "compiler")
-    require("registry+" not in (HERE / "crate/Cargo.lock").read_text(), "registry dependency")
+    require("registry+" not in (HERE / "crate/Cargo.lock").read_text(encoding="utf-8"), "registry dependency")
     node = Elf(NODE)
     require(digest(node.data) == SHA, "wrong capture")
     print(HERE.name, SHA, version)
