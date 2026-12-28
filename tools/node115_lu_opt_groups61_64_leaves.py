@@ -26,6 +26,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -185,9 +204,9 @@ def main():
           == "f30f1efab802000000c3", "g63 stub bytes endbr64+mov $0x2+ret")
     # .data table reads (.data file offset = VA - 0x3000)
     def dq(va):
-        return struct.unpack_from("<Q", data, va - 0x3000)[0]
+        return _unpack_from_strict("<Q", data, va - 0x3000)[0]
     def du32(va):
-        return struct.unpack_from("<I", data, va - 0x3000)[0]
+        return _unpack_from_strict("<I", data, va - 0x3000)[0]
     check([dq(0x64ffca0 + 8 * i) for i in range(4)] == [0, 0, 0x1ffffffff, 0],
           "g62 table first 4 qwords")
     check(du32(0x64ffb58) == 1, "g64 file-initial index u32 == 1")
