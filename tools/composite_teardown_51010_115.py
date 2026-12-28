@@ -181,6 +181,7 @@ class CompositeObject:
         self.ptr_begin = ptr_begin
         self.ptr_end = ptr_end
         self.ptr_cap_size = ptr_cap_size
+        self.torn_down = False
 
 
 def teardown_composite(obj):
@@ -218,6 +219,17 @@ def teardown_composite(obj):
     ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
     ptr_cap_size = (_qword("ptr_cap_size", _field(obj, "ptr_cap_size", "object"))
                     if ptr_begin is not None else None)
+    # Member/second/buffer/ptr state stays in place after the
+    # phases, so without a lifecycle marker a second call
+    # re-destroyed and re-deleted all of it. Mark only after
+    # validation, so a refused object can be corrected/retry.
+    state = object.__getattribute__(obj, "__dict__")
+    torn_down = state.get("torn_down", False)
+    if type(torn_down) is not bool:
+        raise ValueError("torn_down must be a bool")
+    if torn_down:
+        raise ValueError("composite object is already torn down")
+    obj.torn_down = True
     events = []
     # Phase 1: member.
     if member is not None:
