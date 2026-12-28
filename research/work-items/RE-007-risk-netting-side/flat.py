@@ -21,8 +21,8 @@ END = 0x1ae
 def source(root):
     src = reader.source(root)
     math = root / "math.rs"
-    helpers = math.read_text().split("#[inline(always)]\nfn allocate")[0]
-    math.write_text(helpers + (P/"share.rs").read_text() + (HERE/"close.rs").read_text())
+    helpers = math.read_text(encoding="utf-8").split("#[inline(always)]\nfn allocate")[0]
+    math.write_text(helpers + (P/"share.rs").read_text(encoding="utf-8") + (HERE/"close.rs").read_text(encoding="utf-8"), encoding="utf-8")
     return src
 
 
@@ -133,8 +133,8 @@ def main():
         zero(code, raw)
         prefix(data, code, refs, raw, t)
         src = source(root/"probe")
-        src.write_text(src.read_text().replace("unsafe { out(k, loc) }", 'panic!("unexpected alert")') +
-                       "\nfn main() { math::check_zero(); }\n")
+        src.write_text(src.read_text(encoding="utf-8").replace("unsafe { out(k, loc) }", 'panic!("unexpected alert")') +
+                       "\nfn main() { math::check_zero(); }\n", encoding="utf-8")
         probe = root/"test"
         command = RUST[:2] + RUST[3:-2] + ["--cfg", "zero_probe"]
         print(*command, "side.rs <locked dependencies> -o <tmp>/test")
@@ -144,7 +144,7 @@ def main():
     transcript = StringIO()
     with redirect_stdout(transcript):
         path.main(source)
-    need(transcript.getvalue() == (P/"path.log").read_text(), "composed rules")
+    need(transcript.getvalue() == (P/"path.log").read_text(encoding="utf-8"), "composed rules")
     print("path.log reproduced", elf.sha(transcript.getvalue().encode()))
 
 
