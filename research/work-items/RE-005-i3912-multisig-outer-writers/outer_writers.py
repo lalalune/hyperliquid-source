@@ -249,8 +249,8 @@ if __name__ == '__main__':
     files.update({'comparison.json': render(report), 'placed.hex': encoded.hex()+'\n'})
     for filename, text in files.items():
         if args.write:
-            (HERE/filename).write_text(text)
-        need((HERE/filename).read_text() == text, 'drift in '+filename)
+            (HERE/filename).write_text(text, encoding="utf-8")
+        need((HERE/filename).read_text(encoding="utf-8") == text, 'drift in '+filename)
     print('node115', SHA)
     for kind, row in report['records'].items():
         print(kind, hex(row['start']), row['before']['raw_equal_bytes'], '->',
