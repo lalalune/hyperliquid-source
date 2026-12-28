@@ -17,7 +17,7 @@ def need(v,msg):
 def build(out,tests):
     s=out/'source';s.mkdir(parents=True)
     for n in ['probe.rs','Cargo.lock']:shutil.copyfile(P/n,s/n)
-    (s/'Cargo.toml').write_text((P/'Cargo.toml').read_text().replace('../../../src/',str(ROOT/'src')+'/'))
+    (s/'Cargo.toml').write_text((P/'Cargo.toml').read_text(encoding="utf-8").replace('../../../src/',str(ROOT/'src')+'/'), encoding="utf-8")
     env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_TARGET_DIR=str(out/'target'),RUSTFLAGS=f'-C save-temps --remap-path-prefix={ROOT}=/repo --remap-path-prefix={out}=/probe')
     for k in list(env):
         if k.startswith('CARGO_PROFILE_'):del env[k]
@@ -47,7 +47,7 @@ def build(out,tests):
     need(len(found)==1,'one complete byte sequence helper')
     raw,rr,name=found[0]
     proof=verify_link(out/'target/release',functions,name,raw,rr,archive(P)['source'])
-    (out/'symbol-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
+    (out/'symbol-proof.json').write_text(json.dumps(proof,indent=2)+'\n', encoding="utf-8")
     (out/'visit-seq.bin').write_bytes(raw)
     return raw,rr,proof
 class Target:
@@ -82,7 +82,7 @@ def contracts(t,changes={}):
     return checks,bodies
 
 def main():
-    for path,sha in json.loads((P/'inputs.json').read_text()).items():need(digest((ROOT/path).read_bytes())==sha,'input hash: '+path)
+    for path,sha in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():need(digest((ROOT/path).read_bytes())==sha,'input hash: '+path)
     t=Target();checks,bodies=contracts(t)
     work=ROOT/'work/worker31-round8';work.mkdir(parents=True,exist_ok=True);out=Path(tempfile.mkdtemp(prefix='replay-',dir=work))
     a=build(out/'a',True);b=build(out/'b',False);need(a==b,'two fresh builds agree')
@@ -116,13 +116,13 @@ def main():
     # Every current name has been independently bound to its exact live symbol.
     # Check all remaining fields and the archived identifier spellings separately.
     saved=archive(P)
-    (out/'observations.json').write_text(encoded)
-    (out/'original.tsv').write_text(raw)
-    need((P/'observations.json').read_text()==json.dumps(saved,indent=2)+'\n','archived JSON')
+    (out/'observations.json').write_text(encoded, encoding="utf-8")
+    (out/'original.tsv').write_text(raw, encoding="utf-8")
+    need((P/'observations.json').read_text(encoding="utf-8")==json.dumps(saved,indent=2)+'\n','archived JSON')
     fresh=json.loads(encoded)
     spelling(fresh['source'].pop('relocations'),saved['source'].pop('relocations'))
     need(fresh==saved,'record replay outside relocation names')
-    need((P/'original.tsv').read_text()==raw,'raw instruction replay')
+    need((P/'original.tsv').read_text(encoding="utf-8")==raw,'raw instruction replay')
     print('PASS: both links, 15 fields, 4 wrong symbol spellings and 1 wrong sibling rejected per build')
     print(f'PASS: two fresh builds; 3 source tests (3082 cases); {rejected} structural corruption controls')
     print(f'Complete helper comparison: target {len(target)} bytes; source {len(source)} bytes; extent mismatch, no identity credit')
