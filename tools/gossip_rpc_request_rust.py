@@ -26,7 +26,8 @@ def main():
   'fast-invalid-consumes':('if slow { *input = &source[1..]; }','if slow || marker >= 253 { *input = &source[1..]; }'),
  }
  for label,(old,new) in mutations.items():
-  assert raw.count(old)==1
+  if not (raw.count(old)==1):
+      raise AssertionError
  calls=[]
  def run(args,name,input=None,ok=True):
   print('$ '+name,flush=True)
@@ -68,13 +69,15 @@ def main():
    mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual)) if e!=v]
    (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2)+'\n').encode())
    raise AssertionError('frozen corpus mismatch')
-  assert run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output
+  if not (run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output):
+      raise AssertionError
   test=folder/'tests.exe'
   run([a.rustc,C/'lib.rs','--test',*flags,*link,*ext,'-o',test],f'test-build-opt{opt}')
   run([test,'--test-threads=1'],f'unit-tests-opt{opt}')
   repeatdir=folder/'repeat';repeatdir.mkdir();repeat=repeatdir/'libnode115_gossip_rpc_request.rlib'
   run([a.rustc,C/'lib.rs','--crate-name','node115_gossip_rpc_request','--crate-type=rlib',*flags,*ext,'-o',repeat],f'lib-repeat-opt{opt}')
-  assert lib.read_bytes()==repeat.read_bytes(),'nonreproducible library'
+  if not (lib.read_bytes()==repeat.read_bytes()):
+      raise AssertionError('nonreproducible library')
   results.append({'optLevel':opt,'caseCount':len(rows),'matching':True,'repeatEqual':True,'libraryRepeatBytesEqual':True,'unitTests':4,'outputSHA256':digest(output),'librarySHA256':digest(lib.read_bytes())})
  # Compile mutations only in ignored output storage. Never alter licensed input.
  mutants=[];folder=a.output/'opt0'
@@ -87,7 +90,8 @@ def main():
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_rpc_request='+str(lib),'-o',exe],'mutant-probe-'+label)
   actual=run([exe],'mutant-run-'+label,inputs).stdout.decode().splitlines();wanted=expected.decode().splitlines()
   differences=[i for i,(x,y) in enumerate(zip(actual,wanted)) if x!=y]
-  assert differences,label+' not killed'
+  if not (differences):
+      raise AssertionError(label+' not killed')
   i=differences[0];mutants.append({'mutation':label,'differingRows':len(differences),'firstInput':rows[i][:4],'expected':wanted[i],'mutated':actual[i]})
  # Native-byte controls are below authentication only for corruption testing.
  # No modified image is executed, emulated, or admitted by production validation.
@@ -97,14 +101,16 @@ def main():
   try: oracle.analyze(changed)
   except ValueError: rejected=True
   else: rejected=False
-  assert rejected
+  if not (rejected):
+      raise AssertionError
   params=oracle.parameters(changed);baseparams=oracle.parameters(target)
   witnesses=[]
   for mode,count,limit,source in oracle.cases():
    x=oracle.relation(source,mode==1,count,limit,baseparams);y=oracle.relation(source,mode==1,count,limit,params)
    if x!=y:
     witnesses.append({'mode':mode,'charged':count,'limit':limit,'inputHex':source.hex(),'original':x,'corrupted':y});break
-  assert witnesses
+  if not (witnesses):
+      raise AssertionError
   controls.append({'label':label,'imageVA':hex(va),'productionAuthenticationRejected':rejected,'witness':witnesses[0]})
  linux=[]
  if 'x86_64-unknown-linux-gnu' in run([a.rustc,'--print','target-list'],'target-list').stdout.decode():
