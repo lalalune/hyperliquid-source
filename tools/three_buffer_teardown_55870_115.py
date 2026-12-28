@@ -53,7 +53,11 @@ def teardown(buf_a, buf_b, buf_c, ref48):
         begin = _pointer("buffer %s begin" % name, begin)
         if begin == 0:
             continue
-        end = _pointer("buffer %s end" % name, end)
+        # None is the documented null spelling for end too:
+        # it reads as the null qword, so the unchecked size
+        # subtraction wraps exactly as end=0 does.
+        end = 0 if end is None else _pointer(
+            "buffer %s end" % name, end)
         buffers.append((name, begin, end))
     frees = [("sized_delete", name, begin, (end - begin) & MASK64)
              for name, begin, end in buffers]
