@@ -139,7 +139,7 @@ def build() -> None:
                        jump_table=jump_table(e, va, ops[JT_FIELD]), data=data_refs),
                code_fn=dict(symbol=cname, size=cn, hex=e.read(cva, cn).hex()))
     (HERE / "ours.bin").write_bytes(code)
-    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     print("build: fn", name, n, "B sha256", sha(code), "relocations", len(relocs))
 
 
@@ -212,7 +212,7 @@ def analyze() -> dict:
     node = Elf(data)
     require(fde_end(data, FN_VA) == FN_END, "FDE extent changed")
     code = node.read(FN_VA, FN_END - FN_VA)
-    meta = json.loads((HERE / "ours.json").read_text())
+    meta = json.loads((HERE / "ours.json").read_text(encoding="utf-8"))
     ours = (HERE / "ours.bin").read_bytes()
     require(sha(ours) == meta["fn"]["sha256"] and len(ours) == len(code), "ours.bin does not match ours.json or node size")
     relocs = meta["fn"]["relocations"]
@@ -222,7 +222,7 @@ def analyze() -> dict:
     cmp = byte_progress.compare(ours, code, relocs)
     require(cmp["relocation_qualified"], "non-relocation bytes differ: %s" % cmp["non_relocation_difference_offsets"])
     reg = [w for w in byte_progress.load_registry(ROOT)["windows"] if w.get("target") == "node115"]
-    force_text = (ROOT / FORCE_RECORDS).read_text()
+    force_text = (ROOT / FORCE_RECORDS).read_text(encoding="utf-8")
     rows = [check_operand(node, data, meta, reg, force_text, o) for o in external]
     twins = []
     for tva in TWINS:
@@ -254,10 +254,10 @@ def main() -> None:
     rec = analyze()
     text = json.dumps(rec, indent=1) + chr(10)
     if "--check" in sys.argv:
-        require((HERE / "records.json").read_text() == text, "records.json drift")
+        require((HERE / "records.json").read_text(encoding="utf-8") == text, "records.json drift")
         print("check: records.json reproduces")
     else:
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
     f = rec["function"]
     print("fn %s..%s %d B relocation_fields=%d raw_equal_bytes=%d relocation_qualified=%s internal_branches=%d" % (
         f["start"], f["end"], f["size"], f["relocation_fields"], f["raw_equal_bytes"], f["relocation_qualified"], f["internal_branches"]))
