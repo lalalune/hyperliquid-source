@@ -34,6 +34,25 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, frame, read_va, relative_relocations, rip_target
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -140,7 +159,7 @@ def rip_loads(data, fdes, start, target):
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
         va = base + i
-        if i + 7 <= len(code) and va + 7 + struct.unpack_from('<i', code, i + 3)[0] == target:
+        if i + 7 <= len(code) and va + 7 + _unpack_from_strict('<i', code, i + 3)[0] == target:
             try:
                 if frame(fdes, va) == start:
                     hits.append(va)
