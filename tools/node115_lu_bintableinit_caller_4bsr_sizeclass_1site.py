@@ -777,7 +777,7 @@ def main(argv=()):
     check("site post-call restore r10d",
           "mov" in by_addr[0x6364012] and "0xc(%rsp),%r10d" in by_addr[0x6364012])
     check("site rejoin jmp 0x6363da2",
-          "jmp" in by_addr[0x6364017] and "6363da2" in by_addr[0x6364017])
+          "jmp" in by_addr[0x6364017] and (re.search(r"(?<![A-Za-z0-9_])6363da2(?![0-9a-fA-F])", by_addr[0x6364017]) is not None))
 
     jmps = []
     for l in lines:
@@ -795,18 +795,18 @@ def main(argv=()):
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x6363D87])
     check("canary check sub fs",
-          "sub" in by_addr[0x6363ED7] and "%fs:0x28" in by_addr[0x6363ED7])
+          "sub" in by_addr[0x6363ED7] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x6363ED7]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x6363EE0 and t == 0x636426B for a, t in jmps))
 
     check("walk lea 0x1b0",
           "lea" in by_addr[0x6363D59] and "0x1b0(%rdi)" in by_addr[0x6363D59])
     check("size table 0x6727a00 read",
-          "6727a00" in by_addr[0x6363E13])
+          (re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", by_addr[0x6363E13]) is not None))
     check("threshold table 0x67277c0 read",
-          "67277c0" in by_addr[0x6363E07])
+          (re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", by_addr[0x6363E07]) is not None))
     check("node-resolution table 0x65096c0",
-          "65096c0" in by_addr[0x6363E96])
+          (re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", by_addr[0x6363E96]) is not None))
     check("no 0x6511780 table read",
           not any("6511780" in l for l in lines))
     check("helper call 0x635f340",
@@ -830,7 +830,7 @@ def main(argv=()):
     check("move-to-front block",
           "mov" in by_addr[0x636417F] and "%r8d,%r9d" in by_addr[0x636417F])
     check("lu-miss lea 0x6511a00",
-          "lea" in by_addr[0x636424F] and "6511a00" in by_addr[0x636424F])
+          "lea" in by_addr[0x636424F] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x636424F]) is not None))
     check("lu-miss rdi context r13",
           "mov" in by_addr[0x6364256] and "%r13,%rdi" in by_addr[0x6364256])
     check("lu-miss stack arg r10d",
