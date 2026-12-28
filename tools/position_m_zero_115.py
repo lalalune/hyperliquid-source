@@ -25,6 +25,17 @@ addresses, jump-table entries, branch and call targets, relocation values
 and strings. The captured binary is not executed. objdump and readelf are
 not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -237,7 +248,7 @@ def slots(data):
     call = read_va(data, 0x17e4cdd, 6)
     if call[:2] != b'\xff\x15' or 0x17e4cdd + 6 + struct.unpack('<i', call[2:])[0] != INT_SLOT:
         raise ValueError('named read does not call slot 0x64e25d8')
-    return {hex(k): hex(v) for k, v in want.items()}
+    return strict_dict_comp(((hex(k)), (hex(v))) for k, v in (want.items()))
 
 
 def branch(data, site, op, length, jmp, error):
