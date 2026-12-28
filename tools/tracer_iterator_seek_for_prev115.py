@@ -580,7 +580,8 @@ def _gen_iterator_seek_for_prev(rng):
         tr = Tracer(FakeClock(clock), skip_flags=flags,
                     writer=FakeWriter())
         status = tr.iterator_seek_for_prev(cf_id, key, lower, upper)
-        assert status.ok() and not tr.writer.written
+        if not (status.ok() and not tr.writer.written):
+            raise AssertionError
         rows.append(("iterator_seek_for_prev",
                      f"{clock}|{flags}|0|{1 << 26}|0|0|{cf_id}|"
                      f"{key.hex()}|{lower.hex()}|{upper.hex()}",
@@ -597,7 +598,8 @@ def _gen_iterator_seek_for_prev(rng):
         tr = Tracer(FakeClock(clock), max_trace_file_size=max_size,
                     writer=FakeWriter(file_size=fsize))
         status = tr.iterator_seek_for_prev(cf_id, key, lower, upper)
-        assert status.ok() and not tr.writer.written
+        if not (status.ok() and not tr.writer.written):
+            raise AssertionError
         rows.append(("iterator_seek_for_prev",
                      f"{clock}|0|0|{max_size}|{fsize}|0|{cf_id}|"
                      f"{key.hex()}|{lower.hex()}|{upper.hex()}",
@@ -661,7 +663,8 @@ def _gen_iterator_seek_for_prev(rng):
                 upper = b""
         tr = Tracer(FakeClock(clock), writer=FakeWriter())
         status = tr.iterator_seek_for_prev(cf_id, key, lower, upper)
-        assert status.ok() and len(tr.writer.written) == 1
+        if not (status.ok() and len(tr.writer.written) == 1):
+            raise AssertionError
         rows.append(("iterator_seek_for_prev",
                      f"{clock}|0|0|{1 << 26}|0|0|{cf_id}|{key.hex()}|"
                      f"{lower.hex()}|{upper.hex()}",
@@ -716,7 +719,8 @@ def generate_cases():
     rows += _gen_iterator_seek_for_prev(rng)
     rows += _gen_iterator_seek_for_prev_payload(rng)
     rows += _gen_encode_varint32(rng)
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
