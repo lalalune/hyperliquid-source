@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Replay a static node115 consensus timer f64-conversion evidence packet; never execute it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -30,7 +41,7 @@ def check_body(body):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     anchors = {
         0x4eca5dc: ('xor', 'r15d, r15d'),
         0x4eca5df: ('xorpd', 'xmm1, xmm1'),
@@ -92,7 +103,7 @@ def check_caller(body, read):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, CALLER_START))
     if sum(i.size for i in instructions) != CALLER_END - CALLER_START:
         raise ValueError('Incomplete caller decode')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     anchors = {
         0x2e1c73c: ('lea', 'rdi, [rsp + 0x368]'),
         0x2e1c744: ('movsd', 'xmm0, qword ptr [rip - 0x29c2d2c]'),
@@ -104,7 +115,7 @@ def check_caller(body, read):
     for pc, expected in anchors.items():
         if decoded.get(pc) != expected:
             raise ValueError(f'Caller instruction changed at {pc:#x}')
-    by_addr = {i.address: i for i in instructions}
+    by_addr = strict_dict_comp(((i.address), (i)) for i in (instructions))
     constants = []
     for lea_pc, mov_pc, call_pc, out_disp in (
             (0x2e1c73c, 0x2e1c744, 0x2e1c74c, 0x368),
@@ -175,7 +186,7 @@ def produce(data=None):
                      raw_pointer=raw_pointer, length=length, line=line,
                      column=column, relocation=relocation)]
 
-    by_addr = {i.address: i for i in caller_instructions}
+    by_addr = strict_dict_comp(((i.address), (i)) for i in (caller_instructions))
     lea = by_addr[CALLER_LOCATION_LEA]
     if (lea.mnemonic, lea.op_str) != ('lea', 'r8, [rip + 0x36349ca]'):
         raise ValueError('Caller Location instruction changed')
