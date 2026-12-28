@@ -42,14 +42,14 @@ def collect(work):
     require("host: x86_64-unknown-linux-gnu" in version and "59807616" in version, "compiler")
     print(version)
     out = {}
-    shared = SOURCE.read_text()
-    loop = shared[:shared.index("#[inline(never)]")] + (BASE / "group.rs").read_text()
+    shared = SOURCE.read_text(encoding="utf-8")
+    loop = shared[:shared.index("#[inline(never)]")] + (BASE / "group.rs").read_text(encoding="utf-8")
     loop += shared[shared.index("#[cfg(not(test))]\nfn main()"):]
     for small in (True, False):
         mode = "small" if small else "large"
         d = work / mode
         d.mkdir()
-        (d / "groups.rs").write_text(shared)
+        (d / "groups.rs").write_text(shared, encoding="utf-8")
         (d / "twins.rs").write_bytes((HERE / "twins.rs").read_bytes())
         cfg = ["--cfg=small_payload"] if small else []
         subprocess.run([*RUST, "--test", "-O", *cfg, "twins.rs"], cwd=d, check=True)
@@ -59,23 +59,23 @@ def collect(work):
         if small:
             bad = work / "control"
             bad.mkdir()
-            (bad / "groups.rs").write_text(shared)
+            (bad / "groups.rs").write_text(shared, encoding="utf-8")
             (bad / "twins.rs").write_bytes((HERE / "twins.rs").read_bytes())
             out["pair-moved"] = build(bad, "twins", [*cfg, "--cfg=tag_first", "-Clto=thin",
                                                       "-Ccodegen-units=16", "-Cllvm-args=-threads=2"],
                                       {"first", "second", "group"})
-        (d / "groups.rs").write_text(loop)
+        (d / "groups.rs").write_text(loop, encoding="utf-8")
         (d / "fixed.rs").write_bytes((BASE / "fixed.rs").read_bytes())
         tuning = cfg or ["-Cllvm-args=-inline-threshold=50"]
         out["loop-" + mode] = build(d, "fixed", [*tuning, "-Ccodegen-units=1", "--crate-type=lib"], {"wide"})
     d = work / "other"
     d.mkdir()
-    (d / "groups.rs").write_text(shared.replace("#[inline(never)]", ""))
+    (d / "groups.rs").write_text(shared.replace("#[inline(never)]", ""), encoding="utf-8")
     (d / "entry.rs").write_bytes((PACKETS / (ABCI+"record-projection/record.rs")).read_bytes())
     out["project"] = build(d, "entry", ["--cfg=small_payload", "-Ccodegen-units=8", "-Clto=thin",
                                          "-Cllvm-args=-threads=2"], {"project"})
-    stream = (PACKETS / (ABCI+"stream-visitor/stream.rs")).read_text()
-    (d / "fixed.rs").write_text(stream.replace("../RE-002-node115-elf-root-groups/groups.rs", str(SOURCE)))
+    stream = (PACKETS / (ABCI+"stream-visitor/stream.rs")).read_text(encoding="utf-8")
+    (d / "fixed.rs").write_text(stream.replace("../RE-002-node115-elf-root-groups/groups.rs", str(SOURCE)), encoding="utf-8")
     out["stream"] = build(d, "fixed", ["-Ccodegen-units=3", "-Clto=thin", "-Cllvm-args=-threads=2",
                                         "--crate-name=fixed"], {"stream"})
     return encode(out)
