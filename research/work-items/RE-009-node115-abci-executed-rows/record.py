@@ -115,7 +115,7 @@ def audit(out, write):
     print("node #115", sha(target.data))
     plt, glob, found = imports(target), base.globs(target), base.callers(target)
     taken = set(target.relative.values())
-    owned = {int(f["start"], 16) for f in json.loads(CLOSURE.read_text())["abci_src_fdes"]} | set(ABCI_CALLERS)
+    owned = {int(f["start"], 16) for f in json.loads(CLOSURE.read_text(encoding="utf-8"))["abci_src_fdes"]} | set(ABCI_CALLERS)
     _, entries = base.elf_index.unwind_index(target.data)
     bodies = {}
     for e in entries:
@@ -183,11 +183,11 @@ def controls(out, target):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir()
         for name in ("types.rs", "rows.rs", "inline.rs"):
-            text = (PROBE / name).read_text().replace("../../../../src", str(ROOT / "src"))
+            text = (PROBE / name).read_text(encoding="utf-8").replace("../../../../src", str(ROOT / "src"))
             if name == file:
                 require(old in text, label)
                 text = text.replace(old, new)
-            (folder / name).write_text(text.replace("align_of::<Slot>() == 16", "true"))
+            (folder / name).write_text(text.replace("align_of::<Slot>() == 16", "true"), encoding="utf-8")
         base.build(folder / "rows.rs", folder / "rows", THIN)
         token = ROLES[role][1].replace("$u20$2$u5d$", "$u20$3$u5d$") if "map value" in label else ROLES[role][1]
         native = target.body(start)
