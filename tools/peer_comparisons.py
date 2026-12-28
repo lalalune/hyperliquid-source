@@ -161,6 +161,7 @@ def validate_overlap(data):
                     "overlap packet %s net_new range is empty"
                     % work_item)
         total_bytes = registered = registered_bytes = 0
+        packet_intervals = []
         for row in packet_rows:
             if type(row) is not dict:
                 raise ValueError(
@@ -197,6 +198,11 @@ def validate_overlap(data):
             if exact:
                 registered += 1
                 registered_bytes += size
+            if any(start < other_end and other_start < end
+                   for other_start, other_end in packet_intervals):
+                raise ValueError(
+                    "overlap packet %s rows overlap" % work_item)
+            packet_intervals.append((start, end))
             rows.append((work_item, start, end, exact))
         # A recorded summary that disagrees with its own rows would move
         # the corroboration counts without any row changing.
