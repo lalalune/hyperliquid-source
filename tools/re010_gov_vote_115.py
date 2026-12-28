@@ -468,7 +468,7 @@ def hexbytes(data):
 
 def tsv(rows):
     stream = io.StringIO(newline='')
-    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerows(rows)
     return stream.getvalue().encode('utf-8')
 
