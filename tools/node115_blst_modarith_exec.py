@@ -5,6 +5,17 @@ The target is never run.  Instruction bytes of each function are read from the E
 .text section, decoded by the small interpreter below and executed on a private
 byte-array memory.  Every result is compared with an independent big-integer model.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -67,7 +78,7 @@ class Image:
         require(len(text) == 1, 'need one .text')
         self.text = text[0]
         _, fdes = eh_frame_records(self.data, secs)
-        self.fde = {f['start']: f['end'] for f in fdes}
+        self.fde = strict_dict_comp(((f['start']), (f['end'])) for f in (fdes))
 
     def byte(self, va):
         _require_fields(self, "data", "text")
