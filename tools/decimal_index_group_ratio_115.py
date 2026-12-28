@@ -53,7 +53,10 @@ def _exact_int(name, value):
 
 def to_i32(value):
     """Wrap an integer to signed 32-bit, as the binary's movslq does."""
-    value = _exact_int("value", value) & 0xFFFFFFFF
+    value = _exact_int("value", value)
+    if not -(1 << 31) <= value < (1 << 32):
+        raise ValueError("value must be a signed 32-bit field value")
+    value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
