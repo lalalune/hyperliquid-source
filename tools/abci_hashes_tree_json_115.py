@@ -30,6 +30,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -186,26 +211,26 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'field_writer': {
-            'fn': hex(FIELD),
+            'fn': _hex_strict(FIELD),
             'shape': '[","] "\\"" key "\\"" ":" value; comma skipped while state byte +0x1 == 1',
-            'node_tail_jump': hex(0x506d5a9) + ' -> ' + hex(NODE),
-            'leaf': hex(0x506d5de) + ' -> ' + hex(LEAF) + ' (value +0x1, 0x20 bytes, capacity 0x42)',
+            'node_tail_jump': hex(0x506d5a9) + ' -> ' + _hex_strict(NODE),
+            'leaf': hex(0x506d5de) + ' -> ' + _hex_strict(LEAF) + ' (value +0x1, 0x20 bytes, capacity 0x42)',
         },
         'node_writer': {
-            'fn': hex(NODE),
-            'direct_calls_in_fn': sorted(hex(v) for v in node_calls if NODE <= v < node_end),
+            'fn': _hex_strict(NODE),
+            'direct_calls_in_fn': sorted(_hex_strict(v) for v in node_calls if NODE <= v < node_end),
             'element_stride': '0x30 (rbp*3 << 4)',
             'shape': '"[" ( "[" index "," child "]" ) *("," ...) "]"; empty Vec -> "[]"',
             'child': 'tag byte elem+0x8 == 1 -> recurse on elem+0x10; else leaf bytes elem+0x9',
-            'index': 'elem+0x0 unsigned decimal via ' + hex(UINT),
+            'index': 'elem+0x0 unsigned decimal via ' + _hex_strict(UINT),
         },
         'leaf_writer': {
-            'fn': hex(LEAF),
+            'fn': _hex_strict(LEAF),
             'direct_calls': len(leaf_calls),
-            'shape': '"\\"0x" + 64 lowercase hex + "\\"" (hex slot ' + hex(HEX_SLOT) + ', trim 0)',
-            'zero_length': 'writes literal "0x" at ' + hex(EMPTY_HEX),
+            'shape': '"\\"0x" + 64 lowercase hex + "\\"" (hex slot ' + _hex_strict(HEX_SLOT) + ', trim 0)',
+            'zero_length': 'writes literal "0x" at ' + _hex_strict(EMPTY_HEX),
         },
-        'uint_writer': {'fn': hex(UINT), 'buffer': 20, 'digit_pairs': hex(DIGITS)},
+        'uint_writer': {'fn': _hex_strict(UINT), 'buffer': 20, 'digit_pairs': _hex_strict(DIGITS)},
         'whitespace': 'none written between tokens',
         'derived_example': {
             'children': [[i, b.hex()] for i, b in EXAMPLE],
