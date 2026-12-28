@@ -295,7 +295,19 @@ def toolchain():
     return [line for line in text.splitlines() if line.split(':')[0] in ('release', 'commit-hash', 'LLVM version')]
 
 
+EXPECTED_README_MD_SHA256 = 'bdc022c5ce2ed7b16841797c5f7aca0761a88974808d146d12372ead6e118a47'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--objects', help='build.sh output directory to extract and compare')
     parser.add_argument('--write', action='store_true', help='regenerate rebuilt.bin and records.json')
