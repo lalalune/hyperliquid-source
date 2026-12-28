@@ -158,7 +158,9 @@ def run_getter(outer, slot_offset, out):
             # longer list the caller did not spell.
             if type(out) is not list or len(out) != 1:
                 raise ValueError("out must be an exact one-element list")
-            out[0] = result & MASK64 if type(result) is int else result
+            if type(result) is int and (result < 0 or result > MASK64):
+                raise ValueError("handler result outside u64 range")
+            out[0] = result if type(result) is int else result
             return 1
         prev = slot_id
         node = node["next"]
