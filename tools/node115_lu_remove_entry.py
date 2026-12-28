@@ -63,6 +63,17 @@ Usage: python3 tools/node115_lu_remove_entry.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -102,8 +113,7 @@ RELA_OFF = 0x6BE8
 RELA_SIZE = 0x163CC8
 EXPECT_RELA = 60723
 EXCERPTS = [('re_entry', 0x63D8630, 0x63D8658, 13), ('re_queue', 0x63D8658, 0x63D8691, 18), ('re_200', 0x63D8698, 0x63D86A0, 2), ('re_size', 0x63D86A0, 0x63D8709, 26), ('re_tail', 0x63D8709, 0x63D8746, 18), ('re_anchor', 0x63D8750, 0x63D876D, 10)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63D8630, '4156'), (0x63D8642, 'c6461200'), (0x63D864B, '483bb780100000'), (0x63D8698, '483d00020000'), (0x63D8770, '41bc700c000041bdc700000041bec7000000eb82'), (0x63D8784, '4c899f80100000e9c8feffff')]
 PADDING = [(0x63D8622, 14)]
 EXHIBIT_CALLS = dict(CALLS)
@@ -777,8 +787,7 @@ def _validate_tables():
     for (a0, a1), (b0, _b1) in zip(spans, spans[1:]):
         if a1 > b0:
             raise ValueError("exhibits overlap")
-    if EXHIBITS != {name: (start, stop, stop - start, strict)
-                    for name, start, stop, strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 6 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
