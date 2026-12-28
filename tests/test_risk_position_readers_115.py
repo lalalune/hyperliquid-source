@@ -58,6 +58,8 @@ class Risk115Test(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-position-readers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-position-readers/README.md', 'research/work-items/RE-007-node115-risk-position-readers/bodies.bin', 'research/work-items/RE-007-node115-risk-position-readers/comparison.txt', 'research/work-items/RE-007-node115-risk-position-readers/packet.json', 'research/work-items/RE-007-node115-risk-position-readers/records.json', 'research/work-items/RE-007-node115-risk-position-readers/register.py', 'research/work-items/RE-007-node115-risk-position-readers/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-position-readers/verify.py', 'src/node115-risk-position-readers/Cargo.lock', 'src/node115-risk-position-readers/Cargo.toml', 'src/node115-risk-position-readers/README.md', 'src/node115-risk-position-readers/main.rs', 'src/node115-risk-position-readers/opaque/Cargo.toml', 'src/node115-risk-position-readers/opaque/lib.rs', 'tests/test_risk_position_readers_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
