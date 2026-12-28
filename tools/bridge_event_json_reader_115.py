@@ -386,6 +386,11 @@ def esc(b):
 def tsv(header, rows):
     if type(header) not in (list, tuple) or type(rows) is not list:
         raise ValueError('tsv requires exact list/tuple header and list rows')
+    for cell in list(header) + [c for r in rows for c in r]:
+        if any(ch in str(cell) for ch in "\t\r\n"):
+            # A delimiter-bearing cell round-trips as extra
+            # columns/rows, a different table than written.
+            raise ValueError('tsv cell contains a delimiter')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
