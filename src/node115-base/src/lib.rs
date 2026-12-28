@@ -6,6 +6,7 @@
 //! `l1_map`, `lock_id`, `log_settings`, and `runtime_utils` modules.
 
 pub mod accumulator;
+pub mod address_lookup;
 pub mod address_text;
 #[cfg(all(feature = "global-allocator", target_os = "linux"))]
 mod allocator;

@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,040 of 6,056 | 9,479 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,042 of 6,058 | 9,480 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -122,6 +122,11 @@ The [critical-message counter](research/work-items/RE-002-i11364-unwind-sweep-fo
 matches all 1,377 code bytes after placement and its full unwind record.
 Changing rustc-hash from 2.1.0 to 2.1.1 changes a single byte in this
 function, the rotation count from 20 to 26.
+
+The [address lookup](research/work-items/RE-001-i3906-address-lookup/)
+accepts a readable override even when empty. Without one, it saves an
+IPv4 address when at least two of three replies agree. Otherwise it
+reads the last known address. The full caller still differs from #115.
 
 [Three MessagePack readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-map-visitors/)
 match all 3,986 bytes after placement and all three unwind records.
