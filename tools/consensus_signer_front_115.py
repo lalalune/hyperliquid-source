@@ -2094,6 +2094,7 @@ def spec_ring(c, flaws=()):
 
 def error_out(out, rec, niche):
     out[0:8] = struct.pack("<Q", niche)
+    if len(rec) != 72: raise ValueError('strict-slice-assign: value must be exactly 72 bytes')
     out[8:8 + 0x48] = rec
 
 
@@ -2286,7 +2287,9 @@ def block_bytes(block, addr, seed):
     struct.pack_into("<Q", raw, 0x60, rx)
     struct.pack_into("<Q", raw, 0x58, ry)
     struct.pack_into("<Q", raw, 0xE8, rz)
+    if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     raw[0x11C:0x130] = addr
+    if len(block['sig']) != 65: raise ValueError('strict-slice-assign: value must be exactly 65 bytes')
     raw[0x130:0x130 + 0x41] = block["sig"]
     return bytes(raw[:BLOCK_SIZE])
 
@@ -2334,6 +2337,7 @@ def make_case(entry, index):
         struct.pack_into("<Q", raw, 0x30, v0)
         struct.pack_into("<Q", raw, 0x40, tv["round"])
         struct.pack_into("<QQQ", raw, 0x68, w68, w70, w78)
+        if len(c['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         raw[0x80:0x94] = c["addr"]
         raw[0x98:0x98 + 0x41 - 0x1B] = tv["sig"][:0x41 - 0x1B]
         if cap == MINW:
