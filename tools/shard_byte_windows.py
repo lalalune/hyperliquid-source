@@ -214,7 +214,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
     args = parser.parse_args()
     summary = shard_registry(args.root)
