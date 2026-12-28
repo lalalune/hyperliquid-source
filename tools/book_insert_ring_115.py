@@ -403,6 +403,15 @@ def decode(read, va):
         if byte == 0xFF and kind == 6 and rm[0] == "m":
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos + 1] == 0xfb):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vpsubq", ("x", reg), rm,
+                      w=32 if vex_l else 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1172,6 +1181,30 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vpsubq":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            result = 0
+            lane_mask = (1 << 64) - 1
+            for index in range(bits // 64):
+                shift = 64 * index
+                a = (src1 >> shift) & lane_mask
+                b = (src2 >> shift) & lane_mask
+                sa = a - (1 << 64) if a & (1 << 63) else a
+                sb = b - (1 << 64) if b & (1 << 63) else b
+                lane = a - b
+                result |= (lane & lane_mask) << shift
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
