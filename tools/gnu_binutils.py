@@ -13,6 +13,38 @@ import re
 import shutil
 import subprocess
 import unittest
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 
 # One validated identity reader for the whole family: the tool name, the
@@ -47,7 +79,7 @@ def validated_banner(name, text):
     # attesting a tool whose --version text never said so.
     if _validated_name(name) is None or type(text) is not str:
         return None
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in _splitlines_strict(text) if candidate.strip()]
     if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
         return None
     return lines[0]
@@ -83,7 +115,7 @@ def gnu_tool(name):
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
     text = (proc.stdout or "") + (proc.stderr or "")
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in _splitlines_strict(text) if candidate.strip()]
     line = lines[0] if lines else "(empty --version)"
     # The canonical banner of the named GNU program, read whole: not any
     # line mentioning "GNU" (LLVM's banner, a negation, or the sibling
