@@ -30,7 +30,7 @@ FLAGS = ['rustc', '+1.95.0', '--edition=2024', '-O', '-Coverflow-checks=yes', '-
 def build(units, reverse=False):
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         out = Path(tmp)
-        allocator, main, roots, mymap = [p.read_text() for p in INPUTS]
+        allocator, main, roots, mymap = [p.read_text(encoding="utf-8") for p in INPUTS]
         first = '    pub ring: VecDeque<RingEntry>,\n'
         second = '    pub priorities: L1Map<PriorityKey, usize>,\n'
         check(roots.count(first + second) == 1, 'field order')
@@ -39,7 +39,7 @@ def build(units, reverse=False):
         main = (allocator.split('#[allow(dead_code)]')[0] + main.split('#[global_allocator]')[0]
                 + '#[unsafe(no_mangle)] pub fn retain()' + main.split('fn main()')[1])
         for name, source in [('main', main), ('roots', roots), ('mymap', mymap)]:
-            (out / (name + '.rs')).write_text(source)
+            (out / (name + '.rs')).write_text(source, encoding="utf-8")
         flags = FLAGS + [f'-Ccodegen-units={units}']
         subprocess.run(flags + ['--crate-type=rlib', '--crate-name=foundation_map_replay', 'roots.rs'],
                        check=True, cwd=out)
@@ -321,7 +321,7 @@ def register():
     spec.loader.exec_module(reg)
     reg.PACKET, reg.PREFIX = REL, PREFIX
     compact = reg.dump
-    if (ROOT / 'research/byte-windows.json').read_text().startswith('{\n  "'):
+    if (ROOT / 'research/byte-windows.json').read_text(encoding="utf-8").startswith('{\n  "'):
         def dump(doc, newline, asc):
             if 'evidence_sha256' in doc:
                 return json.dumps(doc, indent=2, ensure_ascii=asc) + ('\n' if newline else '')
