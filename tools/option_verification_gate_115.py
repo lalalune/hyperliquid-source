@@ -170,8 +170,7 @@ def apply_outcome(verification, parse_ok, type_id, name):
     # stays unread when verification wraps to 4 or parsing worked.
     if _dword(type_id, "type_id") in (21, 22):
         return {"status_code": None, "message": None,
-                "parsed": False, "written": False,
-                "fallback_arm": "0x60bf1e0"}
+                "parsed": False, "written": False}
     if verification in (1, 2, 3):
         return {"status_code": STATUS_NOT_SUPPORTED,
                 "message": not_supported_message(name),
