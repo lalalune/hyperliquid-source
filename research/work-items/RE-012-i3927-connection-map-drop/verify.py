@@ -110,7 +110,7 @@ check(relative[slot] == 0x635de30, "allocator")
 def build(source,opt=3):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", f"-Copt-level={opt}", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
@@ -118,7 +118,7 @@ def build(source,opt=3):
         return extract(obj, "second|tree|Linear")
 
 
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 funcs = build(source)
 s,tree,linear = 0x2aa69c0,0x247b3b0,0x2501670
 body,r = funcs["second"]
