@@ -40,7 +40,19 @@ def check_manifest(packet):
         raise ValueError('manifest entry set incomplete')
 
 
+EXPECTED_README_MD_SHA256 = '30a879778e163d093e630271ac3c0783bceca424471d0f1f398f3ff83fcc6f94'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def verify(packet=bind.PACKET):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     packet = Path(packet)
     check_manifest(packet)
     with tempfile.TemporaryDirectory(prefix='node115-key56-') as tmp:
