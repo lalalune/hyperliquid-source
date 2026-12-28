@@ -26,8 +26,8 @@ def main(work):
     build = runpy.run_path(str(HERE / 'build.py'))['build']
     sys.path.insert(0, str(HERE))
     import verify_delay as v
-    recorded = (HERE / 'rebuilt.hex').read_text().strip()
-    pinned = (HERE / 'delay_report.rs').read_text()
+    recorded = (HERE / 'rebuilt.hex').read_text(encoding="utf-8").strip()
+    pinned = (HERE / 'delay_report.rs').read_text(encoding="utf-8")
     assert pinned.count(LINE) == 1
     for i, (name, line) in enumerate(VARIANTS.items()):
         out = work / ('variant%d' % i)
