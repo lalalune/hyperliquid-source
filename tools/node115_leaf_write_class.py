@@ -250,7 +250,7 @@ def main():
         if not line:
             continue
         digest, rel = line.split(None, 1)
-        rel = rel.lstrip("*")
+        rel = rel.removeprefix("*")
         if rel == "MANIFEST.sha256":
             continue
         full = os.path.normpath(os.path.join(PACKET, rel))
