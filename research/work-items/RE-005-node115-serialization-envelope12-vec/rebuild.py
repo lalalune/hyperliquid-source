@@ -39,7 +39,7 @@ def sha(b):
 
 def build(scalar='f64'):
     model = PRIOR / 'model.rs'
-    src = (PRIOR / 'probe.rs').read_text()
+    src = (PRIOR / 'probe.rs').read_text(encoding="utf-8")
     check(sha(model.read_bytes()) == '9b6eef75d1d8a1f47ef47e675e570a392b0bd40abed77dcd7c7d6bb15aa0974e'
           and sha(src.encode()) == 'c729f682ea344083359ee5cde43e19816628ce20675801779be855b5b5461fb5',
           'prior harness drift')
@@ -48,7 +48,7 @@ def build(scalar='f64'):
             'b.encode(e)?;', 'e.writer().write(&b.to_le_bytes())?;')
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         out = Path(tmp)
-        (out / 'probe.rs').write_text(src)
+        (out / 'probe.rs').write_text(src, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=yes']
         subprocess.run(flags + ['--crate-type=rlib', '--crate-name=writer_model', '-Cembed-bitcode=yes',
                                 model, '-o', 'libwriter_model.rlib'], check=True, cwd=out)
@@ -126,7 +126,7 @@ def validate(tgt, row, code, target, table):
 
 
 def report(tgt, row, code):
-    old = json.loads((PRIOR / 'observations.json').read_text())
+    old = json.loads((PRIOR / 'observations.json').read_text(encoding="utf-8"))
     check(old['target_sha256'] == SHA, 'prior digest')
     for addr, info in old['helpers'].items():
         a = int(addr, 16)
@@ -207,7 +207,7 @@ def main():
     print(rec['unwind'], flush=True)
     if args.controls:
         original = build(None)
-        check(original == bytes.fromhex((PRIOR/'compiled.hex').read_text()), 'prior negative drift')
+        check(original == bytes.fromhex((PRIOR/'compiled.hex').read_text(encoding="utf-8")), 'prior negative drift')
         integer = build('u64')
         print('array', len(original), 'u64', len(integer), 'f64', len(code), flush=True)
         check(len(integer) == len(original) == 881, 'negative extent')
@@ -226,9 +226,9 @@ def main():
                 raise ValueError(f'accepted mutation at {off}')
         print('two identical builds, 36 code and 12 jump-table mutations rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
