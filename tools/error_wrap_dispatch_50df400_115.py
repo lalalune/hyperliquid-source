@@ -190,6 +190,14 @@ def error_wrap(mem, out, value, env):
     # the LSDA landing pad at 0x50df49d covers only the wrap call at
     # 0x50df438 (0x5101070), not stack setup at 0x50df40a..0x50df433.
     # Refusing a malformed `out` must not spuriously invoke cleanup(value).
+    # The tag/payload words at value+0x00/+0x08/+0x10 are read
+    # after the wrap call: an out-of-memory value used to run
+    # wrap first and then raise on the tag read, with the
+    # landing pad's cleanup never invoked (wrap had not
+    # thrown). Refuse the range before any callee runs.
+    if value + 0x18 > len(mem):
+        raise ValueError("value record at %#x is outside memory"
+                         % value)
     descriptor = build_descriptor(out, value)
     try:
         result = wrap(DESCRIPTOR_ID, descriptor)
