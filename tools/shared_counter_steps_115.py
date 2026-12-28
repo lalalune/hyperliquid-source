@@ -41,6 +41,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, fixed, read_va, relative_relocations, rip_target, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-shared-counter-steps-115'
 
@@ -248,7 +273,7 @@ def bind(data, fdes):
             'slow': '0x4fcac10 (byte +0xb40 at 0x4fcac4d) -> 0x59ec200 (0x4fcae48) -> 0x56185e0 (0x59ec2a8) '
                     '-> wrapper A 0x5a04e40 (0x5618630); 0x56185e0 also called from 0x5443930 (0x54439ad)',
         },
-        'callers': {hex(t): [hex(s) for s in census[t]] for t in sorted(CHAINS)},
+        'callers': {_hex_strict(t): [_hex_strict(s) for s in census[t]] for t in sorted(CHAINS)},
         'gates_changed': False,
     }
 
