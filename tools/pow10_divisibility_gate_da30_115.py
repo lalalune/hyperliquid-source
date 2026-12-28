@@ -175,6 +175,11 @@ def pow10_divisibility_gate(out, value, index, context):
         # read a key that is not the documented field. Fields
         # on arms that never read them stay unread.
         state = context.__dict__
+        # A dict subclass installed as __dict__ can lie in __getitem__
+        # about the stored count/elements/bound after the exact-key
+        # scan, so only an exact dict spells the context state.
+        if type(state) is not dict:
+            raise ValueError('context state is not an exact dict')
         if not any(type(key) is str and key == name
                    for key in state):
             raise ValueError("context is missing field %r" % name)
