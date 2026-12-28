@@ -295,8 +295,8 @@ def assemble_artifacts(recs_by_start, bodies_by_start):
 
 def check_committed(target):
     rc_verify = load_ref_check_verify()
-    recs = json.loads(RECORDS_PATH.read_text())
-    comp = json.loads(COMPARISON_PATH.read_text())
+    recs = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
+    comp = json.loads(COMPARISON_PATH.read_text(encoding="utf-8"))
     blob = BODIES_PATH.read_bytes()
 
     require(comp["target"]["sha256"] == TARGET_SHA256, "target sha256 mismatch")
@@ -429,7 +429,7 @@ def write_manifest():
         rel = p.relative_to(HERE).as_posix()
         h = hashlib.sha256(p.read_bytes()).hexdigest()
         entries.append(f"{h}  {rel}")
-    MANIFEST_PATH.write_text("\n".join(entries) + "\n")
+    MANIFEST_PATH.write_text("\n".join(entries) + "\n", encoding="utf-8")
     print(f"Wrote MANIFEST.sha256 ({len(entries)} files)")
 
 
@@ -448,8 +448,8 @@ def main():
         lib = placer.library()
         recs, blob, comp = rebuild_all(target, lib, run_controls=True)
         BODIES_PATH.write_bytes(blob)
-        RECORDS_PATH.write_text(json.dumps(recs, indent=2) + "\n")
-        COMPARISON_PATH.write_text(json.dumps(comp, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(recs, indent=2) + "\n", encoding="utf-8")
+        COMPARISON_PATH.write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8")
         check_committed(target)
         run_mutation_controls(target, recs, blob, comp)
         with tempfile.TemporaryDirectory(prefix="hl115_wave2_tests_") as td:
