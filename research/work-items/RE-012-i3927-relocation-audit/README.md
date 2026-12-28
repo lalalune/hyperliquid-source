@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main 442ad716c2 plus the
-[thread closure comparisons](../RE-012-i3927-thread-closure-tables/README.md).
+Static analysis only. The snapshot uses main 0568940cea plus the
+[NV stream admission comparison](../RE-012-i3927-nv-stream-admission/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -69,21 +69,22 @@ cases but its table at 0x938ee8 already has a window. It adds no bytes here.
 
 [verify.py](verify.py) compares first-party runtime bodies using the
 [serialization audit](../RE-005-node115-serialization-relocation-audit/README.md)
-ELF and unwind reader. All 853 same-size bodies agree after placement
-(667,769 bytes). Of 16,441 fields, 15,235 have a type and 1,206 have only
-an offset. All 3,487 recorded addresses agree. The 103 tracked global symbols
+ELF and unwind reader. All 854 same-size bodies agree after placement
+(668,429 bytes). Of 16,458 fields, 15,252 have a type and 1,206 have only
+an offset. All 3,504 recorded addresses agree. The 106 tracked global symbols
 each resolve consistently. Placed operands may use #115 addresses. The audit
 does not establish independent linking, private symbol identity or unwind
 equivalence.
 
-| Destinations from these 853 bodies | Distinct | Registered | Uncovered |
+| Destinations from these 854 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 1,992 | 1,977 | 15 |
-| .data.rel.ro | 503 | 493 | 10 |
-| .rodata | 940 | 940 | 0 |
+| Functions including GOT references | 1,992 | 1,978 | 14 |
+| .data.rel.ro | 503 | 500 | 3 |
+| .rodata | 942 | 942 | 0 |
 | .data | 17 | 17 | 0 |
 
-The 15 function gaps span 64,903 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
+NV admission accounts for 17 fields and two reads of the new limit
+diagnostic at 0x93ba20. The 14 function gaps span 64,243 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
 uses a different population. A registered address alone cannot prove the
 identity of a callee or a whole data object. The [30 tables](../../data-windows/fp-node-runtime-switch-tables.json)
 reduced uncovered addresses from 97 to 67. The [next comparison](../RE-012-i3927-runtime-read-only/offline.log)
@@ -91,7 +92,12 @@ covers 28 further addresses. Ten more are [formatter tables](../RE-012-i3927-deb
 [Nine runtime objects](../RE-012-i3927-runtime-lazy-data/offline.log) account for another 12 addresses.
 [Four formatter addresses](../RE-012-i3927-formatter-boundaries/offline.log) are now covered.
 The [thread launch tables](../RE-012-i3927-thread-closure-tables/offline.log) cover three further addresses.
-[records.json](records.json) lists the 10 remaining gaps. The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
+[Two delayed channels and the disable task](../RE-012-i3927-scheduled-task-tables/offline.log) cover three more.
+[Four error tables](../RE-012-i3927-error-dispatch-tables/offline.log) account for five caller references.
+[records.json](records.json) lists three remaining addresses, 0x6400200, 0x64a2048
+and 0x64b7070. Their pointer slots alone cannot qualify as data windows.
+
+The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
 bytes against 2,727 and 2,722. The lock at 0x4fcb590 rebuilds to 2,261 against
 2,248. Another 32 counted functions lack a window. Identity remains open.
 

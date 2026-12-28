@@ -4,9 +4,10 @@
 //! 0x3c262a0 with record reader 0x31fe860. Order writer: 0x37b97a0, row 0x3be5030.
 //! See RE-010-i3912-signed-action-body-forms for the vectors.
 mod sorted;
+mod votes;
 
 use super::{
-    named::{rewrite, DecodedMultiSig, NamedAction},
+    named::{self, DecodedMultiSig, NamedAction, Reader},
     orders::{
         Builder, BuilderShare, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce,
         TriggerKind,
@@ -15,6 +16,25 @@ use super::{
 };
 use crate::Address;
 use std::borrow::Cow;
+
+// Both forms of a vote come from the same reader, including the child
+// of a MessagePack MultiSig. A second MultiSig is not permitted here.
+fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u8>> {
+    let mut r = Reader::body(bytes, None);
+    let (variant, fields) = r.header()?;
+    match variant.index {
+        20 if fields == 1 && r.mode == ContainerMode::Map => {
+            votes::read(bytes, &mut r)?.encode(mode).ok()
+        }
+        20 => None,
+        52 if allow_multi => {
+            let multi = DecodedMultiSig::decode(bytes)?;
+            let child = rewrite(multi.action, mode, false)?;
+            multi.wrapper(&child).encode().ok()
+        }
+        _ => named::rewrite(bytes, mode, DataMode::Binary, &mut [], false),
+    }
+}
 
 const MAX_PRIORITY: u32 = 100_000_000;
 
@@ -143,7 +163,7 @@ impl<'a> SignedBody<'a> {
             (2, record.record().ok()?)
         } else {
             let mode = ContainerMode::Array;
-            (0, rewrite(action, mode, DataMode::Binary, &mut [], false)?)
+            (0, rewrite(action, mode, false)?)
         };
         let mut out = vec![selector];
         out.extend(body);
@@ -157,7 +177,7 @@ impl<'a> SignedBody<'a> {
         match self {
             Self::MessagePack(bytes) => {
                 let map = ContainerMode::Map;
-                rewrite(bytes, map, DataMode::Binary, &mut [], true)
+                rewrite(bytes, map, true)
                     .filter(|b| within_limits(b))
                     .and_then(sorted::sorted)
             }

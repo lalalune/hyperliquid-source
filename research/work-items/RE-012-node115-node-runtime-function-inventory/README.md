@@ -34,15 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 856 | 675,466 | 853 (853 raw-equal), 667,769 B |
+| A registered | 857 | 676,126 | 854 (854 raw-equal), 668,429 B |
 | B own-location | 14 | 137,934 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **888** | **1,062,603** | **853** |
+| **Counted** | **889** | **1,063,263** | **854** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
+
+The [NV stream admission helper](../RE-012-i3927-nv-stream-admission/README.md)
+at 0x5a89540 adds one 660-byte function to A. Its caller uses a GOT slot.
+The [new checks](admission.log) leave 35 unmatched functions and all 15
+ownership disputes open.
 
 The [#3927 rerun](refresh-3927.log) on `f7ff93846f2` adds two registered
 windows at `0x4dfe550` (374 bytes) and `0x561b550` (767 bytes).

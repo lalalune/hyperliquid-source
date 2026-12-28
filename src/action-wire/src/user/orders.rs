@@ -84,8 +84,14 @@ impl<'a, T: Decode<'a>> Decode<'a> for Vec<T> {
     fn read(r: &mut Reader<'a>) -> Option<Self> {
         let mut items = Vec::new();
         // Do not preallocate from an untrusted array32 header.
-        for _ in 0..r.array_len()? {
-            items.push(T::read(r)?);
+        if r.vote_maps && T::PAIR && matches!(r.peek()?, 0x80..=0x8f | 0xde | 0xdf) {
+            for _ in 0..r.vote_map_len()? {
+                items.push(T::map_entry(r)?);
+            }
+        } else {
+            for _ in 0..r.array_len()? {
+                items.push(T::read(r)?);
+            }
         }
         Some(items)
     }

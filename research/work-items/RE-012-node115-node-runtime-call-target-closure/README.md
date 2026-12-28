@@ -10,6 +10,15 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## NV stream admission at 0x5a89540
+
+The [admission helper](../RE-012-i3927-nv-stream-admission/README.md) adds
+four direct calls to the inventory. Three go to 0x5a3cfc0 and one to
+0x5a41650. Both destinations were already registered. The [new comparison](admission.log)
+covers 8,522 sites in 889 counted functions. Ten of 2,363 distinct
+targets still lack windows. The poll calls admission indirectly through
+0x64ebfd0, so that edge appears in the relocation audit only.
+
 ## Shared message release at 0x230bc90
 
 The [376-byte message cleanup](../RE-012-i3927-shared-message-drop/README.md)
