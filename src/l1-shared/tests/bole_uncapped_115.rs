@@ -87,3 +87,51 @@ fn same_time_accounting() {
         }
     }
 }
+
+#[test]
+fn uncapped_maximum_checks_each_unweighted_position_value() {
+    use l1_shared::bole_quote::Refused;
+    const ONE: u64 = 100_000_000_000_000;
+    const LIMIT: u64 = u64::MAX / 100;
+    let reserve = Reserve {
+        cash: 1000,
+        realized_fees: 3,
+        pending_fees: 4,
+        borrow: Side {
+            total_shares: 100,
+            index: ONE,
+            cap: 3000,
+            user_cap: 1000,
+        },
+        supply: Side {
+            total_shares: LIMIT,
+            index: ONE,
+            cap: u64::MAX,
+            user_cap: u64::MAX,
+        },
+    };
+    for ltv in [None, Some(ONE / 2)] {
+        for debt in [false, true] {
+            for quantity in [LIMIT - 1, LIMIT, LIMIT + 1] {
+                let leg = |shares| Leg {
+                    carried: 109,
+                    shares,
+                };
+                let token = SingleTokenAccount {
+                    price: 100,
+                    ltv,
+                    check_utilization: false,
+                    borrow: leg(if debt { quantity } else { 100 }),
+                    supply: leg(if debt { 100 } else { quantity }),
+                };
+                let maximum = if debt { 100 } else { 1000 };
+                let expected = if quantity < LIMIT {
+                    Ok(maximum)
+                } else {
+                    Err(Refused)
+                };
+                assert_eq!(token.uncapped_maximum(&reserve, Withdraw, 100), expected);
+            }
+        }
+    }
+}

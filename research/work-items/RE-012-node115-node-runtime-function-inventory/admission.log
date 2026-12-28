@@ -1,0 +1,80 @@
+Linux x86-64 node #115, base 0568940cea plus #3927 NV stream admission. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 857,
+   "bytes": 676126,
+   "compared": 854,
+   "raw_equal": 854,
+   "compared_bytes": 668429
+  },
+  "B own-location": {
+   "functions": 14,
+   "bytes": 137934,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-majority": {
+   "functions": 14,
+   "bytes": 226391,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-upward": {
+   "functions": 3,
+   "bytes": 21102,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 1,
+   "bytes": 1710,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-node-runtime-callers": {
+   "functions": 2,
+   "bytes": 41567,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 889,
+  "bytes": 1063263,
+  "compared": 854,
+  "raw_equal": 854,
+  "normalized_only": 0,
+  "compared_bytes": 668429
+ }
+}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/verify.py
+{
+ "rows": 891,
+ "counted": {
+  "functions": 889,
+  "bytes": 1063263
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "own_type_serde_right_type_holds": true,
+  "own_type_serde_wrong_type_rejected": true,
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-function-inventory/checks.py
+closure FDEs 99 {'A': 66, 'B': 31, 'absent': 2}
+  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
+  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
+A windows whose owners.tsv proved owner is not node-runtime 15 1712
+  13 572 ('component:foundation', 'copy')
+  2 1140 ('sysroot:core', 'drop-slot')

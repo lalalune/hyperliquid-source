@@ -495,3 +495,69 @@ done
 deps=build/x86_64-unknown-linux-gnu/release/deps
 python3 -B "$q/dual.py" --deps "$d/flag/$deps" "$d/policy/$deps"
 ```
+
+## Portfolio outflows and the strict position limit
+
+RE-001 #3914, baseline 0568940ceac, same Linux x86-64 #115 digest.
+Do the other tokens cover the debt if the active supply loses its
+collateral weight? The one-token cases could only answer this when debt
+was zero. [The new replay](portfolio.py) supplies two or three sorted
+positions to both quote callers and the nested settlement. The 40-byte
+rows and their 184-byte keyed reserves have distinct tokens. All three
+bodies run in the offline interpreter with the existing allocator, copy
+and alert models. The clone size and free size must now be 80 or 120.
+The check covers the input, every untouched leg, the complete returned
+clone, and the returned reserve. The two standalone quotes must agree
+on the reserve and clone, quantities and alerts. The settlement comparison
+uses tag, movement, updated shares and carried amount, reserve total,
+cash and both fee words. Refusals retain the nested error byte.
+
+In 0x2bbd0b0, 0x2bbd5f6 adds debt before 0x2bbd604 compares the key
+with the optional exclusion. The branch at 0x2bbd616 skips the weight
+calculation. Other collateral is still counted. For a standard withdrawal
+of a position with 500 supply, 100 debt, both LTVs at 50% and both
+prices 5,000,000, the second holding changes the maximum as follows.
+
+| Other supply | Maximum | Explicit 500 |
+| ---: | ---: | --- |
+| 0 | 300 | unhealthy |
+| 199 | 480 | unhealthy |
+| 200 | 500 | accepted |
+
+At 199 the remaining active supply would be below 20, so the minimum
+binds. At 200 the entire debt is covered and the leg may close. Inverting
+the equality test at 0x2bbd60d, 0x549418d or 0x2bbc1ba turns the first
+row's computed withdrawal into a refusal.
+
+An additional boundary appeared with large unweighted balances. The
+conversion through 0x434f790 tests the high half and then compares the
+rounded quotient with 0x28f5c28f5c28f5c at 0x434f832..0x434f844. The
+low half must be strictly below u64::MAX / 100. This applies to plain
+supply even without LTV and before weighting. At half price (50 here),
+twice that limit minus one rounds to the limit for debt and one below
+for supply. Changing setb to setbe at 0x434f83f admits the equal supply
+in all three callers. The earlier single-token Rust returned a u64
+without this bound and skipped unweighted supply valuation.
+
+[Stored rows](portfolio.txt) have the active token first. Its index
+applies to the changed side only, the opposite index is 10^14. Other
+tokens use their recorded index on both sides. [Results](portfolio.log)
+cover 476 pairs of quotes and 2,380 nested settlements including four
+explicit amounts per input. There were 1,069 successes, 88 empty
+results, and 915 health, 175 generic and 133 minimum refusals.
+The Rust method settle_portfolio_same_time uses resolved token and
+reserve pairs, rounds each token separately and combines the selected
+weighted values with saturating addition. See also the
+[summary arithmetic](../RE-004-bole-summary-115/) and
+[class-zero cutoff](../RE-001-i3914-bole-retries-115/limit.log).
+No aggregate saturation occurs here. No claim covers mismatched
+decimals, other clocks, lookup failure, allocator failure, original
+source layout or complete instruction identity. No window or gate added.
+
+Replayed on Linux x86-64 with Python 3.14.10 and Rust 1.95.0.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py -k portfolio
+CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked \
+  --manifest-path src/l1-shared/Cargo.toml --target-dir "$(mktemp -d work/portfolio.XXXXXXXX)" -j3
+```

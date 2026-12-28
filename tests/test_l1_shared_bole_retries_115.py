@@ -23,3 +23,8 @@ class RetrySelection(unittest.TestCase):
     def test_uncapped_accrual(self):
         path = ROOT / "research/work-items/RE-001-i3914-bole-retries-115/accrual.py"
         subprocess.run([sys.executable, "-B", str(path)], check=True, cwd=ROOT)
+
+    def test_uncapped_position_cutoff(self):
+        packet = ROOT / "research/work-items/RE-001-i3914-bole-retries-115"
+        output = subprocess.check_output([sys.executable, "-B", str(packet / "limit.py")], cwd=ROOT)
+        self.assertEqual(output, (packet / "limit.log").read_bytes())

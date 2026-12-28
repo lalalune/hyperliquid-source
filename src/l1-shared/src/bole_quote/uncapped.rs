@@ -30,8 +30,8 @@ impl SingleTokenAccount {
                 // Even class zero first values both sides at 0x2bbc750.
                 let debt = reserve.borrow.wei(self.borrow.shares, true)?;
                 let held = reserve.supply.wei(self.supply.shares, false)?;
-                super::convert(debt, self.price, 100, true)?;
-                super::convert(held, self.price, 100, false)?;
+                super::position_value(debt, self.price, true)?;
+                super::position_value(held, self.price, false)?;
                 let available = reserve
                     .supply
                     .wei(self.supply.shares, true)?

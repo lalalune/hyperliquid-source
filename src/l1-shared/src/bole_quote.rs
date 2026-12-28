@@ -80,6 +80,12 @@ fn convert(value: u64, multiplier: u64, divisor: u64, up: bool) -> Result<u64, R
     u64::try_from(result).map_err(|_| Refused)
 }
 
+// 0x434f832..0x434f844. The comparison is strict and follows rounding.
+fn position_value(wei: u64, price: u64, round_up: bool) -> Result<u64, Refused> {
+    let value = convert(wei, price, 100, round_up)?;
+    (value < u64::MAX / 100).then_some(value).ok_or(Refused)
+}
+
 impl Side {
     fn shares(self, wei: u64, up: bool) -> Result<u64, Refused> {
         convert(wei, SCALE, self.index, up)
@@ -313,18 +319,35 @@ impl Reserve {
     }
 }
 
+#[derive(Clone, Copy, Default)]
+struct Valuation {
+    debt: u64,
+    collateral: u64,
+}
+
+impl Valuation {
+    fn plus(self, other: Self) -> Self {
+        Self {
+            debt: self.debt.saturating_add(other.debt),
+            collateral: self.collateral.saturating_add(other.collateral),
+        }
+    }
+}
+
 impl SingleTokenAccount {
     // The quote checks the selected margin threshold, so only that
     // weighted sum and the debt from 0x2bbd0b0 are needed here.
-    fn valuation(self, r: &Reserve, mode: BoleSimulationMode) -> Result<(u64, u64), Refused> {
+    fn valuation(self, r: &Reserve, mode: BoleSimulationMode) -> Result<Valuation, Refused> {
         let debt = r.borrow.wei(self.borrow.shares, true)?;
         let held = r.supply.wei(self.supply.shares, false)?;
+        // The summary values the unweighted supply even without an LTV.
+        position_value(held, self.price, false)?;
         let weight = mode.collateral_weight(self.ltv).unwrap_or(0);
         let weighted = convert(held, weight, SCALE, false)?;
-        Ok((
-            convert(debt, self.price, 100, true)?,
-            convert(weighted, self.price, 100, false)?,
-        ))
+        Ok(Valuation {
+            debt: position_value(debt, self.price, true)?,
+            collateral: position_value(weighted, self.price, false)?,
+        })
     }
 
     fn maximum(
@@ -333,17 +356,19 @@ impl SingleTokenAccount {
         op: Outflow,
         mode: BoleSimulationMode,
         minimum: u64,
+        others: Valuation,
     ) -> Result<u64, Refused> {
-        let (debt, collateral) = self.valuation(r, mode)?;
+        let Valuation { debt, collateral } = self.valuation(r, mode)?.plus(others);
         let free = collateral.saturating_sub(debt).min(1_000_000_000_000_000) * 100 / self.price;
         let side = match op {
             Outflow::Borrow => r.borrow,
             Outflow::Withdraw => r.supply,
         };
-        // With the only token excluded, the remaining collateral is zero.
+        // The second health check skips this supply's weight, retaining
+        // every debt, including the active token's own borrow.
         let budget = match (op, mode.collateral_weight(self.ltv)) {
             (Outflow::Borrow, _) => Some(free),
-            (Outflow::Withdraw, Some(weight)) if debt > 0 => {
+            (Outflow::Withdraw, Some(weight)) if debt > others.collateral => {
                 Some(convert(free, SCALE, weight, false)?)
             }
             _ => None,
@@ -385,14 +410,40 @@ impl SingleTokenAccount {
         supplied: Option<u64>,
     ) -> Result<Option<Change>, SettlementError> {
         let reserve = reserve.ok_or(SettlementError::Rejected)?;
+        self.settle_portfolio_same_time(reserve, &[], op, mode, supplied)
+    }
+
+    /// Outflow for the active token in a resolved portfolio. Pass every
+    /// other token once with its matching reserve. All tokens use equal
+    /// size and token decimals and the active clock is unchanged. Only
+    /// the active leg and reserve can change. The active token selects
+    /// the utilization check for this operation.
+    pub fn settle_portfolio_same_time(
+        self,
+        reserve: &Reserve,
+        others: &[(Self, Reserve)],
+        op: Outflow,
+        mode: BoleSimulationMode,
+        supplied: Option<u64>,
+    ) -> Result<Option<Change>, SettlementError> {
         if supplied == Some(0) {
             return Ok(None);
         }
         let minimum = convert(100_000_000, 1, self.price, true)?;
+        // Round each position before adding. Defer any valuation error
+        // until the path actually requires a health check.
+        let fixed = others
+            .iter()
+            .try_fold(Valuation::default(), |sum, (token, pool)| {
+                token.valuation(pool, mode).map(|v| sum.plus(v))
+            });
         try_bole_amount(
             supplied,
-            || self.maximum(reserve, op, mode, minimum).map_err(Into::into),
-            |amount| self.attempt(*reserve, op, mode, minimum, amount),
+            || {
+                self.maximum(reserve, op, mode, minimum, fixed?)
+                    .map_err(Into::into)
+            },
+            |amount| self.attempt(*reserve, op, mode, minimum, amount, fixed),
             |_| true,
         )
     }
@@ -445,6 +496,7 @@ impl SingleTokenAccount {
         mode: BoleSimulationMode,
         minimum: u64,
         mut amount: u64,
+        others: Result<Valuation, Refused>,
     ) -> Result<Option<Change>, SettlementError> {
         if amount == 0 {
             return Ok(None);
@@ -475,7 +527,7 @@ impl SingleTokenAccount {
             return Err(SettlementError::Utilization);
         }
         if op == Outflow::Borrow || self.ltv.is_some() {
-            let (debt, collateral) = self.valuation(&r, mode)?;
+            let Valuation { debt, collateral } = self.valuation(&r, mode)?.plus(others?);
             if debt > collateral {
                 return Err(SettlementError::Unhealthy);
             }

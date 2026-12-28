@@ -79,7 +79,7 @@ class ActionWireBinaryInventory(unittest.TestCase):
             '0x53c3830': '0x5397b50',
             '0x53c3c00': '0x538cd30',
         }
-        self.assertEqual([r['start'] for r in self.match], executors + list(validators))
+        self.assertEqual([r['start'] for r in self.match], executors + list(validators) + ['0x46c83b0'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
@@ -94,6 +94,10 @@ class ActionWireBinaryInventory(unittest.TestCase):
         for r in self.match:
             if r['start'] in executors:
                 self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
+            elif r['start'] == '0x46c83b0':
+                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '701', 'none'))
+                self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])
+                self.assertIn('TT', r['evidence'])
             else:
                 self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '963', 'none'))
                 self.assertIn('ww and xx', r['evidence'])
