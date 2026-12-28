@@ -77,11 +77,11 @@ def build(folder, mutant=False):
                    env=dict(os.environ, CARGO_PROFILE_RELEASE_LTO="thin", CARGO_TARGET_DIR=str(folder/"map")))
     deps = folder / "map/release/deps"
     lib, = deps.glob("libindexmap-*.rlib")
-    src = (HERE / "ext.rs").read_text()
+    src = (HERE / "ext.rs").read_text(encoding="utf-8")
     if mutant:
         require(src.count("class: Class::C0") == 1, "control anchor")
         src = src.replace("class: Class::C0", "class: Class::C2")
-    (folder / "ext.rs").write_text(src)
+    (folder / "ext.rs").write_text(src, encoding="utf-8")
     (folder / "dual.rs").write_bytes((HERE / "dual.rs").read_bytes())
     run(*RUST, *FLAGS, "--crate-type=rlib", "--crate-name=ext", "ext.rs")
     common = [*RUST, *FLAGS, "--extern", "ext=libext.rlib", "--crate-name=cg", "dual.rs",
@@ -93,7 +93,7 @@ def build(folder, mutant=False):
     run(*common, "--crate-type=bin", "--emit=obj", "-Csave-temps")
     run("ar", "x", "libext.rlib")
     objects = sorted(folder.glob("cg.cg.*.rcgu.o"))
-    script = (HERE / "layout.ld").read_text()
+    script = (HERE / "layout.ld").read_text(encoding="utf-8")
     frames = {}
     for path in [*objects, *folder.glob("ext.ext.*.rcgu.o")]:
         obj = unwind.Object(path.read_bytes())
@@ -111,8 +111,8 @@ def build(folder, mutant=False):
                 frames[name] = obj.frame(index, start)
     objects.sort(key=lambda p: p != gate_object)
     require(len(frames) == 6, "function count")
-    (folder / "probe.ld").write_text(script)
-    (folder / "local.ver").write_text("{ local: *; };\n")
+    (folder / "probe.ld").write_text(script, encoding="utf-8")
+    (folder / "local.ver").write_text("{ local: *; };\n", encoding="utf-8")
     run(LLD, "-flavor", "gnu", "--gc-sections", "--emit-relocs", "--no-relax",
         "-shared", "--version-script=local.ver", "-Bsymbolic", "-T", "probe.ld",
         *[p.name for p in objects], "libext.rlib", "-o", "probe")
@@ -271,8 +271,8 @@ def main():
     content = json.dumps(result, indent=2)+"\n"
     path = HERE/"records.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(content)
-    require(content == path.read_text(), "records")
+        path.write_text(content, encoding="utf-8")
+    require(content == path.read_text(encoding="utf-8"), "records")
     print("RE-010 #3924 node #115", SHA)
     for row in result["functions"]:
         print(hex(row["va"]), row["size"], "raw", row["raw"], "outside", row["outside"], row["unwind"])
