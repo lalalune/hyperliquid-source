@@ -248,7 +248,7 @@ def generate(binary, out):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--binary', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
