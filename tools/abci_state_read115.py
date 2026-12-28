@@ -1171,7 +1171,7 @@ def generate(data, out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--old-elf', type=Path, help='optional authenticated historical cross-check')
