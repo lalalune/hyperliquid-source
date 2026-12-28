@@ -20,6 +20,17 @@ per-address record (u64 total, i64 net, 12 aux bytes) and left the balance word 
 `model` is the reconstruction. A concrete x86-64 evaluator runs the real bytes of the body and of 0x421a3c0, 0x421a520,
 0x14ca350 and 0x45578e0; the other callees are recording contract stubs. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1563,9 +1574,9 @@ class Layout:
 
     def __init__(self, image):
         self.k = {n: struct.unpack("<d", image.read(a, 8))[0] for n, a in CONSTS.items()}
-        self.panic = {name: self.site_arg(image, va) for va, name in PANIC_SITES.items()}
-        self.ovf = {name: self.site_arg(image, va) for va, name in OVF_SITES.items()}
-        self.targets = {role: image.word(slot) for slot, role in SLOTS.items()}
+        self.panic = strict_dict_comp(((name), (self.site_arg(image, va))) for va, name in (PANIC_SITES.items()))
+        self.ovf = strict_dict_comp(((name), (self.site_arg(image, va))) for va, name in (OVF_SITES.items()))
+        self.targets = strict_dict_comp(((role), (image.word(slot))) for slot, role in (SLOTS.items()))
         self.ratio_const = self.site_arg(image, 0x44af272)
         fmt = decode(image.code(0x44af2d4, 16), 0x44af2d4)["imm"]
         self.fmt = (fmt, self.site_arg(image, 0x44af2c1), self.site_arg(image, 0x44af2c8))
@@ -2457,8 +2468,7 @@ WORLD = (
     ("r9-low-bit", lambda c: flip(c, r9=c["r9"] ^ 1)),
     ("value-seed", lambda c: flip(c, vseed=flip_byte(c["vseed"], 0))),
     ("avail-minus-one", lambda c: flip(c, avail=(c["avail"] - 1) & M64)),
-    ("entry-weight", lambda c: flip(c, entries={k: (flip_byte(v, 6) if i == 0 else v)
-                                                for i, (k, v) in enumerate(sorted(c["entries"].items()))})),
+    ("entry-weight", lambda c: flip(c, entries=strict_dict_comp(((k), (flip_byte(v, 6) if i == 0 else v)) for i, (k, v) in (enumerate(sorted(c["entries"].items())))))),
     ("child-key", lambda c: flip(c, children=[flip_byte(k, 7) if i == 0 else k for i, k in enumerate(c["children"])])),
 )
 
