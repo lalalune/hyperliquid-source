@@ -29,6 +29,17 @@ from setter byte +0x18. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -237,7 +248,7 @@ def bind(data, fdes):
     if read_va(data, NAME[0], len(NAME[1])) != NAME[1]:
         raise ValueError('command name changed')
 
-    frames = {hex(a): [hex(v) for v in frame_of(fdes, a)] for a in FRAMES}
+    frames = strict_dict_comp(((hex(a)), ([hex(v) for v in frame_of(fdes, a)])) for a in (FRAMES))
     for a in FRAMES:
         if frame_of(fdes, a)[0] != a:
             raise ValueError(f'{a:#x} is not an FDE start')
@@ -250,7 +261,7 @@ def bind(data, fdes):
             raise ValueError('parent switch changed')
         cases[str(tag)] = hex(target)
 
-    box = {name: hex(BLOCK_OFFSET + off) for name, off in zip(('first', 'second'), OPTION_OFFSETS)}
+    box = strict_dict_comp(((name), (hex(BLOCK_OFFSET + off))) for name, off in (zip(('first', 'second'), OPTION_OFFSETS)))
     return {
         'target': RELATIVE,
         'sha256': SHA256,
