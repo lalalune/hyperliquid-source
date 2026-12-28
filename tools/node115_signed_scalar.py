@@ -118,6 +118,8 @@ def gnu_rows(text):
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(\S.*)?$", line)
         if match:
             rows.append((int(match[1], 16), bytes.fromhex(match[2])))
+        elif re.fullmatch(r'\s*[0-9a-f]+:\s+(?:[0-9a-f]{2}\s*)+', line):
+            raise ValueError('Malformed GNU row')
     return rows
 
 
