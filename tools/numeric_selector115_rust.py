@@ -83,6 +83,7 @@ def own_machine(path):
     return (engine.Machine(rows, NoExternalMemory(), {}), body, instructions)
 
 def evaluate(m,payload,offset=0):
+    require(type(offset) is int and 0<=offset<8,'alignment offset must be 0..7')
     m.reset();m.setreg(engine.RSP,engine.STACK_TOP);m.store(engine.STACK_TOP,8,engine.RET_MAGIC)
     saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
     for r,v in saved.items():m.setreg(r,v)
@@ -94,6 +95,7 @@ def evaluate(m,payload,offset=0):
     return [m.load(out+8*i,8) for i in range(4)]
 
 def expected(payload,p,table,offset=0):
+    require(type(offset) is int and 0<=offset<8,'alignment offset must be 0..7')
     r=native.numeric_projection(payload,p,table)
     if 'value' in r:return [r['tag'],r['value'],0,0]
     require(bytes.fromhex(r['copied_bytes_hex'])==payload,'Native copied payload changed')
