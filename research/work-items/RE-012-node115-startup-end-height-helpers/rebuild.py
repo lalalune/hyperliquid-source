@@ -90,7 +90,7 @@ def register(document):
     taken = {(w['start'], w['end']) for w in others}
     for shard in sorted(set(SHARDS.values())):
         path = ROOT / f'research/byte-windows/{shard}.json'
-        raw = path.read_text()
+        raw = path.read_text(encoding="utf-8")
         value = json.loads(raw)
         value['windows'] = [w for w in value['windows'] if w['evidence'] != evidence]
         for index, record in enumerate(document['records']):
@@ -108,13 +108,13 @@ def register(document):
                 'boundary_basis': 'Complete FDE equal to the compiler function outside its relocation fields',
                 'evidence': evidence, 'dependency': dependency,
                 'relocations': {'path': evidence, 'pointer': ['records', index, 'relocations']}})
-        path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+        path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    raw = path.read_text()
+    raw = path.read_text(encoding="utf-8")
     value = json.loads(raw)
     for name in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][f'{LINK.REL}/{name}'] = LINK.sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
 
 
 def main():
