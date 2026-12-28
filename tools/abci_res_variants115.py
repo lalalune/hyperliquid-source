@@ -668,7 +668,7 @@ def tsv(rows, columns, hexadecimal=()):
             elif row.get(key, '') is not None and type(row.get(key, '')) not in (str, int):
                 raise ValueError('invalid TSV rows')
     out = io.StringIO(newline='')
-    writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore')
+    writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     for row in rows:
         writer.writerow({key: hexify(row.get(key)) if key in hexadecimal else row.get(key, '')
