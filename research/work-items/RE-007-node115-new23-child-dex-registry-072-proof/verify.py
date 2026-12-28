@@ -85,7 +85,7 @@ def rip(i):
 
 def child(body):
     built = (PRIOR/'bodies.bin').read_bytes()
-    records = json.loads((PRIOR/'records.json').read_text())['records']
+    records = json.loads((PRIOR/'records.json').read_text(encoding="utf-8"))['records']
     for r, a in zip(records, (ROWS[0][1], ROWS[1][1]), strict=True):
         data = body(a)
         off = r['source_offset']
