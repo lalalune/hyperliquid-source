@@ -142,7 +142,14 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text' and s['type'] != 8)
     rodata = next(s for s in secs if s['name'] == '.rodata' and s['type'] != 8)
-    fdes = {row['start']: row['end'] for _, rows in [eh_frame_records(data, secs)] for row in rows}
+    fdes = {}
+    for row in eh_frame_records(data, secs)[1]:
+        # A duplicate start must not silently overwrite the first
+        # extent: the expected-extent check below would only see
+        # whichever record came last, hiding a conflicting FDE.
+        require(row['start'] not in fdes,
+                f"duplicate FDE start at {row['start']:#x}")
+        fdes[row['start']] = row['end']
     for start, end in EXPECTED_FDES.items():
         require(fdes.get(start) == end,
                 f'FDE mismatch at {start:#x}: observed {fdes.get(start)!r}, expected {end:#x}')
