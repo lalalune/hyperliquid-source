@@ -9,6 +9,17 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Exchange fields behind four global vote calls for #3912
+
+[Receiver data flow and replay](../RE-010-i3912-exchange-receivers-115/)
+check three copies each of four methods. They use the initial USDC
+balance or the Books fields beyond Locus, with the same layout shift
+as the two Exchange writers. Apply R4 probable to the eleven undecided
+entries. The twelfth, 0x55c86c0, already has a window outside this list.
+The inventory now leaves 304 undecided, including 53 without a window.
+The 5,911 counted functions, 5,904 equal bodies after placement, seven
+missing bodies and all gates are unchanged. No registry move.
+
 ## Vote price map validator at 0x46c73f0 for #3912
 
 The [writer and executor paths](../RE-010-i3912-vote-oracle-maps-115/)

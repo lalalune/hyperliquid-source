@@ -19,6 +19,8 @@ use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 mod oracle_map;
 mod quote_flags;
 mod reference_oracle;
+mod usdc_contract;
+pub use usdc_contract::UsdcContractState;
 pub use reference_oracle::ReferenceOracleSettings;
 
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
@@ -132,6 +134,7 @@ impl OutcomeConstants {
 /// Outcome conversions and end-block fields have their own stores.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
+    pub usdc: UsdcContractState,
     pub outcome_constants: OutcomeConstants,
     /// ww updates the extra set of quote tokens at owner +0x3b8.
     pub ww: BTreeSet<u64>,
@@ -193,6 +196,10 @@ pub enum GlobalActionError {
         status: u16,
         detail: Option<u64>,
     },
+    /// Static message with status 0xee at result +8/+16.
+    Static(&'static str),
+    /// Missing first token at spot_meta.rs:119 would panic.
+    MissingTokenZero,
     /// The native unsigned division would fault. No return tag was observed.
     DivisionByZero,
     /// The main row lookup at 0x446b3f0 would fail its unwrap.
@@ -206,7 +213,8 @@ impl GlobalActionError {
         match self {
             Self::Vote(error) => error.status(),
             Self::Rejected { status, .. } => Some(*status),
-            Self::DivisionByZero | Self::MissingMain | Self::Unsupported => None,
+            Self::Static(_) => Some(0xee),
+            Self::MissingTokenZero | Self::DivisionByZero | Self::MissingMain | Self::Unsupported => None,
         }
     }
 }
@@ -447,6 +455,16 @@ impl Exchange {
             return applied;
         }
         match *action {
+            // 0x28d455b clears both halves of the end-block comparison value.
+            V::BB(UpperBb::B) => self.end_state.high_water = [0; 4],
+            V::BB(UpperBb::LowerL(ref vote)) => {
+                return settings.usdc.apply(
+                    vote.a,
+                    self.spot_meta.tokens.len(),
+                    self.end_state.special_token,
+                    &mut node115_assets::NoopSpotCreditOverflowSink,
+                );
+            }
             V::F(VoteF(ref key, ref change)) => {
                 let slot = match key {
                     FKey::H => 1,
