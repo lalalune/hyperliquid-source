@@ -135,16 +135,20 @@ def windows(rev):
     # One shard listed by both indexes (or under two spellings)
     # is one shard: reading it twice made its windows collide
     # with themselves as a duplicate-id failure, although the
-    # union of both indexes is exactly its rows once.
+    # union of both indexes is exactly its rows once. Identity is
+    # the exact normalized git path, not its case fold: this guard
+    # reads blobs by path, so a case-variant shard listed by the
+    # other index is a different blob whose windows a case-folded
+    # dedupe silently left outside the loss check.
     seen_shards = set()
     for index in (top, companion):
         if index is None:
             continue
         for shard in index.get("shards", []):
             normalized = PurePosixPath(shard).as_posix()
-            if normalized.casefold() in seen_shards:
+            if normalized in seen_shards:
                 continue
-            seen_shards.add(normalized.casefold())
+            seen_shards.add(normalized)
             data = load(rev, normalized)
             if data is None:
                 sys.exit("listed shard missing at " + rev + ": " + shard)
