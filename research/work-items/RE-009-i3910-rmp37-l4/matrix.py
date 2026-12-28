@@ -23,9 +23,9 @@ pub use FileSnapshotRequest as FileSnapshot;
 '''
 field = '        coin: Option<String>,'
 default = '        #[serde(default)]\n'+field
-after = opt.source.read_text()
+after = opt.source.read_text(encoding="utf-8")
 before = after.replace(name+'Request {', name+' {', 1).replace(alias, '', 1).replace(default, field, 1)
-log = (here/'rust.log').read_text()
+log = (here/'rust.log').read_text(encoding="utf-8")
 libraries = ['serde', 'serde_json', 'info_api', 'node115_nonce_key_decode']
 for kind in ['before', 'diagnostic', 'default', 'after']:
     source = before
@@ -38,7 +38,7 @@ for kind in ['before', 'diagnostic', 'default', 'after']:
     if digest+'  subject.rs' not in log.split('Mode '+kind+'\n')[1].split('Mode ')[0]:
         raise ValueError('unexpected reader snapshot '+kind)
     print(kind, digest, flush=True)
-    (p/'subject.rs').write_text(source)
+    (p/'subject.rs').write_text(source, encoding="utf-8")
     if opt.libs:
         external = []
         for key, lib in zip(libraries, opt.libs, strict=True):
