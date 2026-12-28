@@ -94,6 +94,9 @@ STRINGS = {
     0x44c994: b'computed abci digest',
     0x44c9b9: b'does not match quorum value',
 }
+_PINNED_FIXED = dict(FIXED)
+_PINNED_REFERENCES = tuple(REFERENCES)
+_PINNED_STRINGS = dict(STRINGS)
 
 
 def lea_refs(data, target):
@@ -122,6 +125,12 @@ def _exact_field(record, name):
 
 
 def bind(data, fdes):
+    # FIXED/STRINGS are mutable pinned tables: clearing or editing
+    # them in place would silently drop the byte checks bind
+    # claims, so refuse unless they still equal the pinned copies.
+    if FIXED != _PINNED_FIXED or REFERENCES != _PINNED_REFERENCES \
+            or STRINGS != _PINNED_STRINGS:
+        raise ValueError('pinned abci digest tables changed')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
