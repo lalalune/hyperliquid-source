@@ -9,6 +9,17 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Spot deployment and profile updates, #3912
+
+[Eleven R1 probable readers](../RE-010-i3912-spot-profile-keys-115/)
+recognize the sixteen SpotDeployAction variants or the seven fields of
+CValidatorAction::changeProfile. The 12,550 bytes were already placed
+under assets and staking. These moves resolve eleven undecided entries.
+
+The inventory counts 5,979 functions with 5,970 placed. Nine bodies
+(140,206 bytes) remain unmatched. There are 268 undecided entries
+outside the count, including 43 without windows. No gate changes.
+
 ## Validator and signer dispatch, #3912
 
 [Fourteen R1 probable dispatchers](../RE-010-i3912-validator-signer-parents-115/)

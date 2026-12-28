@@ -23,26 +23,40 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
     let mut r = Reader::body(bytes, None);
     let (variant, fields) = r.header()?;
     match variant.index {
-        // Buffered CValidatorAction and CSignerAction use Serde variant
-        // indices, which differ from the in-memory discriminants.
-        17 | 60
-            if fields == 1 && r.mode == ContainerMode::Map && !matches!(r.peek()?, 0xa0..=0xbf) =>
-        {
-            let names = if variant.index == 17 {
-                ["register", "changeProfile", "unregister"]
-            } else {
-                ["unjailSelf", "jailSelf", "voteJail"]
+        17 | 27 | 60 if fields == 1 && r.mode == ContainerMode::Map => {
+            // Buffered variants use the Serde ordinals. In particular,
+            // enableFreezePrivilege precedes freezeUser on the wire.
+            let names: &[&str] = match variant.index {
+                17 => &["register", "changeProfile", "unregister"],
+                27 => &[
+                    "registerToken",
+                    "registerToken2",
+                    "userGenesis",
+                    "genesis",
+                    "registerSpot",
+                    "registerHyperliquidity",
+                    "requestEvmContract",
+                    "setFullName",
+                    "setTokenAnnotation",
+                    "setDeployerTradingFeeShare",
+                    "setDeployerLabel",
+                    "enableFreezePrivilege",
+                    "freezeUser",
+                    "revokeFreezePrivilege",
+                    "enableQuoteToken",
+                    "disableQuoteToken",
+                ],
+                _ => &["unjailSelf", "jailSelf", "voteJail"],
             };
             let mut input = Pack(r.remaining());
-            // #115 accepts positive fixint, U8 and U64 indices here.
-            // U16 and U32 are distinct buffered values and reach error 0xc0.
-            if matches!(r.peek()?, 0xcd | 0xce) {
-                return None;
+            let key = names[input.buffered_key(names)?];
+            if key == "changeProfile" {
+                return input.change_profile(mode);
             }
-            let key = names[input.field(&names)??];
+            if matches!(r.peek()?, 0xa0..=0xbf) {
+                return named::rewrite(bytes, mode, DataMode::Binary, &mut [], false);
+            }
             let prefix = &bytes[..bytes.len() - r.remaining().len()];
-            // Replace just the key. The normal typed reader still checks the
-            // entire payload and the named-action parser stays canonical.
             let canonical = [prefix, &[0xa0 | key.len() as u8], key.as_bytes(), input.0].concat();
             named::rewrite(&canonical, mode, DataMode::Binary, &mut [], false)
         }
@@ -441,6 +455,12 @@ pub fn encode_order(
     Ok(out)
 }
 
+fn value<'a, T: named::Decode<'a>>(bytes: &'a [u8]) -> Option<T> {
+    let mut r = Reader::body(bytes, None);
+    let v = T::read(&mut r)?;
+    r.done().then_some(v)
+}
+
 /// One MessagePack value head, after the length checks. Strings that are not
 /// UTF-8 reach a visitor as bytes, like binary values.
 enum Head<'a> {
@@ -596,6 +616,64 @@ impl<'a> Pack<'a> {
             Head::Array(n) => self.u8s(n)?.try_into().ok(),
             _ => None,
         }
+    }
+
+    // The buffered Serde identifier reader accepts positive fixint,
+    // U8 and U64. U16 and U32 are distinct values and reach error 0xc0.
+    fn buffered_key(&mut self, names: &[&str]) -> Option<usize> {
+        if matches!(self.0.first()?, 0xcd | 0xce) {
+            return None;
+        }
+        self.field(names)?
+    }
+
+    // #115 0x3b099e0. A map can omit any field. An array needs all seven.
+    fn change_profile(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{CValidator, NestedAction};
+
+        let names = [
+            "node_ip",
+            "name",
+            "description",
+            "unjailed",
+            "disable_delegations",
+            "commission_bps",
+            "signer",
+        ];
+        let (count, map) = match self.head()? {
+            Head::Map(n) if n <= names.len() => (n, true),
+            Head::Array(n) if n == names.len() => (n, false),
+            _ => return None,
+        };
+        let mut fields = [None; 7];
+        for i in 0..count {
+            let index = if map { self.buffered_key(&names)? } else { i };
+            if fields[index].is_some() {
+                return None;
+            }
+            let bytes = self.0;
+            self.skip(DEPTH - 2)?;
+            fields[index] = Some(&bytes[..bytes.len() - self.0.len()]);
+        }
+        if !self.0.is_empty() {
+            return None;
+        }
+        let [ip, name, description, unjailed, disabled, commission, signer] = fields;
+        let signer = match signer {
+            None | Some([0xc0]) => None,
+            Some(bytes) => Some(Pack(bytes).address()?),
+        };
+        NestedAction::CValidator(CValidator::ChangeProfile {
+            node_ip: value(ip.unwrap_or(&[0xc0]))?,
+            name: value(name.unwrap_or(&[0xc0]))?,
+            description: value(description.unwrap_or(&[0xc0]))?,
+            unjailed: value(unjailed.unwrap_or(&[0xc2]))?,
+            disable_delegations: value(disabled.unwrap_or(&[0xc0]))?,
+            commission_bps: value(commission.unwrap_or(&[0xc0]))?,
+            signer,
+        })
+        .encode(mode)
+        .ok()
     }
 
     /// One field name or index. `None` inside is a field to skip.
