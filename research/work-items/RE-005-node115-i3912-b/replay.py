@@ -25,7 +25,7 @@ with node.open("rb") as stream:
     data = elf.get_section_by_name(".rodata")
     ro, table = data["sh_addr"], bytearray(data.data())
 fde = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, b, n, section, *_ = line.split()
     if section == ".text":
         fde[int(a,16)] = int(b,16) - int(a,16)
@@ -45,7 +45,7 @@ for a, length in sizes.items():
 # Bind the exact callee to the previously built object, without masking the
 # incoming call or confusing it with a shorter OrderAction implementation.
 prior = packet.parent / "RE-001-i3912-payload-clones"
-record = next(r for r in json.loads((prior/"records.json").read_text())["records"]
+record = next(r for r in json.loads((prior/"records.json").read_text(encoding="utf-8"))["records"]
               if r["start"] == order)
 src = (prior/"bodies.bin").read_bytes()[record["source_offset"]:][:555]
 assert hashlib.sha256(src).hexdigest() == record["source_body_sha256"]
@@ -59,7 +59,7 @@ sp.run(["rustc","+1.95.0","-O","--emit=asm,link","--out-dir",out,packet/"layout.
 layout = sp.check_output([out/"layout"],text=True).strip()
 size, dex, op, user, place, width, stride = map(int,layout.split())
 print("Rust Star size dex op user place order_size row_size",layout)
-asm = (out/"layout.s").read_text().split("\nroute:\n")[1]
+asm = (out/"layout.s").read_text(encoding="utf-8").split("\nroute:\n")[1]
 # Read the generated native enum match, including actual table destinations.
 route = " ".join(asm.split(".Lfunc_end")[0].split())
 assert ("movabsq $-9223372036854775808, %rcx movq (%rdi), %rax leaq 7(%rcx), %rdx "
