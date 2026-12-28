@@ -242,3 +242,71 @@ fn invalid_vote_payloads_and_mixed_modes_fail() {
     b.extend([0xdd, 255, 255, 255, 255]);
     assert!(GlobalVote::decode(&b).is_none());
 }
+
+const TT_SETTINGS: &str =
+    include_str!("../../../research/work-items/RE-010-i3912-tt-optional-settings-115/settings.tsv");
+
+#[test]
+fn tt_optional_fields_match_both_node_writers() {
+    let mut count = 0;
+    for (i, row) in TT_SETTINGS.lines().skip(1).enumerate() {
+        let fields: Vec<_> = row.split('\t').collect();
+        assert_eq!(fields[0].parse::<usize>().unwrap(), i);
+        let compact = bytes(fields[1]);
+        let named = bytes(fields[2]);
+        let vote = GlobalVote::decode(&compact).unwrap_or_else(|| panic!("compact TT case {i}"));
+        assert_eq!(GlobalVote::decode(&named).as_ref(), Some(&vote));
+        assert_eq!(vote.encode(ContainerMode::Array).unwrap(), compact);
+        assert_eq!(vote.encode(ContainerMode::Map).unwrap(), named);
+        assert_eq!(
+            NamedAction::parse(&named).unwrap().vote_global(),
+            Some(vote.selector())
+        );
+        let GlobalVote::TT(tt) = vote else {
+            panic!("wrong selector for case {i}")
+        };
+        let setting = |index: usize| {
+            let flags = [Some(false), Some(true), None];
+            Setting {
+                m: [Some(TtMode::E), Some(TtMode::A), Some(TtMode::D), None][index / 9],
+                n: None,
+                r: None,
+                k: flags[index / 3 % 3],
+                c: flags[index % 3],
+            }
+        };
+        assert_eq!(tt.d, setting(i));
+        assert_eq!(tt.o, [("asset0π1", setting((i + 1) % 36))]);
+        assert_eq!(tt.s, [(ScalarKey::UsdtUsdcPx, setting(35 - i))]);
+        count += 1;
+    }
+    assert_eq!(count, 36);
+}
+
+#[test]
+fn tt_nil_preserves_field_count_and_does_not_accept_integer_flags() {
+    let last = TT_SETTINGS.lines().last().unwrap();
+    let fields: Vec<_> = last.split('\t').collect();
+    let named = bytes(fields[2]);
+    for key in [b'm', b'k', b'c'] {
+        let pos = named
+            .windows(3)
+            .position(|w| w == [0xa1, key, 0xc0])
+            .unwrap();
+        let mut bad = named.clone();
+        bad[pos + 2] = 0;
+        assert!(GlobalVote::decode(&bad).is_none());
+        assert!(NamedAction::parse(&bad).is_none());
+        let mut missing = named.clone();
+        let header = missing.iter().position(|&v| v == 0x85).unwrap();
+        missing[header] = 0x84;
+        missing.drain(pos..pos + 3);
+        assert!(GlobalVote::decode(&missing).is_none());
+    }
+    let mut compact = bytes(fields[1]);
+    let header = compact.iter().position(|&v| v == 0x95).unwrap();
+    assert_eq!(&compact[header + 1..header + 6], &[0xc0; 5]);
+    compact[header] = 0x94;
+    compact.remove(header + 5);
+    assert!(GlobalVote::decode(&compact).is_none());
+}
