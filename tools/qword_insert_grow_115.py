@@ -148,6 +148,16 @@ def append_group_element(groups, capacities, index, value, refcounts):
     _exact_shape(groups, list, "groups")
     _exact_shape(capacities, list, "capacities")
     _exact_shape(refcounts, dict, "refcounts")
+    # Each group owns its element buffer: one list object spelled
+    # as two groups would let an append to either grow both,
+    # past the other group's capacity. Refuse the alias first.
+    seen_groups = set()
+    for group in groups:
+        if type(group) is list:
+            if id(group) in seen_groups:
+                raise QwordInsertGrowError(
+                    "two groups share one element list")
+            seen_groups.add(id(group))
     if type(index) is not int:
         raise QwordInsertGrowError("group index must be an exact integer")
     # 0x5f78065 movslq %esi,%rsi: the index is the signed low dword,
