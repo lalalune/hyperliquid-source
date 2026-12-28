@@ -594,9 +594,9 @@ def main():
         else:
             raise SystemExit(f"FAIL control {label}")
     head = "big\thead\tblock_time\tparent_fee_limit_used\tnumber\ttimestamp\tgas_limit\tbase_fee"
-    (HERE / "env-vectors.tsv").write_text("\n".join([head] + ["\t".join(map(str, r)) for r in env_rows]) + "\n")
+    (HERE / "env-vectors.tsv").write_text("\n".join([head] + ["\t".join(map(str, r)) for r in env_rows]) + "\n", encoding="utf-8")
     head = "\t".join(["override", "reader", *ENV_COLUMNS, "block_hashes"])
-    (HERE / "override-vectors.tsv").write_text("\n".join([head] + ["\t".join(r) for r in over]) + "\n")
+    (HERE / "override-vectors.tsv").write_text("\n".join([head] + ["\t".join(r) for r in over]) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
