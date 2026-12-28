@@ -851,6 +851,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # TZCNT defines only CF/ZF; OF/SF/PF are undefined
+        # (Intel SDM), so a condition reading a poisoned flag must
+        # halt instead of consuming the stale value left behind.
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1487,6 +1496,8 @@ class Machine:
             count = (source & -source).bit_length() - 1 if source else row.width * 8
             self.cf = source == 0
             self.zf = count == 0
+            # Only CF/ZF are defined; OF/SF/AF/PF are undefined.
+            self.of = self.sf = self.pf = None
             self.put(row.a, row.width, count)
         elif op == "bsf":
             source = self.get(row.b, row.width)
