@@ -25,6 +25,14 @@ def build_objects(source, flags):
     if crate_index >= len(flags) or not flags[crate_index]:
         raise ValueError("--crate-name requires a non-empty value")
     crate_name = flags[crate_index]
+    # The crate name becomes the -o output path inside the temp
+    # dir and the glob that collects its objects: a path spelling
+    # (../evil, a/b) writes outside that dir, and glob
+    # metacharacters collect objects this build never produced.
+    if not crate_name or not (crate_name[0].isalnum()
+                              or crate_name[0] == "_") or any(
+            not (ch.isalnum() or ch in "_-") for ch in crate_name):
+        raise ValueError("--crate-name must be a plain crate name")
     args = [*RUSTC, *flags, "--target", TARGET]
     linker = os.environ.get("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER")
     if linker:
