@@ -613,7 +613,7 @@ def compare_historical(old_data, new_data):
 
 def main(argv=None):
     _require_fields('BINARY', 'TARGET')
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--compare-94', type=Path)
     args = parser.parse_args(argv)
