@@ -4,6 +4,17 @@
 The captured ELF is never executed. The leaf's bytes are decoded by a strict
 table and evaluated by an exact interpreter for exactly that instruction subset.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -119,7 +130,7 @@ def run(rows, x):
     if type(x) is not int:
         raise ValueError('x is not an integer')
     x &= MASK  # rdi is a qword: bits above 64 never participate
-    at = {r['va']: i for i, r in enumerate(rows)}
+    at = strict_dict_comp(((r['va']), (i)) for i, r in (enumerate(rows)))
     val = {'rax': 0, 'rcx': 0, 'rdx': 0, 'rsi': 0, 'rdi': x}
     tag = {'rax': None, 'rcx': None, 'rdx': None, 'rsi': None, 'rdi': ('x', 0)}
     cf = zf = of = False
