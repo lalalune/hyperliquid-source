@@ -11,7 +11,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 V = runpy.run_path(str(HERE / "verify.py"))
-MAIN = (HERE / "harness/app/src/main.rs").read_text()
+MAIN = (HERE / "harness/app/src/main.rs").read_text(encoding="utf-8")
 DECL = "pub enum E { A([u64; 3]), B([u64; 3]), C(Inner), D, F, G([u64; 3]) }"
 INNER = "pub enum Inner { Map(BTreeMap<u64, u64>), Deque(VecDeque<([u8; 20], u64)>) }"
 MANUAL = ("impl Clone for Inner { fn clone(&self) -> Self { match self { "
@@ -40,7 +40,7 @@ def build(src):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         ws = Path(tmp) / "harness"
         shutil.copytree(HERE / "harness", ws)
-        (ws / "app/src/main.rs").write_text(src)
+        (ws / "app/src/main.rs").write_text(src, encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=str(Path(tmp) / "target"))
         env.pop("RUSTFLAGS", None)
         env.pop("CARGO_ENCODED_RUSTFLAGS", None)
