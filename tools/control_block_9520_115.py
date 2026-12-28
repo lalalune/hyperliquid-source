@@ -164,6 +164,7 @@ def reset_control_block(block):
     count = _count(_field(target, "use_count", "target"))
     block.vptr = VTABLE_ADDRESS
     target.use_count = (count - 1) & COUNT_MASK
+    block.freed = True
     return target.use_count
 
 
