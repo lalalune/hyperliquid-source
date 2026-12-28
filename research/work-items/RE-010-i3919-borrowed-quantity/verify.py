@@ -117,10 +117,10 @@ def compile_fields(out):
     app = project / "app"
     (app / "src/main.rs").unlink()
     manifest = app / "Cargo.toml"
-    manifest.write_text(manifest.read_text().replace("tikv-jemallocator='=0.6.0'", "")
-                        + "\n[dependencies.rmp-serde]\nversion='=1.3.0'\n[lib]\ncrate-type=['staticlib']\n")
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace("tikv-jemallocator='=0.6.0'", "")
+                        + "\n[dependencies.rmp-serde]\nversion='=1.3.0'\n[lib]\ncrate-type=['staticlib']\n", encoding="utf-8")
     patches = ["[patch.crates-io]"]
-    for package in tomllib.loads((base / "Cargo.lock").read_text())["package"]:
+    for package in tomllib.loads((base / "Cargo.lock").read_text(encoding="utf-8"))["package"]:
         name = package["name"]
         if name in ("app", "fu", "cc", "libc", "shlex", "find-msvc-tools") or name.startswith("tikv-"):
             continue
