@@ -118,7 +118,7 @@ SECTIONS {{
  .bss {bss:#x} : {{ *(.bss*) *(COMMON) }}
  /DISCARD/ : {{ *(.eh_frame .comment .note.* .init_array*) }}
 }}
-""")
+""", encoding="utf-8")
     subprocess.run([lld, "-flavor", "gnu", "-T", script, "--gc-sections", "-e", "0",
                     "-o", "server.elf", "server.o", "assembly.o", *("-u"+root for root in ROOTS)],
                    cwd=work, check=True)
