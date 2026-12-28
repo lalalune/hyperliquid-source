@@ -81,7 +81,13 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("nodes is not a list: %r" % (nodes,))
     ops = []
     for _node in nodes:
-        ops.extend(destroy_node())
+        # Inlined, not the module-level destroy_node: a rebound
+        # helper returning [] skipped every node free while the
+        # buffer phase still reported a complete teardown.
+        if type(globals().get("NODE_SIZE")) is not int or \
+                globals().get("NODE_SIZE") != 0x38:
+            raise ValueError("node size constant is not 0x38")
+        ops.append(("free_node", 0x38))
     ops.append(("memset_buffer", (count * 8) & MASK64))
     ops.append(("zero_fields", ["+0x10", "+0x18"]))
     if begin in ("heap", None):
