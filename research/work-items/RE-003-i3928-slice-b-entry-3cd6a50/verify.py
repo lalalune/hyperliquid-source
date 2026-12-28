@@ -34,9 +34,9 @@ def compare(code, body, rels):
 def rebuild(name, ty, body, data):
     with tempfile.TemporaryDirectory(prefix='entry-', dir=ROOT / 'work') as tmp:
         tmp = Path(tmp)
-        (tmp / 'l1map.rs').write_text(V.FOUNDATION.read_text() + '\n' +
-            f'type Value = {ty};\n' + (HERE / 'users.rs').read_text())
-        (tmp / 'candidate.rs').write_text((BASE / 'candidate.rs').read_text())
+        (tmp / 'l1map.rs').write_text(V.FOUNDATION.read_text(encoding="utf-8") + '\n' +
+            f'type Value = {ty};\n' + (HERE / 'users.rs').read_text(encoding="utf-8"), encoding="utf-8")
+        (tmp / 'candidate.rs').write_text((BASE / 'candidate.rs').read_text(encoding="utf-8"), encoding="utf-8")
         run(['rustc', '+1.95.0', *V.BRIDGE, str(BASE / 'bridge.rs'), '-o', 'libbridge.rlib'], cwd=tmp)
         run(['rustc', '+1.95.0', *V.FLAGS, '--crate-name=down', '-L', '.', '--extern',
              'bridge=libbridge.rlib', 'candidate.rs', '-o', 'down.so', *V.LINK], cwd=tmp)
@@ -115,9 +115,9 @@ def main():
         'variants': {name: rebuild(name, ty, body, data) for name, ty in VARIANTS.items()}}
     out = json.dumps(result, indent=2) + '\n'
     if args.write:
-        (HERE / 'records.json').write_text(out)
+        (HERE / 'records.json').write_text(out, encoding="utf-8")
     else:
-        assert json.loads((HERE / 'records.json').read_text()) == result, 'records drift'
+        assert json.loads((HERE / 'records.json').read_text(encoding="utf-8")) == result, 'records drift'
     print(out)
 
 if __name__ == '__main__':
