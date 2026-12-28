@@ -37,7 +37,7 @@ def main() -> None:
             out = subprocess.run(
                 ["objdump", "-d", f"--start-address={va:#x}",
                  f"--stop-address={va + 6:#x}", BIN],
-                capture_output=True, text=True).stdout
+                capture_output=True, text=True, check=True).stdout
             for line in out.splitlines():
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ((op == 0xE8 and "call" in line)
