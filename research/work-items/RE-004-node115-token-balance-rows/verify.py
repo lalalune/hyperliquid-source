@@ -119,7 +119,7 @@ def rustc(d, *args):
 def allocator(d, flags):
     """The vendored allocator crates. The libc crate is replaced by the type names that they use."""
     (Path(d) / 'libc.rs').write_text('#![no_std]\n#![allow(non_camel_case_types)]\n'
-                                     'pub use core::ffi::{c_char, c_int, c_uint, c_void};\npub type size_t = usize;\n')
+                                     'pub use core::ffi::{c_char, c_int, c_uint, c_void};\npub type size_t = usize;\n', encoding="utf-8")
     sys_crate, = VENDOR.glob('tikv-jemalloc-sys-*')
     flags = [*flags, '--crate-type=rlib', '--cap-lints=allow', '-L', '.']
     rustc(d, '--edition=2021', *flags, 'libc.rs')
