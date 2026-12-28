@@ -26,6 +26,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -180,7 +200,7 @@ def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
     try:
-        want = bytes.fromhex(expect)
+        want = _fromhex_strict(expect)
     except ValueError:
         raise ValueError('fixed check requires a hex expectation') from None
     if not want:
@@ -300,8 +320,8 @@ def bind(data, fdes):
         raise ValueError('hour helper call census changed')
 
     # Part 2: the hour helper is seconds / 3600 below 90000.
-    magic = struct.unpack('<I', bytes.fromhex(HOUR_FIXED[0x1567ae2])[1:])[0]
-    shift = bytes.fromhex(HOUR_FIXED[0x1567aeb])[-1]
+    magic = struct.unpack('<I', _fromhex_strict(HOUR_FIXED[0x1567ae2])[1:])[0]
+    shift = _fromhex_strict(HOUR_FIXED[0x1567aeb])[-1]
     if any((s * magic) >> shift != s // 3600 for s in range(HOUR_LIMIT)):
         raise ValueError('hour arithmetic is not seconds / 3600')
 
