@@ -512,6 +512,7 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
         raise FlushThrew()  # no cleanup in this frame
     if flush_result["code"] != 0:
         effects["seen_error"] = True  # 0x60529a0
+        writer["seen_error"] = True
         return finish(_copy_status(flush_result))
 
     effects["effective"], f = resolve_file(writer)
@@ -531,9 +532,11 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
         local = _move_status(sync_result)
         if local["code"] != 0:
             effects["seen_error"] = True  # 0x60529a0
+            writer["seen_error"] = True
             return finish(_copy_status(local))
 
     effects["pending_sync"] = False  # 0x605295f, including both skips
+    writer["pending_sync"] = False
     return finish(_ok_status())
 
 
