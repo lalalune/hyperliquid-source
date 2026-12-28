@@ -55,10 +55,33 @@ def teardown(buf_a, buf_b, buf_c, ref48):
             continue
         end = _pointer("buffer %s end" % name, end)
         buffers.append((name, begin, end))
-    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
-             for name, begin, end in buffers]
     if ref48 is not None:
         ref48 = _pointer("ref48", ref48)
+    # The three buffers and the refcounted field are distinct
+    # live allocations: the routine sized-deletes each buffer
+    # and then releases ref48, so one allocation spelled in
+    # two fields was freed twice (same begin in two buffers,
+    # overlapping ranges, an empty begin inside another
+    # buffer's range, or ref48 at/inside a buffer that is
+    # freed before the release). Refuse the alias before any
+    # free is reported; adjacent ranges and a ref48 at a
+    # buffer end stay legitimate. A wrapped end<begin range
+    # keeps its unchecked qword subtraction and is only
+    # checked for an exact begin alias.
+    for index, (name, begin, end) in enumerate(buffers):
+        for other, obegin, oend in buffers[index + 1:]:
+            if begin == obegin or (
+                    end >= begin and oend >= obegin
+                    and begin < oend and obegin < end):
+                raise ValueError(
+                    "buffers %s and %s alias one allocation"
+                    % (name, other))
+        if ref48 and (ref48 == begin
+                      or (end >= begin and begin < ref48 < end)):
+            raise ValueError(
+                "ref48 aliases buffer %s" % name)
+    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
+             for name, begin, end in buffers]
     if ref48:
 
         frees.append(("release", ref48))
