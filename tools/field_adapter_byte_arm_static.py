@@ -259,8 +259,16 @@ def _refuse_output_alias(binary, output, names):
     try:
         candidates += [entry for entry in output.iterdir()
                        if entry.name != binary.name]
-    except OSError:
-        pass
+    except FileNotFoundError:
+        pass  # output not created yet: no existing entries to judge
+    except OSError as exc:
+        # Any other scan failure (output is a regular file, an
+        # unreadable directory) silently reduced the alias check
+        # to the fixed names, so a dynamically named entry aliasing
+        # the pinned binary was never judged. Refuse instead.
+        raise ValueError(
+            'output directory cannot be scanned for aliases: %s: %s'
+            % (output, exc)) from exc
     for report in candidates:
         if report.resolve() == binary.resolve():
             raise ValueError(
