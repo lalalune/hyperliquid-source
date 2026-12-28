@@ -7,6 +7,26 @@ from pathlib import Path
 import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-cli-command-factory'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -32,7 +52,7 @@ def read_va(blob, secs, address, size):
 
 def instruction(blob, secs, spec, address, exact=True):
     row = spec['witnesses'][address]
-    original = bytes.fromhex(row['bytes'])
+    original = _fromhex_strict(row['bytes'])
     actual = read_va(blob, secs, int(address, 16), len(original))
     prefix = 2 if original[:2] == b'\xff\x15' else 3
     require(actual == original if exact else actual[:prefix] == original[:prefix],
@@ -73,14 +93,14 @@ def derive_commands(blob, secs, spec):
         for w in c['writes']:
             instruction(blob, secs, spec, w['site'])
             raw = instruction(blob, secs, spec, w['source'])
-            width = len(bytes.fromhex(w['bytes']))
+            width = len(_fromhex_strict(w['bytes']))
             if w['sourceRIPTarget'] is not None:
                 require(len(raw) == 7, 'literal load extent')
                 target = int(w['source'], 16) + 7 + struct.unpack('<i', raw[-4:])[0]
                 value = read_va(blob, secs, target, width)
             else:
                 value = raw[-width:]
-            require(value == bytes.fromhex(w['bytes']), 'literal data')
+            require(value == _fromhex_strict(w['bytes']), 'literal data')
             offset = w['offset']
             require(0 <= offset <= len(data) - width, 'literal store extent')
             data[offset:offset + width] = value
