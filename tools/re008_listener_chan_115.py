@@ -843,6 +843,13 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # SF/ZF/PF are undefined after mul/imul (poisoned to None in
+        # step); any cc reading them (je/jne/jbe/ja/js/jns/jp/jnp/jl/
+        # jge/jle/jg, and setcc/cmovcc via condition) must not see a
+        # stale value. CF/OF-only codes (jo/jno/jb/jae) stay readable.
+        if code in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15) and (
+                self.sf is None or self.zf is None or self.pf is None):
+            raise Halt("SF/ZF/PF read after mul/imul, which leaves them undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1079,17 +1086,20 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> bits)
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.sf = self.zf = self.pf = None  # undefined after mul/imul
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                self.sf = self.zf = self.pf = None  # undefined after mul/imul
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+                self.sf = self.zf = self.pf = None  # undefined after mul/imul
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -1097,6 +1107,7 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.sf = self.zf = self.pf = None  # undefined after mul/imul
             self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
@@ -1175,6 +1186,7 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.sf = self.zf = self.pf = None  # undefined after mul/imul
             self.put(row.a, width, product)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
