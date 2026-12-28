@@ -117,12 +117,23 @@ def destroy(obj, events, member_destroy):
     if not callable(member_destroy):
         raise ValueError("member_destroy is not callable")
     obj.vptr = VPTR
-    events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
-    member_destroy(member, events)
+    # A raising member destroy must not leak the +0x48 array or
+    # leave the member armed for a retry to destroy twice: mark
+    # the member step done, delete the array, then re-raise.
+    first_error = None
+    if not getattr(obj, "member_destroyed", False):
+        obj.member_destroyed = True
+        events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
+        try:
+            member_destroy(member, events)
+        except Exception as exc:
+            first_error = exc
     if not null_array:
         events.append(("delete_array", ARRAY_OFFSET))
         obj.array_deleted = True
         obj.array = None
+    if first_error is not None:
+        raise first_error
     return None
 
 
