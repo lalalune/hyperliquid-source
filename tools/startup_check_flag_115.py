@@ -239,7 +239,11 @@ def bind(data, fdes):
     ends = {f['start']: f['end'] for f in fdes}
 
     def frame(va):
-        s = starts[bisect.bisect_right(starts, va) - 1]
+        _owner_index = bisect.bisect_right(starts, va) - 1
+        if _owner_index < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
+        s = starts[_owner_index]
         if not s <= va < ends[s]:
             raise ValueError(f'{va:#x} has no FDE')
         return s
