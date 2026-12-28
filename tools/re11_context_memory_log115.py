@@ -3355,7 +3355,7 @@ def generate(out, full=False):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[1])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="keep every listing row instead of the committed sample")
     args = ap.parse_args(argv)
