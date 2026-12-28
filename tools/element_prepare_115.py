@@ -127,6 +127,8 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
 
     if guard_log is None:
         guard_log = []
+    _snap = {k: (k in holder, holder.get(k)) for k in ("counter", "ready")}
+    _visited = []
     guard_log.append(("acquire", 9))
     try:
         for index in range(total):
@@ -149,6 +151,7 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
                 element = _field(collection, "second")[index - 8]
             _exact_dict(element, "element")
             _check_store_key(element, "zeroed_0xa88")
+            _visited.append((element, "zeroed_0xa88" in element, element.get("zeroed_0xa88")))
             element["zeroed_0xa88"] = True
             prepare(element)
             # The zero store is re-checked after the callback, as
@@ -166,6 +169,18 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
                                          "counter") + 1) & MASK32
         _check_store_key(holder, "ready")
         holder["ready"] = 1
+    except BaseException:
+        for _el, _had, _val in reversed(_visited):
+            if _had:
+                _el["zeroed_0xa88"] = _val
+            else:
+                _el.pop("zeroed_0xa88", None)
+        for _k, (_had, _val) in _snap.items():
+            if _had:
+                holder[_k] = _val
+            else:
+                holder.pop(_k, None)
+        raise
     finally:
         # Normal call at 0x5f133a7 or cleanup via 0x5f133ce.
         guard_log.append(("release",))
