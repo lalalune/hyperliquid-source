@@ -719,7 +719,7 @@ def tsv(header, rows):
     if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
         raise ValueError('tsv requires exact list/tuple header/rows')
     buf = io.StringIO(newline='')
-    writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(buf, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return buf.getvalue().encode('utf-8')
