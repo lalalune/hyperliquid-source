@@ -43,10 +43,10 @@ def build(control=False):
         if control:
             cwd = Path(tmp) / "control"
             cwd.mkdir()
-            manifest = (HERE / "Cargo.toml").read_text().replace("../../../../src", str(vendor))
+            manifest = (HERE / "Cargo.toml").read_text(encoding="utf-8").replace("../../../../src", str(vendor))
             manifest = manifest.replace("hold-reserve/vendor/hashbrown-0.15.2",
                                         "hold-release/vendor/hashbrown-0.15.4")
-            (cwd / "Cargo.toml").write_text(manifest)
+            (cwd / "Cargo.toml").write_text(manifest, encoding="utf-8")
             (cwd / "lookup.rs").write_bytes((HERE / "lookup.rs").read_bytes())
             subprocess.run(["cargo", "+1.95.0", "generate-lockfile", "--offline", "--quiet"],
                            cwd=cwd, check=True)
