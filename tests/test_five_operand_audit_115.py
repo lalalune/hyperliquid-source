@@ -16,6 +16,8 @@ def run(*args):
 
 class FiveOperandAudit(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-five-operand-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'audit.py', 'by_source.tsv', 'components.txt', 'counts.json', 'evidence.json.xz', 'findings.tsv.xz', 'lib.py', 'node.py', 'notable.tsv', 'offline.log', 'origin.py', 'records.py', 'reuse.py', 'reuse.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
