@@ -47,6 +47,25 @@ def teardown(holder):
         # an extra field would be a vector silently never freed, and
         # a str-subclass key aliases the field it equals.
         raise ValueError("holder is not an exact A/B/C map")
+    # The three vectors are distinct holder fields with
+    # distinct buffers: one elements list (or one whole
+    # vector triple) spelled in two live vectors was torn
+    # down twice, freeing each heap element and the buffer
+    # twice. Refuse the alias before any free is reported;
+    # distinct lists with equal elements stay legitimate,
+    # as does a shared empty list under a null begin.
+    live = [(name, holder[name]) for name in VECTORS
+            if type(holder[name]) is tuple
+            and len(holder[name]) == 3
+            and holder[name][0] is True
+            and type(holder[name][1]) is list]
+    for index, (name, vector) in enumerate(live):
+        for other, ovector in live[index + 1:]:
+            if vector is ovector or (
+                    vector[1] and vector[1] is ovector[1]):
+                raise ValueError(
+                    "vectors %s and %s alias one buffer"
+                    % (name, other))
     frees = []
     for name in VECTORS:
         vector = holder[name]
