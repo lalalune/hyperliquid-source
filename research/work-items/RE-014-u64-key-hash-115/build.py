@@ -9,19 +9,19 @@ def run(cmd,log,**kwargs):
  return result.stdout
 
 def build(rustc,out):
- source=native.ROOT/'src/node115-u64-key-hash';original=(source/'lib.rs').read_text()
+ source=native.ROOT/'src/node115-u64-key-hash';original=(source/'lib.rs').read_text(encoding="utf-8")
  changes=[('rotation','rotate_left(13)','rotate_left(12)'),('seed-binding','0x646f72616e646f6d ^ k1','0x646f72616e646f6d ^ k0'),('length','8u64 << 56','7u64 << 56'),('compression','v[3] ^= word;\n    round(&mut v);','v[3] ^= word;'),('final-rounds','for _ in 0..3','for _ in 0..2'),('final-xor','v[2] ^= 0xff','v[2] ^= 0xfe'),('output-limb','v[0] ^ v[1] ^ v[2] ^ v[3]','v[0] ^ v[1] ^ v[2]')]
  variants=[('original',original)]
  for name,anchor,replacement in changes:
   if original.count(anchor)!=1:raise ValueError('missing/ambiguous mutation anchor '+name)
   variants.append((name,original.replace(anchor,replacement)))
- inputs,expected=native.verify();record=json.loads((native.PACKET/'FREEZE.json').read_text())
+ inputs,expected=native.verify();record=json.loads((native.PACKET/'FREEZE.json').read_text(encoding="utf-8"))
  out.mkdir(parents=True,exist_ok=False);(out/'inputs.tsv').write_bytes(inputs);(out/'expected.tsv').write_bytes(expected)
  compiler=run([rustc,'-vV'],out/'compiler.txt').decode()
  if not compiler.startswith('rustc 1.94.1 '):raise ValueError('research compiler must be1.94.1')
  results=[]
  for name,text in variants:
-  text=text.replace('../../research/work-items/RE-014-u64-key-hash-115/target-smoke.tsv',str(native.PACKET/'target-smoke.tsv'));text=text.replace('../../research/work-items/RE-014-u64-key-hash-115/client_fixture.rs',str(native.PACKET/'client_fixture.rs'));candidate=out/(name+'.rs');candidate.write_text(text)
+  text=text.replace('../../research/work-items/RE-014-u64-key-hash-115/target-smoke.tsv',str(native.PACKET/'target-smoke.tsv'));text=text.replace('../../research/work-items/RE-014-u64-key-hash-115/client_fixture.rs',str(native.PACKET/'client_fixture.rs'));candidate=out/(name+'.rs');candidate.write_text(text, encoding="utf-8")
   for opt in (['0','3'] if name=='original' else ['3']):
    stem=name+'-o'+opt;flags=['--edition=2021','-D','warnings','-C','opt-level='+opt];rlib=out/('lib'+stem+'.rlib')
    run([rustc,*flags,'--crate-name','node115_u64_key_hash','--crate-type','rlib',candidate,'-o',rlib],out/(stem+'-library.log'))
@@ -37,6 +37,6 @@ def build(rustc,out):
     if run([exe],out/'own-rlib-repeat.tsv',input=inputs)!=actual:raise ValueError('own rlib repeat differs')
    results.append(dict(variant=name,opt=opt,rows=record['rows'],mismatches=mismatches,smoke_exit=smoke.returncode,actual_sha256=hashlib.sha256(actual).hexdigest()))
  report=dict(target_sha256=native.SHA,pre_rust_output_freeze_commit='6c6fec8f',source_sha256=hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),driver_sha256=hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),input_sha256=record['input_sha256'],expected_sha256=record['expected_sha256'],compiler=compiler,runs=results,captured_process_executed=False,ABI_or_whole_caller_equivalence=False)
- (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (out/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");print(json.dumps(report))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();build(a.rustc.resolve(),a.output.resolve())
