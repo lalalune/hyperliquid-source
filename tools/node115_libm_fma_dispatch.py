@@ -230,7 +230,7 @@ def generate(output: Path | None = None) -> dict:
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     packet = ROOT / "research/work-items/RE-002-node115-libm-fma-dispatch"
