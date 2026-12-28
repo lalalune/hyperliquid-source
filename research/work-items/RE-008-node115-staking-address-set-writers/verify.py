@@ -104,15 +104,15 @@ def objects(source, units=None, target="shared"):
             # Cargo hashes absolute paths of crates outside the workspace, and rustc orders codegen
             # units by names that hold the hash. Vendored copies inside keep every checkout equal.
             manifest, text = tree / "Cargo.toml", ""
-            for line in (HERE / "harness/Cargo.toml").read_text().splitlines():
+            for line in (HERE / "harness/Cargo.toml").read_text(encoding="utf-8").splitlines():
                 if "../../../../" in line:
                     path = line.split('"')[1]
                     crate = Path(path).name
                     shutil.copytree(HERE / "harness" / path, tree / "vendor" / crate)
                     line = line.replace(path, f"vendor/{crate}")
                 text += line + "\n"
-            manifest.write_text(text)
-        (tree / "host/src/lib.rs").write_text(source)
+            manifest.write_text(text, encoding="utf-8")
+        (tree / "host/src/lib.rs").write_text(source, encoding="utf-8")
         deps = root / target / TRIPLE / "release/deps"
         for old in deps.glob("*address_set_*"):
             old.unlink()
@@ -141,7 +141,7 @@ def writers(group):
 
 
 def built(name, units=None, target="shared"):
-    source = (HERE / name).read_text() if isinstance(name, str) else name[1]
+    source = (HERE / name).read_text(encoding="utf-8") if isinstance(name, str) else name[1]
     group = objects(source, units, target)
     result = {}
     for key, (o, symbol, code, relocations) in writers(group).items():
@@ -165,7 +165,7 @@ def source_control(node, control):
     """After an edit, no function of the whole build may match the target."""
     name, before, after = control
     _, _, start, end, _ = v.FUNCTIONS[name]
-    source = (HERE / HOST).read_text()
+    source = (HERE / HOST).read_text(encoding="utf-8")
     require(source.count(before) == 1, f"control anchor {before!r}")
     target = node.read(start, end - start)
     for o in objects(source.replace(before, after)):
