@@ -79,17 +79,20 @@ def element_visit_reset(obj, visit):
         return []
     visited = []
     cursor = begin
-    while cursor != end:
-        visit(cursor)
-        visited.append(cursor)
-        cursor = (cursor + STEP) & MASK64
-    # The visit callback can respell a field under a hash-equal
-    # non-offset key (0.0/16.0 or an int subclass): the final
-    # obj[0x10] store would then land under that alias and the
-    # zeroed 0x00 would be gone, yet success was reported.
-    # Re-check the exact offsets before the reset store.
-    _check_exact_offsets(obj)
-    obj[0x10] = begin
+    try:
+        while cursor != end:
+            visit(cursor)
+            visited.append(cursor)
+            cursor = (cursor + STEP) & MASK64
+    finally:
+        # Reset the range even when visit raises: field 0x00 is
+        # already zeroed, and leaving 0x10 at the old end would
+        # make a retry re-visit elements already visited. The
+        # visit callback can also respell a field under a
+        # hash-equal non-offset key, so re-check the exact
+        # offsets before the reset store.
+        _check_exact_offsets(obj)
+        obj[0x10] = begin
     return visited
 
 
