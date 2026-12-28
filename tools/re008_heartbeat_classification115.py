@@ -138,6 +138,18 @@ def verify_windows(data: bytes) -> None:
             raise ValueError(f"wrong selected window: {label}")
 
 
+
+def _canonical_int(text, name):
+    # int() also accepts " 5 ", "+5", "0_5" and non-ASCII digits:
+    # a respelled evidence field is not the recorded canonical
+    # value, exactly as the boolean fields already refuse every
+    # spelling but "0"/"1".
+    if type(text) is not str or not text or \
+            (len(text) > 1 and text[0] == "0") or \
+            any(char < "0" or char > "9" for char in text):
+        raise ValueError(f"non-canonical {name}: {text!r}")
+    return int(text)
+
 def verify_cases(text: str) -> int:
     if type(text) is not str:
         raise ValueError('verify_cases requires exact str text')
@@ -159,15 +171,17 @@ def verify_cases(text: str) -> int:
         raise ValueError("wrong case columns")
     rows = 0
     for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError("case row has extra or missing columns")
         if row["found"] not in ("0", "1") or row["flag"] not in ("0", "1"):
             raise ValueError("non-boolean case flag")
         observed = classify(
             row["found"] == "1",
-            value(int(row["numerator_bits"])),
-            value(int(row["denominator_bits"])),
-            value(int(row["threshold_bits"])),
+            value(_canonical_int(row["numerator_bits"], "numerator_bits")),
+            value(_canonical_int(row["denominator_bits"], "denominator_bits")),
+            value(_canonical_int(row["threshold_bits"], "threshold_bits")),
             row["flag"] == "1",
-            value(int(row["age_bits"])),
+            value(_canonical_int(row["age_bits"], "age_bits")),
         )
         if observed != (row["result"], row["payload"]):
             raise ValueError(f"case mismatch: {row}")
