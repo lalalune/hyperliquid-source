@@ -107,7 +107,7 @@ def verify(im,directory):
                 loc = im.location(dest,im.relative())
                 source = HERE/'main.rs'
                 expected = {0x63f8de0:74,0x63f8df8:84}[dest]
-                stmt = source.read_text().splitlines()[line-1]
+                stmt = source.read_text(encoding="utf-8").splitlines()[line-1]
                 require((p,k)==(0,1) and Path(file).resolve()==source and
                         loc==('base/src/liner.rs',17,expected) and
                         stmt[column-1:].startswith('unwrap()') and
@@ -142,6 +142,6 @@ if __name__ == '__main__':
     for filename,content in [('records.json',json.dumps(doc,indent=2)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
         path = HERE/filename
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text() == content,f'changed {filename}')
+            require(path.read_text(encoding="utf-8") == content,f'changed {filename}')
