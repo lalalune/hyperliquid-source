@@ -111,18 +111,18 @@ def register_shard():
     sys.path.insert(0,str(ROOT/"tools"))
     from register_census_delta import register
     index = ROOT/"research/byte-windows.json"
-    old = json.loads(index.read_text())
+    old = json.loads(index.read_text(encoding="utf-8"))
     require(SHARD in old["shards"], "owner shard")
     register(HERE)
-    registry = json.loads(index.read_text())
+    registry = json.loads(index.read_text(encoding="utf-8"))
     rows = registry["windows"][len(old["windows"]):]
     require([w["start"] for w in rows] == list(CASES), "registered addresses")
     registry["windows"] = old["windows"]
     shard = ROOT/SHARD
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     doc["windows"].extend(rows)
-    shard.write_text(json.dumps(doc,separators=(",",":"))+"\n")
-    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(doc,separators=(",",":"))+"\n", encoding="utf-8")
+    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 def main():
