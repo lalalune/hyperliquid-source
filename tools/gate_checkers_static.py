@@ -553,7 +553,7 @@ def gate_census(data):
         table.setdefault(off, []).append(va)
 
     for ln in text.splitlines():
-        m = _LINE.match(ln)
+        m = _LINE.fullmatch(ln)
         if not m:
             continue
         va, ins = int(m.group(1), 16), m.group(2).strip()
@@ -596,7 +596,7 @@ def norm_stream(data, role):
         check=True, capture_output=True, text=True).stdout
     lines = []
     for ln in text.splitlines():
-        m = re.match(r'^\s*[0-9a-f]+:\t(.*)$', ln)
+        m = re.fullmatch(r'^\s*[0-9a-f]+:\t(.*)$', ln)
         if not m:
             continue
         ins = m.group(1).split('#')[0].strip()
