@@ -461,8 +461,10 @@ class AlignedBuffer:
     wrong. data is always capacity bytes long."""
 
     def __init__(self, alignment, capacity=0, cursize=0, data=b""):
-        assert alignment > 0 and (alignment & (alignment - 1)) == 0
-        assert cursize <= capacity
+        if not (alignment > 0 and (alignment & (alignment - 1)) == 0):
+            raise AssertionError
+        if not (cursize <= capacity):
+            raise AssertionError
         self.alignment = alignment
         self.capacity = capacity
         self.cursize = cursize
@@ -515,7 +517,8 @@ class AlignedBuffer:
 
     def write_zeros(self, n):
         """Pad's memset(bufstart_ + cursize_, 0, n); cursize_ += n."""
-        assert 0 <= n <= self.remaining()
+        if not (0 <= n <= self.remaining()):
+            raise AssertionError
         if n > 0:
             self.data[self.cursize:self.cursize + n] = b"\x00" * n
             self.cursize += n
@@ -543,7 +546,8 @@ class AlignedBuffer:
         total = roundup(self.cursize, self.alignment)
         pad = total - self.cursize
         if pad > 0:
-            assert self.cursize + pad <= self.capacity
+            if not (self.cursize + pad <= self.capacity):
+                raise AssertionError
             self.data[self.cursize:total] = bytes([padding]) * pad
             self.cursize = total
         return pad
@@ -1520,7 +1524,8 @@ def _fde_body_hashes():
     bindings group pins them; the packet's gen_records.py is the
     authority, this is a cross-check)."""
     data = open(_bin_path(), "rb").read()
-    assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
+    if not (hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256):
+        raise AssertionError
     out = {}
     for start, end, key in ((PAD_ADDR, PAD_FDE_END, "pad"),
                             (COLD_ADDR, COLD_FDE_END, "cold"),
@@ -1782,7 +1787,8 @@ def generate_cases(seed=115):
     cases.extend(_gen_pad_paths(rng))
     cases.extend(_gen_verification(rng))
     cases.extend(_gen_bindings(rng))
-    assert len(cases) == 2400, len(cases)
+    if not (len(cases) == 2400):
+        raise AssertionError(len(cases))
     return cases
 
 
@@ -1814,7 +1820,8 @@ def _binding_outcome(case):
             if rel.get("relaxation") == "gotpcrelx-mov-lea":
                 # GOTPCRELX relaxation: restore the source MOV (0x8B)
                 # over the linker's relaxed LEA (0x8D).
-                assert zeroed[o - 2] == 0x8D
+                if not (zeroed[o - 2] == 0x8D):
+                    raise AssertionError
                 zeroed[o - 2] = 0x8B
         return {"ok": True,
                 "body_sha256": hashlib.sha256(body).hexdigest(),
@@ -1925,7 +1932,8 @@ def verify_cases(path=None):
     total = 0
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t")
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
@@ -1989,8 +1997,8 @@ def live_engine_check():
         def _check_real(self):
             os.lseek(self.fd, 0, os.SEEK_SET)
             real = os.read(self.fd, self.real_len + 4096)
-            assert real == bytes(self.image), (
-                "real file diverged from model image: %d vs %d bytes"
+            if not (real == bytes(self.image)):
+                raise AssertionError("real file diverged from model image: %d vs %d bytes"
                 % (len(real), len(self.image)))
 
         def close(self):
@@ -2007,16 +2015,24 @@ def live_engine_check():
             file=f, buf=AlignedBuffer(4096, 4096, 0),
             max_buffer_size=65536, filesize=0)
         s = pad(state, 5000, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.pad_flush_calls == 1, state.pad_flush_calls
-        assert state.pad_chunks == [4096, 904], state.pad_chunks
-        assert len(f.image) == 4096 and bytes(f.image) == b"\x00" * 4096
-        assert state.buf.cursize == 904
-        assert state.filesize == 5000 and state.pending_sync
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.pad_flush_calls == 1):
+            raise AssertionError(state.pad_flush_calls)
+        if not (state.pad_chunks == [4096, 904]):
+            raise AssertionError(state.pad_chunks)
+        if not (len(f.image) == 4096 and bytes(f.image) == b"\x00" * 4096):
+            raise AssertionError
+        if not (state.buf.cursize == 904):
+            raise AssertionError
+        if not (state.filesize == 5000 and state.pending_sync):
+            raise AssertionError
         f._check_real()
         s = _flush_oracle(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert len(f.image) == 5000 and bytes(f.image) == b"\x00" * 5000
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (len(f.image) == 5000 and bytes(f.image) == b"\x00" * 5000):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "pad_flush_tail",
                               "bytes": 5000, "ok": True})
@@ -2032,12 +2048,17 @@ def live_engine_check():
             perform_data_verification=True,
             buffered_data_crc32c_checksum=entry)
         s = pad(state, 100, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.pad_flush_calls == 0
-        assert state.pad_extend_pinned is True
-        assert state.buffered_data_crc32c_checksum == crc32c_extend(
-            entry, b"\x00" * 100)
-        assert state.filesize == 111
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.pad_flush_calls == 0):
+            raise AssertionError
+        if not (state.pad_extend_pinned is True):
+            raise AssertionError
+        if not (state.buffered_data_crc32c_checksum == crc32c_extend(
+            entry, b"\x00" * 100)):
+            raise AssertionError
+        if not (state.filesize == 111):
+            raise AssertionError
         report["legs"].append({"leg": "pad_verify_pinned",
                               "checksum": state.buffered_data_crc32c_checksum,
                               "ok": True})
@@ -2049,10 +2070,14 @@ def live_engine_check():
                                                       data=b"hello"),
                             max_buffer_size=65536, seen_error=True)
         s = pad(state, 100, IO_TOTAL)
-        assert not s.is_ok() and s.code == 5, s
-        assert s.summary()["state"] == 1
-        assert len(f.image) == 0 and state.filesize == 0
-        assert not state.pending_sync
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (s.summary()["state"] == 1):
+            raise AssertionError
+        if not (len(f.image) == 0 and state.filesize == 0):
+            raise AssertionError
+        if not (not state.pending_sync):
+            raise AssertionError
         report["legs"].append({"leg": "seen_error_gate", "ok": True})
         f.close()
         # Leg 4: zero-size pad -- no loop, no flush, pending_sync_
@@ -2066,11 +2091,16 @@ def live_engine_check():
             perform_data_verification=True,
             buffered_data_crc32c_checksum=entry)
         s = pad(state, 0, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.pad_flush_calls == 0 and state.pad_chunks == []
-        assert state.pending_sync and state.filesize == 1000
-        assert state.buffered_data_crc32c_checksum == entry
-        assert state.pad_extend_pinned is True
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.pad_flush_calls == 0 and state.pad_chunks == []):
+            raise AssertionError
+        if not (state.pending_sync and state.filesize == 1000):
+            raise AssertionError
+        if not (state.buffered_data_crc32c_checksum == entry):
+            raise AssertionError
+        if not (state.pad_extend_pinned is True):
+            raise AssertionError
         report["legs"].append({"leg": "zero_size_pad", "ok": True})
         f.close()
         # Leg 5: flush-intervened pad with verification on -- the
@@ -2083,17 +2113,27 @@ def live_engine_check():
             perform_data_verification=True,
             buffered_data_crc32c_checksum=0x12345678)
         s = pad(state, 1000, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.pad_flush_calls == 1
-        assert state.pad_chunks == [96, 904], state.pad_chunks
-        assert state.pad_extend_pinned is False
-        assert state.buffered_data_crc32c_checksum is None
-        assert state.filesize == 5000
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.pad_flush_calls == 1):
+            raise AssertionError
+        if not (state.pad_chunks == [96, 904]):
+            raise AssertionError(state.pad_chunks)
+        if not (state.pad_extend_pinned is False):
+            raise AssertionError
+        if not (state.buffered_data_crc32c_checksum is None):
+            raise AssertionError
+        if not (state.filesize == 5000):
+            raise AssertionError
         s = _flush_oracle(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert len(f.image) == 5000
-        assert bytes(f.image[:4000]) == bytes([0xAB]) * 4000
-        assert bytes(f.image[4000:]) == b"\x00" * 1000
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (len(f.image) == 5000):
+            raise AssertionError
+        if not (bytes(f.image[:4000]) == bytes([0xAB]) * 4000):
+            raise AssertionError
+        if not (bytes(f.image[4000:]) == b"\x00" * 1000):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "pad_verify_unpinned",
                               "ok": True})
@@ -2109,12 +2149,18 @@ def live_engine_check():
             perform_data_verification=False)
         state.script = {"write_statuses": [dict(ERR_IO)]}
         s = pad(state, 5000, IO_TOTAL)
-        assert not s.is_ok() and s.code == 5, s
-        assert state.seen_error and not state.pending_sync
-        assert state.filesize == 0
-        assert state.buf.cursize == 0
-        assert state.buffered_data_crc32c_checksum == 0
-        assert len(f.image) == 0
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (state.seen_error and not state.pending_sync):
+            raise AssertionError
+        if not (state.filesize == 0):
+            raise AssertionError
+        if not (state.buf.cursize == 0):
+            raise AssertionError
+        if not (state.buffered_data_crc32c_checksum == 0):
+            raise AssertionError
+        if not (len(f.image) == 0):
+            raise AssertionError
         report["legs"].append({"leg": "flush_failure", "ok": True})
         f.close()
         report["ok"] = True
