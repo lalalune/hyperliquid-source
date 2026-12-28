@@ -130,7 +130,7 @@ def build(control=False):
         subprocess.run([*base, *cfg, '--check-cfg', 'cfg(plain)', '--crate-name', 'book_refs', '--crate-type=rlib',
                         '-C', 'relocation-model=pie', '-C', 'codegen-units=1', str(HERE / 'book_refs.rs'),
                         '--out-dir', str(tmp)], check=True, cwd=tmp)
-        (tmp / 'main.rs').write_text('fn main() {\n    std::hint::black_box(book_refs::KEEP);\n}\n')
+        (tmp / 'main.rs').write_text('fn main() {\n    std::hint::black_box(book_refs::KEEP);\n}\n', encoding="utf-8")
         # The unresolved allocator is never linked: `true` stands in for the linker.
         subprocess.run([*base, '--crate-type=bin', '--extern', 'book_refs=libbook_refs.rlib', '-L', 'dependency=.',
                         '-C', 'lto=thin', '-C', 'save-temps', '--emit=obj,link', '-C', f'linker={shutil.which("true")}',
@@ -183,8 +183,8 @@ def main():
         doc = {'schema_version': 1, 'target_sha256': SHA256, 'start': hex(START), 'end': hex(END),
                'toolchain': TOOLCHAIN, 'body_sha256': sha(body), 'relocations': rels, 'result': inspect(data, body, rels)}
         (HERE / 'body.bin').write_bytes(body)
-        (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
-    body, doc = (HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
+        (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
+    body, doc = (HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     if doc['body_sha256'] != sha(body) or doc['result'] != inspect(data, body, doc['relocations']):
         raise SystemExit('FAIL: records differ')
     print(f'PASS {START:#x}..{END:#x}: {doc["result"]}; {len(FIELDS)} destinations')
