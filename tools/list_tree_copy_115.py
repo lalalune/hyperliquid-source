@@ -266,6 +266,7 @@ def site_tails(copies, head_copy):
         # that revisits a node never reaches a last node, so it
         # refuses like a source cycle instead of looping forever.
         node = head_copy
+        previous = None
         seen = set()
         while True:
             if node in seen:
@@ -283,13 +284,21 @@ def site_tails(copies, head_copy):
             tail_bytes = _require(entry, "tail")
             if type(tail_bytes) is not bytes or len(tail_bytes) != 16:
                 raise ValueError("copy tail must be exactly 16 bytes")
-            _exact(_require(entry, "prev"), "prev address")
+            prev = _exact(_require(entry, "prev"),
+                          "prev address") & MASK64
+            if previous is not None and prev != previous:
+                # prev must name the previous node in this
+                # chain:
+                # a foreign prev is a list not linked as walked.
+                raise ValueError(
+                    "copy %s chain prev link is inconsistent" % field)
             _exact(_require(entry, "next"), "next address")
             _exact(_require(entry, "child"), "child address")
             link = _exact(_require(entry, field),
                           "%s address" % field) & MASK64
             if link == 0:
                 return node
+            previous = node
             node = link
 
     return tail("next"), tail("child")
