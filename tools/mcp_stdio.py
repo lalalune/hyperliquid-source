@@ -111,6 +111,18 @@ class JsonLineReader:
         # keeps the existing already-expired deadline behaviour.
         if type(timeout) not in (int, float) or not math.isfinite(timeout):
             raise ValueError('timeout must be a finite exact number')
+        pending = self.__dict__.setdefault('_pending', {})
+        def finish(value):
+            if 'result' in value and 'error' in value:
+                raise RuntimeError('REA stdio response carries both result and error')
+            if 'result' not in value and 'error' not in value:
+                raise RuntimeError('REA stdio response has neither result nor error')
+            if 'error' in value:
+                raise RuntimeError(value['error'])
+            return value['result']
+        key = (type(request_id), request_id)
+        if key in pending:
+            return finish(pending.pop(key))
         deadline = time.monotonic() + timeout
         while True:
             remaining = deadline - time.monotonic()
@@ -125,23 +137,12 @@ class JsonLineReader:
             if isinstance(line, OSError):
                 raise RuntimeError('REA stdio pipe read failed') from line
             value = _parse_frame(line)
-            # A frame carrying a method is a server request/notification,
-            # never this response, even when its id collides with ours.
             if 'method' in value:
                 continue
-            # JSON true and 1.0 both compare equal to request id 1 in
-            # Python; only an id of the same type is this response.
             if type(value.get('id')) is type(request_id) and value.get('id') == request_id:
-                # Exactly one of result/error: both present is ambiguous
-                # (an "error": null beside a result must not mask it, and
-                # a real error beside a result must not be dropped).
-                if 'result' in value and 'error' in value:
-                    raise RuntimeError('REA stdio response carries both result and error')
-                if 'result' not in value and 'error' not in value:
-                    raise RuntimeError('REA stdio response has neither result nor error')
-                if 'error' in value:
-                    raise RuntimeError(value['error'])
-                return value['result']
+                return finish(value)
+            if 'id' in value:
+                pending.setdefault((type(value['id']), value['id']), value)
         raise RuntimeError('REA stdio handshake deadline exceeded')
 
     def join(self, timeout=10):
