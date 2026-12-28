@@ -254,7 +254,8 @@ def merge_maps(caller_map, parsed_entries):
     parsed_entries = _exact_str_map(parsed_entries, "parsed_entries")
     merged = dict(caller_map)
     inserted = []
-    for key, value in parsed_entries.items():
+    for key in sorted(parsed_entries):
+        value = parsed_entries[key]
         if key in merged:
             continue
         merged[key] = value
