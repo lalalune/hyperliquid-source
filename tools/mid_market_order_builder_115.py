@@ -402,6 +402,29 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not rex and window[pos] in (0x1A, 0x1B)
+            and (rep or repne or opsize or True)):
+        opcode = window[pos]
+        if rep and not repne and not opsize:
+            name = "bndcl" if opcode == 0x1A else "bndmk"
+        elif repne and not rep and not opsize:
+            name = "bndcu" if opcode == 0x1A else "bndcn"
+        elif opsize and not rep and not repne:
+            name = "bndmov"
+        elif not opsize and not rep and not repne:
+            name = "bndldx" if opcode == 0x1A else "bndstx"
+        else:
+            name = None
+        if name is not None and not (name in ("bndmk", "bndldx", "bndstx")
+                                     and window[pos + 1] >> 6 == 3):
+            pos += 1
+            reg, rm = modrm()
+            bound = ("b", reg & 3)
+            if name == "bndmov" and rm[0] == "r":
+                rm = ("b", rm[1] & 3)
+            if name in ("bndstx",) or (name == "bndmov" and opcode == 0x1B):
+                return finish(name, rm, bound, w=8)
+            return finish(name, bound, rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1220,6 +1243,42 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("bndmk", "bndcl", "bndcu", "bndcn", "bndmov",
+                    "bndldx", "bndstx"):
+            ops = getattr(self, "mpx_ops", None)
+            if ops is None:
+                ops = self.mpx_ops = []
+            bounds = getattr(self, "bnd", None)
+            if bounds is None:
+                bounds = self.bnd = {}
+            def bound_value(operand):
+                if operand[0] == "b":
+                    return bounds.get(operand[1], 0)
+                if operand[0] == "m":
+                    return self.memory.read(self.address(operand), 16)
+                return self.get(operand, 8)
+            if op == "bndmk":
+                addr = self.address(row.b)
+                bounds[row.a[1]] = addr
+                ops.append((op, row.a[1], addr))
+            elif op in ("bndcl", "bndcu", "bndcn"):
+                ops.append((op, row.a[1], bound_value(row.b)))
+            elif op == "bndldx":
+                addr = self.address(row.b)
+                bounds[row.a[1]] = self.memory.read(addr, 16)
+                ops.append((op, row.a[1], addr))
+            elif op == "bndstx":
+                addr = self.address(row.a)
+                self.memory.write(addr, 16, bound_value(row.b))
+                ops.append((op, addr, row.b[1]))
+            elif row.a[0] == "b":
+                bounds[row.a[1]] = bound_value(row.b)
+                ops.append((op, row.a[1],
+                            row.b[1] if row.b[0] == "b" else bound_value(row.b)))
+            else:
+                addr = self.address(row.a)
+                self.memory.write(addr, 16, bound_value(row.b))
+                ops.append((op, addr, row.b[1]))
         else:
             self.step_vector(row, op)
         return row.next
