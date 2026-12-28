@@ -2633,7 +2633,7 @@ def generate(out_dir):
             handle.write(tsv_row(name, "%#x" % start, "%#x" % end, len(body), len(binary.rows[name]), hashlib.sha256(body).hexdigest(), role))
     with open(out / "decoded-instructions.tsv", "w", newline="\n") as handle:
         rows = instruction_table(binary, handle)
-    (out / "constants.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     slots = {}
     for name in ("absorb", "squeeze"):
         slots[name] = ["%#x" % s for s in sorted(set(slot_targets(binary.rows[name])))]
@@ -2650,15 +2650,15 @@ def generate(out_dir):
         "negative_detected": len(detected),
         "equivalent": len(missed),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     (out / "measure.json").write_text(json.dumps({"cases": cases, "negative_controls": len(controls), "negative_detected": len(detected),
-                                                   "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n")
+                                                   "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     manifest = []
     for path in sorted(out.iterdir()):
         if path.name in ("MANIFEST.sha256", "README.md"):
             continue
         manifest.append("%s  %s\n" % (hashlib.sha256(path.read_bytes()).hexdigest(), path.name))
-    (out / "MANIFEST.sha256").write_text("".join(manifest))
+    (out / "MANIFEST.sha256").write_text("".join(manifest), encoding="utf-8")
     return summary
 
 
