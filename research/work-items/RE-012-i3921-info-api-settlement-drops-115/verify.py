@@ -113,14 +113,14 @@ def build(variant=False):
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         path = Path(tmp)
-        src = (HERE / "src/main.rs").read_text()
+        src = (HERE / "src/main.rs").read_text(encoding="utf-8")
         if variant:
             src = src.replace("repr(u64)", "repr(u32)").replace("BTreeSet<u64>", "Vec<u64>")
             src = src.replace("use std::collections::BTreeSet;", "")
             src = src.replace("Option<[u8; 4]>", "Option<[u8; 5]>")
             src = src.replace("remaining: [u8; 58]", "remaining: [u8; 66]")
         (path / "src").mkdir()
-        (path / "src/main.rs").write_text(src)
+        (path / "src/main.rs").write_text(src, encoding="utf-8")
         subprocess.run(BUILD, cwd=path, check=True)
         for obj in (path / "objects").glob("*.o"):
             elf = ELFFile(io.BytesIO(obj.read_bytes()))
@@ -241,7 +241,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     print(HERE.name, NODE, SHA)
     if args.rebuild:
         print(" ".join(BUILD))
