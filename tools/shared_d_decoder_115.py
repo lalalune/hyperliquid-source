@@ -163,6 +163,13 @@ def pin_check(data):
 
 
 def jump(data, site, op, length, target):
+    # Opcode pins are canonical lowercase hex: bytes.fromhex also
+    # accepts uppercase, embedded spaces and bytes objects, and
+    # len(op)//2 truncates a spaced spelling to the right byte
+    # count, so a non-canonical pin verified as if it were the
+    # documented opcode. An empty pin compared equal to no bytes.
+    if type(op) is not str or not op or len(op) % 2 or any(c not in '0123456789abcdef' for c in op):
+        raise ValueError('op must be a non-empty exact lowercase hex string')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
     return hex(target)
