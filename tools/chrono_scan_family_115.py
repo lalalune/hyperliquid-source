@@ -150,6 +150,9 @@ class Spec:
     def nano(self, case):
         _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
         data, digits = case.data, case.a
+        if type(digits) is not int:
+            raise ValueError('nano digit count must be an exact int')
+        digits &= (1 << 64) - 1
         size = len(data)
         if size < digits:
             return self.err(TOO_SHORT)
