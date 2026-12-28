@@ -22,8 +22,8 @@ elf = ELFFile(target.open("rb"))
 obj = ELFFile(open("work/clap-proof/probe.o", "rb"))
 assert sha(data) == digest and elf["e_machine"] == "EM_X86_64"
 print("node115", digest)
-inv = json.loads((items / "RE-002-node115-vendor-inventory/inventory.json").read_text())
-prov = json.loads((items / "RE-002-build-provenance/provenance-115.json").read_text())
+inv = json.loads((items / "RE-002-node115-vendor-inventory/inventory.json").read_text(encoding="utf-8"))
+prov = json.loads((items / "RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))
 assert prov["sha256"] == inv["target"]["sha256"] == digest
 entry, = [v for v in inv["vendored"] if v["directory"] == "clap"]
 fact, = [f for f in prov["facts"] if f["key"] == "crate.z_vendor_dir"
