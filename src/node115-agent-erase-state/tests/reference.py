@@ -33,5 +33,5 @@ for scenario in range(100):
    f[owner]=[(agent,day,sec,ns)];status=418
   counts[status]+=1
   out.append('\t'.join([owner.hex(),hx(name),str(d),str(s),str(n),beforea,beforef,str(status),pack_a(a),pack_f(f)]))
-p=Path(__file__).with_name('cases.tsv');p.write_text('\n'.join(out)+'\n')
+p=Path(__file__).with_name('cases.tsv');p.write_text('\n'.join(out)+'\n', encoding="utf-8")
 print(len(out),counts,hashlib.sha256(p.read_bytes()).hexdigest())
