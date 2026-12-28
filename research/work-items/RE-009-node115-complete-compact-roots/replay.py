@@ -168,7 +168,7 @@ def build():
     table = bind(image.blob)
     assert table["sha256"] == SHA and len(table["slots"]) == 59
     rows = table["slots"]
-    extras = json.loads(DELAY.read_text())
+    extras = json.loads(DELAY.read_text(encoding="utf-8"))
     assert extras["sha256"] == SHA
     original_size, end = X.HEAP_SIZE, P.E.NODES
     try:
@@ -205,6 +205,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
     doc = build()
-    assert (HERE / "oracle.json").read_text() == json.dumps(doc, indent=1, sort_keys=True) + "\n"
+    assert (HERE / "oracle.json").read_text(encoding="utf-8") == json.dumps(doc, indent=1, sort_keys=True) + "\n"
     print("SHA-256", SHA)
     print(len(doc["bodies"]), "FDEs, 16 Locus children, 59 Exchange slots,", len(doc["roots"]), "roots")
