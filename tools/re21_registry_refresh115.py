@@ -589,7 +589,7 @@ def write_outputs(output, records):
             if not value:
                 fail('empty evidence table')
             with (output / name).open('w', encoding='ascii', newline='') as handle:
-                writer = csv.DictWriter(handle, fieldnames=list(value[0]), delimiter='\t', lineterminator='\n')
+                writer = csv.DictWriter(handle, fieldnames=list(value[0]), delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
                 writer.writeheader()
                 writer.writerows(value)
 
