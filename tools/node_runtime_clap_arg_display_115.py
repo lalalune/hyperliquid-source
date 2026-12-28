@@ -1739,7 +1739,10 @@ def delimiter_char(arg, mut=None):
     if arg["flags"] & FLAG_DELIM and mut != "ignore_delim_flag":
         if arg["delim"] is None:
             raise ModelPanic("val_delim unwrap")
-        return chr(arg["delim"])
+        delim = arg["delim"]
+        if type(delim) is not int or not 0 <= delim <= 0x10FFFF or 0xD800 <= delim <= 0xDFFF:
+            raise ValueError("delimiter must be an exact Unicode scalar codepoint")
+        return chr(delim)
     return " "
 
 
