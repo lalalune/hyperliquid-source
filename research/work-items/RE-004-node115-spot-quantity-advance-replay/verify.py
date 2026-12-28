@@ -277,11 +277,11 @@ def main():
                "vectors_sha256": hashlib.sha256(text.encode()).hexdigest()}
     out = json.dumps(records, indent=1, sort_keys=True) + "\n"
     if args.check:
-        require(VECTORS.read_text() == text and RECORDS.read_text() == out, "committed files differ")
+        require(VECTORS.read_text(encoding="utf-8") == text and RECORDS.read_text(encoding="utf-8") == out, "committed files differ")
         print("verify: committed vectors and records reproduced")
     else:
-        VECTORS.write_text(text)
-        RECORDS.write_text(out)
+        VECTORS.write_text(text, encoding="utf-8")
+        RECORDS.write_text(out, encoding="utf-8")
     print(json.dumps({k: records[k] for k in ("cases", "outcomes", "seconds_classes", "patch_effects",
                                               "mutant_effects", "vectors_sha256")}, indent=1, sort_keys=True))
 
