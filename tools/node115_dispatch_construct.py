@@ -174,7 +174,7 @@ def collect_claimed(root):
             with open(f) as fh:
                 doc = json.load(fh)
         except Exception:
-            continue
+            raise
         ranges = []
         walk(doc, ranges, False)
         claimed.update(ranges)
