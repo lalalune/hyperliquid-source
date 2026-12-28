@@ -215,7 +215,12 @@ def check(holder, global_pair=()):
         # before the sum runs, so apply both to the holder: a
         # second check on the same holder must see the reversed
         # range with the flag already clear, not reverse again.
-        holder.range_pair = elements
+        # Store a copy: returning the holder's own list would
+        # alias caller mutations into the holder's range, so a
+        # later check would sum/reverse elements nobody stored
+        # through the holder. The flag-clear arm already returns
+        # a detached copy; keep both arms detached.
+        holder.range_pair = list(elements)
         holder.flag = 0
     return elements, flag_after, result
 
