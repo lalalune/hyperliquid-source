@@ -216,9 +216,9 @@ def build_records():
         neg = tmp / 'neg'
         shutil.copytree(HERE / 'harness', neg)
         main = neg / 'src/main.rs'
-        text = main.read_text()
+        text = main.read_text(encoding="utf-8")
         require(text.count(OWNED) == 1, 'negative marker')
-        main.write_text(text.replace(OWNED, BORROWED))
+        main.write_text(text.replace(OWNED, BORROWED), encoding="utf-8")
         objs_n = cargo_objects(neg, tmp / 'n')
         neg_sizes = dict()
         neg_bodies = set()
@@ -244,7 +244,7 @@ def main():
     for unit in UNITS:
         frame, = [x for x in frames if x['start'] == unit['start']]
         require(frame['end'] - frame['start'] == unit['length'] and frame['section'] == '.text', 'FDE extent')
-    hexes = (HERE / 'rebuilt.hex').read_text().split() if (HERE / 'rebuilt.hex').exists() else []
+    hexes = (HERE / 'rebuilt.hex').read_text(encoding="utf-8").split() if (HERE / 'rebuilt.hex').exists() else []
     if mode in (['--build'], ['--write']):
         built, neg_sizes, neg_bodies = build_records()
         bodies = [f['body'] for f in built]
@@ -259,7 +259,7 @@ def main():
                         sizes=neg_sizes)
     else:
         bodies = [bytes.fromhex(h) for h in hexes]
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
         fieldss = [[dict((k, r[k]) for k in r if k != 'symbol_va') for r in rec['relocations']]
                    for rec in old['records']]
         negative = old['negative_control']
@@ -286,10 +286,10 @@ def main():
                   negative_control=negative, records=records)
     out = json.dumps(report, indent=2) + '\n'
     if mode == ['--write']:
-        (HERE / 'rebuilt.hex').write_text(''.join(b.hex() + '\n' for b in bodies))
+        (HERE / 'rebuilt.hex').write_text(''.join(b.hex() + '\n' for b in bodies), encoding="utf-8")
         (HERE / 'rebuilt.bin').write_bytes(b''.join(bodies))
-        (HERE / 'records.json').write_text(out)
-    require((HERE / 'records.json').read_text() == out, 'records.json drift')
+        (HERE / 'records.json').write_text(out, encoding="utf-8")
+    require((HERE / 'records.json').read_text(encoding="utf-8") == out, 'records.json drift')
     require((HERE / 'rebuilt.bin').read_bytes() == b''.join(bodies), 'rebuilt.bin drift')
     total = sum(u['length'] for u in UNITS)
     print('RE-004 #115', SHA, len(UNITS), 'window(s),', total, 'bytes relocation-qualified')
