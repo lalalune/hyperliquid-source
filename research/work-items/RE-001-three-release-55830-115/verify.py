@@ -120,7 +120,7 @@ def main():
             out = subprocess.run(
                 ["objdump", "-d", f"--start-address={va:#x}",
                  f"--stop-address={va + 6:#x}", str(BIN)],
-                capture_output=True, text=True).stdout
+                capture_output=True, text=True, check=True).stdout
             for line in out.splitlines():
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ((op == 0xE8 and "call" in line)
@@ -129,7 +129,7 @@ def main():
         if confirmed != expected:
             fail(f"census mismatch for 0x{target:x}: {confirmed}")
     relocs = subprocess.run(["readelf", "-r", str(BIN)],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, check=True).stdout
     stored = []
     for line in relocs.splitlines():
         parts = line.split()
