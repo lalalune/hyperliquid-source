@@ -29,13 +29,13 @@ def main():
     assert sha(ROOT / "artifacts/node/115/hl-node") == TARGET, "pinned #115 ELF digest"
     print(f"#115 ELF sha256 {TARGET}")
     pinned = dict(reversed(line.split(maxsplit=1)) for line in
-                  (HERE / "MANIFEST.sha256").read_text().splitlines())
+                  (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines())
     got = sha(SRC / "replies.tsv")
     assert got == pinned["../RE-012-i11361-user-fees-reply/replies.tsv"], f"replies.tsv {got}"
     print(f"replies.tsv sha256 {got}")
     run = subprocess.run([sys.executable, "-B", str(SRC / "verify.py"), "--check"],
                          cwd=ROOT, capture_output=True, text=True, check=True)
-    assert run.stdout == (SRC / "observations.txt").read_text(), "observations differ"
+    assert run.stdout == (SRC / "observations.txt").read_text(encoding="utf-8"), "observations differ"
     print("RE-012-i11361-user-fees-reply/verify.py --check equals its observations.txt")
     env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "work/target"))
     test = subprocess.run(
