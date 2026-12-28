@@ -5,6 +5,17 @@ The fixed windows are instruction-aligned observations, not a general x86
 instruction decoder. Earlier proposals supply the surrounding context; the
 selected unwind ranges are the only new code bodies examined here.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import csv
 import hashlib
@@ -478,7 +489,7 @@ def min_run(n, c):
         return None
     if n < c['minrun_threshold']:
         return min(n - (n >> 1), c['minrun_cap'])
-    highest_bit = (n | 1).bit_length() - 1
+    highest_bit = strict_bit_length((n | 1)) - 1
     shift = (highest_bit >> 1) + (highest_bit & 1)
     return ((n >> shift) + (1 << shift)) >> 1
 
@@ -650,7 +661,7 @@ def run_power(n, start, previous_length, current_length, c):
     mixed = a ^ b
     if not mixed:
         raise ValueError('zero XOR is outside this selected model')
-    return 64 - mixed.bit_length()
+    return 64 - strict_bit_length((mixed))
 
 
 def example_path(c):
