@@ -1,4 +1,15 @@
 """Static checksum bindings and interpretation of only newly compiled own Rust."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
@@ -153,7 +164,7 @@ def evaluate(machine,payload,seed,null_length=0,offset=0):
     if payload is not None and (not isinstance(payload,bytes) or len(payload)>32768):raise ValueError('Bounded synthetic bytes required')
     if type(null_length) is not int or not 0<=null_length<1<<64:raise ValueError('Raw u64 null length required')
     machine.reset();machine.setreg(engine.RSP,engine.STACK_TOP);machine.store(engine.STACK_TOP,8,engine.RET_MAGIC)
-    saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
+    saved=strict_dict_comp(((r), (0x1122334400000000+r)) for r in ((engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)))
     for r,v in saved.items():machine.setreg(r,v)
     pointer=0 if payload is None else engine.BUFFER+offset
     length=null_length if payload is None else len(payload)
@@ -323,8 +334,7 @@ def verify(rustc,output):
                 source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest()
                                for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                dependencies_sha256={Path(m.__file__).name:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-                                     for m in (engine,fde_extents,elf_index)},
+                dependencies_sha256=strict_dict_comp(((Path(m.__file__).name), (hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest())) for m in ((engine,fde_extents,elf_index))),
                 compiler_version=version.strip().splitlines(),compiler_flags=flags,
                 compiler_executable_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),
                 own_code_sha256=hashlib.sha256(body).hexdigest(),own_object_sha256=hashlib.sha256(first.read_bytes()).hexdigest(),
