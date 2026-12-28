@@ -59,8 +59,15 @@ def deaccumulate(base, element):
     _exact_dict(element, "element")
     # The flag byte gates the whole update: a zero byte returns
     # without reading the counter or element qwords, so their
-    # presence is only required on the taken arm below.
-    if _flag(_field(element, "b5", "element")) == 0:
+    # presence is only required on the taken arm below. The
+    # exact-int/byte-width test is inlined rather than resolved
+    # through the module-level _flag helper: a rebound _flag
+    # returning nonzero opened the gate for a zero flag byte and
+    # updated counters the leaf never touches.
+    _b5 = _field(element, "b5", "element")
+    if type(_b5) is not int:
+        raise ValueError("b5 is not an exact integer")
+    if _b5 & 0xFF == 0:
         return False
     _exact_dict(base, "base")
     # Validate every qword before the first store, so a malformed
@@ -86,8 +93,12 @@ def deaccumulate_from_obj(obj, element):
     """
     _exact_dict(element, "element")
     # Same gate as deaccumulate: a zero flag byte reads no obj
-    # counter fields either.
-    if _flag(_field(element, "b5", "element")) == 0:
+    # counter fields either. Inlined for the same reason as
+    # above, so a rebound _flag cannot open this gate either.
+    _b5 = _field(element, "b5", "element")
+    if type(_b5) is not int:
+        raise ValueError("b5 is not an exact integer")
+    if _b5 & 0xFF == 0:
         return False
     _exact_dict(obj, "obj")
     base = {"fb0": _field(obj, "ff0", "obj"),
