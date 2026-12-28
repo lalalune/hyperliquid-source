@@ -17,6 +17,8 @@ SPEC.loader.exec_module(locations)
 
 class L1SharedDependencyLocations115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3914-l1-shared-dependency-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'locations.py', 'offline.log', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/hl/z_vendor/indexmap/src/map/core/entry.rs', 'probe-src/hl/z_vendor/rmp-serde/src/encode.rs', 'probe-src/l1deploc/Cargo.toml', 'probe-src/l1deploc/src/lib.rs', 'probe-src/rs/library/alloc/src/collections/btree/navigate.rs', 'probe-src/rs/library/alloc/src/collections/vec_deque/mod.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
