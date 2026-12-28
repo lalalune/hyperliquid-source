@@ -61,10 +61,22 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     # non-callable one before the scan side effect; the scan
     # must be callable only on the nonzero arm that calls it
     # and stays unread on the zero arm.
-    if not callable(prologue):
+    # callable() alone only checks the __call__ slot exists:
+    # a callee whose metaclass __call__ property raises on
+    # access passed the gate and leaked that raw exception at
+    # the call site instead of this refusal. Resolve it here.
+    def _is_callable(fn):
+        try:
+            if callable(fn):
+                fn.__call__
+                return True
+        except Exception:
+            pass
+        return False
+    if not _is_callable(prologue):
         raise ValueError("prologue is not callable")
     if flag & 0xFF != 0:
-        if not callable(scan):
+        if not _is_callable(scan):
             raise ValueError("scan is not callable")
         scan(obj)
     # Re-check after the scan: it may have replaced the exact
