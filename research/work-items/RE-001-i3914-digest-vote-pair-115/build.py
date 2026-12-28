@@ -85,17 +85,17 @@ def compile_case(iterators=(), array=False, revised=False, digest_first=False):
         cwd = Path(tmp) / "harness"
         shutil.copytree(SOURCE, cwd)
         app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
-        text = replace(app.read_text(), "    pub fn count<", "    #[inline(always)]\n    pub fn count<")
+        text = replace(app.read_text(encoding="utf-8"), "    pub fn count<", "    #[inline(always)]\n    pub fn count<")
         if array:
             start = text.index("        for signer in x")
             end = text.index("        {", start)
             text = text[:start] + """        for signer in [x.first.map(Signer::First),x.second.map(Signer::Second)].into_iter().flatten()
 """ + text[end:]
         if revised:
-            text, lib = traversal(text, base.read_text(), digest_first)
-            base.write_text(lib)
-        app.write_text(text)
-        base.write_text(replace(base.read_text(), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"))
+            text, lib = traversal(text, base.read_text(encoding="utf-8"), digest_first)
+            base.write_text(lib, encoding="utf-8")
+        app.write_text(text, encoding="utf-8")
+        base.write_text(replace(base.read_text(encoding="utf-8"), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"), encoding="utf-8")
         flags = "-C save-temps -C symbol-mangling-version=v0"
         for name in iterators:
             flags += f" -Cllvm-args=-force-attribute={name}:noinline"
