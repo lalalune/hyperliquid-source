@@ -74,7 +74,7 @@ def main():
         out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
         # objdump prints a trailing blank line after the last instruction;
         # keep the output exactly as emitted.
-        (args.out / f"{name}.txt").write_text(out)
+        (args.out / f"{name}.txt").write_text(out, encoding="utf-8")
         print(f"{name}: 0x{start:x}..0x{end:x} ({end - start} bytes)")
     print(f"wrote {len(WINDOWS)} excerpts to {args.out}")
     return 0
