@@ -108,6 +108,10 @@ def resolve(obj, obj_id, value_lookup):
     if type(subobject) is not dict:
         raise ValueError("subobject must be an exact dict")
     id_dword = _exact_int(obj_id, "id dword") & MASK32
+    # Invalidate any previous id's cached value before refilling,
+    # so a failing lookup cannot leave it readable as current.
+    obj["slot_0x10"] = 0
+    obj["slot_0x38"] = 0
     if id_dword == 0:
         result = default_leaf(subobject)
     else:
