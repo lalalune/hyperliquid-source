@@ -97,8 +97,12 @@ def list_sum(header, nodes, per_element):
     total = 0
     node = _ptr(_field(header, "first", "header"), "first")
     steps = 0
+    # Bound the walk by the node count at entry: the callee can
+    # add nodes and relink into them, so a bound recomputed from
+    # the live map grows as fast as the walk and never trips.
+    max_steps = len(nodes)
     while node != HEADER:
-        if node is None or steps > len(nodes):
+        if node is None or steps > max_steps:
             raise ValueError("list walk never reaches its header")
         # A link naming no stored node is a walk that never
         # reaches its header: refuse it like the null and
