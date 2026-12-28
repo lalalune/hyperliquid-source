@@ -27,19 +27,19 @@ GOT = {0x64e7d18: ("label_taken", 0x446a8e0), 0x64df4a0: ("sdallocx", 0x635de30)
 def build(tmp, alloc):
     ix = v.dependency(v.MAP, tmp/"map", "indexmap", v.REMAP)
     root = v.ALLOC.parent
-    support = (root/"support/src/lib.rs").read_text()+"\n"+(HERE/"support.rs").read_text()
-    (tmp/"support.rs").write_text(support)
+    support = (root/"support/src/lib.rs").read_text(encoding="utf-8")+"\n"+(HERE/"support.rs").read_text(encoding="utf-8")
+    (tmp/"support.rs").write_text(support, encoding="utf-8")
     env = dict(os.environ, RUSTC_BOOTSTRAP="1")
     subprocess.run([*v.FLAGS, *ix, "-Zshare-generics=yes", "--crate-type=rlib",
                     "-Ccodegen-units=8", "support.rs"], cwd=tmp, env=env, check=True)
-    src = (root/"src/main.rs").read_text()
+    src = (root/"src/main.rs").read_text(encoding="utf-8")
     src = src[:src.index("/// 20-byte")]+"use support::H160;\n"+src[src.index("/// Error enum"):]
     src = src.replace("support::label_taken(&label, &self.chs, &self.eng)",
                       "{let e=&self.eng; support::label_taken(&label, &self.chs, e)}")
-    extra = (HERE/"example.rs").read_text()
+    extra = (HERE/"example.rs").read_text(encoding="utf-8")
     src = (src[:src.index("fn main()")] + extra[extra.index("fn reserve"):] + "\n"
            + extra[extra.index("pub fn keep"):extra.index("#[global_allocator]")])
-    dual = (v.PACKETS/"RE-010-i3924-class-lookup-chain/dual.rs").read_text()
+    dual = (v.PACKETS/"RE-010-i3924-class-lookup-chain/dual.rs").read_text(encoding="utf-8")
     key = dual[dual.index("#[derive(Clone, Copy, PartialEq, Eq)]\nstruct Key"):dual.index("fn main()")]
     src += key.replace("touch", "key_ops").replace("black_box(", "std::hint::black_box(")
     src = src.replace("    keep();", """    keep();
@@ -48,7 +48,7 @@ def build(tmp, alloc):
     std::hint::black_box(key_ops::<16> as *const ());
     std::hint::black_box(std::hash::DefaultHasher::write as *const ());""")
     check(src.count("v.insert(label);") == 3, "direct insertion")
-    (tmp/"example.rs").write_text(src)
+    (tmp/"example.rs").write_text(src, encoding="utf-8")
     subprocess.run([*v.FLAGS, *ix, *alloc, "--extern", "support=libsupport.rlib",
                     "-Zshare-generics=no", "-Ccodegen-units=3", "-Cllvm-args=-inline-threshold=50",
                     "--emit=obj", "-Csave-temps", "--cfg", "neg_late_eng", "example.rs"],
@@ -113,7 +113,7 @@ def compare(tmp, node, alloc):
         rows.append(dict(pc=pc, name=name, object=raw.hex(), fields=refs, placed=placed.hex(),
                          fde=target["fde"], raw=sum(a == b for a, b in zip(raw, native))))
     insert, s, _, n = definitions[selected[PC]]
-    other, = json.loads((HERE/"census.json").read_text())["records"]
+    other, = json.loads((HERE/"census.json").read_text(encoding="utf-8"))["records"]
     check(n == 81 and selected[PC] == other["symbol"], "separate code generation")
     check("H160" in selected[HASH] and "4find" in selected[FIND], "key type")
     wrong, = [key for key in definitions if "3KeyKj10" in key and "4hash" in key]
@@ -126,8 +126,8 @@ def compare(tmp, node, alloc):
     for pc in sorted(SITES):
         script += f" .f{pc:x} {pc:#x} : {{ KEEP(*(.text.{selected[pc]})) }}\n"
     script += " .text 0x5700000 : { *(.text*) }\n /DISCARD/ : { *(.eh_frame*) }\n}\n"
-    (tmp/"joint.ld").write_text(script)
-    (tmp/"local.ver").write_text("{ local: *; };\n")
+    (tmp/"joint.ld").write_text(script, encoding="utf-8")
+    (tmp/"local.ver").write_text("{ local: *; };\n", encoding="utf-8")
     root = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
     lld = Path(root)/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     subprocess.run([lld, "-flavor", "gnu", "--gc-sections", "--emit-relocs", "--no-relax",
@@ -163,8 +163,8 @@ def main():
     raw = json.dumps(first, indent=2)+"\n"
     out = HERE/"caller.json"
     if sys.argv[1:] == ["--write"]:
-        out.write_text(raw)
-    check(out.read_text() == raw, "caller report")
+        out.write_text(raw, encoding="utf-8")
+    check(out.read_text(encoding="utf-8") == raw, "caller report")
     print("RE-010 #3924 node #115", SHA)
     for r in first["rows"]:
         print(hex(r["pc"]), "object", r["raw"], "LLD", r["linked_equal"], "placed", len(r["placed"])//2)
