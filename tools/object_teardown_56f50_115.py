@@ -220,8 +220,8 @@ def _teardown_record(record, index, ops):
     if not _is_null_pointer(elem):
         ops.append(("member_call", f"record{index}+0x210", RECORD_CALL))
         ops.append(("free", f"record{index}+0x210", RECORD_ELEM_SIZE))
-    for i, sized in enumerate(reversed(count_strings)):
-        _dispose_string(f"record{index}+0x1f0[{i}]", sized, ops)
+    for i in range(len(count_strings) - 1, -1, -1):
+        _dispose_string(f"record{index}+0x1f0[{i}]", count_strings[i], ops)
     ops.append(("clear_count", f"record{index}+0x68"))
     for i, sized in enumerate(strvec):
         _dispose_string(f"record{index}+0x1f8[{i}]", sized, ops)
