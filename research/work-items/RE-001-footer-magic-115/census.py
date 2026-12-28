@@ -206,7 +206,7 @@ def main():
             enc = enclosing(ranges, starts, va)
             s, e = enc if enc else (0, 0)
             lines.append(f"0x{va:x}\t{kind}\t{name}\t0x{s:x}\t0x{e:x}")
-        (here / "refs.tsv").write_text("\n".join(lines) + "\n")
+        (here / "refs.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
         for name, fname in (("build", "callers.tsv"),
                             ("decode", "decode_callers.tsv")):
             lines = ["site\tkind\tcaller_fde_start\tcaller_fde_end"]
@@ -214,12 +214,12 @@ def main():
                 enc = enclosing(ranges, starts, va)
                 s, e = enc if enc else (0, 0)
                 lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
-            (here / fname).write_text("\n".join(lines) + "\n")
+            (here / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
         lines = ["value_name\tfile_offset"]
         for name in VALUES.values():
             for off in stored[name]:
                 lines.append(f"{name}\t0x{off:x}")
-        (here / "stored.tsv").write_text("\n".join(lines) + "\n")
+        (here / "stored.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(json.dumps(result, indent=1, sort_keys=True))
 
