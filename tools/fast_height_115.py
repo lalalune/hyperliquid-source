@@ -29,6 +29,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -52,7 +53,7 @@ ASSERT_SLOT = 0x64e1e68
 THRESHOLD = 0x459608
 NANOS = 0x458d50
 
-FIXED = {
+FIXED = MappingProxyType({
     # 0x5a6bfb0: tracked read of fast_height on allocation +0x140
     0x5a6c349: '4c89f7',                    # mov rdi, r14
     0x5a6c34c: '4881c740010000',            # add rdi, 0x140
@@ -100,7 +101,7 @@ FIXED = {
     0x5a06e30: '498b8f58040000',            # mov rcx, [r15+0x458]
     0x5a06e37: 'f048ff4110',                # lock inc [rcx+0x10]
     0x5a06e4f: '4839c8',                    # cmp rax, rcx
-}
+})
 REFERENCES = (
     (0x5a6c322, b'\x48\x8d\x05', 7, NAME[0]),
     (0x5a6c353, b'\x4c\x8d\x05', 7, LOC_NODE),
