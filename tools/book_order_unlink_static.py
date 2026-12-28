@@ -20,6 +20,17 @@ pins those facts, and regenerates the packet. It does not execute the
 node.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -365,7 +376,7 @@ def check_owner(body, base, spec):
 def analyze(data):
     section_list = sections(data)
     _frames, fdes, _extents = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
     relas = relative_relocations(data)
     specs = dict(OWNERS)
     specs.update(CALLERS)
@@ -392,7 +403,7 @@ def analyze(data):
     require(len(DIFF_SITES) == 24, 'Diff site count changed')
     text = next(section for section in section_list if section['name'] == '.text')
     text_body = data[text['offset']:text['offset'] + text['size']]
-    census = {spec['range'][0]: [] for spec in OWNERS.values()}
+    census = strict_dict_comp(((spec['range'][0]), ([])) for spec in (OWNERS.values()))
     cursor = text_body.find(b'\xe8')
     while cursor != -1:
         site = text['address'] + cursor
@@ -432,12 +443,9 @@ def analyze(data):
     ]
     require(not body_refs, 'A selected body holds a relocation slot')
     require(not addend_refs, 'An owner entry is reached through a relocation')
-    bindings = {
-        hx(slot): (hx(relas[slot]) if slot in relas else None)
-        for slot in (COPY_SLOT, ASSERT_SLOT, OVERFLOW_SLOT, PANIC_SLOT,
+    bindings = strict_dict_comp(((hx(slot)), (hx(relas[slot]) if slot in relas else None)) for slot in ((COPY_SLOT, ASSERT_SLOT, OVERFLOW_SLOT, PANIC_SLOT,
                      PAD_SLOT, OWNERS['unlink_a']['event_grow_slot'],
-                     OWNERS['unlink_b']['event_grow_slot'])
-    }
+                     OWNERS['unlink_b']['event_grow_slot'])))
     require(bindings[hx(COPY_SLOT)] is None, 'Copy slot gained a relocation')
     require(bindings[hx(ASSERT_SLOT)] == hx(ASSERT_TARGET),
             'Assertion helper binding changed')
