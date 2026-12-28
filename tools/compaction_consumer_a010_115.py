@@ -84,13 +84,13 @@ I32_FIELDS = ("f68",)
 
 def s32(v):
     """Interpret the low 32 bits as a signed 32-bit int."""
-    v &= MASK32
+    v = _exact_int(v, "value") & MASK32
     return v - (1 << 32) if v >= (1 << 31) else v
 
 
 def s64(v):
     """Interpret the low 64 bits as a signed 64-bit int."""
-    v &= MASK64
+    v = _exact_int(v, "value") & MASK64
     return v - (1 << 64) if v >= (1 << 63) else v
 
 
@@ -100,6 +100,7 @@ def div100(v):
     hi = ((v >> 2) * MAGIC100) >> 64; q = hi >> 2;
     rem = v - 20 * ((hi & ~3) + (hi >> 2)).  Returns (q, rem).
     """
+    v = _exact_int(v, "value")
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -219,6 +220,14 @@ def div_double(a, b):
     """x86 DIVSD semantics: a / b, with a / 0.0 yielding signed inf
     (sign(a) XOR sign(b)) for nonzero a, a sign-bit-set QNaN for
     0.0 / 0.0, and preserving an input NaN dividend."""
+    # DIVSD operands are doubles: exact int/float only, so a
+    # bool/str spelling cannot alias or crash raw on the compare.
+    if type(a) is not int and type(a) is not float:
+        raise ValueError("dividend must be an exact number")
+    if type(b) is not int and type(b) is not float:
+        raise ValueError("divisor must be an exact number")
+    a = float(a)
+    b = float(b)
     if b == 0.0:
         if math.isnan(a):
             return a
@@ -233,6 +242,8 @@ def div_double(a, b):
 
 def map_at(registry, i):
     """std::map::at(i): the key must exist, else out_of_range ("map::at")."""
+    if type(registry) is not dict or type(i) is not int:
+        raise ValueError("map::at")
     if i not in registry:
         raise ValueError("map::at")
     return registry[i]
@@ -257,11 +268,18 @@ def scalar_sum(entries):
     for this leaf (tools/level_stats_formatter_115.py leaf_sum).
     Skipping a null and resuming would sum pointers the binary
     never reaches."""
+    if type(entries) not in (list, tuple):
+        raise ValueError("entries must be an exact list/tuple")
     total = 0
-    for is_null, value in entries:
+    for entry in entries:
+        if type(entry) not in (list, tuple) or len(entry) != 2:
+            raise ValueError("entry must be an exact pair")
+        is_null, value = entry
+        if type(is_null) is not bool:
+            raise ValueError("is_null must be an exact bool")
         if is_null:
             break
-        total = (total + value) & MASK64
+        total = (total + _exact_int(value, "plus10 value")) & MASK64
     return total
 
 
@@ -283,13 +301,22 @@ def ratio_for_level(level, level_index, owner90=0, owner98=0):
     owner+0x98) instead of reloading (L+0x20 + L+0x10); returns 0.0
     when the denominator is 0, else (double)(L+0x30 + L+0x28) /
     (double)den."""
+    if type(level_index) is not int:
+        raise ValueError("level_index must be an exact integer")
     if level_index == 0:
-        den = (owner90 + owner98) & MASK64
+        den = (_exact_int(owner90, "owner90")
+               + _exact_int(owner98, "owner98")) & MASK64
     else:
-        den = (level["f20"] + level["f10"]) & MASK64
+        if type(level) is not dict:
+            raise ValueError("level must be an exact dict")
+        den = (_exact_int(level["f20"], "f20")
+               + _exact_int(level["f10"], "f10")) & MASK64
     if den == 0:
         return 0.0
-    num = (level["f30"] + level["f28"]) & MASK64
+    if type(level) is not dict:
+        raise ValueError("level must be an exact dict")
+    num = (_exact_int(level["f30"], "f30")
+           + _exact_int(level["f28"], "f28")) & MASK64
     return u64_to_double(num) / u64_to_double(den)
 
 
@@ -302,10 +329,22 @@ def metric_values(level, elem_count, flagged_count, s_value, dense,
     0x5f6c300 sum as a double; dense is the dense double; ratio is the
     filler ratio.  Returns {metric_id: float} for ids 1..21.
     """
+    if type(level) is not dict:
+        raise ValueError("level must be an exact dict")
+    for _name, _value in (("s_value", s_value), ("dense", dense),
+                          ("ratio", ratio)):
+        if type(_value) is not int and type(_value) is not float:
+            raise ValueError("%s must be an exact number" % _name)
+    s_value = float(s_value)
+    dense = float(dense)
+    ratio = float(ratio)
     f = level
-    rdx_total = (f["f10"] + f["f18"] + f["f20"]) & MASK64
-    r14_total = (f["f28"] + f["f30"]) & MASK64
-    base = u64_to_double((f["f00"] + 1) & MASK64) / ONE_MILLION
+    rdx_total = (_exact_int(f["f10"], "f10")
+                 + _exact_int(f["f18"], "f18")
+                 + _exact_int(f["f20"], "f20")) & MASK64
+    r14_total = (_exact_int(f["f28"], "f28")
+                 + _exact_int(f["f30"], "f30")) & MASK64
+    base = u64_to_double((_exact_int(f["f00"], "f00") + 1) & MASK64) / ONE_MILLION
     f68 = s32(f["f68"])
     return {
         1: float(s32(elem_count)),
@@ -318,7 +357,8 @@ def metric_values(level, elem_count, flagged_count, s_value, dense,
         8: u64_to_double(f["f28"]) * K2_30,
         # 0x5ef184b..0x5ef1875: sub %r15,%r13; cvtsi2sd %r13,%xmm0 has no
         # sign test or high-bit fixup, so this difference is signed.
-        9: float(s64(f["f28"] - f["f18"])) * K2_30,
+        9: float(s64(_exact_int(f["f28"], "f28")
+                     - _exact_int(f["f18"], "f18"))) * K2_30,
         10: u64_to_double(f["f38"]) * K2_30,
         11: ratio,
         12: div_double(u64_to_double(rdx_total) * K2_20, base),
@@ -339,12 +379,16 @@ def snapshot_add(snapshot, level):
     """Lane-wise accumulation of one level struct into the snapshot
     (filler.txt 0x5ef21b0..0x5ef229b): paddq for the i64 lanes, paddd
     for the i32 at +0x68.  Returns a new snapshot dict."""
+    if type(snapshot) is not dict or type(level) is not dict:
+        raise ValueError("snapshot/level must be exact dicts")
     out = {}
     for field in LEVEL_FIELDS:
+        total = (_exact_int(snapshot[field], field)
+                 + _exact_int(level[field], field))
         if field in I32_FIELDS:
-            out[field] = s32(snapshot[field] + level[field])
+            out[field] = s32(total)
         else:
-            out[field] = (snapshot[field] + level[field]) & MASK64
+            out[field] = total & MASK64
     return out
 
 
@@ -357,10 +401,14 @@ def sum_ratio(snapshot, owner90, owner98):
     """The Sum node's ratio (filler.txt 0x5ef251a..0x5ef2565): 0.0 when
     (owner+0x90 + owner+0x98) is 0, else (double)(snap+0x30 +
     snap+0x28) / (double)(owner+0x90 + owner+0x98)."""
-    den = (owner90 + owner98) & MASK64
+    den = (_exact_int(owner90, "owner90")
+           + _exact_int(owner98, "owner98")) & MASK64
     if den == 0:
         return 0.0
-    num = (snapshot["f30"] + snapshot["f28"]) & MASK64
+    if type(snapshot) is not dict:
+        raise ValueError("snapshot must be an exact dict")
+    num = (_exact_int(snapshot["f30"], "f30")
+           + _exact_int(snapshot["f28"], "f28")) & MASK64
     return u64_to_double(num) / u64_to_double(den)
 
 
@@ -375,6 +423,9 @@ def fill_outer(levels, per_level, owner90, owner98):
     inserted unconditionally, its metrics computed from the accumulated
     snapshot with the summed elem/flagged/S totals and dense 0.0.
     """
+    if type(levels) not in (list, tuple) \
+            or type(per_level) not in (list, tuple):
+        raise ValueError("levels/per_level must be exact lists/tuples")
     if len(levels) != len(per_level):
         raise ValueError("levels and per_level must be parallel")
     outer = {}
@@ -389,7 +440,9 @@ def fill_outer(levels, per_level, owner90, owner98):
         if level_skip(level, elem):
             continue
         snapshot = snapshot_add(snapshot, level)
-        s_total += s_value
+        if type(s_value) is not int and type(s_value) is not float:
+            raise ValueError("s_value must be an exact number")
+        s_total += float(s_value)
         outer[index] = metric_values(
             level, elem, flagged, s_value, dense,
             ratio_for_level(level, index, owner90, owner98))
