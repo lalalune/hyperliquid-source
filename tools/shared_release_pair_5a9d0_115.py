@@ -133,6 +133,7 @@ def release_vector(controls, flag_nonzero):
         ops.extend(release_control(control, flag_nonzero))
     if controls:
         ops.append(("reset_end_to_begin",))
+        controls.clear()
     return ops
 
 
