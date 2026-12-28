@@ -41,7 +41,7 @@ def build(src):
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         root = Path(tmp)
-        (root / "probe.rs").write_text(src)
+        (root / "probe.rs").write_text(src, encoding="utf-8")
         subprocess.run(FLAGS, cwd=root, check=True)
         subprocess.run(["ar", "x", "libp.rlib"], cwd=root, check=True)
         funcs = {}
@@ -151,7 +151,7 @@ def main():
     for start, (parent, site) in CALLERS.items():
         check(parent < site < frames[parent]["end"] - 4 and
               node.read(site, 5) == b"\xe8" + struct.pack("<i", start - site - 5), "caller")
-    src = (HERE / "probe.rs").read_text()
+    src = (HERE / "probe.rs").read_text(encoding="utf-8")
     funcs = build(src)
     root = root_fn(funcs)
     body = root[3].data()
