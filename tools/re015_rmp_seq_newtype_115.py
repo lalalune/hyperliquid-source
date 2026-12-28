@@ -12,6 +12,17 @@ family's array-header writer and of its Compound::end on generated cases, with t
 recording stubs, and compares written bytes, result record and the ordered event list (header lengths, element
 offsets and compound state, buffer allocation and release). The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import itertools
 import argparse
 import hashlib
@@ -1746,7 +1757,7 @@ def end_controls(image, ext, rows, results):
 # ---------------------------------------------------------------- static checks
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(BODIES) + [v for f in FAMILIES.values() for v in f.values() if v]:
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1868,7 +1879,7 @@ def family_scan(image, ext):
 def machine(image, ext, rows, override=None):
     m = CaseMachine(image, override)
     m.extents = ext
-    m.roles = {r["va"]: r for r in rows}
+    m.roles = strict_dict_comp(((r["va"]), (r)) for r in (rows))
     return m
 
 
@@ -1878,7 +1889,7 @@ def with_msg(c, rows_by_va):
 
 def evaluate(image, ext, rows, cases, mut=frozenset(), override=None, stop_on_first=False):
     m = machine(image, ext, rows, override)
-    by = {r["va"]: r for r in rows}
+    by = strict_dict_comp(((r["va"]), (r)) for r in (rows))
     results, bad = [], []
     for c in cases:
         try:
@@ -1968,7 +1979,7 @@ def range_controls(image, ext, rows):
 
 def controls(image, ext, rows, results, sites):
     out = []
-    by = {r["va"]: r for r in rows}
+    by = strict_dict_comp(((r["va"]), (r)) for r in (rows))
     gots = [(with_msg(c, by), got) for c, got, _ in results]
 
     def first_hit(mut):
@@ -2085,7 +2096,7 @@ def generate(out, per_body=PER_BODY):
 
     digest = hashlib.sha256()
     kinds = {}
-    by = {r["va"]: r for r in rows}
+    by = strict_dict_comp(((r["va"]), (r)) for r in (rows))
     for c, got, _ in results:
         digest.update(got["out"] + got["result"])
         cm = with_msg(c, by)
