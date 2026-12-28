@@ -395,7 +395,7 @@ def run(start, shard=None, only=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('start_directory', nargs='?', type=Path, default=Path('tests'))
     parser.add_argument('--shard', type=parse_shard, metavar='I/N',
                         help='run every Nth file starting at the Ith, so N runs cover the suite')
