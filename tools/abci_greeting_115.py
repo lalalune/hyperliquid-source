@@ -723,7 +723,7 @@ def tsv(header, rows):
                         'TSV cell is not plain text')
         clean.append(cells)
     f = io.StringIO(newline='')
-    writer = csv.writer(f, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(clean)
     return f.getvalue().encode('utf-8')
