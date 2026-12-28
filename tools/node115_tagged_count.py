@@ -99,7 +99,7 @@ def build(output):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--build-dir', type=Path)
     args = parser.parse_args()
     print(json.dumps(build(args.build_dir) if args.build_dir else verify(), indent=2))
