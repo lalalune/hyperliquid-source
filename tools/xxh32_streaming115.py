@@ -327,6 +327,15 @@ class XXH32StreamingState:
         if not self.initialised:
             raise ValueError('update/digest before reset (uninitialised '
                              'malloc memory: contract-undefined)')
+        if (type(self.memsize) is not int or not 0 <= self.memsize <= 15
+                or type(self.mem) is not bytearray or len(self.mem) != 16
+                or type(self.total_len) is not int
+                or not 0 <= self.total_len <= MASK32
+                or type(self.large_len) is not int
+                or self.large_len not in (0, 1)
+                or any(type(v) is not int or not 0 <= v <= MASK32
+                       for v in (self.v1, self.v2, self.v3, self.v4))):
+            raise ValueError('streaming state fields violate the reset/update invariant')
 
     def reset(self, seed):
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
