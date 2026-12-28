@@ -40,6 +40,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-dl-route'
@@ -156,7 +175,7 @@ def branch_census(data,targets):
     def scan_op(op,kind,size,disp_at,extra=0):
         idx=body.find(op)
         while idx!=-1:
-            tgt=base+idx+size+extra+struct.unpack_from('<i',body,idx+disp_at)[0]
+            tgt=base+idx+size+extra+_unpack_from_strict('<i',body,idx+disp_at)[0]
             if tgt in found:
                 found[tgt][kind].append(base+idx)
             idx=body.find(op,idx+1)
@@ -168,7 +187,7 @@ def branch_census(data,targets):
     for t in targets:
         lo=max(0,t-129-base);hi=min(len(body),t+127-base)
         for idx in range(lo,hi):
-            if body[idx]==0xeb and base+idx+2+struct.unpack_from('<b',body,idx+1)[0]==t:
+            if body[idx]==0xeb and base+idx+2+_unpack_from_strict('<b',body,idx+1)[0]==t:
                 found[t]['eb'].append(base+idx)
     scan_op(b'\xff\x15','rip',6,2)
     scan_op(b'\xff\x25','rip',6,2)
@@ -191,7 +210,7 @@ def _pin(body,off,hexbytes,what,who):
 
 
 def _disp(body,off):
-    return struct.unpack_from('<i',body,off)[0]
+    return _unpack_from_strict('<i',body,off)[0]
 
 
 def caller_boundary(data,key,spec,fdes):
@@ -243,7 +262,7 @@ def parent_wiring(data,key,spec):
     caller_start=CALLERS[spec['caller']]['fde'][0]
     found=[];index=body.find(b'\xe8')
     while index!=-1:
-        if a+index+5+struct.unpack_from('<i',body,index+1)[0]==caller_start:
+        if a+index+5+_unpack_from_strict('<i',body,index+1)[0]==caller_start:
             found.append(a+index)
         index=body.find(b'\xe8',index+1)
     if found!=spec['sites']:
