@@ -89,14 +89,18 @@ class Holder:
         size = _qword("size", self.size)
         seen = 0
         while True:
-            assert cur.next.prev is cur, "next/prev link broken"
-            assert cur.prev.next is cur, "prev/next link broken"
+            if not (cur.next.prev is cur):
+                raise AssertionError("next/prev link broken")
+            if not (cur.prev.next is cur):
+                raise AssertionError("prev/next link broken")
             cur = cur.next
             seen += 1
             if cur is self.sentinel:
                 break
-        assert seen <= size + 1, "list longer than size"
-        assert seen == size + 1, "size disagrees with list length"
+        if not (seen <= size + 1):
+            raise AssertionError("list longer than size")
+        if not (seen == size + 1):
+            raise AssertionError("size disagrees with list length")
 
 
 class Cell:
@@ -137,7 +141,8 @@ def append(holder):
     holder.size = (size + 1) & MASK64
     # The routine returns [holder + 0x1268] after the hook, which is
     # the sentinel's prev slot: the new node.
-    assert sentinel.prev is node
+    if not (sentinel.prev is node):
+        raise AssertionError
     return node
 
 
