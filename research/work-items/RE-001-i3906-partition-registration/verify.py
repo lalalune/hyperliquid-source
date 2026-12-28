@@ -105,7 +105,7 @@ def register(s, name, key, expected, context):
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=4", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
@@ -119,7 +119,7 @@ def build(source):
 targets = [(0x57f2c40, 0x4dce320, 0x4dce3e3, 2, 226),
            (0x57f2b50, 0x4dce7b0, 0x4dce7fa, 3, 250),
            (0x57f35c0, 0x4dce480, 0x4dce4ca, 7, 250)]
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 for s, parent, pc, count, strict_len in targets:
     probe = source.replace("[u64; 2]", f"[u64; {count}]")
     funcs = build(probe)
