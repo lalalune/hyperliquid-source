@@ -86,9 +86,9 @@ def main():
     c.baseline(t)
     if opts.built:
         pair = [c.load(opts.built/"primary"/k/"capture.json") for k in ("visitor", "admission")]
-        (opts.built/"evidence/residuals.tsv").write_text(table(t, pair, opts.self_test))
+        (opts.built/"evidence/residuals.tsv").write_text(table(t, pair, opts.self_test), encoding="utf-8")
     else:
-        require(table(t, c.recorded()[0], opts.self_test) == (c.HERE/"residuals.tsv").read_text(), "residuals.tsv")
+        require(table(t, c.recorded()[0], opts.self_test) == (c.HERE/"residuals.tsv").read_text(encoding="utf-8"), "residuals.tsv")
 
 
 if __name__ == "__main__":
