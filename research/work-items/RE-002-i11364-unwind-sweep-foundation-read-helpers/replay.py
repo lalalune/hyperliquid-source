@@ -236,8 +236,8 @@ def main():
     for name, data in [("records.json", json.dumps(doc, indent=2)+"\n"),
                        ("placements.json", json.dumps(report, indent=2)+"\n"), ("results.tsv", ledger)]:
         if args.write:
-            (HERE/name).write_text(data)
-        require((HERE/name).read_text() == data, name)
+            (HERE/name).write_text(data, encoding="utf-8")
+        require((HERE/name).read_text(encoding="utf-8") == data, name)
     print(uc.SHA256, "compiled objects" if args.objects else "saved records")
     print(ledger.rstrip())
     print(len(doc["rows"]), "exact records,", sum(v[0] for v in PLAN.values()), "placed bytes, 150 fields")
