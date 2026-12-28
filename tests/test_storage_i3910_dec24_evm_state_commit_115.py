@@ -14,6 +14,8 @@ EXTENTS = [(0x38C3240, 0x38C3A91)]
 
 class StorageEvmStateCommitTests(unittest.TestCase):
     def test_manifest_and_windows(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/commit.rs', 'harness/jem_shim.rs', 'harness/main.rs', 'harness/state.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
