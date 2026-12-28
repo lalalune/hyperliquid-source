@@ -34,6 +34,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -168,14 +193,14 @@ def bind(data, fdes):
     census = {}
     for name, target in targets.items():
         sites = found[target]
-        census[name] = {'fn': hex(target), 'direct_calls': [hex(v) for v in sites],
-                        'callers': sorted({hex(frame_of(v)) for v in sites})}
+        census[name] = {'fn': _hex_strict(target), 'direct_calls': [_hex_strict(v) for v in sites],
+                        'callers': sorted({_hex_strict(frame_of(v)) for v in sites})}
     if census['walker']['direct_calls'] != ['0x5afa5f4'] or census['predicate']['direct_calls'] != ['0x36c82e4'] \
             or census['voter_sum']['direct_calls'] != ['0x422e100']:
         raise ValueError('call census changed')
     if census['stake_check']['direct_calls'] != STAKE_CALLS or census['stake_check']['callers'] != STAKE_CALLERS:
         raise ValueError('stake check call census changed')
-    extents = {hex(f): hex(ends[frame_of(f)]) for f in (WALKER, STAKE_CHECK, PREDICATE, VOTER_SUM)}
+    extents = {_hex_strict(f): _hex_strict(ends[frame_of(f)]) for f in (WALKER, STAKE_CHECK, PREDICATE, VOTER_SUM)}
 
     def predicate(total_items, voter_sum, tag=1):
         return tag == 1 and 2 * total_items < 3 * voter_sum
@@ -201,7 +226,7 @@ def bind(data, fdes):
         },
         'stake_check': {
             'absent': 'error tag 0x9b via 0x36dae30, returns 0',
-            'present': 'returns 0x422e0f0(..., vtable %s)' % hex(PREDICATE_VTABLE),
+            'present': 'returns 0x422e0f0(..., vtable %s)' % _hex_strict(PREDICATE_VTABLE),
         },
         'predicate': {
             'formula': 'tag == 1 and 2*sum(item+0x20 over 0x28-byte items) < 3*S, 128-bit unsigned',
