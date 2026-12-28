@@ -443,22 +443,15 @@ impl Venue {
             *balance = balance.saturating_add_unsigned(share);
         }
         if shares.rest != 0 {
-            self.route_fee(shares.rest)?;
+            if !self.live.trades {
+                return Err("a fee without the fee routes of trades".into());
+            }
+            let accounts = &mut self.live.accounts;
+            let paid = self.ex.perp_fee_distribution(PerpAsset(0), accounts, [0, shares.rest]);
+            let paid = paid.map_err(|e| format!("{e:?}"))?;
+            paid.credit(&mut main_dex(&mut self.ex)?.funding);
+            accounts.vaults.fee_value = paid.fee_value;
         }
-        Ok(())
-    }
-
-    /// Call 0x4479590 for the second fee lane, including zero when the
-    /// caller requires the recipient rows.
-    pub(crate) fn route_fee(&mut self, amount: i64) -> Result<(), String> {
-        if !self.live.trades {
-            return Err("a fee without the fee routes of trades".into());
-        }
-        let accounts = &mut self.live.accounts;
-        let paid = self.ex.perp_fee_distribution(PerpAsset(0), accounts, [0, amount]);
-        let paid = paid.map_err(|e| format!("{e:?}"))?;
-        paid.credit(&mut main_dex(&mut self.ex)?.funding);
-        accounts.vaults.fee_value = paid.fee_value;
         Ok(())
     }
 }

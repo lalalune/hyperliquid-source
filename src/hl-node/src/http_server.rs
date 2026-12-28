@@ -916,6 +916,12 @@ pub(crate) fn handle_info_request(
         }
         // The closure `0x2a3bf20` copies the rate budget `0x2b91990` of the
         // request user. See RE-012-i11361-action-usage-charge.
+        InfoRequest::UserRateLimit { user: User(user) } if eng.is_from_state_file() => {
+            match crate::user_rate_limit::named(&eng, user) {
+                Ok(value) => value,
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
         InfoRequest::UserRateLimit { user: User(user) } => eng.user_rate_limit_json(user),
         // The reader `0x297b000` and arm 21 of `0x2f00c30`, when the engine holds
         // a fee schedule. See RE-012-i11361-user-fees-state.

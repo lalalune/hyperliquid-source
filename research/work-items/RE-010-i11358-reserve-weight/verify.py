@@ -66,8 +66,12 @@ def budget(w, user):
     large = w.zero(0x5600)
     w.memory.copy(large, w.S, 0x7C0)
     w.memory.copy(large + 0x1330, w.S + 0x7C0, 0x3900)
-    out = w.zero(32)
-    w.call(0x2B91990, (out, large, w.new(20, user)))
+    # Four budget words followed by a 12-byte timestamp.
+    out = w.zero(48)
+    key = w.new(20, user)
+    w.memory.write(out + 44, 4, 0x13579BDF)
+    w.call(0x2B91990, (out, large, key))
+    need(w.u(out + 44, 4) == 0x13579BDF and w.b(key, 20) == user, "output extent")
     return struct.unpack("<4Q", w.b(out, 32))
 
 

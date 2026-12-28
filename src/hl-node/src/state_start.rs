@@ -353,7 +353,6 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
         // `Ust` leaves out the time of 1970, which a new row has.
         let last_charge = (words!(row.t) != EPOCH).then_some(BlockClock { date, seconds, nanos });
         out.replay.usage.insert(user.0, ExpiryUsage { weight: row.upper_r, last_charge });
-        out.replay.set_reserved(user.0, row.r);
     }
 
     let agents = &state.agent_tracker;

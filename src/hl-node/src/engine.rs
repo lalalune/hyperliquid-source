@@ -625,6 +625,8 @@ pub struct NodeEngine {
     last_action_results: Vec<ActionResult>,
     last_reward_claims: Vec<block_actions::ClaimEvent>,
     ledgers: Ledgers,
+    /// Derived only from the verified start file. Never part of the state root.
+    pub(crate) named_budgets: std::sync::OnceLock<crate::user_rate_limit::NamedBudgets>,
     evm_blocks: EvmBlockStore,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
@@ -813,6 +815,7 @@ impl NodeEngine {
                     last_action_results: Vec::new(),
                     last_reward_claims: Vec::new(),
                     ledgers: Ledgers::new(chain),
+                    named_budgets: Default::default(),
                     evm_blocks: EvmBlockStore::new(),
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
@@ -1072,6 +1075,7 @@ impl NodeEngine {
             last_action_results: Vec::new(),
             last_reward_claims: Vec::new(),
             ledgers,
+            named_budgets: Default::default(),
             evm_blocks,
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
@@ -1391,7 +1395,8 @@ impl NodeEngine {
         // that third amount. The VIP multiplier does not apply here.
         let perps = self.ledgers.perps.trading.as_ref().map_or(0, |trading| trading.volume(user));
         let total = perps.saturating_add(self.ledgers.spot_trades.volumes.get(user).map_or(0, |v| v.0));
-        let reserved = self.ledgers.replay.reserved(user);
+        // Row +0x28 grows only by reserveRequestWeight, which refuses the block here.
+        let reserved = 0;
         crate::user_rate_limit::json(total, self.ledgers.replay.charged(user), reserved)
     }
 
