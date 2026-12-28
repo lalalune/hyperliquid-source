@@ -52,18 +52,18 @@ def corruption_controls(data,inputs,expected):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--rustc',type=Path,required=True);a=ap.parse_args();a.output.mkdir(parents=True,exist_ok=False)
     data=evidence.TARGET.read_bytes();record,exports=evidence.collect(data,native=True)
-    evidence.need(record==json.loads((P/'evidence.json').read_text()),'retained evidence differs')
+    evidence.need(record==json.loads((P/'evidence.json').read_text(encoding="utf-8")),'retained evidence differs')
     context=verify_context(data,record)
-    evidence.need(context==json.loads((P/'context.json').read_text()),'helper context differs')
-    for name,text in exports.items():evidence.need(text==(P/name).read_text(),'retained native listing differs: '+name)
+    evidence.need(context==json.loads((P/'context.json').read_text(encoding="utf-8")),'helper context differs')
+    for name,text in exports.items():evidence.need(text==(P/name).read_text(encoding="utf-8"),'retained native listing differs: '+name)
     inputs,expected_text=corpus(record['parameters'],evidence.relation);expected=expected_text.splitlines()
     frozen={'cases':len(expected),'input_sha256':evidence.digest(inputs.encode()),'expected_sha256':evidence.digest(expected_text.encode()),'generator_sha256':evidence.digest((P/'corpus.py').read_bytes()),'collector_sha256':evidence.digest((P/'collect.py').read_bytes())}
-    evidence.need(frozen==json.loads((P/'corpus.json').read_text()),'pre-Rust corpus or collector identity changed')
-    (a.output/'inputs.tsv').write_text(inputs);(a.output/'expected.tsv').write_text(expected_text)
+    evidence.need(frozen==json.loads((P/'corpus.json').read_text(encoding="utf-8")),'pre-Rust corpus or collector identity changed')
+    (a.output/'inputs.tsv').write_text(inputs, encoding="utf-8");(a.output/'expected.tsv').write_text(expected_text, encoding="utf-8")
     commands=[]
     def run(cmd,**kw):
         cmd=list(map(str,cmd));commands.append(cmd);r=subprocess.run(cmd,text=True,capture_output=True,**kw)
-        (a.output/'commands.json').write_text(evidence.dump(commands))
+        (a.output/'commands.json').write_text(evidence.dump(commands), encoding="utf-8")
         with (a.output/'compiler-and-process.log').open('a') as log:log.write(evidence.dump(cmd)+r.stderr)
         evidence.need(r.returncode==0,'own command failed: '+' '.join(cmd)+'\n'+r.stderr)
         return r.stdout
@@ -76,16 +76,16 @@ def main():
         return lib,driver
     comparisons=[];hashes=[]
     for name,opt in [('debug',0),('optimized',3),('repeat',3)]:
-        lib,driver=build(name,SOURCE,opt);actual=run([driver],input=inputs);(a.output/(name+'.tsv')).write_text(actual)
+        lib,driver=build(name,SOURCE,opt);actual=run([driver],input=inputs);(a.output/(name+'.tsv')).write_text(actual, encoding="utf-8")
         evidence.need(actual==expected_text,name+' Rust comparison mismatch')
         comparisons.append({'name':name,'rows':len(expected),'mismatches':0,'output_sha256':evidence.digest(actual.encode())});hashes.append(evidence.digest(lib.read_bytes()))
     evidence.need(hashes[1]==hashes[2],'optimized library hashes differ')
-    unit=a.output/'unit-tests';run([a.rustc,'--edition=2021','-D','warnings','--test',SOURCE,'-o',unit]);(a.output/'unit-tests.txt').write_text(run([unit]))
-    source=SOURCE.read_text();production,separator,tests=source.partition('#[cfg(test)]');compiled=[]
+    unit=a.output/'unit-tests';run([a.rustc,'--edition=2021','-D','warnings','--test',SOURCE,'-o',unit]);(a.output/'unit-tests.txt').write_text(run([unit]), encoding="utf-8")
+    source=SOURCE.read_text(encoding="utf-8");production,separator,tests=source.partition('#[cfg(test)]');compiled=[]
     for name,(old,new) in MUTANTS.items():
         evidence.need(production.count(old)==1,'ambiguous production mutation '+name)
-        mutant=a.output/(name+'.rs');mutant.write_text(production.replace(old,new)+separator+tests)
-        _,driver=build(name,mutant,3);actual=run([driver],input=inputs);(a.output/(name+'.tsv')).write_text(actual);rows=actual.splitlines()
+        mutant=a.output/(name+'.rs');mutant.write_text(production.replace(old,new)+separator+tests, encoding="utf-8")
+        _,driver=build(name,mutant,3);actual=run([driver],input=inputs);(a.output/(name+'.tsv')).write_text(actual, encoding="utf-8");rows=actual.splitlines()
         evidence.need(len(rows)==len(expected),'mutant failed normal output protocol '+name)
         different=sum(x!=y for x,y in zip(rows,expected));evidence.need(different>0,'compiled mutation escaped '+name)
         compiled.append({'name':name,'different_rows':different,'normal_exit':True})
@@ -95,10 +95,10 @@ def main():
     for owner in record['owners']:
         fragment=f"pc={int(owner['start'],16):016x}..{int(owner['end_exclusive'],16):016x}"
         rows=[line for line in text.splitlines() if fragment in line];evidence.need(len(rows)==1,'native FDE header mismatch');native_frames.extend(rows)
-    (a.output/'readelf-selected-frames.txt').write_text('\n'.join(native_frames)+'\n')
+    (a.output/'readelf-selected-frames.txt').write_text('\n'.join(native_frames)+'\n', encoding="utf-8")
     versions={name:run([name,'--version']).splitlines()[0] for name in ['objdump','llvm-objdump','readelf']};versions['llvm-objdump']=run(['llvm-objdump','--version']).splitlines();versions['python']=sys.version;versions['capstone']=importlib.metadata.version('capstone')
     result={'target_sha256':evidence.SHA,'corpus':frozen,'source_sha256':evidence.digest(SOURCE.read_bytes()),'driver_sha256':evidence.digest((P/'driver.rs').read_bytes()),'verifier_sha256':evidence.digest(Path(__file__).read_bytes()),'rustc':version.splitlines(),'versions':versions,'context_verifier_sha256':evidence.digest((P/'context.py').read_bytes()),'comparisons':comparisons,'optimized_repeat_hashes':hashes[1:],'compiled_controls':compiled,'target_controls':target_controls,'native_frames':native_frames,'normalization_masks':[],'captured_code_executed':False,'limits':'Static-derived finite scalar comparison, not target execution or whole-reader/ABI/code equivalence.'}
-    (a.output/'results.json').write_text(evidence.dump(result));print(evidence.dump(result))
+    (a.output/'results.json').write_text(evidence.dump(result), encoding="utf-8");print(evidence.dump(result))
 
 
 if __name__=='__main__':main()
