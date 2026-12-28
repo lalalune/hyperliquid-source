@@ -55,7 +55,7 @@ def decode(body, va):
 def build(src, level):
     with tempfile.TemporaryDirectory() as d:
         path = Path(d)
-        (path / 'probe.rs').write_text(src)
+        (path / 'probe.rs').write_text(src, encoding="utf-8")
         subprocess.run(['rustup', 'run', '1.95.0', 'rustc', '--crate-type=lib',
                         '--target=x86_64-unknown-linux-gnu', '--emit=obj',
                         '-Copt-level=' + level, 'probe.rs'], cwd=d, check=True)
@@ -110,7 +110,7 @@ for data, va, pcs in [(body, BASE, None),
         check([rows[p][1] for p in pcs[:3]] == ['0x37ccd60','0x455b7b0','0x4215360'], 'calls')
     for pc in pcs:
         print(hex(pc), *rows[pc])
-src = (HERE / 'probe.rs').read_text()
+src = (HERE / 'probe.rs').read_text(encoding="utf-8")
 print('opt 3')
 initial = build(src, '3')
 print('opt 2')
