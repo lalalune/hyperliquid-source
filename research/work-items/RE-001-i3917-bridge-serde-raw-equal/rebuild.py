@@ -212,7 +212,7 @@ def resolve_rels(w: dict, ev_cache: dict):
         return []
     p = rref['path']
     if p not in ev_cache:
-        ev_cache[p] = json.loads((ROOT / p).read_text())
+        ev_cache[p] = json.loads((ROOT / p).read_text(encoding="utf-8"))
     v = ev_cache[p]
     for k in rref['pointer']:
         v = v[k]
@@ -544,7 +544,7 @@ def build_or_check(check_only: bool = False):
 
     if check_only:
         assert (PACKET_DIR / 'placed.bin').read_bytes() == bytes(placed_buf), 'placed.bin drift'
-        cur_doc = json.loads((PACKET_DIR / 'comparison.json').read_text())
+        cur_doc = json.loads((PACKET_DIR / 'comparison.json').read_text(encoding="utf-8"))
         assert cur_doc['summary'] == summary, 'comparison.json summary drift'
         assert len(cur_doc['records']) == len(records)
         print(json.dumps({'status': 'CHECK_PASS', 'summary': summary}, indent=2))
@@ -552,8 +552,8 @@ def build_or_check(check_only: bool = False):
 
     PACKET_DIR.mkdir(parents=True, exist_ok=True)
     (PACKET_DIR / 'placed.bin').write_bytes(bytes(placed_buf))
-    (PACKET_DIR / 'comparison.json').write_text(json.dumps(doc, indent=2) + '\n')
-    (PACKET_DIR / 'previous.json').write_text(json.dumps(previous_entries, indent=2) + '\n')
+    (PACKET_DIR / 'comparison.json').write_text(json.dumps(doc, indent=2) + '\n', encoding="utf-8")
+    (PACKET_DIR / 'previous.json').write_text(json.dumps(previous_entries, indent=2) + '\n', encoding="utf-8")
 
     delta = {
         'schema_version': 1,
@@ -565,7 +565,7 @@ def build_or_check(check_only: bool = False):
         },
         'windows': delta_windows,
     }
-    DELTA_PATH.write_text(json.dumps(delta, indent=2) + '\n')
+    DELTA_PATH.write_text(json.dumps(delta, indent=2) + '\n', encoding="utf-8")
 
     # Stage-validate with byte_progress.load_coverage
     merged = load_registry(ROOT)
@@ -573,8 +573,8 @@ def build_or_check(check_only: bool = False):
     by_id = {w['id']: w for w in delta['windows']}
     merged['windows'] = [by_id.get(w['id'], w) for w in merged['windows']]
     staged = ROOT / 'work/i3917/staged-byte-windows-batch3.json'
-    staged.write_text(json.dumps(merged))
-    components = json.loads((ROOT / 'research/components.json').read_text())['components']
+    staged.write_text(json.dumps(merged), encoding="utf-8")
+    components = json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']
     cov = load_coverage(ROOT, 'work/i3917/staged-byte-windows-batch3.json', components)
     staged.unlink()
 
