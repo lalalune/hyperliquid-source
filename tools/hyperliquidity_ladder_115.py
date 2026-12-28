@@ -235,6 +235,29 @@ class Machine(cpu.Machine):
             else:  # PANDN: (not dest) and src, dest is first operand
                 self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(dest, src))
             return
+        if two == 0x5B:
+            # F3 0F 5B /r CVTTPS2DQ xmm1, xmm2/m128: each packed
+            # single truncates toward zero to a signed dword; a NaN,
+            # infinite or out-of-range lane gives the indefinite
+            # integer 0x80000000.  The bare form is CVTDQ2PS and the
+            # 66h form CVTPS2DQ (rounding, not truncation): refuse
+            # every non-F3 mandatory prefix, F0 lock and 67h, instead
+            # of running them as this form.  The m128 source must be
+            # 16-byte aligned (x128 faults first); flags untouched.
+            if mand != 0xF3 or bad_prefix:
+                cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 5b not modelled at {here:#x}")
+            src = self.x128(self.operand(insn))
+            if src is None:
+                self.xmm[reg] = None
+            else:
+                lanes = []
+                for value in struct.unpack("<4f", src):
+                    if value != value or value >= 2147483648.0 or value < -2147483648.0:
+                        lanes.append(-2147483648)
+                    else:
+                        lanes.append(int(value))
+                self.xmm[reg] = struct.pack("<4i", *lanes)
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
