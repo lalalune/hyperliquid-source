@@ -506,10 +506,15 @@ def try_read_more(reader, drop_size, error, file_read,
         return _drain(), events
 
     # Read path: clear the buffer, read a fresh block.
+    saved_buffer, saved_offset = reader.buffer, reader.buffer_offset
     reader.buffer = b""
     reader.buffer_offset = None
     events.append(["buffer_cleared", {}])
-    data, _data_offset, status = file_read(K_BLOCK_SIZE, 0)
+    try:
+        data, _data_offset, status = file_read(K_BLOCK_SIZE, 0)
+    except BaseException:
+        reader.buffer, reader.buffer_offset = saved_buffer, saved_offset
+        raise
     reader.buffer = data
     reader.buffer_offset = 0
     reader.end_of_buffer_offset += len(data)
