@@ -11,6 +11,17 @@ four remaining bytes, accepts the u16 and u32 payload markers,
 rejects the u64-width marker with raw error field2 3, and reports
 slow-path shortfalls as rawtag 0 with an additional-byte count.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -321,8 +332,8 @@ def census(data):
             return fdes[i]
         return None
 
-    targets = {OWNERS[r][0]: r for r in ('copy_a', 'copy_b', 'slow_path')}
-    calls = {r: [] for r in targets.values()}
+    targets = strict_dict_comp(((OWNERS[r][0]), (r)) for r in (('copy_a', 'copy_b', 'slow_path')))
+    calls = strict_dict_comp(((r), ([])) for r in (targets.values()))
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
@@ -399,7 +410,7 @@ def analyze(data):
     require(slot_refs == ['0x2cd7a60', '0x58211f0'],
             'slow-path slot reference set changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     owners = []
     for role, (a, b, sha) in OWNERS.items():
         require((a, b) in fdes, f'{role} FDE changed')
