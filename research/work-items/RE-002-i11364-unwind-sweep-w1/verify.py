@@ -47,7 +47,7 @@ RANK = ("equal", "padding")
 def combined_prior(ledger=None):
     """Best verdict per window across RE-002-node115-unwind-comparison and RE-002-i11364-build-variants."""
     out = {va: row[0] for va, row in (ledger or compare.ledger()).items()}
-    for line in (BV / "results.tsv").read_text().splitlines()[1:]:
+    for line in (BV / "results.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         p = line.split("\t")
         va, res = int(p[0], 16), p[3]
         cur = out.get(va)
@@ -64,7 +64,7 @@ def later_variant_rows(ledger=None):
     """
     bulk = {va: row[0] for va, row in (ledger or compare.ledger()).items()}
     out = {}
-    for line in (BV / "results.tsv").read_text().splitlines()[1:]:
+    for line in (BV / "results.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         p = line.split("\t")
         out[int(p[0], 16)] = (bulk.get(int(p[0], 16), "-"), p[3], p[4])
     return out
@@ -191,7 +191,7 @@ def build_crate_once(ledger, crate, jobs):
             for path in (out / compare.TRIPLE).rglob(pattern):
                 path.unlink()
     for manifest in crate.rglob("Cargo.toml"):
-        pkg = re.search(r"^\[package\][^\[]*?^name\s*=\s*\"([^\"]+)\"", manifest.read_text(errors="replace"), re.M | re.S)
+        pkg = re.search(r"^\[package\][^\[]*?^name\s*=\s*\"([^\"]+)\"", manifest.read_text(errors="replace", encoding="utf-8"), re.M | re.S)
         for folder in out.rglob(f".fingerprint/{pkg[1]}-*") if pkg else ():
             shutil.rmtree(folder, ignore_errors=True)
     return res
@@ -261,7 +261,7 @@ def compiled_record(ledger, start, ident):
     if not path.exists():
         return {}
     key = f"{start:x}"
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         if row["start"] == key and row["record"] == ident:
             return {k: row[k] for k in ("cfa", "lsda", "sites") if k in row}
@@ -294,14 +294,14 @@ def report(ledger, target, prior, owners):
         if result != "equal":
             records.append(dict(start=f"{start:x}", result=result, record=ident, harness=names[harness],
                                 symbol=symbol, **compiled_record(ledger, start, ident)))
-    (HERE / "results.tsv").write_text("\n".join(rows) + "\n")
-    (HERE / "records.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in records))
+    (HERE / "results.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (HERE / "records.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in records), encoding="utf-8")
     hkeys = ("name", "functions", "bound", "new_windows", "new_equal", "note")
     (HERE / "harnesses.tsv").write_text(
         "id\t" + "\t".join(hkeys) + "\n" + "".join(
             f"{i}\t" + "\t".join(str(h[k]) for k in hkeys) + "\n" for i, h in enumerate(ledger.harnesses)
         )
-    )
+    , encoding="utf-8")
     out = {
         "target_sha256": unwind.SHA256,
         "rustc": "1.95.0 (59807616e 2026-04-14)",
@@ -310,7 +310,7 @@ def report(ledger, target, prior, owners):
         "totals": {k: dict(v) for k, v in sorted(totals.items())},
         "top_packets": {k: dict(v) for k, v in sorted(by_packet.items(), key=lambda kv: (-kv[1]["windows"], kv[0]))[:40]},
     }
-    (HERE / "summary.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "summary.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     return out
 
 
@@ -320,9 +320,9 @@ def check(target, rows=None, records=None, ledger=None):
     prior = combined_prior(ledger)
     later = later_variant_rows(ledger)
     if rows is None:
-        rows = [line.split("\t") for line in (HERE / "results.tsv").read_text().splitlines()[1:]]
+        rows = [line.split("\t") for line in (HERE / "results.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     if records is None:
-        text = (HERE / "records.jsonl").read_text()
+        text = (HERE / "records.jsonl").read_text(encoding="utf-8")
         records = [json.loads(line) for line in text.splitlines() if line.strip()]
     kept = {r["start"]: r for r in records}
     totals, dropped = defaultdict(Counter), 0
@@ -351,14 +351,14 @@ def check(target, rows=None, records=None, ledger=None):
         totals[f"{'open' if before == '-' else 'improved'}.{result}"].update(
             windows=1, fde_bytes=fde, lsda_bytes=lsda, under_8_literal_bytes=int(int(literal) < compare.WEAK)
         )
-    saved = json.loads((HERE / "summary.json").read_text())
+    saved = json.loads((HERE / "summary.json").read_text(encoding="utf-8"))
     unwind.require({k: dict(v) for k, v in sorted(totals.items())} == saved["totals"], "totals mismatch")
     return len(rows), dropped, saved["totals"]
 
 
 def controls(target):
-    rows = [line.split("\t") for line in (HERE / "results.tsv").read_text().splitlines()[1:]]
-    text = (HERE / "records.jsonl").read_text()
+    rows = [line.split("\t") for line in (HERE / "results.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    text = (HERE / "records.jsonl").read_text(encoding="utf-8")
     records = [json.loads(line) for line in text.splitlines() if line.strip()]
     equal = next(i for i, r in enumerate(rows) if r[3] == "equal")
     other = next((i for i, r in enumerate(rows) if r[3] != "equal"), None)
