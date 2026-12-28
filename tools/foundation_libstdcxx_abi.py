@@ -15,6 +15,7 @@ import json
 import os
 import struct
 import sys
+from types import MappingProxyType
 
 TARGET_RELATIVE = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -63,14 +64,16 @@ def need(condition, message):
 # comparison. Everything below goes through the exact readers here, so
 # a fact is only attested under the identity it claims.
 # name -> (type, flags, entsize, link target or None, info rule)
-_SECTION_IDENTITY = {
+# Pinned identity table: a caller mutating an entry must not
+# rewrite which section shape later derivations attest.
+_SECTION_IDENTITY = MappingProxyType({
     ".dynsym": (11, 2, SYM.size, ".dynstr", "first-nonlocal"),
     ".dynstr": (3, 2, 0, None, 0),
     ".dynamic": (6, 3, 16, ".dynstr", 0),
     ".gnu.version": (0x6FFFFFFF, 2, 2, ".dynsym", 0),
     ".gnu.version_r": (0x6FFFFFFE, 2, 0, ".dynstr", "verneed-count"),
     ".text": (1, 6, 0, None, 0),
-}
+})
 
 
 def _exact_bytes(data):
