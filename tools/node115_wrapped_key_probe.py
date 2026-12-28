@@ -5,6 +5,17 @@ The decoder is deliberately a rejecting subset, not a general x86 disassembler.
 The equations below model values, never execute captured code or advance a PC.
 New code is independently authored under the repository MIT license.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -196,7 +207,7 @@ def decode(code, start):
 
 def check_semantics(rows):
     """Check operative facts separately from the public whole-ELF hash gate."""
-    by_va = {r['va']: r for r in rows}
+    by_va = strict_dict_comp(((r['va']), (r)) for r in (rows))
     anchors = {
         0x2ee0640: ('mov', ['rax', 'm64[rdi+24]']),
         0x2ee064d: ('mov', ['rdx', 'm64[rdi]']),
@@ -351,7 +362,7 @@ def check_image(data):
     caller = frame_record(data, secs, cies, fdes, index, CALLER, CALLER_END, 0x11bd1a8, 0x103d604)
     caller_code = read_va(data, secs, CALLER, CALLER_END - CALLER)
     caller_rows = decode(caller_code, CALLER)
-    by_va = {r['va']: r for r in caller_rows}
+    by_va = strict_dict_comp(((r['va']), (r)) for r in (caller_rows))
     demand(CALL_SITE in by_va and by_va[CALL_SITE]['op'] == 'call' and
            by_va[CALL_SITE]['target'] == START, 'caller instruction boundary/target changed')
     for row in caller_rows:
