@@ -48,6 +48,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = 'RE-001-node115-lu-timed-wait'
 ROOT = Path(__file__).resolve().parents[1]
@@ -1577,7 +1602,7 @@ def _check_packet(packet):
         _require(claimed[off:off + len(needle) // 2]
                  == bytes.fromhex(needle),
                  "fde2440.hex missing %s at body offset %s"
-                 % (name, hex(off)))
+                 % (name, _hex_strict(off)))
     _require(hashlib.sha256(claimed).hexdigest() == BODY_SHA,
              "fde2440.hex sha mismatch")
     _require(claimed[RET_SITE - BODY_LO] == 0xC3,
@@ -1596,7 +1621,7 @@ def _check_packet(packet):
              "exhibited call sites are not exact")
     _require(jumps == list(JUMPS), "exhibited jumps are not exact")
     _require(rets == [RET_SITE],
-             "ret sites: %s" % [hex(x) for x in rets])
+             "ret sites: %s" % [_hex_strict(x) for x in rets])
     _require(sum(1 for row in rows if row[2].startswith("nop"))
              == NOP_COUNT, "nop count is not exact")
     reg_indirect = []
@@ -1760,7 +1785,7 @@ def main():
         ]
         for off, needle, name in needles:
             if pinned[off:off + len(needle)] != needle:
-                fail(f"fde2440.hex missing {name} at body offset {hex(off)}")
+                fail(f"fde2440.hex missing {name} at body offset {_hex_strict(off)}")
         if pinned != body:
             fail("fde2440.hex != binary body")
         if body[0x1046] != 0xC3:
@@ -1774,7 +1799,7 @@ def main():
                 GOT_YIELD: 2}
         for slot, n in want.items():
             if counts.get(slot, 0) != n:
-                fail(f"GOT {hex(slot)} sites != {n} "
+                fail(f"GOT {_hex_strict(slot)} sites != {n} "
                      f"(got {counts.get(slot, 0)})")
         if counts != GOT_SCAN:
             fail("GOT census inside the body is not exact")
