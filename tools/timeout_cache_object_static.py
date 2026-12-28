@@ -23,6 +23,24 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -346,10 +364,10 @@ def rela_map():
                 continue
             kind = parts[2]
             if kind == 'R_X86_64_RELATIVE':
-                out[off] = ('relative', parts[-1].lower())
+                out[off] = ('relative', _lower_strict(parts[-1]))
             elif kind == 'R_X86_64_GLOB_DAT' and len(parts) >= 5:
                 out[off] = ('glob_dat',
-                            parts[4].split('@')[0].lower())
+                            _lower_strict(parts[4].split('@')[0]))
     return out
 
 
