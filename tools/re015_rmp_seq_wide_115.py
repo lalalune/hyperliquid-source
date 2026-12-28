@@ -12,6 +12,17 @@ payload byte order, the compound counter, the buffered copy and the error hand-b
 
 The binary is never executed; the reconstruction is `seq.model` (part A) and `model_b` (part B).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import itertools
@@ -402,11 +413,11 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
     seq.BODIES.clear()
     seq.BODIES.update(wide)
     rows_all = seq.static_rows(image, ext)
-    by = {r["va"]: r for r in rows_all}
+    by = strict_dict_comp(((r["va"]), (r)) for r in (rows_all))
     # stride-8 bodies that load their elements and call the unsigned writers are checked in part B only: the
     # recording stubs never give the elements memory
-    ub = {va: by[va] for va in sorted(wide) if wide[va][2] == 8 and by[va]["direct"] in UINT_WRITERS
-          and by[va]["compound"] in UINT_WRITERS}
+    ub = strict_dict_comp(((va), (by[va])) for va in (sorted(wide)) if (wide[va][2] == 8 and by[va]["direct"] in UINT_WRITERS
+          and by[va]["compound"] in UINT_WRITERS))
     abi = split_abi(image, ext, wide, by, ub)
     for va in abi:
         skipped[va] = abi[va]
@@ -443,7 +454,7 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
         seq.BODIES.clear()
         seq.BODIES.update(merged)
     # part B ---------------------------------------------------------------
-    layouts = {va: wide[va][1] for va in ub}
+    layouts = strict_dict_comp(((va), (wide[va][1])) for va in (ub))
     writers = sorted({by[va]["direct"] for va in ub} | {by[va]["compound"] for va in ub})
     cases_b = all_cases_b(ub, layouts, per_uint)
     results_b, bad_b = evaluate_b(vimage, ext, ub, cases_b)
