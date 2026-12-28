@@ -501,6 +501,28 @@ class BlockBasedTableIterator(InternalIteratorBase):
             call_slot(self.index_iter, 22, info)
 
 
+def _propagate_pinned_mgr(owner, children, mgr):
+    # Assign-then-propagate left a partial update behind when a
+    # later child refused: the owner and every earlier child held
+    # the new manager while the rest still held the old one.
+    # Roll the whole update back on any failure.
+    old_mgr = owner.pinned_mgr
+    updated = []
+    try:
+        owner.pinned_mgr = mgr
+        for child in children:
+            updated.append(child)
+            call_slot(child, 17, mgr)
+    except BaseException:
+        owner.pinned_mgr = old_mgr
+        for child in reversed(updated):
+            try:
+                call_slot(child, 17, old_mgr)
+            except BaseException:
+                pass
+        raise
+
+
 class MergingIterator(InternalIteratorBase):
     """rocksdb::MergingIterator: merges sorted child iterators."""
 
@@ -534,9 +556,7 @@ class MergingIterator(InternalIteratorBase):
 
     def set_pinned_iters_mgr(self, mgr):
         _require_fields('call_slot')
-        self.pinned_mgr = mgr
-        for child in self.children:
-            call_slot(child, 17, mgr)
+        _propagate_pinned_mgr(self, self.children, mgr)
 
     def _mgr_active(self):
         _require_fields('_exact_bool')
@@ -756,9 +776,7 @@ class CompactionMergingIterator(InternalIteratorBase):
 
     def set_pinned_iters_mgr(self, mgr):
         _require_fields('call_slot')
-        self.pinned_mgr = mgr
-        for child in self.children:
-            call_slot(child, 17, mgr)
+        _propagate_pinned_mgr(self, self.children, mgr)
 
     def is_key_pinned(self):
         return False
