@@ -391,11 +391,11 @@ def main():
     }
     rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
-        VECTORS.write_text(text)
-        RESULT.write_text(rendered)
+        VECTORS.write_text(text, encoding="utf-8")
+        RESULT.write_text(rendered, encoding="utf-8")
     else:
-        need(VECTORS.read_text() == text, "vector drift: rerun with --write after review")
-        need(RESULT.read_text() == rendered, "verification.json drift")
+        need(VECTORS.read_text(encoding="utf-8") == text, "vector drift: rerun with --write after review")
+        need(RESULT.read_text(encoding="utf-8") == rendered, "verification.json drift")
     print(json.dumps({"cases": result["cases"], "kinds": kinds, "controls": len(controls),
                       "executed": result["executed_instructions"]}, sort_keys=True))
 
