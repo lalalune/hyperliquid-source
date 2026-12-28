@@ -232,3 +232,31 @@ class ReaderFields(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'fmt literal'):
                 state['methods'](nd, t, a, f, data)
             method['name'] = name
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_two_key_readers_and_visitors(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'keys.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'keys.log').read_bytes())
+        with (PACKET/'keys.tsv').open() as f:
+            keys = [r for r in csv.DictReader(f, delimiter='\t')
+                    if r['build'] == 'second' and r['start'] in ('0x1e69700', '0x1ec5fb0')]
+        self.assertEqual([sum(int(r[k]) for r in keys) for k in ('bytes', 'fixed', 'data', 'sites')],
+                         [7378, 6762, 38, 64])
+        with (PACKET/'key-visitors.tsv').open() as f:
+            edges = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(edges), 120)
+        self.assertEqual(sum(r['verdict'] == 'mixed' for r in edges), 10)
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_crossed_key_visitors(self):
+        import json
+        import runpy
+        k = runpy.run_path(str(PACKET/'keys.py'))
+        nd = k['R']['N'].Node(k['R']['E'].Image())
+        t = k['uc'].load_target()
+        group = json.loads(lzma.decompress(k['ARCHIVE'].read_bytes()))['second']
+        for paths in group['paths'].values():
+            for path in paths:
+                path[1], path[2] = path[2], path[1]
+        with self.assertRaisesRegex(ValueError, 'visitor crosses'):
+            k['check_paths'](group, nd, t)

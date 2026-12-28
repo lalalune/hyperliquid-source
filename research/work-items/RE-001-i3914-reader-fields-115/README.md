@@ -506,3 +506,62 @@ python3 -B "$p/state_build.py" "$d"
 python3 -B "$p/state.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## The two JSON UniqueKeyState readers
+
+Follow-up on 2c8b830a383. The [key readers](keys.tsv) reached above, 0x1e69700
+and 0x1ec5fb0, give 7,378 bytes in two complete FDEs. Each has 3,381 fixed bytes,
+77 four-byte relocation fields, 32 exception sites, 19 previously unrecorded data
+fields and three vtable methods. The visitor at +2929 leads to a formatter that
+loads `struct UniqueKeyState`. The [replay](keys.py) compares that nested string,
+both frames and all 38 data references. The two tracker roots are repeated controls.
+
+The [p05 control](../RE-001-node115-vendored-p05-json-access/) gives the same
+unplaced key instructions, relocation positions and frames with Hash32, Validator,
+NoVoter and either unit or Signature. Its two calls at +750 and +945 lead to an
+811-byte quorum reader. In #115 they reach the same 820-byte function in each
+copy (0x289aae0 or 0x289b4a0). Adding a by-value traversal of each digest's
+map of ValueState rows to the preceding named build gives the key instructions
+**and** that 820-byte reader outside its relocations. The two drop symbols at
++3546 name the respective digest, CValidator, Validator and Signature. The
+callees support this model without deciding the order of the two digests.
+
+[All first-hop comparisons](key-edges.tsv) include four variants of the typed
+readers. Each gives 204 matches, 28 allocator calls, ten imports and 12 length
+differences among 254 references. The length of the intervening L1Map reader
+varies as follows. The target length is 1,809 bytes for all four.
+
+| Change from the named probe | Tracker map | Key map |
+| --- | ---: | ---: |
+| walk, by-value traversals | 2,604 | 2,798 |
+| noinline, separate visitors and corrected map diagnostic | 1,812 | 1,812 |
+| reference, also retain the I/O error destructor by address | 1,818 | 1,818 |
+| second, keep the reference and use a second visitor consumer in place of the inline attributes | 1,816 | 1,816 |
+
+The last variant follows the [small-map probe](../RE-002-node115-elf-json-small-map/).
+Both the compiled and target map readers call their sequence and object visitors
+at fields +242 and +566. At +754, after parsing a string, #115 compares a
+four-byte discriminant in memory. This build loads eight bytes and compares in
+a register. None of the four map readers is credited. An additional single
+codegen unit build lost key coverage. Moving the second uses into the driver
+crate produced 2,607 and 2,798 bytes.
+
+The eight visitors account for 5,804 bytes (5,292 fixed), 64 exception sites
+and eight data references. The [visitor comparisons](key-visitors.tsv) include
+all candidates with the same code, frame and data. Caller keys omit specific
+callee names, which remain in the separate edge lists. The compiler paths
+in [the archive](keys.json.xz) bind each typed reader through its L1Map code
+to the two visitor records. Crossing the visitors fails. Of their 120 outgoing
+references, 66 match, 16 resolve to imports and 16 to the allocator. Eight have
+body differences, four have different lengths and ten have mixed verdicts.
+This is support for the L1 paths, with no ownership transfer or gate change.
+
+Two fresh directories reproduced the [offline comparison](keys.log).
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/keys.XXXXXXXX)
+python3 -B "$p/state_build.py" "$d" p05walk walk noinline reference second
+python3 -B "$p/keys.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
