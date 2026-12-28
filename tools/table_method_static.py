@@ -11,6 +11,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-table-method'
@@ -96,11 +115,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -187,7 +206,7 @@ def rip_refs(data,target):
             if length==6 and index>0 and 0x40<=body[index-1]<=0x4f:
                 index=body.find(pat,index+1);continue
             if body[index+modrm_off]&0xc7==0x05 and \
-               va+length+struct.unpack_from('<i',body,index+modrm_off+1)[0]==target:
+               va+length+_unpack_from_strict('<i',body,index+modrm_off+1)[0]==target:
                 refs.append(va)
             index=body.find(pat,index+1)
     return sorted(set(refs))
@@ -201,7 +220,7 @@ def reference_census(data):
         index=body.find(op)
         while index!=-1:
             va=base+index
-            if va+5+struct.unpack_from('<i',body,index+1)[0]==METHOD:
+            if va+5+_unpack_from_strict('<i',body,index+1)[0]==METHOD:
                 direct.append(va)
             index=body.find(op,index+1)
     return {'method_direct':sorted(direct),
@@ -248,15 +267,15 @@ def _pin(body,base,va,hexbytes,what):
 
 
 def _branch8(body,base,va,insn_len):
-    return va+insn_len+struct.unpack_from('<b',body,va-base+insn_len-1)[0]
+    return va+insn_len+_unpack_from_strict('<b',body,va-base+insn_len-1)[0]
 
 
 def _call_target(body,base,va):
-    return va+5+struct.unpack_from('<i',body,va-base+1)[0]
+    return va+5+_unpack_from_strict('<i',body,va-base+1)[0]
 
 
 def _rip_target(body,base,va,insn_len,disp_at):
-    return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<i',body,disp_at-base)[0]
 
 
 def method_trace(data):
