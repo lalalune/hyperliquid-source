@@ -853,6 +853,17 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (OF after a multi-bit rol/ror); a
+        # condition reading it must halt instead of consuming a
+        # stale value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1018,6 +1029,11 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                else:
+                    # OF is undefined for a rotate count above 1
+                    # (Intel SDM); poison it instead of leaving the
+                    # previous instruction's OF to be read as defined.
+                    self.of = None
         elif op in ("btsi", "btri", "btci"):
             bit = row.b[1] & (8 * width - 1)
             value = self.get(row.a, width)
