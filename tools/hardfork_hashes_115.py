@@ -36,6 +36,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -157,9 +182,9 @@ def bind(data, fdes):
     low, high = struct.unpack('<dd', read_va(data, 0x453530, 16))
     if (low, high) != (0.01, 0.05):
         raise ValueError('read increment constants changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
+    census = {_hex_strict(t): [_hex_strict(v) for v in direct_calls(data, t)]
               for t in (READ, WORKER, SERIAL_WRAP, SERIAL_CLOSURE, VALUE, PUSH)}
-    if census[hex(READ)] != ['0x5a34472']:
+    if census[_hex_strict(READ)] != ['0x5a34472']:
         raise ValueError('read wrapper census changed')
     return {
         'target': RELATIVE,
@@ -174,19 +199,19 @@ def bind(data, fdes):
             'channel': '[closure+0x28], push 0x581a4f0 at 0x5a3459c; counter [closure+0x30]+0x10 lock inc',
         },
         'read_wrapper': {
-            'fn': hex(READ),
+            'fn': _hex_strict(READ),
             'blocking': '0x4e46b50 (edx = 1) -> 0x4f21a90 -> body 0x4fc3490',
             'per_minute_block': 'runner +0xb50 lock byte, +0xb58 divisor, +0xb60 last minute, +0xb68 count',
             'record': 'slow_abci_engine_read_increment (31 bytes) with (0.01, 0.05) when the minute changes',
         },
         'body': {
-            'fn': hex(BODY),
+            'fn': _hex_strict(BODY),
             'read_lock': 'runner +0x6a8, add 0x10 per reader (0x4fc351f)',
             'check': 'dword runner +0x128 == 1000000000 (0x4fc35a9)',
             'worker_call': '0x4fc3764 -> 0x5484670 with rsi = runner +0xb00',
         },
         'worker': {
-            'fn': hex(WORKER),
+            'fn': _hex_strict(WORKER),
             'height': 'box +0x28 -> output +0x38',
             'serialised_state': '0x4e48ee0 (ecx = 1) -> 0x4e36140 -> closure 0x4e4b860 -> 0x5480950 '
                                 'cfg 0x01000400; references "serialized abci state"; output +0x0..+0x38',
@@ -291,7 +316,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('read_callers=%d worker_callers=%d' % (
-        len(result['direct_call_census'][hex(READ)]), len(result['direct_call_census'][hex(WORKER)])))
+        len(result['direct_call_census'][_hex_strict(READ)]), len(result['direct_call_census'][_hex_strict(WORKER)])))
     return 0
 
 
