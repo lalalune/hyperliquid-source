@@ -22,6 +22,17 @@ the closure's first byte is 0. This tool binds:
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -156,7 +167,7 @@ def bind(data, fdes):
             raise ValueError(f'string at {va:#x} changed')
 
     pushes = direct_calls(data, PUSH)
-    if {va: frame(fdes, va) for va in pushes} != PUSH_SITES:
+    if strict_dict_comp(((va), (frame(fdes, va))) for va in (pushes)) != PUSH_SITES:
         raise ValueError('push census changed')
     pop_callers = [frame(fdes, va) for va in direct_calls(data, POP)]
     pop2_callers = sorted({frame(fdes, va) for va in direct_calls(data, POP2)})
@@ -183,7 +194,7 @@ def bind(data, fdes):
         'channel': {
             'push': hex(PUSH) + ': tail index xadd [chan+8]; blocks of 0x520 bytes (32 slots x 0x28), '
                     'start index +0x500, next +0x508, ready bits +0x510, observed tail +0x518',
-            'push_sites': {hex(k): hex(v) for k, v in sorted(PUSH_SITES.items())},
+            'push_sites': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (sorted(PUSH_SITES.items()))),
             'sender_fields': {'0x5a34440': '[closure+0x28] / +0x30', '0x5a6db30': '[rcx+0x28] / +0x30',
                               '0x59ec200': '[r12+0x50] / +0x58', '0x5a6c8f0': '[rsi] / +0x8'},
             'callers_0x5a6db30': [hex(v) for v in callers_db30],
