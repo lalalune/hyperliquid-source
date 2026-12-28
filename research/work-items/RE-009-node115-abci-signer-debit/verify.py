@@ -31,7 +31,7 @@ def build(source):
         for name in ("Cargo.toml", "Cargo.lock"):
             shutil.copyfile(BASE / name, root / name)
         (root / "src").mkdir()
-        (root / "src/lib.rs").write_text((BASE / "src/lib.rs").read_text() + "\n" + source)
+        (root / "src/lib.rs").write_text((BASE / "src/lib.rs").read_text(encoding="utf-8") + "\n" + source, encoding="utf-8")
         print(*BUILD)
         subprocess.run(BUILD, cwd=root, check=True,
                        env=dict(os.environ, CARGO_TARGET_DIR=str(root.resolve() / "target")))
@@ -235,7 +235,7 @@ def main():
     version = subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True)
     assert "release: 1.95.0\n" in version and "host: x86_64-unknown-linux-gnu\n" in version
     print(version.strip())
-    source = (HERE / "debit.rs").read_text()
+    source = (HERE / "debit.rs").read_text(encoding="utf-8")
     record, code = compare(node, build(source))
     assert (record, code) == compare(node, build(source))
     other = build(source.replace("before[1]", "before[2]"))
