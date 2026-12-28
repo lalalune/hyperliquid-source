@@ -100,7 +100,10 @@ def read_va(data, va, size):
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
-    return data[off:off + size]
+    raw = data[off:off + size]
+    if len(raw) != size:
+        raise ValueError(f'read at {va:#x} is truncated')
+    return raw
 
 
 def rel_target(data, va, length):
