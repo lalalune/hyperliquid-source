@@ -27,6 +27,24 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -669,7 +687,7 @@ def _lossy_err(s):
 
 
 MUTANTS = {
-    'case_insensitive': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower()), _lossy_err(s)),
+    'case_insensitive': lambda s, w: next((('ok', i) for i, n in enumerate(w) if _lower_strict(s) == _lower_strict(n)), _lossy_err(s)),
     'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and n.startswith(s)), _lossy_err(s)),
     'drop_last_variant': lambda s, w: reconstructed_visit_bytes(s, w[:-1]),
     'off_by_one_index': lambda s, w: (lambda r: ('ok', r[1] + 1) if r[0] == 'ok' else r)(reconstructed_visit_bytes(s, w)),
@@ -680,7 +698,7 @@ MUTANTS = {
     'never_free': lambda s, w: (lambda r: r[:2] + (0,) if r[0] == 'unknown' else r)(reconstructed_visit_bytes(s, w)),
     'always_free': lambda s, w: (lambda r: r[:2] + (1,) if r[0] == 'unknown' else r)(reconstructed_visit_bytes(s, w)),
     'lossy_then_match': lambda s, w: reconstructed_visit_bytes(s.decode('utf-8', 'replace').encode('utf-8'), w),
-    'ascii_fold_first_byte': lambda s, w: reconstructed_visit_bytes(s[:1].lower() + s[1:], w),
+    'ascii_fold_first_byte': lambda s, w: reconstructed_visit_bytes(_lower_strict(s[:1]) + s[1:], w),
 }
 
 
