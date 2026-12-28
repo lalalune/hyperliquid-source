@@ -27,12 +27,14 @@ def swallow_sites(src):
     sites = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ExceptHandler) and node.type is not None and \
-                isinstance(node.type, ast.Name) and node.type.id == "Exception" and \
+                (isinstance(node.type, ast.Tuple) or
+                 (isinstance(node.type, ast.Name) and node.type.id == "ValueError")) and \
                 len(node.body) == 1 and isinstance(node.body[0], (ast.Continue, ast.Pass)):
             parent = trymap.get(node.lineno)
             tbody = " ".join((ast.get_source_segment(src, b) or "")
                              for b in parent.body) if parent else ""
-            if "cache_path" in tbody and ("json.dump" in tbody or '"w"' in tbody):
+            if not ("json.load" in tbody or "parse_range" in tbody or
+                    ('obj["start"]' in tbody and 'obj["end"]' in tbody)):
                 continue
             sites.append(node.lineno)
     return sites
