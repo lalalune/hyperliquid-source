@@ -111,8 +111,8 @@ def ref_end(err, state, var=NORMAL):
 
 
 def ref_digits(n, lut, var):
-    if type(n) is not int or type(lut) is not bytes:
-        raise ValueError('ref digits requires exact int n and bytes lut')
+    if type(n) is not int or type(lut) is not bytes or len(lut) < 200:
+        raise ValueError('ref digits requires exact int n and 200-byte lut')
     n &= 0xFF  # n is one byte element of the array writer's slice
     text = b""
     if n >= 100:
