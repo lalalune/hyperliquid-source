@@ -49,7 +49,7 @@ def raw_snapshot(src, out, expected):
 
 
 def grid(tag, file, kind, want):
-    rows = (HERE.parent / ('RE-009-i3910-' + tag) / file).read_text().splitlines()
+    rows = (HERE.parent / ('RE-009-i3910-' + tag) / file).read_text(encoding="utf-8").splitlines()
     pairs = Counter((int(x[1]), int(x[2])) for x in map(str.split, rows) if x[0] == kind)
     if pairs != Counter((v, t) for v in range(6) for t in want):
         raise ValueError(f'fixture coverage {tag} {file}')
@@ -68,7 +68,7 @@ def verify(src, raw):
     t = sum(grid('zdtrained44', file, 'sst', [7, 64]) for file in ('fixtures.txt', 'trained.txt'))
     print('Checked grids', n, 'isolated frames,', m, 'plain or raw history,', t, 'trained tables')
     for name, counts in [('focus', (2, 10)), ('full', (56, 223))]:
-        text = (HERE / (name + '.log')).read_text()
+        text = (HERE / (name + '.log')).read_text(encoding="utf-8")
         results = re.findall(r'^test result: ok\. (\d+) passed; 0 failed; 0 ignored;', text, re.M)
         if 'test result: FAILED' in text or (len(results), sum(map(int, results))) != counts:
             raise ValueError(f'incomplete Linux receipt {name}')
