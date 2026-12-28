@@ -46,6 +46,17 @@ for the appended identity test) is checked exactly.  Importing
 this module mutates nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1529,8 +1540,7 @@ def _check_packet(packet):
              and records["target"] == {
                  "node": 115, "sha256": NODE_SHA, "size": NODE_SIZE},
              "records target identity is not exact")
-    claimed_bodies = {row["name"]: row
-                      for row in records["claimed_bodies"]}
+    claimed_bodies = strict_dict_comp(((row["name"]), (row)) for row in (records["claimed_bodies"]))
     _require(list(claimed_bodies) == list(BODIES),
              "records claimed bodies are not exact")
     for name, (lo, hi, sha) in BODIES.items():
@@ -1540,15 +1550,11 @@ def _check_packet(packet):
                  and row["sha256"] == sha
                  and row["instructions"] == EXHIBITS[name][2],
                  "records %s identity is not exact" % name)
-    _require({int(row["slot"], 16):
-              (None if row["target"] is None
-               else int(row["target"], 16))
-              for row in records["got_resolutions"]}
+    _require(strict_dict_comp(((int(row["slot"], 16)), (None if row["target"] is None
+               else int(row["target"], 16))) for row in (records["got_resolutions"]))
              == {**GOT_EXPECTED, MEMCPY_SLOT: None},
              "records GOT resolutions are not exact")
-    _require({int(row["target"], 16):
-              [int(site, 16) for site in row["sites"]]
-              for row in records["lea_sites"]} == LEA_EXPECTED,
+    _require(strict_dict_comp(((int(row["target"], 16)), ([int(site, 16) for site in row["sites"]])) for row in (records["lea_sites"])) == LEA_EXPECTED,
              "records lea census is not exact")
     bodies, all_lines = {}, {}
     for name, (lo, hi, sha) in BODIES.items():
