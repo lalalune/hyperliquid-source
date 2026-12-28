@@ -11,6 +11,17 @@ are modelled as stubs; the B-tree value maps are built in interpreter memory. Th
     python3 tools/node_runtime_clap_arg_display_115.py --out research/work-items/node-runtime-clap-arg-display-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -66,7 +77,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -107,7 +118,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -903,7 +914,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2263,7 +2274,7 @@ def name_map(rng, limit):
     keys = set()
     while len(keys) < count:
         keys.add(rng.below(40) if rng.below(4) else rng.next() & 0xFFFF)
-    return {key: word(rng) for key in keys}
+    return strict_dict_comp(((key), (word(rng))) for key in (keys))
 
 
 def shape_height(shape):
@@ -2332,13 +2343,13 @@ def make_arg(rng, kind):
         shape = random_shape(rng, rng.below(5))
         total = shape_count(shape)
         if 0 < total <= 40:
-            arg["names"] = {10 * k: word(rng) for k in range(total)}
+            arg["names"] = strict_dict_comp(((10 * k), (word(rng))) for k in (range(total)))
             arg["shape"] = shape
             return arg
     if arg["num"] is None and rng.below(9) == 0:
         count = SKINNY_SIZES[rng.below(len(SKINNY_SIZES))]
         keys = sorted({rng.below(60) + 100 * k for k in range(count)})
-        arg["names"] = {key: word(rng) for key in keys}
+        arg["names"] = strict_dict_comp(((key), (word(rng))) for key in (keys))
         arg["skinny"] = True
     return arg
 
@@ -2371,7 +2382,7 @@ def boundary_args(kind):
     rng = Xorshift(0xB0B)
     for count in SKINNY_SIZES:
         keys = [10 * k for k in range(count)]
-        out.append(dict(make_arg(rng, kind), names={key: word(rng) for key in keys}, skinny=True, shape=None, num=None))
+        out.append(dict(make_arg(rng, kind), names=strict_dict_comp(((key), (word(rng))) for key in (keys)), skinny=True, shape=None, num=None))
     for delim in (0x2C, 0x7F, 0x80, 0xE9, 0x7FF, 0x800, 0x20AC, 0xFFFF, 0x10000, 0x1F600, 0x40000, 0x10FFFF):
         for names in ({1: "a", 2: "bc", 3: ""}, {1: "", 2: "x"}, {1: "a", 2: "", 3: "b"}, {4: "only"}):
             out.append(dict(make_arg(rng, kind), names=names, flags=FLAG_DELIM | (FLAG_MULTIPLE if len(names) % 2 else 0), delim=delim,
@@ -2382,7 +2393,7 @@ def boundary_args(kind):
     for shape in BOUNDARY_SHAPES:
         total = shape_count(shape)
         if total:
-            out.append(dict(make_arg(rng, kind), names={10 * k: word(rng) for k in range(total)}, shape=shape, skinny=False,
+            out.append(dict(make_arg(rng, kind), names=strict_dict_comp(((10 * k), (word(rng))) for k in (range(total))), shape=shape, skinny=False,
                             num=None))
     return out
 
@@ -2575,7 +2586,7 @@ def accessor_ranges(image, rows):
 
 
 def run_controls(image, sink, equiv_sink, gap_sink):
-    samples = {k: list(cases(k, MUTANT_CASES, 0x2115 + n)) for n, k in enumerate(("flag", "option", "positional", "name"))}
+    samples = strict_dict_comp(((k), (list(cases(k, MUTANT_CASES, 0x2115 + n)))) for n, k in (enumerate(("flag", "option", "positional", "name"))))
     baseline = Rig(image)
     for kind, sample in samples.items():
         for arg, fail_at, seed in sample:
