@@ -141,13 +141,13 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     shutil.copytree(base, p)
     for d in ("", "l", "b"):
         f = p / d / "Cargo.toml"
-        src = f.read_text().replace("node-runtime/vendor/serde_json", "global-constants/vendor/serde_json")
-        f.write_text("".join(l+"\n" for l in src.replace("1.0.154", "1.0.152").splitlines() if "tikv" not in l))
-    role = (here.parent / "RE-010-dex-role/role.rs").read_text()
-    (p / "l/src/lib.rs").write_text("".join(l+"\n" for l in role.splitlines() if "rename_all" not in l))
+        src = f.read_text(encoding="utf-8").replace("node-runtime/vendor/serde_json", "global-constants/vendor/serde_json")
+        f.write_text("".join(l+"\n" for l in src.replace("1.0.154", "1.0.152").splitlines() if "tikv" not in l), encoding="utf-8")
+    role = (here.parent / "RE-010-dex-role/role.rs").read_text(encoding="utf-8")
+    (p / "l/src/lib.rs").write_text("".join(l+"\n" for l in role.splitlines() if "rename_all" not in l), encoding="utf-8")
     f = p / "b/src/main.rs"
-    allocator = (here.parent / "RE-006-i3915-tracker-writers/probe.rs").read_text().split("fn main")[0]
-    f.write_text(allocator + "fn main" + f.read_text().split("fn main")[1])
+    allocator = (here.parent / "RE-006-i3915-tracker-writers/probe.rs").read_text(encoding="utf-8").split("fn main")[0]
+    f.write_text(allocator + "fn main" + f.read_text(encoding="utf-8").split("fn main")[1], encoding="utf-8")
     shutil.copyfile(here / "Cargo.lock", p / "Cargo.lock")
     triple = "x86_64-unknown-linux-gnu"
     flags = ("-Csave-temps -Csymbol-mangling-version=v0 -Cllvm-args=-import-instr-limit=100 "
