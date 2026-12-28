@@ -37,13 +37,13 @@ def dependencies():
 
 def compile_object(out, libs, separate):
     base, jem = libs
-    provider = (PR / "provider.rs").read_text()
+    provider = (PR / "provider.rs").read_text(encoding="utf-8")
     if separate:
         provider = provider.replace("pub fn resolve", "#[inline(never)]\npub fn resolve")
-    (out / "provider.rs").write_text(provider)
+    (out / "provider.rs").write_text(provider, encoding="utf-8")
     allocator = "#[global_allocator]\nstatic ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;\n"
-    roots = (PR / "roots.rs").read_text()
-    (out / "roots.rs").write_text(roots.replace("use node115_base", allocator + "use node115_base"))
+    roots = (PR / "roots.rs").read_text(encoding="utf-8")
+    (out / "roots.rs").write_text(roots.replace("use node115_base", allocator + "use node115_base"), encoding="utf-8")
     opts = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
             "-Crelocation-model=pic", "-Ccodegen-units=1", "-Cembed-bitcode=yes", "-Csave-temps"]
     subprocess.run([*opts, "--crate-type=rlib", "provider.rs"], cwd=out, check=True)
@@ -93,6 +93,6 @@ if __name__ == "__main__":
     result = rebuild()
     path = HERE / "records.json"
     if args.save:
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     require(result == json.loads(path.read_bytes()), "comparison drift")
     print(result["sha256"], result["compiler"], result["source_sha256"])
