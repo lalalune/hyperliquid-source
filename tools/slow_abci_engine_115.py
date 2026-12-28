@@ -299,8 +299,8 @@ def render(result):
         # it appears.
         if type(value) in (str, int, bool, type(None)):
             return
-        if type(value) is float and math.isfinite(value):
-            return
+        # No other float arm: a finite float anywhere else is
+        # fabricated evidence, not a measured constant above.
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
