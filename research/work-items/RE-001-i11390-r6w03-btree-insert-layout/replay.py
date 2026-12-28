@@ -55,7 +55,7 @@ builds=[]
 for name,k,v,word,drop in variants:
     folder=OUT/name; folder.mkdir(exist_ok=True)
     src=folder/'probe.rs'
-    src.write_text(f'type Word={word}; const KEY_WORDS:usize={k}; const VALUE_WORDS:usize={v};\n'+(P/'probe.rs').read_text())
+    src.write_text(f'type Word={word}; const KEY_WORDS:usize={k}; const VALUE_WORDS:usize={v};\n'+(P/'probe.rs').read_text(encoding="utf-8"), encoding="utf-8")
     dest=folder/'probe.so'
     cmd=['rustc','--edition=2021','--crate-name',name,'--crate-type=cdylib',str(src),'-C','opt-level=3','-C','lto=thin','-C','codegen-units=1','-C','panic=unwind','-C','relocation-model=pic','-C','save-temps=yes','-o',str(dest)]
     if drop:cmd+=['--cfg','drop_probe']
@@ -78,12 +78,12 @@ for name,k,v,word,drop in variants:
     print(name,sizes,[h['length'] for h in helpers],flush=True)
 result=dict(target_sha256=DIGEST,base_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),tools={'rustc':subprocess.check_output(['rustc','--version','--verbose'],text=True),'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0],'python':sys.version,'capstone':__import__('capstone').__version__,'pyelftools':__import__('elftools').__version__},target_extents=records,observations={'key_stride':40,'value_stride':48,'key_array_offset':536,'value_array_offset':0,'length_offset':978,'leaf_allocation':984,'internal_allocation':1080,'allocation_alignment':8,'capacity':11},controls=controls,candidates=builds,normalization_masks=[],limitations=['No target execution','No relocation/call/data closure or behavioral equivalence','Drop and niche representation unresolved','Individual K/V alignment not uniquely recovered from allocation alignment'])
 if (P/'measurements.json').exists():
-    expected=json.loads((P/'measurements.json').read_text())
+    expected=json.loads((P/'measurements.json').read_text(encoding="utf-8"))
     for field in ['target_sha256','target_extents','observations','controls']:
         assert result[field]==expected[field],field
     def comparable(rows):
         return [{k:v for k,v in row.items() if k!='command'} for row in rows]
     assert comparable(builds)==comparable(expected['candidates']), 'candidate rebuild mismatch'
-(OUT/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
-(OUT/'raw.txt').write_text('\n'.join(raw)+'\n')
+(OUT/'measurements.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+(OUT/'raw.txt').write_text('\n'.join(raw)+'\n', encoding="utf-8")
 print('PASS: digest, FDE extents, instruction checks, corruption/shift controls, six serial builds')
