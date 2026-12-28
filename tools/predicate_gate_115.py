@@ -37,14 +37,17 @@ def _exact_dict(value, name, keys=()):
 
 
 def _s32(value):
-    value &= 0xFFFFFFFF
-    return value - (1 << 32) if value >= (1 << 31) else value
+    if value < -(1 << 31) or value > (1 << 31) - 1:
+        raise ValueError("signed 32-bit field out of range")
+    return value
 
 
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
     _exact_dict(record, "record", ("flag", "value"))
-    flag = _exact_int(record["flag"], "flag") & 0xFF
+    flag = _exact_int(record["flag"], "flag")
+    if flag < 0 or flag > 0xFF:
+        raise ValueError("flag outside byte range")
     value = _s32(_exact_int(record["value"], "value"))
     if flag != 0 and value > 0:
         return flag
@@ -62,7 +65,9 @@ def gate(record):
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
     own64 = _s32(_exact_int(record["value"], "value")) % (1 << 64)
-    if own64 != (_exact_int(link_value, "link_value") & MASK64):
+    if _exact_int(link_value, "link_value") < 0 or link_value > MASK64:
+        raise ValueError("link_value outside u64 range")
+    if own64 != link_value:
         return 1
     return flag_compare(record)
 
