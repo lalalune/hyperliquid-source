@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: static certificates for node115 WireQty-associated scalar preparation."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -308,7 +319,7 @@ def analyze(data):
     for a,text in [(0x7c66fd,b'called `Result::unwrap()` on an `Err` value'),(0x7c66c0,b'a Display implementation returned an error unexpectedly')]:
         if _read(secs,data,a,len(text))[1]!=text:
             raise ValueError('WireQty diagnostic changed')
-    proofs=list({json.dumps(row,sort_keys=True):row for row in proofs}.values())
+    proofs=list(strict_dict_comp(((json.dumps(row,sort_keys=True)), (row)) for row in (proofs)).values())
     off,body=_read(secs,data,START,END-START)
     if hashlib.sha256(body).hexdigest()!=BODY_SHA:
         raise ValueError('WireQty preparation instruction dataflow changed')
@@ -323,7 +334,7 @@ def analyze(data):
             'modular_divisibility_proof':'Odd x rotates a set bit into bit63, exceeding bound. Even x=2z gives y=(z*inv5) mod2^63; y<=floor((2^63-1)/5) iff z=5y, since 5y cannot wrap. Therefore predicate iff x is divisible by10.',
             'preparation_theorem':'For raw RSI N in[0,2^63-1], coefficient/scale abstract tuple removes at most8 trailing decimal zeros, with N=coefficient*10^(8-scale); zero maps to(0,0).',
             'prepared_words':'RSP+0x20=(scale<<16); +0x24=0; +0x28=coefficient low32; +0x2c=coefficient high32',
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
+            'relative_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (BINDINGS.items())),
             'captured_code_executed':False,
             'limits':'Static scalar preparation before opaque formatter only. Original Rust input/niche representation, Decimal ABI, wire quantity units, rendered string, caller reachability, formatter/error/unwind closure and reconstruction gates are unproved. Sign-bit-set path reaches an unwrap diagnostic, not a proven negative-quantity policy.'}
 
