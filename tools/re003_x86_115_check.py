@@ -139,7 +139,7 @@ def compare_all_decoders(image):
     functions = image.starts[::ALL_TOOLS_STRIDE]
     rows = []
     for path in sorted((ROOT / "tools").glob("*.py")):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         if "def decode(read, va)" not in text or "class Machine" not in text or path.stem in ("x86_115", "re003_x86_115_check"):
             continue
         try:
@@ -707,7 +707,7 @@ def analyse():
         reference[name] = {"rows": reached, "chosen": chosen, "digests": battery_digests, "count": count}
     result.update(tool_rows=tool_rows, executed_ops=executed_ops, decode_rows=decode_rows, case_rows=case_rows,
                   all_decoders=compare_all_decoders(image))
-    source = pathlib.Path(X.__file__).read_text()
+    source = pathlib.Path(X.__file__).read_text(encoding="utf-8")
     controls, equivalent, positive = [], [], []
     probe_rows = run_probes(X, image)
     if not all(row[2] for row in probe_rows):
@@ -771,7 +771,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     files = render(result)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8")
     print(files["measure.json"], end="")
     return 0
 
