@@ -129,7 +129,9 @@ def allocation_bytes(new_capacity_elements):
     """
     if type(new_capacity_elements) is not int:
         raise QwordInsertGrowError("capacity must be an exact integer")
-    return (new_capacity_elements * 8) & QWORD_MASK
+    if new_capacity_elements < 0 or new_capacity_elements > MAX_ELEMENTS:
+        raise QwordInsertGrowError("capacity outside [0, maximum]")
+    return new_capacity_elements * 8
 
 
 def append_group_element(groups, capacities, index, value, refcounts):
