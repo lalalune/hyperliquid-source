@@ -39,4 +39,4 @@ if __name__ == "__main__":
     records = capture(Path(sys.argv[1]))
     for name,alias in [("records.json",False),("nested.json",True)]:
         subset = [r for r in records if r["harness"].endswith("-nested")==alias]
-        (Path(sys.argv[2])/name).write_text(json.dumps(subset,indent=2)+"\n")
+        (Path(sys.argv[2])/name).write_text(json.dumps(subset,indent=2)+"\n", encoding="utf-8")
