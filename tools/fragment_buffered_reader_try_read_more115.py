@@ -187,6 +187,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 def _require_fields(*names):
@@ -340,7 +360,7 @@ def make_file_reader(script):
             return b"", scratch_offset, Status(0, None)
         entry = script[pos[0]]
         pos[0] += 1
-        data = bytes.fromhex(entry["bytes"])
+        data = _fromhex_strict(entry["bytes"])
         # A real Read returns at most n bytes; a scripted entry that
         # carries more than n is capped, like a longer file.
         data = data[:n]
@@ -557,7 +577,7 @@ def _run_scenario(p):
     output dict (the same shape replay_case recomputes)."""
     _require_fields('FragmentBufferedReader', '_jsonable', 'make_file_reader', 'make_foreign_unmark', 'try_read_more')
     reader = FragmentBufferedReader(
-        buffer=bytes.fromhex(p["buffer"]),
+        buffer=_fromhex_strict(p["buffer"]),
         buffer_offset=p.get("buffer_offset"),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
         eof_offset=p.get("eof_offset", 0),
