@@ -15,6 +15,8 @@ import vt  # noqa: E402
 
 class RiskErrorVtable115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-risk-error-vtable/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/lib.rs', 'crate/src/tags.rs', 'offline.log', 'ours.json', 'rebuild.log', 'records.json', 'vt.py', 'vtable.bin'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
