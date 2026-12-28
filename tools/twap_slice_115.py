@@ -1601,6 +1601,10 @@ def signed32(value):
 
 
 def pack_date(year, ordinal, flags=0):
+    if (type(year) is not int or type(ordinal) is not int or type(flags) is not int
+            or not -(1 << 18) <= year < (1 << 18) or not 0 <= ordinal <= 0x1ff
+            or not 0 <= flags <= 0xf):
+        raise ValueError('pack_date fields out of width')
     return ((year << 13) | (ordinal << 4) | flags) & MASK[4]
 
 
