@@ -585,6 +585,12 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    # A negative start is not a cursor position: Python indexing
+    # wrapped it to the tail, so value_extract('a;b', -1, [None])
+    # extracted 'b' as if parsing from the last character, and a
+    # bool/float start aliased/truncated to a real offset.
+    if type(text) is not str or type(start) is not int or start < 0:
+        raise ValueError('value_extract requires exact str text and non-negative int start')
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.
