@@ -122,7 +122,7 @@ jem = here.parent / "RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.
 funcs = {}
 with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder)
-    src = base.read_text().split("constructions! {")[0]
+    src = base.read_text(encoding="utf-8").split("constructions! {")[0]
     src = src.replace("../../RE-001-node115-alt-l1map-rows", str((here.parent / "RE-001-node115-alt-l1map-rows").resolve()))
     src = src.replace("pub fn keep_constructions", "#[inline(never)] pub fn keep_constructions")
     src += """#[repr(C)]
@@ -134,7 +134,7 @@ constructions! {
  Bytes<20> => Choice1;
 }
 """
-    (p / "main.rs").write_text(src)
+    (p / "main.rs").write_text(src, encoding="utf-8")
     rust = ["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "-Copt-level=3",
             "-Coverflow-checks=yes", "--out-dir", str(p)]
     subprocess.run(rust + ["--edition=2021", "--crate-name=tikv_jemallocator", "--crate-type=rlib", str(jem)], check=True)
