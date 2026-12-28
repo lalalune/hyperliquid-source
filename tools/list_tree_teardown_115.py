@@ -70,6 +70,38 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
             raise ValueError("missing field %r" % (head,))
         index = {key: value for key, value in nodes.items()
                  if type(key) is int}
+    # Validate the whole reachable tree before the first
+    # delete: a malformed/cyclic/missing later node refused
+    # only after earlier siblings had already been deleted
+    # internally, and the exception carried none of those
+    # deletes, so the caller could not tell what was freed.
+    _v_active, _v_deleted = set(_active), set(_deleted)
+    _v_stack = [("list", head)]
+    while _v_stack:
+        _op, _addr = _v_stack.pop()
+        if _op == "finish":
+            _v_active.discard(_addr)
+            _v_deleted.add(_addr)
+            continue
+        if _addr == 0:
+            continue
+        if _addr in _v_active:
+            raise ValueError("list-tree cycle through %#x" % _addr)
+        if _addr in _v_deleted:
+            raise ValueError("list-tree revisits deleted %#x" % _addr)
+        if _addr not in index:
+            raise ValueError("missing field %r" % (_addr,))
+        _node = index[_addr]
+        if type(_node) is not dict or set(_node) != {"next", "child"} \
+                or any(type(key) is not str for key in _node):
+            raise ValueError(
+                "node is not an exact next/child map: %r" % (_node,))
+        _nxt = _qword("next", _require(_node, "next"))
+        _child = _qword("child", _require(_node, "child"))
+        _v_active.add(_addr)
+        _v_stack.append(("list", _nxt))
+        _v_stack.append(("finish", _addr))
+        _v_stack.append(("list", _child))
     stack = [("list", head)]
     while stack:
         op, node_addr = stack.pop()
