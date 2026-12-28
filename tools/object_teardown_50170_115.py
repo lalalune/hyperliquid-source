@@ -154,6 +154,13 @@ def object_teardown(obj):
         op = _read_string(key, members[key])
         if op is not None:
             ops.append(op)
+    seen_pointers = set()
+    for op in ops:
+        if op[0] == "delete" and op[1] != 0:
+            if op[1] in seen_pointers:
+                raise ValueError(
+                    "same heap pointer supplied for two members")
+            seen_pointers.add(op[1])
     return ops
 
 
