@@ -25,18 +25,18 @@ build, unique, adjacent, PREFIX = [USAGE[k] for k in ("build", "unique", "adjace
 def build(base, out):
     sv = base / "RE-002-node115-thinlto-std-vendor-census/sv1"
     w2 = base / "RE-002-node115-thinlto-wave2-census/w2a"
-    manifest = (sv / "Cargo.toml").read_text()
+    manifest = (sv / "Cargo.toml").read_text(encoding="utf-8")
     manifest = (manifest.split("anyhow = ", 1)[0] + 'clap = "=2.34.0"\n\n[profile.release]' +
                 manifest.split("[profile.release]")[1])
-    main = (sv / "src/main.rs").read_text()
+    main = (sv / "src/main.rs").read_text(encoding="utf-8")
     shared = "use tikv_jemallocator"+main.split("use tikv_jemallocator")[1].split("#[inline(never)]")[0]
     part = "#[inline(never)]\nfn touch_clap()"+main.split("fn touch_clap()")[1].split("#[inline(never)]")[0]
-    other = (w2 / "src/main.rs").read_text()
+    other = (w2 / "src/main.rs").read_text(encoding="utf-8")
     block = other.split("// Deep clap 2.34")[1].split("// Deep bytes,")[0]
     (out / "src").mkdir(exist_ok=True, parents=True)
-    (out / "Cargo.toml").write_text(manifest)
+    (out / "Cargo.toml").write_text(manifest, encoding="utf-8")
     (out / "src/main.rs").write_text(shared+part+"#[inline(never)]\nfn exercise(arg: &str) {"+
-                                     block.rstrip()+'\n}\nfn main() { touch_clap(); exercise("1"); }\n')
+                                     block.rstrip()+'\n}\nfn main() { touch_clap(); exercise("1"); }\n', encoding="utf-8")
     (out / "Cargo.lock").write_bytes((HERE / "default.lock").read_bytes())
     flags = ["--locked", "--offline", "--manifest-path", out / "Cargo.toml"]
     info = json.loads(subprocess.check_output(["cargo", "+1.95.0", "metadata",
