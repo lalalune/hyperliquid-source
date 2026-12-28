@@ -34,38 +34,38 @@ def prepare(out, stage):
     crate = tier['CRATE']
     shutil.copytree(crate / 'src', out / 'src')
     shutil.copyfile(crate / 'Cargo.lock', out / 'Cargo.lock')
-    manifest = (crate / 'Cargo.toml').read_text()
+    manifest = (crate / 'Cargo.toml').read_text(encoding="utf-8")
     for path, name in [('node-runtime/vendor/rmp-serde-1.3.0', 'rmp-serde'),
                        ('node115-db/vendor/rmp-0.8.14', 'rmp')]:
         shutil.copytree(crate.parent / path, out / name)
         manifest = manifest.replace('../' + path, name)
-    (out / 'Cargo.toml').write_text(manifest.replace('"../', '"' + str(crate.parent) + '/'))
+    (out / 'Cargo.toml').write_text(manifest.replace('"../', '"' + str(crate.parent) + '/'), encoding="utf-8")
     p = out / 'src/main.rs'
     entry = '    black_box(collect as fn(&BTreeMap<u32, MarginTable>, &mut rmp_serde::Serializer<Vec<u8>>) -> _);'
-    p.write_text(p.read_text().replace('fn main() {', 'fn main() {\n' + entry)
-                 + (HERE / 'collect.rs').read_text())
+    p.write_text(p.read_text(encoding="utf-8").replace('fn main() {', 'fn main() {\n' + entry)
+                 + (HERE / 'collect.rs').read_text(encoding="utf-8"), encoding="utf-8")
     if stage == 0:
         return
     # Keep Tuple::end out of line in this temporary dependency copy.
     enc = out / 'rmp-serde/src/encode.rs'
-    s = enc.read_text()
+    s = enc.read_text(encoding="utf-8")
     pos = s.index('    fn end(self)', s.index('SerializeTuple for Tuple<'))
-    enc.write_text(s[:pos] + '    #[inline(never)]\n' + s[pos:])
+    enc.write_text(s[:pos] + '    #[inline(never)]\n' + s[pos:], encoding="utf-8")
     if stage == 1:
         return
     # Share one original Rust implementation between the inlined constant-size
     # header and the out-of-line dynamic header used on byte-mode fallback.
     p = out / 'rmp/src/encode/mod.rs'
-    s = p.read_text()
+    s = p.read_text(encoding="utf-8")
     sig = 'pub fn write_array_len<W: RmpWrite>(wr: &mut W, len: u32) -> Result<Marker, ValueWriteError<W::Error>> {'
     require(s.count(sig) == 1, 'array header signature')
     p.write_text(s.replace(sig, '#[inline(never)]\n' + sig +
                            '\n    direct_array_len(wr,len)\n}\n#[inline(always)]\n' +
-                           sig.replace('write_array_len', 'direct_array_len')))
-    s = enc.read_text()
+                           sig.replace('write_array_len', 'direct_array_len')), encoding="utf-8")
+    s = enc.read_text(encoding="utf-8")
     key = 'encode::write_array_len(&mut self.wr, len as u32)?;'
     pos = s.index(key, s.index('fn serialize_tuple(self, len: usize)'))
-    enc.write_text(s[:pos] + s[pos:].replace(key, key.replace('write_array_len', 'direct_array_len'), 1))
+    enc.write_text(s[:pos] + s[pos:].replace(key, key.replace('write_array_len', 'direct_array_len'), 1), encoding="utf-8")
 
 
 def cfi(path, start):
