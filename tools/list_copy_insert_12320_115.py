@@ -290,6 +290,12 @@ class ListCopyInsert:
                 break
         # One bulk splice of the whole temp chain before the
         # position node, then -- and only then -- the size add.
+        # The destination size qword is only read for the size
+        # add after the splice: a malformed size byte refused
+        # only after transfer had already spliced the copies
+        # in, leaving the destination mutated, its size not
+        # updated and the drain unrun. Validate it first.
+        self._qword(dest + 0x10)
         _field(self, "transfer")(position, ("temp", 0), ("temp", copied))
         self._store_qword(dest + 0x10,
                           self._qword(dest + 0x10) + copied)
