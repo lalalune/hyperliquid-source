@@ -9,6 +9,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -309,7 +329,7 @@ def verify_windows(data, secs, specs=WINDOWS):
     for name, scope, va, expected in specs:
         require(name not in seen, 'duplicate window label')
         seen.add(name)
-        pattern = bytes.fromhex(expected)
+        pattern = _fromhex_strict(expected)
         actual = read_va(data, secs, va, len(pattern), executable=True)
         require(actual == pattern, 'instruction pattern mismatch: ' + name)
         rows.append({'label': name, 'scope': scope, 'start_va': hex(va),
@@ -396,7 +416,7 @@ def extract_edges(data, secs, specs=EDGES):
     for label, va, kind, expected in specs:
         raw, target = decode_edge(data, secs, va, kind)
         require(target == expected, 'selected transfer mismatch: ' + label)
-        scopes = {scope for _, scope, start, pattern in WINDOWS if start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))}
+        scopes = {scope for _, scope, start, pattern in WINDOWS if start <= va and va + len(raw) <= start + len(_fromhex_strict(pattern))}
         require(len(scopes) == 1, 'transfer is not covered by one pinned scope')
         rows.append({'label': label, 'scope': scopes.pop(), 'kind': kind, 'site_va': hex(va),
                      'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
@@ -405,7 +425,7 @@ def extract_edges(data, secs, specs=EDGES):
 
 
 def extract_fields(data, secs, windows=WINDOWS, fields=FIELDS):
-    spans = [(va, va + len(bytes.fromhex(raw))) for _, _, va, raw in windows]
+    spans = [(va, va + len(_fromhex_strict(raw))) for _, _, va, raw in windows]
     values, rows = {}, []
     for label, site, offset, width in fields:
         require(label not in values and width in (1, 2, 4, 8), 'invalid field specification')
