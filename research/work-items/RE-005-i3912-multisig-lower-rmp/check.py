@@ -210,11 +210,11 @@ if __name__ == "__main__":
         doc, blob = collect(args.objects)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + "\n")
+            meta.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         ms.register(doc["records"])
