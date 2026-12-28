@@ -19,7 +19,7 @@ spec = importlib.util.spec_from_file_location('l1map_ops_rebuild', SOURCE)
 ops = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ops)
 rows = ops.rows
-OPS_STARTS = {r['start'] for r in json.loads((SOURCE.parent/'records.json').read_text())['records']}
+OPS_STARTS = {r['start'] for r in json.loads((SOURCE.parent/'records.json').read_text(encoding="utf-8"))['records']}
 _discover = rows.discover
 
 
