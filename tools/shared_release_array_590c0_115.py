@@ -148,6 +148,13 @@ def release_array(holder, single_threaded=True):
     # control halves, heap capacities) before releasing anything,
     # so a malformed element leaves earlier controls untouched.
     buffer_size = _exact(holder["buffer"], "buffer size", MASK64)
+    if buffer_size < len(elements) * 0x40:
+        # The buffer is the holder allocation [begin, holder+0x10):
+        # its capacity end cannot sit inside the element range
+        # [begin, holder+0x08) of 0x40-byte elements. A smaller
+        # size disposed controls/strings for elements outside the
+        # allocation and then freed a truncated buffer.
+        raise ValueError("buffer size smaller than the element range")
     for element in elements:
         # Exact element/Control/string shapes, all checked in
         # this pre-validation pass so a lying later element
