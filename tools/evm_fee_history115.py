@@ -513,6 +513,8 @@ def local_percentile_branch(count, values, max_length, upper):
             return 'invalid'
         if compare_f64(previous, following) == 'greater':
             return 'invalid'
+    if values and compare_f64(values[-1], upper) == 'greater':
+        return 'invalid'
     return 'continue'
 
 
