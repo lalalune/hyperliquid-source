@@ -95,7 +95,7 @@ def _collect_authenticated(data, output, native_target):
     frame_blocks = [block for block in native_frames.split('\n\n') if any(
         f'pc={start:016x}..{end:016x}' in block for start, end in RANGES)]
     require(len(frame_blocks) == 3, 'native FDE export incomplete')
-    (output / 'frames.txt').write_text('\n\n'.join(frame_blocks) + '\n')
+    (output / 'frames.txt').write_text('\n\n'.join(frame_blocks) + '\n', encoding="utf-8")
     rows = []
     instruction_sets = {}
     for start, end in RANGES:
@@ -116,7 +116,7 @@ def _collect_authenticated(data, output, native_target):
             elif len(code) == 6 and code[:2] == b'\xff\x15':
                 calls.append({'pc': hex(pc), 'kind': 'rip-slot',
                               'slot': hex(pc + 6 + struct.unpack('<i', code[2:])[0])})
-        (output / f'{start:x}.objdump.txt').write_text(raw)
+        (output / f'{start:x}.objdump.txt').write_text(raw, encoding="utf-8")
         frame_bytes = {}
         for name in ['fde', 'cie']:
             address = frame[name]
@@ -167,7 +167,7 @@ def _collect_authenticated(data, output, native_target):
                         'native import binding differs')
             selected_lines.append(line)
     require(len(selected_lines) == len(selected_slots), 'native relocation export incomplete')
-    (output / 'relocations.txt').write_text('\n'.join(selected_lines) + '\n')
+    (output / 'relocations.txt').write_text('\n'.join(selected_lines) + '\n', encoding="utf-8")
     locations = []
     for slot, path, line in [(0x644afc0, b'net_utils/src/tcp/read.rs', 35),
                              (0x644b020, b'net_utils/src/tcp/write.rs', 34)]:
@@ -202,8 +202,8 @@ def _collect_authenticated(data, output, native_target):
               'eof_material': read(data, 0x94d48e, 9)[1].decode(),
               'total_bytes': sum(row['bytes'] for row in rows),
               'total_instructions': sum(row['instructions'] for row in rows)}
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding="utf-8")
+    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n', encoding="utf-8")
     return record
 
 
@@ -224,7 +224,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     record = collect(TARGET.read_bytes(), args.output)
     if args.check:
-        expected = json.loads((PACKET / 'records.json').read_text())
+        expected = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
         require(record == expected, 'retained prefix record differs')
     print(json.dumps({'bytes': record['total_bytes'], 'instructions': record['total_instructions'],
                       'captured_node_executed': False, 'record_check': args.check}))
