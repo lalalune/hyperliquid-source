@@ -16,6 +16,17 @@ counters, checked Arc increments, replacing the account's code pointer).  No ext
 run and the binary is never executed.  Negative controls show that wrong models and corrupted
 code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -392,7 +403,7 @@ def run_map(image, spec, c, override=None, shared=None):
     m.regs[4] = ENTRY_FRAME
     for r, v in zip(SAVED_REGS, SAVED):
         m.regs[r] = v
-    bufs = {base: m.add_region(base, len(buf), bytes(buf)) for base, buf in map_regions(c, spec)}
+    bufs = strict_dict_comp(((base), (m.add_region(base, len(buf), bytes(buf)))) for base, buf in (map_regions(c, spec)))
     m.words[SEED_GOT] = G_AT
     ev = []
 
@@ -552,7 +563,7 @@ class InstallModel:
 
     def __init__(self, c, image, mut=frozenset()):
         self.c, self.image, self.mut = c, image, mut
-        self.mem = {base: bytearray(buf) for base, buf in install_regions(c, 0x7d00_0109_0000)}
+        self.mem = strict_dict_comp(((base), (bytearray(buf))) for base, buf in (install_regions(c, 0x7d00_0109_0000)))
         self.ev, self.arcs, self.status = [], Arcs(), "ok"
         self.empty_hash = rod(image, ROD_HASH_LOW) + rod(image, ROD_HASH_HIGH)
 
@@ -640,7 +651,7 @@ def run_install(image, c, override=None, shared=None):
     for r, v in zip(SAVED_REGS, SAVED):
         m.regs[r] = v
     cell_at = image.word(ARC_CELL_GOT)
-    bufs = {base: m.add_region(base, len(buf), bytes(buf)) for base, buf in install_regions(c, cell_at)}
+    bufs = strict_dict_comp(((base), (m.add_region(base, len(buf), bytes(buf)))) for base, buf in (install_regions(c, cell_at)))
     m.words[SEED_GOT] = G_AT
     ev, arcs = [], Arcs()
 
@@ -843,7 +854,7 @@ def generate(out_dir):
     image = al.Image(data)  # fails unless the SHA-256 is node #115
     specs = list(FUNCS)
     rows = al.fde_rows(image, {s[0] for s in specs} | {INSTALL})
-    sweeps = {a: sweep(image, *rows[a]) for a in sorted(rows)}
+    sweeps = strict_dict_comp(((a), (sweep(image, *rows[a]))) for a in (sorted(rows)))
 
     cases, classes, summary = [], {}, {"functions": {}}
     n_cases = 0
@@ -1000,7 +1011,7 @@ def generate(out_dir):
         "psub_constant_at_0x450790": rod(image, ROD_PSUB).hex(),
         "empty_code_cell_got": f"{ARC_CELL_GOT:#x}", "empty_code_cell_target": f"{image.word(ARC_CELL_GOT):#x}",
         "hash_loader_got_target": f"{image.word(HASH_LOADER_GOT):#x}", "arc_drop_got_target": f"{image.word(ARC_DROP_GOT):#x}",
-        "extents": {f"{a:#x}": [f"{rows[a][0]:#x}", f"{rows[a][1]:#x}"] for a in sorted(rows)},
+        "extents": strict_dict_comp(((f"{a:#x}"), ([f"{rows[a][0]:#x}", f"{rows[a][1]:#x}"])) for a in (sorted(rows))),
         "mutants": {"map": MAP_MUT, "install": INSTALL_MUT},
         "control_cases": {"map": CONTROL_CASES, "install": INSTALL_CONTROL_CASES},
     }
