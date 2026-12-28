@@ -78,6 +78,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-provenance")
@@ -1413,7 +1433,7 @@ def _hex_bytes(raw, what="hex exhibit"):
                 or len(parts) > 16
                 or (i < len(lines) - 1 and len(parts) != 16)):
             raise ValueError("%s is not exact spaced hex" % what)
-        out += bytes.fromhex("".join(parts))
+        out += _fromhex_strict("".join(parts))
     if not out:
         raise ValueError("%s is not exact spaced hex" % what)
     return bytes(out)
@@ -1435,7 +1455,7 @@ def _hex_bytes(raw, what="hex exhibit"):
                 or len(line) > 40
                 or (i < len(lines) - 1 and len(line) != 40)):
             raise ValueError("%s is not exact unspaced hex" % what)
-        out += bytes.fromhex(line)
+        out += _fromhex_strict(line)
     if not out:
         raise ValueError("%s is not exact unspaced hex" % what)
     return bytes(out)
