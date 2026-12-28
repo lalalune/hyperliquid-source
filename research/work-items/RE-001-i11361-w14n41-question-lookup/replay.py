@@ -48,7 +48,7 @@ def verify(e):
  assert 0x600060+struct.unpack('<i',bytes.fromhex(rs['request_slot']['hex']))[0]==0x2975ca3
  assert bytes.fromhex(rs['conversion']['hex'])[34:36]==b'\xff\x15'
  return bytes.fromhex(rs['lookup']['hex'])
-e=json.loads((P/'evidence.json').read_text());code=verify(e)
+e=json.loads((P/'evidence.json').read_text(encoding="utf-8"));code=verify(e)
 print('Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS')
 for label,mutate in [
  ('digest',lambda x:x.update(target_sha256='0'*64)),
@@ -96,10 +96,10 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as temp:
   el=ELFFile(f);sym=next(s for s in el.get_section_by_name('.symtab').iter_symbols() if s.name=='convert')
   sec=el.get_section(sym['st_shndx']);off=sym['st_value']-sec['sh_addr'];body=sec.data()[off:off+sym['st_size']]
  print('Rust convert extent',len(body),'sha256',sha(body),'target extent',len(code),'sha256',sha(code),'raw_equal',body==code)
- source=(P/'lookup.rs').read_text()
+ source=(P/'lookup.rs').read_text(encoding="utf-8")
  for label,old,new in [('limit','key>=limit','key>limit'),('stride','index.wrapping_mul(120)','index.wrapping_mul(96)'),('tag','tag&1==0','tag!=1'),('index','index>=primary.len','index>primary.len'),('error','Error(255,Some(key))','Error(253,Some(key))')]:
   assert old in source
-  src=temp/(label+'.rs');src.write_text(source.replace(old,new,1));mut=temp/label;build(src,mut)
+  src=temp/(label+'.rs');src.write_text(source.replace(old,new,1), encoding="utf-8");mut=temp/label;build(src,mut)
   assert run(mut)!=expected
   print('Rust semantic mutant rejected:',label)
 # Instruction mutations run only through the interpreter, never as machine code.
