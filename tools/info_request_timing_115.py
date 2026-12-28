@@ -22,6 +22,17 @@ clock calls to the wrapper 0x15494d0. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -261,8 +272,7 @@ def bind(data):
     if arms[:4] != [0x2e3fd6f, 0x2e3fe65, 0x2e40f3f, 0x2e3fd87]:
         raise ValueError('inner future state table changed')
 
-    spans = {'%#x-%#x' % span: hashlib.sha256(read_va(data, span[0], span[1] - span[0])).hexdigest()
-             for span in SPANS}
+    spans = strict_dict_comp((('%#x-%#x' % span), (hashlib.sha256(read_va(data, span[0], span[1] - span[0])).hexdigest())) for span in (SPANS))
 
     return {
         'target': RELATIVE,
