@@ -4,6 +4,13 @@ from pathlib import Path
 import shutil
 import tempfile
 
+# Captured at import: a rebound shutil module (or a copytree
+# replaced on it) silently dropped the packet copy while
+# packet_copy still returned the isolated base as if complete.
+_copy2 = shutil.copy2
+_copytree = shutil.copytree
+_rmtree = shutil.rmtree
+
 
 def _exact_path(name, value):
     # Only an exact str or the platform Path type spells a path
@@ -46,9 +53,9 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         # FileNotFoundError on those spellings, both of which
         # _relative_path accepts, and copied nothing.
         (base / verifier_rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(root / verifier_rel, base / verifier_rel)
+        _copy2(root / verifier_rel, base / verifier_rel)
         packet = root / packet_rel
-        shutil.copytree(packet, base / packet_rel)
+        _copytree(packet, base / packet_rel)
         # Keep every local overlay seen by prior_corpus.paths, including
         # unregistered records. Only the packet under test is mutated.
         for record in packet.parent.glob("*/records.json"):
@@ -68,5 +75,5 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         (base / image).symlink_to((root / image).resolve(strict=True))
         return base
     except BaseException:
-        shutil.rmtree(base)
+        _rmtree(base)
         raise
