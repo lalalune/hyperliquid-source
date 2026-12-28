@@ -61,6 +61,12 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     ("terminate",), ("cond_destroy", code),
     ("cond_destroy_abort", code) or ("delete_array", field_name).
     """
+    # MASK64 is the routine's pinned qword width: rebound (e.g. to
+    # 0), a nonzero cell first qword reads as zero and the sized
+    # delete runs instead of terminate; deleted, it crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not the pinned qword mask")
     events = []
     ref_c0 = _ptr(ref_c0, "ref_c0")
     if ref_c0 is not None:
