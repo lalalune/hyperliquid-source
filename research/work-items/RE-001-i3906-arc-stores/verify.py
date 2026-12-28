@@ -109,8 +109,8 @@ def register(s, name, key, expected, context):
 def build(source, stride):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
-        (path / "payload.rs").write_text("pub struct Compact(pub Vec<[u8;5]>,pub usize); pub fn retain(x:std::sync::Arc<Compact>){drop(x)}".replace("u8;5","u8;"+str(stride)))
+        (path / "probe.rs").write_text(source, encoding="utf-8")
+        (path / "payload.rs").write_text("pub struct Compact(pub Vec<[u8;5]>,pub usize); pub fn retain(x:std::sync::Arc<Compact>){drop(x)}".replace("u8;5","u8;"+str(stride)), encoding="utf-8")
         subprocess.run(["rustc","+1.95.0","--target","x86_64-unknown-linux-gnu","--crate-type=rlib","-O","-Cembed-bitcode=yes","payload.rs"],cwd=tmp,check=True)
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--extern","payload=libpayload.rlib","--crate-type", "bin", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
@@ -123,7 +123,7 @@ def build(source, stride):
         return funcs
 
 
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 funcs = build(source, 5)
 control = build(source, 6)
 name, = [k for k in funcs if k.endswith("5store")]
