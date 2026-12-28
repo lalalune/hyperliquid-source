@@ -318,7 +318,7 @@ def _objdump_range(path, start, end):
         capture_output=True, text=True, check=True).stdout
     lines = []
     for line in out.splitlines():
-        m = _LINE_RE.match(line)
+        m = _LINE_RE.fullmatch(line)
         if m:
             lines.append((int(m.group(1), 16), m.group(2).strip(), line))
     return lines
