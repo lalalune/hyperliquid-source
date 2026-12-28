@@ -273,12 +273,12 @@ def dump(obj):
 
 def write_index(pins):
     path = ROOT / 'research/data-windows.json'
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     for shard in OWN:
         if shard not in index['shards']:
             index['shards'].append(shard)
     index['evidence_sha256'].update(pins)
-    path.write_text(json.dumps(index, indent=2) + '\n')
+    path.write_text(json.dumps(index, indent=2) + '\n', encoding="utf-8")
 
 
 def do_import():
@@ -311,7 +311,7 @@ def do_import():
 
 def committed():
     rows = []
-    for line in (HERE / RECORDS).read_text().splitlines()[1:]:
+    for line in (HERE / RECORDS).read_text(encoding="utf-8").splitlines()[1:]:
         s, size, fde, n, lsda, slot, own, text = line.split('\t')
         rows.append({'start': int(s, 16), 'size': int(size), 'fde': int(fde, 16), 'n': int(n),
                      'lsda': lsda == '1', 'slot': int(slot) if slot else None, 'text': text})
