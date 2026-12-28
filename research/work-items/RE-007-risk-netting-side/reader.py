@@ -31,23 +31,23 @@ def source(root):
     root.mkdir()
     # Keep the same nonzero tier model as the writeback experiment.
     resolve.source(root / "writeback")
-    model = (root / "writeback/assets.rs").read_text()
+    model = (root / "writeback/assets.rs").read_text(encoding="utf-8")
     model = model.replace("pub fn perp_default_leverage_", "pub(crate) fn perp_default_leverage_")
     # Export only the resolver at the indirect ABI boundary in this temporary copy.
     model = model.replace("#![forbid(unsafe_code)]", "#![deny(unsafe_code)]")
     model = model.replace("pub fn perp_margin_table_",
                           "#[allow(unsafe_code)] #[no_mangle] pub fn perp_margin_table_")
-    (root / "assets.rs").write_text(model)
-    prior = (P.parent / "RE-004-node115-defaults-and-chain-next/lib.rs").read_text()
+    (root / "assets.rs").write_text(model, encoding="utf-8")
+    prior = (P.parent / "RE-004-node115-defaults-and-chain-next/lib.rs").read_text(encoding="utf-8")
     prior = "use super::{Map as L1Map, Position};\nuse std::collections::VecDeque;\n" + prior[
         prior.index("impl<K, V> Default"):prior.index("type RateChain3")]
     prior = prior.replace("pub map: L1Map<u64, u64>", "pub map: L1Map<usize, Position>")
-    (root / "prior.rs").write_text(prior)
-    transition = (UPDATE / "transition.rs").read_text()
+    (root / "prior.rs").write_text(prior, encoding="utf-8")
+    transition = (UPDATE / "transition.rs").read_text(encoding="utf-8")
     for i in (0, 1):
         transition = transition.replace(f"p.funding[{i}]", f"p.fields[{i+1}]")
-    (root / "math.rs").write_text(transition)
-    code = (P / "joined.rs").read_text()
+    (root / "math.rs").write_text(transition, encoding="utf-8")
+    code = (P / "joined.rs").read_text(encoding="utf-8")
     code = code[:code.index("#[path =")] + code[code.index("mod prior;"):]
     code = code[:code.index("use std::num::NonZeroU32;")] + (
         "pub mod assets;\nuse assets::{Map, Leverage};\n" + code[code.index("#[derive(Clone, Copy)]\n#[repr(C)]"):])
@@ -58,7 +58,7 @@ def source(root):
     code = code.replace("    fn position(a: &Account, asset: u64, state: &State) -> Position;", "")
     code = code.replace("unsafe { position(a, *c.asset, s) }", "position(a, *c.asset as usize, s)")
     src = root / "side.rs"
-    src.write_text(code + (P / "reader.rs").read_text())
+    src.write_text(code + (P / "reader.rs").read_text(encoding="utf-8"), encoding="utf-8")
     return src
 
 
