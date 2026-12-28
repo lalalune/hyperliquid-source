@@ -39,7 +39,7 @@ def check_variant(start, end, site):
     export = Path(__file__).with_name(f"replay-{start:x}.llvm.txt")
     cursor = start
     rows = []
-    for address, encoded in pattern.findall(export.read_text()):
+    for address, encoded in pattern.findall(export.read_text(encoding="utf-8")):
         code = bytes.fromhex(encoded)
         if int(address, 16) != cursor or read(cursor, len(code)) != code:
             raise ValueError(f"instruction mismatch at {cursor:#x}")
