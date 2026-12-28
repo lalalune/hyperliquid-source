@@ -4,6 +4,38 @@ import sys
 
 import evm_amount_scale as engine
 import daycount115_static as target
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 class NoExternalMemory:
     def in_rodata(self,*args): return False
@@ -211,7 +243,7 @@ def verify(rustc,output):
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 native_binder_sha256=hashlib.sha256(Path(target.__file__).read_bytes()).hexdigest(),
                 evaluator_source_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),
-                compiler_version=version.strip().splitlines(),compiler_flags=flags,
+                compiler_version=_splitlines_strict(version.strip()),compiler_flags=flags,
                 compiler_executable_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),
                 own_compiled_bytes=len(body),own_compiled_instructions=len(instructions),
                 own_code_sha256=hashlib.sha256(body).hexdigest(),own_object_sha256=hashlib.sha256(first.read_bytes()).hexdigest(),
