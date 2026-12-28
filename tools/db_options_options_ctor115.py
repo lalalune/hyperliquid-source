@@ -1109,7 +1109,7 @@ def _fde_hashes(data, secs):
     _require_fields('COLD_END', 'COLD_START', 'CTOR_END', 'CTOR_START', 'REPO', 'hashlib', 'json')
     census_path = REPO / "research" / "work-items" / \
         "RE-002-node115-vendor-census" / "census.json"
-    census = json.loads(census_path.read_text())
+    census = json.loads(census_path.read_text(encoding="utf-8"))
     recs = census if isinstance(census, list) else census.get("records", [])
     by_start = {r["start"]: r for r in recs}
     tva, toff, _tsize = secs[".text"]
