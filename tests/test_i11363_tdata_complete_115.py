@@ -35,6 +35,8 @@ class TestTdataComplete115(unittest.TestCase):
 
     def test_manifest_digests(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i11363-tdata-complete/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'compiled.bin', 'lock_tls.rs', 'offline.log', 'records.json', 'verify.py'])
         self.assertTrue(manifest.is_file())
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
