@@ -86,7 +86,7 @@ def window(record, image, index):
 
 
 def register(image, document):
-    registry = json.loads(REGISTRY.read_text())
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     ids = {w["id"] for w in R.load_registry(ROOT)["windows"]}
     spans, added = taken_spans(), []
     for index, record in enumerate(document["records"]):
@@ -99,7 +99,7 @@ def register(image, document):
             added.append(w)
     for name in ("comparison.json", "bodies.bin"):
         registry["evidence_sha256"][REL + "/" + name] = R.digest((HERE / name).read_bytes())
-    REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n")
+    REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     return len(added), sum(w["end"] - w["start"] for w in added)
 
 
@@ -130,16 +130,16 @@ def main():
             found, data = R.records(image, {s: accepted[s] for s in keep}, b"")
             document = dict(target_sha256=R.SHA, build=dict(features=FEATURES, units=UNITS, path=str(FIXED)),
                             registered=new, records=found)
-            path.write_text(json.dumps(document, separators=(",", ":")) + "\n")
+            path.write_text(json.dumps(document, separators=(",", ":")) + "\n", encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            stored = json.loads(path.read_text())
+            stored = json.loads(path.read_text(encoding="utf-8"))
             starts = {r["start"] for r in stored["records"]}
             require(starts <= set(accepted), "build lacks stored records")
             found, data = R.records(image, {s: accepted[s] for s in starts}, b"")
             require(found == stored["records"] and data == bodies.read_bytes(), "build differs from stored result")
             print("build reproduces", len(found), "stored records")
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding="utf-8"))
     total = R.measure(image, document["records"], bodies.read_bytes())
     new = [r for r in document["records"] if r["start"] in document["registered"]]
     total.update(registered_functions=len(new), registered_bytes=sum(r["end"] - r["start"] for r in new))
