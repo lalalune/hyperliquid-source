@@ -37,6 +37,17 @@ re-derives it from the binary (verified rip-relative references to
 the slot, grouped by FDE body) and fails if the derived set differs
 from the pinned set in any start, end, or body hash.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -213,7 +224,7 @@ def disp_candidates(data, sec, target):
 
 def verify_rip_refs(data, exec_secs, target, md):
     """Capstone-verified rip-relative references to target."""
-    by_name = {s['name']: s for s in exec_secs.values()}
+    by_name = strict_dict_comp(((s['name']), (s)) for s in (exec_secs.values()))
     hits = []
     cands = []
     for sec in exec_secs.values():
@@ -359,7 +370,7 @@ def raw_direct_counts(data, secs, wanted):
     lands on a wanted start (counts only, unverified)."""
     text = next(s for s in secs if s['name'] == '.text')
     base, off, size = text['address'], text['offset'], text['size']
-    counts = {w: 0 for w in wanted}
+    counts = strict_dict_comp(((w), (0)) for w in (wanted))
     for op in (0xE8, 0xE9):
         idx, limit = off, off + size - 5
         while idx < limit:
@@ -424,9 +435,8 @@ def analyze(data):
     secs = sections(data)
     segs = load_segments(data)
     extents, _ = fde_index(data, secs)
-    exec_secs = {s['name']: s for s in secs
-                 if s['type'] != 8 and s.get('flags', 0) & 0x4
-                 and s['size']}
+    exec_secs = strict_dict_comp(((s['name']), (s)) for s in (secs) if (s['type'] != 8 and s.get('flags', 0) & 0x4
+                 and s['size']))
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
     targets = {s for s, _, _ in CONSUMERS_PINNED}
@@ -491,12 +501,11 @@ def analyze(data):
     # One level up, counts only.
     up_counts = raw_direct_counts(data, secs,
                                   {b[0] for b in sites_by_body})
-    up_addends = {b[0]: sum(1 for r in rels_dyn if r['addend'] == b[0])
-                  for b in sites_by_body}
+    up_addends = strict_dict_comp(((b[0]), (sum(1 for r in rels_dyn if r['addend'] == b[0]))) for b in (sites_by_body))
 
     # Per-caller records with per-site templates.
     callers = []
-    per_consumer_sites = {t: [] for t in targets}
+    per_consumer_sites = strict_dict_comp(((t), ([])) for t in (targets))
     family_counts = {'flag_pair': 0, 'static_second_argument': 0,
                      'residual': 0}
     flag_pair_rdx = []
@@ -504,7 +513,7 @@ def analyze(data):
     flag_pair_prev_lea_rsi_rsp = 0
     for b in sorted(sites_by_body):
         stream = streams[b]
-        index = {insn.address: i for i, insn in enumerate(stream)}
+        index = strict_dict_comp(((insn.address), (i)) for i, insn in (enumerate(stream)))
         raw = va_bytes(data, segs, b[0], b[1] - b[0])
         site_records = []
         for v in sorted(sites_by_body[b], key=lambda x: x['site']):
