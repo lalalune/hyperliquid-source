@@ -94,9 +94,9 @@ def build(src, target_dir):
 def apply(src, edits):
     for name, old, new in edits:
         path = src / name
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         require(old in text, f"edit anchor in {name}")
-        path.write_text(text.replace(old, new))
+        path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def rebuild():
@@ -110,7 +110,7 @@ def rebuild():
     require(body is not None and body == again, "repeat build")
     print("rustc +1.95.0", *wrapped.FLAGS, "main.rs; two builds agree")
     rows = []
-    for v in json.loads((HERE / "variants.json").read_text()):
+    for v in json.loads((HERE / "variants.json").read_text(encoding="utf-8")):
         with tempfile.TemporaryDirectory(dir=work) as tmp:
             for name in SOURCES:
                 shutil.copy(HERE / name, Path(tmp) / name)
@@ -132,8 +132,8 @@ def main(argv=None):
     if args.rebuild:
         body, relocs, rows = rebuild()
     else:
-        old = json.loads(out.read_text())
-        body = bytes.fromhex(code.read_text())
+        old = json.loads(out.read_text(encoding="utf-8"))
+        body = bytes.fromhex(code.read_text(encoding="utf-8"))
         relocs, rows = old["relocations"], old["variants"]
     base = metrics(body, target)
     packet = dict(target_sha256=d.SHA, start=hex(START), end=hex(END),
@@ -144,9 +144,9 @@ def main(argv=None):
     data = json.dumps(packet, indent=2) + "\n"
     hexed = "\n".join(body[i:i + 64].hex() for i in range(0, len(body), 64)) + "\n"
     if args.rebuild:
-        out.write_text(data)
-        code.write_text(hexed)
-    require(out.read_text() == data and code.read_text() == hexed, "committed probe results")
+        out.write_text(data, encoding="utf-8")
+        code.write_text(hexed, encoding="utf-8")
+    require(out.read_text(encoding="utf-8") == data and code.read_text(encoding="utf-8") == hexed, "committed probe results")
     print("node115", d.SHA, f"{START:#x}..{END:#x}")
     print("probe", json.dumps(base, sort_keys=True))
     print(f"{len(rows)} variants recorded; not a byte match")
