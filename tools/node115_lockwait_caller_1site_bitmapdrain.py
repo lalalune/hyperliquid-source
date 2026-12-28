@@ -472,6 +472,18 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 1650", END - START == 1650)
+    # prev/next are only defined for an interior target: at i == 0
+    # fdes[i - 1] wraps to the last FDE (so the prev/gap checks below
+    # judge the wrong record), and at the last index -- or when the
+    # target is absent and bisect returns len(fdes) -- fdes[i + 1]
+    # dies with a bare IndexError instead of a verdict. The start/end
+    # checks above only record failures, they do not stop execution.
+    # Refuse a non-interior target explicitly; canonical interior
+    # targets are unchanged.
+    if not 0 < i < len(fdes) - 1:
+        raise ValueError(
+            "target FDE index %d of %d has no prev/next neighbor"
+            % (i, len(fdes)))
     prev = fdes[i - 1]
     check("prev FDE 0x6362190..0x6362901 (#330 window)",
           prev == (0x6362190, 0x6362901), str(prev))
