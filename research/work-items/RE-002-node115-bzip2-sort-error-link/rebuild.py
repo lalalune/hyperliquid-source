@@ -100,7 +100,7 @@ def link_c(args, tmp, unit, rows, placements, table):
         commands.append(f".incs {table:#x} : {{ *(.rodata.incs) }}")
     commands.extend(f".{r['symbol']} {r['start']:#x} : {{ *(.text.{r['symbol']}) }}" for r in rows)
     commands.extend(["/DISCARD/ : { *(*) }", "}"])
-    script.write_text("\n".join(commands) + "\n")
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
     subprocess.run([args.ld, "-T", script, "-o", output, tmp / (unit + ".globals.o")], check=True)
     return output.read_bytes()
 
@@ -174,7 +174,7 @@ def rebuild(args, tmp):
     source = rust_src.read_bytes()
     # Only the c_int and other C ABI aliases in the upstream wrapper require libc.
     (tmp / "Cargo.toml").write_text('[package]\nname="bz-error-probe"\nversion="0.0.0"\n'
-                                    'edition="2021"\n[dependencies]\nlibc="=0.2.191"\n')
+                                    'edition="2021"\n[dependencies]\nlibc="=0.2.191"\n', encoding="utf-8")
     (tmp / "src").mkdir()
     (tmp / "src/lib.rs").touch()
     (tmp / "Cargo.lock").write_bytes((PACKET / "libc-probe.lock").read_bytes())
@@ -218,7 +218,7 @@ def rebuild(args, tmp):
                     address = unique(ro, literal, 16)
                 bindings[name] = address
         names = tmp / (unit + "-symbols")
-        names.write_text("\n".join(bindings) + "\n")
+        names.write_text("\n".join(bindings) + "\n", encoding="utf-8")
         promoted = tmp / (unit + ".globals.o")
         subprocess.run([args.objcopy, "--globalize-symbols=" + str(names), obj, promoted],check=True)
         incs = unique(ro, sec(image, ".rodata.incs")[1], 4) if unit == "blocksort" else None
