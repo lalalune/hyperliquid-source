@@ -2842,7 +2842,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise EvidenceError("main requires an exact argv list of strings")
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     build(args.out)
