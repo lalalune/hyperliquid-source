@@ -15,6 +15,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -431,10 +456,10 @@ def select_functions(data, secs, index, fdes):
             if other is not f and max(start, other['start']) < min(expected_end, other['end']):
                 raise ValueError('selected FDE overlaps another FDE')
         raw = read_va(data, secs, start, expected_end - start, True)
-        records.append({'label': label, 'start_va': hex(start), 'end_va_exclusive': hex(expected_end),
-                        'file_offset': hex(file_offset(data, secs, start, len(raw), True)),
-                        'length': len(raw), 'fde_va': hex(f['fde']), 'cie_va': hex(f['cie']),
-                        'lsda_va': hex(f['lsda']) if f['lsda'] is not None else '-',
+        records.append({'label': label, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(expected_end),
+                        'file_offset': _hex_strict(file_offset(data, secs, start, len(raw), True)),
+                        'length': len(raw), 'fde_va': _hex_strict(f['fde']), 'cie_va': _hex_strict(f['cie']),
+                        'lsda_va': _hex_strict(f['lsda']) if f['lsda'] is not None else '-',
                         'unwind_index': indexed[0]['index'], 'sha256': hashlib.sha256(raw).hexdigest(),
                         'raw_hex': raw.hex()})
     return records
@@ -445,9 +470,9 @@ def select_windows(data, secs):
     for scope, label, start, end, digest in WINDOWS:
         raw = read_va(data, secs, start, end - start, True)
         require(hashlib.sha256(raw).hexdigest() == digest, 'selected window changed: ' + label)
-        out.append({'scope': scope, 'label': label, 'start_va': hex(start),
-                    'end_va_exclusive': hex(end),
-                    'file_offset': hex(file_offset(data, secs, start, len(raw), True)),
+        out.append({'scope': scope, 'label': label, 'start_va': _hex_strict(start),
+                    'end_va_exclusive': _hex_strict(end),
+                    'file_offset': _hex_strict(file_offset(data, secs, start, len(raw), True)),
                     'length': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
                     'raw_hex': raw.hex()})
     return out
@@ -491,9 +516,9 @@ def select_edges(data, secs):
     for scope, label, site, kind, expected in EDGES:
         raw, dest = decode_edge(data, secs, site, kind)
         require(dest == expected, 'relative transfer changed: ' + label)
-        out.append({'scope': scope, 'label': label, 'kind': kind, 'site_va': hex(site),
-                    'file_offset': hex(file_offset(data, secs, site, len(raw), True)),
-                    'raw_hex': raw.hex(), 'target_va': hex(dest)})
+        out.append({'scope': scope, 'label': label, 'kind': kind, 'site_va': _hex_strict(site),
+                    'file_offset': _hex_strict(file_offset(data, secs, site, len(raw), True)),
+                    'raw_hex': raw.hex(), 'target_va': _hex_strict(dest)})
     return out
 
 
@@ -507,11 +532,11 @@ def select_fields(data, secs):
         val = int.from_bytes(raw[offset:offset + width], 'little')
         require(label not in values, 'duplicate field label')
         values[label] = val
-        out.append({'label': label, 'site_va': hex(site),
-                    'file_offset': hex(file_offset(data, secs, site, len(raw), True)),
+        out.append({'label': label, 'site_va': _hex_strict(site),
+                    'file_offset': _hex_strict(file_offset(data, secs, site, len(raw), True)),
                     'instruction_hex': raw.hex(), 'field_offset': offset,
                     'field_width': width, 'field_hex': raw[offset:offset + width].hex(),
-                    'value': hex(val)})
+                    'value': _hex_strict(val)})
     return out, values
 
 
@@ -529,10 +554,10 @@ def select_relocations(data, secs):
         label, expected_info, expected_add = wanted[slot]
         if expected_info is not None:
             require(info == expected_info and add == expected_add, 'relocation changed: ' + label)
-        found[slot] = {'label': label, 'slot_va': hex(slot), 'entry_file_offset': hex(off),
-                       'entry_va': hex(sec['address'] + off - sec['offset']),
+        found[slot] = {'label': label, 'slot_va': _hex_strict(slot), 'entry_file_offset': _hex_strict(off),
+                       'entry_va': _hex_strict(sec['address'] + off - sec['offset']),
                        'raw_hex': data[off:off + 24].hex(), 'type': info & 0xffffffff,
-                       'symbol_index': info >> 32, 'addend': hex(add)}
+                       'symbol_index': info >> 32, 'addend': _hex_strict(add)}
     require(set(found) == set(wanted), 'selected relocation missing')
     return [found[slot] for _, slot, _, _ in RELOCATIONS]
 
@@ -545,8 +570,8 @@ def location_record(data, secs, relocs):
     require((length, line, column) == (20, 123, 37), 'state Location changed')
     text = read_va(data, secs, path, length)
     require(text == b'l1/src/abci/state.rs', 'state Location path changed')
-    return {'record_va': hex(address), 'file_offset': hex(file_offset(data, secs, address, len(raw))),
-            'raw_hex': raw.hex(), 'path_va': hex(path), 'path': text.decode('ascii'),
+    return {'record_va': _hex_strict(address), 'file_offset': _hex_strict(file_offset(data, secs, address, len(raw))),
+            'raw_hex': raw.hex(), 'path_va': _hex_strict(path), 'path': text.decode('ascii'),
             'length': length, 'line': line, 'column': column}
 
 
@@ -559,8 +584,8 @@ def location_owner(index, fdes):
     indexed = [entry for entry in index if entry['start'] == owner['start']]
     require(len(indexed) == 1 and indexed[0]['fde'] == owner['fde'],
             'Location FDE and unwind index disagree')
-    return {'reference_va': hex(site), 'owner_start_va': hex(owner['start']),
-            'owner_end_va_exclusive': hex(owner['end']), 'fde_va': hex(owner['fde']),
+    return {'reference_va': _hex_strict(site), 'owner_start_va': _hex_strict(owner['start']),
+            'owner_end_va_exclusive': _hex_strict(owner['end']), 'fde_va': _hex_strict(owner['fde']),
             'unwind_index': indexed[0]['index']}
 
 
@@ -598,10 +623,10 @@ def lsda_rows(data, secs, fde, label):
                 'LSDA interval outside FDE or overlaps')
         previous_end = begin + count
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
-        rows.append({'function': label, 'lsda_va': hex(loc), 'entry_file_offset': hex(first),
-                     'start_va': hex(fde['start'] + begin),
-                     'end_va_exclusive': hex(fde['start'] + begin + count),
-                     'landing_va': hex(fde['start'] + landing) if landing else '-',
+        rows.append({'function': label, 'lsda_va': _hex_strict(loc), 'entry_file_offset': _hex_strict(first),
+                     'start_va': _hex_strict(fde['start'] + begin),
+                     'end_va_exclusive': _hex_strict(fde['start'] + begin + count),
+                     'landing_va': _hex_strict(fde['start'] + landing) if landing else '-',
                      'action': action, 'raw_hex': data[first:pos].hex()})
     require(pos == stop, 'misaligned LSDA table')
     return rows
@@ -769,13 +794,13 @@ def derived(values, nested_prologue):
             'row_key_offset': values['expanded_row_key_first'],
             'row_key_last_word_offset': values['expanded_row_key_last'],
             'ring_element_bytes': values['ring_element_bytes'],
-            'action_tag': hex(values['expanded_action_tag']),
-            'second_loop_stop_tag': hex(values['expanded_stop_tag']),
-            'nested_keyed_result_tag': hex(values['nested_keyed_result_tag']),
-            'nested_keyed_result_code': hex(values['nested_keyed_result_code']),
-            'nested_direct_result_tag': hex(values['nested_direct_result_tag']),
-            'regular_key_prefix': hex(values['expanded_regular_prefix']),
-            'special_key_byte': hex(values['expanded_special_prefix']),
+            'action_tag': _hex_strict(values['expanded_action_tag']),
+            'second_loop_stop_tag': _hex_strict(values['expanded_stop_tag']),
+            'nested_keyed_result_tag': _hex_strict(values['nested_keyed_result_tag']),
+            'nested_keyed_result_code': _hex_strict(values['nested_keyed_result_code']),
+            'nested_direct_result_tag': _hex_strict(values['nested_direct_result_tag']),
+            'regular_key_prefix': _hex_strict(values['expanded_regular_prefix']),
+            'special_key_byte': _hex_strict(values['expanded_special_prefix']),
             'nested_frame_bytes': values['nested_frame_allocation'],
             'nested_saved_register_bytes': saved_register_bytes,
             'nested_call_return_bytes': call_return_bytes,
