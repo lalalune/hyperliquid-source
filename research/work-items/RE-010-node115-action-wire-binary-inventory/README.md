@@ -9,6 +9,15 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## SetBole reserve rate curve, #3912
+
+[23 RawRateCurve functions](../RE-010-i3912-raw-rate-curve-115/)
+belong to the optional y field. They include 21 existing exchange
+matches and two newly placed 437-byte JSON readers. Their two visitors
+have different extents. Both have separate compiler records. The
+inventory counts 6,236 matches in 6,243 functions. Seven bodies covering
+138,596 bytes remain open.
+
 ## Vote and HIP3 key readers, #3912
 
 [63 readers](../RE-010-i3912-vote-deploy-key-readers-115/) now have
