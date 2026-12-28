@@ -822,7 +822,8 @@ def generate_cases(seed=115):
         hp({"buffer": buf.hex(), "end_of_buffer_offset": 100,
             "log_number": 7, "checksum": False, "uncompress": 0,
             "fragment_checksum": None})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 2: crc (600) ---
     n = [0]
@@ -855,7 +856,8 @@ def generate_cases(seed=115):
         cr({"buffer": buf.hex(), "end_of_buffer_offset": 100,
             "log_number": 7, "checksum": True, "uncompress": 0,
             "fragment_checksum": None})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 3: decompress (600) ---
     n = [0]
@@ -956,11 +958,13 @@ def generate_cases(seed=115):
                        "produced": payload[:half].hex()},
                       {"remaining": 0, "produced": payload[half:].hex()}]
         dc(decomp_param(t, payload, script, frag=(i % 2 == 0)))
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -1130,7 +1134,8 @@ def _bindings_rows():
         add(f"bind-byte-{off:04d}", "byte_value",
             {"start": hex(start), "offset": off},
             {"byte": body[off]})
-    assert len(rows) == 600, len(rows)
+    if not (len(rows) == 600):
+        raise AssertionError(len(rows))
     return rows
 
 
