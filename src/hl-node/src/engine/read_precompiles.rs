@@ -118,6 +118,10 @@ impl<'a> ReadPrecompiles<'a> {
             return Ok(None);
         }
         let spot = &self.engine.ledgers.spot;
+        // Token 0 is USDC in #115 (`0x3c49700`). Without any token the list is not loaded, and there is no answer.
+        if spot.tokens.is_empty() {
+            return Ok(None);
+        }
         let token = usize::try_from(asset).ok().filter(|token| *token < spot.tokens.len());
         let token = token.ok_or("Invalid token")?;
         let row = spot.user_states.get(user).and_then(|rows| rows.get(&token));

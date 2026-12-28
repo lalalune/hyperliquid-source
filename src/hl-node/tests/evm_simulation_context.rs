@@ -363,6 +363,15 @@ fn state_overrides_change_only_the_simulation() {
 #[test]
 fn simulations_read_the_core_state() {
     let node = Node::start("reads", None);
+    let of_user = format!("{}{}", "0".repeat(24), &format_hex_20(&USER)[2..]);
+    let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
+    // A new node has neither tokens nor markets, and does not say that this one does not exist.
+    for (suffix, data) in [("0801", format!("{of_user}{}", word(0))), ("0806", word(0))] {
+        for method in ["eth_call", "eth_estimateGas"] {
+            let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{data}"}}]"#, read(suffix)));
+            assert_eq!(reply["error"]["code"], -32000, "{method} {suffix}: {reply}");
+        }
+    }
     {
         let mut engine = node.engine.write().unwrap();
         engine.perps_mut().balances.insert(USER, 77);
@@ -378,9 +387,7 @@ fn simulations_read_the_core_state() {
         let stake = UserDelegation { amount: 20, locked_until };
         engine.delegations_mut().user_delegations.entry(USER).or_default().insert(validator, stake);
     }
-    let of_user = format!("{}{}", "0".repeat(24), &format_hex_20(&USER)[2..]);
     let call = |to: &str, data: &str| node.rpc("eth_call", &format!(r#"[{{"to":"{to}","data":"0x{data}"}}]"#));
-    let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
     for (suffix, data, want) in [
         // A user without a position has the leverage of the margin table, but at most 20.
         ("0800", format!("{of_user}{}", word(0)), vec![0, 0, 0, 20, 0]),

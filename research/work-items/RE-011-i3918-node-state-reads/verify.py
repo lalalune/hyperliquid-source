@@ -19,7 +19,7 @@ import orders as Q
 HERE, X, require = R.HERE, R.X, R.require
 READS = (
     0x0804, 0x0810,
-    0x0800, 0x0806, 0x0807, 0x080A, 0x080F, 0x0813,
+    0x0800, 0x0803, 0x0806, 0x0807, 0x080A, 0x080F, 0x0813,
 )
 # Address of one operand byte, its value, another value, the state and the precompile whose replies must change.
 CONTROLS = (
@@ -36,6 +36,7 @@ CONTROLS = (
     ("0x080a: size decimals -> margin mode", 0x38E5365, 0x1D, 0x1C, "three-dexes", 0x080A),
     ("0x080f: isolated positions left out", 0x38E3178, 0x01, 0x00, "three-dexes", 0x080F),
     ("0x080f: maintenance instead of initial margin", 0x38E317D, 0x01, 0x02, "three-dexes", 0x080F),
+    ("0x080f: the sign of a mark price ignored: js -> jo", 0x448B811, 0x88, 0x80, "prices-over-63-bits", 0x080F),
     ("0x0813: largest default leverage 20 -> 19", 0x420AEE7, 0x14, 0x13, "three-dexes", 0x0813),
 )
 # createSubAccount 0x285c7e0 from the copy of the new address to the end of its row in the table of users.

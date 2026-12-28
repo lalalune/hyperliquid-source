@@ -14,8 +14,11 @@ use node115_staking::JailingTime;
 use node115_staking::delegation::UserDelegation;
 
 use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
-use evm::system_transactions::{Erc20Transfer, TransferData};
+use evm::system_transactions::{Erc20Transfer, NativeTransfer, SystemInputs, TransferData};
 use evm::{EvmAccountRecord, U256, keccak256};
+use node115_orderbook::matching::{Book, BookKind};
+use node115_orderbook::trigger::{Tpsl, TriggerCondition};
+use node115_orderbook::twap::ActiveTwap;
 use node115_staking::withdrawal_queue::PendingWithdrawalSummary;
 
 use super::read_precompiles::ReadPrecompiles;
@@ -200,8 +203,9 @@ fn reads_give_what_115_gives_on_the_same_states() {
                 let reads = ReadPrecompiles::new(node);
                 let suffix = u16::from_str_radix(f[1], 16).unwrap();
                 let got = reply(dispatch_read_precompile(suffix, &bytes(f[2]), number(f[3]), &reads));
-                assert_eq!(got, f[4..].join(" "), "{name}: {line}");
-                assert!(!reads.missing(), "{name}: {line}");
+                // Where #115 panics there is no answer.
+                assert_eq!(reads.missing(), f[4] == "stop", "{name}: {line}");
+                assert!(reads.missing() || got == f[4..].join(" "), "{name}: {line}: {got}");
                 *compared.entry(suffix).or_insert(0) += 1;
             }
             _ => {
@@ -214,15 +218,16 @@ fn reads_give_what_115_gives_on_the_same_states() {
 }
 
 /// Calls by precompile.
-const COMPARED: [(u16, usize); 8] = [
+const COMPARED: [(u16, usize); 9] = [
     (0x0800, 208),
+    (0x0803, 11),
     (0x0804, 40),
-    (0x0806, 64),
+    (0x0806, 68),
     (0x0807, 48),
     (0x080a, 68),
-    (0x080f, 112),
+    (0x080f, 124),
     (0x0810, 34),
-    (0x0813, 292),
+    (0x0813, 303),
 ];
 
 /// Which addresses have a row in the table of users, and which this node cannot tell.
@@ -242,7 +247,7 @@ fn an_address_without_a_known_row_is_not_answered() {
     };
     let mut node = engine("rows");
     let [user, child, vault, agent, staker, unpaid, on_evm, spot_trader, new_child] = std::array::from_fn(|n| [n as u8 + 1; 20]);
-    let trader = [93; 20];
+    let [trader, holder, day_trader, resting, resting_spot, trigger, twap] = std::array::from_fn(|n| [n as u8 + 0x41; 20]);
     // Without a market the state is not taken as complete.
     assert_eq!(ask(&node, user), None);
     node.ledgers.perps.markets.push(market("BTC"));
@@ -254,17 +259,44 @@ fn an_address_without_a_known_row_is_not_answered() {
     node.ledgers.withdrawals.user_balances.insert(staker, 5);
     node.ledgers.l1_validators.unpaid.insert(unpaid);
     node.ledgers.evm.set_account(on_evm, Default::default());
-    // Volumes that were given to the node, without an account.
+    // Trades and orders that were given to the node, without an account.
     node.ledgers.spot_trades.volumes.insert(spot_trader, (7, 8));
-    node.ledgers.perps.trading = Some(Trading::sample());
+    node.ledgers.spot_trades.days.insert((day_trader, 3), (7, 8));
+    let trades = node.ledgers.perps.trading.insert(trading());
+    trades.traded(trader, (7, 8));
+    trades.hold(holder, 0, Held::default());
+    for (asset, kind, user) in [(0, BookKind::Perp, resting), (10_000, BookKind::Spot, resting_spot)] {
+        let book = Book::from_open_orders(kind, Some(Px(37)), [bid(user)], &mut NoopOverflowSink).unwrap();
+        *node.ledgers.books.entry_or_default(asset) = book;
+    }
+    let condition = TriggerCondition { is_market: true, trigger_px: Px(21), tpsl: Tpsl::Sl };
+    node.ledgers.triggers.insert(TriggerOrder {
+        oid: 6,
+        user: trigger,
+        side: Side::Ask,
+        limit_px: Px(19),
+        sz: Sz(20),
+        reduce_only: true,
+        is_position_tpsl: false,
+        trigger: condition,
+        timestamp: 22,
+        cloid: None,
+        peer_oid: None,
+    });
+    let row = ActiveTwap { twap_id: 7, user: twap, side: Side::Bid, reduce_only: false, randomize: false, tick: 1 };
+    node.ledgers.twaps.meta.insert((twap, 7), row);
     // 0x285d0bd adds a row for a new sub-account, which only an older file does not have. The rest may have
     // one that was not recorded.
     node.ledgers.replay.ensure_ust_row(new_child);
     let known = [(user, Some(0)), (child, Some(1)), (new_child, Some(1)), (unpaid, Some(1))];
-    let unknown = [vault, agent, staker, on_evm, spot_trader, trader];
+    let unknown = [
+        vault, agent, staker, on_evm, spot_trader, day_trader, trader, holder, resting, resting_spot, trigger, twap,
+    ];
     for (who, want) in known.into_iter().chain(unknown.map(|who| (who, None))) {
         assert_eq!(ask(&node, who), want, "{}", who[0]);
     }
+    // `userRole` looks at vaults and agents before the table.
+    assert!(unknown[2..].iter().all(|who| node.user_role(who).is_none()));
     for who in unknown {
         node.ledgers.claims.values.insert(who, 0);
         assert_eq!(ask(&node, who), Some(1), "{}", who[0]);
@@ -272,6 +304,28 @@ fn an_address_without_a_known_row_is_not_answered() {
     // Some moves of an older ledger file were not recorded.
     node.ledgers.coverage.rows = false;
     assert_eq!([user, child, new_child, vault].map(|who| ask(&node, who)), [None, Some(1), Some(1), Some(1)]);
+}
+
+/// A resting order of `user`.
+fn bid(user: [u8; 20]) -> OrderRecord {
+    OrderRecord {
+        oid: 5,
+        user,
+        side: Side::Bid,
+        limit_px: Px(31),
+        sz: Sz(24),
+        orig_sz: Sz(25),
+        reduce_only: false,
+        timestamp: 26,
+        tif: None,
+        cloid: None,
+        prev: None,
+        next: None,
+        peer_oid: None,
+        parent_oid: None,
+        child_oids: vec![],
+        builder: None,
+    }
 }
 
 /// #115 panics for a margin table that a DEX does not have. A position without a leverage is no state of it.
@@ -532,5 +586,54 @@ fn a_block_with_a_read_without_an_answer_is_refused() {
     // The input is wrong before any state is looked at, and nobody knows the last user.
     for code in [asks(0x080c, &[1; 20], "00"), asks(0x0810, &[0x32; 20], "00")] {
         assert_eq!(run(&mut node, code), None);
+    }
+    // 0x0801 of the user 0 and token 0, with success and the size of the reply in the slots 0 and 1. A new node has no
+    // tokens.
+    let balance = bytes("60605f60405f6108015afa5f553d60015500");
+    assert_eq!(run(&mut node, balance.clone()).as_deref(), Some(refused));
+    node.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
+    assert_eq!(run(&mut node, balance), None);
+    let slot = |n: u8| node.evm_state().storage_peek(&CONTRACT, &wide(&format!("{n:x}")))[31];
+    assert_eq!([slot(0), slot(1)], [1, 0x60]);
+}
+
+/// A new node has no tokens and no markets. It does not say that one does not exist before it has any.
+#[test]
+fn an_empty_list_is_not_answered() {
+    let mut node = engine("lists");
+    let ask = |node: &NodeEngine, suffix, asset: u8| {
+        let mut input = [0; 64];
+        input[if suffix == 0x0806 { 31 } else { 63 }] = asset;
+        let reads = ReadPrecompiles::new(node);
+        let got = dispatch_read_precompile(suffix, &input[..if suffix == 0x0806 { 32 } else { 64 }], 1_000_000, &reads);
+        if reads.missing() { "missing".into() } else { reply(got) }
+    };
+    for (suffix, asset) in [(0x0801, 0), (0x0801, 9), (0x0806, 0), (0x0800, 9)] {
+        assert_eq!(ask(&node, suffix, asset), "missing", "{suffix:#x} {asset}");
+    }
+    node.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
+    node.ledgers.perps.markets.push(market("BTC"));
+    assert!(ask(&node, 0x0801, 0).starts_with("ok "));
+    assert_eq!(ask(&node, 0x0801, 9), "error Invalid_token");
+    assert_eq!(ask(&node, 0x0800, 9), "error Asset_9_is_out_of_range.");
+}
+
+/// The node is without the state of the EVM while the builder runs. After an error it has it again.
+#[test]
+fn a_failed_build_gives_the_state_of_the_evm_back() {
+    let mut node = engine("failed-build");
+    node.install_evm_system_contracts();
+    // The balance has no room for the transfer.
+    let full = [7; 20];
+    node.evm_state_mut().set_account(full, EvmAccountRecord { nonce: 3, balance: u128::MAX, ..Default::default() });
+    let supply = node.evm_state().account(&[0x22; 20]).cloned().unwrap_or_default();
+    node.evm_state_mut().set_account([0x22; 20], EvmAccountRecord { balance: 1_000, ..supply });
+    let before = (node.evm_state().clone(), node.evm_head());
+    let system = SystemInputs { native: vec![NativeTransfer { wei: U256::from_u64(3), user: full }], ..Default::default() };
+    for kind in [EvmBlockKind::Small, EvmBlockKind::Big] {
+        let (cfg, pools, sink) = (evm::ExecutorConfig::default(), &mut Default::default(), &mut Vec::new());
+        let built = node.build_evm_block_from_pools(kind, 1_775_000_000, cfg, &system, pools, None, &|_, _| false, sink);
+        assert!(format!("{:?}", built.err().unwrap()).contains("BalanceOverflow"));
+        assert!(before == (node.evm_state().clone(), node.evm_head()), "{kind:?}");
     }
 }

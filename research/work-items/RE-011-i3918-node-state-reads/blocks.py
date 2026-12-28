@@ -37,9 +37,6 @@ class CoreChain(SystemChain):
         self.left = list(self.heights)
         layout, core = R.Layout(image, self.mem, self.room), self.core
         at = [self.mem.read(self.block + 8 * i, 8) for i in range(11)]
-        for lazy, once in ((R.NO_ACCOUNT, R.NO_ACCOUNT_ONCE), (W.LAZY, W.LAZY_ONCE)):
-            self.mem.put_bytes(lazy, struct.pack("<11Q", 0, 8, *[0] * 9))
-            self.mem.put_bytes(once, bytes(4))
         layout.dexes(at[DEXES], core)
         layout.stakes(at[STAKING] + 0xF0, core)
         layout.free_stake(at[STAKING], core)

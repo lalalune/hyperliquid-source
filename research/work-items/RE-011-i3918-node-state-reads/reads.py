@@ -1,6 +1,6 @@
 """Callbacks of the read precompiles of node #115 on small states:
 0x0800, 0x0806, 0x0807, 0x080a, 0x080f and 0x0813 on DEXes,
-0x0804 on stakes and 0x0810 on the table of users.
+0x0804 on stakes and 0x0810 on the table of users. 0x0803 runs on one state, whose prices are beyond 63 bits.
 
 A state is written as text (vectors.txt) and laid out in the memory of the interpreter from that text, so that the
 test in hl-node reads the same states. The pinned ELF is read as data and never executed. The machine, the read context
@@ -22,8 +22,8 @@ O, X, require, word, words = W.O, W.X, W.require, W.word, W.words
 
 NICHE = 1 << 63
 HASH, SEEDS = 0x4717440, (123, 987)
-# The account of a user without one: a lazy static, here already made, and the word of its Once.
-NO_ACCOUNT, NO_ACCOUNT_ONCE = 0x64FDA80, 0x64FDAF8
+# The end of `Option::unwrap()` on a `None`: the text at 0x46e992. The rest of the panic is not interpreted.
+UNWRAP_NONE = 0x1680C10
 ROOM, ROOM_SIZE = W.ROOM + 0x20000, 0x40000
 USER_ROW, STAKE = 0x60, 0x30                           # bytes of a row
 DEX, ACCOUNT, POSITION, TABLE, TIER = 0x510, 0x98, 0x48, 0x48, 0x28
@@ -104,6 +104,7 @@ class Layout:
         self.words(at, count, self.block(assets, 8), count)
         self.words(at + 0x148, count, self.block(prices, 8), count)
         self.words(at + 0x50, n)
+        self.mem.write(at + 0x509, 1, 5)               # the largest leverage for a withdrawal, which only 0x0803 reads
         self.tables(at + 0x30, sorted((int(t), tiers) for t, tiers in dex["table"]), ring)
         accounts = []
         for who, cash in dex["account"]:
@@ -205,15 +206,13 @@ class World:
     def __init__(self, img, state, patches=None):
         self.img, self.m = img, O.machine(img, patches)
         O.S.heap(self.m)
+        self.m.calls[UNWRAP_NONE] = self.m.slots[UNWRAP_NONE] = panic
         self.mem, self.at = self.m.memory, ROOM
         self.mem.put_bytes(W.ROOM, bytes(ROOM + ROOM_SIZE - W.ROOM))
         self.mem.put_bytes(W.CTX, bytes(0x58))
         layout, users = Layout(img, self.mem, self.block), W.SPOT           # no read here looks at the spot state
         for at, value in ((0x08, W.DEXES), (0x20, W.STAKING), (0x40, users)):
             self.mem.write(W.CTX + at, 8, value)
-        for i, value in enumerate((0, 8, 0, 0) + (0,) * 11):
-            self.mem.statics[NO_ACCOUNT + 8 * i] = value
-        self.mem.statics[NO_ACCOUNT_ONCE] = 0
         layout.dexes(W.DEXES, state)
         layout.stakes(W.STAKING + 0xF0, state)
         layout.users(users, state)
@@ -236,6 +235,10 @@ class World:
             return "gas"
         text = mem.bytes_at(second, words(mem.bytes_at(O.OUT + 0x18, 8))[0]).decode()
         return "error " + text.replace(" ", "_")
+
+
+def panic(m):
+    raise X.Halt("panic")
 
 
 def date(day):
@@ -273,6 +276,14 @@ HELD = [account(USER, -1_234_567), position(USER, 0, 3, 7, entry=2_900), positio
 STAKES = [stake(USER, 9, 40), stake(USER, 3, 2, EPOCH - 1, 86_399, 999_000_000), stake(OTHER, 1, M64, EPOCH, 0, 999_999)]
 
 
+# Mark prices around 63 bits and an everyday one, and one user after another: cash, then records. For the last user the sum
+# of values leaves 64 bits. There hl-node has no answer for 0x0803, so only 0x080f is asked.
+HIGH = ["dex", asset(b"A", mark=2**63 - 1), asset(b"B", mark=2**63), asset(b"C", mark=M64), asset(b"D")]
+RECORDS = ((5, ()), (5, [(0, 0, 7)]), (5, [(1, 0, 7)]), (5, [(1, 0, 7, 1)]), (5, [(2, 1, 7)]), (5, [(2, -1, 7, 1, 9)]), (-5, [(0, 1, 7)]),
+           (5, [(0, 2, 7)]), (5, [(0, -2, 7, 1)]), (9_999, [(1, 0, 3, 1), (3, 500, 7)]), (9_999, [(1, 0, 3), (3, 500, 7)]), (5, [(0, 1, 7)]))
+HOLDERS = [bytes([0xC0 + n]) * 20 for n in range(len(RECORDS))]
+
+
 def drawn(count=24, seed=0x3BEB980):
     """An account with up to four positions, long and short, cross and isolated, in units that do not divide evenly."""
     r = random.Random(seed)
@@ -293,6 +304,8 @@ def states():
     yield State("three-dexes", MAIN + HELD + CREATED)
     yield State("three-dexes-as-trees", MAIN + HELD + CREATED, ring=False)
     yield from (State("drawn-%d" % n, lines) for n, lines in enumerate(drawn()))
+    held = [line for who, (cash, rows) in zip(HOLDERS, RECORDS) for line in (account(who, cash), *(position(who, *row) for row in rows))]
+    yield State("prices-over-63-bits", HIGH + held)
     yield State("stakes", STAKES)
     yield State("stakes-as-trees", STAKES, ring=False)
     many = [stake(USER, 200 - n, 10**n, EPOCH + 365 * n, n, n * 1_000_000) for n in range(12)]
@@ -310,6 +323,11 @@ def calls(state):
     if state.name.startswith("drawn"):
         yield 0x080F, word(0) + word(USER)
         yield from ((0x0813, word(USER) + word(number)) for number in range(4))
+    elif state.name == "prices-over-63-bits":
+        yield from ((0x0806, word(number)) for number in range(4))
+        for who in HOLDERS[:-1]:
+            yield from ((0x0803, word(who)), (0x080F, word(0) + word(who)), (0x0813, word(who) + word(1)))
+        yield 0x080F, word(0) + word(HOLDERS[-1])
     elif "dex" in state.lines:
         for number in (0, 1, 2, 3, 4, 5, 6, 9_999, 10_000, 10_001, 10_002, 10_003, 20_000, 20_001, 30_000, 2**32 - 1):
             yield from ((suffix, word(number)) for suffix in OF_ASSET)
@@ -338,6 +356,16 @@ PRICED = (("three-dexes", 0x0800, word(USER) + word(0)), ("three-dexes", 0x0813,
           ("twelve-stakes", 0x0804, word(USER)), ("one-user", 0x0810, word(USER)))
 
 
+def answer(world, name, *call):
+    """The reply, or `stop` where #115 panics. Only the state with the high prices has such calls."""
+    try:
+        return world.read(*call)
+    except X.Halt as stop:
+        if name != "prices-over-63-bits" or str(stop) != "panic":
+            raise
+        return "stop"
+
+
 def vectors(img, patches=None, only=None):
     """The lines of vectors.txt: each state, and its calls with their replies."""
     out = []
@@ -347,7 +375,7 @@ def vectors(img, patches=None, only=None):
         world = World(img, state, patches)
         out += ["state " + state.name, *state.lines]
         for suffix, data in calls(state):
-            out.append("call %04x %s %d %s" % (suffix, hx(data), GAS, world.read(suffix, data, GAS)))
+            out.append("call %04x %s %d %s" % (suffix, hx(data), GAS, answer(world, state.name, suffix, data, GAS)))
         for name, suffix, data in PRICED:
             if name == state.name:
                 need = int(world.read(suffix, data, GAS).split()[1]) if patches is None else 10_000

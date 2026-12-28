@@ -1,14 +1,44 @@
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 Python 3.14.6, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14), macOS arm64
-Tree: origin/main 7b14c9361d merged into the branch (14aacdb8e7), with the change of this commit. 2026-12-27, 21:03 to 21:36 UTC, one run.
+Tree: 7a9a32699f (origin/main 7b14c9361d merged) with the change of this commit. 2026-12-28, 01:50 to 02:23 UTC, one run.
 The vendored cpufeatures needs the crate libc on macOS, which the lock file for Linux x86-64 does not list. A rustc wrapper outside
 the repository gave it the vendored libc 0.2.186. No file of the repository was changed for that.
 
 $ python3 -B research/work-items/RE-011-i3918-node-state-reads/verify.py | diff -u research/work-items/RE-011-i3918-node-state-reads/observations.txt - && echo same
 same
 
+$ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --lib -- node_state_reads refused_evm_block --test-threads=2
+(the tests of this commit on the sources of 7a9a32699f: engine.rs, engine/read_precompiles.rs and clearinghouse_state.rs)
+Running unittests src/lib.rs
+test engine::node_state_reads_tests::a_failed_build_gives_the_state_of_the_evm_back ... ok
+test engine::node_state_reads_tests::a_start_from_a_state_file_answers_the_height_and_its_users ... ok
+test engine::node_state_reads_tests::an_address_without_a_known_row_is_not_answered ... FAILED
+test engine::node_state_reads_tests::an_empty_list_is_not_answered ... FAILED
+test engine::node_state_reads_tests::an_impossible_perp_state_is_not_answered ... ok
+test engine::node_state_reads_tests::a_block_with_a_read_without_an_answer_is_refused ... FAILED
+test engine::node_state_reads_tests::reads_find_what_orders_have_left ... ok
+test engine::node_state_reads_tests::reads_give_what_115_gives_on_the_same_states ... FAILED
+test engine::node_state_reads_tests::contracts_in_a_block_read_the_state_of_the_l1 ... ok
+test engine::refused_evm_block_tests::a_block_refused_by_the_evm_changes_nothing ... ok
+---- engine::node_state_reads_tests::an_address_without_a_known_row_is_not_answered stdout ----
+thread 'engine::node_state_reads_tests::an_address_without_a_known_row_is_not_answered' (52660975) panicked at src/engine/node_state_reads_tests.rs:296:9:
+---- engine::node_state_reads_tests::an_empty_list_is_not_answered stdout ----
+thread 'engine::node_state_reads_tests::an_empty_list_is_not_answered' (52661024) panicked at src/engine/node_state_reads_tests.rs:612:9:
+---- engine::node_state_reads_tests::a_block_with_a_read_without_an_answer_is_refused stdout ----
+thread 'engine::node_state_reads_tests::a_block_with_a_read_without_an_answer_is_refused' (52660822) panicked at src/engine/node_state_reads_tests.rs:593:5:
+---- engine::node_state_reads_tests::reads_give_what_115_gives_on_the_same_states stdout ----
+thread 'engine::node_state_reads_tests::reads_give_what_115_gives_on_the_same_states' (52661291) panicked at src/engine/node_state_reads_tests.rs:207:17:
+test result: FAILED. 6 passed; 4 failed; 0 ignored; 0 measured; 583 filtered out; finished in 0.79s
+$ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context -- simulations_read --test-threads=2
+(the same)
+Running tests/evm_simulation_context.rs
+test simulations_read_the_core_state ... FAILED
+---- simulations_read_the_core_state stdout ----
+thread 'simulations_read_the_core_state' (52668188) panicked at tests/evm_simulation_context.rs:372:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.05s
+
 $ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --lib -- --test-threads=2
-(all results, and the names of the tests of the reads, the user rows and the orders)
+(all results, and the names of the tests of the reads, the user rows, the account summaries and the orders)
 Running unittests src/lib.rs
 test block_actions::tests::a_scheduled_cancel_cancels_spot_orders_and_releases_holds ... ok
 test block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders ... ok
@@ -28,11 +58,18 @@ test block_actions::tests::state_clocks::cancels_set_the_class_of_115 ... ok
 test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... ok
 test block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name ... ok
 test block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust ... ok
+test clearinghouse_state::tests::a_position_on_a_builtin_margin_table_is_answered ... ok
+test clearinghouse_state::tests::a_position_on_a_table_without_tiers_is_an_error ... ok
+test clearinghouse_state::tests::an_account_without_positions_has_its_cash ... ok
+test clearinghouse_state::tests::positions_are_answered_in_the_json_of_node_115 ... ok
+test clearinghouse_state::tests::what_the_target_stops_at_is_an_error ... ok
 test block_actions::tests::spot_orders::spot_orders_rest_trade_and_pay_as_in_the_target ... ok
 test engine::deployment_tests::oracle::new_prices_and_the_daily_roll_survive_a_restart ... ok
 test engine::node_state_reads_tests::a_block_with_a_read_without_an_answer_is_refused ... ok
+test engine::node_state_reads_tests::a_failed_build_gives_the_state_of_the_evm_back ... ok
 test engine::node_state_reads_tests::a_start_from_a_state_file_answers_the_height_and_its_users ... ok
 test engine::node_state_reads_tests::an_address_without_a_known_row_is_not_answered ... ok
+test engine::node_state_reads_tests::an_empty_list_is_not_answered ... ok
 test engine::node_state_reads_tests::an_impossible_perp_state_is_not_answered ... ok
 test engine::node_state_reads_tests::contracts_in_a_block_read_the_state_of_the_l1 ... ok
 test engine::node_state_reads_tests::reads_find_what_orders_have_left ... ok
@@ -43,70 +80,70 @@ test engine::read_precompiles::tests::reads_find_what_they_find_in_115 ... ok
 test engine::refused_evm_block_tests::a_block_refused_by_the_evm_changes_nothing ... ok
 test engine::user_role_tests::an_address_without_a_known_row_is_missing_only_if_nothing_names_it ... ok
 test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
-test result: ok. 591 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 79.65s
+test result: ok. 593 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 92.98s
 
 $ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --test class_transfer --test evm_whole_blocks --test evm_simulation_context --test activation_fee --test evm_call_and_estimate_gas --test evm_restart --test evm_blocks_and_rpc --test ledger_restart --test info_state --test agents --test delegations --test evm_l1_effects_115 --test trades --test leverage --test evm_core_and_tx_replies --test evm_block_seal --test evm_rpc_synchronized_ops_w2 --test s7_bridge_evm_rpc_integration --test state_file_start --test state_file_cli_115 --test perp_orders --test block_actions --test staking_rewards --test market_restart --test modify --test http_info_endpoints --test wired_node115_modules -- --test-threads=2
 Running tests/activation_fee.rs
 test a_send_makes_users_of_both_accounts ... ok
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
 Running tests/agents.rs
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
 Running tests/block_actions.rs
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
 Running tests/class_transfer.rs
 test a_contract_reads_the_l1_as_the_transfer_to_it_has_left_it ... ok
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
 Running tests/delegations.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 Running tests/evm_block_seal.rs
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.74s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.21s
 Running tests/evm_blocks_and_rpc.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
 Running tests/evm_call_and_estimate_gas.rs
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
 Running tests/evm_core_and_tx_replies.rs
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
 Running tests/evm_l1_effects_115.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
 Running tests/evm_restart.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
 Running tests/evm_rpc_synchronized_ops_w2.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
 Running tests/evm_simulation_context.rs
 test block_hashes_that_were_not_kept_match_115 ... ok
 test block_overrides_match_115 ... ok
 test refused_precompile_inputs_match_115 ... ok
 test simulations_read_the_core_state ... ok
 test out_of_gas_kinds_match_115 ... ok
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.17s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.77s
 Running tests/evm_whole_blocks.rs
 test blocks_built_from_the_pools_match_115 ... ok
 test system_transactions_match_115 ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.98s
 Running tests/http_info_endpoints.rs
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
 Running tests/info_state.rs
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
 Running tests/ledger_restart.rs
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
 Running tests/leverage.rs
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
 Running tests/market_restart.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
 Running tests/modify.rs
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 Running tests/perp_orders.rs
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.34s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.13s
 Running tests/s7_bridge_evm_rpc_integration.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 Running tests/staking_rewards.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.55s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.67s
 Running tests/state_file_cli_115.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
 Running tests/state_file_start.rs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 Running tests/trades.rs
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
 Running tests/wired_node115_modules.rs
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 tests/state_file_start.rs is for Linux only (its first line), so it has no test here.
@@ -124,7 +161,13 @@ $ bash research/work-items/RE-011-i3918-node-state-reads/controls.sh
 0x0810: no recorded row is no row: rejected
 0x0810: a spot volume names nobody: rejected
 0x0810: a perp volume names nobody: rejected
+0x0810: a perp position names nobody: rejected
+0x0810: the days of a spot trader name nobody: rejected
+0x0810: a resting order names nobody: rejected
+0x0810: a trigger order names nobody: rejected
+0x0810: a TWAP names nobody: rejected
 a state file has balances and stakes: rejected
+0x0801: a node without tokens has no such token: rejected
 0x0801: no hold of resting orders: rejected
 mark and oracle swapped: rejected
 the DEX of an asset ignored: rejected
@@ -136,6 +179,10 @@ the DEX of an asset ignored: rejected
 0x0800: a default leverage above 20: rejected
 0x0800: a chosen leverage without a position ignored: rejected
 a table without tiers has no leverage: rejected
+0x0803: a price beyond 63 bits is 0: rejected
+0x0803: the price of an isolated position counts: rejected
+0x080f: the price of a record of size 0 does not count: rejected
+clearinghouseState: neither does it there: rejected
 0x080f: no isolated positions: rejected
 0x080f: a value below 0 without its sign: rejected
 0x080f: a missing DEX is empty: rejected
@@ -143,4 +190,5 @@ a block without reads: rejected
 a block with the height of the L1 block before: rejected
 a block goes on without an answer: rejected
 a block forgets the accounts of the EVM: rejected
+the EVM is lost after an error of the builder: rejected
 exit 0

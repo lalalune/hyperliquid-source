@@ -7,9 +7,9 @@
 - Source commit / reference commit: written on `origin/main` `33e378f808`, then merged with `7b14c9361d` and checked again there. No
   external code is used.
 - Claim status: observation for `observations.txt`, `vectors.txt`, `chains.txt` and `orders.txt`; inference where labelled.
-- Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`; the replies of
-  `0x0800`, `0x0801`, `0x0803`, `0x080f` and `0x0813` after orders; the read context of the blocks of the EVM; the same in `hl-node`
-  for `eth_call`, `eth_estimateGas` and the blocks that it builds.
+- Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`, and of `0x0803` at
+  prices beyond 63 bits; the replies of `0x0800`, `0x0801`, `0x0803`, `0x080f` and `0x0813` after orders; the read context of the blocks
+  of the EVM; the same in `hl-node` for `eth_call`, `eth_estimateGas` and the blocks that it builds.
 - Scope excluded: the reads that `hl-node` does not answer (below), and every progress gate. No byte window is registered.
 
 ## Question
@@ -22,7 +22,13 @@ calls? `hl-node` built its blocks without any read precompile, so a contract tha
 `reads.py` writes small states into the memory of the repository's interpreter and runs the callbacks of the dispatch table at
 `0x646e4e0` on them. The machine and the read context are those of
 [RE-012-i11361-simulation-reads](../RE-012-i11361-simulation-reads/README.md). Nothing is executed natively. `vectors.txt` has the
-states as text and 866 calls with the replies of #115. The unit test in `hl-node` builds its ledgers from the same text.
+states as text and 904 calls with the replies of #115, or `stop` where it panics. The unit test in `hl-node` builds its ledgers from
+the same text.
+
+In `reads.py` Python stands in for the allocator, for `memcpy`, `memset` and `memcmp`, for the question which features the processor has
+(answer: none), and for the last step of a panic. The default accounts of perps (`0x64fda80`, made by `0x44e9f40`) and of spot
+(`0x64fd958`, by `0x3d25c00`) are lazy statics, which the code of #115 makes at the first use. An earlier version of the harness wrote both
+as already made; all replies are the same without that.
 
 `blocks.py` fills the L1 state of the chains of
 [RE-011-i3918-system-transactions](../RE-011-i3918-system-transactions/README.md), where the block builder `0x29a6b90` runs whole. The
@@ -57,6 +63,9 @@ DEX or an asset fails with `Asset N is out of range.`, in 0x080f a missing DEX w
   and the last word is the flag of the asset.
 - `0x080f` (`0x38e2e10`): the four words of `0x3beb980` with isolated positions and the initial margin, which `marginSummary` of
   `clearinghouseState` has as well: signed value, margin, notional, signed raw USD. No account gives four zeros.
+- Mark prices beyond 63 bits: `0x3beb980` takes the price of each record that counts, also of one with size 0, and panics for such a
+  price (`0x448b810`), as it does if price times size leaves 64 bits (`0x448b821`). So `0x080f` stops for each record in such a market.
+  `0x0803` (`0x38df640`) stops only for a cross one, and `0x0813` still answers. No real price comes near.
 
 Gas is 1,000 and 33 for each byte of input and output. It is asked for the input before the state is read, and again with the output.
 
@@ -98,6 +107,16 @@ The unit test `contracts_in_a_block_read_the_state_of_the_l1` applies an L1 bloc
 transactions, the nonces and all 151 slots are those of #115, and so is the gas, which the contract stored. A test in
 `tests/class_transfer.rs` does it with a signed `spotSend`, whose contract reads the balance that the transfer has left.
 
+`0x0801` has no answer while the node has no tokens, as the perp reads have none without a market. A new data directory has neither. The
+code of #115 would say `Invalid token` for an empty list, but its token 0 is USDC (`0x3c49700`), so we take it that the list is never
+empty there. Before, `eth_call` gave that error too (-32003 instead of -32000), and a contract in a block found a failed call.
+
+`check_marks` in `clearinghouse_state.rs` refuses the prices beyond 63 bits. Before, `0x0803` took such a price as 0, and `0x080f` and
+`marginSummary` left out a record that is only a chosen leverage.
+
+The builder has the state of the EVM while it runs. `build_evm_block_with` puts it back before it returns an error, so a caller of
+`build_evm_block_from_pools` keeps its accounts.
+
 The unit test `reads_find_what_orders_have_left` runs the operations of `orders.txt` in blocks of `hl-node`, with the code that `main` has for
 spot orders and builder fees. After each one it asks for every user again: 3,288 replies are those of #115, so the holds, positions
 and totals that these blocks leave are what the reads expect.
@@ -106,8 +125,15 @@ and totals that these blocks leave are what the reads expect.
 ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)): a recorded row or the mark of an unpaid account give 1.
 A new sub-account has a recorded row since [RE-010-i11358-sub-account-ust](../RE-010-i11358-sub-account-ust/README.md). One that this node
 created before, whose ledger file has no such row, gives 1 as well. The answer is 0 only if every row since the first block was recorded and
-nothing in the ledgers names the address. Otherwise there is no answer. The volume of trades names one too: `hl-node` keeps it apart from the
-accounts, and `spot_trades_mut` can give it to a node, but in #115 it is a word of the account (perp +0x50, spot +0x40).
+`NodeEngine::is_mentioned` does not find the address. Otherwise there is no answer. It looks at
+
+- the balances and the volumes of perps and spot, the days of spot volumes, leverages, positions and the margin of orders;
+- the owners of resting orders, trigger orders and TWAPs;
+- stake above 0, validators and their signers, vaults, agents, collected builder fees, accounts of the EVM and system addresses.
+
+Orders and trades come with a recorded row if blocks of `hl-node` made them. But `books_mut`, `spot_trades_mut` and the like can give them to a
+node without one. In #115 a resting order adds the row (`0x23f673a`, `0x23f6aea`, `0x23fcbd2`), and volumes (perp +0x50, spot +0x40), days
+(spot +0x20) and positions are parts of an account.
 
 A node that started from a #115 state file has no balances, stakes or prices in its ledgers. It knows which accounts there are, their orders,
 the post-only period and their classes, but no amount. It used to answer `0x0801`, `0x0803` and `0x0805` from the empty ledgers. Now only
@@ -122,11 +148,11 @@ p=research/work-items/RE-011-i3918-node-state-reads
 python3 -B $p/verify.py | diff -u $p/observations.txt -      # one to four minutes, one core
 CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- node_state_reads refused_evm_block
 CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context --test activation_fee --test class_transfer
-bash $p/controls.sh                                          # 31 builds of hl-node
+bash $p/controls.sh                                          # 42 builds of hl-node
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py` changes one byte of the target in 20 places, and `controls.sh` puts 31 faults into the Rust source, one at a time.
+`verify.py` changes one byte of the target in 21 places, and `controls.sh` puts 42 faults into the Rust source, one at a time.
 `offline.log` has the results.
 
 ## Limitations
@@ -141,9 +167,14 @@ bash $p/controls.sh                                          # 31 builds of hl-n
   After such an action the state differs from that of #115, and so can these reads.
 - `hl-node` does not say whether a vault, an agent, a staker, a validator or an account of the EVM without a recorded row has one.
   It does not know what their creation did to the table, so `0x0810` has no answer for them.
+- `is_mentioned` does not look at the other tables that hold addresses, such as nonces, approvals, referrals, settings, the masters of
+  sub-accounts, the leaders and depositors of vaults, or requests of the bridge. In a block an action fills them. Whoever is charged for it has
+  a recorded row, and for the others #115 adds none. A user that only a caller of `hl-node` has put there gets 0.
 - An answer 1 is wrong if #115 removes rows. No removal is known, but none was ruled out.
 - `hl-node` does not keep the set of disabled precompiles. It takes none as disabled.
-- `0x080f` was compared on 28 accounts with up to four positions, and after orders in one market. A value beyond 64 bits was not tried.
+- `0x080f` was compared on 40 accounts with up to four positions, and after orders in one market.
+- If the sum of values leaves 64 bits, #115 goes on with the largest one. `0x080f` of `hl-node` does so too (one account), but its `0x0803`
+  gives no answer.
 - `orders.txt` has limit orders on pairs against USDC and on one market of the first DEX. The spot orders that `hl-node` refuses, triggers,
   liquidations and funding are not in it. The rigs run the action functions, not signed blocks.
 - A margin table that the DEX does not have stops `0x080a` and the default of `0x0813` with a panic. `hl-node` gives no answer.
@@ -151,3 +182,7 @@ bash $p/controls.sh                                          # 31 builds of hl-n
   transactions are those of queued transfers.
 - The order of the calls at the start and the end of an L1 block is static reading. The chains set the height themselves.
 - The states, contracts and tokens are small and made up.
+
+Next question: does `0x080e` (`0x38e0100`, best bid and ask) give for a perp asset of the first DEX what the book in `Ledgers::books` has
+after the operations of `orders.txt`? Of the nine it is the one whose state every `hl-node` has. `0x0808` and `0x080b` come after it:
+they need the list of spot pairs, which a node has only if it was given `SpotMarketInputs`.

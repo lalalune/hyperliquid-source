@@ -153,6 +153,11 @@ impl Trading {
         self.positions.insert((user, asset.into()), held);
     }
 
+    #[cfg(test)]
+    pub(crate) fn traded(&mut self, user: Address, volume: (u64, u64)) {
+        self.volumes.insert(user, volume);
+    }
+
     /// Volume of `user` in units of 0.01 USD.
     pub fn volume(&self, user: &Address) -> u64 {
         self.volumes.get(user).map_or(0, |volume| volume.0)

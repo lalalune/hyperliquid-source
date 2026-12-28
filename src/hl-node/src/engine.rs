@@ -1281,17 +1281,23 @@ impl NodeEngine {
     }
 
     /// Whether this node knows `address` from something that it can have got without a recorded row: a
-    /// genesis payout, a fee share, stake, the work of a validator, a vault, an agent, or a credit from the EVM.
-    /// A volume of trades is a word of the perp or spot account in #115 (+0x50, +0x40). Here it can be without one.
+    /// genesis payout, a fee share, stake, the work of a validator, a vault, an agent, a credit from the EVM, or
+    /// orders and trades that were given to it. In #115 a resting order adds a row (`0x23f673a`, `0x23f6aea`,
+    /// `0x23fcbd2`), and volumes, positions and days are parts of the perp or spot account. Here they can be without one.
     fn is_mentioned(&self, address: &[u8; 20], evm: &EvmStateAdapter) -> bool {
-        let Ledgers { perps, spot, spot_trades, validators, .. } = &self.ledgers;
+        let Ledgers { perps, spot, spot_trades, books, triggers, twaps, validators, .. } = &self.ledgers;
         let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
         perps.balances.contains_key(address)
             || spot.user_states.contains_key(address)
             || perps.leverages.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
             || perps.reserved_margin(address) != 0
             || perps.trading.as_ref().is_some_and(|trading| trading.volume(address) != 0)
+            || perps.trading.as_ref().is_some_and(|trading| trading.positions_of(address).next().is_some())
             || spot_trades.volumes.contains_key(address)
+            || spot_trades.days.range((*address, 0)..=(*address, u32::MAX)).next().is_some()
+            || !books.open_orders_for_user(address).is_empty()
+            || !triggers.orders_for_user(address).is_empty()
+            || twaps.meta.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
             || self.delegator_wei(address) != [0; 4]
             || self.ledgers.l1_validators.mentions(address)
             || validators.validators.iter().any(signs)
