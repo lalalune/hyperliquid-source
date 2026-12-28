@@ -221,7 +221,13 @@ def _teardown_record(record, index, ops):
         ops.append(("member_call", f"record{index}+0x210", RECORD_CALL))
         ops.append(("free", f"record{index}+0x210", RECORD_ELEM_SIZE))
     for i, sized in enumerate(reversed(count_strings)):
-        _dispose_string(f"record{index}+0x1f0[{i}]", sized, ops)
+        # The walk is reverse (last element first), so the label
+        # must carry the element's own index, not the walk step:
+        # enumerate(reversed(...)) labelled the size of element
+        # [len-1] as [0].
+        _dispose_string(
+            f"record{index}+0x1f0[{len(count_strings) - 1 - i}]",
+            sized, ops)
     ops.append(("clear_count", f"record{index}+0x68"))
     for i, sized in enumerate(strvec):
         _dispose_string(f"record{index}+0x1f8[{i}]", sized, ops)
@@ -288,6 +294,25 @@ def teardown(obj):
             _string("obj.elems_08[%d].string_b" % i, string_b),
             _string("obj.elems_08[%d].string_a" % i, string_a)))
     buf_08 = _buffer("obj.buf_08", members["buf_08"], False)
+    # One buffer dict models one allocation: the same live buffer
+    # filed in two slots (e.g. buf_98 and buf_80) emitted
+    # free_buffer twice for one allocation. Record identity is
+    # already censused above for the same reason; census live
+    # buffer identity across every buffer slot before any op.
+    # A shared null-begin buffer frees nothing and stays legal.
+    seen_buffers = set()
+    buffer_slots = [members[key] for key in (
+        "buf_198", "record_array", "buf_118", "buf_98", "buf_80",
+        "buf_68", "buf_50", "buf_38", "buf_08")]
+    for record in raw_records:
+        buffer_slots.append(record["strvec_buf"])
+        buffer_slots.append(record["buf_50"])
+    for buf in buffer_slots:
+        if type(buf) is dict and buf.get("begin") is True:
+            if id(buf) in seen_buffers:
+                raise ValueError(
+                    "same live buffer filed in two slots")
+            seen_buffers.add(id(buf))
 
     ops = []
     if not _is_null_pointer(ptr_1f0):
