@@ -150,6 +150,13 @@ def format_levels(count, groups, out="", out_len=None):
     """
     if type(out) is not str:
         raise ValueError("out must be an exact str")
+    # The append guard measures out in UTF-8 bytes: a lone
+    # surrogate has no byte spelling and otherwise crashes
+    # raw at the encode below instead of refusing cleanly.
+    try:
+        out.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("out must be UTF-8 encodable") from None
     if out_len is None:
         cur_len = len(out.encode("utf-8"))
     else:
