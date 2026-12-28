@@ -286,7 +286,7 @@ def build(compiled):
     startup = {r['role']: r for r in compiled['startup']['relocations']}
     earlier = [{**startup.get(EARLIER['roles'][r['offset']], {}), **r, 'role': EARLIER['roles'][r['offset']]}
                for r in earlier_rows]
-    source = bytes.fromhex((ROOT / prior['source']['path']).read_text())
+    source = bytes.fromhex((ROOT / prior['source']['path']).read_text(encoding="utf-8"))
     at, size = prior['source'].get('offset', 0), prior['end'] - prior['start']
     require(sha(source[at:at + size]) == prior['source']['body_sha256'], 'Earlier body changed')
     jobs.append(('earlier_startup', EARLIER['start'], source[at:at + size], earlier))
@@ -348,7 +348,7 @@ def register(document):
     registry['windows'] = sorted(kept, key=lambda w: w['id'].startswith('node115-w20-'))
     for name in ('linked.bin', 'records.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 def main():
