@@ -361,6 +361,8 @@ def capacity_after_growth(capacity, minimum=4):
             or not 0 <= capacity <= MASK64 or minimum != 4:
         raise ValueError('invalid growth inputs')
     doubled = (capacity * 2) & MASK64
+    if doubled < capacity:
+        raise ValueError('wrapped capacity is outside the valid model domain')
     return doubled if doubled >= minimum + 1 else minimum
 
 
