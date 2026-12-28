@@ -28,14 +28,14 @@ def build(out):
     PAIR["build"](base)
     deps = base / "release/deps"
     jem = only(deps.glob("libtikv_jemallocator-*.rlib"))
-    inputs = (base / "probe.rs").read_text()
+    inputs = (base / "probe.rs").read_text(encoding="utf-8")
     pairs = re.findall(r"l1::Entry::<(.+)>::or_insert as", inputs)
     require(len(pairs) == 59, "layout carriers")
     source = inputs[:inputs.index("    black_box(l1::Entry")]
     for pair in pairs:
         key = pair.split(",", 1)[0]
         source += f"    black_box(BTreeMap::<{pair}>::remove_entry::<{key}> as *const ());\n"
-    (out / "probe.rs").write_text(source + "}\n")
+    (out / "probe.rs").write_text(source + "}\n", encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Crelocation-model=pic",
                     "-Coverflow-checks=off", "-L", f"dependency={deps}", "--extern",
                     f"tikv_jemallocator={jem}", "--extern", f"owner={base}/libowner.rlib",
@@ -170,7 +170,7 @@ def run(out):
     matches = candidates(defs, frames, body)
     witness_path = HERE / "witnesses.txt"
     witnesses = {int(a, 16): digest for a, digest in
-                 (line.split() for line in witness_path.read_text().splitlines())}
+                 (line.split() for line in witness_path.read_text(encoding="utf-8").splitlines())}
     require(len(matches) == 163 and len(witnesses) == 89 and witnesses.keys() < matches.keys(),
             "witnesses and candidates")
     table, evidence = bindings(image, frames, body, defs, matches, witnesses, drops, links)
@@ -273,7 +273,7 @@ def run(out):
                   records=records, operand_controls=controls)
     for name, data in zip(ARCHIVES, (original, placed, finite), strict=True):
         (out / name).write_bytes(data)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
     for group in ("raw", "masked"):
         group_rows = [q for q in records if bool(q["relocations"]) == (group == "masked")]
         print(group, len(group_rows), "FDEs", sum(q["end"]-q["start"] for q in group_rows),
