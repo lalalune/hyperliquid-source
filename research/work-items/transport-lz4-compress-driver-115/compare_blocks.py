@@ -31,7 +31,7 @@ def qualified_drivers():
         raise ValueError("wrong node 115 artifact")
     fdes = {(row["start"], row["end"]) for row in eh_frame_records(data)[1]}
     vendor = ROOT / "research/work-items/RE-002-node115-vendor-overflow-census"
-    records = json.loads((vendor / "census.json").read_text())["records"]
+    records = json.loads((vendor / "census.json").read_text(encoding="utf-8"))["records"]
     compiled = (vendor / "bodies.bin").read_bytes()
     evidence = {}
     for start in (driver.SMALL, driver.LARGE):
@@ -147,7 +147,7 @@ def main():
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--baseline", action="store_true", help="rebuild the pinned base instead of the current source")
     args = parser.parse_args()
-    recorded = json.loads((HERE / "block-results.json").read_text())
+    recorded = json.loads((HERE / "block-results.json").read_text(encoding="utf-8"))
     if qualified_drivers() != recorded["source_drivers"]:
         raise ValueError("recorded driver evidence changed")
     inputs = list(corpus())
