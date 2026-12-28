@@ -1763,9 +1763,10 @@ class Model:
         self.fixups = 0
 
     def copy(self):
-        other = Model(self.strings)
+        other = Model(dict(self.strings))
         other.ctrl, other.mask, other.growth, other.items = bytearray(self.ctrl), self.mask, self.growth, self.items
         other.slots, other.ctrl_at, other.bump = dict(self.slots), self.ctrl_at, self.bump
+        other.events, other.fixups = list(self.events), self.fixups
         return other
 
     def set_ctrl(self, index, value):
