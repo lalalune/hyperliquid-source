@@ -56,7 +56,9 @@ def _word(name, value):
     # subclass __and__ could spell the word as a different value
     # (e.g. an f3 of 8 reading as the empty descriptor 0).
     if type(value) is not int:
-        raise ValueError("%s is not a u64 word: %r" % (name, value))
+        # Static refusal: %r invoked the rejected word's
+        # __repr__, which could replace this ValueError.
+        raise ValueError("%s is not a u64 word" % name)
     return value & MASK
 
 
