@@ -22,6 +22,8 @@ from verify_packets import parse_manifest, resolved  # noqa: E402
 
 class TestOrderbookVecRetainWave2115(unittest.TestCase):
     def test_manifest_sha256_and_no_runtime_version_drift(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-orderbook-vec-retain-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'comparison.json', 'main.rs', 'placed.bin', 'unlinked.bin', 'verify.py'])
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(rows), 8)
         for expected_digest, rel in rows:
