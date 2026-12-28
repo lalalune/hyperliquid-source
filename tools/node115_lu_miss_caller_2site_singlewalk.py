@@ -1477,10 +1477,19 @@ def main():
 
     # MANIFEST
     man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
+    def _manifest_entry(line):
+        _m = re.fullmatch(r"([0-9a-f]{64}) (?: |\*)(\S(?:.*\S)?)", line)
+        if _m is None or _m.group(2).startswith("*"):
+            return None
+        return _m.group(1), _m.group(2)
+
     ok = True
-    for line in man.strip().splitlines():
-        h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+    for line in man.splitlines():
+        _entry = _manifest_entry(line)
+        if _entry is None:
+            ok = False
+            break
+        h, name = _entry
         if name == "MANIFEST.sha256":
             ok = False
             break
@@ -1489,8 +1498,8 @@ def main():
             break
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST entries 5", len(man.splitlines()) == 5,
+          str(len(man.splitlines())))
 
     print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     if FAILURES:
