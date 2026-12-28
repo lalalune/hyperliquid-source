@@ -4,6 +4,17 @@
 The only reconstructed logic here is a deliberately bounded synthetic wire model;
 this tool neither executes the captured binary nor invokes external programs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -453,11 +464,11 @@ def extract_functions(image):
     _, indexed = unwind_index(image.data)
     _, records = eh_frame_records(image.data, image.sections)
     wanted = {start for _, start, _, _ in FUNCTIONS}
-    by_start = {start: [] for start in wanted}
+    by_start = strict_dict_comp(((start), ([])) for start in (wanted))
     for record in records:
         if record['start'] in wanted:
             by_start[record['start']].append(record)
-    index_rows = {row['start']: row for row in indexed if row['start'] in wanted}
+    index_rows = strict_dict_comp(((row['start']), (row)) for row in (indexed) if (row['start'] in wanted))
     require(len(index_rows) == len(wanted), 'selected FDE missing from unwind index')
     ordered = sorted((start, end) for _, start, end, _ in FUNCTIONS)
     require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])), 'selected FDEs overlap')
@@ -671,8 +682,7 @@ def tsv(rows, columns, hexadecimal=()):
     writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore')
     writer.writeheader()
     for row in rows:
-        writer.writerow({key: hexify(row.get(key)) if key in hexadecimal else row.get(key, '')
-                         for key in columns})
+        writer.writerow(strict_dict_comp(((key), (hexify(row.get(key)) if key in hexadecimal else row.get(key, ''))) for key in (columns)))
     return out.getvalue().encode('utf-8')
 
 
