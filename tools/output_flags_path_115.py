@@ -289,7 +289,34 @@ def _refuse_surrogate_text(value, active=()):
 
 
 def render(result):
-    _refuse_surrogate_text(result)
+    # Exact evidence only: json.dumps would otherwise emit
+    # NaN/Infinity tokens for non-finite floats, respell
+    # non-text keys as text, and turn tuples into arrays.
+    def check(value, active=()):
+        if type(value) is str:
+            _refuse_surrogate_text(value)
+            return
+        if type(value) in (int, bool, type(None)):
+            return
+        if type(value) in (list, dict):
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            active = active + (id(value),)
+            if type(value) is list:
+                for item in value:
+                    check(item, active)
+            else:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError('render requires exact evidence values')
+                    check(key, active)
+                    check(item, active)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    if type(result) is not dict:
+        raise ValueError('render requires exact evidence values')
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
