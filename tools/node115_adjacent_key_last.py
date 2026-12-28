@@ -690,7 +690,7 @@ def verify_packet(packet=PACKET):
     require({p.name for p in packet.iterdir()} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
     require(not packet.is_symlink(), 'Symlink packet rejected')
     seen = set()
-    for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (packet / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         fields = line.split('  ')
         require(len(fields) == 2, 'Malformed manifest row')
         sha, name = fields
@@ -704,7 +704,7 @@ def verify_packet(packet=PACKET):
     expected = outputs(inspect())
     for name, blob in expected.items():
         require((packet / name).read_bytes() == blob, f'Regeneration mismatch: {name}')
-    require((packet / 'MANIFEST.sha256').read_text() == manifest_text(expected), 'Noncanonical manifest')
+    require((packet / 'MANIFEST.sha256').read_text(encoding="utf-8") == manifest_text(expected), 'Noncanonical manifest')
 
 
 def main():
