@@ -150,6 +150,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 
 def _require_fields(*names):
@@ -1071,11 +1072,11 @@ def _engine_calls():
     main_dis = _disasm(data, secs, MAIN_START, MAIN_END)
     cold_dis = _disasm(data, secs, COLD_START, COLD_END)
     legs.append(("cf-validate call 0x5d8e3b0 x1",
-                 main_dis.count("call   5d8e3b0") == 1,
-                 main_dis.count("call   5d8e3b0")))
+                 len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8e3b0(?![0-9a-fA-F])", main_dis)) == 1,
+                 len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8e3b0(?![0-9a-fA-F])", main_dis))))
     legs.append(("db-validate call 0x5e59cd0 x1",
-                 main_dis.count("call   5e59cd0") == 1,
-                 main_dis.count("call   5e59cd0")))
+                 len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5e59cd0(?![0-9a-fA-F])", main_dis)) == 1,
+                 len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5e59cd0(?![0-9a-fA-F])", main_dis))))
     legs.append(("operator delete[] PLT x4 in main",
                  main_dis.count("<_ZdaPv@plt>") == 4,
                  main_dis.count("<_ZdaPv@plt>")))
@@ -1097,14 +1098,14 @@ def _engine_calls():
                  "movzbl (%rbx),%eax" in main_dis and
                  "test   %al,%al" in main_dis, None))
     legs.append(("canary load %fs:0x28 + two checks",
-                 main_dis.count("%fs:0x28") == 2 and
-                 cold_dis.count("%fs:0x28") == 1,
-                 "%d/%d" % (main_dis.count("%fs:0x28"),
-                            cold_dis.count("%fs:0x28"))))
+                 len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", main_dis)) == 2 and
+                 len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", cold_dis)) == 1,
+                 "%d/%d" % (len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", main_dis)),
+                            len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", cold_dis)))))
     legs.append(("pad endbr64 + mov %rax,%rbp + jmp 0x5e59fd4",
                  "5e5a145:\tf3 0f 1e fa" in main_dis and
                  "mov    %rax,%rbp" in main_dis and
-                 "jmp    5e59fd4" in main_dis, None))
+                 (re.search(r"(?<![A-Za-z0-9_])jmp\ \ \ \ 5e59fd4(?![0-9a-fA-F])", main_dis) is not None), None))
     return legs
 
 
