@@ -62,7 +62,7 @@ for line in """446dd1b je 0x4470e28
     assert actual == expected,(address,actual)
     print(address,actual)
 
-rows = [line.split('\t') for line in (p/'cases.tsv').read_text().splitlines()]
+rows = [line.split('\t') for line in (p/'cases.tsv').read_text(encoding="utf-8").splitlines()]
 rust = ['rustc','+1.95.0','--edition=2021']
 with tempfile.TemporaryDirectory(dir='work') as tmp:
     t = Path(tmp)
@@ -72,10 +72,10 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
               f'clearinghouse={t}/debug/libclearinghouse.rlib','-o',t/'integration'],check=True)
     output = run([t/'integration'],check=True,text=True,capture_output=True).stdout
     print(next(line for line in output.splitlines() if line.startswith('test integration::')))
-    (t/'main.rs').write_text((p/'main.rs').read_text())
-    source = (p/'adl.rs').read_text()
+    (t/'main.rs').write_text((p/'main.rs').read_text(encoding="utf-8"), encoding="utf-8")
+    source = (p/'adl.rs').read_text(encoding="utf-8")
     def compare(code, control=None):
-        (t/'adl.rs').write_text(code)
+        (t/'adl.rs').write_text(code, encoding="utf-8")
         run(rust+[t/'main.rs','-o',t/'model'],check=True)
         lines = run([t/'model'],input=''.join(x+'\n' for _,x,_ in rows),
                     text=True,capture_output=True,check=True).stdout.splitlines()
