@@ -16,12 +16,12 @@ SPEC.loader.exec_module(v)
 with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as home:
     src = Path(tmp) / "harness"
     shutil.copytree(PACKET / "harness", src)
-    toml = (src / "Cargo.toml").read_text().replace("../../../../src", str(v.ROOT / "src"))
-    (src / "Cargo.toml").write_text(toml)
-    main = (src / "src/main.rs").read_text().splitlines(keepends=True)
+    toml = (src / "Cargo.toml").read_text(encoding="utf-8").replace("../../../../src", str(v.ROOT / "src"))
+    (src / "Cargo.toml").write_text(toml, encoding="utf-8")
+    main = (src / "src/main.rs").read_text(encoding="utf-8").splitlines(keepends=True)
     kept = [line for line in main if "for_each(drop)" not in line]
     assert len(main) - len(kept) == 1
-    (src / "src/main.rs").write_text("".join(kept))
+    (src / "src/main.rs").write_text("".join(kept), encoding="utf-8")
     out = Path(tmp) / "target"
     env = dict(os.environ, CARGO_HOME=home, CARGO_TARGET_DIR=str(out), RUSTFLAGS="-C save-temps")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], env=env, cwd=src,
