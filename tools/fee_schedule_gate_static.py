@@ -22,6 +22,34 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -178,7 +206,7 @@ def parse_loop(data, start, head):
 
 def loop_passes(desc, values):
     """Independent interpretation of a decoded certificate (not a CPU model)."""
-    cc, threshold = desc['exit_when_remaining'].split()
+    cc, threshold = _split_strict(desc['exit_when_remaining'])
     threshold = int(threshold)
     remaining, i = len(values), 0
     while True:
@@ -226,8 +254,8 @@ def parse_helper(data):
 
 def helper_any(desc, size, values):
     """Independent interpretation of the decoded helper certificate."""
-    exit_cc = desc['exit_if'].split()[1]
-    cont_cc = desc['continue_if'].split()[1]
+    exit_cc = _split_strict(desc['exit_if'])[1]
+    cont_cc = _split_strict(desc['continue_if'])[1]
     remaining, i = len(values), 0
     if size < 2:
         if remaining == 0:
@@ -302,8 +330,8 @@ def parse_pairs_and_ranges(data):
 
 def pair_passes(desc, pairs):
     prev_a = prev_b = 0.0
-    fa = desc['first_component_fail_if'].split()[1]
-    sb = desc['second_component_continue_if'].split()[1]
+    fa = _split_strict(desc['first_component_fail_if'])[1]
+    sb = _split_strict(desc['second_component_continue_if'])[1]
     for a, b in pairs:
         cf, zf = flags('f64', a, prev_a)
         if taken(fa, cf, zf):
@@ -321,10 +349,10 @@ def pair_passes(desc, pairs):
 
 def range_passes(desc, value):
     cf, zf = flags('f64', 0.0, value)
-    if taken(desc['lower_fail_if'].split()[1], cf, zf):
+    if taken(_split_strict(desc['lower_fail_if'])[1], cf, zf):
         return False
     cf, zf = flags('f64', value, desc['upper'])
-    return not taken(desc['upper_fail_if'].split()[1], cf, zf)
+    return not taken(_split_strict(desc['upper_fail_if'])[1], cf, zf)
 
 
 def certificate(data):
@@ -555,7 +583,7 @@ def generate(binary, output):
             'rsp_0x100_0x10f_stores': sorted(hex(a) for a in x100_w),
             'failure_path_rbx_writes_before_return_copy': sorted(hex(a) for a in rbx_w if WINDOWS['failure'][0] <= a < 0x36a2bfe or ONCE[0] <= a < ONCE[1]),
             'failure_path_branch_targets_forward_in_window': forward_only(text, RANGE_FAIL, 0x36a2bfe),
-            'failure_entry_once_branch': [text[0x36a2ade].split()[0], text[ONCE[1]-5].split()[0]+' '+text[ONCE[1]-5].split()[1]],
+            'failure_entry_once_branch': [_split_strict(text[0x36a2ade])[0], _split_strict(text[ONCE[1]-5])[0]+' '+_split_strict(text[ONCE[1]-5])[1]],
             'indirect_jumps_reachable_from_rdi_copy_before_spill': sorted(hex(a) for a in indirect if a in reach_until(succ, succ[0x36a1c31][0], 0x36a1def)),
             'indirect_jumps_reachable_from_reload_before_pair_load': sorted(hex(a) for a in indirect if a in reach_until(succ, succ[0x36a20ad][0], 0x36a2847)),
             'scope': 'direct-edge GNU decode only; indirect jumps are listed, not followed; memory aliasing through non-RSP pointers is not excluded'}
