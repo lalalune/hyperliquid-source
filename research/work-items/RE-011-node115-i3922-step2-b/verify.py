@@ -288,7 +288,7 @@ def controls(node, f, table):
 def test_outputs(node, out, h):
     rows = run(node)
     (h / 'src/input.txt').write_text(''.join(
-        f"{r['rows']},{r['native']},{r['tracking']}\n" for r in rows))
+        f"{r['rows']},{r['native']},{r['tracking']}\n" for r in rows), encoding="utf-8")
     stdout = compile_probe(out, h, test=True)
     senders = stdout.split('SENDERS\n')[1].split('END')[0].splitlines()
     for actual, r in zip(senders, rows, strict=True):
@@ -302,11 +302,11 @@ def other_order(node, out, h):
     # Same function with a different way to construct a non-native address.
     src = h / 'src/main.rs'
     key = 'address::erc20_system_address(index as u64)'
-    assert src.read_text().count(key) == 1
-    src.write_text(src.read_text().replace('mod address;', '').replace(key, '''let mut result = [0; 20];
+    assert src.read_text(encoding="utf-8").count(key) == 1
+    src.write_text(src.read_text(encoding="utf-8").replace('mod address;', '').replace(key, '''let mut result = [0; 20];
                     result[0] = 0x20;
                     result[12..].copy_from_slice(&(index as u64).to_be_bytes());
-                    result'''))
+                    result'''), encoding="utf-8")
     compile_probe(out, h)
     objs, sym, f, digest = extract(out)
     target = node.func(VA, 0)[0]
