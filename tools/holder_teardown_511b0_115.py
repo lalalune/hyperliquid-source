@@ -224,6 +224,15 @@ def teardown_holder(holder):
     if tail is not None and tail != 0:
         events.append(("call", TAIL_DTOR, tail))
         events.append(("delete", tail, 0x10))
+    for record, _notify, _pop, _heap, _ptrs, _ptr_count in records:
+        record["heap_items"] = []
+        record["ptrs_inline"] = []
+        record["ptrs_heap"] = []
+    holder["records"] = []
+    holder["phase2_inline"] = []
+    holder["phase2_heap"] = []
+    holder["phase3_inline"] = []
+    holder["phase3_heap"] = []
     return events
 
 
