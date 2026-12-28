@@ -28,8 +28,8 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         target = ledger['unwind'].load_target()
         records = list(ledger['additional_records'](target))
         self.assertEqual(len(records), len({row[0] for row in records}))
-        self.assertEqual(len(records), 25)
-        self.assertEqual(sum(end - start for start, end, _, _ in records), 59660)
+        self.assertEqual(len(records), 37)
+        self.assertEqual(sum(end - start for start, end, _, _ in records), 69224)
         with (PACKET / 'ledger.tsv').open() as fh:
             current = {int(r['start'], 16): r for r in csv.DictReader(fh, delimiter='\t')}
         for start, end, verdict, source in records:
@@ -74,16 +74,47 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'pending exception data'):
             check(target, row, dict(obj, lsda='00'))
 
+    def test_wave_frames(self):
+        ledger = runpy.run_path(str(PACKET / 'ledger.py'))
+        target = ledger['unwind'].load_target()
+        frames = json.loads((PACKET / 'wave_frames.json').read_text())
+        check = ledger['wave_records']
+        results = list(check(target, frames))
+        self.assertEqual(len(results), 12)
+        self.assertEqual({start for start, _, result, _ in results if result == 'padding'},
+                         {0x2484830, 0x3c122f0, 0x469dfb0, 0x54cc950})
+        key = '0x54cc950'
+        for field in ('cie', 'lsda', 'cfa'):
+            altered = dict(frames[key], **{field: '01' + frames[key][field][2:]})
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'wave .* drift'):
+                list(check(target, {**frames, key: altered}))
+        with self.assertRaisesRegex(ValueError, 'unexpected wave frame'):
+            list(check(target, dict(frames, extra=frames[key])))
+        for copy in ('0x2484830', '0x59daa80', '0x59daf10', '0x3c122f0'):
+            altered = dict(frames[copy], personality=None)
+            with self.subTest(copy=copy), self.assertRaisesRegex(ValueError, 'wave frame drift'):
+                list(check(target, {**frames, copy: altered}))
+        for field, value in [('range', 236), ('types', [1]), ('lsda', '00')]:
+            fold = dict(frames['0x3bee3a0'], **{field: value})
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'wave frame drift'):
+                list(check(target, {**frames, '0x3bee3a0': fold}))
+        extra = dict(frames[key], cfa=frames[key]['cfa'] + '00000000')
+        with self.assertRaisesRegex(ValueError, 'wave frame drift'):
+            list(check(target, {**frames, key: extra}))
+        del frames[key]
+        with self.assertRaisesRegex(ValueError, 'missing or duplicate wave frame'):
+            list(check(target, frames))
+
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
         self.assertEqual((s['windows'], s['bytes']), (838, 845203))
-        self.assertEqual(s['by_status'], {'equal': [760, 752673], 'open': [28, 45995], 'padding': [50, 46535]})
-        self.assertEqual(s['open_by_reason'], {'no-record': [28, 45995]})
+        self.assertEqual(s['by_status'], {'equal': [768, 758645], 'open': [16, 36431], 'padding': [54, 50127]})
+        self.assertEqual(s['open_by_reason'], {'no-record': [16, 36431]})
 
     def test_padding_is_compiled_side(self):
         out = subprocess.run([sys.executable, str(PACKET / 'padding.py')], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('padding windows 50 bytes 46535 node-padded 0 compiled-padded 50', out.stdout)
+        self.assertIn('padding windows 54 bytes 50127 node-padded 0 compiled-padded 54', out.stdout)
 
     def test_router_counterexamples_and_new_measurements(self):
         with (PACKET / 'ledger.tsv').open() as fh:

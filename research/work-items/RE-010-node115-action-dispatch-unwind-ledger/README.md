@@ -14,13 +14,13 @@ order iterator at 0x27881a0 now belongs to Foundation. Staking owns the
 
 | Verdict | Windows | Text bytes |
 | --- | ---: | ---: |
-| Equal | 760 | 752,673 |
-| Compiled-side padding | 50 | 46,535 |
-| No record | 28 | 45,995 |
+| Equal | 768 | 758,645 |
+| Compiled-side padding | 54 | 50,127 |
+| No record | 16 | 36,431 |
 
 On this same 838-window set, the prior derivation left 53 windows without
-records. The additional comparisons resolve 25 covering 59,660 text bytes.
-Twenty are equal and five have extra alignment bytes on the compiler side.
+records. The additional comparisons resolve 37 covering 69,224 text bytes.
+Twenty-eight are equal and nine have extra alignment bytes on the compiler side.
 These are code extents associated with the records, not new code matches.
 
 The [new check](ledger.py) reads saved objects from the AD23 packets and
@@ -30,7 +30,24 @@ code byte outside the reported relocation fields. It compares the compiler
 frame to the node directly, including the CIE, CFA, personality, exception
 table and types. The pending check has no exception table. Its saved CFI
 omits the zero augmentation length byte, which is checked separately.
-No linker placement, new compilation or acceptance gate is claimed.
+
+Twelve records come from recompiling the two early waves, the L1Map fold,
+three governance handlers and one rate vote with
+Rust 1.95.0 for x86_64-unknown-linux-gnu. The extractor checks the symbol,
+raw body and relocation offsets, kinds and addends against each original
+packet before saving the six compiler frame fields. The ThinLTO harnesses
+use the repository allocator ABI and stop before linking. Governance
+uses four codegen units for 0x2484830 and two for the other copies.
+A four-unit build at 0x59daa80 has the right length but differs on 558
+fixed bytes and fails the body check. To reproduce from
+this directory with the target installed, run
+
+```sh
+python3 -B wave_frames.py | cmp wave_frames.json -
+```
+
+The offline ledger reads the saved frames without invoking Rust.
+These comparisons establish neither linker placement nor full acceptance.
 
 [Refresh log](refresh.log) records the result. The existing offline log
 and the measurements below describe earlier snapshots.

@@ -168,7 +168,62 @@ def other_pairs():
         yield packet.name, dict(row, compiled_frame=fn['frame']), blob
 
 
+def wave_inputs():
+    """Normalize the original packets without extending their code masks."""
+    for wave in (1, 2):
+        packet = ITEMS / f'RE-010-i3924-action-dispatch-wave{wave}'
+        doc = json.loads((packet / 'records.json').read_bytes())
+        unwind.require(doc['target_sha256'] == unwind.SHA256, 'wave target digest')
+        blob = (packet / 'bodies.bin').read_bytes()
+        for row in doc['records']:
+            yield packet.name, row, blob
+
+    packet = ITEMS / 'RE-010-node115-l1map-fold-entry-3bee3a0'
+    doc = json.loads((packet / 'evidence.json').read_bytes())
+    native, compiled = doc['target'], doc['compiled']
+    unwind.require(native['sha256'] == unwind.SHA256, 'fold target digest')
+    start, end = num(native['va_start']), num(native['va_end'])
+    blob = (packet / 'body.bin').read_bytes()
+    unwind.require((start, end) == (0x3bee3a0, 0x3bee48d) and len(blob) == compiled['bytes'], 'fold extent')
+    row = dict(start=start, end=end, source_offset=0, target_body_sha256=native['body_sha256'],
+               source_body_sha256=compiled['body_sha256'], relocations=compiled['relocations'])
+    yield packet.name, row, blob
+
+    for name, addresses in [('RE-010-node115-gov-propose-handlers', (0x2484830, 0x59daa80, 0x59daf10)),
+                            ('RE-001-node115-l1map-rate-payload', (0x3c122f0,))]:
+        packet = ITEMS / name
+        doc = json.loads((packet / 'records.json').read_bytes())
+        unwind.require(doc['target_sha256'] == unwind.SHA256, 'ThinLTO target digest')
+        blob = (packet / 'bodies.bin').read_bytes()
+        for start in addresses:
+            model, = (m for m in doc['models'] if num(m['address']) == start)
+            row = dict(start=start, end=start + model['bytes'], source_offset=model['source_offset'],
+                       source_body_sha256=model['body_sha256'], target_body_sha256=model['target_body_sha256'],
+                       relocations=model['fields'])
+            yield name, row, blob
+
+
+def wave_records(target, frames):
+    seen = set()
+    for name, row, blob in wave_inputs():
+        start, end, pos = row['start'], row['end'], row['source_offset']
+        key = hex(start)
+        unwind.require(key in frames and key not in seen, 'missing or duplicate wave frame')
+        seen.add(key)
+        unwind.require(0 <= pos <= pos + end - start <= len(blob), 'wave slice')
+        actual = bind(target, row, blob[pos:pos + end - start])
+        compiled = decoded_frame(frames[key])
+        diff = unwind.differences(compiled, actual)
+        if diff:
+            # Only the compiler-side end-of-object alignment may differ.
+            unwind.require(diff == ['cfa'] and compiled['cfa'] == actual['cfa'] + bytes(4)
+                           and unwind.trimmed(compiled['cfa']) == actual['cfa'], 'wave frame drift')
+        yield start, end, 'padding' if diff else 'equal', name
+    unwind.require(seen == frames.keys(), 'unexpected wave frame')
+
+
 def additional_records(target):
+    yield from wave_records(target, json.loads((PACKET / 'wave_frames.json').read_bytes()))
     for family, addresses in AD23.items():
         packet = ITEMS / ('RE-010-i3924-ad23-' + family)
         doc = json.loads((packet / 'records.json').read_bytes())
