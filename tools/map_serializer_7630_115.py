@@ -90,7 +90,17 @@ def emit_entry(prefix, name, value, delimiter):
     # only the value itself is checked on that arm.
     if _text(value, "value") == "":
         return ""
-    return (_text(prefix, "prefix") + _text(name, "name") + "="
+    name = _text(name, "name")
+    # The emission is name=value text the options parser splits
+    # on ';' and the first '=' and trims: a delimiter, brace or
+    # padding spelling in name/value would be read back as
+    # different entries, so it has no faithful emission.
+    if (not name or name != name.strip()
+            or any(c in name for c in "=;{}")
+            or value != value.strip()
+            or any(c in value for c in ";{}")):
+        raise ValueError("name/value cannot round-trip as name=value text")
+    return (_text(prefix, "prefix") + name + "="
             + value + _text(delimiter, "delimiter"))
 
 
