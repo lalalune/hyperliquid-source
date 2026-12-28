@@ -7,6 +7,17 @@ programs. All addresses are linked ELF virtual addresses before load bias.
 
 from __future__ import annotations
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import csv
 import hashlib
@@ -595,7 +606,7 @@ def new_bucket_count(required):
     if required >> 61:
         raise OverflowError("the selected multiplication guard rejects this request")
     quotient = (required * 8) // 7
-    return 1 << (quotient - 1).bit_length()
+    return 1 << strict_bit_length((quotient - 1))
 
 
 def mark_rehash_control(value):
