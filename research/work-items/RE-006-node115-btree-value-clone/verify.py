@@ -11,7 +11,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(PACKET)]
 import byte_progress, elf_index, fde_extents
 from objects import objects
 
-CFG = json.loads((PACKET / "targets.json").read_text())
+CFG = json.loads((PACKET / "targets.json").read_text(encoding="utf-8"))
 REL = PACKET.relative_to(ROOT).as_posix()
 
 
@@ -37,7 +37,7 @@ class Target:
 
 
 def build():
-    if "registry+" in (PACKET / "harness/Cargo.lock").read_text():
+    if "registry+" in (PACKET / "harness/Cargo.lock").read_text(encoding="utf-8"):
         raise SystemExit("registry dependency in Cargo.lock")
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, CARGO_TARGET_DIR=tmp, RUSTFLAGS="-C save-temps")
@@ -155,7 +155,7 @@ def generate(t):
     docs = {"records": {"target_sha256": CFG["target_sha256"], "records": recs},
             "windows": {"target": {"sha256": CFG["target_sha256"]}, "windows": windows}}
     for name, doc in docs.items():
-        (PACKET / f"{name}.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / f"{name}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def verify(t, doc, blob):
@@ -212,7 +212,7 @@ def main():
     t = Target()
     if a.generate:
         generate(t)
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob = (PACKET / "bodies.bin").read_bytes()
     n, total, raw = verify(t, doc, blob)
     lits, same = (sum(r[k] for r in doc["records"]) for k in ("literals", "callees_equal"))
