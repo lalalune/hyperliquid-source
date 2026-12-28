@@ -132,6 +132,10 @@ def run(rows, x):
         op, nxt = r['op'], i + 1
         if op == 'mov':
             if r['src'] == 'imm':
+                # Registers are qwords: an immediate outside 0..MASK is not a
+                # decoded instruction operand and must not enter the register file.
+                if type(r['immediate']) is not int or not 0 <= r['immediate'] <= MASK:
+                    raise ValueError('immediate outside qword width')
                 val[r['dst']], tag[r['dst']] = r['immediate'], None
             else:
                 val[r['dst']], tag[r['dst']] = val[r['src']], tag[r['src']]
