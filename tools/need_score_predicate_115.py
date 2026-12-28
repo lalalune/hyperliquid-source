@@ -95,8 +95,10 @@ def need_sum(first, second, base):
 def _field(obj, key):
     try:
         return obj[key]
-    except KeyError as exc:
-        raise ValueError("missing object field: %s" % exc.args[0])
+    except KeyError:
+        # A dict subclass can raise KeyError with no args; rendering
+        # exc.args[0] then crashed raw with IndexError instead of refusing.
+        raise ValueError("missing object field")
 
 
 def level_gate(obj):
@@ -121,7 +123,7 @@ def predicate(obj):
     try:
         needs = obj["needs"]
     except KeyError as exc:
-        raise ValueError("missing object field: %s" % exc.args[0])
+        raise ValueError("missing object field")
     # needs is the five need ranges in instruction order: a dict
     # would iterate its keys, a str/bytes its characters/byte
     # values, none of which are ranges.
@@ -151,7 +153,7 @@ def predicate(obj):
         try:
             bound = level_gate(obj)
         except KeyError as exc:
-            raise ValueError("missing object field: %s" % exc.args[0])
+            raise ValueError("missing object field")
         if bound < _s32(index & MASK32):
             return 0
         # The signed branch at 0x5dbd794 returns to the base load
@@ -159,7 +161,7 @@ def predicate(obj):
         try:
             scores = obj["scores"]
         except KeyError as exc:
-            raise ValueError("missing object field: %s" % exc.args[0])
+            raise ValueError("missing object field")
         # scores is the double array at [obj+0xf38]: bytes would
         # be scanned as byte values (b"\x01" meets the 1.0
         # threshold), a dict by integer key and a str by
