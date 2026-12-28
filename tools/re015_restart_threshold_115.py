@@ -6,6 +6,17 @@ This is a bounded static collector, not an x86 decoder. Selected instruction
 windows are fixed contracts; branch displacements, relocations, FDEs and LSDA
 call sites are decoded directly from the authenticated ELF bytes.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -206,7 +217,7 @@ def va_bytes(data, secs, va, size, *, executable=False):
 
 def find_fdes(data, secs, index):
     _, fdes = eh_frame_records(data, secs)
-    wanted = {spec[1]: spec for spec in FDE_SPECS}
+    wanted = strict_dict_comp(((spec[1]), (spec)) for spec in (FDE_SPECS))
     matches = {}
     for fde in fdes:
         start = fde['start']
@@ -214,7 +225,7 @@ def find_fdes(data, secs, index):
             if start in matches:
                 raise ValueError('duplicate selected FDE start')
             matches[start] = fde
-    by_start = {row['start']: row for row in index}
+    by_start = strict_dict_comp(((row['start']), (row)) for row in (index))
     if len(matches) != len(wanted):
         raise ValueError('selected FDE absent')
     out = []
@@ -239,7 +250,7 @@ def find_relocations(data, secs, specs=RELOCATIONS):
     if len(rela) != 1 or rela[0]['size'] % 24:
         raise ValueError('unsupported RELA section')
     section = rela[0]
-    requested = {slot: (role, expected) for role, slot, expected in specs}
+    requested = strict_dict_comp(((slot), ((role, expected))) for role, slot, expected in (specs))
     if len(requested) != len(specs):
         raise ValueError('duplicate requested relocation')
     found = {}
