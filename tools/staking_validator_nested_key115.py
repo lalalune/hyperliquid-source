@@ -395,6 +395,13 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 2 and window[pos + 1] == 0x52):
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vrsqrtss", ("x", reg), rm, w=16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1224,6 +1231,17 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vrsqrtss":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            src1 = self.xmm[row.cc]
+            src2 = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+            value = struct.unpack("<f", struct.pack("<I", src2 & 0xFFFFFFFF))[0]
+            result = src1 & ~0xFFFFFFFF
+            result |= struct.unpack("<I", struct.pack("<f", 1.0 / math.sqrt(value)))[0]
+            self.xmm[row.a[1]] = result
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
