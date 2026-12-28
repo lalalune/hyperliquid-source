@@ -10,6 +10,38 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-017-node115-replay-timer-delay-pointer'
@@ -222,7 +254,7 @@ def main():
                 'objdump', '-d', '-M', 'intel', f'--start-address={start:#x}',
                 f'--stop-address={end:#x}', str(TARGET.relative_to(ROOT))], cwd=ROOT)
             (PACKET / f'{name}.asm').write_bytes(
-                b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n')
+                b'\n'.join(line.rstrip() for line in _splitlines_strict(raw)) + b'\n')
     elif (PACKET / 'records.json').read_text(encoding='utf-8') != rendered:
         raise ValueError('retained records differ from authenticated target')
     print(json.dumps({'target_sha256': SHA, 'windows': len(FDE_SPECS),
