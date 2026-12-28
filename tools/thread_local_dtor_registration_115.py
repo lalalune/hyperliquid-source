@@ -283,14 +283,23 @@ class DtorRegistry:
                 raise ValueError("entry must be a (t, dtor) pair")
         _exact(_field(self, "capacity", "registry"), "capacity")
         calls = []
+        first_error = None
         while entries:
             t, dtor = entries.pop()
             calls.append((dtor, t))
-            dtor(t)
+            try:
+                dtor(t)
+            except BaseException as error:
+                # One failing dtor must not skip the remaining
+                # destructors or the array free/reset below;
+                # keep draining and re-raise the first failure.
+                if first_error is None:
+                    first_error = error
             # 0x5ca545c re-checks the guard before the next pass.
             guard = _signed(_field(self, "guard", "registry"), "guard")
-            if guard != 0:
-                raise RunnerPanic(f"guard is {guard} after a dtor call")
+            if guard != 0 and first_error is None:
+                first_error = RunnerPanic(
+                    f"guard is {guard} after a dtor call")
         # 0x5ca5477: free only a non-zero capacity. A dtor may have
         # registered (and grown the array), so read it after the drain.
         if _exact(_field(self, "capacity", "registry"), "capacity") != 0:
@@ -299,6 +308,8 @@ class DtorRegistry:
         self.vec_ptr = DANGLING_PTR
         # The guard is -1 here (0x5ca5410); 0x5ca54c9 stores -1 + 1.
         self.guard = 0
+        if first_error is not None:
+            raise first_error
         return calls
 
 
