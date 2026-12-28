@@ -379,6 +379,70 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x52 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x63:
+        # AVX512VBMI2 VPCOMPRESSB
+        # (EVEX.128.66.0F38 63 /r),
+        # the unmasked register-
+        # dest form only (pp=66,
+        # m-mmmm=0F38, EVEX.W=0,
+        # EVEX.vvvv=1111 reserved,
+        # EVEX.U=1): source xmm is
+        # ModRM reg (EVEX.R inverted;
+        # EVEX.R' must be 1 so it
+        # stays in xmm0-15, the
+        # registers modelled here)
+        # and dest xmm is ModRM r/m
+        # with mod=3 (EVEX.B inverted;
+        # EVEX.X must be 1 so dest
+        # stays in xmm0-15).  With
+        # aaa=0 (no writemask) the
+        # compress mask is implicitly
+        # all ones, so all 16 source
+        # bytes are compressed into
+        # the 16 dest bytes in order
+        # (a full copy; verified
+        # natively).  Only this form
+        # is accepted: a memory dest
+        # (native-valid but
+        # unmodelled here, rejected
+        # explicitly below), a
+        # writemask (aaa != 0, with or
+        # without z; no mask registers
+        # modelled), L'L != 00 (ymm/
+        # zmm forms), EVEX.R' = 0
+        # (source xmm16-31), EVEX.X
+        # = 0 (dest xmm16-31), z with
+        # aaa=0, EVEX.b, EVEX.W = 1
+        # (that is VPCOMPRESSW, a
+        # different instruction),
+        # EVEX.vvvv != 1111, EVEX.U =
+        # 0, EVEX.V' = 0, pp other
+        # than 66, m-mmmm other than
+        # 0F38 (m-mmmm=0F with opcode
+        # 63 is VPACKSSWB, a
+        # different instruction),
+        # another opcode (62 is
+        # VPEXPANDB and 8B is
+        # VPCOMPRESSD, different
+        # instructions), and a legacy
+        # prefix or REX before the
+        # EVEX prefix are all
+        # rejected (native #UD for
+        # vvvv != 1111, U=0, V'=0,
+        # pp=F3/F2/none, m-mmmm=0F3A,
+        # EVEX.b, z with aaa=0,
+        # L'L=11, the reserved EVEX
+        # P1 bits and a legacy prefix
+        # or REX).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpcompressb memory dest at %#x" % va)
+        return finish("vpcompressb", ("x", rm | vex_b), ("x", reg | vex_r), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1527,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcompressb":
+            # AVX512VBMI2 VPCOMPRESSB
+            # (EVEX.128.66.0F38 63 /r),
+            # unmasked, register dest:
+            # with aaa=0 the compress
+            # mask is implicitly all
+            # ones, so dest xmm row.a
+            # gets all 16 bytes of
+            # source xmm row.b packed
+            # in order, i.e. a full
+            # 16-byte copy (native-
+            # verified: source bytes
+            # 01..10 land in dest bytes
+            # 0..15 unchanged, and the
+            # masked k1=0xAAAA form
+            # packs the odd source
+            # bytes into the low 8 dest
+            # bytes).  The source is
+            # read before dest is
+            # written, so dest may
+            # alias the source.  The
+            # memory-dest form executes
+            # natively but is
+            # unmodelled and rejected at
+            # decode, as are aaa != 0,
+            # L'L=01/10 and the
+            # xmm16-31 forms; vvvv !=
+            # 1111, U=0, V'=0, EVEX.b, z
+            # with aaa=0, L'L=11,
+            # pp=F3/F2/none, m-mmmm=0F3A
+            # and a legacy prefix or REX
+            # are native #UD, and W=1 /
+            # m-mmmm=0F / opcodes 62/8B
+            # are different instructions
+            # (vpcompressw, vpacksswb,
+            # vpexpandb, vpcompressd).
+            self.xmm[row.a[1]] = self.xmm[row.b[1]]
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
