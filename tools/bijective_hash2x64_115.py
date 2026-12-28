@@ -146,6 +146,12 @@ def file_offset(secs, va, size):
     for sec in secs.values():
         if type(sec) is not dict or any(type(sec.get(k)) is not int or sec[k] < 0 for k in ('address', 'size', 'offset', 'type')):
             raise ValueError('file offset requires exact section address/size/offset/type')
+        # flags decides SHF_ALLOC below, so it needs the same exact
+        # gate: an unvalidated spelling died raw on ``&`` (str/float/
+        # None), a bool silently read as non-alloc (True & 2 == 0),
+        # and a negative value such as -2 passed the alloc test.
+        if 'flags' in sec and (type(sec['flags']) is not int or sec['flags'] < 0):
+            raise ValueError('file offset requires exact section flags')
     for sec in secs.values():
         if not (sec.get('flags', 2) & 2):
             continue
