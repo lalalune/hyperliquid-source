@@ -202,8 +202,8 @@ def timestamp_guard(factory, obj, describe, name, events):
             obj = _field(factory, "field_0x740", "factory")
             events.append("resolve: default getter *(factory+0x740)")
         elif callable(slot):
-            obj = slot(factory)
             events.append("resolve: vtable slot 0x3e8 called")
+            obj = slot(factory)
         else:
             # A non-default slot that is not callable (a stray
             # address int, a string) is not a vtable entry the
@@ -212,8 +212,10 @@ def timestamp_guard(factory, obj, describe, name, events):
                              "getter nor callable")
         if _is_null_pointer(obj, "resolved obj"):
             raise ValueError("resolve returned null object")
-    target = describe(obj)
+    # Record each call before it runs: appended afterwards, a
+    # raising describe/name vanished from the trace entirely.
     events.append("describe called (vtable slot 0x28)")
+    target = describe(obj)
     if _is_null_pointer(target, "describe result"):
         raise ValueError("describe returned null")
     if type(target) is not dict:
@@ -225,8 +227,8 @@ def timestamp_guard(factory, obj, describe, name, events):
     if not callable(name):
         raise ValueError("name is not callable")
     events.append("gate: +0x28 non-null, building message")
-    family = name(obj)
     events.append("name called (vtable slot 0x10)")
+    family = name(obj)
     # The name slot returns a {ptr, len} text view: a bytes/int
     # return otherwise crashes the message join with TypeError
     # after the name event, instead of refusing cleanly.
