@@ -22,6 +22,31 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -509,7 +534,7 @@ def show_op(o):
     if o[0] == 'x':
         return f'xmm{o[1]}'
     if o[0] in ('i', 't'):
-        return hex(o[1]) if o[1] >= 0 else f'-{-o[1]:#x}'
+        return _hex_strict(o[1]) if o[1] >= 0 else f'-{-o[1]:#x}'
     _, base, index, scale, disp, _, bits = o
     terms = []
     if base is not None:
@@ -1429,7 +1454,7 @@ def decode_location(img, va):
     path = img.relative(va)
     size = img.u64(va + 8)
     line, col = struct.unpack('<II', img.read(va + 16, 8))
-    return {'va': hex(va), 'path': path_tail(img.read(path, size)), 'line': line, 'column': col}
+    return {'va': _hex_strict(va), 'path': path_tail(img.read(path, size)), 'line': line, 'column': col}
 
 
 def callers(img, fdes, target):
@@ -1862,23 +1887,23 @@ def analyse(data, patches=None, vectors=all_vectors, controls=True):
         'component': 'fees', 'binary': GROUND, 'sha256': digest, 'coordinates': 'virtual addresses (ELF VA)',
         'question': 'fee credit distribution 0x3c1ae50, credit 0x3c1a250, extra credit 0x3c1a3f0',
         'fde_table_entries': fdes.count,
-        'subjects': {hex(f): {'start': hex(fdes.range_of(f)['start']), 'end': hex(fdes.range_of(f)['end']),
+        'subjects': {_hex_strict(f): {'start': _hex_strict(fdes.range_of(f)['start']), 'end': _hex_strict(fdes.range_of(f)['end']),
                               'size': fdes.range_of(f)['end'] - fdes.range_of(f)['start'],
-                              'direct_callers': [hex(x) for x in callers(img, fdes, f)],
+                              'direct_callers': [_hex_strict(x) for x in callers(img, fdes, f)],
                               'slot_callers': []} for f in SUBJECTS},
-        'helpers_stubbed': {hex(v): n for n, v in (('hash', S_HASH), ('find', S_FIND), ('entry', S_ENTRY),
+        'helpers_stubbed': {_hex_strict(v): n for n, v in (('hash', S_HASH), ('find', S_FIND), ('entry', S_ENTRY),
                                                   ('entry_keyed', S_ENTRY_KEYED), ('inner', S_INNER),
                                                   ('cell', S_CELL), ('sub', S_SUB), ('subrow', S_SUBROW),
                                                   ('subinner', S_SUBINNER), ('scell', S_SCELL))},
-        'hook_slot': hex(HOOK_SLOT),
-        'hook_slot_callers_in_subjects': [{'va': hex(v), 'location': hex(loc)} for v, loc in hooks],
-        'locations': {hex(v): decode_location(img, v) for v in (LOC_ADD, LOC_SUB, LOC_EXT)},
+        'hook_slot': _hex_strict(HOOK_SLOT),
+        'hook_slot_callers_in_subjects': [{'va': _hex_strict(v), 'location': _hex_strict(loc)} for v, loc in hooks],
+        'locations': {_hex_strict(v): decode_location(img, v) for v in (LOC_ADD, LOC_SUB, LOC_EXT)},
         'constants': {k: (c[k] if k != 'inf' else 'inf') for k in sorted(c)},
         'instructions': len(insns),
         'evaluation': {'vectors': sum(groups.values()), 'groups': dict(sorted(groups.items())),
                        'status': dict(sorted(statuses.items())), 'mismatches': 0,
                        'instructions_executed': len(insns) - len(missed),
-                       'instructions_not_executed': [{'va': hex(i.va), 'op': i.op} for i in missed],
+                       'instructions_not_executed': [{'va': _hex_strict(i.va), 'op': i.op} for i in missed],
                        'all_rows_sha256': hashlib.sha256('\n'.join(rows).encode()).hexdigest()},
     }
     ctl = []
