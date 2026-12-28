@@ -207,7 +207,7 @@ def verify(capture, rustc):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--rustc', default='rustc')
     parser.add_argument('--capture', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     options = parser.parse_args()
