@@ -34,6 +34,17 @@ callees are contract stubs that check or record their arguments).  It compares e
 the pure-Python reconstructions, and negative controls show that wrong reconstructions and
 corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1314,7 +1325,7 @@ def bh_setup(m, c):
 def bh_run_case(m, c):
     m.reset()
     events = bh_setup(m, c)
-    keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (BH_HOST_AT, m.image.word(BH_SEED_GOT))}
+    keep = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in (BH_HOST_AT, m.image.word(BH_SEED_GOT))))
     before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT))
     stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_STK_AT))
     cache_before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT))
@@ -1342,7 +1353,7 @@ def bh_run_case(m, c):
     for off in (BH_C_GROWTH, BH_C_ITEMS):
         crest[off:off + 8] = cache_before[off:off + 8]
     got["cache_raw"] = (u(cache, BH_C_GROWTH, 8), u(cache, BH_C_ITEMS, 8), bytes(table))
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in keep}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in keep))
     got["rest_ok"] = now == keep and bytes(it) == before and bytes(srest) == stk_before and bytes(crest) == cache_before
     return got
 
@@ -2364,7 +2375,7 @@ def cr_static_evidence(image):
         got = cr_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
         if got != want:
             fail(f"pinned bytes differ at {va:#x}: {got}")
-    insns = {op: cr_sweep_padded(image, *fdes[CR_BODIES[op]]) for op in CR_OPS}
+    insns = strict_dict_comp(((op), (cr_sweep_padded(image, *fdes[CR_BODIES[op]]))) for op in (CR_OPS))
     return fdes, insns
 
 
@@ -2539,7 +2550,7 @@ def cr_generate(out):
     (out / "create-frame-functions.tsv").write_text("\n".join(fn) + "\n")
     const = {
         "binary_sha256": SHA256,
-        "opcode_tables": {f"{t:#x}": {cr_name(op): f"{image.relative[t + 8 * op]:#x}" for op in CR_OPS} for t in CR_OP_TABLES},
+        "opcode_tables": strict_dict_comp(((f"{t:#x}"), (strict_dict_comp(((cr_name(op)), (f"{image.relative[t + 8 * op]:#x}")) for op in (CR_OPS)))) for t in (CR_OP_TABLES)),
         "pinned_bytes": [{"va": f"{va:#x}", "bytes": b, "meaning": t} for va, b, t in CR_CHECKED],
         "got_slots": {k: f"{g:#x}->{image.word(g):#x}" for k, g in (
             ("malloc", CR_MALLOC_GOT), ("memcpy", CR_MEMCPY_GOT), ("sized_free", CR_SDALLOC_GOT),
@@ -2568,7 +2579,7 @@ def cr_generate(out):
                    "create_inputs_box": {"size": CR_BOX_SIZE, "scheme_tag": 0, "salt": 8, "init_code_bytes": 0x28,
                                          "value": 0x48, "gas_limit": 0x68, "reservoir": 0x70, "caller": 0x78,
                                          "zero_byte_0x8c": 0x8c, "zero_byte_0xa1": 0xa1}},
-        "results": {v: f"{k:#04x}" for k, v in sorted(CR_RESULT_NAMES.items())},
+        "results": strict_dict_comp(((v), (f"{k:#04x}")) for k, v in (sorted(CR_RESULT_NAMES.items()))),
         "gates": {"create2_not_active_max_spec": CR_CREATE2_GATE, "initcode_rules_min_spec_exclusive": CR_INITCODE_GATE,
                   "keep_one_part_min_spec_exclusive": CR_ALL_BUT_GATE, "host_spec_large_limit_min": CR_HOST_SPEC_BIG,
                   "default_initcode_limits": ["0xc000", "0x10000"], "old_action_none_tag": f"{CR_OLD_NONE:#x}"},
@@ -2579,7 +2590,7 @@ def cr_generate(out):
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
-        "cases_per_body": {cr_name(op): sum(1 for r in rows if r[0]["op"] == op) for op in CR_OPS},
+        "cases_per_body": strict_dict_comp(((cr_name(op)), (sum(1 for r in rows if r[0]["op"] == op))) for op in (CR_OPS)),
         "instructions": total, "instructions_executed": hit, "instruction_reach": dict(sorted(reached.items())),
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
