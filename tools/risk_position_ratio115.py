@@ -23,6 +23,27 @@ import pathlib
 import re
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1630,7 +1651,7 @@ class Locations:
         self.add = rip_target(image, 0x446BA77)
         self.sub = rip_target(image, 0x446BBBE)
         self.index = rip_target(image, 0x446BC23)
-        self.fmt_length = int.from_bytes(image.blob[image.offset(0x446BB91):image.offset(0x446BB91) + 4], "little")
+        self.fmt_length = _int_from_bytes_strict(image.blob[image.offset(0x446BB91):image.offset(0x446BB91) + 4], "little", _expected_width=(4))
         self.fmt = (rip_target(image, 0x446BB76), self.fmt_length, rip_target(image, 0x446BB7D), rip_target(image, 0x446BB84))
 
 
@@ -2060,7 +2081,7 @@ def constant_rows(image, table):
     for target in TARGETS:
         for row in table[target]:
             if row.imm_at is not None and row.imm_size == 8 and row.op == "mov":
-                value = int.from_bytes(row.data[row.imm_at:row.imm_at + 8], "little")
+                value = _int_from_bytes_strict(row.data[row.imm_at:row.imm_at + 8], "little", _expected_width=(8))
                 rows.append((NAMES[target], "%#x" % row.va, "movabs", "%#x" % value))
     for row in table[SUBJECT]:
         if row.op in ("maxsd", "divsd", "mulsd") or (row.b and row.b[0] == "m" and row.b[4] and row.op in ("movsd", "punpckldq", "subpd")):
