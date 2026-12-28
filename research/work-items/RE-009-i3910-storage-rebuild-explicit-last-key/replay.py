@@ -15,12 +15,12 @@ def run(args):
     return p.stdout
 def save(name,value):
     text=json.dumps(value,indent=2)+'\n'
-    if RECORD:(P/name).write_text(text)
-    else:assert (P/name).read_text()==text,name
+    if RECORD:(P/name).write_text(text, encoding="utf-8")
+    else:assert (P/name).read_text(encoding="utf-8")==text,name
 if not RECORD:
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
-inputs=json.loads((P/'inputs.json').read_text())
+inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
 helper=ROOT/inputs['helper']['path'];assert sha(helper.read_bytes())==inputs['helper']['sha256']
 data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==SHA
 e=ELFFile(io.BytesIO(data))
@@ -97,9 +97,9 @@ with tempfile.TemporaryDirectory(prefix='explicit-last-key-',dir=work) as td:
         builds.append((cb,rr))
     assert builds[0]==builds[1];cb,rr=builds[0];ci,ce,cr=decode(cb,0)
     mutations=[('s.counter >= s.interval','s.counter > s.interval'),('.min(before)',''),('s.delta == 0','s.delta != 0'),('shared != 0 && s.delta != 0','s.delta != 0'),('s.increment > 0.0','s.increment >= 0.0'),('s.estimate.wrapping_add(4)','s.estimate.wrapping_add(0)'),('s.restarts.len() as u64).wrapping_sub(1)','s.restarts.len() as u64).wrapping_sub(0)'),('>= additional','> additional'),('key[..key.len()-8]','key[..key.len()]')]
-    original=(P/'candidate.rs').read_text()
+    original=(P/'candidate.rs').read_text(encoding="utf-8")
     for n,(old,new) in enumerate(mutations):
-        assert old in original;(w/'candidate.rs').write_text(original.replace(old,new))
+        assert old in original;(w/'candidate.rs').write_text(original.replace(old,new), encoding="utf-8")
         run(['rustc','+1.95.0','--edition=2024','--test',str(w/'checks.rs'),'-C','opt-level=3','-o',str(w/'mutant')])
         p=subprocess.run([str(w/'mutant')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         assert p.returncode!=0,f'mutant {n} survived'
@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory(prefix='explicit-last-key-',dir=work) as td:
     save('comparison.json',report)
     for name,listing in [('target.asm',ins),('source.asm',ci)]:
         txt='\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in listing)+'\n'
-        if RECORD:(P/name).write_text(txt)
-        else:assert (P/name).read_text()==txt,name
+        if RECORD:(P/name).write_text(txt, encoding="utf-8")
+        else:assert (P/name).read_text(encoding="utf-8")==txt,name
     print(json.dumps({k:v for k,v in report.items() if k not in ['source_transfers','source_relocations','source_rip_references']},indent=2))
     print('target FDE, caller boundaries, CFG, PLT bindings, dependency and nine compiled negative controls passed (manifest checked on normal replay)')
