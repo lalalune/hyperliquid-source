@@ -71,8 +71,15 @@ def command_projection(data, mode):
     p = predicates(data)
     _, read = mapping(data)
     address = p['nonzero_flag_address'] if mode else p['zero_flag_address']
+    # add rax, imm8 sign-extends its byte: a bias >= 0x80 is
+    # negative, not a 128+ byte flag length.
+    bias = p['flag_length_bias']
+    if bias >= 128:
+        bias -= 256
+    if mode + bias < 0:
+        raise ValueError('flag length underflows')
     return {'command': read(p['command_address'], 2)[1].decode('ascii'),
-            'flag': read(address, mode + p['flag_length_bias'])[1].hex()}
+            'flag': read(address, mode + bias)[1].hex()}
 
 
 def analyze(data):
