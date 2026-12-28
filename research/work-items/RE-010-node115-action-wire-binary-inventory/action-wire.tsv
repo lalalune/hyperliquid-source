@@ -13542,13 +13542,17 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4592ab0	0x4592ac9	25	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-action-wire-entry-4592ab0	raw-equal
 0x4592d30	0x4592e3e	270	library	no	dependency	names no first-party type; registered as action-wire/rust-alloc		action-wire	rust-alloc	node115-action-wire-entry-4592d30	raw-equal
 0x4593000	0x4593091	145	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-unit-t-4593000	equal-outside-fields
+0x4594e20	0x4595186	870	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-pretty-variant-tags-4594e20	equal-outside-fields
 0x4595500	0x45958b3	947	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-ll-yy-4595500	equal-outside-fields
 0x4596070	0x459645a	1002	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-p12-vote-json-4596070	equal-outside-fields
 0x4596460	0x4596819	953	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-ll-yy-4596460	equal-outside-fields
 0x4596820	0x4596b97	887	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-vote-payloads-4596820	equal-outside-fields
 0x4596ba0	0x4596f17	887	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-vote-payloads-4596ba0	equal-outside-fields
+0x4598300	0x4598757	1111	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-harness-rematch-02-4598300	equal-outside-fields
+0x4598b80	0x4598f51	977	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-4598b80	equal-outside-fields
 0x4599a50	0x4599e1f	975	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-4599a50	equal-outside-fields
 0x4599e20	0x459a197	887	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-vote-payloads-4599e20	equal-outside-fields
+0x459a1a0	0x459a5a1	1025	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-459a1a0	equal-outside-fields
 0x459a5b0	0x459a902	850	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-pretty-vote-payloads-459a5b0	equal-outside-fields
 0x459d2a0	0x459d89a	1530	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-content-action-fields-459d2a0	equal-outside-fields
 0x459d8a0	0x459d9f2	338	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-459d8a0	equal-outside-fields
@@ -15679,9 +15683,9 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x46b4a40	0x46b4abd	125	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis2-46b4a40	raw-equal
 0x46b4ac0	0x46b56f4	3124	action-wire	yes	type-name	passes only the type name SetBole		action-wire		node115-alt-action-serialize-46b4ac0	raw-equal
 0x46b5700	0x46b68d6	4566	action-wire	yes	type-name	passes only the type name SetBole		action-wire		node115-alt-action-serialize-46b5700	raw-equal
-0x46b68e0	0x46b735b	2683	undecided	no	no owner	names no type and holds no first-party Location; 0 of 2 callers are counted (0x4594e20 0x4722840); unit: between 0x46b5700 and 0x46b8da0	a compiled source that equals the body, or the owner of its callers				none
+0x46b68e0	0x46b735b	2683	action-wire	yes	anchor	SetBole pretty JSON using all 18 DD branches, including optional text b and write-off amount adl.w		action-wire		node115-i3912-set-bole-pretty-46b68e0	raw-equal
 0x46b7360	0x46b79bd	1629	action-wire	yes	kept: binary	reached-only: from 0x4730610		action-wire		node115-harness-rematch-01-46b7360	raw-equal
-0x46b79c0	0x46b7ce5	805	undecided	no	no owner	names no type and holds no first-party Location; 0 of 1 callers are counted (0x4730610); reached-only: from 0x4730610; unit: between 0x46b5700 and 0x46b8da0	a compiled source that equals the body, or the owner of its callers				none
+0x46b79c0	0x46b7ce5	805	undecided	no	no owner	names no type and holds no first-party Location; 0 of 1 callers are counted (0x4730610); reached-only: from 0x4730610; unit: between 0x46b68e0 and 0x46b8da0	a compiled source that equals the body, or the owner of its callers				none
 0x46b7cf0	0x46b7e6b	379	action-wire	yes	kept: binary	reached-only: from 0x36b1600 0x46c1870		action-wire		node115-i3912-ser-rmp0814-46b7cf0	raw-equal
 0x46b7e70	0x46b818d	797	action-wire	yes	kept: landed match	the landed match node115-pretty-counter-46b7e70 is compiled from code of VoteGlobalAction		action-wire		node115-pretty-counter-46b7e70	raw-equal
 0x46b8190	0x46b84a2	786	action-wire	yes	kept: binary	reached-only: from 0x36b1600 0x36b3f80 0x46bf3a0		action-wire		node115-i3912-ser-rmp0814-46b8190	raw-equal
@@ -16095,7 +16099,13 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4730180	0x473060f	1167	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	alt-state-extra-4730180	equal-outside-fields
 0x4730610	0x4732043	6707	undecided	no	type-name	passes NewPriorityRateDelayParams VoteGlobalVaultModification beside RawMarginTable RegisterAssetRequest2 UniqueKeyState	a rule for library generics that inline a wrapper around an action type	foundation	vendored-crates	alt-trading-json-4730610	equal-outside-fields
 0x47324f0	0x47325b4	196	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-47324f0	raw-equal
-0x47325c0	0x4732736	374	action-wire	yes	kept: neighbour	calls or is called by 0x46b9320, which has evidence		action-wire		node115-vote-msgpack-47325c0	raw-equal
+0x47325c0	0x4732736	374	action-wire	yes	kept: neighbour	calls or is called by 0x46b68e0, which has evidence		action-wire		node115-vote-msgpack-47325c0	raw-equal
+0x4732950	0x4732a74	292	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-pretty-oracle-fields-4732950	equal-outside-fields
+0x4732e80	0x4732ea3	35	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-dcopy-4732e80	equal-outside-fields
+0x4733940	0x4733e99	1369	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-4733940	equal-outside-fields
+0x47340e0	0x473422b	331	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-pretty-variant-fields-47340e0	equal-outside-fields
+0x4734380	0x4734525	421	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-4734380	equal-outside-fields
+0x4734530	0x473465c	300	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-pretty-variant-fields-4734530	equal-outside-fields
 0x4734790	0x4734a07	631	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-4734790	raw-equal
 0x4734cb0	0x4734e99	489	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-i3912-direct-ser-4734cb0	equal-outside-fields
 0x4734ea0	0x4734f03	99	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-i3912-direct-ser-4734ea0	equal-outside-fields

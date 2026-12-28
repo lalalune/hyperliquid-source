@@ -9,6 +9,16 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## SetBole pretty JSON, #3912
+
+[The 18 DD branches](../RE-010-i3912-set-bole-pretty-115/) identify
+0x46b68e0. The object matches 2,291 of 2,683 bytes before placement,
+all 2,267 fixed bytes, and the full body after resolving 104 fields.
+The unwind record and jump table agree. RawVec reserve differs and
+receives no credit. The inventory counts 5,906 placed matches in
+5,913 functions. Seven bodies (138,596 bytes) are missing. Of 296
+undecided functions, 45 lack a window. No gate changes.
+
 ## Pretty JSON for a TT setting, #3912
 
 [Two writers with the same five keys and offsets](../RE-010-i3912-oracle-pretty-115/)
