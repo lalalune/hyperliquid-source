@@ -9,6 +9,43 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+
+MANIFEST_EXTERNAL = frozenset()
+
+
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith('#'):
+            continue
+        digest, sep, name = line.partition('  ')
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f'malformed MANIFEST line: {line!r}')
+        if (name.startswith('/') or '..' in name.split('/')) and name not in external:
+            raise ValueError(f'MANIFEST name escapes the packet: {name!r}')
+        if name in entries:
+            raise ValueError(f'duplicate MANIFEST entry: {name!r}')
+        entries[name] = digest
+    return entries
+
+
+def check_manifest():
+    from hashlib import sha256
+    entries = manifest_entries((HERE / 'MANIFEST.sha256').read_text(),
+                               MANIFEST_EXTERNAL)
+    files = {p.relative_to(HERE).as_posix() for p in HERE.rglob('*')
+             if p.is_file() and p.name != 'MANIFEST.sha256'
+             and '__pycache__' not in p.parts}
+    if set(entries) - MANIFEST_EXTERNAL != files:
+        raise ValueError('manifest packet files')
+    if set(entries) & MANIFEST_EXTERNAL != MANIFEST_EXTERNAL:
+        raise ValueError('manifest external files')
+    for name, digest in entries.items():
+        if sha256((HERE / name).resolve().read_bytes()).hexdigest() != digest:
+            raise ValueError(f'manifest hash {name}')
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from unwind_compare_115 import Object, require
@@ -110,4 +147,5 @@ def rebuild():
 
 
 if __name__ == "__main__":
+    check_manifest()
     print(json.dumps(rebuild(), indent=2))
