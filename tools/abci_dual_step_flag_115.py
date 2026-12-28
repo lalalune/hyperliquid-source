@@ -28,6 +28,17 @@ The bodies behind slots 0x64e9540 and 0x64e9548 are not disassembled.
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 from pathlib import Path
@@ -178,8 +189,7 @@ def bind(data, fdes):
     buckets = [hour_bucket(h) for h in range(24)]
     if buckets != [h // 3 for h in range(24)]:
         raise ValueError('hour bucket arithmetic changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
-              for t in (SPAWN_A, SPAWN_B, STEP_A, STEP_B, WRAP_A)}
+    census = strict_dict_comp(((hex(t)), ([hex(v) for v in direct_calls(data, t)])) for t in ((SPAWN_A, SPAWN_B, STEP_A, STEP_B, WRAP_A)))
     if census[hex(SPAWN_A)] != ['0x5a08485'] or census[hex(SPAWN_B)] != ['0x5a08ce5']:
         raise ValueError('spawn call census changed')
     setter = output_flags_path_115.bind(data)
