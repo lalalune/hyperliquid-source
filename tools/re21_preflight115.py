@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Extract selected node 115 EVM preflight bytes without executing target code."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -464,7 +475,7 @@ def selected_functions(data, secs):
     by_start = {}
     for f in records:
         by_start.setdefault(f['start'], []).append(f)
-    index_map = {e['start']: e for e in index}
+    index_map = strict_dict_comp(((e['start']), (e)) for e in (index))
     result = []
     for role, start, end in FUNCTIONS:
         choices = by_start.get(start, [])
