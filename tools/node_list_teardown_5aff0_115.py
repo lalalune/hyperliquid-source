@@ -79,4 +79,11 @@ def destroy(holder, events=None):
     events.append(("zero", span))
     if not holder["inline"]:
         events.append(("free_span", span))
+    # The holder is spent: leaving nodes/begin/count armed
+    # would free every node and the buffer again on a second
+    # destroy of the same holder.
+    holder["nodes"] = []
+    holder["begin"] = None
+    holder["count"] = 0
+    holder["inline"] = False
     return events
