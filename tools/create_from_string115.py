@@ -322,6 +322,13 @@ class Status:
 
     def __init__(self, code, subcode=0, severity=0, retryable=False,
                  data_loss=False, scope=0, state=b""):
+        for _v in (code, subcode, severity, scope):
+            if type(_v) is not int or not 0 <= _v <= 0xFF:
+                raise ValueError("status header fields must be exact bytes")
+        if type(retryable) is not bool or type(data_loss) is not bool:
+            raise ValueError("status flags must be exact bools")
+        if type(state) is not bytes or b"\x00" in state:
+            raise ValueError("status state must be exact NUL-free bytes")
         self.code = code
         self.subcode = subcode
         self.severity = severity
