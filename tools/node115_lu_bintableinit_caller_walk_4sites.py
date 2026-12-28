@@ -5,6 +5,17 @@ Byte reads only; never executes the target binary. Exit 0 iff every check
 passes; any failure prints FAIL and exits 1. Usage:
   python3 tools/node115_lu_bintableinit_caller_walk_4sites.py [--root <repo-root>]
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import hashlib
 import json
@@ -846,7 +857,7 @@ def main(argv=None):
     # Branch shape: each site block is the target of exactly one je
     # from the recorded address, whose previous instruction is exactly
     # test %rbp,%rbp.
-    by_addr = {addr: i for i, (addr, _m, _o) in enumerate(strict)}
+    by_addr = strict_dict_comp(((addr), (i)) for i, (addr, _m, _o) in (enumerate(strict)))
     ok_branch = True
     for row in BTI_SITES:
         hits = [addr for addr, mnem, ops in strict
