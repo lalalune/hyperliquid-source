@@ -65,6 +65,34 @@ import subprocess
 import sys
 import tempfile
 from types import MappingProxyType
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -218,7 +246,7 @@ def disasm(path, start, end):
     for line in out.splitlines():
         m = LINE.match(line)
         if m:
-            text = ' '.join(m.group(3).split())
+            text = ' '.join(_split_strict(m.group(3)))
             insns.append((int(m.group(1), 16), text))
     return insns
 
@@ -247,7 +275,7 @@ def reg_width(reg):
 
 
 def width_of(text, mem_span):
-    mnem = text.split()[0]
+    mnem = _split_strict(text)[0]
     if mnem in ('movups', 'movaps', 'movdqa', 'movdqu'):
         return 16
     if mnem.startswith(('movzbl', 'movsbl')):
@@ -272,7 +300,7 @@ def width_of(text, mem_span):
 
 
 def kind_of(text, mem_is_last):
-    mnem = text.split()[0]
+    mnem = _split_strict(text)[0]
     if mnem.startswith(('cmp', 'test')):
         return 'compare'
     if mnem == 'lea':
