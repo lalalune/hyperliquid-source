@@ -11,14 +11,14 @@ from tree import HERE, require, digest
 
 
 def build(deps, units):
-    common = (HERE.parent/'RE-001-node115-alloc-unit-split/src/common.rs').read_text()
-    src = (HERE/'collect.rs').read_text().rsplit('}',1)[0]
+    common = (HERE.parent/'RE-001-node115-alloc-unit-split/src/common.rs').read_text(encoding="utf-8")
+    src = (HERE/'collect.rs').read_text(encoding="utf-8").rsplit('}',1)[0]
     src += common[common.index('/// Second'):common.index('/// Ballast')]
     src += common[common.index('macro_rules! x8'):common.index('pub(crate) use')]
     src += 'weight!{' + ''.join(f' w{i} {i};' for i in range(1,15)) + '}\n}\n'
     with tempfile.TemporaryDirectory(dir=t.ROOT/'work') as tmp:
         out = Path(tmp)
-        (out/'caps.rs').write_text(src)
+        (out/'caps.rs').write_text(src, encoding="utf-8")
         return t.library(out,deps,units,collector=True)
 
 
@@ -56,7 +56,7 @@ def run(cache):
     frames = {r['start']:r for r in t.eh_frame_records(data)[1]}
     relative = {off:add for off,info,add in struct.iter_unpack('<QQq',
                 node.get_section_by_name('.rela.dyn').data()) if info == 8}
-    prior = json.loads((HERE/'tree.json').read_text())['sort']['groups'][0]
+    prior = json.loads((HERE/'tree.json').read_text(encoding="utf-8"))['sort']['groups'][0]
     deps = cache/'release/deps'
     a,b = [compare(deps,node,frames,relative,prior) for _ in range(2)]
     require(a == b, 'two builds')
@@ -84,6 +84,6 @@ if __name__ == '__main__':
     result = run(Path(sys.argv[1]).resolve())
     path = HERE/'collect.json'
     if sys.argv[2:] == ['--write']:
-        path.write_text(result)
-    require(result == path.read_text(),'collector replay')
+        path.write_text(result, encoding="utf-8")
+    require(result == path.read_text(encoding="utf-8"),'collector replay')
     print('PASS two builds, omitted RELA, opcode, redirected destination, CGU controls')
