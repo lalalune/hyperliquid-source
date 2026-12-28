@@ -16,7 +16,7 @@ from compiler import check, digest, fields
 
 
 def write(name, data):
-    Path(name).write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
+    Path(name).write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
 
 def functions(folder):
