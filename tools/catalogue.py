@@ -19,7 +19,7 @@ PROGRESS_END = '<!-- END GENERATED PROGRESS -->'
 SCORECARD = 'research/work-items/RE-002-i3929-release-component-lockfile-and-gates-scorecard/scorecard.json'
 
 def progress_totals(components, progress):
-    accepted = sum(sum(progress['components'][c['id']]['gates'].values()) for c in components)
+    accepted = sum(sum(progress['components'][c['id']]['gates'].get(g, 0) for g in progress['gates']) for c in components)
     total = len(components) * len(progress['gates'])
     return accepted, total
 
