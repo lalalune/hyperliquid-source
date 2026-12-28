@@ -17,6 +17,17 @@ constructor 0x1548bb0 (slot 0x64e1020). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import collections
 import json
@@ -369,7 +380,7 @@ def bind(data, fdes):
         'record': {'slot': hex(RECORD_SLOT), 'target': hex(RECORD), 'calls': len(records),
                    'with_getter': sum(getters.values()),
                    'getters': dict(sorted(getters.items())),
-                   'location_files': {str(k): v for k, v in sorted(files.items(), key=lambda kv: str(kv[0]))},
+                   'location_files': strict_dict_comp(((str(k)), (v)) for k, v in (sorted(files.items(), key=lambda kv: str(kv[0])))),
                    'sites': records},
         'format_slot': {'va': hex(FORMAT_SLOT), 'target': hex(FORMAT)},
         'gates_changed': False,
