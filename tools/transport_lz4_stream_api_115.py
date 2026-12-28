@@ -15,6 +15,31 @@ from pathlib import Path
 import random
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1335,7 +1360,7 @@ def listing(img):
                 va += 1
                 continue
             ins = decode(img, va)
-            rows.append((name, hex(va), ins.raw.hex(), ins.text()))
+            rows.append((name, _hex_strict(va), ins.raw.hex(), ins.text()))
             va += ins.size
     return rows
 
@@ -1364,9 +1389,9 @@ def generate(out):
     for name, start in FUNCTIONS.items():
         lo, hi = img.extent(start)
         body = bytes(img.byte(v) for v in range(lo, hi))
-        functions.append({'name': name, 'start': hex(lo), 'end': hex(hi), 'bytes': hi - lo,
+        functions.append({'name': name, 'start': _hex_strict(lo), 'end': _hex_strict(hi), 'bytes': hi - lo,
                           'sha256': hashlib.sha256(body).hexdigest()})
-    plt = {hex(k): v for k, v in sorted(img.plt.items()) if v in ('memset', 'malloc', 'calloc', 'free')}
+    plt = {_hex_strict(k): v for k, v in sorted(img.plt.items()) if v in ('memset', 'malloc', 'calloc', 'free')}
 
     sample_rows = []
     per_func = {}
@@ -1386,9 +1411,9 @@ def generate(out):
         if stats[1] <= 12 or (stats[1] % 97 == 0 and n < 900):
             ret, trace = want
             digest = hashlib.sha256(repr((ret, trace)).encode()).hexdigest()[:16]
-            sample_rows.append((case.func, ','.join(hex(a) for a in case.args), case.seed,
+            sample_rows.append((case.func, ','.join(_hex_strict(a) for a in case.args), case.seed,
                                 int(case.fail), case.tag, 'agree' if got == want else 'DIFF',
-                                'none' if ret is None else hex(ret), len(trace), digest))
+                                'none' if ret is None else _hex_strict(ret), len(trace), digest))
     controls = run_controls(img, cases)
     detected = sum(r[3] for r in controls)
 
@@ -1405,7 +1430,7 @@ def generate(out):
         'per_function': {k: {'agree': v[0], 'total': v[1]} for k, v in sorted(per_func.items())},
         'sample_rows': len(sample_rows),
         'constants': {'stream_size': CTX_SIZE, 'hc_size': HC_SIZE, 'dict_window': DICT_MAX,
-                      'hash_multiplier': hex(HASH_MUL), 'hash_shift': 52, 'bound_cap': hex(0x7e000000)},
+                      'hash_multiplier': _hex_strict(HASH_MUL), 'hash_shift': 52, 'bound_cap': hex(0x7e000000)},
     }
     (out / 'summary.json').write_bytes((json.dumps(summary, indent=2, sort_keys=True) + '\n').encode())
     measure = {'cases': len(cases), 'negative_controls': len(controls), 'negative_detected': detected,
