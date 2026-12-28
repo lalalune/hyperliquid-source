@@ -6,7 +6,7 @@ import sys, os, subprocess, shlex, shutil, hashlib
 argv = []
 for arg in sys.argv[1:]:
     if arg.startswith('@'):
-        argv.extend(shlex.split(Path(arg[1:]).read_text()))
+        argv.extend(shlex.split(Path(arg[1:]).read_text(encoding="utf-8")))
     else:
         argv.append(arg)
 cc = '/usr/bin/cc'
@@ -22,7 +22,7 @@ for path in map(Path, argv):
         shutil.copyfile(path, obj/path.name)
 raw = subprocess.run([cc] + sys.argv[1:], capture_output=True)
 (folder/'unassisted.log').write_bytes(raw.stdout + raw.stderr)
-(folder/'status.txt').write_text(str(raw.returncode)+'\n')
+(folder/'status.txt').write_text(str(raw.returncode)+'\n', encoding="utf-8")
 assert raw.returncode, 'the original harness now links unassisted'
 libs=Path(os.environ['NATIVE'])
 archives=[libs/'librocksdb.a',libs/'libsnappy.a']
@@ -47,7 +47,7 @@ symbols = subprocess.check_output(['nm','-A','--defined-only', *map(str,obj.glob
 exported, = [line.split()[-1] for line in symbols.splitlines() if ' T '+marker in line]
 gc = subprocess.run(link+['-Wl,--print-gc-sections'],check=True,capture_output=True)
 removed = [row for row in (gc.stdout+gc.stderr).decode().splitlines() if marker in row]
-(folder/'gc.log').write_text(''.join(row+'\n' for row in removed))
+(folder/'gc.log').write_text(''.join(row+'\n' for row in removed), encoding="utf-8")
 shutil.copyfile(out,folder/'normal.elf')
 if removed:
     assert not folder.name.startswith('consumer')
