@@ -173,8 +173,11 @@ def key_slice_length(range_start, range_end):
 
 def pair_index(member90_ptr, table18_base):
     """Index into the 16-byte pair array from the +0x90 pointer."""
-    return ((_exact(member90_ptr, "member +0x90 pointer")
-             - _exact(table18_base, "table base")) & MASK64) // 8
+    ptr = _exact(member90_ptr, "member +0x90 pointer")
+    base = _exact(table18_base, "table base")
+    if ptr < base:
+        raise ValueError("member pointer is below the pair table base")
+    return (ptr - base) // 8
 
 
 def thunk_guard(options_35, host_a60):
