@@ -50,7 +50,7 @@ def main():
         check(msg==b'internal error: entered unreachable code: invalid Once state','panic text')
         check(loc==('library/std/src/sys/sync/once/futex.rs',91,18),'panic location')
         print(hex(edges[x]),msg,hex(edges[y]),loc)
-    w, = [v for v in json.loads(Path('research/byte-windows.json').read_text())['windows']
+    w, = [v for v in json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))['windows']
           if v['start']==L]
     s=w['source']
     with open(s['path'],'rb') as f:
@@ -60,7 +60,7 @@ def main():
     target=body(im,L)
     print(w['id'],s['body_sha256'],hashlib.sha256(target).hexdigest())
     refs=w['relocations']
-    rows=json.loads(Path(refs['path']).read_text())
+    rows=json.loads(Path(refs['path']).read_text(encoding="utf-8"))
     for k in refs['pointer']:
         rows=rows[k]
     mask=set()
