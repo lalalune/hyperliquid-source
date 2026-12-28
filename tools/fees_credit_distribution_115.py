@@ -978,8 +978,9 @@ ENTRY_BUCKET = 0x6000_0000_0000
 
 
 def sat(a, b):
-    if type(a) is not int or type(b) is not int:
-        raise ValueError('sat requires exact int operands')
+    if type(a) is not int or type(b) is not int or not (
+            0 <= a <= U64 and 0 <= b <= U64):
+        raise ValueError('sat requires exact u64 operands')
     return min(a + b, U64)
 
 
