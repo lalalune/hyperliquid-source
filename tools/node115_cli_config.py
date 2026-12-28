@@ -16,6 +16,26 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -227,7 +247,7 @@ def extract(image, expected=None):
     sites = {i.address: i for insns in decoded.values() for i in insns}
     anchors = []
     for name, row in expected['anchors'].items():
-        va, raw = int(row['va'], 16), bytes.fromhex(row['hex'])
+        va, raw = int(row['va'], 16), _fromhex_strict(row['hex'])
         require(va in sites and image.read(va, len(raw)) == raw, 'semantic anchor changed: ' + name)
         anchors.append({'name': name, **row})
     literals = []
@@ -382,7 +402,7 @@ def native_bytes(text, start, end, llvm=False):
     for line in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
         if m and start <= int(m[1], 16) < end:
-            raw = bytes.fromhex(m[2])
+            raw = _fromhex_strict(m[2])
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
@@ -431,7 +451,7 @@ def export(binary, output):
                 if stderr:
                     (output / f'{name}.{label}.stderr').write_bytes(stderr)
                 rows = native_bytes(stdout.decode(), start, end, llvm=(label == 'llvm'))
-                expected = [(int(i['va'], 16), bytes.fromhex(i['bytes'])) for i in report['instructions'][name]]
+                expected = [(int(i['va'], 16), _fromhex_strict(i['bytes'])) for i in report['instructions'][name]]
                 require(rows == expected, f'{label} {name} instruction boundaries/bytes disagree')
                 exports[f'{name}.{label}.txt'] = stdout
                 commands.append({'provider': label, 'name': name,
