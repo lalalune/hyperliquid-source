@@ -427,7 +427,11 @@ def _analyze(data):
     ordered_fdes = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered_fdes]
     for row in incoming:
-        owner = ordered_fdes[bisect.bisect_right(starts, row['site']) - 1]
+        _owner_index = bisect.bisect_right(starts, row['site']) - 1
+        if _owner_index < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
+        owner = ordered_fdes[_owner_index]
         require(owner == CALLER and row['site'] + 5 <= owner['end'], 'Ambiguous caller ownership')
         require([f for f in fdes if f['start'] <= row['site'] < f['end']] == [CALLER],
                 'Overlapping caller FDEs')
