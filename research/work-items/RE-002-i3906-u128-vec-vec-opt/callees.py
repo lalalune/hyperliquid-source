@@ -26,7 +26,7 @@ for w in doc['windows']:
                 if kind in C.GOT:
                     dest = t.rel.get(dest - 4 - addend, dest)
                 text = sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.')
-                label = subprocess.run(['c++filt'], input=text, capture_output=True, text=True).stdout.strip()
+                label = subprocess.run(['c++filt'], input=text, capture_output=True, text=True, check=True).stdout.strip()
                 print(f"0x{w['start'] + off:x}", kind, f'0x{dest:x}', label[:120])
             break
         else:
