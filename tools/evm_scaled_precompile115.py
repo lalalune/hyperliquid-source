@@ -649,7 +649,9 @@ def select_route(key: bytes, enabled: bool, scaled: list[dict], iterator: list[d
     if type(scaled) is not list or type(iterator) is not list:
         raise ValueError('route records must be exact lists')
     for record in scaled + iterator:
-        if type(record) is not dict or type(record.get('key_hex')) is not str:
+        if (type(record) is not dict or type(record.get('key_hex')) is not str
+                or len(record['key_hex']) != 40
+                or any(c not in '0123456789abcdef' for c in record['key_hex'])):
             raise ValueError('route record key_hex must be exact text')
     for record in iterator:
         if type(record.get('private_index_accepted')) is not bool:
