@@ -57,6 +57,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1914,18 +1939,18 @@ def check_census(data):
               scan_targets(text, text_addr, 0xE8, target)
               if site < census_stop]
         _require(e8 == want_e8,
-                 "census E8 %#x: %s" % (target, [hex(x) for x in e8]))
+                 "census E8 %#x: %s" % (target, [_hex_strict(x) for x in e8]))
         e9 = [site for site in
               scan_targets(text, text_addr, 0xE9, target)
               if site < census_stop]
         _require(e9 == want_e9,
-                 "census E9 %#x: %s" % (target, [hex(x) for x in e9]))
+                 "census E9 %#x: %s" % (target, [_hex_strict(x) for x in e9]))
         lea = [site for site in _scan_lea(text, text_addr, target)
                if site < census_stop]
         _require(lea == CENSUS_LEA,
-                 "census LEA %#x: %s" % (target, [hex(x) for x in lea]))
+                 "census LEA %#x: %s" % (target, [_hex_strict(x) for x in lea]))
     _require(rec["census"]["small_flush"]["direct_e8"] ==
-             [hex(s) for s in CENSUS[SMALL][0]],
+             [_hex_strict(s) for s in CENSUS[SMALL][0]],
              "records census is not exact")
     entries = _rela_entries(data)
     _require(len(entries) == 60723,
@@ -1941,7 +1966,7 @@ def check_census(data):
         hits = [k for k, v in got.items() if v == target]
         _require(not hits,
                  "census GOT slots naming %#x: %s"
-                 % (target, [hex(x) for x in hits]))
+                 % (target, [_hex_strict(x) for x in hits]))
     _require(got.get(0x64EE138) == 0x6711B40,
              "per-class array GOT slot 0x64ee138 addend mismatch")
     print("census ok: %d E8 sites over four targets, E9 empty, "
@@ -1996,7 +2021,7 @@ def check_fde(data):
     _rets, calls, jumps = _exhibit_rows()
     # Exhibit order is not address order (push_large precedes).
     _require(sorted(calls) == sorted(INTERNAL_CALLS),
-             "exhibited call sites: %s" % [hex(x) for x in calls])
+             "exhibited call sites: %s" % [_hex_strict(x) for x in calls])
     _require(dict(jumps) == EXHIBIT_JUMPS,
              "exhibited jumps: %s" % (jumps,))
     print("FDE ok: four targets, %d exhibited calls, "
