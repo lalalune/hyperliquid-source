@@ -763,7 +763,7 @@ def rows_tsv(columns, rows):
     if type(rows) not in (list, tuple):
         raise ValueError('invalid TSV rows')
     stream = io.StringIO(newline='')
-    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(columns)
     for row in rows:
         if type(row) is not dict or any(
