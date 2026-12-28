@@ -111,7 +111,7 @@ start	end	bytes	id	status	source	open_reason
 0x29414e0	0x294173c	604	node115-fp-action-dispatch-forward-and-amount-forward-direct-29414e0	equal	collect.py:RE-010-node115-forward-and-amount-handlers	-
 0x29467e0	0x2947ff0	6160	node115-i3924-ad23-hipdeploy-29467e0	equal	RE-010-i3924-ad23-hipdeploy	-
 0x2947ff0	0x29486f9	1801	node115-i3924-ad23-hipkeys-2947ff0	equal	RE-010-i3924-ad23-hipkeys	-
-0x2948700	0x29491c7	2759	node115-node115-spot-deploy-handlers-2948700	open	-	no-record
+0x2948700	0x29491c7	2759	node115-node115-spot-deploy-handlers-2948700	equal	RE-010-node115-spot-deploy-handlers	-
 0x29491d0	0x29492ec	284	node115-fp-action-dispatch-direct_system_bole-29491d0	equal	collect.py:RE-010-node115-recording-copies-3	-
 0x29492f0	0x2949399	169	node115-fp-action-dispatch-request-wrapper-vote_global-direct-29492f0	equal	collect.py:RE-010-node115-router-request-wrappers	-
 0x294c090	0x294c24c	444	node115-fp-action-dispatch-asset-key-try-fold-direct-294c090	equal	collect.py:RE-010-node115-asset-key-try-fold	-
@@ -142,7 +142,7 @@ start	end	bytes	id	status	source	open_reason
 0x2befe20	0x2bf00e8	712	node115-i3924-exchange-set-rate-noop-2befe20	equal	RE-010-i3924-action-dispatch-wave1	-
 0x2bfb830	0x2bfbe1a	1514	node115-i3924-claim-rewards-central-w1-2bfb830	open	-	no-record
 0x2c00d20	0x2c00e90	368	node115-fp-action-dispatch-sub_account_owner-2c00d20	equal	collect.py:RE-010-node115-recording-copies-3	-
-0x2c00e90	0x2c01378	1256	node115-node115-deposit-credit-direct-2c00e90	open	-	no-record
+0x2c00e90	0x2c01378	1256	node115-node115-deposit-credit-direct-2c00e90	equal	RE-010-node115-deposit-credit-direct	-
 0x2c032c0	0x2c03528	616	node115-fp-ad-sub-spot-2c032c0	equal	collect.py:RE-010-node115-sub-spot-processors	-
 0x2c037a0	0x2c03970	464	node115-fp-action-dispatch-log-caller-transfer-direct-2c037a0	equal	collect.py:RE-010-node115-event-log-callers	-
 0x2c03970	0x2c03ec2	1362	node115-fp-action-dispatch-sub_account_modify-2c03970	equal	RE-010-node115-dispatch-unwind	-
@@ -471,8 +471,8 @@ start	end	bytes	id	status	source	open_reason
 0x54358a0	0x5436391	2801	node115-i3924-action-dispatch-setglobal-54358a0	equal	RE-010-i3924-ad23-setglobal	-
 0x54363a0	0x54365fc	604	node115-fp-action-dispatch-forward-and-amount-forward-timed-54363a0	equal	collect.py:RE-010-node115-forward-and-amount-handlers	-
 0x5436600	0x543685c	604	node115-fp-action-dispatch-forward-and-amount-forward-recording-5436600	equal	collect.py:RE-010-node115-forward-and-amount-handlers	-
-0x5439240	0x5439d70	2864	node115-node115-spot-deploy-handlers-5439240	open	-	no-record
-0x5439d70	0x543a8a0	2864	node115-node115-spot-deploy-handlers-5439d70	open	-	no-record
+0x5439240	0x5439d70	2864	node115-node115-spot-deploy-handlers-5439240	padding	RE-010-node115-spot-deploy-handlers	-
+0x5439d70	0x543a8a0	2864	node115-node115-spot-deploy-handlers-5439d70	padding	RE-010-node115-spot-deploy-handlers	-
 0x543a8a0	0x543a9bc	284	node115-fp-action-dispatch-timed_system_bole-543a8a0	equal	collect.py:RE-010-node115-recording-copies-3	-
 0x543a9c0	0x543aadc	284	node115-fp-action-dispatch-router-copy-system_bole-recording-543a9c0	equal	collect.py:RE-010-node115-recording-copies-3	-
 0x543aae0	0x543ac72	402	node115-fp-action-dispatch-timed_twap_cancel-543aae0	equal	collect.py:RE-010-node115-recording-copies-3	-

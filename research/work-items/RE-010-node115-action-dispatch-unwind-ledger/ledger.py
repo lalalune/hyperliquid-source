@@ -190,7 +190,9 @@ def wave_inputs():
     yield packet.name, row, blob
 
     for name, addresses in [('RE-010-node115-gov-propose-handlers', (0x2484830, 0x59daa80, 0x59daf10)),
-                            ('RE-001-node115-l1map-rate-payload', (0x3c122f0,))]:
+                            ('RE-001-node115-l1map-rate-payload', (0x3c122f0,)),
+                            ('RE-010-node115-spot-deploy-handlers', (0x2948700, 0x5439240, 0x5439d70)),
+                            ('RE-010-node115-deposit-credit-direct', (0x2c00e90,))]:
         packet = ITEMS / name
         doc = json.loads((packet / 'records.json').read_bytes())
         unwind.require(doc['target_sha256'] == unwind.SHA256, 'ThinLTO target digest')
@@ -214,10 +216,13 @@ def wave_records(target, frames):
         actual = bind(target, row, blob[pos:pos + end - start])
         compiled = decoded_frame(frames[key])
         diff = unwind.differences(compiled, actual)
-        if diff:
-            # Only the compiler-side end-of-object alignment may differ.
-            unwind.require(diff == ['cfa'] and compiled['cfa'] == actual['cfa'] + bytes(4)
-                           and unwind.trimmed(compiled['cfa']) == actual['cfa'], 'wave frame drift')
+        # The spot-deploy pair ends in opposite orders in the two objects.
+        if diff or start in (0x5439240, 0x5439d70):
+            longer, shorter = compiled['cfa'], actual['cfa']
+            if start == 0x5439d70:
+                longer, shorter = shorter, longer
+            unwind.require(diff == ['cfa'] and longer == shorter + bytes(4)
+                           and unwind.trimmed(longer) == shorter, 'wave frame drift')
         yield start, end, 'padding' if diff else 'equal', name
     unwind.require(seen == frames.keys(), 'unexpected wave frame')
 

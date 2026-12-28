@@ -14,13 +14,14 @@ order iterator at 0x27881a0 now belongs to Foundation. Staking owns the
 
 | Verdict | Windows | Text bytes |
 | --- | ---: | ---: |
-| Equal | 768 | 758,645 |
-| Compiled-side padding | 54 | 50,127 |
-| No record | 16 | 36,431 |
+| Equal | 770 | 762,660 |
+| Alignment padding | 56 | 55,855 |
+| No record | 12 | 26,688 |
 
 On this same 838-window set, the prior derivation left 53 windows without
-records. The additional comparisons resolve 37 covering 69,224 text bytes.
-Twenty-eight are equal and nine have extra alignment bytes on the compiler side.
+records. The additional comparisons resolve 41 covering 78,967 text bytes.
+Thirty are equal. Ten have extra alignment bytes on the compiler side
+and one on the node side.
 These are code extents associated with the records, not new code matches.
 
 The [new check](ledger.py) reads saved objects from the AD23 packets and
@@ -31,16 +32,30 @@ frame to the node directly, including the CIE, CFA, personality, exception
 table and types. The pending check has no exception table. Its saved CFI
 omits the zero augmentation length byte, which is checked separately.
 
-Twelve records come from recompiling the two early waves, the L1Map fold,
-three governance handlers and one rate vote with
+Sixteen records come from recompiling the two early waves, the L1Map fold,
+three governance handlers, one rate vote, three spot deploy handlers and
+the deposit credit handler with
 Rust 1.95.0 for x86_64-unknown-linux-gnu. The extractor checks the symbol,
 raw body and relocation offsets, kinds and addends against each original
 packet before saving the six compiler frame fields. The ThinLTO harnesses
 use the repository allocator ABI and stop before linking. Governance
 uses four codegen units for 0x2484830 and two for the other copies.
 A four-unit build at 0x59daa80 has the right length but differs on 558
-fixed bytes and fails the body check. To reproduce from
-this directory with the target installed, run
+fixed bytes and fails the body check.
+
+The spot and deposit builds use vendored IndexMap 2.7.1 and 2.10.0,
+respectively, with equivalent 1.0.3. Spot uses the tracked hashbrown 0.15.2
+instead of the lockfile's 0.15.5. Deposit uses 0.15.4. The comparison
+requires the same raw bodies and relocation fields as the saved builds.
+
+The 2,864-byte spot copies appear in opposite order in the two frame
+sections. At 0x5439240 the node FDE is 84 bytes and the compiler FDE is 88.
+At 0x5439d70 the node FDE is 88 bytes and the compiler FDE is 84. In both
+cases the extra four bytes are trailing DW_CFA_nop instructions. Across
+the 56 padding windows only 0x5439d70 has node-side padding.
+[padding.py](padding.py) checks the address as well as reporting the counts.
+
+To reproduce from this directory with the target installed, run
 
 ```sh
 python3 -B wave_frames.py | cmp wave_frames.json -

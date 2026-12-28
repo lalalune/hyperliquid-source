@@ -28,8 +28,8 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         target = ledger['unwind'].load_target()
         records = list(ledger['additional_records'](target))
         self.assertEqual(len(records), len({row[0] for row in records}))
-        self.assertEqual(len(records), 37)
-        self.assertEqual(sum(end - start for start, end, _, _ in records), 69224)
+        self.assertEqual(len(records), 41)
+        self.assertEqual(sum(end - start for start, end, _, _ in records), 78967)
         with (PACKET / 'ledger.tsv').open() as fh:
             current = {int(r['start'], 16): r for r in csv.DictReader(fh, delimiter='\t')}
         for start, end, verdict, source in records:
@@ -80,9 +80,9 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         frames = json.loads((PACKET / 'wave_frames.json').read_text())
         check = ledger['wave_records']
         results = list(check(target, frames))
-        self.assertEqual(len(results), 12)
+        self.assertEqual(len(results), 16)
         self.assertEqual({start for start, _, result, _ in results if result == 'padding'},
-                         {0x2484830, 0x3c122f0, 0x469dfb0, 0x54cc950})
+                         {0x2484830, 0x3c122f0, 0x469dfb0, 0x54cc950, 0x5439240, 0x5439d70})
         key = '0x54cc950'
         for field in ('cie', 'lsda', 'cfa'):
             altered = dict(frames[key], **{field: '01' + frames[key][field][2:]})
@@ -101,6 +101,12 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         extra = dict(frames[key], cfa=frames[key]['cfa'] + '00000000')
         with self.assertRaisesRegex(ValueError, 'wave frame drift'):
             list(check(target, {**frames, key: extra}))
+        # Each copy must retain its own end-of-object alignment.
+        for addr, other in [('0x5439240', '0x5439d70'), ('0x5439d70', '0x5439240')]:
+            altered = dict(frames[addr], cfa=frames[other]['cfa'])
+            self.assertEqual(altered['cfa'], target.frame(int(addr, 16))['cfa'].hex())
+            with self.subTest(addr=addr), self.assertRaisesRegex(ValueError, 'wave frame drift'):
+                list(check(target, {**frames, addr: altered}))
         del frames[key]
         with self.assertRaisesRegex(ValueError, 'missing or duplicate wave frame'):
             list(check(target, frames))
@@ -108,13 +114,15 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
         self.assertEqual((s['windows'], s['bytes']), (838, 845203))
-        self.assertEqual(s['by_status'], {'equal': [768, 758645], 'open': [16, 36431], 'padding': [54, 50127]})
-        self.assertEqual(s['open_by_reason'], {'no-record': [16, 36431]})
+        self.assertEqual(s['by_status'], {'equal': [770, 762660], 'open': [12, 26688], 'padding': [56, 55855]})
+        self.assertEqual(s['open_by_reason'], {'no-record': [12, 26688]})
 
-    def test_padding_is_compiled_side(self):
+    def test_padding_direction(self):
         out = subprocess.run([sys.executable, str(PACKET / 'padding.py')], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('padding windows 54 bytes 50127 node-padded 0 compiled-padded 54', out.stdout)
+        node = [line.split()[0] for line in out.stdout.splitlines() if line.startswith('0x') and 'node-padded' in line]
+        self.assertEqual(node, ['0x5439d70'])
+        self.assertIn('padding windows 56 bytes 55855 node-padded 1 compiled-padded 55', out.stdout)
 
     def test_router_counterexamples_and_new_measurements(self):
         with (PACKET / 'ledger.tsv').open() as fh:

@@ -1,4 +1,4 @@
-"""Reproduce compiler frames for early waves, L1Map fold, governance and rate vote, offline."""
+"""Reproduce compiler frames for selected action-dispatch handlers, offline."""
 import json
 import re
 from pathlib import Path
@@ -61,14 +61,19 @@ def extract(out, records, blob):
                                   for k in unwind.FIELDS}
 
 
-def thin_frames(packet, crate, edition, libraries, units, addresses):
-    """Retain unlinked ThinLTO objects, using the repository allocator ABI."""
-    harness = packet / 'harness'
+def model_rows(packet, addresses):
     models = json.loads((packet / 'records.json').read_bytes())['models']
     rows = [dict(start=int(m['address'], 16), end=int(m['address'], 16) + m['bytes'],
                  source_offset=m['source_offset'], pattern=m['symbol'], relocations=m['fields'])
             for m in models if int(m['address'], 16) in addresses]
     unwind.require(len(rows) == len(addresses), 'ThinLTO coverage')
+    return rows
+
+
+def thin_frames(packet, crate, edition, libraries, units, addresses):
+    """Retain unlinked ThinLTO objects, using the repository allocator ABI."""
+    harness = packet / 'harness'
+    rows = model_rows(packet, addresses)
     with tempfile.TemporaryDirectory() as tmp:
         def run(*args):
             subprocess.run(['rustc', '+1.95.0', '-O', '--target=x86_64-unknown-linux-gnu',
@@ -85,6 +90,53 @@ def thin_frames(packet, crate, edition, libraries, units, addresses):
             '-Csave-temps', '-Csymbol-mangling-version=v0', '-Clinker=true', '-Clto=thin',
             harness / 'src/main.rs')
         yield from extract(Path(tmp), rows, (packet / 'bodies.bin').read_bytes())
+
+
+def index_frames(wd, spot):
+    """Build the two IndexMap harnesses using only tracked library sources."""
+    repo = HERE.parents[2]
+    reserve = repo / 'src/node115-risk-spot-hold-reserve/vendor'
+    release = repo / 'src/node115-risk-spot-hold-release/vendor'
+    packet = ITEMS / ('RE-010-node115-spot-deploy-handlers' if spot else 'RE-010-node115-deposit-credit-direct')
+    harness = packet / 'harness'
+
+    def run(*args):
+        subprocess.run(['rustc', '+1.95.0', '--target=x86_64-unknown-linux-gnu', '-Copt-level=3',
+                        '-Coverflow-checks=yes', '-Cembed-bitcode=yes', '-Awarnings', '-L', wd, *args],
+                       cwd=wd, check=True)
+
+    def library(name, path, *args, edition='2021', units=16):
+        run('--edition=' + edition, '--crate-name=' + name, '--crate-type=rlib',
+            f'-Ccodegen-units={units}', *args, path)
+
+    def extern(name):
+        return ['--extern', f'{name}=lib{name}.rlib']
+
+    library('jem_abi', ITEMS / 'RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs')
+    library('equivalent', reserve / 'equivalent-1.0.3/src/lib.rs', edition='2015')
+    library('hashbrown', reserve / 'hashbrown-0.15.2/src/lib.rs' if spot else release / 'hashbrown-0.15.4/src/lib.rs')
+    library('indexmap', reserve / 'indexmap-2.7.1/src/lib.rs' if spot else release / 'indexmap-2.10.0/src/lib.rs',
+            '--cfg', 'feature="std"', *extern('hashbrown'), *extern('equivalent'))
+    if spot:
+        library('lower', harness / 'lower/src/lib.rs')
+        deps = extern('indexmap') + extern('lower')
+        crate = 'node115_spot_deploy_handlers'
+        variants = [('main', [0x5439240, 0x5439d70]), ('lookup', [0x2948700])]
+    else:
+        library('events', harness / 'events/src/lib.rs', '-Csymbol-mangling-version=v0')
+        library('deposit', harness / 'deposit/src/lib.rs', '-Csymbol-mangling-version=v0',
+                *extern('events'), *extern('indexmap'), units=2)
+        deps = extern('deposit')
+        crate = 'node115_deposit_credit_direct'
+        variants = [('main', [0x2c00e90])]
+    for name, addresses in variants:
+        out = wd / name
+        out.mkdir()
+        feature = ['--cfg', 'feature="lookup-call"'] if name == 'lookup' else []
+        run('--edition=2021', '--crate-name=' + crate, '-Ccodegen-units=' + ('16' if spot else '1'),
+            '--extern', 'tikv_jemallocator=libjem_abi.rlib', *deps, '-Csave-temps', '-Csymbol-mangling-version=v0',
+            '-Clinker=true', '-Clto=thin', '--out-dir', out, *feature, harness / 'src/main.rs')
+        yield from extract(out, model_rows(packet, addresses), (packet / 'bodies.bin').read_bytes())
 
 
 def rebuild():
@@ -112,6 +164,9 @@ def rebuild():
     rate = ITEMS / 'RE-001-node115-l1map-rate-payload'
     frames.update(thin_frames(rate, 'node115_l1map_rate_payload', '2024',
                               [('row_rate', 'rate', 16), ('row_payload', 'payload', 20)], 16, [0x3c122f0]))
+    for spot in (True, False):
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.update(index_frames(Path(tmp), spot))
     return json.dumps(frames, sort_keys=True, indent=2) + '\n'
 
 
