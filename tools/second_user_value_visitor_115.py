@@ -35,6 +35,17 @@ starts from .eh_frame_hdr, a count of direct `call rel32` instructions in
 .text, and strings. The captured binary is not executed. objdump and readelf
 are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -160,7 +171,7 @@ def key_tables(data):
             k = key_index(data, table_entry(data, table, i))
             if k != OTHER:
                 found[chr(KEY_BASE + i)] = k
-        want = {name: i for i, name in enumerate(NAMES)}
+        want = strict_dict_comp(((name), (i)) for i, name in (enumerate(NAMES)))
         if found != want:
             raise ValueError(f'key table {table:#x} gives {found}, not {want}')
         out[hex(table)] = found
@@ -225,7 +236,7 @@ def callers(data):
     sec = text[0]
     body = data[sec['offset']:sec['offset'] + sec['size']]
     base = sec['address']
-    found = {f: [] for f in CALLERS}
+    found = strict_dict_comp(((f), ([])) for f in (CALLERS))
     pos = body.find(b'\xe8')
     while 0 <= pos <= len(body) - 5:
         target = base + pos + 5 + struct.unpack_from('<i', body, pos + 1)[0]
