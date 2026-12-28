@@ -2,6 +2,7 @@
 """Extract selected node-115 state snapshot handoff facts from ELF bytes only."""
 import argparse
 import csv
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -540,10 +541,11 @@ def owner_counter_step(numerator, denominator, bucket, count):
 
 
 def write_tsv(path, headers, rows):
-    with path.open('w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f, delimiter='\t', lineterminator='\n')
-        w.writerow(headers)
-        w.writerows(rows)
+    stream = io.StringIO(newline='')
+    w = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    w.writerow(headers)
+    w.writerows(rows)
+    path.write_text(stream.getvalue(), encoding='utf-8', newline='')
 
 
 def _refuse_surrogate_text(value, active=()):
