@@ -3,6 +3,17 @@
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import struct
@@ -191,7 +202,7 @@ def analyze(data: bytes) -> dict:
         "dispatch": {
             "wrapper": "full_availability::fma loads and calls the function pointer at 0x64ffe00",
             "slot": f"{DISPATCH_SLOT:#x}",
-            "slot_relocations": {f"{k:#x}": f"{v[2]:#x}" for k, v in table.items()},
+            "slot_relocations": strict_dict_comp(((f"{k:#x}"), (f"{v[2]:#x}")) for k, v in (table.items())),
             "cached_feature_byte": f"{INITIALIZED_FEATURE_BYTE:#x}",
             "initialized_marker": "bit 31",
             "features": {
