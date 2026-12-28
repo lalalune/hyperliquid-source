@@ -1776,7 +1776,7 @@ def check_neighbours(neighbours=None, *, data=None):
                 with open(real) as source:
                     rec = json.load(source)
             except Exception:
-                continue
+                raise
             tmp = []
             _ranges_from(rec, tmp, data=data)
             claimed.update(tmp)
