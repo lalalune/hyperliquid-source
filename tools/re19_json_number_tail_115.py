@@ -373,6 +373,74 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0xCF:
+        # GFNI/VL VGF2P8MULB masked EVEX.128
+        # merging/zeroing (EVEX.128.66.0F38.W0
+        # CF /r, aaa=k1-k7, pp=66, m-mmmm=0F38,
+        # W=0; P0 low nibble 0010, P1&0x87==0x05
+        # fixes W=0/U=1/pp=66 with vvvv=src1
+        # xmm, P2 bits 6:3=0001 fix L'L=00/
+        # b=0/V'=1 so src1<=xmm15):
+        # dest ModRM reg, src2 r/m xmm/mem128
+        # disp8x16, cc=aaa<<12|z<<15|src1, regs
+        # >xmm15 rejected. Unmasked, 256/512,
+        # xmm16-31 src1/dest/src2 execute as
+        # separate variants; z no mask, b=1
+        # reg/mem (no broadcast), W=1, pp!=66,
+        # U=0, m-mmmm 00/0F/0F3A, L'L=11,
+        # reserved P0, legacy/REX prefix native
+        # #UD; opcodes CE/D0 other, rejected.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vgf2p8mulb register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vgf2p8mulb register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vgf2p8mulb", ("x", dest), operand, 16,
+                      cc=aaa << 12 | z << 15 | src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -796,6 +864,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1458,6 +1527,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgf2p8mulb":
+            # GFNI/VL VGF2P8MULB masked EVEX.128
+            # byte GF(2^8) multiply (poly
+            # x^8+x^4+x^3+x+1) merging/zeroing:
+            # masked byte lanes get src1*src2,
+            # clear lanes keep old merging or 0
+            # zeroing. cc packs aaa/z/src1,
+            # sources/old read before write
+            # (may alias). Native-verified.
+            value = self.vector(row.b)
+            src1 = self.xmm[row.cc & 0xF]
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(16):
+                if (writemask >> lane) & 1:
+                    prod = 0
+                    aa = (src1 >> (8 * lane)) & 0xFF
+                    bb = (value >> (8 * lane)) & 0xFF
+                    for bit in range(8):
+                        if (bb >> bit) & 1:
+                            prod ^= aa << bit
+                    for bit in range(14, 7, -1):
+                        if (prod >> bit) & 1:
+                            prod ^= 0x11B << (bit - 8)
+                    lane_bits = prod
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = ((old >> (8 * lane))
+                                 & 0xFF)
+                result |= lane_bits << (8 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
