@@ -31,20 +31,20 @@ def build(directory):
     probe = directory / 'probe'
     main = probe / 'src/main.rs'
     marker = 'fn main() {'
-    source = main.read_text()
+    source = main.read_text(encoding="utf-8")
     require(source.count(marker) == 1, 'main anchor')
-    main.write_text(source.replace(marker, (HERE/'finalized.rs').read_text() +
-                                   '\nfn main() {\n    black_box(a368c5b0 as *const ());'))
+    main.write_text(source.replace(marker, (HERE/'finalized.rs').read_text(encoding="utf-8") +
+                                   '\nfn main() {\n    black_box(a368c5b0 as *const ());'), encoding="utf-8")
     args = ['-j3', '--offline', '--locked', '--manifest-path', str(probe/'Cargo.toml'),
             '--target-dir', str(directory/'target')]
     subprocess.run(['cargo', '+1.95.0', 'test', *args, 'finalized_tests'], check=True)
     for inline in [True, False]:
         if not inline:
             path = probe / 'base/src/lib.rs'
-            lib = path.read_text()
+            lib = path.read_text(encoding="utf-8")
             hint = '    #[inline]\n    fn next('
             require(lib.count(hint) == 1, 'iterator anchor')
-            path.write_text(lib.replace(hint, '    fn next('))
+            path.write_text(lib.replace(hint, '    fn next('), encoding="utf-8")
         subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', *args, '--',
                         '-C', 'link-arg=-Wl,--emit-relocs'], check=True)
         yield (directory/'target/release/signature_pair_probe').read_bytes()
