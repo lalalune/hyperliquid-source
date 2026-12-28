@@ -218,7 +218,7 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
         raise ValueError('Parsed unwind count differs from retained inventory')
     prefix.parent.mkdir(parents=True, exist_ok=True)
     with tsv.open('w', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(['index', 'start_va', 'fde_va', 'section', 'next_index_upper_bound_va'])
         for row in entries:
             writer.writerow([row['index'], hex(row['start']), hex(row['fde']), row['section'], hex(row['next_index_upper_bound'])])
