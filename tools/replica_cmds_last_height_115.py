@@ -38,6 +38,31 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, relative_relocations, rip_target, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -180,7 +205,7 @@ def bind(data, fdes):
         name, got_line, got_col = location(data, va)
         if (name, got_line, got_col) != ('node/src/startup.rs', line, col):
             raise ValueError(f'Location at {va:#x} changed')
-        locs[hex(va)] = f'{name}:{line}:{col}'
+        locs[_hex_strict(va)] = f'{name}:{line}:{col}'
     starts = {f['start']: f['end'] for f in fdes}
     for start, end in EXTENTS.items():
         if starts.get(start) != end:
@@ -195,7 +220,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'entry': {
-            'fn': hex(ENTRY), 'slot': '0x64e7720',
+            'fn': _hex_strict(ENTRY), 'slot': '0x64e7720',
             'path': '{root}/data/replica_cmds (template 0x448b77, root slot 0x64e0918, name 0x9383d2)',
             'list': 'slot 0x64e0968 -> 0x1501290 -> slot 0x64e0970 -> 0x5c9ca30 (opendir via GOT 0x64ec5f8)',
             'walk': 'next_back 0x5152d00 (length +0x40, back handle +0x20), take 5 (iterator +0x48, '
@@ -203,7 +228,7 @@ def bind(data, fdes):
             'reduce': 'maximum of Ok values (cmovbe 0x595b3a7); none Ok -> "no end heights found {}" (0x439f32)',
         },
         'mapper': {
-            'fn': hex(MAPPER),
+            'fn': _hex_strict(MAPPER),
             'steps': ['list the entry (startup.rs:376:21)',
                       'last child of the listing, else "no date_dirs {}" (0x44ea70)',
                       'list that child via slot 0x64e09d0 -> 0x15021d0, else "no non-zipped flns {}" (0x439085)',
@@ -212,16 +237,16 @@ def bind(data, fdes):
                       'add the count from slot 0x64e0958 -> 0x1500e50 (startup.rs:384:19), saturating'],
         },
         'count_file': {
-            'fn': hex(COUNT_FILE),
+            'fn': _hex_strict(COUNT_FILE),
             'lz4_suffix_check': hex(0x1500e71) + " cmp dword [rdi+rsi-4], 0x347a6c2e ('.lz4')",
             'arguments': '0x4659f2 "wc" (len 2), 0x4659f4 "-l" (len 2)',
         },
         'locations': locs,
         'census': {
-            'slot_0x64e7720_calls': [hex(v) for v in via[0x64e7720]],
-            'mapper_direct_calls': [hex(v) for v in direct[MAPPER]],
-            'next_back_direct_calls': [hex(v) for v in direct[NEXT_BACK]],
-            'count_file_slot_calls': [hex(v) for v in via[0x64e0958]],
+            'slot_0x64e7720_calls': [_hex_strict(v) for v in via[0x64e7720]],
+            'mapper_direct_calls': [_hex_strict(v) for v in direct[MAPPER]],
+            'next_back_direct_calls': [_hex_strict(v) for v in direct[NEXT_BACK]],
+            'count_file_slot_calls': [_hex_strict(v) for v in via[0x64e0958]],
         },
         'gates_changed': False,
     }
