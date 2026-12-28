@@ -37,6 +37,34 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -832,7 +860,7 @@ def parse_spec(text):
     spec = {}
     for line in text.strip().split('\n'):
         head, *rules = [p.strip() for p in line.split('|')]
-        label, idx = head.split()
+        label, idx = _split_strict(head)
         arm = []
         for rule in rules:
             key, calls, toks = rule.split(' ; ')
@@ -853,7 +881,7 @@ def parse_spec(text):
                 else:
                     cs.append((f[0], f[1], 'des', f[2], None if f[3] == '-' else int(f[3], 16),
                                f[4], None if f[5] == '-' else int(f[5], 16)))
-            arm.append((k, tuple(cs), parse_segs(toks.split())))
+            arm.append((k, tuple(cs), parse_segs(_split_strict(toks))))
         spec.setdefault(label, []).append(arm)
         if int(idx) != len(spec[label]) - 1:
             raise ValueError(f'SPEC {label} index {idx} out of order')
@@ -1315,7 +1343,7 @@ def image_sites(img, fn):
     Neighbouring jump table entries whose arms have the same SPEC rules (duplicated
     arm bodies, e.g. E114A 25/26) are skipped: swapping them is an equivalent mutant.
     """
-    spec_rules = [ln.split('|', 1)[1] for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
+    spec_rules = [ln.split('|', 1)[1] for ln in SPEC.strip().split('\n') if _split_strict(ln)[0] == fn.label]
     sites = []
     for i in range(0, fn.n - 1, 5):
         a, b = fn.table_va + 4 * i, fn.table_va + 4 * (i + 1)
@@ -1402,7 +1430,7 @@ def generate(out_dir, data=None):
                                    hex(fn.ident), hex(fn.table_va), str(fn.n), hex(fn.err), str(len(fn.insns)),
                                    ','.join('%x' % c for c in fn.callees), ','.join('%x' % s for s in fn.slots),
                                    ','.join('%x/%d' % k for k in knobs(fn))]))
-        lines = [ln for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
+        lines = [ln for ln in SPEC.strip().split('\n') if _split_strict(ln)[0] == fn.label]
         for idx, ln in enumerate(lines):
             arm_lines.append(f'{fn.label}\t{idx}\t{fn.arms[idx]:#x}\t{ln.split("|", 1)[1].strip()}')
         for i, case, got, ok in rows:
