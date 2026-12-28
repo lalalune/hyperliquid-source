@@ -446,8 +446,10 @@ def set_parameter(ctx, param, value):
     if _exact_word(ctx.get(0xE18, 0), 'ctx +0xe18 flag') & 0xFFFFFFFF:
         if param not in _FLAGGED_ACCEPT:
             return ERR_PARAM_UNSUPPORTED
-        ctx[0x04] = 1
-        return apply_param(ctx.setdefault("params", {}), param, value)
+        result = apply_param(ctx.setdefault("params", {}), param, value)
+        if result >= 0:
+            ctx[0x04] = 1
+        return result
     if param == 400:
         # 0x6212074: cmpq $0x0,0x388(%rdi) (64-bit qword)
         if value != 0 and (_exact_word(ctx.get(0x388, 0), 'ctx +0x388 guard') & ((1 << 64) - 1)) != 0:
