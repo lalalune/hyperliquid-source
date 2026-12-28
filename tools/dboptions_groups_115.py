@@ -83,6 +83,8 @@ class OptionGroup:
         self.name = _name(name)
         self.base_offset = _exact(base_offset, 64, "base_offset")
         self.map_addr = _exact(map_addr, 64, "map_addr")
+        if self.map_addr == 0:
+            raise ValueError("map_addr must not be null")
         self.map_entries = _entries(map_entries)
 
     @property
