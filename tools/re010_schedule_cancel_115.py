@@ -551,7 +551,7 @@ def packed_later(deadline, cutoff):
         raise ValueError('expected three fields')
     left = (signed32(deadline[0]), deadline[1], deadline[2])
     right = (signed32(cutoff[0]), cutoff[1], cutoff[2])
-    if any(not 0 <= v <= 0xffffffff for v in deadline[1:] + cutoff[1:]):
+    if any(type(v) is not int or not 0 <= v <= 0xffffffff for v in deadline[1:] + cutoff[1:]):
         raise ValueError('seconds and nanoseconds must be unsigned dwords')
     return left > right
 
