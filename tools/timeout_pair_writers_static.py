@@ -187,6 +187,14 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:  # SHT_RELA
             continue
+        # Refuse a section whose size is not an exact multiple
+        # of the 24-byte entry size: `size // 24` silently
+        # truncates, dropping a trailing partial entry from
+        # the scan. Exact multiples are unchanged.
+        if sec['size'] % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % sec['size'])
         for i in range(sec['size'] // 24):
             off = sec['offset'] + i * 24
             r_off, r_info, r_add = struct.unpack_from(
@@ -204,6 +212,10 @@ def dynsym_names(data):
         return {}
     strtab = data[strs['offset']:strs['offset'] + strs['size']]
     names = {}
+    if sym['size'] % 24:
+        raise ValueError(
+            "ELF section size %d is not an exact multiple "
+            "of 24-byte entries" % sym['size'])
     for i in range(sym['size'] // 24):
         off = sym['offset'] + i * 24
         name_idx = struct.unpack_from('<I', data, off)[0]
