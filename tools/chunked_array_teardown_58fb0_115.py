@@ -52,6 +52,9 @@ def chunked_array_teardown(holder):
     slots = holder["slots"]
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
+    for slot in slots:
+        if slot is not None and type(slot) is not int:
+            raise ValueError("chunk slot must be a pointer")
     ops = []
     for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
