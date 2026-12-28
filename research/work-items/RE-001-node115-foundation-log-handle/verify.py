@@ -222,7 +222,19 @@ def negative(linked):
     return dict(extent=len(raw), unequal_in_overlap=len(diff), sha256=digest(raw))
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = 'e42635e6a778fa11f7604447bcb982d9ece0391bed4359daf36de69ce99ef86b'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     units = {}
     for path in sorted(directory.glob("logprobe-*.logprobe.*.rcgu.o")):
         unit = Build(path.read_bytes())
