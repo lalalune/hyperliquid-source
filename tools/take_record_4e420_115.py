@@ -62,7 +62,10 @@ def _is_null_pointer(value):
     # Fraction spellings register as numbers.Number too:
     # Decimal(0)/Fraction(0) compare equal to the null qword
     # yet slipped past the float/complex list as a live slot.
-    if type(value) not in (int, str) \
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(value) is not int and type(value) is not str) \
             and isinstance(value, (str, numbers.Number)):
         raise ModelError("pointer is not an exact qword or token")
     return value is None or (type(value) is int
