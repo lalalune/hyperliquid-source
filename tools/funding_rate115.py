@@ -13,6 +13,17 @@ Standard library only.
 """
 
 
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
+
 import argparse
 import bisect
 import collections
@@ -73,7 +84,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -116,7 +127,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -804,7 +815,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1977,7 +1988,7 @@ def draw_map(stream, key, flavour):
 def named_cases():
     cases = []
     one = to_bits(1e-4)
-    base = {name: [] for name, _ in MAPS}
+    base = strict_dict_comp(((name), ([])) for name, _ in (MAPS))
 
     def add(name, store, items, key, maps=None, clamp=0x3F847AE147AE147B, **kw):
         cases.append(Case(name, store, items, key, dict(base, **(maps or {})), clamp, **kw))
@@ -1990,7 +2001,7 @@ def named_cases():
     add("tree leaf", "btree", [(3, [one, one])], 3, height=0)
     add("tree miss", "btree", [(3, [one])], 4, height=0)
     add("tree two levels", "btree", [(k, [one] * (k % 4 + 1)) for k in range(1, 9)], 6, height=1, chunks=[3])
-    zero = {name: [] for name, _ in MAPS}
+    zero = strict_dict_comp(((name), ([])) for name, _ in (MAPS))
     for index, clamp in enumerate((0x0000000000000000, 0x8000000000000000)):
         for sample in (0x8000000000000000, 0x0000000000000000):
             add("zero clamp %d sample %#x" % (index, sample), "deque", [(5, [sample])], 5,
@@ -2017,7 +2028,7 @@ def random_cases(count, seed=0xF00D1234):
         for stored in keys:
             width = (0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 24, 33)[next(stream) % 12] if next(stream) % 3 else 1 + next(stream) % 5
             items.append((stored, [draw_float(stream) for _ in range(width)]))
-        maps = {name: draw_map(stream, key, next(stream)) for name, _ in MAPS}
+        maps = strict_dict_comp(((name), (draw_map(stream, key, next(stream)))) for name, _ in (MAPS))
         clamp = draw_float(stream)
         bad = None
         if flavour == 0:
@@ -2183,7 +2194,7 @@ def run_case(harness, case):
 def check_stream(harness, cases, k, variants=(), keep=0, hits=None):
     """One real run per case, compared with the rule list and with every named deviation; nothing per case is kept except sample rows."""
     stats = {"cases": 0, "mismatches": 0, "first_mismatch": None, "kinds": collections.Counter(), "stores": collections.Counter()}
-    caught = {name: [0, None] for name in variants}
+    caught = strict_dict_comp(((name), ([0, None])) for name in (variants))
     rows = []
     for index, case in enumerate(cases):
         got, log = run_case(harness, case)
@@ -2278,13 +2289,13 @@ def structural_controls(image, harness, k, cases):
     trapped = Harness(image, {RATE: 0xCC})
     raises("entry byte replaced by int3", lambda: trapped.run(wide), Halt)
 
-    plain_case = Case("plain", "deque", [(1, [to_bits(0.002)])], 1, {name: [] for name, _ in MAPS}, 0x3F847AE147AE147B, cap=2, head=1)
+    plain_case = Case("plain", "deque", [(1, [to_bits(0.002)])], 1, strict_dict_comp(((name), ([])) for name, _ in (MAPS)), 0x3F847AE147AE147B, cap=2, head=1)
     changed = dict(k, output_scale=to_bits(0.25))
     out.append(("tampered scale constant", run_case(harness, plain_case) != spec_rate(plain_case, changed), "mismatch"))
     changed = dict(k, default_multiplier=to_bits(2.0))
     out.append(("tampered default multiplier constant", run_case(harness, plain_case) != spec_rate(plain_case, changed), "mismatch"))
     changed = dict(k, rate_ceiling=to_bits(0.05))
-    hot = Case("hot", "deque", [(1, [to_bits(0.9)])], 1, {name: [] for name, _ in MAPS}, 0x3F847AE147AE147B, cap=2, head=1)
+    hot = Case("hot", "deque", [(1, [to_bits(0.9)])], 1, strict_dict_comp(((name), ([])) for name, _ in (MAPS)), 0x3F847AE147AE147B, cap=2, head=1)
     out.append(("tampered ceiling constant", run_case(harness, hot) != spec_rate(hot, changed), "mismatch"))
     return out
 
