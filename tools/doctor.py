@@ -175,6 +175,14 @@ def probe(name, command, env=None):
             or not all(isinstance(part, str) for part in command)
             or not command[0]):
         return {'name': name, 'available': False}
+    if env is not None and (not isinstance(env, dict) or any(
+            not isinstance(k, str) or not isinstance(v, str)
+            for k, v in env.items())):
+        # An invalid env crashed the whole preflight raw from the
+        # dict merge / spawn instead of reporting this one tool
+        # unavailable like every other probe failure.
+        return {'name': name, 'available': False,
+                'error': 'env must be a dict of str to str'}
     try:
         p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace',
                            env={**os.environ, **env} if env else None)
@@ -182,7 +190,7 @@ def probe(name, command, env=None):
         return {'name': name,
                 'available': p.returncode == 0 and _identified(name, text),
                 'version': _version_line(name, text), 'executable': command[0]}
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         return {'name': name, 'available': False, 'error': str(exc)}
 
 
