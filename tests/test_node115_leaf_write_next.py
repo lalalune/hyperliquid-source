@@ -78,7 +78,7 @@ class TestLeafWriteNext(unittest.TestCase):
             out = subprocess.run(
                 ["objdump", "-d", f"--start-address={hex(s)}",
                  f"--stop-address={hex(en)}", BIN],
-                capture_output=True, text=True).stdout
+                capture_output=True, text=True, check=True).stdout
             with open(os.path.join(PDIR, e["name"] + ".objdump.txt")) as f:
                 saved = f.read()
             self.assertEqual(re.sub(r"(?m)^.+(?=: +file format )", "<binary>", out),
@@ -133,7 +133,7 @@ class TestLeafWriteNext(unittest.TestCase):
 
     def test_rela_slots(self):
         rela = subprocess.run(["readelf", "-r", BIN],
-                              capture_output=True, text=True).stdout
+                              capture_output=True, text=True, check=True).stdout
         m = {}
         for line in rela.splitlines():
             mm = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE"
