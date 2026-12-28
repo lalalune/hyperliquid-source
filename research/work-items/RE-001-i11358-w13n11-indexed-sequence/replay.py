@@ -112,8 +112,8 @@ def main():
     data=(R/'artifacts/node/115/hl-node').read_bytes()
     require(sha(data)==DIGEST,'artifact digest')
     record,body=inspect(data)
-    if '--record' in sys.argv: (P/'evidence.json').write_text(json.dumps(record,indent=2)+'\n')
-    require(record==json.loads((P/'evidence.json').read_text()),'frozen target records')
+    if '--record' in sys.argv: (P/'evidence.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+    require(record==json.loads((P/'evidence.json').read_text(encoding="utf-8")),'frozen target records')
     rejects=0
     for i in range(len(body)):
         changed=bytearray(body);changed[i]^=1
@@ -121,7 +121,7 @@ def main():
     rust=['rustc','+1.95.0','--edition=2024','-C','opt-level=2']
     version=run(['rustc','+1.95.0','--version']).strip()
     run(rust+['--test',str(P/'sequence.rs'),'-o',str(S/'tests')])
-    tests=run([str(S/'tests')]);(S/'tests.log').write_text(tests)
+    tests=run([str(S/'tests')]);(S/'tests.log').write_text(tests, encoding="utf-8")
     print(tests,end='')
     run(rust+[str(P/'compare.rs'),'-o',str(S/'compare')])
     cases=list(itertools.product([0,1,2,3,8],[0,0x8000000000000005],
@@ -139,22 +139,22 @@ def main():
         a=values+'|'+events; e=expected(c)
         require(a==e,f'boundary mismatch {c}: {a} != {e}')
         rows.append(' '.join(map(str,c))+'\t'+e+'\t'+a)
-    (S/'comparison.tsv').write_text('\n'.join(rows)+'\n')
+    (S/'comparison.tsv').write_text('\n'.join(rows)+'\n', encoding="utf-8")
     mutations=[('absent','0000_0000_0005','0000_0000_0004'),
         ('number_error','if tag==1','if tag==2'),('number_none','if tag==u64::MAX','if tag==u64::MAX-1'),
         ('content_error','if value[0]==7','if value[0]==6'),('index','out[22]=index','out[22]=index as u32 as u64'),
         ('length','input.len()!=2','input.len()!=3'),('release_success','owned.value=None','owned.value=Some(value)'),
         ('no_content_drop','self.h.drop_content(v);','let _=v;'),
         ('no_iterator_drop','self.h.drop_remaining(self.consumed, self.total);','let _=self.total;')]
-    source_rs=(P/'sequence.rs').read_text(); mutation_logs=[]
+    source_rs=(P/'sequence.rs').read_text(encoding="utf-8"); mutation_logs=[]
     for name,old,new in mutations:
         require(old in source_rs,'mutation applies')
-        d=S/name;d.mkdir(exist_ok=True);(d/'sequence.rs').write_text(source_rs.replace(old,new,1))
+        d=S/name;d.mkdir(exist_ok=True);(d/'sequence.rs').write_text(source_rs.replace(old,new,1), encoding="utf-8")
         run(rust+['--test',str(d/'sequence.rs'),'-o',str(d/'tests')])
         r=subprocess.run([str(d/'tests')],text=True,capture_output=True)
         require(r.returncode!=0,'source mutant survived: '+name)
         mutation_logs.append(name+'\n'+r.stdout+r.stderr)
-    (S/'mutations.log').write_text('\n'.join(mutation_logs))
+    (S/'mutations.log').write_text('\n'.join(mutation_logs), encoding="utf-8")
     print(json.dumps({'rust':version,'target_body_bytes':len(body),'boundary_cases':len(cases),
         'byte_corruptions_rejected':rejects,'source_mutants_rejected':len(mutations),
         'target_executed':False,'target_emulated':False,'compiled_byte_identity':False},sort_keys=True))
