@@ -29,6 +29,8 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
 
     def test_packet_verifies_against_node115_and_manifest(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-thinlto-wave2-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'w2a/Cargo.lock', 'w2a/Cargo.toml', 'w2a/src/main.rs', 'w2b/Cargo.lock', 'w2b/Cargo.toml', 'w2b/src/main.rs'])
         lines = [l.strip() for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
