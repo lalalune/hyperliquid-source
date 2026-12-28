@@ -231,9 +231,12 @@ def write_ip_variant(value, ctx, payload_writer):
     # 0x5a2ffd5 tests %rax (test %rax,%rax) and returns %rax verbatim on
     # nonzero status: only the low 64 bits of the status word exist.
     status = _qword("payload writer status", status)
+    if ctx[0] is not buf:
+        # Checked before the status return: on the error arm
+        # the swap was silently accepted and the caller kept
+        # a buffer the writer installed in place of its own.
+        raise ValueError("payload writer replaced the context buffer")
     if status != 0:
         return status
-    if ctx[0] is not buf:
-        raise ValueError("payload writer replaced the context buffer")
     _append_inline(buf, 0x7D)  # '}'
     return 0
