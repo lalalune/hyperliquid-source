@@ -379,6 +379,56 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 7 and window[pos + 2] & 0x60 != 0x60 and window[pos + 3] == 0x4D:
+        # AVX512F+VL VRCP14SD, the masked scalar
+        # register EVEX form only, writemask
+        # aaa=k1-k7 with z merging or zeroing
+        # (EVEX.NDS.LIG.66.0F38.W1 4D /r, pp=66,
+        # m-mmmm=0F38; P1 masked with 0x87 equals
+        # 0x85 fixes W=1, EVEX.U=1 and pp=66 while
+        # EVEX.vvvv carries src1 inverted, P2
+        # masked with 0x18 equals 0x08 fixes
+        # EVEX.b=0 and EVEX.V'=1 (src1 in
+        # xmm0-15), aaa is nonzero, L'L is not
+        # 11): dest is the ModRM reg field, src2
+        # the r/m field, an xmm register (mod=3
+        # only), and cc packs src1, aaa and z
+        # (cc = src1 | aaa << 12 | z << 15).
+        # EVEX.L'L is ignored (LIG): L'L=01/10
+        # execute natively as the same scalar
+        # form and are accepted, L'L=11 is native
+        # #UD.  Registers above xmm15 (EVEX.R/R'
+        # or B/X extension, or EVEX.V'=0 for
+        # src1) are rejected, as only xmm0-15
+        # are modelled.  The unmasked form
+        # (aaa=0), memory source, W=0 (masked
+        # vrcp14ss) and xmm16-31 forms execute
+        # natively as separate variants; pp other
+        # than 66, m-mmmm 00/0F/0F3A, opcode 4C
+        # (vrcp14pd, whose EVEX.vvvv must be
+        # 1111), L'L=11, z without a mask,
+        # EVEX.b (no SAE for this instruction),
+        # EVEX.U=0, and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        z = (window[pos + 2] >> 7) & 1
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vrcp14sd register at %#x" % va)
+        src2 = rm | evex_b | (evex_x << 1)
+        if src2 > 15:
+            raise EvidenceError("vrcp14sd register at %#x" % va)
+        return finish("vrcp14sd", ("x", dest), ("x", src2), 16,
+                      cc=src1 | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1484,87 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrcp14sd":
+            # AVX512F+VL VRCP14SD (EVEX.NDS.LIG.
+            # 66.0F38.W1 4D /r, masked scalar
+            # register form, writemask aaa=k1-k7
+            # and z packed in cc with src1:
+            # cc = src1 | aaa << 12 | z << 15).
+            # Only writemask bit 0 matters.  When
+            # it is set, dest[63:0] is an
+            # approximate reciprocal of src2
+            # (row.b) low double with maximum
+            # relative error below 2^-14.  When
+            # it is clear, merging (z=0) preserves
+            # the old dest low qword and zeroing
+            # (z=1) writes +0.0 there (native-
+            # verified: dest preset 100.0, src1
+            # low 7.0, src2 2.0, writemask
+            # 1/3/0xFF/0x8001 gave 0.5 and
+            # 0/2/0xFE/0x8000 gave 100.0 merging
+            # and +0.0 zeroing).  Dest[127:64] is
+            # copied unchanged from src1
+            # (row.cc & 15), the merge source, in
+            # every case masked off or not; src2's
+            # upper half is ignored.  Only the
+            # error bound is architectural; the
+            # exact estimate bits are processor-
+            # defined, so this model computes the
+            # exact reciprocal in double precision
+            # and truncates the mantissa to 16
+            # fraction bits (relative error below
+            # 2^-16), matching native exactly for
+            # powers of two and simple values and
+            # staying well inside the bound
+            # elsewhere.  A denormal result keeps
+            # its exact rounded bits.  Specials
+            # masked on follow native exactly: a
+            # zero gives an infinity of its sign,
+            # an infinity a zero of its sign, a
+            # NaN is returned quieted with sign
+            # and payload preserved, the smallest
+            # denormal gives +infinity, the
+            # largest denormal gives
+            # 0x7FD0000000000000 and the largest
+            # finite value gives the denormal
+            # 0x0004000000000000; masked off none
+            # of those is written.  All operands
+            # incl. the writemask and old dest are
+            # read before dest is written, so dest
+            # may alias either source.  L'L=01/10
+            # are ignored (LIG); L'L=11, z with
+            # aaa=0, EVEX.b, pp != 66, m-mmmm
+            # 00/0F/0F3A, EVEX.U=0 and a legacy
+            # prefix or REX before EVEX are native
+            # #UD, while the unmasked, memory, W=0
+            # and xmm16-31 forms execute natively
+            # and are rejected at decode.
+            merge = self.xmm[row.cc & 15]
+            old_dest = self.xmm[row.a[1]]
+            bits = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            if self.k[(row.cc >> 12) & 7] & 1:
+                sign = bits & 0x8000000000000000
+                exponent = (bits >> 52) & 0x7FF
+                fraction = bits & 0xFFFFFFFFFFFFF
+                if exponent == 0x7FF and fraction:
+                    lane_bits = bits | 0x8000000000000
+                elif exponent == 0x7FF:
+                    lane_bits = sign
+                elif exponent == 0 and not fraction:
+                    lane_bits = sign | 0x7FF0000000000000
+                else:
+                    value = struct.unpack(
+                        "<d", struct.pack("<Q", bits))[0]
+                    lane_bits = struct.unpack(
+                        "<Q", struct.pack("<d", 1.0 / value))[0]
+                    if (lane_bits >> 52) & 0x7FF:
+                        lane_bits &= ~((1 << 36) - 1)
+            elif row.cc >> 15:
+                lane_bits = 0
+            else:
+                lane_bits = old_dest & 0xFFFFFFFFFFFFFFFF
+            self.xmm[row.a[1]] = (merge
+                                  & 0xFFFFFFFFFFFFFFFF0000000000000000)                 | lane_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
