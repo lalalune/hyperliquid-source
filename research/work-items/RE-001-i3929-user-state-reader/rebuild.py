@@ -18,11 +18,11 @@ def compile_reader(work):
     h = work / 'harness'
     shutil.copytree(HERE.parent / 'RE-001-node115-foundation-seqmap-json-visitors/harness', h)
     manifest = h / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('../../../../src/', '../../../src/')
-                        .replace('../../RE-', '../../../research/work-items/RE-'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../../../src/', '../../../src/')
+                        .replace('../../RE-', '../../../research/work-items/RE-'), encoding="utf-8")
     src = h / 'l/src/trackers.rs'
-    src.write_text(src.read_text().replace('VaultOwnership', 'Ownership')
-                   .replace('VaultUserState', 'UserState'))
+    src.write_text(src.read_text(encoding="utf-8").replace('VaultOwnership', 'Ownership')
+                   .replace('VaultUserState', 'UserState'), encoding="utf-8")
     triple = 'x86_64-unknown-linux-gnu'
     name = 'seqmap_json_visitors'
     subprocess.run(['cargo', '+1.95.0', 'rustc', '-j4', '-p', name, '--bin', name,
