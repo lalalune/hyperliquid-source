@@ -191,7 +191,7 @@ def frame_starts(fdes):
         _exact_va(f.get('end'), 'FDE end')
         if not f['start'] < f['end']:
             raise ValueError('FDE extent must be non-empty')
-    ordered = sorted(fdes, key=lambda f: f['start'])
+    ordered = [dict(f) for f in sorted(fdes, key=lambda f: f['start'])]
     if any(nxt['start'] < cur['end'] for cur, nxt in zip(ordered, ordered[1:])):
         raise ValueError('FDE extents overlap')
     starts = [f['start'] for f in ordered]
