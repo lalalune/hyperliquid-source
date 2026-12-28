@@ -74,6 +74,18 @@ class TransportMulImulUndef(unittest.TestCase):
         self.assertEqual(m.cond("e"), 1)
         self.assertEqual(m.cond("ae"), 1)
 
+    def test_unknown_condition_faults_defined_and_poisoned(self):
+        m = transport_machine()
+        with self.assertRaises(transport.Fault):
+            m.cond("xx")
+        m.regs[0], m.regs[1] = 6, 7
+        m.step(transport.Insn(0x1000, 3, "mul", 64, ("r", 1)))
+        for name in ("sf", "zf", "pf"):
+            self.assertIsNone(m.flags[name], name)
+        with self.assertRaises(transport.Fault):
+            m.cond("xx")
+        self.assertEqual(m.cond("ae"), 1)  # known cc still lazy (CF=0 defined)
+
 
 class StakingMulImulUndef(unittest.TestCase):
     def test_imul3_poisons_sf_zf_pf_keeps_cf_of(self):
