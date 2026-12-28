@@ -9,6 +9,31 @@ tools/operand_audit_115.py, which compares the compiled operands but does not re
 repository root.
 """
 import sys, struct, importlib.util, re, json, os
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
@@ -50,5 +75,5 @@ for pk in sys.argv[1:]:
             n += 1
             L = harness_lines(pk, f)
             ok = len(L) >= l and len(L[l - 1]) >= c and L[l - 1][c - 1] != ' '
-            if not ok: bad += 1; print(pk.split('/')[-1], hex(w['start']), 'MISSING', '%s:%d:%d' % (f, l, c))
+            if not ok: bad += 1; print(pk.split('/')[-1], _hex_strict(w['start']), 'MISSING', '%s:%d:%d' % (f, l, c))
     print(pk.split('/')[-1], 'first-party locations', n, 'without harness code', bad)
