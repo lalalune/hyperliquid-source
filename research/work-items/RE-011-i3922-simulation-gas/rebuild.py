@@ -52,13 +52,13 @@ def dependencies(folder):
 
 
 def compile_model(folder, mode):
-    src = (r.PREV/"stage.rs").read_text().split("struct Hook")[0]
+    src = (r.PREV/"stage.rs").read_text(encoding="utf-8").split("struct Hook")[0]
     src = src.replace("mod jobs;", "").replace("task::Waker,", "").replace("any::Any,", "")
-    src += (r.HERE/"output.rs").read_text().split("type Storage")[0]
-    src += (HERE/"gas.rs").read_text()
+    src += (r.HERE/"output.rs").read_text(encoding="utf-8").split("type Storage")[0]
+    src += (HERE/"gas.rs").read_text(encoding="utf-8")
     out = folder/mode
     out.mkdir()
-    (out/"probe.rs").write_text(src)
+    (out/"probe.rs").write_text(src, encoding="utf-8")
     cmd = RUST + ["--edition=2021", "--crate-type=rlib", "--crate-name=model", "-O", "-C",
                   "overflow-checks=yes", "-C", "codegen-units=16", "-C", "symbol-mangling-version=v0",
                   "--emit=obj", "-L", "..", "--extern", "ruint=../libruint.rlib"]
@@ -128,7 +128,7 @@ def witnesses(image, target, funcs):
     require(table == image.read(arc["lsda"], len(table), ".gcc_except_table"), "Arc LSDA")
     arc["lsda_hex"] = table.hex()
     div, body, code = measure(funcs[DIV], DIV, image, target)
-    report = json.loads((RUINT/"linked-comparison.json").read_text())
+    report = json.loads((RUINT/"linked-comparison.json").read_text(encoding="utf-8"))
     record, = [x for x in report["records"] if x["id"] == "node115-ruint-div-144dde0"]
     require(report["target_sha256"] == readers.SHA and record["unlinked_sha256"] == digest(body)
             and record["sha256"] == digest(code), "division provenance")
