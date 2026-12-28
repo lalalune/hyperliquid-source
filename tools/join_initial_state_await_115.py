@@ -31,6 +31,17 @@ await side inside 0x2b41b70:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -148,7 +159,7 @@ def call_census(data, targets):
     if len(set(targets)) != len(targets):
         raise ValueError('call targets must not repeat')
     base, code = text(data)
-    found = {t: [] for t in targets}
+    found = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 > len(code):
