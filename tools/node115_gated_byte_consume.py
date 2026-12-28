@@ -6,6 +6,31 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -86,12 +111,12 @@ def decode_body(body):
     rows, p = [], 0
     for encoded, instruction in GRAMMAR:
         raw = bytes.fromhex(encoded)
-        require(body[p:p+len(raw)] == raw, 'instruction mismatch at ' + hex(START+p))
-        row = {'address': hex(START+p), 'bytes': raw.hex(), 'instruction': instruction}
+        require(body[p:p+len(raw)] == raw, 'instruction mismatch at ' + _hex_strict(START+p))
+        row = {'address': _hex_strict(START+p), 'bytes': raw.hex(), 'instruction': instruction}
         if raw[0] in (0x74, 0x75, 0x73):
             target = START + p + len(raw) + struct.unpack('<b', raw[1:])[0]
             require(target == int(instruction.split()[-1], 16), 'branch target')
-            row['branch_target'] = hex(target)
+            row['branch_target'] = _hex_strict(target)
         rows.append(row)
         p += len(raw)
     require(p == len(body) == END-START, 'body coverage')
@@ -111,11 +136,11 @@ def decode_fde(data, frame):
     neighbor = read_va(data, frame, FDE+20, 16)
     nlen, nback, ndisp, nsize = struct.unpack('<IIiI', neighbor)
     require(nlen == 60 and FDE+24-nback == CIE and FDE+28+ndisp == NEXT and nsize == 340, 'next FDE')
-    return {'fde_va': hex(FDE), 'fde_file_offset': hex(FDE), 'fde_hex': raw.hex(),
-            'cie_va': hex(CIE), 'cie_file_offset': hex(CIE), 'cie_hex': cie.hex(),
-            'start': hex(START), 'end': hex(END), 'lsda': None,
-            'next_fde_va': hex(FDE+20), 'next_fde_header_hex': neighbor.hex(),
-            'next_start': hex(NEXT), 'next_end': hex(NEXT+nsize)}
+    return {'fde_va': _hex_strict(FDE), 'fde_file_offset': _hex_strict(FDE), 'fde_hex': raw.hex(),
+            'cie_va': _hex_strict(CIE), 'cie_file_offset': _hex_strict(CIE), 'cie_hex': cie.hex(),
+            'start': _hex_strict(START), 'end': _hex_strict(END), 'lsda': None,
+            'next_fde_va': _hex_strict(FDE+20), 'next_fde_header_hex': neighbor.hex(),
+            'next_start': _hex_strict(NEXT), 'next_end': _hex_strict(NEXT+nsize)}
 
 
 def scan_calls(data, text):
@@ -129,8 +154,8 @@ def scan_calls(data, text):
                 break
             va = text['address'] + pos-start
             if va+5+struct.unpack_from('<i', data, pos+1)[0] == START:
-                hits.append({'address': hex(va), 'bytes': bytes(data[pos:pos+5]).hex(),
-                             'kind': 'call' if op == 0xe8 else 'jump', 'target': hex(START)})
+                hits.append({'address': _hex_strict(va), 'bytes': bytes(data[pos:pos+5]).hex(),
+                             'kind': 'call' if op == 0xe8 else 'jump', 'target': _hex_strict(START)})
             pos += 1
     require(not hits, 'rel32 census changed')
     return hits
@@ -152,9 +177,9 @@ def extract(data, authenticate=True):
     hits = scan_calls(data, sec['.text'])
     return {'target_sha256': DIGEST, 'coordinate_system': 'ELF virtual address',
             'text': {'start': '0x1419300', 'end': '0x63f0a00'},
-            'function': {'start': hex(START), 'end': hex(END), 'size': len(body),
-                         'file_offset': hex(START-0x1000), 'body_sha256': hashlib.sha256(body).hexdigest(),
-                         'fde': fde, 'padding_end': hex(NEXT), 'padding_hex': padding.hex(),
+            'function': {'start': _hex_strict(START), 'end': _hex_strict(END), 'size': len(body),
+                         'file_offset': _hex_strict(START-0x1000), 'body_sha256': hashlib.sha256(body).hexdigest(),
+                         'fde': fde, 'padding_end': _hex_strict(NEXT), 'padding_hex': padding.hex(),
                          'instructions': instructions, 'callees': []},
             'direct_rel32_hits': hits,
             'counts': {'body_bytes': len(body), 'instructions': len(instructions),
@@ -200,7 +225,7 @@ def main():
             (args.out / name).write_bytes((PACKET / name).read_bytes())
     (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
     (args.out / 'MANIFEST.sha256').write_text(manifest(args.out))
-    print('authenticated extraction:', hex(START))
+    print('authenticated extraction:', _hex_strict(START))
 
 
 if __name__ == '__main__':
