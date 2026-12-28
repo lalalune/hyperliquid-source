@@ -1,5 +1,24 @@
 from pathlib import Path
 import sys,hashlib,json,struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -116,5 +135,5 @@ if __name__=='__main__':
     result,_=evaluate(image,which,value,count);assert result==model(value,count),(which,value,count,result)
  print('five node115 physical ABI paths: marker precommit and overflow projection PASS')
  for a,b,width,abi in SITES:
-  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
+  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=_unpack_from_strict('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
   print(json.dumps({'owner':hex(a),'end':hex(b),'abi':abi,'location':hex(location),'relative_addend':hex(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
