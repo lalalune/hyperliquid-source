@@ -866,13 +866,13 @@ def create(registry, name, pattern_name, out_slot=None):
     the TTL library, checks the pattern, and runs the creator
     lambda.  Returns the created object (and, for the two
     installing creators, the out slot's new contents)."""
-    if len(registry.libraries) == 0:
+    if len(registry.libraries) == 0 or name not in CREATOR_FUNCS:
         return None
-    entries = registry.libraries.items[0].find_factory(name)
-    for entry in entries:
-        if entry.matches(pattern_name):
-            func = CREATOR_FUNCS[name]
-            if name == "CompactionFilter":
-                return func(pattern_name)
-            return func(pattern_name, out_slot)
+    for library in registry.libraries.items:
+        for entry in library.find_factory(name):
+            if entry.matches(pattern_name):
+                func = CREATOR_FUNCS[name]
+                if name == "CompactionFilter":
+                    return func(pattern_name)
+                return func(pattern_name, out_slot)
     return None
