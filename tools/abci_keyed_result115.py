@@ -743,7 +743,7 @@ def verify_joins(values, descriptor_table, starts, references, location, loader_
 def tsv(header, rows):
     _exact_tsv(header, rows)
     out = io.StringIO(newline='')
-    writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return out.getvalue().encode('utf-8')
