@@ -68,7 +68,7 @@ def history(entry, actual, fn):
             check(p["encoding"] == "binary", "source encoding")
         code = blob[p["offset"]:p["offset"]+len(actual)]
         check(sha(code) == p["body_sha256"], "historical bytes")
-        fields = json.loads((ROOT / ref["path"]).read_text())
+        fields = json.loads((ROOT / ref["path"]).read_text(encoding="utf-8"))
         for k in ref["pointer"]:
             fields = fields[k]
         check(all([f["offset"], f.get("kind", f.get("type")), f["addend"]] in
@@ -160,7 +160,7 @@ def compiler(args, obj):
     for entities, log, adapter in (
             (primary, "build.log", HERE/"adapter.rs"),
             (alternate, "negative.log", M/"RE-009-i3910-maps36/adapter.rs")):
-        lines = (HERE/log).read_text().splitlines()
+        lines = (HERE/log).read_text(encoding="utf-8").splitlines()
         check(all(r["unit"]["sha256"]+"  "+r["unit"]["file"] in lines for r in entities),
               "emitted CGUs "+log)
         for path in (adapter, HERE/"sets.rs", HERE/"collect.sh"):
@@ -327,7 +327,7 @@ def propose(path, prior, result):
     digests = {PACKET+"comparison.json": sha(encode(result)),
                PACKET+"placed.bin": result["placed_sha256"]}
     payload = dict(prior_shard_sha256=shards, windows=windows, data_windows=[], evidence_sha256=digests)
-    path.write_text(json.dumps(payload, indent=2)+"\n")
+    path.write_text(json.dumps(payload, indent=2)+"\n", encoding="utf-8")
     print("PASS preserved candidates and ownership", len(windows), sha(path.read_bytes()))
 
 
@@ -347,7 +347,7 @@ def main():
     gc.collect()
     checked_artifact("predictions.json", encode(plan), args.export)
     # Only now compare against the original ELF and historical links.
-    prior = json.loads((HERE / "prior.json").read_text())
+    prior = json.loads((HERE / "prior.json").read_text(encoding="utf-8"))
     blob, result = evaluate(obj, bodies, plan, prior)
     checked_artifact("comparison.json", encode(result), args.export)
     checked_artifact("placed.bin", blob, args.export)
