@@ -152,7 +152,7 @@ def model_names(binary, data, start, body):
             slots[int(p[0], 16)] = names.get(int(p[3], 16), p[3])
         elif len(p) >= 5 and p[2] == "R_X86_64_GLOB_DAT":
             slots[int(p[0], 16)] = p[4]
-    plt = subprocess.run(["objdump", "-d", "-j", ".plt", str(binary)], capture_output=True, text=True).stdout
+    plt = subprocess.run(["objdump", "-d", "-j", ".plt", str(binary)], capture_output=True, text=True, check=True).stdout
     for m in re.finditer(r"^([0-9a-f]+) <(\S+)@plt>:", plt, re.M):
         names[int(m.group(1), 16)] = m.group(2) + "@plt"
     elf = Elf(data)
