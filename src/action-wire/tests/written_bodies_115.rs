@@ -133,6 +133,21 @@ fn perp_deploy_selectors_and_margin_ids_match_both_native_writers() {
 }
 
 #[test]
+fn perp_deploy_coin_map_rejects_trailing_bytes() {
+    // First setMarginTableIds vector of the coin-map forms: the map is the
+    // whole value, so bytes after it must refuse like every other reader.
+    let action = hex(
+        "82a474797065aa706572704465706c6f79b17365744d617267696e5461626c6549647382a15a02a14102",
+    );
+    assert!(SignedBody::write(&action).is_some());
+    for trailing in [&[0x00][..], &[0xc0][..], &[0x81, 0xa1, 0x42, 0x02][..]] {
+        let mut padded = action.clone();
+        padded.extend(trailing);
+        assert_eq!(SignedBody::write(&padded), None, "{trailing:02x?}");
+    }
+}
+
+#[test]
 fn perp_deploy_coin_maps_match_both_native_writers() {
     let vectors =
         include_str!("../../../research/work-items/RE-010-i3912-perp-deploy-maps-115/forms.tsv");
