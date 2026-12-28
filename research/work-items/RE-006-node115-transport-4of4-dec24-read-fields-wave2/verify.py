@@ -51,24 +51,24 @@ TOKIO = '["fs", "io-util", "io-std", "macros", "net", "parking_lot", "rt", "rt-m
 
 
 def replace(path, *pairs):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     for old, new in pairs:
         require(old in text, f'{path}: {old!r} not found')
         text = text.replace(old, new)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def manifest(tree):
     """The report program of the revision, with every registry package replaced by a copy in the repository."""
     crate = tree / 'research/work-items' / JSON
     paths = {k: (PATCHES.parent / v).resolve().relative_to(ROOT) for k, v in
-             re.findall(r'(?m)^([\w-]+) = \{ path = "([^"]+)" \}', PATCHES.read_text().split('[patch.crates-io]')[1])}
+             re.findall(r'(?m)^([\w-]+) = \{ path = "([^"]+)" \}', PATCHES.read_text(encoding="utf-8").split('[patch.crates-io]')[1])}
     paths.update({k: Path('src') / v for k, v in VENDOR.items()})
     lines = [f'{k} = {{ path = "{tree / p if (tree / p).exists() else ROOT / p}" }}' for k, p in sorted(paths.items())]
     lines.append(f'syn3 = {{ package = "syn", path = "{ROOT}/src/node-runtime/vendor/syn-3.0.10" }}')
-    text = (crate / 'Cargo.toml').read_text().replace('["full"]', TOKIO)
+    text = (crate / 'Cargo.toml').read_text(encoding="utf-8").replace('["full"]', TOKIO)
     head, tail = text.split('[patch.crates-io]')
-    (crate / 'Cargo.toml').write_text(head + '[patch.crates-io]\n' + '\n'.join(lines) + '\n\n[profile' + tail.split('[profile', 1)[1])
+    (crate / 'Cargo.toml').write_text(head + '[patch.crates-io]\n' + '\n'.join(lines) + '\n\n[profile' + tail.split('[profile', 1)[1], encoding="utf-8")
     (crate / 'Cargo.lock').unlink()
     return crate
 
@@ -91,8 +91,8 @@ def writers(out, env):
     crate = manifest(tree)
     (out / 'a.json').write_text(closure.run(
         ['cargo', '+1.95.0', 'build', f'-j{closure.JOBS}', '--offline', '--release', '--features', 'raw-value',
-         '--manifest-path', crate / 'Cargo.toml', '--message-format=json'], env, tree))
-    require('registry+' not in (crate / 'Cargo.lock').read_text(), 'registry source in Cargo.lock')
+         '--manifest-path', crate / 'Cargo.toml', '--message-format=json'], env, tree), encoding="utf-8")
+    require('registry+' not in (crate / 'Cargo.lock').read_text(encoding="utf-8"), 'registry source in Cargo.lock')
 
     def step(packet, *words):
         closure.run([sys.executable, '-B', packet / 'build.py', *words], env, tree)
@@ -101,11 +101,11 @@ def writers(out, env):
     step(items / FRAMING, out / 'a.json', out / 'exact')
     # The vectors are built from a second copy: Liner's drop is not inlined, the flush unit keeps the drop of io::Error.
     liner, record = (tree / 'src/node115-base/src' / n for n in ('liner.rs', 'record_writer.rs'))
-    text, n = re.subn(r' *#\[inline\]\n( *fn drop\()', r'\1', liner.read_text(), count=1)
+    text, n = re.subn(r' *#\[inline\]\n( *fn drop\()', r'\1', liner.read_text(encoding="utf-8"), count=1)
     require(n == 1, 'drop of Liner')
-    liner.write_text(text)
-    record.write_text(record.read_text() + '#[inline(never)] pub fn retain_drop() { std::hint::black_box('
-                      'std::ptr::drop_in_place::<std::io::Error> as *const ()); }\n')
+    liner.write_text(text, encoding="utf-8")
+    record.write_text(record.read_text(encoding="utf-8") + '#[inline(never)] pub fn retain_drop() { std::hint::black_box('
+                      'std::ptr::drop_in_place::<std::io::Error> as *const ()); }\n', encoding="utf-8")
     step(items / LINES, out / 'locked', out / 'a.json', out / 'vectors')
     return [out / 'exact', out / 'writers', out / 'vectors']
 
@@ -163,7 +163,7 @@ def compile_harness(name, out, env):
 
 
 def without_support():
-    done = json.loads((WAVE1 / 'records.json').read_text())['windows']
+    done = json.loads((WAVE1 / 'records.json').read_text(encoding="utf-8"))['windows']
     return wave1_without() - {(int(r['start'], 16), f['offset']) for r in done for f in r['fields'] if f['equal']}
 
 
