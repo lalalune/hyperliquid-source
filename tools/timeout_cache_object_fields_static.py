@@ -104,6 +104,31 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET_SIZE = 105896032
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -218,7 +243,7 @@ def va2off(loads, va):
     for v, o, s in loads:
         if v <= va < v + s:
             return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def rela_map(data):
@@ -285,7 +310,7 @@ def analyze(data):
     }
     loads = pt_loads(data)
     result['pt_loads'] = [
-        {'va': hex(v), 'off': hex(o), 'size': hex(s)} for v, o, s in loads]
+        {'va': _hex_strict(v), 'off': _hex_strict(o), 'size': _hex_strict(s)} for v, o, s in loads]
 
     def rd(va, n):
         o = va2off(loads, va)
@@ -301,8 +326,8 @@ def analyze(data):
     for name, s, e in BODIES:
         b = rd(s, e - s)
         bodies[name] = {
-            'va': hex(s),
-            'end': hex(e),
+            'va': _hex_strict(s),
+            'end': _hex_strict(e),
             'size': e - s,
             'sha256': hashlib.sha256(b).hexdigest(),
         }
@@ -313,7 +338,7 @@ def analyze(data):
     for va_hex in RELA_SLOTS:
         va = int(va_hex, 16)
         if va in rel:
-            slots[va_hex] = {'kind': 'relative', 'target': hex(rel[va])}
+            slots[va_hex] = {'kind': 'relative', 'target': _hex_strict(rel[va])}
         elif va in glob:
             slots[va_hex] = {'kind': 'glob_dat', 'name': glob[va]}
         else:
@@ -365,7 +390,7 @@ def analyze(data):
                 name = targets[tgt]
                 b = body_name(TEXT_VA + i) or 'outside_pinned'
                 grefs.setdefault(name, {}).setdefault(b, []).append(
-                    hex(TEXT_VA + i))
+                    _hex_strict(TEXT_VA + i))
     result['global_refs'] = {
         k: {b: sorted(sites) for b, sites in sorted(v.items())}
         for k, v in sorted(grefs.items())}
@@ -383,10 +408,10 @@ def analyze(data):
         disp = struct.unpack_from('<i', text, i + 4)[0]
         if disp in (0x138, 0x140, 0x148) and reg in (0, 1):
             lock_sites.append({
-                'site': hex(TEXT_VA + i),
+                'site': _hex_strict(TEXT_VA + i),
                 'body': body_name(TEXT_VA + i) or 'outside_pinned',
                 'op': 'inc' if reg == 0 else 'dec',
-                'disp': hex(disp),
+                'disp': _hex_strict(disp),
             })
     result['lock_count_sites'] = lock_sites
 
@@ -400,7 +425,7 @@ def analyze(data):
             total += 1
             b = body_name(TEXT_VA + i)
             if b:
-                runner_sites.setdefault(b, []).append(hex(TEXT_VA + i))
+                runner_sites.setdefault(b, []).append(_hex_strict(TEXT_VA + i))
     result['runner_call_sites'] = {
         'total': total,
         'in_pinned_bodies': {k: sorted(v) for k, v in
@@ -415,9 +440,9 @@ def analyze(data):
         i = m.start()
         modrm = dbytes[i + 4]
         if modrm >> 6 == 1:
-            claims.append(hex(dbytes[i + 5]))
+            claims.append(_hex_strict(dbytes[i + 5]))
         elif modrm >> 6 == 2:
-            claims.append(hex(struct.unpack_from('<i', dbytes, i + 5)[0]))
+            claims.append(_hex_strict(struct.unpack_from('<i', dbytes, i + 5)[0]))
     result['draincb_claim_offsets'] = claims
 
     result['layout'] = {
