@@ -755,22 +755,22 @@ def main(argv=()):
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x63ED8D8])
     check("canary check sub fs",
-          "sub" in by_addr[0x63EDABA] and "%fs:0x28" in by_addr[0x63EDABA])
+          "sub" in by_addr[0x63EDABA] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x63EDABA]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x63EDAC3 and t == 0x63EDF00 for a, t in jmps))
 
     check("helper 0x6365150 call at 0x63ed9a9",
           (0x63ED9A9, 0x6365150) in ct)
     check("threshold table lea 0x67277c0",
-          "lea" in by_addr[0x63ED924] and "67277c0" in by_addr[0x63ED924])
+          "lea" in by_addr[0x63ED924] and (re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", by_addr[0x63ED924]) is not None))
     check("node table lea 0x6727a00",
-          "lea" in by_addr[0x63ED92F] and "6727a00" in by_addr[0x63ED92F])
+          "lea" in by_addr[0x63ED92F] and (re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", by_addr[0x63ED92F]) is not None))
     check("index table lea 0x65096c0",
-          "lea" in by_addr[0x63ED97F] and "65096c0" in by_addr[0x63ED97F])
+          "lea" in by_addr[0x63ED97F] and (re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", by_addr[0x63ED97F]) is not None))
     check("lu-miss1 lea 0x6511a00",
-          "lea" in by_addr[0x63EDE40] and "6511a00" in by_addr[0x63EDE40])
+          "lea" in by_addr[0x63EDE40] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63EDE40]) is not None))
     check("lu-miss2 lea 0x6511a00",
-          "lea" in by_addr[0x63EDEE0] and "6511a00" in by_addr[0x63EDEE0])
+          "lea" in by_addr[0x63EDEE0] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63EDEE0]) is not None))
     slot_addrs = [0x63EDB98, 0x63EDD83, 0x63EDE69, 0x63EDE7C,
                   0x63EDE8F, 0x63EDEA2, 0x63EDEB5, 0x63EDEC2,
                   0x63EDC10, 0x63EDD34, 0x63EDDD2, 0x63EDDE4,
