@@ -229,7 +229,7 @@ CONTROLS = [
 def new_funding_row():
     """The three maps in the row that the interpreted constructor made for a new DEX."""
     words = {}
-    for line in TEMPLATE.read_text().splitlines():
+    for line in TEMPLATE.read_text(encoding="utf-8").splitlines():
         if line.startswith("+"):
             at, *values = line.split()
             words.update((int(at, 16) + 8 * k, value) for k, value in enumerate(values))
@@ -270,8 +270,8 @@ def main():
             dex: answer[1] for dex, answer in answers.items() if not isinstance(answer, int)}))
     text = json.dumps(vectors, indent=1) + "\n"
     if "--write" in sys.argv:
-        (HERE / "vectors.json").write_text(text)
-    require((HERE / "vectors.json").read_text() == text, "vectors.json")
+        (HERE / "vectors.json").write_text(text, encoding="utf-8")
+    require((HERE / "vectors.json").read_text(encoding="utf-8") == text, "vectors.json")
     for at, value, name in CONTROLS:
         require(image.blob[image.offset(at)] != value, name)
         try:
