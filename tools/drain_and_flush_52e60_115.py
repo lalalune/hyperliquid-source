@@ -282,6 +282,12 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
                                       check_capacity=False)
         text_b, _cap_b = _string_pair(_field(record, "str_b"), "B",
                                       check_capacity=False)
+        # Validate the disposal capacities before the builds and
+        # the unlink: a malformed capacity used to raise only
+        # at disposal, after both build callbacks had run and
+        # the record was already unlinked.
+        _string_pair(record["str_a"], "A")
+        _string_pair(record["str_b"], "B")
         out_a = _string_pair(build(text_a), "outA")
         ops.append(("build", "A", text_a))
         out_b = _string_pair(build(text_b), "outB")
