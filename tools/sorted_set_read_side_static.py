@@ -559,7 +559,7 @@ def decode_body(data, start, end):
     rows = _foundation_decode(output, start, end, body)
     texts = {}
     for line in output.splitlines():
-        match = _LINE.match(line)
+        match = _LINE.fullmatch(line)
         if match:
             texts[int(match.group(1), 16)] = match.group(2).strip()
     return rows, texts
