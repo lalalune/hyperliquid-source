@@ -18,6 +18,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import SHA256, read_va
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -132,8 +157,8 @@ def bind(data, fdes=None):
             raise ValueError(f'field name at {target:#x} changed')
         fixed(data, off_va, off_bytes)
         fixed(data, idx_va, idx_bytes)
-        clearinghouse.append({'index': index, 'name': name, 'name_va': hex(target), 'offset': hex(offset),
-                              'offset_insn': hex(off_va), 'matcher_store': hex(idx_va)})
+        clearinghouse.append({'index': index, 'name': name, 'name_va': _hex_strict(target), 'offset': _hex_strict(offset),
+                              'offset_insn': _hex_strict(off_va), 'matcher_store': _hex_strict(idx_va)})
     for site, helper in HELPER_CALLS.items():
         if call_target(data, site) != helper:
             raise ValueError(f'helper call at {site:#x} changed')
@@ -146,7 +171,7 @@ def bind(data, fdes=None):
         if text != name:
             raise ValueError(f'PerpMeta name at {target:#x} changed')
         fixed(data, off_va, off_bytes)
-        perp_meta.append({'name': name, 'name_va': hex(target), 'offset': hex(offset), 'offset_insn': hex(off_va)})
+        perp_meta.append({'name': name, 'name_va': _hex_strict(target), 'offset': _hex_strict(offset), 'offset_insn': _hex_strict(off_va)})
     indices = [row['index'] for row in clearinghouse]
     if indices != list(range(19)):
         raise ValueError('matcher indices no longer follow serialization order')
@@ -156,12 +181,12 @@ def bind(data, fdes=None):
         'task': 'RE-008',
         'component': 'abci',
         'clearinghouse': {
-            'serializer': hex(CH_SERIALIZER), 'matcher': hex(CH_MATCHER),
-            'unknown_index': '0x13 at ' + hex(UNKNOWN_STORE[0]),
-            'name_helpers': {hex(k): hex(v) for k, v in HELPER_CALLS.items()},
+            'serializer': _hex_strict(CH_SERIALIZER), 'matcher': _hex_strict(CH_MATCHER),
+            'unknown_index': '0x13 at ' + _hex_strict(UNKNOWN_STORE[0]),
+            'name_helpers': {_hex_strict(k): _hex_strict(v) for k, v in HELPER_CALLS.items()},
             'fields': clearinghouse,
         },
-        'perp_meta': {'serializer': hex(META_SERIALIZER), 'called_at': hex(META_CALL[0]),
+        'perp_meta': {'serializer': _hex_strict(META_SERIALIZER), 'called_at': _hex_strict(META_CALL[0]),
                       'element_offset': '0x0 (Clearinghouse.meta)', 'fields': perp_meta},
         'cross_checks': {
             '+0x8/+0x10 (#6207 list, len)': 'meta.universe Vec (ptr +0x8, len +0x10)',
