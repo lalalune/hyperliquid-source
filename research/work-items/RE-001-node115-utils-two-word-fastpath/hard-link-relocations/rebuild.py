@@ -40,7 +40,7 @@ def run(*args, cwd=None):
 
 def build():
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        Path(tmp, "probe.rs").write_text('fn main() { let _ = std::fs::hard_link("a", "b"); }\n')
+        Path(tmp, "probe.rs").write_text('fn main() { let _ = std::fs::hard_link("a", "b"); }\n', encoding="utf-8")
         run("rustc", "+1.95.0", "-O", "-Clto=thin", "-Csave-temps",
             "-Ccodegen-units=1", "probe.rs", cwd=tmp)
         obj, = Path(tmp).glob("probe.std-*.rcgu.o.rcgu.o")
@@ -115,7 +115,7 @@ def main():
     check(digest(b) == pin, "target")
     print("RE-001 #115", pin, run("rustc", "+1.95.0", "--version").strip())
     print(run("readelf", "--version").splitlines()[0])
-    windows = {w["start"]: w for w in json.loads(Path("research/byte-windows.json").read_text())["windows"]
+    windows = {w["start"]: w for w in json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
                if w["start"] in (*sizes, helper)}
     extents = {**sizes, helper: 159}
     with subprocess.Popen(["readelf", "-wf", target], stdout=subprocess.PIPE) as proc:
