@@ -21,7 +21,7 @@ def require(ok, why):
 
 loops.require = require
 
-ROOTS = json.loads((HERE / "layout.json").read_text())
+ROOTS = json.loads((HERE / "layout.json").read_text(encoding="utf-8"))
 TAGS = {v: i for i, v in enumerate(sorted({r[1] for rec in ROOTS.values()
                                           for r in rec["fields"]}), 1)}
 
@@ -34,7 +34,7 @@ def batch(key):
 
 def source(small, number, swap=False):
     # The local tag separates opaque Rust receiver types, including equal layouts.
-    prefix = (BASE / "fixed.rs").read_text().split("#[cfg(small_payload)]")[0]
+    prefix = (BASE / "fixed.rs").read_text(encoding="utf-8").split("#[cfg(small_payload)]")[0]
     lines = [prefix]
     for key, rec in ROOTS.items():
         if small != rec["small"] or batch(key) != number:
@@ -62,16 +62,16 @@ def source(small, number, swap=False):
 
 
 def build(swap=False):
-    src = a.GROUPS.read_text()
-    groups = (src[:src.index("#[inline(never)]")] + (BASE / "group.rs").read_text()
+    src = a.GROUPS.read_text(encoding="utf-8")
+    groups = (src[:src.index("#[inline(never)]")] + (BASE / "group.rs").read_text(encoding="utf-8")
               + src[src.index("#[cfg(not(test))]\nfn main()"):])
     result = {}
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         path = Path(tmp)
-        (path / "groups.rs").write_text(groups)
+        (path / "groups.rs").write_text(groups, encoding="utf-8")
         for small, number in sorted({(r["small"], batch(k)) for k, r in ROOTS.items()}):
             options = loops.TYPES[small]
-            (path / "fixed.rs").write_text(source(small, number, swap))
+            (path / "fixed.rs").write_text(source(small, number, swap), encoding="utf-8")
             subprocess.run(["rustc", "+1.95.0", *loops.FLAGS, *options, "fixed.rs",
                             "--crate-type=lib", "--emit=obj", "-O"], cwd=tmp, check=True)
             elf = uw.Object((path / "fixed.o").read_bytes())
@@ -88,7 +88,7 @@ def build(swap=False):
 
 
 def parent_links(t):
-    parents = json.loads((HERE / "parents.json").read_text())
+    parents = json.loads((HERE / "parents.json").read_text(encoding="utf-8"))
     assert set(parents) == {v for r in ROOTS.values() for v in r["outer"]}
     sites = []
     initializers = {}
@@ -136,7 +136,7 @@ def parent_links(t):
 
 def constructors(t, image, ctors):
     # Reuse the independent empty slot model and check its two allocator calls.
-    src = (BASE / "constructors.rs").read_text().split("#[unsafe(no_mangle)]")[0]
+    src = (BASE / "constructors.rs").read_text(encoding="utf-8").split("#[unsafe(no_mangle)]")[0]
     for name in ctors:
         src += f"#[unsafe(no_mangle)] pub fn {name}(_: &()) -> Node {{ empty::<{name[5:]}>() }}\n"
     src += "fn main() { std::hint::black_box([" + ",".join(k+" as *const ()" for k in ctors) + "]); }"
