@@ -62,6 +62,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 
 def _require_fields(*names):
@@ -1303,8 +1304,8 @@ def _engine_calls(data, secs):
     dis = _disasm(data, secs, START, END)
     counts = [
         ("status ctor 0x61cf670 x4",
-         dis.count("call   61cf670") == 4,
-         dis.count("call   61cf670")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis)) == 4,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis))),
         ("__stack_chk_fail x1",
          dis.count("<__stack_chk_fail@plt>") == 1,
          dis.count("<__stack_chk_fail@plt>")),
@@ -1315,38 +1316,38 @@ def _engine_calls(data, secs):
          dis.count("<_ZdlPvm@plt>") == 1,
          dis.count("<_ZdlPvm@plt>")),
         ("endbr64 x5 (entry + 4 pad stubs)",
-         dis.count("endbr64") == 5, dis.count("endbr64")),
+         len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis)) == 5, len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis))),
         ("move-assign 0x5d89b20 x5",
-         dis.count("call   5d89b20") == 5,
-         dis.count("call   5d89b20")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d89b20(?![0-9a-fA-F])", dis)) == 5,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d89b20(?![0-9a-fA-F])", dis))),
         ("CheckCompressionSupported 0x5d8dcc0 x1",
-         dis.count("call   5d8dcc0") == 1,
-         dis.count("call   5d8dcc0")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8dcc0(?![0-9a-fA-F])", dis)) == 1,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8dcc0(?![0-9a-fA-F])", dis))),
         ("CheckConcurrentWritesSupported 0x5d8ba60 x1",
-         dis.count("call   5d8ba60") == 1,
-         dis.count("call   5d8ba60")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8ba60(?![0-9a-fA-F])", dis)) == 1,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8ba60(?![0-9a-fA-F])", dis))),
         ("CheckCFPathsSupported 0x5d8bb50 x1",
-         dis.count("call   5d8bb50") == 1,
-         dis.count("call   5d8bb50")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8bb50(?![0-9a-fA-F])", dis)) == 1,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d8bb50(?![0-9a-fA-F])", dis))),
         ("string ctor 0x5d89d40 x2",
-         dis.count("call   5d89d40") == 2,
-         dis.count("call   5d89d40")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d89d40(?![0-9a-fA-F])", dis)) == 2,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d89d40(?![0-9a-fA-F])", dis))),
         ("IsInstanceOf constprop 0x5d89e80 x2",
-         dis.count("call   5d89e80") == 2,
-         dis.count("call   5d89e80")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d89e80(?![0-9a-fA-F])", dis)) == 2,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5d89e80(?![0-9a-fA-F])", dis))),
         ("indirect IsInstanceOf call *%rcx x2",
          dis.count("call   *%rcx") == 2,
          dis.count("call   *%rcx")),
         ("canary stored once + checked once",
-         dis.count("%fs:0x28") == 2, dis.count("%fs:0x28")),
+         len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis))),
         ("msg2 lea 0x4376fd x7 (one per error block)",
-         dis.count("# 4376fd") == 7, dis.count("# 4376fd")),
+         len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis)) == 7, len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis))),
         ("operator new(0x14) for the vector x1",
          "mov    $0x14,%edi" in dis, None),
         ("vector seed from .rodata 0x4544c0",
-         "# 4544c0" in dis, None),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 4544c0(?![0-9a-fA-F])", dis) is not None), None),
         ("GOT slot 0x64eceb8 for the vtable compare",
-         "# 64eceb8" in dis, None),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 64eceb8(?![0-9a-fA-F])", dis) is not None), None),
     ]
     legs.extend(counts)
     cold = _disasm(data, secs, COLD_START, COLD_END)
@@ -1364,9 +1365,9 @@ def _engine_calls(data, secs):
          cold.count("<_Unwind_Resume@plt>") == 1,
          cold.count("<_Unwind_Resume@plt>")),
         ("cold: no endbr64 (cold entry has none)",
-         cold.count("endbr64") == 0, cold.count("endbr64")),
+         len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", cold)) == 0, len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", cold))),
         ("cold: canary checked once",
-         cold.count("%fs:0x28") == 1, cold.count("%fs:0x28")),
+         len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", cold)) == 1, len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", cold))),
     ]
     legs.extend(cold_counts)
     return legs
