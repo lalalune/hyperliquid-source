@@ -114,7 +114,7 @@ class Image:
     def donor(self):
         # Match authored error messages to full strings, then decode FDEs
         # containing RIP-relative MOVUPS loads of their initial bytes.
-        source = (B / 'update.rs').read_text()
+        source = (B / 'update.rs').read_text(encoding="utf-8")
         messages = re.findall(r'Error::Invalid\("([^"]+)"\.into\(\)\)', source)
         assert len(set(messages)) == 3
         words = {}
