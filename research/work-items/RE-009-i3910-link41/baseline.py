@@ -34,7 +34,7 @@ for item in previous.values():
     need(shards[path][row['id']] == row, 'prior mismatch '+row['id'])
 print('PASS', BASE, len(previous), 'original rows from', len(shards), 'shards')
 checked = set()
-for line in (HERE/'INPUTS.sha256').read_text().splitlines():
+for line in (HERE/'INPUTS.sha256').read_text(encoding="utf-8").splitlines():
     digest, name = line.split('  ')
     need(sha256(source(name)).hexdigest() == digest, 'input mismatch '+name)
     checked.add(name)
