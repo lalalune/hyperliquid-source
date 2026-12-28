@@ -51,6 +51,10 @@ def model(capacity, head, length):
     capacity, head, length = capacity & MASK, head & MASK, length & MASK
     if length == 0:
         return (1, 0)
+    if length > capacity or head >= capacity:
+        # No ring holds more elements than its capacity, and
+        # a non-empty ring's head names a slot inside it.
+        raise ValueError("invalid ring descriptor")
     distance = (capacity - head + (0 if head < capacity else capacity)) & MASK
     return (0, min(distance, length - 1))
 
