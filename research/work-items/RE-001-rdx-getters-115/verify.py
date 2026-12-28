@@ -134,11 +134,11 @@ def main():
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("work binary digest mismatch")
     prov = json.loads((REPO_ROOT / "provenance" / "artifacts.json")
-                      .read_text())
+                      .read_text(encoding="utf-8"))
     digests = {f["path"]: f["sha256"] for f in prov["files"]}
     if digests.get("artifacts/node/115/hl-node") != SHA256:
         return fail("provenance digest mismatch")
-    manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
+    manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
     import hashlib as _h
     for line in manifest:
         digest, name = line.split("  ", 1)
@@ -151,18 +151,18 @@ def main():
             cwd=REPO_ROOT, capture_output=True, text=True)
         if proc.returncode != 0:
             return fail("objdump failed for %s" % name)
-        if proc.stdout != (PACKET_DIR / name).read_text():
+        if proc.stdout != (PACKET_DIR / name).read_text(encoding="utf-8"):
             return fail("excerpt %s is not verbatim" % name)
     for addr, expected in list(SAMPLES.items()) + list(GATE_SAMPLES.items()):
         raw = data[addr - 0x1000:addr - 0x1000 + len(expected) // 2].hex()
         if raw != expected:
             return fail("sample bytes mismatch at %#x: %s != %s"
                         % (addr, raw, expected))
-    frames = (PACKET_DIR / "frames.txt").read_text()
+    frames = (PACKET_DIR / "frames.txt").read_text(encoding="utf-8")
     for frag in EXPECTED_FRAMES:
         if frag not in frames:
             return fail("frames.txt missing %s" % frag)
-    records = json.loads((PACKET_DIR / "records.json").read_text())
+    records = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
     if records["census"] != EXPECTED_CENSUS:
         return fail("records census mismatch")
     census_out = subprocess.run(
