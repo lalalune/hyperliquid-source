@@ -46,6 +46,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -849,7 +874,7 @@ def main(argv=()):
     rets = [l for l in lines if re.search(r"\tret\s*$", l)]
     check("ret lines 1", len(rets) == 1, str(len(rets)))
     check("ret site 0x635e7eb", [addr_of(l) for l in rets] == [0x635E7EB],
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
 
     def call_targets(ls):
         out = []
@@ -863,7 +888,7 @@ def main(argv=()):
     indirect = [addr_of(l) for l in calls
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 0", indirect == [],
-          str([hex(a) for a in indirect]))
+          str([_hex_strict(a) for a in indirect]))
     from collections import Counter
     tgt = Counter(t for _, t in ct)
     expect = {0x634EBB0: 3, 0x6352FC0: 1, 0x63577F0: 1, 0x6360ED0: 1,
@@ -879,11 +904,11 @@ def main(argv=()):
           str(tgt.get(0x63D9880, 0)))
     check("lu-miss sites 1",
           sorted(a for a, t in ct if t == 0x63D9700) == [0x635F30B],
-          str([hex(a) for a, t in ct if t == 0x63D9700]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63D9700]))
     check("second-handler sites 3",
           sorted(a for a, t in ct if t == 0x634EBB0) ==
           [0x635EC8D, 0x635EF3E, 0x635F24D],
-          str([hex(a) for a, t in ct if t == 0x634EBB0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x634EBB0]))
     check("no lock-wait sites", tgt.get(0x63BF680, 0) == 0,
           str(tgt.get(0x63BF680, 0)))
     check("no 0x63be4d0 helper sites", tgt.get(0x63BE4D0, 0) == 0,
@@ -892,7 +917,7 @@ def main(argv=()):
           str(tgt.get(0x63BD6C0, 0)))
     check("#317 window called once at 0x635e799",
           sorted(a for a, t in ct if t == 0x63577F0) == [0x635E799],
-          str([hex(a) for a, t in ct if t == 0x63577F0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63577F0]))
     check("#314 window not called", tgt.get(0x63495B0, 0) == 0,
           str(tgt.get(0x63495B0, 0)))
     check("#315 window not called", tgt.get(0x6353A70, 0) == 0,
@@ -912,11 +937,11 @@ def main(argv=()):
           [0x635E97A, 0x635E9AD, 0x635E9E0, 0x635EA13, 0x635EA46,
            0x635EA79, 0x635EAAC, 0x635EAF2, 0x635EB00, 0x635EB0E,
            0x635EB1C, 0x635EB2A, 0x635EB38, 0x635EB46, 0x635EB54],
-          str([hex(a) for a, t in ct if t == 0x63F0A90]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63F0A90]))
     bsr = [addr_of(l) for l in lines if re.search(r"\tbsr\s", l)]
     check("bsr 5 exact list",
           bsr == [0x635EE29, 0x635EEB3, 0x635F074, 0x635F0C4, 0x635F195],
-          str([hex(a) for a in bsr]))
+          str([_hex_strict(a) for a in bsr]))
     locks = [(addr_of(l), operands_of(l)) for l in lines
              if mnemonic_of(l) == "lock"]
     check("lock lines 0", len(locks) == 0, str(locks))
@@ -968,7 +993,7 @@ def main(argv=()):
     check("no entry null test",
           not any(mnemonic_of(l) == "test" for l in lines
                   if addr_of(l) < 0x635E328),
-          str([hex(addr_of(l)) for l in lines
+          str([_hex_strict(addr_of(l)) for l in lines
                if addr_of(l) < 0x635E328 and mnemonic_of(l) == "test"]))
     check("init block xor esi esi",
           "xor" in by_addr[0x635ECB7] and "%esi,%esi" in by_addr[0x635ECB7])
@@ -1068,7 +1093,7 @@ def main(argv=()):
           "lea" in by_addr[0x635E4F3] and "6713606" in by_addr[0x635E4F3])
     check("no $0xe7 gate",
           not any("$0xe7" in l for l in lines),
-          str([hex(addr_of(l)) for l in lines if "$0xe7" in l]))
+          str([_hex_strict(addr_of(l)) for l in lines if "$0xe7" in l]))
 
     # Walk (single, element-wise over the input array, table rbx+0x1b0).
     check("walk setup mov 0x40 rsp rcx",
@@ -1127,7 +1152,7 @@ def main(argv=()):
           "jne" in by_addr[0x635EC14] and "635ebb8" in by_addr[0x635EC14])
     check("no inline shr 0x30 extracts",
           not any(re.search(r"\tshr\s+\$0x30,", l) for l in lines),
-          str([hex(addr_of(l)) for l in lines
+          str([_hex_strict(addr_of(l)) for l in lines
                if re.search(r"\tshr\s+\$0x30,", l)]))
 
     # Scan (single 8-slot MTF, table+0x2b0 in rbx, key in r10).
@@ -1152,7 +1177,7 @@ def main(argv=()):
              0x635F2B1: "%r10,%r11", 0x635F2C1: "%r8,%r10",
              0x635F2E4: "0x320(%rbx),%r10"}
     for a, ops in loopc.items():
-        check("scan loop compare %s" % hex(a),
+        check("scan loop compare %s" % _hex_strict(a),
               "cmp" in by_addr[a] and ops in by_addr[a])
     check("scan slot 1 load 0x2c0 rbx",
           "mov" in by_addr[0x635F0ED] and "0x2c0(%rbx),%r11" in by_addr[0x635F0ED])
@@ -1182,7 +1207,7 @@ def main(argv=()):
     check("scan reversed-operand compares 4 exact list",
           [a for a in loopc
            if operands_of(by_addr[a]).startswith("%r10")] == reversed_sites,
-          str([(hex(a), operands_of(by_addr[a]))
+          str([(_hex_strict(a), operands_of(by_addr[a]))
                for a in loopc
                if operands_of(by_addr[a]).startswith("%r10")]))
     check("scan slot 0 compare not reversed",
@@ -1429,7 +1454,7 @@ def main(argv=()):
     check("no rax write between mov r15 rax and ret",
           not any(dst_reg(by_addr[a]) in ("%rax", "%eax")
                   for a in by_addr if 0x635E7DE < a <= 0x635E7EB),
-          str([(hex(a), by_addr[a]) for a in by_addr
+          str([(_hex_strict(a), by_addr[a]) for a in by_addr
                if 0x635E7DE < a <= 0x635E7EB
                and dst_reg(by_addr[a]) in ("%rax", "%eax")]))
     check("canary failure calls stack_chk_fail",
@@ -1443,7 +1468,7 @@ def main(argv=()):
     for va in [0x65096A0, 0x65096C0, 0x6511A00, 0x6511730, 0x6511738,
                0x6711B40, 0x6713606, 0x67277C0, 0x6727A00, 0x6728140,
                0x6728840, 0x6728850]:
-        check("address %s inside .bss" % hex(va),
+        check("address %s inside .bss" % _hex_strict(va),
               bss[3] <= va < bss[3] + bss[5])
     dro = secmap[".data.rel.ro"]
     check("0x64da4b0 inside .data.rel.ro",
