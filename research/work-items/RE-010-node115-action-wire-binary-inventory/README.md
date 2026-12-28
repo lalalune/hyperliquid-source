@@ -9,6 +9,16 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Validator and signer dispatch, #3912
+
+[Fourteen R1 probable dispatchers](../RE-010-i3912-validator-signer-parents-115/)
+use the validator and signer variant tables. All 10,844 bytes match after
+placement. Two windows already matched under Foundation, and twelve had
+open fields. Both JSON reader forms reproduce the same four bodies.
+The inventory counts 5,968 functions with 5,959 placed. Nine bodies
+(140,206 bytes) remain unmatched. The 279 undecided entries outside
+the count include 43 without windows. No gate changes.
+
 ## Validator and signer selectors, #3912
 
 [Thirteen R1 probable readers](../RE-010-i3912-validator-signer-selectors-115/)

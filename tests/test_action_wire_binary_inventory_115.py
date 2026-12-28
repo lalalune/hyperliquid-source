@@ -54,6 +54,22 @@ class ActionWireBinaryInventory(unittest.TestCase):
         cls.table, cls.match = rows('action-wire.tsv'), rows('to-match.tsv')
         cls.summary = json.loads((PACKET / 'summary.json').read_text())
 
+    def test_validator_and_signer_parents(self):
+        packet = PACKET.with_name('RE-010-i3912-validator-signer-parents-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        seen = set()
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, kind = line.split()[:2]
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window']),
+                                 ('anchor', 'action-wire', 'raw-equal'))
+                self.assertIn(kind, row['evidence'])
+                seen.add(address)
+        self.assertEqual(len(seen), 14)
+
     def test_validator_and_signer_selectors(self):
         packet = PACKET.with_name('RE-010-i3912-validator-signer-selectors-115')
         output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
