@@ -9,7 +9,7 @@ P=Path(__file__).resolve().parent
 ROOT=P.parents[2]
 ELF=Path(os.environ.get('NODE115_ELF',str(ROOT/'artifacts/node/115/hl-node')))
 sha=lambda b:hashlib.sha256(b).hexdigest()
-d=json.loads((P/'focused.json').read_text());blob=ELF.read_bytes()
+d=json.loads((P/'focused.json').read_text(encoding="utf-8"));blob=ELF.read_bytes()
 assert sha(blob)==d['target_sha256']=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 e=ELFFile(io.BytesIO(blob))
 def read(a,n):
@@ -108,9 +108,9 @@ md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
 listing=lambda data:'\n'.join(f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in md.disasm(data,start))+'\n'
 result=dict(target_sha256=d['target_sha256'],source_sha256=sha((P/'dispatch.rs').read_bytes()),rustc=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),capstone=capstone.__version__,flags=flags,environment={'RUSTC_BOOTSTRAP':'1'},target_range=[hex(start),hex(start+len(original))],target_length=len(original),compiler_length=len(raw),target_body_sha256=sha(original),compiler_raw_hex=raw.hex(),compiler_body_sha256=sha(raw),compiler_relocations=rels,bindings=bindings,tls_binding_note='Synthetic symbolic GOT address only; it contains the observed TLS offset -0x488. No linked-byte identity is claimed.',fixtures=summaries,target_instructions=len(seen),compiler_instructions=len(cs),controls=controls,comparison_mode='extent-mismatch',normalization_masks=[])
 for name,value in [('comparison.json',json.dumps(result,indent=2)+'\n'),('observations.txt',listing(original)),('compiler.txt',listing(bytes(bound)))]:
- dest=work/('w28-dispatch-'+name);dest.write_text(value)
- if (P/name).exists():assert (P/name).read_text()==value,('archived output drift',name)
+ dest=work/('w28-dispatch-'+name);dest.write_text(value, encoding="utf-8")
+ if (P/name).exists():assert (P/name).read_text(encoding="utf-8")==value,('archived output drift',name)
 if (P/'MANIFEST.sha256').exists():
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
 print(f'PASS: full target digest; seven FDE/CIE pairs; three dynamic relocations; caller xref; duplicate rustc builds; {len(fixtures)} TLS partitions; complete CFG coverage {len(seen)}/{len(cs)} instructions; {len(controls)} corruption controls; target/compiler extents {len(original)}/{len(raw)}; archived output and manifest checks')
