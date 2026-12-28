@@ -144,17 +144,17 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     shutil.copytree("src/node-runtime/vendor/rmp-serde-1.3.0", p / "codec")
     shutil.copyfile(here / "Cargo.lock", p / "Cargo.lock")
     for d in ("", "base_l1map"):
-        text = (base / d / "Cargo.toml").read_text().replace("0.228", "0.229").replace("0.8.15", "0.8.14")
+        text = (base / d / "Cargo.toml").read_text(encoding="utf-8").replace("0.228", "0.229").replace("0.8.15", "0.8.14")
         (p / d / "Cargo.toml").write_text("".join(l+"\n" for l in text.splitlines() if "tikv" not in l)
-                                         + ("" if d else patches))
+                                         + ("" if d else patches), encoding="utf-8")
     for f in ("lib.rs", "main.rs"):
         src = p / "src" / f
-        text = src.read_text().replace("v: LocalL1Map", "v: L1Map")
+        text = src.read_text(encoding="utf-8").replace("v: LocalL1Map", "v: L1Map")
         if f == "main.rs":
-            allocator = (here.parent / "RE-006-i3915-tracker-writers/probe.rs").read_text().split("fn main")[0]
+            allocator = (here.parent / "RE-006-i3915-tracker-writers/probe.rs").read_text(encoding="utf-8").split("fn main")[0]
             text = allocator + "".join(l+"\n" for l in text.splitlines()[1:]
                                        if not any(w in l for w in ("jemalloc", "global_allocator", "static GLOBAL")))
-        src.write_text(text)
+        src.write_text(text, encoding="utf-8")
     triple = "x86_64-unknown-linux-gnu"
     subprocess.run(["cargo", "+1.95.0", "rustc", "--bin", "abci_vmb", "--target", triple,
                     "--manifest-path", str(p / "Cargo.toml"), "--offline", "--locked", "--release",
