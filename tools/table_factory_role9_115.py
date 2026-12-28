@@ -299,9 +299,9 @@ class SharedPtr:
         # no-op instead of a second decrement.
         _field(self, "ptr")
         control = _field(self, "control")
-        self.ptr, self.control = None, None
         if not _is_null_qword(control):
             release(control)
+        self.ptr, self.control = None, None
 
     def is_null(self):
         return _is_null_qword(_field(self, "ptr"))
