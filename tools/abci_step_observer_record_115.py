@@ -18,6 +18,17 @@ third stage found that the observer passes a stack record and its state
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -329,7 +340,7 @@ def bind(data, fdes):
                              '+0xa9': 'cached hour byte'},
             'decision': {'hourly': 'None when hour(record) == +0xa9 and date == +0x98, else Some',
                          'daily': 'None when date == +0x98, else Some'},
-            'templates': {hex(va): raw.hex() for va, raw in TEMPLATES.items()},
+            'templates': strict_dict_comp(((hex(va)), (raw.hex())) for va, raw in (TEMPLATES.items())),
             'paths_inferred': {'hourly': '{dir}/hourly/{date:%Y%m%d}/{hour}',
                                'daily': '{dir}/{date:%Y%m%d}'},
             'formatters': {'dir': hex(STR_FMT), 'date': hex(DATE_FMT) + ' (pattern %Y%m%d at '
