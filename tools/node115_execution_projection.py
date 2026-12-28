@@ -148,7 +148,7 @@ def canonical_export(raw):
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     result = produce()
