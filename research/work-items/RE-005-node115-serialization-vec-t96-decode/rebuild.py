@@ -104,7 +104,7 @@ def main():
     data, secs, rows = load_target()
     rp, bp = HERE / 'records.json', HERE / 'bodies.bin'
     if a.check:
-        saved = json.loads(rp.read_text())
+        saved = json.loads(rp.read_text(encoding="utf-8"))
         body = bp.read_bytes()
         r0 = saved['records'][0]
         check(sha(body) == r0['body_sha256'], 'bodies.bin digest')
@@ -115,11 +115,11 @@ def main():
         name, body, rel = build()
         rep = report(data, secs, rows, name, body, rel)
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + '\n')
+            rp.write_text(json.dumps(rep, indent=1) + '\n', encoding="utf-8")
             bp.write_bytes(body)
             print('WROTE records.json bodies.bin')
         else:
-            check(informational(json.loads(rp.read_text())) == informational(rep) and bp.read_bytes() == body,
+            check(informational(json.loads(rp.read_text(encoding="utf-8"))) == informational(rep) and bp.read_bytes() == body,
                   'rebuild differs from committed outputs')
     print('compiled', rep['records'][0]['compiled_symbol'], len(body), 'B')
     print('same-shape FDEs (equal outside the relocation fields):', rep['same_shape_fdes'])
