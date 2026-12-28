@@ -21,7 +21,7 @@ def refused(action):
 def before_comparison(folder):
     image.GROUP = tuple(START.values())
     view = image.Outside()
-    data = json.loads((HERE/'inputs.json').read_text())
+    data = json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
     frozen,blob = predict(view,data)
     check(frozen==(folder/'prediction.json').read_bytes() and blob==(folder/'predicted.bin').read_bytes(),
           'independent replay changed')
@@ -134,10 +134,10 @@ def changes(target, before, after, link, prediction):
 def audit(folder):
     plan,blob = before_comparison(folder)
     target = refs.Target()
-    before = json.loads((HERE/'baseline.json').read_text())
-    after = json.loads((folder/'records.json').read_text())
-    links = json.loads((folder/'links.json').read_text())
-    false = json.loads((folder/'rejected.json').read_text())
+    before = json.loads((HERE/'baseline.json').read_text(encoding="utf-8"))
+    after = json.loads((folder/'records.json').read_text(encoding="utf-8"))
+    links = json.loads((folder/'links.json').read_text(encoding="utf-8"))
+    false = json.loads((folder/'rejected.json').read_text(encoding="utf-8"))
     check(len(after)==len(set(a['start'] for a in after))==4,'incomplete scope')
     print('before',verify.summary(before))
     print('after',verify.summary(after))
