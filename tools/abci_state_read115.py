@@ -1108,7 +1108,7 @@ def json_bytes(value):
 def csv_bytes(rows, fields):
     import io
     out = io.StringIO(newline='')
-    writer = csv.DictWriter(out, fieldnames=fields, delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(out, fieldnames=fields, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue().encode('ascii')
