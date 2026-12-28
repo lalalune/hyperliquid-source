@@ -1,4 +1,15 @@
 """Interpret only our compiled Rust scalar body, never the captured target."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import sys
 
@@ -57,7 +68,7 @@ def evaluate_day(machine,day):
     if type(day) is not int or not -(1<<31)<=day<(1<<31):raise ValueError('raw i32 day required')
     machine.reset();machine.setreg(engine.RSP,engine.STACK_TOP)
     machine.store(engine.STACK_TOP,8,engine.RET_MAGIC);machine.setreg(engine.RDI,day&0xffffffff)
-    saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
+    saved=strict_dict_comp(((r), (0x1122334400000000+r)) for r in ((engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)))
     for r,v in saved.items():machine.setreg(r,v)
     if machine.run(0x100000,limit=5000)!=engine.RET_MAGIC:raise ValueError('Own scalar did not return')
     if machine.known[engine.RAX]&0xffffffff!=0xffffffff:raise ValueError('Unset raw date result')
