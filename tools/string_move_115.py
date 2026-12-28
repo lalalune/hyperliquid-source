@@ -45,6 +45,9 @@ def _is_null_pointer(value):
     # The string pointer is a qword: a plain integer 0 (or
     # 2**64 wrapping to it) is the null pointer, exactly like
     # None. The "inline" marker and heap buffers stay live.
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -64,7 +67,7 @@ def _exact_bytes(data, name):
     # String contents are raw bytes: a list of ints or a str
     # would spell them through slice assignment/len(), and a
     # bytes subclass through its own dunders.
-    if type(data) not in (bytes, bytearray, memoryview) or (
+    if (type(data) is not bytes and type(data) is not bytearray and type(data) is not memoryview) or (
             type(data) is memoryview and (data.ndim != 1
                                           or not data.c_contiguous)):
         # A strided/multi-dimensional view would be compacted or
