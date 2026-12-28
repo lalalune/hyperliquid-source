@@ -84,6 +84,58 @@ holder ordering. Supply this state before replay. Missing user creation,
 an empty token list panic, tree balances and unwinding are outside the
 comparison. No compiled-body, registry, full-node or identity credit.
 
+## How do BB(i) and BB(d) use the same map?
+
+The earlier [reader comparison](../RE-010-i3912-vote-body-order-115/)
+shows BB(i) input ordering and duplicate refusal. The executor reads the
+native map at vote +8. [held.py](held.py) interprets 24 inputs in each
+executor with a straight ring and with a rotated ring and the latch set.
+All 144 votes agree on status and map effects. [held.tsv](held.tsv)
+preserves the three result words at +8 separately.
+
+At 0x28d5819 the limit is 922337203685477580, rejected inclusively.
+The handler validates the entire map before touching held amounts.
+At 0x28d5929 the stored detail comes from r15, which 0x28d5835 sets
+to the last accepted amount. Before any accepted row it contains the vote
+pointer. [Moving the vote](held.log) changes that word in A. The first
+refusal in B and C stores the interpreter's incoming r12 marker instead.
+Rust uses None for this unstable detail. No result word is masked in the
+table. The two inverted jumps affect validation and underflow separately.
+
+At 0x28d6778 the receiver is Exchange +0x3780, called put in the
+[USDC check](../RE-011-i3918-usdc-check/). It is +0x42f0 in C. A
+missing key enters with amount zero. Subtraction saturates at zero
+and calls 0x4524e40 with Location 0x6487478 on underflow. Entries
+remain even at zero. Outputs with 64, 65 and 128 keys use a ring,
+a height-one tree and a height-two tree. The Rust test starts at
+SignedBody for both formats, checks the resulting map, and compares
+underflow counts separately from the dispatcher return.
+
+[release.py](release.py) follows the BB(d) arm from the three entries.
+The latch at +0x37da bypasses the comparison. The check sees zero for
+the sends of this block. Without a token or contract its real result
+word is 2. An extra-decimals byte of 3 gives result 3. All three
+routes leave the held map intact. To isolate the remaining branch
+the replay supplies comparison words 0, 1 and 2 at the calls in
+[receivers.log](receivers.log). Only 1 drains the map. For every
+attempt the interpreter checks the map is already empty, token zero,
+the sender, recipient, amount, and the other observed request constants.
+A zero amount is still sent. A native transfer with the spot-disabled
+flag returns 0x108. A second run supplies alternating 0x154 and 0x1a2
+responses. Neither refusal stops the next attempt or restores a row.
+All 168 vote statuses are 0x1a2. [release.tsv](release.tsv) distinguishes
+real comparison inputs and numeric substitutes and names the transfer mode.
+
+The [Rust replay](rust-held.log) checks these two arms in addition to
+the contract and reset votes. For BB(d), apply_global handles the
+no-payment cases identifiable from the latch and token metadata.
+A valid contract with the latch clear requires release_held_usdc with
+a supplied comparison and spot-transfer handler. The ordinary entry
+returns Unsupported there. No live EVM comparison, successful native
+transfer settlement, network operation or full-node integration is
+claimed. All state inputs are synthetic. The table covers ring inputs,
+including the transition to tree storage during application.
+
 ## Reproduction
 
 Run from the repository root. The assets scan caches its digest-bound
@@ -94,6 +146,8 @@ p=research/work-items/RE-010-i3912-exchange-receivers-115
 python3 -B "$p/receivers.py" | diff - "$p/receivers.log"
 python3 -B "$p/contract.py" | diff - "$p/contract.log"
 python3 -B "$p/reset.py" | diff - "$p/reset.log"
+python3 -B "$p/held.py" | diff - "$p/held.log"
+python3 -B "$p/release.py" | diff - "$p/release.log"
 cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test global_usdc_contract_115
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
