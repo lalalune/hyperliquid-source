@@ -961,7 +961,8 @@ def _no_lsda(data):
             off = int(p[3], 16)
             size = int(p[4], 16)
             break
-    assert off is not None and eh_va is not None and size is not None
+    if not (off is not None and eh_va is not None and size is not None):
+        raise AssertionError
     if FDE_EH_FRAME_OFF + 36 > size or off + FDE_EH_FRAME_OFF + 36 > len(data):
         raise ValueError("truncated .eh_frame FDE record")
     rec = data[off + FDE_EH_FRAME_OFF: off + FDE_EH_FRAME_OFF + 36]
