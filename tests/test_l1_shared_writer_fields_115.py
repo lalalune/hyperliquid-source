@@ -12,7 +12,7 @@ PACKET = ROOT/'research/work-items/RE-001-i3914-writer-fields-115'
 
 def rows(name):
     with (PACKET/name).open() as f:
-        return list(csv.DictReader(f, delimiter='\t'))
+        return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
 class WriterFields(unittest.TestCase):
@@ -38,3 +38,18 @@ class WriterFields(unittest.TestCase):
         self.assertEqual(Counter(r['result'] for r in calls), {'match': 803, 'extent': 254, 'import': 93})
         self.assertEqual({r['destination'] for r in calls if 'k3_serialize_field' in r['role']
                           and r['result'] == 'extent'}, {'0x282cb30', '0x293aa60', '0x4e0aad0', '0x4e0ab50'})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_derived_context_and_pretty_streams(self):
+        for name in ('context', 'streams'):
+            with self.subTest(name=name):
+                out = subprocess.check_output([sys.executable, '-B', str(PACKET/(name+'.py'))], cwd=ROOT)
+                self.assertEqual(out, (PACKET/(name+'.log')).read_bytes())
+
+    def test_nested_nonce_key(self):
+        linked = {(r['caller'], int(r['offset'])): r for r in rows('context.tsv')}
+        for context, field, writer in [('0x276a740', '0x282cb30', '0x25ac7f0'),
+                                       ('0x4d92d00', '0x4e0aad0', '0x5089650')]:
+            self.assertEqual(linked[context, 563]['destination'], field)
+            self.assertEqual(linked[field, 11]['source'], '"system_nonce"')
+            self.assertEqual(linked[field, 21]['destination'], writer)

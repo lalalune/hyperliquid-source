@@ -77,3 +77,72 @@ python3 -B "$p/verify.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Typed Context follow-up
+
+What replaces the 13 stand-in calls per Context writer, including the
+field with no key literal in the caller? [context.rs](context.rs)
+derives Serialize with a two-u64 Hardfork, Option of u64 for tx_index,
+the Round and SystemNonce newtypes, chrono 0.4.38 NaiveDateTime inside
+Time, a boolean and unsigned numbers. The
+[decoder evidence](../RE-008-context-values-115/) supports those choices.
+VoteStatus is an artificial second use of Round and bool to retain
+shared serializers. Without it both fields went through separate helpers
+and the borrowed-buffer writer measured 768 bytes. The 796-byte version
+in that experiment used a different buffer layout.
+
+| Caller | Nested Hardfork | system_nonce field | system_nonce entry | Time entry |
+| --- | --- | --- | --- | --- |
+| 0x276a740 | 0x274b9b0 | 0x282cb30 | 0x25ac7f0 | 0x25a1b50 |
+| 0x4d92d00 | 0x4d6dbf0 | 0x4e0aad0 | 0x5089650 | 0x508f390 |
+
+At +563 the compiler calls a 55-byte serialize_field. Its +11 reference
+is the missing 12-byte key, and +21 tails to serialize_entry. It passes
+a reference. The [other convention](../RE-010-i3919-exchange-context-serialize/)
+at 0x421d730 agrees in extent but differs at +556, loading a value
+instead of computing an address. That control must remain distinguishable.
+With itoa 1.0.19 the u64, Round and tx_index entries measured 275, 268
+and 363 bytes. The [locked](context.lock) 1.0.11 build reproduces 258,
+251 and 354 bytes respectively and the 322-byte unsigned integer helpers.
+
+[context.py](context.py) follows the actual object symbols to depth three
+and resolves the corresponding [node fields](context.tsv). Both 812-byte
+roots and the targets of all 40 Rust calls from them match. Across the
+whole comparison 47 distinct destinations match over 12,145 bytes.
+10,909 bytes agree before placement and all 10,817 outside four-byte
+compiler operands agree, with normalized frames. The check inspects
+67 byte operands, 36 compound objects and eight GOT data loads. It checks
+the import names and observed allocator bindings but leaves external code
+and the outgoing references of four terminal bodies open. This is an
+alternative build for the same addresses. It leaves the original 254
+size failures intact in calls.tsv. No bytes are added to the registry.
+
+Two calls per writer reach a 316-byte timestamp collect_str at 0x2506190
+or 0x4fcd720. The compiler instead emits 306 bytes. The node checks for
+null before each of the two calls dropping an IO error. The comparison
+build delegates both checks to a drop of Option of IO error. Varying
+codegen units or adding IO uses did not resolve this. The
+[compiler records](context.json.xz) retain both the mismatch and all
+matches. [Comparison log](context.log).
+
+[streams.py](streams.py) interprets the two node writers including
+collect_str, with preallocated output, a memcpy hook and a hook for
+fmt::write at 0x64df6f0. It checks the method and table, follows the
+pointers to +96 and +108, and supplies text for just the two timestamp
+fixtures. This tests the field selection, quoting and framing. Timestamp
+formatting, IO errors, allocation and unwinding are outside this test.
+Each path agrees exactly with [60 Rust streams](vectors.jsonl.xz) from
+[context_vectors.rs](context_vectors.rs), crossing both nonce modes,
+absent and present tx_index and 15 integer boundaries. Changing the
+hardfork_height load from +16 to +40 in interpreter memory produces the
+wrong height while leaving all other output unchanged. [Log](streams.log).
+
+Two clean offline builds reproduced both archives. This runs only the
+local synthetic Rust vector generator. The node remains interpreter input.
+
+```sh
+d=$(mktemp -d work/context.XXXXXXXX)
+CARGO_BUILD_JOBS=3 bash "$p/context_build.sh" "$d"
+python3 -B "$p/context.py" "$d"
+python3 -B "$p/streams.py" "$d"
+```
