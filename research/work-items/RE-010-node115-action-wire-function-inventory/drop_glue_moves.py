@@ -90,7 +90,7 @@ def check_twins(table, reg):
 def apply(table):
     ids = {r["window_id"] for r in table}
     for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         doc = json.loads(text)
         hit = False
         for w in doc["windows"]:
@@ -100,7 +100,7 @@ def apply(table):
         if hit:
             indent = 1 if text.startswith("{\n ") else None
             path.write_text(json.dumps(doc, indent=indent, separators=(",", ":") if indent is None else None)
-                            + ("\n" if text.endswith("\n") else ""))
+                            + ("\n" if text.endswith("\n") else ""), encoding="utf-8")
     with (OWNERS / "moved-windows.tsv").open("a", newline="") as handle:
         out = csv.writer(handle, delimiter="\t", lineterminator="\n")
         for r in table:
