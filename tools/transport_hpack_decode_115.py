@@ -9,6 +9,17 @@ never executed.
     python3 tools/transport_hpack_decode_115.py --out research/work-items/transport-hpack-decode-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -64,7 +75,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -105,7 +116,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -898,7 +909,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2342,7 +2353,7 @@ STATIC_ROWS = (
 # StandardHeader ids the code stores for the 47 named rows (index 15..61), in row order; read from the bytes.
 STATIC_FIELD_IDS = (1, 2, 3, 4, 0, 8, 13, 14, 16, 17, 21, 22, 23, 24, 25, 26, 29, 30, 32, 33, 34, 35, 37, 38, 39, 40,
                     41, 42, 43, 44, 45, 46, 47, 50, 51, 54, 55, 57, 58, 64, 65, 66, 69, 70, 73, 74, 76)
-STD_ID = {row[0]: ident for row, ident in zip(STATIC_ROWS[14:], STATIC_FIELD_IDS)}
+STD_ID = strict_dict_comp(((row[0]), (ident)) for row, ident in (zip(STATIC_ROWS[14:], STATIC_FIELD_IDS)))
 STD_COUNT = 78
 
 
