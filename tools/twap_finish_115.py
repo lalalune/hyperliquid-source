@@ -807,6 +807,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -1097,6 +1099,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    else:
+                        # OF is defined only for a count of 1; a multi-bit
+                        # rotate leaves OF undefined (Intel SDM).
+                        self.of = None
                     self.put(row.a, width, result)
                 elif op in ("rcl", "rcr"):
                     rotate = count % (bits + 1)
@@ -1112,6 +1118,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    else:
+                        # OF is defined only for a count of 1; a multi-bit
+                        # rotate leaves OF undefined (Intel SDM).
+                        self.of = None
                     self.put(row.a, width, result)
                 else:
                     if op == "shl":
@@ -1134,6 +1144,11 @@ class Machine:
                             self.of = bool(value & SIGN[width])
                         else:
                             self.of = False
+                    else:
+                        # OF is defined only for a count of 1; a multi-bit
+                        # shift leaves OF undefined (Intel SDM), so poison
+                        # it instead of the False invented by set_logic.
+                        self.of = None
                     self.put(row.a, width, result)
             else:  # flags stay; a 32-bit register's upper half clears
                 self.put(row.a, width, self.get(row.a, width))
@@ -1207,6 +1222,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
+            if self.of is None:
+                raise Halt("pushf after an instruction that leaves OF undefined at %#x" % row.va)
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
