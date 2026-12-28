@@ -52,9 +52,31 @@ class L1MapNestedRowClone(unittest.TestCase):
         self.assertFalse(mine & (ops | rings))
 
     def test_manifest(self):
+        entries = []
         for line in (ITEM/'MANIFEST.sha256').read_text().splitlines():
+            if not line.strip():
+                continue
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), digest, name)
+            entries.append(name)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            sorted([
+                'Cargo.lock',
+                'Cargo.toml',
+                'README.md',
+                'bodies.bin',
+                'offline.log',
+                'rebuild.py',
+                'records.json',
+                'register.py',
+                'rust-toolchain.toml',
+                'src/bin/l1map_copies_nested_row.rs',
+                'src/bin/l1map_copies_nested_row_b12.rs',
+            ]),
+        )
+        self.assertEqual(len(entries), 11)
 
 
 if __name__ == '__main__':
