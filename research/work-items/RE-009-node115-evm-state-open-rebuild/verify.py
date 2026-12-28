@@ -135,7 +135,7 @@ def rebuild(base):
             if 'open_evm' not in sym:
                 continue
             (work / 'c.bin').write_bytes(cb)
-            c = norm(subprocess.run(['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64', '-M', 'intel', '--no-show-raw-insn', str(work / 'c.bin')], capture_output=True, text=True).stdout)
+            c = norm(subprocess.run(['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64', '-M', 'intel', '--no-show-raw-insn', str(work / 'c.bin')], capture_output=True, text=True, check=True).stdout)
             def chg(a, b): return sum(1 for x in difflib.unified_diff(a, b, n=0, lineterm='') if x[:1] in '+-' and not x.startswith(('+++', '---')))
             def slots(v): return [re.sub(r'\[rsp(\+0x[0-9a-f]+)?\]', '[rsp+S]', re.sub(r'mov rdi,rsp', 'lea rdi,[rsp+S]', x)) for x in v]
             print('REBUILD: %d B vs %d B target; %d vs %d insns; %d changed normalized lines; %d after masking stack-slot offsets; match=%s'
