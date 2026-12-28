@@ -48,6 +48,8 @@ class _PacketTests:
         self.assertEqual(self.doc["target_sha256"], TARGET_SHA256)
         self.assertEqual(self.mod.WINDOW_PREFIX, self.PREFIX)
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-hyper-h1-single-io/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/http-client/Cargo.lock', 'harness/http-client/Cargo.toml', 'harness/http-client/src/lib.rs', 'harness/http-client/src/main.rs', 'harness/https-client/Cargo.lock', 'harness/https-client/Cargo.toml', 'harness/https-client/src/lib.rs', 'harness/https-client/src/main.rs', 'harness/server/Cargo.lock', 'harness/server/Cargo.toml', 'harness/server/src/lib.rs', 'harness/server/src/main.rs', 'licenses.json', 'offline.log'])
         entries = verify_packets.parse_manifest(self.packet / "MANIFEST.sha256")
         rels = {rel for _, rel in entries}
         for need in ("census.py", "census.json", "bodies.bin", "offline.log", "README.md"):
