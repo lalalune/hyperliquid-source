@@ -30,6 +30,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -217,13 +242,13 @@ def site(data, call):
     if out is None:
         raise ValueError(f'daily call {call:#x}: output buffer not decoded')
     after, pos = args_after(data, call + 6)
-    row = {'call': hex(call), 'name_kind': kind, 'name': name, 'out': out, 'hourly': None}
+    row = {'call': _hex_strict(call), 'name_kind': kind, 'name': name, 'out': out, 'hourly': None}
     if kind == 'static':
-        row['name_at'] = hex(before['name_rip'])
+        row['name_at'] = _hex_strict(before['name_rip'])
     if slot_call_at(data, pos, HOURLY_SLOT):
         if after.get('rsi') != out:
             raise ValueError(f'hourly call {pos:#x} does not take the daily writer')
-        hourly = {'call': hex(pos), 'out': after.get('rdi'), 'flush_byte_set': False}
+        hourly = {'call': _hex_strict(pos), 'out': after.get('rdi'), 'flush_byte_set': False}
         raw = read_va(data, pos + 6, 8)
         if raw[:3] == b'\xc6\x84\x24' and raw[7] == 1 and hourly['out'] and hourly['out'].startswith('rsp+'):
             if _disp(raw, 3, 4) == int(hourly['out'][4:], 16) + FLUSH_BYTE:
@@ -316,7 +341,7 @@ def bind(data):
                               '[rbx+0xa8] = 1 at 0x1546046',
         'sites': rows,
         'mixed_function_moves': moves,
-        'consumer': '%s -> %s (not mapped)' % (hex(CONSUMER_SLOT), hex(CONSUMER)),
+        'consumer': '%s -> %s (not mapped)' % (_hex_strict(CONSUMER_SLOT), _hex_strict(CONSUMER)),
         'gates_changed': False,
     }
 
