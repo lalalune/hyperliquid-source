@@ -391,6 +391,9 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] == 0xA2:
+        pos += 1
+        return finish("cpuid", w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1165,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "cpuid":
+            leaf = self.regs[RAX] & MASK[4]
+            subleaf = self.regs[RCX] & MASK[4]
+            table = getattr(self, "cpuid_table", None) or {}
+            eax, ebx, ecx, edx = table.get((leaf, subleaf), (0, 0, 0, 0))
+            self.put(("r", RAX), 4, eax)
+            self.put(("r", RBX), 4, ebx)
+            self.put(("r", RCX), 4, ecx)
+            self.put(("r", RDX), 4, edx)
         else:
             self.step_vector(row, op)
         return row.next
