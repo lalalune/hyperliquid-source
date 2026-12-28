@@ -159,15 +159,14 @@ _OP_POWERS = None
 
 def _advance_operators():
     """Advance-by-2^k-bits operators for k = 0..63, built by squaring."""
-    global _OP_POWERS
-    if _OP_POWERS is not None:
-        return _OP_POWERS
+    # Build fresh: a cached operator list is mutable module
+    # state, and a replaced/mutated entry would advance the
+    # CRC by a foreign operator with no signal.
     op1 = tuple(_step(1 << j) for j in range(32))
     ops = [op1]
     for _ in range(63):
         prev = ops[-1]
         ops.append(tuple(_apply_operator(prev, prev[j]) for j in range(32)))
-    _OP_POWERS = ops
     return ops
 
 
