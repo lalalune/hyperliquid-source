@@ -283,6 +283,8 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(skipped, [])
         self.assertEqual(out, [(walk.FDE_START, walk.FDE_END,
                                 "/exhibits/range")])
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-bintableinit-caller-5sites-walk/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_bintableinit_caller_walk_5sites.py', '../../../tools/node115_lu_bintableinit_caller_walk_5sites.py', 'EVIDENCE.md', 'README.md', 'bintableinit_caller_walk_5sites.hex', 'bintableinit_caller_walk_5sites.objdump.txt', 'records.json'])
         man = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8")
         entries = walk._manifest_entries(man)
         self.assertEqual(len(entries), 7)
