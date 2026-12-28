@@ -39,7 +39,7 @@ def section(image, name):
 def link(obj, ld, text_va, ro_va):
     script = obj.with_suffix(".ld")
     script.write_text(f"SECTIONS {{ .rodata {ro_va:#x} : {{ *(.rodata) }} "
-                      f".text {text_va:#x} : {{ *(.text) }} }}\n")
+                      f".text {text_va:#x} : {{ *(.text) }} }}\n", encoding="utf-8")
     image = obj.with_suffix(".elf")
     subprocess.run([ld, "-T", script, "-o", image, obj], check=True)
     data = image.read_bytes()
@@ -53,7 +53,7 @@ def rebuild(args, scratch):
     require(digest(target) == TARGET and digest(args.crate.read_bytes()) == CRATE, "input digest")
     code_va, code = section(target, ".text")
     const_va, constants = section(target, ".rodata")
-    census = json.loads(CENSUS.read_text())["records"]
+    census = json.loads(CENSUS.read_text(encoding="utf-8"))["records"]
     records, objects, linked_code = [], [], bytearray()
     with tarfile.open(args.crate, "r:gz") as crate:
         for variant in ("sse2", "sse41", "avx2", "avx512"):
