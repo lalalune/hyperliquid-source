@@ -237,16 +237,16 @@ def lines(report):
 def register(report):
     """Write the shard and pin the evidence in the registry index."""
     index = ROOT / 'research/byte-windows.json'
-    registry = json.loads(index.read_text())
+    registry = json.loads(index.read_text(encoding="utf-8"))
     shard = SHARD.relative_to(ROOT).as_posix()
     if shard not in registry['shards']:
         registry['shards'] = sorted([*registry['shards'], shard])
     for name in ('bodies.bin', 'comparison.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    index.write_text(json.dumps(registry, separators=(',', ':')) + '\n')
+    index.write_text(json.dumps(registry, separators=(',', ':')) + '\n', encoding="utf-8")
     # Windows that other packets placed in this shard are kept as they are.
-    kept = [w for w in json.loads(SHARD.read_text())['windows'] if not w['id'].startswith(PREFIX)] if SHARD.exists() else []
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report) + kept), separators=(',', ':')) + '\n')
+    kept = [w for w in json.loads(SHARD.read_text(encoding="utf-8"))['windows'] if not w['id'].startswith(PREFIX)] if SHARD.exists() else []
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report) + kept), separators=(',', ':')) + '\n', encoding="utf-8")
 
 
 def main():
@@ -264,12 +264,12 @@ def main():
         text = lines(report)
         if args.write:
             (HERE / 'bodies.bin').write_bytes(code)
-            (HERE / 'comparison.json').write_text(text)
+            (HERE / 'comparison.json').write_text(text, encoding="utf-8")
             register(report)
         else:
-            require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text() == text, 'rebuild differs')
+            require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'rebuild differs')
             print('rebuild equals the stored record')
-    replay(image, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'comparison.json').read_text()))
+    replay(image, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'comparison.json').read_text(encoding="utf-8")))
 
 
 if __name__ == '__main__':
