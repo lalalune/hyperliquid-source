@@ -26,6 +26,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -283,8 +308,8 @@ def bind(data, fdes):
             raise ValueError(f'FDE of constructor site {site:#x} changed')
         if not (fde[0] <= esi_va < site and esi_ok(data, esi_va, esi)):
             raise ValueError(f'esi at {esi_va:#x} changed')
-        row = {'call_va': hex(site), 'function': [hex(fde[0]), hex(fde[1])], 'kind': kind,
-               'esi': esi, 'esi_va': hex(esi_va)}
+        row = {'call_va': _hex_strict(site), 'function': [_hex_strict(fde[0]), _hex_strict(fde[1])], 'kind': kind,
+               'esi': esi, 'esi_va': _hex_strict(esi_va)}
         if kind == 'static':
             lea_va, string_va, len_va, length, text = detail
             if rip_target(data, lea_va, b'\x48\x8d\x15', 7) != string_va:
@@ -296,7 +321,7 @@ def bind(data, fdes):
                 raise ValueError(f'name string at {string_va:#x} changed')
             if not (fde[0] <= lea_va < site and fde[0] <= len_va < site):
                 raise ValueError(f'name arguments of {site:#x} left the function')
-            row.update(name=text, name_va=hex(string_va), name_lea_va=hex(lea_va), length_va=hex(len_va))
+            row.update(name=text, name_va=_hex_strict(string_va), name_lea_va=_hex_strict(lea_va), length_va=_hex_strict(len_va))
         elif kind == 'formatted':
             lea_va, template_va, format_va, text = detail
             if rip_target(data, lea_va, b'\x48\x8d\x35', 7) != template_va:
@@ -308,13 +333,13 @@ def bind(data, fdes):
             decoded, raw = decode_template(data, template_va)
             if decoded != text:
                 raise ValueError(f'template at {template_va:#x} changed')
-            row.update(template=text, template_va=hex(template_va), template_bytes=raw.hex(),
-                       template_lea_va=hex(lea_va), format_call_va=hex(format_va))
+            row.update(template=text, template_va=_hex_strict(template_va), template_bytes=raw.hex(),
+                       template_lea_va=_hex_strict(lea_va), format_call_va=_hex_strict(format_va))
         else:
             load_va, raw = detail
             if read_va(data, load_va, len(raw) // 2)[1] != bytes.fromhex(raw):
                 raise ValueError(f'name pointer load at {load_va:#x} changed')
-            row.update(name_pointer_load_va=hex(load_va), name_pointer_load_bytes=raw)
+            row.update(name_pointer_load_va=_hex_strict(load_va), name_pointer_load_bytes=raw)
         ctor_frames[fde[0]] = row
         instances.append(row)
 
@@ -328,8 +353,8 @@ def bind(data, fdes):
             raise ValueError(f'rdi setup at {rdi_va:#x} changed')
         if not fde[0] <= rdi_va < site:
             raise ValueError(f'rdi setup of {site:#x} left the function')
-        row = {'call_va': hex(site), 'function': [hex(fde[0]), hex(fde[1])],
-               'rdi_va': hex(rdi_va), 'rdi_bytes': rdi_bytes}
+        row = {'call_va': _hex_strict(site), 'function': [_hex_strict(fde[0]), _hex_strict(fde[1])],
+               'rdi_va': _hex_strict(rdi_va), 'rdi_bytes': rdi_bytes}
         if getter is not None:
             if rdi_bytes != '4889c7':
                 raise ValueError(f'getter site {site:#x} does not pass rax')
@@ -341,7 +366,7 @@ def bind(data, fdes):
             if frame(fdes, getter)[0] != getter or getter not in ctor_frames:
                 raise ValueError(f'getter {getter:#x} is not a constructor-site function')
             owner = ctor_frames[getter]
-            row.update(getter_call_va=hex(getter_call), getter=hex(getter),
+            row.update(getter_call_va=_hex_strict(getter_call), getter=_hex_strict(getter),
                        getter_constructor_call_va=owner['call_va'],
                        getter_name=owner.get('name') or owner.get('template'))
         if lea_va is not None:
@@ -350,7 +375,7 @@ def bind(data, fdes):
                 raise ValueError(f'Location lea of {site:#x} left the function')
             if location(data, relocs, target) != loc:
                 raise ValueError(f'Location at {target:#x} changed')
-            row.update(location_lea_va=hex(lea_va), location_va=hex(target),
+            row.update(location_lea_va=_hex_strict(lea_va), location_va=_hex_strict(target),
                        location={'file': loc[0], 'line': loc[1], 'column': loc[2]})
         records.append(row)
 
@@ -363,15 +388,15 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'constructor': {'slot': hex(CTOR_SLOT), 'target': hex(CTOR), 'calls': len(instances),
+        'constructor': {'slot': _hex_strict(CTOR_SLOT), 'target': _hex_strict(CTOR), 'calls': len(instances),
                         'by_kind': dict(sorted(collections.Counter(r['kind'] for r in instances).items())),
                         'names': dict(sorted(families.items())), 'sites': instances},
-        'record': {'slot': hex(RECORD_SLOT), 'target': hex(RECORD), 'calls': len(records),
+        'record': {'slot': _hex_strict(RECORD_SLOT), 'target': _hex_strict(RECORD), 'calls': len(records),
                    'with_getter': sum(getters.values()),
                    'getters': dict(sorted(getters.items())),
                    'location_files': {str(k): v for k, v in sorted(files.items(), key=lambda kv: str(kv[0]))},
                    'sites': records},
-        'format_slot': {'va': hex(FORMAT_SLOT), 'target': hex(FORMAT)},
+        'format_slot': {'va': _hex_strict(FORMAT_SLOT), 'target': _hex_strict(FORMAT)},
         'gates_changed': False,
     }
 
