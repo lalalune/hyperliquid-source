@@ -269,7 +269,7 @@ def by_start(bodies: bytes, meta: dict) -> dict[int, tuple]:
 
 def verify_committed(img) -> dict:
     bodies = (HERE / "bodies.bin").read_bytes()
-    meta = json.loads((HERE / "comparison.json").read_text())
+    meta = json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))
     require(meta["target_sha256"] == D.SHA, "target sha256 mismatch")
     records = meta["records"]
     require(not D.other_callees(records), "Rule H violation in committed comparison.json")
@@ -339,7 +339,7 @@ def window_for(r: dict, again: set[int]) -> dict:
 
 
 def register_windows(meta: dict) -> tuple[int, int]:
-    shard = json.loads(SHARD.read_text())
+    shard = json.loads(SHARD.read_text(encoding="utf-8"))
     shard["windows"] = [w for w in shard["windows"] if not w["source"]["path"].startswith(REL + "/")]
     spans = taken_spans()
     again = D.reused(meta["records"])
@@ -349,12 +349,12 @@ def register_windows(meta: dict) -> tuple[int, int]:
             added.append(window_for(r, again))
     shard["windows"].extend(added)
     shard["windows"].sort(key=lambda w: (w["start"], w["id"]))
-    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
+    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
-    idx = json.loads(INDEX.read_text())
+    idx = json.loads(INDEX.read_text(encoding="utf-8"))
     for fname in ("bodies.bin", "comparison.json"):
         idx["evidence_sha256"][f"{REL}/{fname}"] = sha((HERE / fname).read_bytes())
-    INDEX.write_text(json.dumps(idx, separators=(",", ":")) + "\n")
+    INDEX.write_text(json.dumps(idx, separators=(",", ":")) + "\n", encoding="utf-8")
     return len(added), sum(w["end"] - w["start"] for w in added)
 
 
@@ -369,11 +369,11 @@ def main() -> int:
     img = D.Image((ROOT / "artifacts/node/115/hl-node").read_bytes())
     if args.build or args.deps:
         deps = args.deps if args.deps else compile_harness(args.build)
-        stored = by_start((HERE / "bodies.bin").read_bytes(), json.loads((HERE / "comparison.json").read_text()))
+        stored = by_start((HERE / "bodies.bin").read_bytes(), json.loads((HERE / "comparison.json").read_text(encoding="utf-8")))
         bodies, meta = collect_matches(img, deps, None if args.write else set(stored) - SUPERSEDED)
         if args.write:
             (HERE / "bodies.bin").write_bytes(bodies)
-            (HERE / "comparison.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n")
+            (HERE / "comparison.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n", encoding="utf-8")
         else:
             fresh = by_start(bodies, meta)
             differ = [hex(s) for s in stored.keys() | fresh.keys() if s not in SUPERSEDED and stored.get(s) != fresh.get(s)]
