@@ -12,15 +12,15 @@ SOURCE=Path("research/work-items/RE-002-node115-elf-root-maps")
 
 
 def extend(out):
-    body=(SOURCE/"maps.rs").read_text()
+    body=(SOURCE/"maps.rs").read_text(encoding="utf-8")
     split="\n}\n\n#[cfg(test)]\nmod tests"
     a,b=body.split(split)
     extra="\n    map_59: Leaf<[u8; 20], 0>, Leaf<[u8; 21], 1>;"
-    (out/"maps.rs").write_text(a+extra+split+b)
+    (out/"maps.rs").write_text(a+extra+split+b, encoding="utf-8")
     source=SOURCE.parent/"RE-002-node115-elf-root-visitors"/"visitors.rs"
-    base=source.read_text().split("row!(visit_0,")[0]
+    base=source.read_text(encoding="utf-8").split("row!(visit_0,")[0]
     row="row!(visit_0, 64, align(8), { f1: Leaf<[u64; 2], 1>, f0: Leaf<[u64; 4], 0>, f2: Leaf<[u64; 2], 2> }, f0 f1 f2);"
-    (out/"visitors.rs").write_text(base+row+"\n")
+    (out/"visitors.rs").write_text(base+row+"\n", encoding="utf-8")
 
 
 def inspect(out):
