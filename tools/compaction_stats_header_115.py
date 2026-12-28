@@ -78,6 +78,10 @@ def _c_string(text):
     """
     if type(text) is not str:
         raise TypeError("C string must be an exact string: %r" % (text,))
+    if any(0xD800 <= ord(c) <= 0xDFFF for c in text):
+        # A lone surrogate has no C char* spelling: it passed
+        # this gate and crashed raw in the utf-8 encode.
+        raise TypeError("C string must not contain lone surrogates")
     return text.split("\x00", 1)[0]
 
 
