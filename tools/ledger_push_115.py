@@ -25,6 +25,27 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -294,7 +315,7 @@ def decode_one(code, i, va):
 
     def imm(n):
         nonlocal i
-        v = int.from_bytes(code[i:i + n], 'little', signed=True)
+        v = _int_from_bytes_strict(code[i:i + n], 'little', signed=True, _expected_width=(n))
         i += n
         return ('i', v)
 
@@ -612,7 +633,7 @@ class Machine:
         o = addr - a.base
         if a.strict and not all(a.valid[o:o + size]):
             raise Unmodelled(f'read of unset bytes at {addr:#x}')
-        return int.from_bytes(a.mem[o:o + size], 'little')
+        return _int_from_bytes_strict(a.mem[o:o + size], 'little', _expected_width=(size))
 
     def store(self, addr, size, val):
         a = self.find(addr, size)
@@ -802,8 +823,8 @@ class Machine:
                 # Packed signed dword compare: an all-ones lane where
                 # the destination lane is greater than the source lane,
                 # zero elsewhere; no flags are affected.
-                r = b''.join((b'\xff' * 4 if signed(int.from_bytes(d[i:i + 4], 'little'), 32)
-                              > signed(int.from_bytes(s[i:i + 4], 'little'), 32)
+                r = b''.join((b'\xff' * 4 if signed(_int_from_bytes_strict(d[i:i + 4], 'little', _expected_width=(4)), 32)
+                              > signed(_int_from_bytes_strict(s[i:i + 4], 'little', _expected_width=(4)), 32)
                               else bytes(4)) for i in range(0, 16, 4))
             elif op == 'pcmpgtb':
                 r = bytes(0xff if (d[i] - 256 if d[i] & 0x80 else d[i]) > (s[i] - 256 if s[i] & 0x80 else s[i]) else 0 for i in range(16))
@@ -812,14 +833,14 @@ class Machine:
             elif op == 'pmullw':
                 # Packed word multiply-low: low 16 bits of each signed
                 # 16x16 product (same low bits unsigned); no flags.
-                r = b''.join(((int.from_bytes(d[i:i + 2], 'little')
-                               * int.from_bytes(s[i:i + 2], 'little'))
+                r = b''.join(((_int_from_bytes_strict(d[i:i + 2], 'little', _expected_width=(2))
+                               * _int_from_bytes_strict(s[i:i + 2], 'little', _expected_width=(2)))
                               & 0xffff).to_bytes(2, 'little') for i in range(0, 16, 2))
             elif op == 'psubq':
                 # Packed qword subtract, each 64-bit lane modulo 2**64;
                 # no borrow between lanes and no flags are affected.
-                r = b''.join(((int.from_bytes(d[i:i + 8], 'little')
-                               - int.from_bytes(s[i:i + 8], 'little'))
+                r = b''.join(((_int_from_bytes_strict(d[i:i + 8], 'little', _expected_width=(8))
+                               - _int_from_bytes_strict(s[i:i + 8], 'little', _expected_width=(8)))
                               & U64).to_bytes(8, 'little') for i in (0, 8))
             elif op == 'por':
                 r = bytes(x | y for x, y in zip(d, s))
@@ -836,7 +857,7 @@ class Machine:
             else:
                 self.wr(ops[0], sum(1 << i for i in range(16) if s[i] & 0x80))
                 return
-            self.xmm[ops[0][1]] = [int.from_bytes(r[:8], 'little'), int.from_bytes(r[8:], 'little')]
+            self.xmm[ops[0][1]] = [_int_from_bytes_strict(r[:8], 'little', _expected_width=(8)), int.from_bytes(r[8:], 'little')]
         else:
             raise Unmodelled(f'{ins.va:#x}: {op}')
 
@@ -1293,7 +1314,7 @@ def model_push(shape, c, ranges, v=None):
         for i in range(t.n):
             if t.ctrl[i] < 0x80:
                 idx = t.vals[i]
-                nt.insert(int.from_bytes(rows[idx][shape['hoff']:shape['hoff'] + 8], 'little'), idx)
+                nt.insert(_int_from_bytes_strict(rows[idx][shape['hoff']:shape['hoff'] + 8], 'little', _expected_width=(8)), idx)
         t, growth = nt, full_cap(nt.n) - items
         slot = t.find_slot(h)
     growth -= 1 if v.get('growth_always') else t.ctrl[slot] & 1
