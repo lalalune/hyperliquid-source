@@ -78,9 +78,9 @@ with TemporaryDirectory() as tmp:
                         ("row[29]","row[28]"),("8..16","0..8"),("16..24","8..16"),("len != 0","len != 1")]:
             if opt=="0" and old:
                 continue
-            code=unit.read_text()
+            code=unit.read_text(encoding="utf-8")
             assert not old or code.count(old)==1
-            (out/"asset.rs").write_text(code.replace(old,new))
+            (out/"asset.rs").write_text(code.replace(old,new), encoding="utf-8")
             run(args+["--crate-type=rlib",out/"asset.rs","-o",out/"libasset.rlib"])
             run(args+["--extern",f"asset={out}/libasset.rlib",here/"driver.rs","-o",out/"driver"])
             actual=run([out/"driver"]).decode().splitlines()
