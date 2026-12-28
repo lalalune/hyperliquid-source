@@ -272,7 +272,8 @@ def model(left, right, current, reference, base, *, rule=None):
         first_signed = rule['first_less_condition'] == 'setl'
         delta, gate, threshold_condition = (rule['add_immediate'], rule['gate_value'],
                                              rule['threshold_condition'])
-    demand(len(left) == len(right) == 3, 'Expected raw triples')
+    demand(type(left) in (list, tuple) and type(right) in (list, tuple)
+           and len(left) == len(right) == 3, 'Expected raw triples')
     demand(all(type(n) is int and 0 <= n < 1 << 32 for n in (*left, *right)), 'Expected u32 fields')
     demand(all(type(n) is int and 0 <= n <= U64 for n in (current, reference, base)), 'Expected u64 words')
     def key(triple):
