@@ -110,7 +110,12 @@ def _integral(value):
             whole = int(value.real)
         else:
             return None
-    return whole if value == whole else None
+    # Only an in-range integral spelling hashes/compares equal to
+    # the qword address it aliases: Decimal(2**64+1) and Decimal(-1)
+    # are distinct dict keys from 1 and 2**64-1, so masking them
+    # here made an unreachable record refuse/collide with the
+    # reached address it never named.
+    return whole if value == whole and 0 <= whole <= MASK64 else None
 
 
 def _lookup(mapping, target, name):
