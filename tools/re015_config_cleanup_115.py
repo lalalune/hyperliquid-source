@@ -549,7 +549,7 @@ def hour_case(n, top, factor, bits, limit):
 
 def write_tsv(out, name, fields, rows):
     with (out / name).open('w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(fields)
         writer.writerows(rows)
 
