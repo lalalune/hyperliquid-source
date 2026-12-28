@@ -69,5 +69,5 @@ if __name__ == '__main__':
     doc = json.dumps(dict(target=base.SHA, frames=result), indent=2, sort_keys=True) + '\n'
     output = HERE / 'frames.json'
     if '--write' in sys.argv:
-        output.write_text(doc)
-    assert output.read_text() == doc
+        output.write_text(doc, encoding="utf-8")
+    assert output.read_text(encoding="utf-8") == doc
