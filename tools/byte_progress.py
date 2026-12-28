@@ -281,7 +281,7 @@ def load_registry(root, registry_path='research/byte-windows.json'):
             'Invalid byte registry shards list')
     require(len(set(shards)) == len(shards), 'Duplicate shard in byte registry')
     inline = registry.get('windows', [])
-    inline_data = registry.get('data_windows', [])
+    inline_data = (registry)['data_windows']
     require(isinstance(inline, list), 'Invalid byte registry windows list')
     require(isinstance(inline_data, list), 'Invalid byte registry data-windows list')
     if not shards:
@@ -347,7 +347,7 @@ def load_coverage(root, registry_path, components):
         data_registries.append(load_registry(root, data_registry_path))
     pinned = dict(registry['evidence_sha256'])
     coverage_targets = dict(registry['targets'])
-    data_items = list(registry.get('data_windows', []))
+    data_items = list((registry)['data_windows'])
     for data_registry in data_registries[1:]:
         for path, expected in data_registry['evidence_sha256'].items():
             require(path not in pinned or pinned[path] == expected,
