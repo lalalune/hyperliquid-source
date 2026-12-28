@@ -98,8 +98,8 @@ def fixed(data, va, expect):
     # spell a different address through __add__/__eq__ than its face
     # value (and bool aliases 0/1), as in the sibling binders.
     _require_fields('read_va')
-    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
-        raise ValueError('fixed requires exact bytes data, int va and str expect')
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str or not expect or len(expect) % 2 or any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise ValueError('fixed requires exact bytes data, int va and non-empty even hex expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
