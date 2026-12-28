@@ -77,7 +77,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
              f'max_shard_bytes is not a positive byte count: {max_shard_bytes!r}')
     root = Path(root).resolve()
     registry = byte_progress.load_registry(root, registry_rel)
-    windows = registry.get('windows', [])
+    windows = (registry)['windows']
     _require(isinstance(windows, list), 'byte registry "windows" is not a list of records')
 
     dep_groups = {}
