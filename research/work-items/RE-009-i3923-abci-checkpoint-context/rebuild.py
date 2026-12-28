@@ -16,13 +16,13 @@ if sys.argv[2:]==["--fetch"]:
 
 lib = Path("ctx/src/lib.rs")
 app = Path("app/src/main.rs")
-source = (base/lib).read_text().replace("pub round: u64","pub round: Round")
+source = (base/lib).read_text(encoding="utf-8").replace("pub round: u64","pub round: Round")
 source = source.replace("pub tx_index: Option<u64>", "pub tx_index: Option<usize>")
 source = source.replace("pub struct HardforkHolder {\n    pub hardfork: Hardfork,",
                         "pub struct HardforkHolder {\n    pub other: u64,")
 source = source.replace("time: NaiveDateTime,", "time: Time,")
 source += "\n#[derive(Serialize)] pub struct Time(pub NaiveDateTime);\n"
-driver = (base/app).read_text().replace("version: 2, round: 3","version: 2, round: Round(3)")
+driver = (base/app).read_text(encoding="utf-8").replace("version: 2, round: 3","version: 2, round: Round(3)")
 driver = driver.replace("hardfork: Hardfork { version: 1, round: 2 },","other: 12,")
 driver = driver.replace("time: t,", "time: Time(t),")
 source = source.replace("pub mac: u64","pub mac: Mac")
@@ -39,8 +39,8 @@ for mode in ("swap","key","base"):
         a = a.replace("version: 2, round: Round(3)", "version: Round(2), round: 3")
     if mode=="key":
         s,a = (v.replace("next_lid","next_dil") for v in (s,a))
-    (probe/lib).write_text(s)
-    (probe/app).write_text(a)
+    (probe/lib).write_text(s, encoding="utf-8")
+    (probe/app).write_text(a, encoding="utf-8")
     subprocess.run(["cargo","+1.95.0","build","--locked","--offline","--release","-j4"],
                    cwd=probe,env=dict(os.environ,RUSTFLAGS="-Csave-temps"),check=True)
     dest = root/mode
