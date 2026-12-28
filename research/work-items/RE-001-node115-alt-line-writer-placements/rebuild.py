@@ -235,8 +235,8 @@ if __name__ == '__main__':
     report, code = run()
     text = json.dumps(report, indent=1)+'\n'
     if args.write:
-        (HERE/'records.json').write_text(text)
+        (HERE/'records.json').write_text(text, encoding="utf-8")
         (HERE/'linked-code.bin').write_bytes(code)
     else:
-        require((HERE/'records.json').read_text() == text and (HERE/'linked-code.bin').read_bytes() == code, 'packet')
+        require((HERE/'records.json').read_text(encoding="utf-8") == text and (HERE/'linked-code.bin').read_bytes() == code, 'packet')
     print(report['totals'], report['rules'])
