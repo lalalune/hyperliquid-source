@@ -49,6 +49,8 @@ def gnu_rows(text):
     rows=[]
     for line in text.splitlines():
         parts=line.split("\t")
+        if len(parts)>=2 and re.fullmatch(r"\s*[0-9A-Fa-f]+:",parts[0]) and not (len(parts)>=3 and parts[2].strip() and re.fullmatch(r"\s*[0-9a-f]+:",parts[0])):
+            raise ValueError("Malformed GNU instruction row")
         if len(parts)>=3 and re.fullmatch(r"\s*[0-9a-f]+:",parts[0]):
             if not re.fullmatch(r"(?:[0-9a-f]{2} +)+",parts[1]+" "):
                 raise ValueError("Malformed GNU byte row")
