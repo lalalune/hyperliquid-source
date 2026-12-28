@@ -1583,7 +1583,7 @@ def check_packet(data, dest=PACKET):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     parser.add_argument('--out', type=Path, default=None,
                         help='generate the evidence packet into DIR')
     parser.add_argument('--cases', type=int, default=CASE_COUNT,
