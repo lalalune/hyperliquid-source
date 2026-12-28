@@ -783,7 +783,7 @@ def literal_rows(data, secs, relocations):
 def render_tsv(header, rows):
     import io
     output = io.StringIO(newline='')
-    writer = csv.writer(output, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(output, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return output.getvalue().encode('utf-8')
