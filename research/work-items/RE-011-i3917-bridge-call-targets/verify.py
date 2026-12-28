@@ -25,10 +25,10 @@ OPERAND = re.compile(r"^\s*([0-9a-f]+):\t.*# ([0-9a-f]+)\b")
 
 
 def data_windows():
-    index = json.loads((ROOT / "research/data-windows.json").read_text())
+    index = json.loads((ROOT / "research/data-windows.json").read_text(encoding="utf-8"))
     rows = list(index["data_windows"])
     for shard in index["shards"]:
-        rows += json.loads((ROOT / shard).read_text())["data_windows"]
+        rows += json.loads((ROOT / shard).read_text(encoding="utf-8"))["data_windows"]
     return [(w["address"], w["address"] + w["size"]) for w in rows if w["target"] == "node115"]
 
 
@@ -129,8 +129,8 @@ def main():
             lines.append(f"data\t{to:#x}\t-\tno window {section}\t{','.join(f'{u:#x}' for u in sorted(users))}")
     text = "\n".join(lines) + "\n"
     if args.write:
-        (HERE / "open.tsv").write_text(text)
-    require((HERE / "open.tsv").read_text() == text, "open.tsv drift")
+        (HERE / "open.tsv").write_text(text, encoding="utf-8")
+    require((HERE / "open.tsv").read_text(encoding="utf-8") == text, "open.tsv drift")
     more = {n: c for n, c in sorted(extra.items()) if n}
     print(f"{len(counted)} counted functions; the decoder and objdump agree on the code targets of each")
     print(f"functions by number of constants that only objdump shows: {more}")
