@@ -28,6 +28,17 @@ This tool:
 5. proves full instruction coverage, one success store per name, and that
    wrong reconstructions and corrupted images are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -95,7 +106,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -905,7 +916,7 @@ def generate(out_dir):
             rec = fde_record(fdes, start)
             end = rec['end']
             insns = coverage_sweep(img, start, end)
-            cache = {i.va: i for i in insns}
+            cache = strict_dict_comp(((i.va), (i)) for i in (insns))
             # the VARIANTS pair is read from the bytes: lea rcx,[rip+slice] and, within the next
             # three instructions, mov r8d,count
             pairs = [(insns[k].va + insns[k].size + insns[k].b[4], q.b[1]) for k in range(len(insns) - 1)
@@ -955,7 +966,7 @@ def generate(out_dir):
                     site_rows.append(f'{label}\t{c[0]:#x}\t{c[1]:#x}\t{c[2]:#x}\t{c[3]}\t'
                                      + ','.join(f'{i.va:#x}' for i in insns if i.op in ('call', 'callr') and c[0] <= i.va < c[1]))
             results[kind] = got_all
-            stores[kind] = {pos: va for va, positions in fstores.items() for pos in positions}
+            stores[kind] = strict_dict_comp(((pos), (va)) for va, positions in (fstores.items()) for pos in (positions))
             # every name reaches exactly one store whose immediate is (variant << 8) | 9, and
             # the store sites together cover every variant index (an alias may get its own site)
             store_ok = all(cache[va].b[1] == (vtable[pos][1] << 8) | OK_TAG for va, ps in fstores.items() for pos in ps)
@@ -1016,8 +1027,7 @@ def generate(out_dir):
                                  'alias_positions': sorted(ALIAS_POSITIONS[label]),
                                  'names': [n.decode() for n in names], 'cases': len(cases),
                                  'str_bytes_agree_on_utf8_cases': agree, 'utf8_cases': comparable,
-                                 'name_length_histogram': {str(k): sum(1 for n in names if len(n) == k)
-                                                           for k in sorted({len(n) for n in names})}})
+                                 'name_length_histogram': strict_dict_comp(((str(k)), (sum(1 for n in names if len(n) == k))) for k in (sorted({len(n) for n in names})))})
         rs += ['', f'// {label}: decoder {decoder:#x}, visit_bytes {fbytes:#x}, visit_str {fstr:#x}, VARIANTS {variants_va:#x}',
                f'const {label}_VARIANTS: [&str; {count}] = [' + ', '.join(f'"{n.decode()}"' for n in names) + '];',
                f'fn {label.lower()}_variant(value: &[u8]) -> Result<u8, Error> {{', '    match value {']
