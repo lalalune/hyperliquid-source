@@ -7,10 +7,10 @@ import json
 import census
 
 t, fam = census.base.Target(), census.functions()
-done = {w['start'] for w in json.loads((census.HERE / 'census.json').read_text())['windows']}
+done = {w['start'] for w in json.loads((census.HERE / 'census.json').read_text(encoding="utf-8"))['windows']}
 rows = collections.defaultdict(list)
 extra = collections.Counter()
-listed = {int(x.split('\t')[0], 16) for x in (census.HERE / 'functions.tsv').read_text().splitlines()[1:]}
+listed = {int(x.split('\t')[0], 16) for x in (census.HERE / 'functions.tsv').read_text(encoding="utf-8").splitlines()[1:]}
 for a, (typ, comp, dep) in fam.items():
     if a in listed:
         rows[comp, typ].append(a)
