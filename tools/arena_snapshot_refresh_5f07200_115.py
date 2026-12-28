@@ -74,6 +74,10 @@ def snapshot_refresh(obj):
         raise ValueError(
             "object must be a bytearray of at least %#x bytes"
             % OBJECT_MIN_SIZE)
+    if COPIES != ((MEMBER_REMAINING, SNAP_REMAINING),
+                  (MEMBER_FIELD_940, SNAP_FIELD_960),
+                  (MEMBER_COUNTER, SNAP_COUNTER)):
+        raise ValueError("snapshot copy table is not the pinned triple")
     for src, dst in COPIES:
         _store_qword(obj, dst, _load_qword(obj, src))
     return None
