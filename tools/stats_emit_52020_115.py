@@ -91,8 +91,9 @@ def _pointer(value, name):
     if isinstance(value, (int, str, float, complex, Decimal,
                           Fraction)) \
             and type(value) is not str:
-        raise ValueError("%s must be an exact qword pointer: %r"
-                         % (name, value))
+        # Static refusal: %r invoked the rejected value's
+        # __repr__, so a raising repr replaced this ValueError.
+        raise ValueError("%s must be an exact qword pointer" % name)
     return value
 
 
