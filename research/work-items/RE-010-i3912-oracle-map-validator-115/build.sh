@@ -20,7 +20,8 @@ decimal=("$dep"/librust_decimal-*.rlib)
 test "${#decimal[@]}" = 1
 r=("$RUSTC" -L "dependency=$dep" --extern "rust_decimal=${decimal[0]}" --edition=2021 -O -Coverflow-checks=yes --out-dir "$out/objects")
 "${r[@]}" --crate-name base --crate-type rlib "$src/../RE-004-node115-perp-spot-links-action/harness/base/src/lib.rs"
-"${r[@]}" --crate-type rlib --remap-path-prefix "$src/../RE-004-i3908-p02p-perp-price-candidate/l1=l1" "$src/err.rs"
+"${r[@]}" --crate-type rlib -Ccodegen-units=16 --remap-path-prefix "$src/../RE-004-i3908-b2-asset-lookups/harness/l1=l1" \
+    --remap-path-prefix "$src/../RE-004-i3908-p02p-perp-price-candidate/l1=l1" "$src/err.rs"
 "${r[@]}" --crate-type rlib --extern "err=$out/objects/liberr.rlib" "$src/px.rs"
 "${r[@]}" --crate-name probe -Ccodegen-units=16 -Clto=thin -Csave-temps -Clinker=true \
     -L "dependency=$dep" -L "$out/objects" --extern "tikv_jemallocator=${files[0]}" \

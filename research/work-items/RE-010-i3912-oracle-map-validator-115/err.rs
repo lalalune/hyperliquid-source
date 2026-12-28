@@ -97,14 +97,19 @@ pub struct Meta {
 }
 #[path = "../RE-004-i3908-p02p-perp-price-candidate/l1/src/perp_meta.rs"]
 mod perp_meta;
+
+#[path = "../RE-004-i3908-b2-asset-lookups/harness/l1/src/asset/pdi.rs"]
+mod pdi;
+
 #[inline(never)]
 pub fn lookup(name: &str, dex: &Meta) -> Result<usize, L1Err> {
     for (i, asset) in dex.assets.iter().enumerate() {
-        if asset.name == name {
-            return Ok(dex.dex as usize * 10_000 + i);
+        let encoded = pdi::encode(dex.dex as usize, i);
+        if name == asset.name {
+            return Ok(encoded);
         }
     }
-    Err(L1Err::UnknownAssetName(name.to_owned()))
+    Err(L1Err::UnknownAssetName(name.to_string()))
 }
 
 #[inline(never)]
@@ -168,4 +173,11 @@ pub fn main_dex() -> Meta {
         pad: [0; 7],
         dex: 0,
     }
+}
+
+#[cfg(probe_test)]
+pub fn overflowing_dex() -> Meta {
+    let mut meta = main_dex();
+    meta.dex = u64::MAX;
+    meta
 }

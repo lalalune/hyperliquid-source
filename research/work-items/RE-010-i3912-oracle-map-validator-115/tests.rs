@@ -69,3 +69,10 @@ fn selected_vote_rows() {
     }
     assert_eq!(checked, 98);
 }
+
+// A name-first lookup would return UnknownAssetName before doing any arithmetic.
+#[test]
+#[should_panic(expected = "attempt to multiply with overflow")]
+fn asset_encoding_precedes_name_equality() {
+    let _ = lookup("missing", &overflowing_dex());
+}
