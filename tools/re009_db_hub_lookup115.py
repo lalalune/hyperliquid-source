@@ -152,7 +152,10 @@ def verify_cases(text: str) -> int:
 
 
 def verify(data: bytes | None = None, cases: str | None = None) -> dict[str, int]:
-    if type(data) not in (bytes, type(None)) or type(cases) not in (str, type(None)):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(data) is not bytes and type(data) is not type(None)) or (type(cases) is not str and type(cases) is not type(None)):
         raise ValueError(
             "verify requires exact bytes/None data and exact str/None cases")
     binary = TARGET.read_bytes() if data is None else data
