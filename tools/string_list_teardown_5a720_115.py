@@ -73,6 +73,11 @@ def destroy_node(node):
     if type(node) is not dict or set(node) != {"a", "b"} or any(
             type(key) is not str for key in node):
         raise ValueError("node is not an exact map")
+    if node["a"] is node["b"] and type(node["a"]) is dict \
+            and node["a"].get("inline") is False:
+        # One heap string object in both slots: disposing A then B
+        # freed the same buffer twice.
+        raise ValueError("heap string aliased into both node slots")
     ops = []
     size = dispose_string(node["a"])
     if size is not None:
@@ -108,6 +113,15 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list")
+    # One node dict models one list node: the same node filed
+    # twice freed its strings and the node itself twice. Census
+    # identity before emitting any op.
+    seen_nodes = set()
+    for node in nodes:
+        if type(node) is dict:
+            if id(node) in seen_nodes:
+                raise ValueError("node aliased into two slots")
+            seen_nodes.add(id(node))
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
