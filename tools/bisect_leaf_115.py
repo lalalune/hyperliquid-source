@@ -85,11 +85,14 @@ def _u64(value):
         raise BisectLeafError("value is not an integer: %r" % (value,))
     # Key ([[record]]) and target are qwords compared unsigned:
     # read them at 64-bit width, as the byte span already is.
-    return value & MASK64
+    # Pinned qword width, not the mutable MASK64 global:
+    # rebinding it collapsed the span to 0 and the search
+    # returned index 0 without probing a record.
+    return value & ((1 << 64) - 1)
 
 
 def _s64(value):
-    value &= MASK64
+    value &= (1 << 64) - 1
     return value - (1 << 64) if value >> 63 else value
 
 
@@ -109,7 +112,7 @@ def bisect_leaf(records, target, byte_span=None):
         if type(byte_span) is not int:
             raise BisectLeafError("byte_span is not an integer: %r"
                                   % (byte_span,))
-        span = byte_span & MASK64
+        span = byte_span & ((1 << 64) - 1)
     diff = _s64(span)
     # The range holds whole 16-byte records (begin/end bracket
     # the record array and the loop steps record by record), so
