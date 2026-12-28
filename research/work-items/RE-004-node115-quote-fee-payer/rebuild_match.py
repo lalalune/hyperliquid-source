@@ -337,8 +337,8 @@ def main(spec):
             doc, blob = generate(spec, node, Path(tmp))
         if args.generate:
             (spec.packet / "bodies.bin").write_bytes(blob)
-            (spec.packet / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    saved, body = json.loads((spec.packet / "records.json").read_text()), (spec.packet / "bodies.bin").read_bytes()
+            (spec.packet / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    saved, body = json.loads((spec.packet / "records.json").read_text(encoding="utf-8")), (spec.packet / "bodies.bin").read_bytes()
     if args.rebuild:
         require((doc, blob) == (saved, body), "rebuild differs from the record")
         print("rebuild: identical bodies and records")
