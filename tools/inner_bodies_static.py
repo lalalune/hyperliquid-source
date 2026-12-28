@@ -128,7 +128,7 @@ def _last_writer(rows, reg, before, window=16):
     addrs = [a for a in sorted(rows) if a < before][-window:]
     for addr in reversed(addrs):
         text = rows[addr][1]
-        match = _MNEM_RE.match(text)
+        match = _MNEM_RE.fullmatch(text)
         if not match:
             continue
         parts = [p.strip() for p in match.group(2).split(',')]
@@ -138,7 +138,7 @@ def _last_writer(rows, reg, before, window=16):
         src = parts[0] if len(parts) > 1 else ''
         out = {'addr': _hx(addr), 'text': text}
         if match.group(1) == 'lea':
-            found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
+            found = re.fullmatch(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
             if found:
                 out.update(form='lea_rsp', disp=int(found.group(1), 16))
             else:
@@ -146,10 +146,10 @@ def _last_writer(rows, reg, before, window=16):
             return out
         if src.startswith('%'):
             return dict(out, form='reg', reg=src[1:])
-        found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
+        found = re.fullmatch(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
         if found:
             return dict(out, form='load_rsp', disp=int(found.group(1), 16))
-        found = re.match(r'^\$(-?0x[0-9a-f]+|\d+)$', src)
+        found = re.fullmatch(r'^\$(-?0x[0-9a-f]+|\d+)$', src)
         if found:
             return dict(out, form='imm', value=int(found.group(1), 0))
         if match.group(1) == 'xor' and src == '%' + dst:
@@ -197,7 +197,7 @@ def _memcpy_sites(rows):
     out = set(calls)
     loadset = set(loads)
     for addr in sorted(rows):
-        match = re.match(r'^call\s+\*%(\w+)$', rows[addr][1])
+        match = re.fullmatch(r'^call\s+\*%(\w+)$', rows[addr][1])
         if match:
             writer = _last_writer(rows, match.group(1), addr, 40)
             if writer and int(writer['addr'], 16) in loadset:
@@ -275,7 +275,7 @@ def _inner_body(rows):
     _require_fields('CURSOR_NEXT', 'DECODE', 'FALLBACK', 'MEMCPY_SLOT', 'SIBLING', '_direct_calls', '_hx', '_slot_refs_all', '_stores', 're')
     saves = {}
     for addr in sorted(rows)[:14]:
-        match = re.match(r'^mov\s+%r(di|si|dx|cx|8|9),0x([0-9a-f]+)\(%rsp\)$',
+        match = re.fullmatch(r'^mov\s+%r(di|si|dx|cx|8|9),0x([0-9a-f]+)\(%rsp\)$',
                          rows[addr][1])
         if match:
             saves['r' + match.group(1)] = {'addr': _hx(addr),
@@ -295,7 +295,7 @@ def _inner_body(rows):
     arms = {}
     for i, addr in enumerate(addrs):
         text = rows[addr][1]
-        match = re.match(r'^movb\s+\$0x0,\(%(\w+)\)$', text)
+        match = re.fullmatch(r'^movb\s+\$0x0,\(%(\w+)\)$', text)
         if match:
             base = match.group(1)
             found = []
@@ -314,7 +314,7 @@ def _inner_body(rows):
             success = {'tag_store': _hx(addr), 'tag_value': 0,
                        'pointer_load': pointer_load,
                        'stores': sorted(found, key=lambda s: s[1])}
-        match = re.match(r'^movb\s+\$0x1,\(%(\w+)\)$', text)
+        match = re.fullmatch(r'^movb\s+\$0x1,\(%(\w+)\)$', text)
         if match:
             base = match.group(1)
             failure = {'tag_store': _hx(addr), 'tag_value': 1}
@@ -326,7 +326,7 @@ def _inner_body(rows):
                             ptext):
                     failure['pointer_load'] = _hx(prev)
                     break
-        match = re.match(r'^mov\s+\$(0x[0-9a-f]+),%cl$', text)
+        match = re.fullmatch(r'^mov\s+\$(0x[0-9a-f]+),%cl$', text)
         if match:
             arms[_hx(addr)] = int(match.group(1), 16)
     search = {'cursor_next': [], 'decode': [], 'sibling': [], 'fallback': []}
@@ -653,7 +653,7 @@ def _decode(data, secs, start, end):
     rows = {}
     last = None
     for line in out.splitlines():
-        match = _LINE_RE.match(line)
+        match = _LINE_RE.fullmatch(line)
         if not match:
             continue
         addr = int(match.group(1), 16)
@@ -865,7 +865,7 @@ def _stores(rows):
         base_mnem = _base_mnem(mnem)
         if base_mnem not in _STORE_BASES or len(ops) < 2:
             continue
-        match = _MEMFULL_RE.match(ops[-1])
+        match = _MEMFULL_RE.fullmatch(ops[-1])
         if not match:
             continue
         disp = int(match.group(1), 16) if match.group(1) else 0
@@ -934,7 +934,7 @@ def _binding_before(rows, reg, before, window=10):
         if dst_reg is None or dst_reg == 'rsp':
             continue
         src = ops[0]
-        lea = _MEMFULL_RE.match(src)
+        lea = _MEMFULL_RE.fullmatch(src)
         if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
                 and not lea.group(3):
             disp = int(lea.group(1), 16) if lea.group(1) else 0
