@@ -116,6 +116,7 @@ def scan_list(nodes, root):
         return None
     mn = MASK64
     mx = 0
+    found = False
     cur = start
     seen = set()
     while True:
@@ -134,6 +135,7 @@ def scan_list(nodes, root):
             b = _exact(_field(node, "b"), "b") & MASK64
             v = a if a > b else b
             if v != 0:
+                found = True
                 mn = min(mn, v)
                 mx = max(mx, v)
         cur = _field(node, "next")
@@ -141,7 +143,7 @@ def scan_list(nodes, root):
             break
     # 0x5d5241d tests the final minimum. An all-ones node can
     # still contribute to mx when another node lowers mn.
-    if mn == MASK64:
+    if not found:
         return None
     return (mn, mx)
 
