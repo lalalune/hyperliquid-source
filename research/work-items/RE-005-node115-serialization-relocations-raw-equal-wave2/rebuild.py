@@ -67,11 +67,11 @@ INTRINSIC_PIC_JTS: dict[int, list[int]] = {
 
 
 def load_all_windows() -> list[dict]:
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     out: list[dict] = []
     for sp in reg.get("shards", []):
         p = sp if isinstance(sp, str) else sp["path"]
-        out.extend(json.loads((ROOT / p).read_text()).get("windows", []))
+        out.extend(json.loads((ROOT / p).read_text(encoding="utf-8")).get("windows", []))
     out.extend(reg.get("windows", []))
     return out
 
@@ -368,7 +368,7 @@ def discover_specs(elf: bytes, all_wins: list[dict]) -> dict:
     for w in ser_norm:
         ws, we = w["start"], w["end"]
         rp = w["relocations"]
-        doc = json.loads((ROOT / rp["path"]).read_text())
+        doc = json.loads((ROOT / rp["path"]).read_text(encoding="utf-8"))
         node = doc
         for k in rp["pointer"]:
             node = node[k]
@@ -612,17 +612,17 @@ def main() -> None:
     if args.write:
         specs = discover_specs(elf, all_wins)
         placed_bytes, summary = build_and_verify(specs, elf, all_wins)
-        (HERE / "specs.json").write_text(json.dumps(specs, indent=1) + "\n")
+        (HERE / "specs.json").write_text(json.dumps(specs, indent=1) + "\n", encoding="utf-8")
         (HERE / "placed-code.bin").write_bytes(placed_bytes)
-        (HERE / "linked-comparison.json").write_text(json.dumps(summary, indent=1) + "\n")
+        (HERE / "linked-comparison.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({k: v for k, v in summary.items() if k != "windows"}))
         return
 
-    specs = json.loads((HERE / "specs.json").read_text())
+    specs = json.loads((HERE / "specs.json").read_text(encoding="utf-8"))
     placed_bytes, summary = build_and_verify(specs, elf, all_wins)
     if (HERE / "placed-code.bin").read_bytes() != placed_bytes:
         raise ValueError("committed placed-code.bin differs from rebuilt placement")
-    committed = json.loads((HERE / "linked-comparison.json").read_text())
+    committed = json.loads((HERE / "linked-comparison.json").read_text(encoding="utf-8"))
     if committed != summary:
         raise ValueError("committed linked-comparison.json differs from rebuilt placement")
     ctrl = run_controls(specs, elf, all_wins, placed_bytes) if args.self_test else 0
