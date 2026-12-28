@@ -57,6 +57,61 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 SLUG = "RE-001-node115-lu-opt-leaves-bin-cleanup"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -990,7 +1045,7 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_strip_strict(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -1373,7 +1428,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
                 raise ValueError("continuation does not tile: %r" % line)
-            cont_bytes = line.split("\t")[1].strip().split(" ")
+            cont_bytes = _strip_strict(line.split("\t")[1]).split(" ")
             strict[-1] = (addr_text, " ".join(shown + cont_bytes),
                           mnemonic, operands)
             continue
@@ -1941,7 +1996,7 @@ def main():
     ok = check("call   63bf680" in text, "bin_cleanup: wait-helper call missing") and ok
     ok = check("lock add" in text, "bin_cleanup: lock-add path missing") and ok
     ok = check("movq   $0x0" in text, "bin_cleanup: slot-clear missing") and ok
-    ok = check(any(l.strip().endswith("\tret") for l in lines),
+    ok = check(any(_strip_strict(l).endswith("\tret") for l in lines),
                "bin_cleanup: ret missing") and ok
 
     # bin_setup_52f60 checks.
@@ -1971,7 +2026,7 @@ def main():
     ok = check("cmp    $0x3800,%rdx" in text, "65150: 0x3800 threshold missing") and ok
     ok = check("cmp    $0x1000,%rdx" in text, "65150: 0x1000 threshold missing") and ok
     ok = check("67277c0" in text, "65150: class-table lea missing") and ok
-    ok = check(any(l.strip().endswith("\tret") for l in
+    ok = check(any(_strip_strict(l).endswith("\tret") for l in
                    exhibits["bin_alloc_65150_fastpath"][1]),
                "65150: fastpath ret missing") and ok
 
