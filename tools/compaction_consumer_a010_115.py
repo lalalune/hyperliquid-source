@@ -26,6 +26,17 @@ uses).  The u64-to-double conversion is emulated literally too (the
 Python's own str() / float() on large random samples.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import math
 
 MASK64 = (1 << 64) - 1
@@ -64,8 +75,8 @@ PAIR_TABLE = [
     (20, "RblobGB", "Rblob(GB)"),
     (21, "WblobGB", "Wblob(GB)"),
 ]
-PAIR_FIRST = {k: first for k, first, _ in PAIR_TABLE}
-PAIR_SECOND = {k: second for k, _, second in PAIR_TABLE}
+PAIR_FIRST = strict_dict_comp(((k), (first)) for k, first, _ in (PAIR_TABLE))
+PAIR_SECOND = strict_dict_comp(((k), (second)) for k, _, second in (PAIR_TABLE))
 
 # The two-digit table the binary builds on the stack from thirteen
 # .rodata chunks (0x451750, 0x453230, 0x456910, 0x453e00, 0x451db0,
@@ -350,7 +361,7 @@ def snapshot_add(snapshot, level):
 
 def zero_level():
     """An all-zero level struct / snapshot."""
-    return {field: 0 for field in LEVEL_FIELDS}
+    return strict_dict_comp(((field), (0)) for field in (LEVEL_FIELDS))
 
 
 def sum_ratio(snapshot, owner90, owner98):
