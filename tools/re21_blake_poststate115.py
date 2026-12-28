@@ -13,6 +13,31 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -283,9 +308,9 @@ def collect_relocations(data, sec, selected):
                 raise ValueError('duplicate selected relocation')
             if info != 8 or addend != selected[slot]:
                 raise ValueError('unexpected relocation type, symbol, or addend')
-            found[slot] = {'slot_va': hex(slot), 'section': s['name'],
-                           'relocation_file_offset': hex(pos), 'raw_hex': data[pos:pos + 24].hex(),
-                           'info': hex(info), 'addend_va': hex(addend)}
+            found[slot] = {'slot_va': _hex_strict(slot), 'section': s['name'],
+                           'relocation_file_offset': _hex_strict(pos), 'raw_hex': data[pos:pos + 24].hex(),
+                           'info': _hex_strict(info), 'addend_va': _hex_strict(addend)}
             remaining.remove(slot)
     if remaining:
         raise ValueError('missing selected relocation')
@@ -322,9 +347,9 @@ def symbol_relocation(data, sec, slot, symbol):
     last = data.find(b'\0', first, limit)
     if last < 0 or data[first:last] != symbol.encode('ascii'):
         raise ValueError('dynamic symbol does not match')
-    return {'slot_va': hex(slot), 'symbol': symbol, 'symbol_index': idx,
+    return {'slot_va': _hex_strict(slot), 'symbol': symbol, 'symbol_index': idx,
             'type': typ, 'addend': addend, 'section': relname,
-            'relocation_file_offset': hex(pos), 'raw_hex': data[pos:pos + 24].hex()}
+            'relocation_file_offset': _hex_strict(pos), 'raw_hex': data[pos:pos + 24].hex()}
 
 
 SOURCE_DESCRIPTORS = [
@@ -354,10 +379,10 @@ def collect_source_locations(data, sec):
             raise ValueError('source path length outside selected bound')
         source, source_off, source_section = read_va(data, sec, source_va, length)
         item = decode_source_location(raw, source, suffix)
-        rows.append({'label': label, 'descriptor_va': hex(descriptor_va),
-                     'descriptor_file_offset': hex(off), 'descriptor_section': section,
-                     'descriptor_hex': raw.hex(), 'path_va': hex(source_va),
-                     'path_file_offset': hex(source_off), 'path_section': source_section, **item})
+        rows.append({'label': label, 'descriptor_va': _hex_strict(descriptor_va),
+                     'descriptor_file_offset': _hex_strict(off), 'descriptor_section': section,
+                     'descriptor_hex': raw.hex(), 'path_va': _hex_strict(source_va),
+                     'path_file_offset': _hex_strict(source_off), 'path_section': source_section, **item})
     return rows
 
 
@@ -397,11 +422,11 @@ def selected_frames(data, sec):
         cie_header = read_va(data, sec, f['cie'], 4)[0]
         cie_size = 4 + struct.unpack('<I', cie_header)[0]
         cie_raw = read_va(data, sec, f['cie'], cie_size)[0]
-        frames.append({'role_inferred': role, 'start_va': hex(start), 'end_va': hex(end),
-                       'file_offset': hex(off), 'section': section, 'byte_count': len(raw),
+        frames.append({'role_inferred': role, 'start_va': _hex_strict(start), 'end_va': _hex_strict(end),
+                       'file_offset': _hex_strict(off), 'section': section, 'byte_count': len(raw),
                        'sha256': hashlib.sha256(raw).hexdigest(), 'raw_hex': raw.hex(),
-                       'fde_va': hex(f['fde']), 'cie_va': hex(f['cie']),
-                       'lsda_va': None if f['lsda'] is None else hex(f['lsda']),
+                       'fde_va': _hex_strict(f['fde']), 'cie_va': _hex_strict(f['cie']),
+                       'lsda_va': None if f['lsda'] is None else _hex_strict(f['lsda']),
                        'fde_hex': fde_raw.hex(), 'cie_hex': cie_raw.hex()})
     return frames, chosen
 
@@ -442,8 +467,8 @@ def parse_lsda(blob, function_start, function_end):
         if landing_va is not None and not function_start <= landing_va < function_end:
             raise ValueError('LSDA landing pad outside FDE')
         rows.append({'offset': before, 'raw_hex': blob[before:p].hex(),
-                     'start_va': hex(begin), 'end_va': hex(end),
-                     'landing_pad_va': None if landing_va is None else hex(landing_va),
+                     'start_va': _hex_strict(begin), 'end_va': _hex_strict(end),
+                     'landing_pad_va': None if landing_va is None else _hex_strict(landing_va),
                      'action_index': action})
     return {'header_hex': blob[:first].hex(), 'type_encoding': type_encoding,
             'type_table_offset': type_off, 'callsite_byte_count': length}, rows
@@ -465,12 +490,12 @@ def collect_lsda(data, sec, selected):
             raise ValueError('LSDA outside exception section')
         blob = data[off:section['offset'] + section['size']]
         hdr, rows = parse_lsda(blob, fde['start'], fde['end'])
-        headers.append({'role_inferred': role, 'function_va': hex(start), 'lsda_va': hex(va),
-                        'file_offset': hex(off), **hdr, 'callsite_count': len(rows)})
+        headers.append({'role_inferred': role, 'function_va': _hex_strict(start), 'lsda_va': _hex_strict(va),
+                        'file_offset': _hex_strict(off), **hdr, 'callsite_count': len(rows)})
         for row in rows:
             entry = row.pop('offset')
-            records.append({'function_va': hex(start), 'lsda_va': hex(va),
-                            'entry_file_offset': hex(off + entry), **row})
+            records.append({'function_va': _hex_strict(start), 'lsda_va': _hex_strict(va),
+                            'entry_file_offset': _hex_strict(off + entry), **row})
     return headers, records
 
 
@@ -508,7 +533,7 @@ def decode_status_arm(body):
     if body[p:p + 1] != b'\xc3':
         raise ValueError('missing status arm return')
     p += 1
-    return {'kind': 'return', 'result_word': hex(value), 'extra_byte': extra,
+    return {'kind': 'return', 'result_word': _hex_strict(value), 'extra_byte': extra,
             'byte_count': p, 'raw_hex': body[:p].hex()}
 
 
@@ -525,9 +550,9 @@ def status_table(data, sec):
             raise ValueError('status table target outside selected FDE')
         arm, _, _ = read_va(data, sec, target, min(32, function_end - target))
         parsed = decode_status_arm(arm)
-        rows.append({'status': hex(status), 'cell_va': hex(cell),
-                     'cell_file_offset': hex(off), 'cell_hex': raw.hex(),
-                     'target_va': hex(target), **parsed})
+        rows.append({'status': _hex_strict(status), 'cell_va': _hex_strict(cell),
+                     'cell_file_offset': _hex_strict(off), 'cell_hex': raw.hex(),
+                     'target_va': _hex_strict(target), **parsed})
     return rows
 
 
@@ -649,7 +674,7 @@ def synthetic_cases(constants):
             'small_batch_selected': [{'key': k.hex(), 'value': str(v)} for k, v in rows],
             'small_batch_one_key_events': events,
             'synthetic_hash': {'key': recipient.hex(), 'seed': 7, 'secret': 11,
-                               'hash': hex(account_hash(recipient, 7, 11))}}
+                               'hash': _hex_strict(account_hash(recipient, 7, 11))}}
 
 
 def tsv(rows, fields):
@@ -673,14 +698,14 @@ def collect(data):
     windows = []
     for label, va, expected in WINDOWS:
         raw, off, name = match_window(data, sec, va, bytes.fromhex(expected))
-        windows.append({'label': label, 'va': hex(va), 'file_offset': hex(off),
+        windows.append({'label': label, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
                         'section': name, 'byte_count': len(raw), 'raw_hex': raw.hex()})
     edges = []
     for label, va, kind, target in EDGES:
         raw, off, name, actual = inspect_edge(data, sec, va, kind, target)
-        edges.append({'label': label, 'kind': kind, 'site_va': hex(va),
-                      'file_offset': hex(off), 'section': name,
-                      'raw_hex': raw.hex(), 'target_va': hex(actual)})
+        edges.append({'label': label, 'kind': kind, 'site_va': _hex_strict(va),
+                      'file_offset': _hex_strict(off), 'section': name,
+                      'raw_hex': raw.hex(), 'target_va': _hex_strict(actual)})
     rip_rows = []
     for label, va, prefix, expected in RIP:
         bprefix = bytes.fromhex(prefix)
@@ -688,8 +713,8 @@ def collect(data):
         target = rip_destination(va, raw, bprefix)
         if target != expected:
             raise ValueError('changed RIP target')
-        rip_rows.append({'label': label, 'site_va': hex(va), 'file_offset': hex(off),
-                         'section': name, 'raw_hex': raw.hex(), 'target_va': hex(target)})
+        rip_rows.append({'label': label, 'site_va': _hex_strict(va), 'file_offset': _hex_strict(off),
+                         'section': name, 'raw_hex': raw.hex(), 'target_va': _hex_strict(target)})
     rels = collect_relocations(data, sec, RELATIVE)
     secret_va = int(rels[0x64dfa78]['addend_va'], 16)
     secret_sections = [s for s in sec if s['type'] == 8 and
@@ -701,7 +726,7 @@ def collect(data):
     for label, va, expected in LITERALS:
         raw, off, name = match_window(data, sec, va, bytes.fromhex(expected))
         constants[label] = raw
-        literal_rows.append({'label': label, 'va': hex(va), 'file_offset': hex(off),
+        literal_rows.append({'label': label, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
                              'section': name, 'raw_hex': raw.hex()})
     statuses = status_table(data, sec)
     locations = collect_source_locations(data, sec)
@@ -709,7 +734,7 @@ def collect(data):
     samples = synthetic_cases(constants)
     summary = {'target_release': '115', 'target_sha256': SHA256,
                'account_hash_secret': {'slot_va': hex(0x64dfa78),
-                                       'target_va': hex(secret_va),
+                                       'target_va': _hex_strict(secret_va),
                                        'section': secret_sections[0]['name'],
                                        'section_type': secret_sections[0]['type']},
                'selected_fde_count': len(functions),
@@ -725,7 +750,7 @@ def collect(data):
         'windows.tsv': tsv(windows, ['label', 'va', 'file_offset', 'section', 'byte_count', 'raw_hex']),
         'edges.tsv': tsv(edges, ['label', 'kind', 'site_va', 'file_offset', 'section', 'raw_hex', 'target_va']),
         'rip-references.tsv': tsv(rip_rows, ['label', 'site_va', 'file_offset', 'section', 'raw_hex', 'target_va']),
-        'relocations.json': json_bytes({str(hex(k)): rels[k] for k in sorted(RELATIVE)} | {'dynamic_symbol': rels['symbol']}),
+        'relocations.json': json_bytes({str(_hex_strict(k)): rels[k] for k in sorted(RELATIVE)} | {'dynamic_symbol': rels['symbol']}),
         'literals.json': json_bytes(literal_rows),
         'source-locations.json': json_bytes(locations),
         'status-table.json': json_bytes({'status_table': statuses}),
