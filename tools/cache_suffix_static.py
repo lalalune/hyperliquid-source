@@ -167,7 +167,8 @@ def _refuse_output_alias(binary, output, names):
 
 
 def generate(binary,output):
-    _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json')
+                         + tuple(f'{role}.objdump.txt' for role in OWNERS))
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
