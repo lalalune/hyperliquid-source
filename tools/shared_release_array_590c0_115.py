@@ -35,6 +35,26 @@ def _exact(value, name, mask):
     return value & mask
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class Control:
     """A shared control block: low 32 bits use count, high 32 weak."""
 
@@ -49,8 +69,8 @@ class Control:
         # Read both halves at dword width at the read site, so a
         # count stored after construction wraps like the native
         # packed qword at control+0x08.
-        return ((_exact(self.weak, "weak count", MASK32) << 32)
-                | _exact(self.use, "use count", MASK32))
+        return ((_exact(_field(self, "weak"), "weak count", MASK32) << 32)
+                | _exact(_field(self, "use"), "use count", MASK32))
 
 
 def release_control(ctrl, single_threaded=True):
@@ -63,8 +83,8 @@ def release_control(ctrl, single_threaded=True):
     ops = []
     # Normalise the halves before any mutation: a malformed
     # (bool) half refuses with the block untouched.
-    ctrl.use = _exact(ctrl.use, "use count", MASK32)
-    ctrl.weak = _exact(ctrl.weak, "weak count", MASK32)
+    ctrl.use = _exact(_field(ctrl, "use"), "use count", MASK32)
+    ctrl.weak = _exact(_field(ctrl, "weak"), "weak count", MASK32)
     if ctrl.combined() == SENTINEL:
         # Zero the whole count, then dispose virtual (+0x10) and
         # destroy virtual (+0x18) directly. The helper is NOT used.
@@ -74,8 +94,8 @@ def release_control(ctrl, single_threaded=True):
         ctrl.destroyed = True
         ops.append("sentinel_dispose_destroy")
         return ops
-    old_use = ctrl.use
-    ctrl.use = (ctrl.use - 1) & MASK32
+    old_use = _field(ctrl, "use")
+    ctrl.use = (_field(ctrl, "use") - 1) & MASK32
     if old_use == 1:
         # Helper 0x5d35070: dispose virtual, weak-count decrement,
         # destroy virtual only when the old weak count was 1. That
@@ -84,8 +104,8 @@ def release_control(ctrl, single_threaded=True):
         # seen here differs from 1.
         ctrl.destroyer_called = True
         ctrl.disposed = True
-        old_weak = ctrl.weak
-        ctrl.weak = (ctrl.weak - 1) & MASK32
+        old_weak = _field(ctrl, "weak")
+        ctrl.weak = (_field(ctrl, "weak") - 1) & MASK32
         ops.append("destroyer_dispose_weakdec")
         if old_weak == 1:  # unreachable from this routine; kept explicit
             ctrl.destroyed = True
@@ -166,8 +186,8 @@ def release_array(holder, single_threaded=True):
         if not _is_null_qword(ctrl):
             if type(ctrl) is not Control:
                 raise ValueError("control must be an exact Control")
-            _exact(ctrl.use, "use count", MASK32)
-            _exact(ctrl.weak, "weak count", MASK32)
+            _exact(_field(ctrl, "use"), "use count", MASK32)
+            _exact(_field(ctrl, "weak"), "weak count", MASK32)
         string = element["string"]
         if type(string) is not tuple or not string \
                 or type(string[0]) is not str \
