@@ -39,8 +39,8 @@ for site in xrefs:
 result=json.dumps(dict(target_sha256=D,encoder_direct_xref_candidates=[hex(x) for x in xrefs],functions=rows,anchors={hex(a):h for a,h in anchors.items()},normalization='none'),indent=2)+'\n'
 asm='\n'.join(compact)+'\n'
 if '--record' in sys.argv:
- (P/'observations.json').write_text(result); (P/'selection.asm').write_text(asm)
+ (P/'observations.json').write_text(result, encoding="utf-8"); (P/'selection.asm').write_text(asm, encoding="utf-8")
 else:
- assert (P/'observations.json').read_text()==result
- assert (P/'selection.asm').read_text()==asm
+ assert (P/'observations.json').read_text(encoding="utf-8")==result
+ assert (P/'selection.asm').read_text(encoding="utf-8")==asm
 print('PASS: 3 complete indexed FDEs, all direct CFG destinations, 14 instruction anchors and compact original disassembly')
