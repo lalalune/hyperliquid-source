@@ -134,12 +134,13 @@ record!(UpperQq<'a> {
 });
 labels!(TtMode { E => "e", A => "a", D => "d" });
 labels!(ScalarKey { UsdtUsdcPx => "usdtUsdcPx", NativePx => "nativePx" });
+// TT emits all five slots. Native m=3 and k/c=2 each encode nil.
 record!(Setting<'a> {
-    m: TtMode => "m",
+    m: Option<TtMode> => "m",
     n: Option<u64> => "n",
     r: Option<&'a str> => "r",
-    k: bool => "k",
-    c: bool => "c",
+    k: Option<bool> => "k",
+    c: Option<bool> => "c",
 });
 impl Copy for Setting<'_> {}
 impl WriteValue for Setting<'_> {
