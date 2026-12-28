@@ -219,7 +219,10 @@ def model(kind, case, mut=None):
     if kind == 'const6':
         digits = 6 if mut != 'digits7' else 7
     elif kind == 'digits':
-        digits = _exact_word(_field(case, 'digits'), 'digits') & 0xff
+        # The digit count is a byte field: masking truncated
+        # 256 to 0, scaling by 10**0 instead of refusing a
+        # count the field cannot spell.
+        digits = _exact_word(_field(case, 'digits'), 'digits', 8)
     elif kind == 'pair':
         idx = _exact_word(_field(case, 'index'), 'index')
         pairs = _sequence(case, 'pairs')
