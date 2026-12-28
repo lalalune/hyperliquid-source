@@ -114,6 +114,7 @@ def dispose_record_strings(record):
     # Snapshot and validate every field before disposing any, so
     # a deleted slot refuses with nothing freed.
     snapshot = []
+    seen_pointers = set()
     for offset in FIELD_OFFSETS:
         if offset not in fields:
             raise ValueError("missing string field %#x" % offset)
@@ -151,5 +152,8 @@ def dispose_record_strings(record):
             # that cannot be written as UTF-8. Inline pointers
             # stay unread, as the routine leaves them.
             raise ValueError("pointer must be exact UTF-8 text")
+        if pointer in seen_pointers:
+            raise ValueError("duplicate heap string pointer")
+        seen_pointers.add(pointer)
         snapshot.append((pointer, (capacity + 1) & ((1 << 64) - 1)))
     return [entry for entry in snapshot if entry is not None]
