@@ -42,7 +42,7 @@ def rd(va, n):
     for a, e, off, nm, t in SECS:
         if a <= va and va + n <= e and t != 8: return B[off + va - a: off + va - a + n]
 
-reg = json.loads(Path('research/byte-windows.json').read_text())  # index: shards plus inline windows
+reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))  # index: shards plus inline windows
 node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
 canon_by_id = {w['id']: w for w in node}
 iv = sorted((w['start'], w['end']) for w in node)
@@ -112,7 +112,7 @@ LEFT_TO_OWNER = {0x2a9eec0: 'RE-008-node115-consensus-identity-batch-17', 0x2c8b
 def STRICT(w):
     return COMP
 
-PREV_CANON = set(r['canonical'] for r in json.loads(RECORDS.read_text())['records']) if COMP and RECORDS.exists() else set()
+PREV_CANON = set(r['canonical'] for r in json.loads(RECORDS.read_text(encoding="utf-8"))['records']) if COMP and RECORDS.exists() else set()
 if "--reregister" not in sys.argv:
     def canonical(w):
         if DEP:
@@ -168,7 +168,7 @@ if "--reregister" not in sys.argv:
                             'relocations': relocs_of(w)})
             iv_new = (s, s + n); i = bisect.bisect_left(ivs, s); ivs.insert(i, s); ive.insert(i, s + n)
 else:
-    old = json.loads(RECORDS.read_text())
+    old = json.loads(RECORDS.read_text(encoding="utf-8"))
     live = {w["id"]: w for w in node}
     records, strict_dropped = [], 0
     for r in old["records"]:
@@ -191,7 +191,7 @@ summary = {'twins': len(records), 'bytes': sum(r['end'] - r['start'] for r in re
 out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA,
        'fde_index': 'make fde-index (tools/fde_extents.py --release 115)', 'summary': summary, 'records': records,
        'captured_binary_executed': False}
-RECORDS.write_text(json.dumps(out, indent=1) + '\n')
+RECORDS.write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
 if '--register' in sys.argv or '--reregister' in sys.argv:
     ev = str(RECORDS)
     reg['windows'] = [x for x in reg['windows'] if not x['id'].startswith(PREFIX)]
@@ -212,8 +212,8 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
         # of 1f24c4dd8b, which are under the placed-operand policy review. A promoted twin that the strict
         # rule (h) filter drops is not retired here: its pre-filter record moves to HOLD so the promotion
         # keeps a valid prior_candidate pointer until the owner decides on placed credit.
-        prev = [w for w in json.loads(Path(SHARD).read_text())['windows'] if 'prior_candidate' in w]
-        hold_doc = json.loads(HOLD.read_text()) if HOLD.exists() else {'schema_version': 1, 'records': []}
+        prev = [w for w in json.loads(Path(SHARD).read_text(encoding="utf-8"))['windows'] if 'prior_candidate' in w]
+        hold_doc = json.loads(HOLD.read_text(encoding="utf-8")) if HOLD.exists() else {'schema_version': 1, 'records': []}
         hold_ids = [r['id'] for r in hold_doc['records']]
         idx = dict((r['id'], i) for i, r in enumerate(records))
         pos = dict((w['id'], i) for i, w in enumerate(keep))
@@ -236,8 +236,8 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
         keep.sort(key=lambda w: w['start'])
         if hold_ids:
             reg['evidence_sha256'][str(HOLD)] = hashlib.sha256(HOLD.read_bytes()).hexdigest()
-    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': keep}, separators=(',', ':'), ensure_ascii=False) + '\n')
+    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': keep}, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = hashlib.sha256(RECORDS.read_bytes()).hexdigest()
-    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + '\n')
+    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + '\n', encoding="utf-8")
 print(json.dumps(summary, indent=1))
