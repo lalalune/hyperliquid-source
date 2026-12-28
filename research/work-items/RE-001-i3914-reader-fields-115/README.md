@@ -449,3 +449,60 @@ bash "$p/hyper_build.sh" "$d"
 python3 -B "$p/hyper.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## Which digest tracker does each JSON reader serve?
+
+Static #115 follow-up on b60e533502b. The [eight readers](state.tsv) comprise four
+`ValueState` readers and two copies each of the `RawSignatureTracker` and
+`QuorumStatus<DestinationAndUsd>` readers. The replay compares 24,637 fixed bytes in
+26,833 bytes of complete frames, with 222 exception sites. Only four-byte ELF
+relocations are excluded from the fixed count. All 142 data fields agree with
+compiled objects, including 140 previously unrecorded and two previously equal.
+This includes two jump tables with ten entries in all. The replay checks 22
+vtable methods and follows the six RIP-relative strings in the 25-byte formatters.
+
+The [build](state_build.py) takes the [state reader harness](../RE-001-node115-state-json-readers/)
+with the [tracker edits](../RE-009-node115-abci-tracker-json/harness.py), serde_json 1.0.152
+and memchr 2.8.2. The original and a Serde rename alone both emit
+`struct VoteTrackerInner with 3 elements` (39 bytes). Both have the right instructions,
+relocation offsets and frame for **both** 4,309-byte copies. Both first fail at
++2628. The same error string occurs at +2806 and +3165. Renaming the Rust type gives
+`struct RawSignatureTracker with 3 elements` (42 bytes, slice at 0x6422998) and
+`struct RawSignatureTracker` in the formatter reached through the vtable at +3314.
+This follows the identifier used by the vendored serde_derive 1.0.229 in
+`de.rs` and `de/struct_.rs`. Other source spellings that give the same diagnostic
+remain possible.
+
+The two compiled digest variants have the same caller code and data. The caller
+comparison abstracts digest-specific call names. [The archive](state.json.xz)
+keeps both lists of symbols and callee records. Their five distinguishing names
+at offsets 2088, 2099, 2357, 4028 and 4252 do not distinguish the generated helper
+bodies. Of [407 references](state-edges.tsv), 313 match 51 helper destinations
+outside their own relocations. 39 resolve to the allocator and 12 to imports.
+38 have different extents and five have different bodies. Helper relocations
+remain open.
+
+| Probable type | JSON tracker | JSON key | MessagePack tracker | MessagePack key | Add vote |
+| --- | --- | --- | --- | --- | --- |
+| AbciDigest | 0x1e68620 | 0x1ec5fb0 | 0x17c5510 | 0x1b57560 | 0x28b2f10 |
+| L1Hash | 0x1f89dd0 | 0x1e69700 | 0x17c1b80 | 0x1b22ea0 | 0x28aeac0 |
+
+[Direct calls](state-paths.tsv) give the inference. The JSON and MessagePack row
+readers converge on 0x2d9b640 in the first family and 0x2da32f0 in the second.
+Two calls below that, they converge with the [vote insertion](../RE-001-i3914-digest-vote-pair-115/)
+paths at 0x1d3c480 and 0x1cdc740 respectively. Both paths through the MessagePack
+key's quorum field lead to a 328-byte reader loading the literal at 0x5ff785 or
+0x5ef11e. Swapping either reader, the vote routine or the expected string fails in
+both directions. The labels depend on specialization by type along these paths.
+Helper reuse across unrelated types remains possible. No owner or registry change.
+
+Replay the [offline result](state.log) directly with `state.py` or rebuild all three
+variants in a fresh directory.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/digest.XXXXXXXX)
+python3 -B "$p/state_build.py" "$d"
+python3 -B "$p/state.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
