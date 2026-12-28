@@ -399,7 +399,10 @@ class FakeWriter(TraceWriter):
 
     def write(self, data):
         self.write_calls += 1
-        self.written.append(_checked_bytes(data, "data"))
+        data = _checked_bytes(data, "data")
+        self.written.append(data)
+        if self.write_status.ok():
+            self.file_size += len(data)
         return self.write_status
 
     def get_file_size(self):
