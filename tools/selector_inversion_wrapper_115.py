@@ -107,5 +107,10 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     result = _exact_int(
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
+    if result not in (0, 1):
+        # The selector's pinned contract is 0/1 and this
+        # wrapper is its NOT: any other result inverts into
+        # a non-boolean value no arm produces.
+        raise ValueError("selector result must be 0 or 1")
     # 0x5ebd19b: `83 f0 01 xor $0x1,%eax` operates at 32-bit width and zero-extends into rax.
     return (result & MASK32) ^ 1
