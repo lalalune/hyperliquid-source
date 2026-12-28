@@ -732,6 +732,15 @@ def decode(read, va):
         if two in (0xB1, 0xB0):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xC7 and not (opsize or rep or repne):
+            # CMPXCHG8B m64 (REX.W: CMPXCHG16B m128): group 9 /1,
+            # memory-only. The width records the memory size.
+            reg, rm = modrm()
+            if reg & 7 != 1:
+                raise EvidenceError("unsupported group 9 opcode at %#x" % va)
+            if rm[0] != "m":
+                raise EvidenceError("cmpxchg8b register operand at %#x" % va)
+            return finish("cmpxchg8b", rm, w=16 if wide else 8)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
@@ -1041,6 +1050,29 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op == "cmpxchg8b":
+            # Compare RDX:RAX (EDX:EAX without REX.W) with the memory
+            # operand: on equality RCX:RBX (ECX:EBX) is stored and ZF
+            # set; otherwise the memory value loads into RDX:RAX and
+            # ZF clears. The 32-bit halves zero-extend their registers
+            # on the load. Only ZF is defined; the other status flags
+            # are undefined after CMPXCHG8B/16B.
+            size = row.width
+            half = size // 2
+            addr = self.address(row.a)
+            current = self.memory.read(addr, size)
+            expected = (self.regs[RAX] & MASK[half]
+                        | (self.regs[RDX] & MASK[half]) << (8 * half))
+            self.zf = current == expected
+            self.unsupported_flags.discard("zf")
+            self.unsupported_flags.update(("cf", "of", "sf", "pf", "af"))
+            if self.zf:
+                self.memory.write(addr, size,
+                                  self.regs[RBX] & MASK[half]
+                                  | (self.regs[RCX] & MASK[half]) << (8 * half))
+            else:
+                self.regs[RAX] = current & MASK[half]
+                self.regs[RDX] = current >> (8 * half)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
