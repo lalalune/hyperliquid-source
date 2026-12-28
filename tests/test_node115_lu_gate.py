@@ -134,6 +134,8 @@ class GateTests(unittest.TestCase):
             self.assertEqual(entry["strict"], nstrict, name)
 
     def test_manifest_covers_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-gate/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_gate.py', '../../../tests/test_node115_lu_gate_identity.py', '../../../tools/node115_lu_gate.py', 'EVIDENCE.md', 'README.md', 'gt_drain.hex', 'gt_drain.objdump.txt', 'gt_entry.hex', 'gt_entry.objdump.txt', 'gt_fail.hex', 'gt_fail.objdump.txt', 'gt_main.hex', 'gt_main.objdump.txt', 'gt_post.hex', 'gt_post.objdump.txt', 'gt_setup.hex', 'gt_setup.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f.read().splitlines()
                        if line.strip()]
