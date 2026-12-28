@@ -250,7 +250,7 @@ def run_rust_unit_tests(rustc: str, workdir: Path) -> list[str]:
 
 
 def run_negative_controls(rustc: str, tgt_body: bytes) -> list[dict]:
-    orig_src = (HARNESS_DIR / "find_active_venue.rs").read_text()
+    orig_src = (HARNESS_DIR / "find_active_venue.rs").read_text(encoding="utf-8")
     ext_src = HARNESS_DIR / "ext_types.rs"
     controls = [
         (
@@ -279,7 +279,7 @@ def run_negative_controls(rustc: str, tgt_body: bytes) -> list[dict]:
         with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
             msrc = td_p / "find_active_venue.rs"
-            msrc.write_text(mutated)
+            msrc.write_text(mutated, encoding="utf-8")
             built = build_one(rustc, msrc, ext_src, td_p)
             _, non_reloc_diffs, _ = compare_body(built["body"], tgt_body, built["relocations"])
             size_diff = len(built["body"]) != len(tgt_body)
@@ -414,8 +414,8 @@ def main() -> int:
 
     if args.write:
         (PACKET_DIR / "bodies.bin").write_bytes(built_body)
-        (PACKET_DIR / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
-        (PACKET_DIR / "offline.log").write_text("\n".join(log_lines) + "\n")
+        (PACKET_DIR / "records.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "offline.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
         manifest_files = [
             "README.md",
             "bodies.bin",
@@ -428,7 +428,7 @@ def main() -> int:
         manifest_lines = [
             f"{sha256_file(PACKET_DIR / rel)}  {rel}" for rel in sorted(manifest_files)
         ]
-        (PACKET_DIR / "MANIFEST.sha256").write_text("\n".join(manifest_lines) + "\n")
+        (PACKET_DIR / "MANIFEST.sha256").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
 
     print("\n".join(log_lines))
     return 0
