@@ -54,7 +54,7 @@ def normalize(trace,names):
 
 cases = [(n,k,j) for n in [0,1,6,11,48,342] for k in range(3)
          for j in sorted({n,n+1,0,n//2,max(0,n-1)})]
-observed = (tmp/'a.txt').read_text().splitlines()
+observed = (tmp/'a.txt').read_text(encoding="utf-8").splitlines()
 blob = bytearray()
 expected = []
 early = late = kept = 0
