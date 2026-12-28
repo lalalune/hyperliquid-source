@@ -39,6 +39,17 @@ takes it as the 3rd argument (rdx) -- its call site in 0x36a1330
 passes the element in rdx, and caller_b2's pinned body copies 0xb0
 bytes from rdx on its miss arm.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -3802,8 +3813,8 @@ def _e8_callers(data, secs, ordered, targets):
             return (ordered[i]['start'], ordered[i]['end'])
         return None
 
-    want = {v: k for k, v in targets.items()}
-    hits = {k: [] for k in targets}
+    want = strict_dict_comp(((v), (k)) for k, v in (targets.items()))
+    hits = strict_dict_comp(((k), ([])) for k in (targets))
     pos = 0
     while True:
         j = tbody.find(b'\xe8', pos)
@@ -3820,7 +3831,7 @@ def _e8_callers(data, secs, ordered, targets):
 def analyze(data):
     secs = sections(data)
     summary, ordered, _gaps = fde_extents(data)
-    by_start = {o['start']: o for o in ordered}
+    by_start = strict_dict_comp(((o['start']), (o)) for o in (ordered))
     all_bodies = dict(DRIVERS)
     all_bodies.update(BODIES)
     for name, body in all_bodies.items():
@@ -4069,10 +4080,8 @@ def analyze(data):
             'driver_callers': call_graph},
         'sites': site_records,
         'fde_evidence': fde_records,
-        'field_attribution_cb2': {
-            _hx(field): {'stores': [_hx(a) for a in addrs],
-                         'source': source}
-            for field, (addrs, source) in CB2_FIELDS.items()},
+        'field_attribution_cb2': strict_dict_comp(((_hx(field)), ({'stores': [_hx(a) for a in addrs],
+                         'source': source})) for field, (addrs, source) in (CB2_FIELDS.items())),
         'ca_note': (
             'in FDE 0x2c62590 the 12 per-field stack stores build the '
             'lookup helper\'s QUERY record at [rsp+0x20] (the helper '
