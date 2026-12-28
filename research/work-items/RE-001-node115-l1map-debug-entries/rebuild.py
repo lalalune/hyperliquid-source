@@ -252,11 +252,11 @@ def label(image, r):
 
 
 def register(image, stored):
-    shard = json.loads(SHARD.read_text()) if SHARD.exists() else {'schema_version': 1, 'windows': []}
+    shard = json.loads(SHARD.read_text(encoding="utf-8")) if SHARD.exists() else {'schema_version': 1, 'windows': []}
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     taken = set()  # extents another packet already registered from compiled source: keep theirs
     for path in sorted((ROOT / 'research/byte-windows').glob('*.json')):
-        for w in json.loads(path.read_text()).get('windows', []):
+        for w in json.loads(path.read_text(encoding="utf-8")).get('windows', []):
             if w.get('target') == 'node115' and not w['id'].startswith(COPIES) and not str((w.get('source') or {}).get('path', '')).startswith(REL + '/'):
                 taken.add((w['start'], w['end']))
     seen, added = set(), []
@@ -280,13 +280,13 @@ def register(image, stored):
     shard['windows'] += added
     extents = {(w['start'], w['end']) for w in added}
     for path in COPY_SHARDS:
-        copies = json.loads(path.read_text())
+        copies = json.loads(path.read_text(encoding="utf-8"))
         kept = [w for w in copies['windows'] if not (w['id'].startswith(COPIES) and (w['start'], w['end']) in extents)]
         if len(kept) != len(copies['windows']):
             print('replaced copy entries in', path.relative_to(ROOT), len(copies['windows']) - len(kept))
             copies['windows'] = kept
-            path.write_text(json.dumps(copies, separators=(',', ':'), ensure_ascii=False) + '\n')
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+            path.write_text(json.dumps(copies, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -302,14 +302,14 @@ def main():
         stored, data = store(search(image, compiled))
         print('compiled functions', len(compiled), 'matched FDEs', len(stored))
         if args.write:
-            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n')
+            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n', encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            old = json.loads(document.read_text())['records']
+            old = json.loads(document.read_text(encoding="utf-8"))['records']
             require([(r['start'], r['source_body_sha256']) for r in old] ==
                     [(r['start'], r['source_body_sha256']) for r in stored], 'build differs from stored result')
             print('build reproduces the stored result')
-    stored = json.loads(document.read_text())['records']
+    stored = json.loads(document.read_text(encoding="utf-8"))['records']
     print(json.dumps(measure(image, stored, bodies.read_bytes())))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
