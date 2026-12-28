@@ -399,7 +399,10 @@ def load_coverage(root, registry_path, components):
         images[name] = data
         all_sections = sections(data)
         section_tables[name] = all_sections
-        code_sections[name] = [s for s in all_sections if s['type'] == 1 and s['flags'] & 4]
+        # Allocated only: a non-allocated executable section (a debug
+        # or note alias named .text) is not loaded, so its bytes are
+        # not the .text coverage denominator windows compare against.
+        code_sections[name] = [s for s in all_sections if s['type'] == 1 and s['flags'] & 2 and s['flags'] & 4]
         text = [s for s in code_sections[name] if s['name'] == '.text']
         require(len(text) == 1, 'Expected one executable .text section')
         rela = [s for s in all_sections if s['name'] == '.rela.dyn' and s['type'] == 4]
@@ -520,6 +523,7 @@ def load_coverage(root, registry_path, components):
         require(type(section_name) is str, 'Data window requires a section')
         mapped = [s for s in section_tables[target]
                   if s['name'] == section_name and s['type'] != 8
+                  and s['flags'] & 2
                   and s['address'] <= start and end <= s['address'] + s['size']]
         require(len(mapped) == 1, 'Data window outside its declared file-backed section')
         section = mapped[0]
