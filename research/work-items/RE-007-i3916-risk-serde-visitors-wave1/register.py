@@ -10,11 +10,11 @@ REL = PACKET.relative_to(ROOT.resolve()).as_posix()
 
 
 def main():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     reg_path = ROOT / "research" / "byte-windows.json"
     shard_path = ROOT / "research" / "byte-windows" / "fp-risk.json"
-    reg = json.loads(reg_path.read_text())
-    shard = json.loads(shard_path.read_text())
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
+    shard = json.loads(shard_path.read_text(encoding="utf-8"))
 
     for name in ("records.json", "bodies.bin"):
         reg["evidence_sha256"][f"{REL}/{name}"] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
@@ -49,16 +49,16 @@ def main():
         })
 
     shard["windows"] = shard_windows
-    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-    reg_path.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    reg_path.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
 
     comp_path = ROOT / "research" / "components.json"
-    comps = json.loads(comp_path.read_text())
+    comps = json.loads(comp_path.read_text(encoding="utf-8"))
     rows = comps["components"] if isinstance(comps, dict) else comps
     row = next(c for c in rows if c["id"] == "risk")
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        comp_path.write_text(json.dumps(comps, indent=2) + "\n")
+        comp_path.write_text(json.dumps(comps, indent=2) + "\n", encoding="utf-8")
     print(f"registered {len(doc['records'])} windows into {shard_path.relative_to(ROOT)} from {REL}")
 
 
