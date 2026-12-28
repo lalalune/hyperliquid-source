@@ -54,6 +54,17 @@ This tool authenticates the whole capture, pins those facts in
 bytes, and regenerates the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -441,7 +452,7 @@ def authenticate(data):
 def analyze(data, binary=TARGET):
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
     relas = relative_relocations(data)
     for slot, target in SLOT_BINDINGS.items():
         require(relas.get(slot) == target,
@@ -751,7 +762,7 @@ def analyze(data, binary=TARGET):
             'relative_relocation_count': len(relas),
             'body_slot_references': body_refs,
             'body_addend_references': addend_refs,
-            'slot_bindings': {hx(k): hx(v) for k, v in SLOT_BINDINGS.items()},
+            'slot_bindings': strict_dict_comp(((hx(k)), (hx(v))) for k, v in (SLOT_BINDINGS.items())),
         },
         'capture': {
             'fde_count': len(fdes),
