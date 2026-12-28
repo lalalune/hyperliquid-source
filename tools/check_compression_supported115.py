@@ -99,6 +99,17 @@ target binary is never executed. Status state_ buffers are
 deterministic heap ids, not real pointers.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import random
@@ -197,7 +208,7 @@ CODE = {"kOk": 0, "kNotFound": 1, "kCorruption": 2, "kNotSupported": 3,
         "kIncomplete": 7, "kShutdownInProgress": 8, "kTimedOut": 9,
         "kAborted": 10, "kBusy": 11, "kExpired": 12, "kTryAgain": 13,
         "kCompactionTooLarge": 14, "kColumnFamilyDropped": 15}
-CODE_NAME = {v: k for k, v in CODE.items()}
+CODE_NAME = strict_dict_comp(((v), (k)) for k, v in (CODE.items()))
 
 # The linked ZSTD version number (0x620dd50: mov $0x290a,%eax; ret).
 ZSTD_VERSION_LINKED = 0x290A  # 10506 = ZSTD 1.5.6
@@ -1179,7 +1190,7 @@ def _fde_hashes(data, secs):
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
         "RE-002-node115-vendor-census" / "census.json"))["records"]
-    rec = {r["start"]: r for r in census}
+    rec = strict_dict_comp(((r["start"]), (r)) for r in (census))
     for start, end, body_sha, src_sha, reloc_str, label in (
             (START, END, BODY_SHA256, SOURCE_SHA256, RELOCATIONS,
              "main"),
