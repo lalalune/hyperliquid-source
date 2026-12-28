@@ -41,6 +41,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -169,13 +194,13 @@ def jump(data, site, op, length, target):
     _exact_int(target, 'target')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-    return hex(target)
+    return _hex_strict(target)
 
 
 def slot_call(data, site):
     if read_va(data, site, 2) != b'\xff\x15' or rel_target(data, site, 6) != INT_SLOT:
         raise ValueError(f'call at {site:#x} is not through slot {INT_SLOT:#x}')
-    return hex(INT_SLOT)
+    return _hex_strict(INT_SLOT)
 
 
 def lea(data, site, target):
@@ -190,7 +215,7 @@ def strings(data):
         lea(data, site, target)
         if read_va(data, target, len(want)) != want:
             raise ValueError(f'string at {target:#x} is not {want!r}')
-        out[hex(site)] = want.decode().lstrip('\x11')
+        out[_hex_strict(site)] = want.decode().lstrip('\x11')
     return out
 
 
@@ -217,8 +242,8 @@ def twin(data):
         slot_call(data, FIRST_S + off)
         if DECODER + off not in SLOT_CALLS:
             raise ValueError(f'offset {off:#x} is not a value read in the decoder')
-    return {'extent': hex(size[DECODER]), 'offsets': [hex(o) for o in sorted(TWIN)],
-            'slot_offsets': [hex(o) for o in TWIN_SLOT_OFFSETS]}
+    return {'extent': _hex_strict(size[DECODER]), 'offsets': [_hex_strict(o) for o in sorted(TWIN)],
+            'slot_offsets': [_hex_strict(o) for o in TWIN_SLOT_OFFSETS]}
 
 
 def holders(data):
@@ -240,25 +265,25 @@ def holders(data):
 
 def bind(data):
     pin_check(data)
-    jumps = {hex(s): jump(data, s, *v) for s, v in JUMPS.items()}
-    slots = {hex(s): slot_call(data, s) for s in SLOT_CALLS}
+    jumps = {_hex_strict(s): jump(data, s, *v) for s, v in JUMPS.items()}
+    slots = {_hex_strict(s): slot_call(data, s) for s in SLOT_CALLS}
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'callers': {hex(PERP_VISITOR): ['0x30bd615', '0x30be296'],
-                    hex(SPOT_VALUE): ['0x32093fb', '0x3209aa0']},
-        'decoder': hex(DECODER),
-        'shape': {'fixmap': 'inline struct visitor', 'fixarray': hex(SEQ_PATH),
+        'callers': {_hex_strict(PERP_VISITOR): ['0x30bd615', '0x30be296'],
+                    _hex_strict(SPOT_VALUE): ['0x32093fb', '0x3209aa0']},
+        'decoder': _hex_strict(DECODER),
+        'shape': {'fixmap': 'inline struct visitor', 'fixarray': _hex_strict(SEQ_PATH),
                   'struct_name_record': None},
         'fields': {
             '0': {'key': 's', 'seen_flag': 'rsp+0x90', 'kept_at': 'rsp+0xa0',
-                  'reader_slot': hex(INT_SLOT), 'duplicate_block': hex(DUP_S)},
+                  'reader_slot': _hex_strict(INT_SLOT), 'duplicate_block': _hex_strict(DUP_S)},
             '1': {'key': 'r', 'seen_flag': 'rsp+0x88', 'kept_at': 'rsp+0x98',
-                  'reader_slot': hex(INT_SLOT), 'duplicate_block': hex(DUP_R)},
-            '2': {'key': '(any other key)', 'skip': hex(SKIP)},
+                  'reader_slot': _hex_strict(INT_SLOT), 'duplicate_block': _hex_strict(DUP_R)},
+            '2': {'key': '(any other key)', 'skip': _hex_strict(SKIP)},
         },
         'key_length': 'only 1-byte keys are matched; no long names',
         'missing_field': 'set to 0, not an error',
-        'same_layout_as': {'pr': '#6239', 'decoder': hex(FIRST_S), 'check': twin(data)},
+        'same_layout_as': {'pr': '#6239', 'decoder': _hex_strict(FIRST_S), 'check': twin(data)},
         'strings': strings(data),
         'branches': jumps,
         'slot_calls': slots,
