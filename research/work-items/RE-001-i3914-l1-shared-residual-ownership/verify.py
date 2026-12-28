@@ -262,7 +262,7 @@ class Target:
 
 
 def load(path=PACKET / 'verdicts.tsv'):
-    rows = list(csv.DictReader(path.read_text().splitlines(), delimiter='\t'))
+    rows = list(csv.DictReader(path.read_text(encoding="utf-8").splitlines(), delimiter='\t'))
     starts = [int(r['start_va'], 16) for r in rows]
     if starts != sorted(set(starts)):
         raise ValueError('verdicts.tsv is not sorted and unique')
@@ -377,8 +377,8 @@ def main():
     if args.order or args.write:
         live['file_bracket_holdout'] = order_check()
     if args.write:
-        path.write_text(json.dumps(live, indent=1) + '\n')
-    kept = json.loads(path.read_text())
+        path.write_text(json.dumps(live, indent=1) + '\n', encoding="utf-8")
+    kept = json.loads(path.read_text(encoding="utf-8"))
     for name, value in live.items():
         if kept.get(name) != value:
             raise ValueError(f'records.json differs from the target at {name}')
