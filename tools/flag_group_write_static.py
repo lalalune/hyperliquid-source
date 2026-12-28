@@ -222,16 +222,24 @@ def simulate_scan(template,args_block,write_literal,dispatch):
         return 0
     index=0;pos=0
     while True:
+        if pos>=len(template):
+            raise ValueError('truncated template stream')
         b=template[pos]
         if b==0:
             return 0
         pos+=1
         if b<0x80:
+            if pos+b>len(template):
+                raise ValueError('truncated template stream')
             if write_literal(template[pos:pos+b]):
                 return 1
             pos+=b
         elif b==0x80:
+            if pos+2>len(template):
+                raise ValueError('truncated template stream')
             n=struct.unpack_from('<H',template,pos)[0]
+            if pos+2+n>len(template):
+                raise ValueError('truncated template stream')
             if write_literal(template[pos+2:pos+2+n]):
                 return 1
             pos+=2+n
