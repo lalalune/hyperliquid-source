@@ -47,14 +47,14 @@ def build(control=False):
     args += ['-Ccodegen-units=16', '-Clto=thin', '-Csave-temps', '-Clinker=true']
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         folder = Path(tmp)
-        result = OUTPUT.read_text()
+        result = OUTPUT.read_text(encoding="utf-8")
         if control:
             args.extend(['--cfg', 'extra'])
         else:
             result = result.replace('struct Outcome(', '#[repr(align(16))]\nstruct Outcome(')
-        stage = STAGE.read_text()
-        (folder/'result.rs').write_text(result)
-        (folder/'api.rs').write_text(stage[stage.index('enum Api {'):].split('\n}', 1)[0]+'\n}\n')
+        stage = STAGE.read_text(encoding="utf-8")
+        (folder/'result.rs').write_text(result, encoding="utf-8")
+        (folder/'api.rs').write_text(stage[stage.index('enum Api {'):].split('\n}', 1)[0]+'\n}\n', encoding="utf-8")
         (folder/'probe.rs').write_bytes((HERE/'probe.rs').read_bytes())
         subprocess.run([*args, 'probe.rs'], cwd=folder, check=True)
         funcs = {}
