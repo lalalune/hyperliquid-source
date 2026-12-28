@@ -92,9 +92,20 @@ ROT13_OPTIONS = "ROT13BlockCipherOptions"
 
 # --- small helpers ----------------------------------------------------
 
+def _exact_str(value, name):
+    # Names/patterns/queries are std::string text: only an
+    # exact str spells one. A str subclass can lie through
+    # endswith/find/startswith, and bytes/int/None crash raw
+    # (cf. _flag_byte/_mode_dword exact-int guards below).
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
 def ends_with(name, suffix):
     """rocksdb::EndsWith 0x61d1390."""
-    return name.endswith(suffix)
+    return _exact_str(name, "name").endswith(
+        _exact_str(suffix, "suffix"))
 
 
 class GrowableVector:
@@ -156,9 +167,21 @@ class PatternEntry:
     """
 
     def __init__(self, pattern, elements=(), flag=1, offset50=0):
-        self.pattern = pattern
-        self.elements = [(s, _mode_dword(m)) for s, m in elements]
+        self.pattern = _exact_str(pattern, "pattern")
+        if type(elements) not in (list, tuple):
+            raise ValueError("elements must be an exact list/tuple")
+        checked = []
+        for element in elements:
+            if type(element) not in (list, tuple) \
+                    or len(element) != 2:
+                raise ValueError("element must be an exact pair")
+            text, mode = element
+            checked.append((_exact_str(text, "element"),
+                            _mode_dword(mode)))
+        self.elements = checked
         self.flag = _flag_byte(flag)
+        if type(offset50) is not int:
+            raise ValueError("offset50 must be an exact integer")
         self.offset50 = offset50
 
     def _elem_match(self, pos, query, mode, element):
@@ -195,7 +218,8 @@ class PatternEntry:
     def matches(self, query):
         """str-match 0x61f8430 (entry, pattern, pattern_len, query,
         query_len) as pinned by PR #3983."""
-        pattern = self.pattern
+        query = _exact_str(query, "query")
+        pattern = _exact_str(self.pattern, "pattern")
         if not self.elements:
             # Empty +0x58 vector: exact match only; the +0x48
             # flag is NOT checked on this path.
@@ -274,7 +298,11 @@ def manager_op(manager_addr, op):
     op 0 returns the typeinfo address, op 1 clones the functor,
     op 2 and op 3 are no-ops here (op 2 returns false, op 3
     destroys nothing for these stateless lambdas)."""
+    if type(op) is not int:
+        raise ValueError("op must be an exact integer")
     if op == 0:
+        if type(manager_addr) is not int:
+            raise ValueError("manager_addr must be an exact integer")
         for info in CREATORS.values():
             if info["manager"] == manager_addr:
                 return info["typeinfo"]
@@ -306,7 +334,7 @@ def invoke_e_(name, registry):
     """_M_invoke 0x5ff6d60: if EndsWith(name, "://test") resolve
     ROT13BlockCipherOptions and build the provider via C1;
     otherwise build the provider directly (fallback at 0x5ff6f70)."""
-    resolved_rot13 = ends_with(name, "://test")
+    resolved_rot13 = ends_with(_exact_str(name, "name"), "://test")
     result = {
         "provider": "CTREncryptionProvider",
         "ctor": CTR_PROVIDER_CTOR,
@@ -321,7 +349,7 @@ def invoke_cipher(name):
     """_M_invoke 0x5ff7120: find ':' in the name, build
     ROT13BlockCipherOptions, create the ROT13 cipher.  A bad
     substring throws out_of_range (basic_string::substr)."""
-    pos = name.find(":")
+    pos = _exact_str(name, "name").find(":")
     if pos < 0:
         raise ValueError("basic_string::substr: __pos > this->size()")
     return {
