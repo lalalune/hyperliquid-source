@@ -846,7 +846,7 @@ def generate(binary, output):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args(argv)
     generate(TARGET, args.out)
