@@ -16,8 +16,8 @@ def binding_check(im):
 
 def verify():
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
- for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
- c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
+ for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(encoding="utf-8"),'native export differs '+name)
+ c.require(record==json.loads((c.PACKET/'records.json').read_text(encoding="utf-8")),'retained record differs')
  scope=c.obligations(im);rejected=[]
  for pin in scope['pins']+scope['data_pins']:
   a=int(pin['va'],16);n=len(bytes.fromhex(pin['bytes']));b=bytearray(raw);b[im.offset(a,n)+n-1]^=1
@@ -44,4 +44,4 @@ def verify():
   else:raise ValueError('missed identity control')
  return {'target_sha256':c.SHA,'retained_records_equal':True,'instruction_corruptions_rejected':rejected,'relocation_addend_corruptions_rejected':binding_rejected,'import_writer_mutations_rejected':import_rejected,'identity_controls_rejected':2,'full_fdes':len(record['owners']),'exported_bytes':sum(o['length'] for o in record['owners']),'exported_instructions':sum(o['instructions'] for o in record['owners']),'captured_code_executed_or_emulated':False}
 if __name__=='__main__':
- a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r));print(c.dump(r))
+ a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r), encoding="utf-8");print(c.dump(r))
