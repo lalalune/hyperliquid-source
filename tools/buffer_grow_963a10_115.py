@@ -234,6 +234,12 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     # null storage. Refuse before the descriptor moves.
     if word1 == 0:
         raise ValueError("success result word is a null data pointer")
+    if _exact(_field(buf, "capacity"), "capacity") != capacity \
+            or _exact(_field(buf, "data_ptr"), "data pointer") != data_ptr:
+        # The allocator moved the descriptor itself; storing
+        # this call's stale capacity/pointer would pair a
+        # capacity with an allocation it does not describe.
+        raise ValueError("allocator mutated the buffer descriptor")
     # The result word is stored to descriptor +0x08 as one qword.
     buf.data_ptr = word1
     buf.capacity = cap
