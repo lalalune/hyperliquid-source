@@ -116,7 +116,7 @@ def find_cargo() -> str:
 
 
 def build_offline(target_dir: Path, cargo_home: Path) -> list[Path]:
-    lock_txt = (HERE / "Cargo.lock").read_text()
+    lock_txt = (HERE / "Cargo.lock").read_text(encoding="utf-8")
     if "registry+" in lock_txt:
         raise RuntimeError("Cargo.lock must have 0 crates.io registry entries")
     env = os.environ.copy()
@@ -134,7 +134,7 @@ def build_offline(target_dir: Path, cargo_home: Path) -> list[Path]:
         # (we only inspect rustc-emitted x86-64 ELF .rcgu.o relocatable objects).
         target_dir.mkdir(parents=True, exist_ok=True)
         stub = target_dir / "stub_linker.sh"
-        stub.write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do\n  if [ "$1" = "-o" ]; then\n    shift\n    : > "$1"\n  fi\n  shift\ndone\nexit 0\n')
+        stub.write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do\n  if [ "$1" = "-o" ]; then\n    shift\n    : > "$1"\n  fi\n  shift\ndone\nexit 0\n', encoding="utf-8")
         stub.chmod(stub.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
         env["CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER"] = str(stub)
         env["RUSTFLAGS"] = "-C save-temps"
@@ -311,7 +311,7 @@ def classify(sym: str) -> tuple[str, str | None, str]:
 
 def registered_starts() -> set[int]:
     reg: set[int] = set()
-    meta = json.loads((ROOT / "research/byte-windows.json").read_text())
+    meta = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     for w in meta.get("windows", []):
         reg.add(int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"]))
     for sp in meta.get("shards", []):
@@ -319,7 +319,7 @@ def registered_starts() -> set[int]:
             continue
         p = ROOT / sp
         if p.exists():
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
             ws = d["windows"] if isinstance(d, dict) else d
             for w in ws:
                 reg.add(int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"]))
@@ -428,8 +428,8 @@ def cmd_emit(target_dir: Path, cargo_home: Path) -> None:
         "bodies_sha256": sha256_bytes(bytes(bodies)),
         "records": records,
     }
-    RECORDS_PATH.write_text(json.dumps(payload, indent=2) + "\n")
-    SHARD_PATH.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
+    RECORDS_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    SHARD_PATH.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n", encoding="utf-8")
     print(
         f"EMITTED {len(records)} FDEs / {payload['total_bytes']:,} B "
         f"(FP={payload['first_party_count']} / {payload['first_party_bytes']:,} B, "
@@ -439,7 +439,7 @@ def cmd_emit(target_dir: Path, cargo_home: Path) -> None:
 
 def cmd_verify(target_dir: Path, cargo_home: Path, skip_build: bool = False) -> None:
     node = NodeImage(NODE_PATH)
-    data = json.loads(RECORDS_PATH.read_text())
+    data = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     bodies = BODIES_PATH.read_bytes()
     assert sha256_bytes(bodies) == data["bodies_sha256"], "bodies.bin digest mismatch"
     assert data["target_sha256"] == NODE_SHA256
@@ -478,7 +478,7 @@ def cmd_verify(target_dir: Path, cargo_home: Path, skip_build: bool = False) -> 
 
 def cmd_self_test() -> None:
     node = NodeImage(NODE_PATH)
-    data = json.loads(RECORDS_PATH.read_text())
+    data = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     bodies = BODIES_PATH.read_bytes()
     sample = next(
         r for r in data["records"]
