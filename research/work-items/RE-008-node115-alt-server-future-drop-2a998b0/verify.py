@@ -44,9 +44,9 @@ def build(edit=None):
         shutil.copytree(HERE, crate, ignore=shutil.ignore_patterns("target", "__pycache__"))
         if edit:
             path = crate / "src/main.rs"
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             check(text.count(edit[0]) == 1, "control edit")
-            path.write_text(text.replace(*edit))
+            path.write_text(text.replace(*edit), encoding="utf-8")
         (tmp / "home").mkdir()
         env = dict(os.environ, CARGO_HOME=str(tmp / "home"), CARGO_TARGET_DIR=str(tmp / "target"), CARGO_INCREMENTAL="0",
                    CARGO_BUILD_JOBS="4", RUSTFLAGS="-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all")
@@ -115,11 +115,11 @@ def main():
                    **known, control=dict(edit=list(CONTROL), mutated_size=mutated, target_size=SIZE), records=[record])
         for name, text in (("records.json", json.dumps(doc, indent=1)), ("rebuilt.hex", code.hex())):
             if sys.argv[1:] == ["--write"]:
-                (HERE / name).write_text(text + "\n")
-            check((HERE / name).read_text() == text + "\n", name)
+                (HERE / name).write_text(text + "\n", encoding="utf-8")
+            check((HERE / name).read_text(encoding="utf-8") == text + "\n", name)
         print("two fresh offline builds agree; the source control differs")
-    doc = json.loads((HERE / "records.json").read_text())
-    flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding="utf-8")))
     c = doc["records"][0]["comparison"]
     print(f"PASS {START:#x} {c['bytes']} bytes, {c['raw_equal_bytes']} raw-equal, {len(doc['records'][0]['relocations'])} fields, "
           f"0 non-relocation differences, {flips} byte flips rejected")
