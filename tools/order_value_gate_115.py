@@ -9,6 +9,17 @@ the AL-immediate ALU forms added) so the tool needs no disassembler.
 
 Usage: python3 tools/order_value_gate_115.py --out <folder>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -1246,7 +1257,7 @@ def build_world(image, case, start):
     def drop_tag(m):
         seen.append("drop_tag")
 
-    by_pc = {va + (6 if kind == "slot" else 5): role for (va, _, kind), role in zip(sites, ROLES)}
+    by_pc = strict_dict_comp(((va + (6 if kind == "slot" else 5)), (role)) for (va, _, kind), role in (zip(sites, ROLES)))
 
     def text_of(m):
         name = by_pc[m.pc]
@@ -1505,7 +1516,7 @@ def verify_copies(image, count=CASES_PER_COPY):
     histogram = collections.Counter()
     sequences = collections.Counter()
     samples = []
-    traces = {start: Trace() for start in GATES}
+    traces = strict_dict_comp(((start), (Trace())) for start in (GATES))
     totals = collections.Counter()
     for copy, start in enumerate(GATES):
         for index, case in enumerate(cases_for(copy, count)):
@@ -1735,7 +1746,7 @@ def caller_rows(image):
         starts = swept.setdefault(extent, {insn.va for insn in sweep(image, *extent)})
         if va in starts:
             rows.append([hex(gate), kind, hex(va), hex(extent[0])])
-    return rows, {hex(slot): hex(gate) for slot, gate in sorted(slots.items())}
+    return rows, strict_dict_comp(((hex(slot)), (hex(gate))) for slot, gate in (sorted(slots.items())))
 
 
 TABLE = {
@@ -1783,7 +1794,7 @@ def analyse(data):
         raise ToolError("analyse requires exact bytes data")
     image = Image(bytearray(data))
     result = {"image": image}
-    result["extents"] = {hex(g): [hex(x) for x in image.fde_of(g)] for g in GATES}
+    result["extents"] = strict_dict_comp(((hex(g)), ([hex(x) for x in image.fde_of(g)])) for g in (GATES))
     for g in GATES:
         if image.fde_of(g)[1] - g != GATE_SIZE:
             fail(f"gate {g:#x} is not {GATE_SIZE:#x} bytes")
@@ -1813,8 +1824,8 @@ def summarise(result):
     return {
         "target_sha256": SHA256,
         "function_extents": result["extents"],
-        "layouts": {str(copy): layout for copy, layout in sorted(result["layouts"].items())},
-        "call_sites_per_copy": {str(copy): len(rows) for copy, rows in sorted(result["sites"].items())},
+        "layouts": strict_dict_comp(((str(copy)), (layout)) for copy, layout in (sorted(result["layouts"].items()))),
+        "call_sites_per_copy": strict_dict_comp(((str(copy)), (len(rows))) for copy, rows in (sorted(result["sites"].items()))),
         "cases": verify["cases"] + AGREE_CASES,
         "cases_per_copy": CASES_PER_COPY,
         "case_digest": verify["digest"],
@@ -1827,7 +1838,7 @@ def summarise(result):
         "branch_directions_seen": sum(row[3] + row[4] for row in edge_rows(result["image"], verify["traces"])),
         "branch_directions_total": 2 * len(edge_rows(result["image"], verify["traces"])),
         "writes_to_state_order_key": 0,
-        "instructions_executed": {row[1]: [row[3], row[2]] for row in reach},
+        "instructions_executed": strict_dict_comp(((row[1]), ([row[3], row[2]])) for row in (reach)),
         "gate_constants": {"min_value": MIN_VALUE, "max_value": MAX_VALUE, "product_cap": PRODUCT_CAP,
                            "min_shift_form": 0x9502f9 << 10, "min_payload": hex(MIN_PAYLOAD),
                            "max_payload": hex(MAX_PAYLOAD)},
