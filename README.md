@@ -276,7 +276,12 @@ add six exact unwind records. If releasing the old writer fails, the
 rotating byte writer installs its 80-byte replacement before resuming
 the unwind. A failure during preparation leaves the old writer in place.
 
-Across the full list, 5,058 unwind records match exactly and 189 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Settings and worker launch](research/work-items/RE-002-i11364-unwind-sweep-foundation-supervision/)
+add four exact unwind records covering 3,419 bytes. The plain and
+instrumented task launches enter cleanup at different addresses and then
+share the same release path.
+
+Across the full list, 5,062 unwind records match exactly and 185 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
