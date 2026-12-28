@@ -356,6 +356,111 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x71:
+        # AVX512VBMI2/VL VPSHLDVD, the
+        # unmasked EVEX.128 form
+        # (EVEX.128.66.0F38.W0 71 /r:
+        # pp=66, m-mmmm=0F38, EVEX.W=0;
+        # native-verified W=1 is
+        # VPSHLDVQ, a different
+        # instruction): dest xmm, whose
+        # initial value is the value
+        # shifted, is ModRM reg
+        # (EVEX.R inverted; EVEX.R'
+        # must be 1 so dest stays in
+        # xmm0-15, the registers
+        # modelled here), the fill
+        # source xmm is EVEX.vvvv
+        # carried in cc (EVEX.V' must
+        # be 1 so it stays in xmm0-15)
+        # and the count source is
+        # ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension,
+        # disp8 scaled by 16).  Only
+        # the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, with or without
+        # z; no mask registers
+        # modelled), L'L != 00
+        # (ymm/zmm forms), EVEX.R'=0
+        # (dest xmm16-31), EVEX.V'=0
+        # (fill xmm16-31), EVEX.X=0
+        # with a register source
+        # (count xmm16-31), z with
+        # aaa=0, EVEX.b (native #UD
+        # with a register operand;
+        # with a memory operand it is
+        # the native-valid m32
+        # broadcast form, a separate
+        # unmodelled variant),
+        # EVEX.W=1 (vpshldvq), pp other
+        # than 66, m-mmmm other than
+        # 0F38 (m-mmmm=0F3A opcode 71
+        # is vpshldd with imm8, a
+        # different instruction),
+        # another opcode (70 with W=1
+        # is vpshldvw, 73 is
+        # vpshrdvd), reserved EVEX
+        # bits, and a legacy prefix or
+        # REX before the EVEX prefix
+        # are all rejected (native #UD
+        # for EVEX.b register, z with
+        # aaa=0, L'L=11, wrong pp,
+        # m-mmmm 0F/00, opcode 70 with
+        # W=0, opcode 72, reserved
+        # bits and a legacy prefix or
+        # REX; aaa != 0, L'L=01/10,
+        # EVEX.b memory broadcast,
+        # EVEX.W=1, opcode 70 with W=1,
+        # opcode 73, m-mmmm=0F3A and
+        # the xmm16-31 forms execute
+        # natively as separate
+        # unmodelled variants).
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpshldvd count xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpshldvd", ("x", reg | vex_r), operand, 16, cc=vvvv)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1548,59 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpshldvd":
+            # AVX512VBMI2/VL VPSHLDVD,
+            # EVEX.128.66.0F38.W0 71 /r,
+            # unmasked: per dword lane,
+            # the initial dest row.a
+            # dword is shifted left by
+            # count = row.b dword & 31
+            # (row.b is the count source,
+            # xmm or mem128; only its
+            # low 5 bits count), and the
+            # vacated low bits are filled
+            # from the top of the fill
+            # source xmm[cc] dword
+            # (EVEX.vvvv): result =
+            # (dest << count) |
+            # (fill >> (32 - count)),
+            # with count=0 leaving dest
+            # unchanged.  Dest, fill and
+            # count are all read before
+            # dest is written, so dest
+            # may alias either source.
+            # Native-verified incl.
+            # mem128 count source, disp8
+            # scaling by 16, count
+            # masking (32/33/255), and
+            # #UD for EVEX.b register, z
+            # with aaa=0, L'L=11, wrong
+            # pp, m-mmmm 0F/00, opcode 70
+            # with W=0, opcode 72,
+            # reserved EVEX bits and a
+            # legacy prefix or REX before
+            # EVEX; aaa != 0, L'L=01/10,
+            # EVEX.b memory broadcast,
+            # EVEX.W=1 (vpshldvq), opcode
+            # 70 with W=1 (vpshldvw),
+            # opcode 73 (vpshrdvd),
+            # m-mmmm=0F3A (vpshldd imm8)
+            # and xmm16-31 forms execute
+            # natively and are rejected
+            # at decode as separate
+            # variants.
+            dest = self.xmm[row.a[1]]
+            fill = self.xmm[row.cc & 15]
+            count = self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                shift = (count >> (32 * lane)) & 31
+                value = (dest >> (32 * lane)) & 0xFFFFFFFF
+                other = (fill >> (32 * lane)) & 0xFFFFFFFF
+                if shift:
+                    value = ((value << shift) & 0xFFFFFFFF) | (other >> (32 - shift))
+                result |= value << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
