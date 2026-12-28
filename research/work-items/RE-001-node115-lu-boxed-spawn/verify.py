@@ -16,6 +16,18 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
 
+EXPECTED_OFFLINE_LOG_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)', '0x15d6230 0xa0 224 160 / 160 qualified []', '0x2a90f00 0xb0 224 160 / 160 qualified []', '0x2a911a0 0x280 224 160 / 160 qualified []', '0x2a90fe0 0x9a0 224 160 / 160 qualified []', '0x2a910c0 0x1ad0 224 160 / 160 qualified []', 'reproduced bodies.bin and comparison.json', 'records 5 bytes 1120 controls rejected 10']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 TEXT_DELTA = 0x1000  # .text VA 0x1419300 at file offset 0x1418300
 data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 assert hashlib.sha256(data).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
