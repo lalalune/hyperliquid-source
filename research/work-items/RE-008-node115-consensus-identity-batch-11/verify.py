@@ -32,7 +32,7 @@ def previous(text):
 def build(text):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         path = Path(tmp)
-        (path / "batch_lookup.rs").write_text(text)
+        (path / "batch_lookup.rs").write_text(text, encoding="utf-8")
         subprocess.run(BUILD, check=True, cwd=path)
         return (path / "lookup.o").read_bytes()
 
@@ -44,7 +44,7 @@ def historical(text, rows):
     _, section = obj.function("6lookup", 611)
     control = obj.body(section)
     check(sha(control) == rows[0]["compiler_sha256"], "original mismatch")
-    check(control == bytes.fromhex((PRIOR / "compiler.hex").read_text())[:611], "control")
+    check(control == bytes.fromhex((PRIOR / "compiler.hex").read_text(encoding="utf-8"))[:611], "control")
     print("Historical or_else build", len(control), sha(control))
     if "--historical" in sys.argv:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
@@ -52,7 +52,7 @@ def historical(text, rows):
             (path / "artifacts").symlink_to(ROOT / "artifacts", target_is_directory=True)
             file = path / rows[0]["source"]
             file.parent.mkdir(parents=True)
-            file.write_text(old)
+            file.write_text(old, encoding="utf-8")
             result = subprocess.check_output([sys.executable, "-B", PRIOR / "compare.py"], cwd=path)
             check(result == (PRIOR / "trace.log").read_bytes(), "prior trace")
             print("Original trace reproduced in isolation")
@@ -101,8 +101,8 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     target = Target()
     check_import(target)
-    text = SOURCE.read_text()
-    rows = json.loads((PRIOR / "bodies.json").read_text())
+    text = SOURCE.read_text(encoding="utf-8")
+    rows = json.loads((PRIOR / "bodies.json").read_text(encoding="utf-8"))
     check(all(row["target_sha256"] == SHA for row in rows), "prior artifact")
     historical(text, rows)
     for site in (0x2e07db3, 0x2e08156):
@@ -127,7 +127,7 @@ def main():
     for name, data in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", obj.body(section).hex())):
         dest = HERE / name
         if sys.argv[1:] == ["--write"]:
-            dest.write_text(data+"\n")
+            dest.write_text(data+"\n", encoding="utf-8")
         check(dest.read_bytes() == (data+"\n").encode(), name)
     print("PASS #115 vote batch lookup, both incoming edges, two builds and 1523 mutations")
 
