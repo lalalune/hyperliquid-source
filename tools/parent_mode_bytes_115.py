@@ -20,6 +20,17 @@ after it. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -116,7 +127,7 @@ def call_census(data, targets):
             any(type(t) is not int for t in targets) or len(set(targets)) != len(targets):
         raise ValueError('call census requires exact bytes data and unique exact int targets')
     base, code = text(data)
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
@@ -147,7 +158,7 @@ def bind(data, fdes):
         if any(d == 0x249 for _, d in found):
             raise ValueError(f'{name}: a store to +0x249 appeared')
         wide = sorted(v for v, d in found if d == 0x248 and v not in MODE_STORES)
-        stores[name] = {'mode_byte_stores': {hex(v): MODE_STORES[v] for v, _ in sorted(bytes_)},
+        stores[name] = {'mode_byte_stores': strict_dict_comp(((hex(v)), (MODE_STORES[v])) for v, _ in (sorted(bytes_))),
                         'other_0x248_stores': [hex(v) for v in wide],
                         'stores_to_0x249': 0}
     zero = read_va(data, ZERO_BLOCK, 16)
@@ -167,8 +178,8 @@ def bind(data, fdes):
         'target': RELATIVE, 'sha256': SHA256, 'task': 'RE-008', 'component': 'abci',
         'parents': stores,
         'zero_block_0x457d30': zero.hex(),
-        'pollers': {hex(p): {'direct_calls': [hex(s) for s in sorted(sites)], 'relocations': 0,
-                             'entry_copy': '+0x28..+0x38 -> +0x38'} for p, sites in POLLERS.items()},
+        'pollers': strict_dict_comp(((hex(p)), ({'direct_calls': [hex(s) for s in sorted(sites)], 'relocations': 0,
+                             'entry_copy': '+0x28..+0x38 -> +0x38'})) for p, sites in (POLLERS.items())),
         'line_count_loop': {
             'fn': [hex(v) for v in LOOP],
             'sleep': 'slot %s GLOB_DAT clock_nanosleep, edi=1 (CLOCK_MONOTONIC), r15d=0x3c (60 s)' % hex(SLEEP_SLOT),
