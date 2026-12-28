@@ -188,9 +188,9 @@ def main():
         rebuilt = generate(node, witness)
         check(*rebuilt, node, witness)
         if args.generate:
-            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
+            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n", encoding="utf-8")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(encoding="utf-8")), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
