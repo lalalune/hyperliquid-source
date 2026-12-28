@@ -362,6 +362,58 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x89, 0x8A, 0x8B, 0x8C, 0x8D, 0x8E, 0x8F, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD, 0xCE, 0xCF) and window[pos + 3] == 0x43:
+        # AVX512F/VL VGETEXPSD, the masked EVEX
+        # scalar register form (EVEX.LIG.66.
+        # 0F38.W1 43 /r with writemask
+        # aaa=k1-k7 and optional zeroing z,
+        # pp=66, m-mmmm=0F38, W=1; the P0
+        # mask fixes EVEX.R'=1 and
+        # m-mmmm=0F38, the P1 mask fixes W=1,
+        # the reserved bit and pp=66, P2
+        # fixes EVEX.b=0, EVEX.V'=1, aaa=1-7,
+        # z as encoded, with L'L ignored
+        # (LIG: 01/10 execute natively as
+        # this same scalar form, 11 is native
+        # #UD)): dest is the ModRM reg field,
+        # src1 (the merge source, upper-qword
+        # source) is EVEX.vvvv inverted
+        # (packed in cc with aaa and z), src2
+        # (the exponent source) is the r/m
+        # field, an xmm register only
+        # (mod=3). Registers above xmm15
+        # (EVEX.R' or V'=0, or B/X extension
+        # on src2) are rejected, as only
+        # xmm0-15 are modelled. The unmasked
+        # form, the masked memory-source
+        # form, EVEX.b with a register src2
+        # (SAE), W=0 (masked vgetexpss) and
+        # xmm16-31 forms execute natively as
+        # separate variants; EVEX.b with a
+        # memory src2, pp other than 66,
+        # m-mmmm 00/0F/0F3A, L'L=11, z
+        # without a mask, opcode 42
+        # (vgetexppd, EVEX.vvvv must be
+        # 1111), and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        zeroing = (window[pos + 2] >> 7) & 1
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r
+        if mod != 3:
+            raise EvidenceError("vgetexpsd_masked register at %#x" % va)
+        operand = ("x", rm | evex_b | (evex_x << 1))
+        if operand[1] > 15:
+            raise EvidenceError("vgetexpsd_masked register at %#x" % va)
+        return finish("vgetexpsd_masked", ("x", dest), operand, 8,
+                      cc=src1 | (aaa << 12) | (zeroing << 15))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,6 +839,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -881,6 +934,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1453,6 +1507,54 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetexpsd_masked":
+            # AVX512F/VL VGETEXPSD (EVEX.LIG.66.
+            # 0F38.W1 43 /r, masked scalar
+            # register form, writemask aaa in
+            # cc bits 14:12, zeroing z in cc
+            # bit 15): when writemask bit 0 is
+            # set, dest bits 63:0 are the
+            # unbiased exponent of the low
+            # f64 of src2 (row.b) as a double
+            # (zero -> -inf, inf -> +inf, NaN
+            # -> quieted NaN with sign and
+            # payload preserved, denormal ->
+            # exponent of the normalised
+            # value). When writemask bit 0 is
+            # clear, dest bits 63:0 keep the
+            # old dest value (merging, z=0)
+            # or are zeroed (z=1). Dest bits
+            # 127:64 come from src1 (EVEX.vvvv,
+            # in cc) in every case, masked off
+            # or not; only writemask bit 0
+            # matters. Writemask, old dest and
+            # both sources are read before
+            # dest is written, so dest may
+            # alias either source.
+            # Native-verified.
+            writemask = self.k[(row.cc >> 12) & 7]
+            src1_value = self.xmm[row.cc & 15]
+            old_dest = self.xmm[row.a[1]]
+            src = self.vector(row.b) & ((1 << 64) - 1)
+            if writemask & 1:
+                exp = (src >> 52) & 0x7FF
+                mant = src & ((1 << 52) - 1)
+                if exp == 0x7FF:
+                    low = src | (1 << 51) if mant else 0x7FF0000000000000
+                elif exp == 0 and not mant:
+                    low = 0xFFF0000000000000
+                else:
+                    unbiased = (exp - 1023 if exp
+                                else mant.bit_length() - 1 - 1074)
+                    low = struct.unpack(
+                        "<Q", struct.pack("<d", float(unbiased)))[0]
+            elif row.cc >> 15:
+                low = 0
+            else:
+                low = old_dest & ((1 << 64) - 1)
+            self.xmm[row.a[1]] = (src1_value
+                                  & ~((1 << 64) - 1)) | low
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
