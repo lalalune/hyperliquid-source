@@ -20,6 +20,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2771,9 +2796,9 @@ def build(out):
     image = load_image()
     vec = check_vectors(image)
     write(out / "functions.tsv", tsv(("role", "start", "end", "length", "sha256"),
-                                       [(r, hex(s), hex(e), n, h) for r, s, e, n, h in function_rows(image)]))
+                                       [(r, _hex_strict(s), _hex_strict(e), n, h) for r, s, e, n, h in function_rows(image)]))
     write(out / "slots.tsv", tsv(("role", "slot", "reloc_type", "symbol_index", "addend"),
-                                   [(r, hex(s), k, y, hex(a)) for r, s, k, y, a in slot_rows(image)]))
+                                   [(r, _hex_strict(s), k, y, _hex_strict(a)) for r, s, k, y, a in slot_rows(image)]))
     write(out / "constants.tsv", tsv(("line", "round", "constant", "byte_occurrences_in_block_body"),
                                        [(s, r, "%08x" % k, c) for s, r, k, c in constant_rows(image)]))
     write(out / "rotations.tsv", tsv(("rotate_count", "model_uses", "block_body_rol_imm32"), rotation_rows(image)))
@@ -2827,7 +2852,7 @@ def build(out):
         "published_vectors": len(vec), "sha_compress_cases": smatched, "sha_wrapper_stub_cases": SHA_WRAPPER_STUB_CASES,
         "sha_wrapper_real_cases": SHA_WRAPPER_REAL_CASES, "sha_hashlib_vectors": len(sha_vec)}, indent=1, sort_keys=True) + "\n")
     write(out / "summary.json", json.dumps({
-        "target_sha256": SHA256, "wrapper": hex(WRAPPER), "block": hex(COMPRESS), "table_slot": hex(TABLE_SLOT),
+        "target_sha256": SHA256, "wrapper": _hex_strict(WRAPPER), "block": _hex_strict(COMPRESS), "table_slot": _hex_strict(TABLE_SLOT),
         "compress_machine_steps": csteps, "sha_compress_machine_steps": ssteps, "controls": total_controls, "detected": detected, "equivalent": len(equivalent)}, indent=1, sort_keys=True) + "\n")
     names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     return names
