@@ -164,13 +164,13 @@ def build_cache_lookup(build_dir: Path, mutate: bool = False) -> tuple[bytes, li
     shutil.copytree(PACKET / "cache_lookup", work)
     if mutate:
         lib_rs = work / "src" / "lib.rs"
-        txt = lib_rs.read_text()
-        lib_rs.write_text(txt.replace("Chain::Mainnet", "Chain::Mainnet").replace("get(&key).copied()", "get(&key).map(|v| *v).or(Some([0u8; 20]))"))
+        txt = lib_rs.read_text(encoding="utf-8")
+        lib_rs.write_text(txt.replace("Chain::Mainnet", "Chain::Mainnet").replace("get(&key).copied()", "get(&key).map(|v| *v).or(Some([0u8; 20]))"), encoding="utf-8")
     # Rewrite relative vendor paths so copytree in /tmp resolves to repo vendors
     cargo_toml = work / "Cargo.toml"
     cargo_toml.write_text(
-        cargo_toml.read_text().replace("../../../../src/", str(ROOT / "src") + "/")
-    )
+        cargo_toml.read_text(encoding="utf-8").replace("../../../../src/", str(ROOT / "src") + "/")
+    , encoding="utf-8")
     target_dir = build_dir / "cache_target"
     env = os.environ.copy()
     env["CARGO_TARGET_DIR"] = str(target_dir)
@@ -200,7 +200,7 @@ def build_vsu(build_dir: Path, mutate: bool = False) -> tuple[bytes, list[dict],
     shutil.copytree(PACKET / "vsu", work)
     if mutate:
         vsu_rs = work / "vsu.rs"
-        vsu_rs.write_text(vsu_rs.read_text().replace(".iter().rev()", ".iter()"))
+        vsu_rs.write_text(vsu_rs.read_text(encoding="utf-8").replace(".iter().rev()", ".iter()"), encoding="utf-8")
     dep_rlib = work / "libdep.rlib"
     vsu_obj = work / "vsu.o"
     subprocess.run(
@@ -396,7 +396,7 @@ def write_manifest() -> None:
         if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
     )
     lines = [f"{sha256_bytes((PACKET / f).read_bytes())}  {f}" for f in files]
-    (PACKET / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
+    (PACKET / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def check_committed() -> None:
@@ -405,7 +405,7 @@ def check_committed() -> None:
         raise RuntimeError("Target hl-node SHA-256 mismatch")
     secs, fde_map = read_target_info(hl)
     blob = (PACKET / "bodies.bin").read_bytes()
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     if records["bodies_sha256"] != sha256_bytes(blob):
         raise RuntimeError("bodies.bin SHA-256 mismatch vs records.json")
 
@@ -462,7 +462,7 @@ def do_rebuild(write_out: bool) -> None:
         blob, records = verify_against_node(hl, secs, fde_map, runs[0])
         if write_out:
             (PACKET / "bodies.bin").write_bytes(blob)
-            (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
             write_manifest()
             print(
                 f"WRITE PASS: 2 deterministic builds, 2 source-mutation controls, 3/3 Rust unit tests, "
