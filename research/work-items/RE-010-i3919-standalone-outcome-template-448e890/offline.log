@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x448e890, 0x448ec09) and 11 callee FDEs verified
+LSDA 0x33b3e8 matches rustc, cleanups +0x354 and +0x33c, no local panic call
+Caller 0x2c59c08, formatter and deallocator GOT slots, _Unwind_Resume PLT verified
+Raw rustc SHA-256 2fcff488bfd6c7575c68cfe29d81475e351991bb8262c85e466c0ec84166064c
+Before placement 70/889 differing bytes
+21 RELA placements verified, including both messages, prefix and format bytes
+Placed and target SHA-256 6680e3c083ccc1b4a40d2cd8ce9afeb50c07c73782285240b7a3db9e18700e7a
+0/889 differing bytes
+Rejected one-byte call opcode corruption at +0x41
+Rejected one-byte GOT displacement corruption at +0x15c
+running 9 tests
+test tests::byte_length_limits_and_error_propagation ... ok
+test tests::keyword_error_precedes_length_error ... ok
+test tests::leaf_lookup_uses_the_returned_index ... ok
+test tests::missing_id_in_both_representations ... ok
+test tests::other_kinds_precede_validation ... ok
+test tests::unwind_after_first_string ... ok
+test tests::unwind_with_complete_pair ... ok
+test tests::validation_can_expand_but_prefixes_keep_placeholders ... ok
+test tests::wrapped_deque_preserves_side_order ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
