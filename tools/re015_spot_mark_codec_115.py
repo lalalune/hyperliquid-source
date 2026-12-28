@@ -477,6 +477,8 @@ def callee_of(image, entry, end):
     pc = entry
     while pc < end:
         if image.read(pc, 1) == b'\xcc':
+            if any(b != 0xcc for b in image.read(pc, end - pc)):
+                raise Reject('non-int3 bytes after the body of 0x%x' % entry)
             break
         ins = decode(image, pc)
         if ins.op == 'call':
