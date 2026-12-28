@@ -10,6 +10,13 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## CLI future destructor at 0x2a9ae10
+
+The [compiler comparison](../RE-012-i3927-cli-drop-glue/README.md)
+moves an already counted body from C to A. Its five direct helper targets
+each gain a compared caller. Both [decoders](cli-drop.log) still agree on
+8,648 sites in 895 functions. Four of the 2,363 targets lack windows.
+
 ## Connection work at 0x2aa59f0 and 0x2aa7750
 
 The [two specializations](../RE-012-i3927-connection-work-drop/README.md)

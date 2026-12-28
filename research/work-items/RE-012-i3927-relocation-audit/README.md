@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main e47790fa77 plus the
-[connection work cleanups](../RE-012-i3927-connection-work-drop/README.md).
+Static analysis only. The snapshot uses main 5681eb3f75 plus the
+[CLI future destructor](../RE-012-i3927-cli-drop-glue/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -69,19 +69,23 @@ cases but its table at 0x938ee8 already has a window. It adds no bytes here.
 
 [verify.py](verify.py) compares first-party runtime bodies using the
 [serialization audit](../RE-005-node115-serialization-relocation-audit/README.md)
-ELF and unwind reader. All 860 same-size bodies agree after placement
-(675,776 bytes). Of 16,722 fields, 15,516 have a type and 1,206 have only
-an offset. All 3,768 recorded addresses agree. The 107 tracked global symbols
+ELF and unwind reader. All 861 same-size bodies agree after placement
+(677,486 bytes). Of 16,770 fields, 15,564 have a type and 1,206 have only
+an offset. All 3,816 recorded addresses agree. The 107 tracked global symbols
 each resolve consistently. Placed operands may use #115 addresses. The audit
 does not establish independent linking, private symbol identity or unwind
 equivalence.
 
-| Destinations from these 860 bodies | Distinct | Registered | Uncovered |
+| Destinations from these 861 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 2,017 | 2,008 | 9 |
+| Functions including GOT references | 2,021 | 2,012 | 9 |
 | .data.rel.ro | 503 | 500 | 3 |
-| .rodata | 946 | 946 | 0 |
+| .rodata | 947 | 947 | 0 |
 | .data | 17 | 17 | 0 |
+
+The [CLI destructor](cli-drop.log) adds 17 PLT32, 14 GOTPCREL and 17
+PC32 operands. One points to the [eleven-way switch](../../data-windows/fp-node-runtime-cli-drop.json).
+Sixteen select halves of the existing constant at 0x457d20.
 
 The [connection work pair](connection-work.log) adds 48 PLT32, 50
 GOTPCREL and two PC32 operands. The [two switches](../../data-windows/fp-node-runtime-connection-work.json)
