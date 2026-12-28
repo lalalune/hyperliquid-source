@@ -253,6 +253,16 @@ def destroy_vector(vector):
     if capacity_bytes < len(elements) * ELEMENT_STRIDE:
         raise ValueError("bad capacity_bytes %r"
                          % (vector["capacity_bytes"],))
+    # capacity_bytes is capacity_end - begin for a vector of
+    # 0x3f0-byte elements: the allocation holds a whole number
+    # of element slots, so a capacity that is not a multiple
+    # of the stride (one element plus a stray byte, say)
+    # spelled a storage allocation no such vector can own,
+    # and the tail sized delete reported that impossible
+    # byte count. Refuse it before any element is destroyed.
+    if capacity_bytes % ELEMENT_STRIDE:
+        raise ValueError("capacity_bytes is not a whole number "
+                         "of element slots")
     seen = set()
     seen_strings = set()
     for element in elements:
