@@ -409,15 +409,15 @@ def main():
         raise SystemExit("a name is used twice")
     print("%d scenarios, identical in the three copies" % len(SCENARIOS))
     if args.write:
-        CASES.write_text(good)
-    elif CASES.read_text() != good:
+        CASES.write_text(good, encoding="utf-8")
+    elif CASES.read_text(encoding="utf-8") != good:
         raise SystemExit("cases.jsonl differs from the derived table")
     if not args.no_mutants:
         rows = mutants(image, all_copies[0], good)
         out = "function\taddress\tresult\n" + "".join("%#x\t%#x\t%s\n" % row for row in rows)
         if args.write:
-            MUTANTS.write_text(out)
-        elif MUTANTS.read_text() != out:
+            MUTANTS.write_text(out, encoding="utf-8")
+        elif MUTANTS.read_text(encoding="utf-8") != out:
             raise SystemExit("mutants.tsv differs from the derived table")
         kinds = [row[2] for row in rows]
         print("conditional jumps: %d, killed %d, unreached %d, survived %d" % (
