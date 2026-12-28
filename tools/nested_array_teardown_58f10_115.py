@@ -82,6 +82,7 @@ def nested_array_teardown(holder):
     begin = _begin_nonnull(holder)
     ops = []
     walked = False
+    seen_elements = set()
     for element in elements:
         if not begin:
             raise ValueError("null begin with elements")
@@ -96,6 +97,11 @@ def nested_array_teardown(holder):
                 "string_alloc", "capacity"} or any(
                 type(key) is not str for key in element):
             raise ValueError("element is not an exact map")
+        if id(element) in seen_elements:
+            # One element struct spelled twice is one string
+            # and one struct freed twice, not two elements.
+            raise ValueError("element aliases another element")
+        seen_elements.add(id(element))
         if type(element["string_alloc"]) is not bool:
             raise ValueError("string_alloc must be a bool")
         if element["string_alloc"]:
