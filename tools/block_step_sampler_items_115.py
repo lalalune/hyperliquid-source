@@ -213,7 +213,7 @@ def minute_of_day(seconds):
         raise ValueError('minute_of_day requires an exact int seconds')
     hours_x60 = ((seconds * 0x91a2b3c5) >> 0x2b) * 60
     minutes = (seconds * 0x88888889) >> 0x25
-    return minutes - ((minutes * 0x8888889) >> 0x21) * 60 + hours_x60
+    return (minutes - ((minutes * 0x8888889) >> 0x21) * 60 + hours_x60) % 1440
 
 
 def bind(data, fdes):
