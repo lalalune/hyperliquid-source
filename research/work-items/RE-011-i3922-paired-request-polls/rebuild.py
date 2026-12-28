@@ -54,13 +54,13 @@ def build(weight):
         for src in INPUTS:
             if src.suffix != ".rs" or src == DEPS/"support.rs":
                 continue
-            text = src.read_text()
+            text = src.read_text(encoding="utf-8")
             if src.parent == plain.CRATE:
                 text = text.replace("node115_block_number_text::", "crate::node115_block_number_text::")
             if src.name == "rpc.rs":
                 text += DECODES
-            (path / ("block_number.rs" if src == plain.NUMBER else src.name)).write_text(text)
-        (path/"main.rs").write_text(plain.MAIN)
+            (path / ("block_number.rs" if src == plain.NUMBER else src.name)).write_text(text, encoding="utf-8")
+        (path/"main.rs").write_text(plain.MAIN, encoding="utf-8")
         rpc = ["--extern", "rpc=librpc.rlib"]
         commands = [
             ["--crate-type=rlib", "--crate-name=rpc", "rpc.rs"],
@@ -201,9 +201,9 @@ def place(start, body, fields):
 
 def compare(t, built):
     funcs, tables, external = built
-    routes = {int(r["poll"], 16): r for r in json.loads((DEPS/"records.json").read_text())["routes"]
+    routes = {int(r["poll"], 16): r for r in json.loads((DEPS/"records.json").read_text(encoding="utf-8"))["routes"]
               if r["tag"]}
-    owners = json.loads(HANDLERS.read_text())
+    owners = json.loads(HANDLERS.read_text(encoding="utf-8"))
     require(owners["target_sha256"] == SHA, "handler provenance")
     rows, blob, shared = [], bytearray(), {}
     for start, (key, _, _, _, jump) in POLLS.items():
