@@ -861,7 +861,7 @@ def sink_iteration(rows, sentinel):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical', type=Path,
                         help='optionally authenticate and cross-check the separately retained #94 capture')
