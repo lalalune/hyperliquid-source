@@ -16,6 +16,31 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1243,7 +1268,7 @@ def main():
     (out / 'negative-controls.tsv').write_text('\n'.join(rows) + '\n')
     fde = fde_checks(img)
     (out / 'function-extents.tsv').write_text('# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde))
-    summary['functions'] = {n: {'start': hex(s), 'end': hex(e)} for n, s, e in fde}
+    summary['functions'] = {n: {'start': _hex_strict(s), 'end': _hex_strict(e)} for n, s, e in fde}
     measure = {'cases': cases, 'negative_controls': neg, 'negative_detected': det, 'mismatches': bad}
     (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
     (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
