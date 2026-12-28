@@ -627,9 +627,12 @@ def lcg(seed):
 
 
 def pick(stream, options):
-    if type(options) not in (list, tuple):
-        raise ValueError('pick requires exact list/tuple options')
-    return options[next(stream) % len(options)]
+    if type(options) not in (list, tuple) or not options:
+        raise ValueError('pick requires non-empty exact list/tuple options')
+    roll = next(stream)
+    if type(roll) is not int or roll < 0:
+        raise ValueError('pick requires exact non-negative int stream values')
+    return options[roll % len(options)]
 
 
 def admissible(case):
