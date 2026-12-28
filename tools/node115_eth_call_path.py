@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 eth_call adapter evidence from authenticated ELF bytes."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -445,7 +456,7 @@ def get_functions(data, sec, index):
     by_start = {}
     for fde in fdes:
         by_start.setdefault(fde['start'], []).append(fde)
-    table = {entry['start']: entry for entry in index}
+    table = strict_dict_comp(((entry['start']), (entry)) for entry in (index))
     result = []
     for name, start in FUNCTIONS:
         matches = by_start.get(start, [])
@@ -570,7 +581,7 @@ def get_locations(data, sec, relocs):
 
 
 def get_tables(data, sec, functions):
-    by_start = {int(f['start_va'], 16): f for f in functions}
+    by_start = strict_dict_comp(((int(f['start_va'], 16)), (f)) for f in (functions))
     result = []
     for role, va, count, owner in TABLES:
         owner_end = int(by_start[owner]['end_va_exclusive'], 16)
