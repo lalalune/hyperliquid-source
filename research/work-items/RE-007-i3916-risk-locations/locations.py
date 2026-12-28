@@ -58,12 +58,12 @@ class Node:
 
 def registered():
     path = ROOT / "research/data-windows.json"
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     out = [(w["address"], w["address"] + w["size"], w["id"]) for w in reg["data_windows"]]
     for shard in reg["shards"]:
         if shard == SHARD:
             continue
-        doc = json.loads((ROOT / shard).read_text())
+        doc = json.loads((ROOT / shard).read_text(encoding="utf-8"))
         out += [(w["address"], w["address"] + w["size"], w["id"]) for w in doc.get("data_windows", [])]
     return out
 
@@ -86,7 +86,7 @@ def scan():
         if text.startswith(PREFIXES) and text.endswith(b".rs"):
             rows.append(dict(address=hex(slot), file=text.decode(), line=line, column=column, name_address=hex(name),
                              target_body_sha256=digest(node.read(slot, 24))))
-    (HERE / "target.json").write_text(json.dumps(dict(target_sha256=SHA, records=rows), indent=1) + NL)
+    (HERE / "target.json").write_text(json.dumps(dict(target_sha256=SHA, records=rows), indent=1) + NL, encoding="utf-8")
     for r in rows:
         print(r["address"], r["file"], r["line"], r["column"])
     for slot, ids in skipped:
@@ -114,18 +114,18 @@ def source(rows):
 
 
 def build(directory):
-    rows = json.loads((HERE / "target.json").read_text())["records"]
+    rows = json.loads((HERE / "target.json").read_text(encoding="utf-8"))["records"]
     files = source(rows)
     (directory / "l1/src").mkdir(parents=True, exist_ok=False)
-    (directory / "Cargo.toml").write_text(NL.join(["[workspace]", "members = [\"l1\"]", "resolver = \"2\"", ""]))
+    (directory / "Cargo.toml").write_text(NL.join(["[workspace]", "members = [\"l1\"]", "resolver = \"2\"", ""]), encoding="utf-8")
     (directory / "l1/Cargo.toml").write_text(NL.join(["[package]", "name = \"l1\"", "version = \"0.1.0\"",
-                                                      "edition = \"2021\"", ""]))
+                                                      "edition = \"2021\"", ""]), encoding="utf-8")
     paths = sorted(files)
     (directory / "l1/src/lib.rs").write_text(HELPER + "".join(chr(35) + "[path = \"%s\"] pub mod m%d;" % (p[len("l1/src/"):], i) + NL
-                                                     for i, p in enumerate(paths)))
+                                                     for i, p in enumerate(paths)), encoding="utf-8")
     for path, text in files.items():
         (directory / path).parent.mkdir(parents=True, exist_ok=True)
-        (directory / path).write_text(text)
+        (directory / path).write_text(text, encoding="utf-8")
     env = dict(os.environ, CARGO_INCREMENTAL="0", RUSTFLAGS="-C save-temps")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline"], cwd=directory, env=env, check=True)
 
@@ -156,7 +156,7 @@ def probe_records(directory):
 
 
 def objects(directory):
-    target = json.loads((HERE / "target.json").read_text())["records"]
+    target = json.loads((HERE / "target.json").read_text(encoding="utf-8"))["records"]
     found = probe_records(directory)
     blob, rows, keys = b"", [], {}
     for key in sorted(found):
@@ -170,13 +170,13 @@ def objects(directory):
                          relocations=[dict(offset=0, width=8, kind=8, addend=int(r["name_address"], 16))]))
     (HERE / "probe.bin").write_bytes(blob)
     (HERE / "records.json").write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob),
-                                                       probe_records=len(found), records=rows), indent=1) + NL)
+                                                       probe_records=len(found), records=rows), indent=1) + NL, encoding="utf-8")
     print("probe Location sections", len(found), "for", len(rows), "#115 records")
 
 
 def verify():
     node = Node()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     blob = (HERE / "probe.bin").read_bytes()
     if digest(blob) != doc["probe_sha256"]:
         raise ValueError("probe.bin digest")
@@ -196,7 +196,7 @@ def verify():
 
 
 def register():
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     windows = []
     for i, r in enumerate(doc["records"]):
         va = int(r["address"], 16)
@@ -210,14 +210,14 @@ def register():
             boundary_basis="24-byte Location object (RELATIVE word to an l1/src/clearinghouse/ or l1/src/spot_clearinghouse/ name, length, line, column); the probe emits it as a complete input section",
             evidence=REL + "/records.json",
             relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + NL, encoding="utf-8")
     path = ROOT / "research/data-windows.json"
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
     for name in ("probe.bin", "records.json"):
         reg["evidence_sha256"][REL + "/" + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2) + NL, encoding="utf-8")
     print("registered", len(windows), "data windows", 24 * len(windows), "B")
 
 
