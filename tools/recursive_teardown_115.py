@@ -41,8 +41,9 @@ def _ptr(value, name="pointer"):
     if value is None or type(value) is str:
         return value
     if type(value) is int:
-        masked = value & MASK64
-        return masked if masked else None
+        if not 0 <= value <= MASK64:
+            raise ValueError("%s is not a pointer value" % name)
+        return value if value else None
     raise ValueError("%s is not a pointer value" % name)
 
 
