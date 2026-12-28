@@ -275,11 +275,11 @@ def main():
                 mutations=controls(image))
     text_=json.dumps(result,sort_keys=True,indent=2)+"\n"
     if args.save:
-        VECTORS.write_text(body)
-        RECORDS.write_text(text_)
+        VECTORS.write_text(body, encoding="utf-8")
+        RECORDS.write_text(text_, encoding="utf-8")
     else:
-        require(body==VECTORS.read_text(),"vector drift")
-        require(text_==RECORDS.read_text(),"record drift")
+        require(body==VECTORS.read_text(encoding="utf-8"),"vector drift")
+        require(text_==RECORDS.read_text(encoding="utf-8"),"record drift")
     print(f"node #115 {TARGET}")
     for entry,end in SPANS.items():
         print(f"function {entry:#x}..{end:#x}")
