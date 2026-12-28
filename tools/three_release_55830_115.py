@@ -45,7 +45,7 @@ MASK64 = (1 << 64) - 1
 
 def _is_null_qword(value):
     # 0x5d5583c / 0x5d5584a / 0x5d55858: test %rdi,%rdi; je skips null qwords.
-    return value is None or (type(value) is int and (value & MASK64) == 0)
+    return value is None or (type(value) is int and value == 0)
 
 
 def _dword(name, value):
@@ -54,9 +54,9 @@ def _dword(name, value):
     Base-type masking bypasses a subclass's __and__ while retaining
     its stored integer value; bool and non-integers remain invalid.
     """
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int or not 0 <= value <= MASK32:
         raise ValueError("%s is not a dword: %r" % (name, value))
-    return int.__and__(value, MASK32)
+    return value
 
 def _field(obj, name):
     """Read a modelled field, refusing a deleted one cleanly."""
