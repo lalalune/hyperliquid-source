@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Extract the node 115 result-ring growth and cleanup boundary, without executing it."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 from bisect import bisect_left
 import csv
@@ -281,7 +292,7 @@ def select_fdes(data, secs):
         if fde['start'] in by_start:
             raise ValueError('duplicate FDE start')
         by_start[fde['start']] = fde
-    indexed = {row['start']: row for row in index}
+    indexed = strict_dict_comp(((row['start']), (row)) for row in (index))
     selected = {}
     for role, start, end, expected_hash in OWNED:
         frame = by_start.get(start)
