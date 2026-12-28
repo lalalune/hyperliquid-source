@@ -68,6 +68,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1437,8 +1462,8 @@ def check_outgoing(data):
     try:
         result = subprocess.run(
             ["objdump", "-d",
-             "--start-address=%s" % hex(FDE_START),
-             "--stop-address=%s" % hex(FDE_END), binary],
+             "--start-address=%s" % _hex_strict(FDE_START),
+             "--stop-address=%s" % _hex_strict(FDE_END), binary],
             capture_output=True, text=True)
     except OSError as exc:
         raise ValueError("objdump failed on FDE range: %s" % exc)
@@ -1449,11 +1474,11 @@ def check_outgoing(data):
         result.stdout.splitlines(), claimed)
     _require(outgoing == EXPECT_OUTGOING,
              "outgoing census differs: %s"
-             % {hex(k): v for k, v in sorted(outgoing.items())})
+             % {_hex_strict(k): v for k, v in sorted(outgoing.items())})
     _require(len(calls) == 50,
              "outgoing census total differs: %d" % len(calls))
     _require(rets == list(RET_SITES),
-             "ret sites differ: %s" % [hex(x) for x in rets])
+             "ret sites differ: %s" % [_hex_strict(x) for x in rets])
     print("census ok: outgoing 50 E8, ret 1 site")
     return outgoing, rets, calls
 
@@ -1722,9 +1747,9 @@ def check_census(data):
              and rec["census"]["outgoing_e8"] == 50
              and rec["census"]["got"] == 0
              and rec["census"]["rela_dyn_entries"] == 60723
-             and rec["feed_sites"] == [hex(s) for s in EXPECT_FEED]
+             and rec["feed_sites"] == [_hex_strict(s) for s in EXPECT_FEED]
              and rec["collect_sites"]
-             == [hex(s) for s in EXPECT_COLLECT],
+             == [_hex_strict(s) for s in EXPECT_COLLECT],
              "records census is not exact")
     entries = _rela_entries(data)
     _require(len(entries) == EXPECT_RELA,
@@ -1733,7 +1758,7 @@ def check_census(data):
             if addend == FDE_START]
     _require(not hits,
              "census GOT addends naming %#x: %s"
-             % (FDE_START, [hex(x) for x in hits]))
+             % (FDE_START, [_hex_strict(x) for x in hits]))
     parse_rela_relative(data)
     print("got ok: 0 references, %d rela entries" % len(entries))
 
@@ -1794,9 +1819,9 @@ def check_fde(data):
                  "exhibit %s outside the FDE" % name)
     rets, calls, jumps = _exhibit_rows()
     _require(rets == [],
-             "exhibited ret sites: %s" % [hex(x) for x in rets])
+             "exhibited ret sites: %s" % [_hex_strict(x) for x in rets])
     _require(calls == sorted(EXHIBIT_CALLS),
-             "exhibited call sites: %s" % [hex(x) for x in calls])
+             "exhibited call sites: %s" % [_hex_strict(x) for x in calls])
     _require(dict(jumps) == EXHIBIT_JUMPS,
              "exhibited jumps: %s" % (jumps,))
     print("FDE bounds ok: %#x..%#x (%dB), %d exhibited calls, "
