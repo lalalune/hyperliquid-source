@@ -275,7 +275,14 @@ def lookup_id(map_obj, key, hash_value):
     head = _pointer(map_obj, "small_head")
     node = head
     seen = set()
+    scanned = 0
     while node is not None:
+        # The count selected this path and bounds the chain: a
+        # node past count is not in the map the count describes,
+        # so matching it would fabricate a hit (count 0 included).
+        if scanned >= count:
+            raise ValueError("small key chain longer than count")
+        scanned += 1
         _exact_dict(node, "key node")
         if id(node) in seen:
             raise ValueError("cyclic key chain")
