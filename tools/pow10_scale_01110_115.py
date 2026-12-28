@@ -213,6 +213,17 @@ def divmod_10000(value):
     (value * 0x346dc5d63886594b) >> 75 over the 128-bit product,
     the remainder is value - quotient * 10000."""
     x = _exact(value, 64, 'value')
+    # The magic/shift/divisor are pinned by the binary: a rebound
+    # DIV_MAGIC (e.g. 0) silently decomposed every value as
+    # quotient 0 / remainder value, and a rebound shift/divisor
+    # likewise changed the checked decomposition.
+    if globals().get("DIV_MAGIC") != 0x346DC5D63886594B or \
+            type(globals().get("DIV_MAGIC")) is not int or \
+            globals().get("DIV_SHIFT") != 75 or \
+            type(globals().get("DIV_SHIFT")) is not int or \
+            globals().get("DIVISOR") != 10000 or \
+            type(globals().get("DIVISOR")) is not int:
+        raise ValueError("division constants are not the pinned magic")
     quotient = (x * DIV_MAGIC) >> DIV_SHIFT
     return quotient, x - quotient * DIVISOR
 
