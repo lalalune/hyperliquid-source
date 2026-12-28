@@ -90,8 +90,8 @@ class Linker(BASE.Linker):
 
 
 def inputs():
-    symbols = json.loads((HERE / "symbols.json").read_text())
-    windows = json.loads((HERE / "previous.json").read_text())["windows"]
+    symbols = json.loads((HERE / "symbols.json").read_text(encoding="utf-8"))
+    windows = json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]
     require([w["id"] for w in windows] == [r["id"] for r in symbols["windows"]], "Frozen inputs differ")
     for row in symbols["windows"]:
         row["fields"] = row["options"][0]["fields"]
@@ -188,8 +188,8 @@ def update_registry(previous, records):
     index = ROOT / "research/byte-windows.json"
     frozen = {w["id"]: (w, i) for i, w in enumerate(previous)}
     done, skipped = set(), []
-    for path in (index, *(ROOT / s for s in json.loads(index.read_text()).get("shards", ()))):
-        document, changed = json.loads(path.read_text()), path == index
+    for path in (index, *(ROOT / s for s in json.loads(index.read_text(encoding="utf-8")).get("shards", ()))):
+        document, changed = json.loads(path.read_text(encoding="utf-8")), path == index
         for at, live in enumerate(document["windows"]):
             if live["id"] not in frozen:
                 continue
@@ -208,7 +208,7 @@ def update_registry(previous, records):
             for name in ("comparison.json", "placed.bin"):
                 document["evidence_sha256"][f"{REL}/{name}"] = digest((ROOT / REL / name).read_bytes())
         if changed:
-            path.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n")
+            path.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     return sorted(done), skipped
 
 
@@ -220,10 +220,10 @@ def main():
     document, output, previous = build()
     text = json.dumps(document, separators=(",", ":")) + "\n"
     if args.write:
-        (HERE / "comparison.json").write_text(text)
+        (HERE / "comparison.json").write_text(text, encoding="utf-8")
         (HERE / "placed.bin").write_bytes(output)
     require((HERE / "placed.bin").read_bytes() == output, "placed.bin differs from the replay")
-    require((HERE / "comparison.json").read_text() == text, "comparison.json differs from the replay")
+    require((HERE / "comparison.json").read_text(encoding="utf-8") == text, "comparison.json differs from the replay")
     if args.register:
         done, skipped = update_registry(previous, document["records"])
         print("linked", len(done), "left alone because another packet changed them:", skipped)
