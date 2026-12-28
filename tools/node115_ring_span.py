@@ -14,6 +14,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -272,7 +292,7 @@ def validate_body(body):
     edges = []
     for row in rows:
         va, name = row['va'], row['mnemonic']
-        following = va + len(bytes.fromhex(row['bytes']))
+        following = va + len(_fromhex_strict(row['bytes']))
         successors = []
         if name != 'ret':
             if name in ('jno', 'je', 'ja', 'jmp'):
@@ -394,7 +414,7 @@ def inspect_static(data):
     matches = [r for r in fdes if r['start'] <= START < r['end'] or r['start'] == START]
     require(matches == [FDE], 'selected FDE changed')
     for key, expected in FRAME_BYTES.items():
-        require(read(data, secs, FDE[key], len(bytes.fromhex(expected))).hex() == expected,
+        require(read(data, secs, FDE[key], len(_fromhex_strict(expected))).hex() == expected,
                 'selected frame bytes changed')
     body = read(data, secs, START, END - START)
     instructions, edges, params = validate_body(body)
