@@ -1799,7 +1799,16 @@ def spec_premium(case, k, flags=frozenset()):
 def clamp_value(value, low, high, off):
     if type(value) is not float or type(low) is not float or type(high) is not float or type(off) is not bool:
         raise ValueError('clamp_value requires exact float value/low/high and bool off')
-    if off or value != value or abs(value) == math.inf:
+    if off:
+        return value
+    # NaN bounds make both comparisons below false, so the value
+    # passed through unclamped; inverted bounds pin it to the
+    # high bound, outside the interval on the low side. Refuse
+    # bounds no clamp interval can spell (Rust f64::clamp panics
+    # on the same inputs).
+    if low != low or high != high or low > high:
+        raise ValueError('clamp_value bounds must be ordered and not NaN')
+    if value != value or abs(value) == math.inf:
         return value
     if low > value:
         value = low
