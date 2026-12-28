@@ -17,6 +17,34 @@ import subprocess
 from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -140,7 +168,7 @@ class _ObjdumpReader:
 def _instruction_text(raw_text, line):
     if any(ord(ch) < 0x20 and ch != '\t' for ch in raw_text):
         raise ValueError(f'Control character in objdump instruction text: {line!r}')
-    return ' '.join(raw_text.split())
+    return ' '.join(_split_strict(raw_text))
 
 
 def parse_instructions(text):
@@ -175,7 +203,7 @@ def decode(binary, start, end, objdump='objdump'):
 
 
 def is_fill(text):
-    words = text.split()
+    words = _split_strict(text)
     while words and words[0] in PREFIXES:
         words.pop(0)
     return bool(words) and (words[0] in FILL_MNEMONICS or words == ['xchg', '%ax,%ax'])
