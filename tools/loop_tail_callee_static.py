@@ -91,6 +91,17 @@ section; PT_TLS header parse.  Section mapping:
 VA-0x2000 (via the section table).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -434,7 +445,7 @@ def disasm_rows(data, start, end):
 def relocations(data):
     """(offset -> (type, sym_index, addend)) for both rela
     sections, plus the dynsym name resolver."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs[name]
@@ -493,7 +504,7 @@ def rela_refs(data, roles):
 def call_census(data, target):
     """Whole-.text rel32 scan: E8 (call) and E9 (jmp)
     whose target is exactly `target`."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
     va0 = sec['address']
@@ -518,12 +529,12 @@ def lea_census(data):
     """Rip-relative lea/mov scan over .text (REX and
     non-REX forms), with the overlap rejection the
     earlier packets used."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
     va0 = sec['address']
-    inv = {v: k for k, v in LEA_TARGETS.items()}
-    hits = {k: [] for k in LEA_TARGETS}
+    inv = strict_dict_comp(((v), (k)) for k, v in (LEA_TARGETS.items()))
+    hits = strict_dict_comp(((k), ([])) for k in (LEA_TARGETS))
     spans = []
 
     def scan(pattern, length, rex):
@@ -622,7 +633,7 @@ def verify_callers(data):
         check((start, end) in extents,
               f'caller body {start:#x} has no FDE')
         rows = disasm_rows(data, start, end)
-        by_va = {va: i for i, (va, _t) in enumerate(rows)}
+        by_va = strict_dict_comp(((va), (i)) for i, (va, _t) in (enumerate(rows)))
         cell_leas = [va for va, txt in rows
                      if '-0x418(%rax)' in ' '.join(txt.split())]
         check(bool(cell_leas), f'no cell lea in body {start:#x}')
@@ -686,7 +697,7 @@ def body_structure(data, start, end):
         'rets': [hex(v) for v in rets],
         'backward_targets': [hex(v) for v in sorted(backward)],
         'lock_sites': [hex(v) for v in locks],
-        'slot_calls': {hex(k): v for k, v in slot_calls.items()},
+        'slot_calls': strict_dict_comp(((hex(k)), (v)) for k, v in (slot_calls.items())),
         'direct_calls': [hex(v) for v in direct_calls],
         'stores': [hex(v) for v in stores],
     }
@@ -695,7 +706,7 @@ def body_structure(data, start, end):
 def dispatcher_sites(data):
     start, end, _sha = PINNED_BODIES['dispatcher']
     rows = disasm_rows(data, start, end)
-    by_va = {va: i for i, (va, _t) in enumerate(rows)}
+    by_va = strict_dict_comp(((va), (i)) for i, (va, _t) in (enumerate(rows)))
     out = []
     for spec in DISPATCHER_SITES:
         call = spec['call']
