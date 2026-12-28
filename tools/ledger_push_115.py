@@ -585,7 +585,7 @@ class Machine:
         self.next_base = 0x7000_0000_0000
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.stubs = {}
         self.slots = {}
         self.seen = set()
@@ -660,6 +660,19 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (OF/SF/AF/PF after tzcnt); a condition
+        # reading it must halt instead of consuming a stale value.
+        needed = {'o': ('of',), 'no': ('of',), 'b': ('cf',), 'ae': ('cf',),
+                  'e': ('zf',), 'ne': ('zf',), 'be': ('cf', 'zf'),
+                  'a': ('cf', 'zf'), 's': ('sf',), 'ns': ('sf',),
+                  'p': ('pf',), 'np': ('pf',), 'l': ('sf', 'of'),
+                  'ge': ('sf', 'of'), 'le': ('zf', 'sf', 'of'),
+                  'g': ('zf', 'sf', 'of')}[name]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Unmodelled(f'{flag.upper()} flag read after an instruction '
+                                 'that leaves it undefined')
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -968,6 +981,10 @@ class Machine:
                 res = ins.width if a == 0 else (a & -a).bit_length() - 1
                 self.cf = a == 0
                 self.zf = res == 0
+                # TZCNT defines only CF and ZF; OF, SF, AF and PF are
+                # undefined (Intel SDM). Poison them instead of leaving
+                # the previous instruction's flags to be read as defined.
+                self.of = self.sf = self.af = self.pf = None
                 self.wr(ops[0], res)
             elif op == 'lzcnt':
                 a = self.rd(ops[1])
