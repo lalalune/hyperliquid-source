@@ -266,7 +266,9 @@ def read_more(reader, drop_size, error, read_fn, report_drop):
         # file_->Read(kBlockSize, &buffer_, backing_store_, IO_TOTAL).
         ok, result, state = read_fn(reader, K_BLOCK_SIZE,
                                     reader.backing_store)
-        reader.buffer = bytes(result[:K_BLOCK_SIZE])
+        if len(result) > K_BLOCK_SIZE:
+            raise ValueError('file read returned more than kBlockSize bytes')
+        reader.buffer = bytes(result)
         reader.buffer_data = "backing_store"
         # end_of_buffer_offset_ += buffer_.size() -- BEFORE the
         # status check, so a failed read still advances it.
