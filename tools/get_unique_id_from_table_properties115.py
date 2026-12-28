@@ -59,6 +59,26 @@ import json
 import random
 import struct
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 def _require_fields(*names):
@@ -1037,12 +1057,12 @@ def verify(binary_path):
     for case in cases:
         if case["kind"] == "table_properties":
             got = get_unique_id_from_table_properties(
-                bytes.fromhex(case["db_id_hex"]),
-                bytes.fromhex(case["session_hex"]),
+                _fromhex_strict(case["db_id_hex"]),
+                _fromhex_strict(case["session_hex"]),
                 int(case["file_number_hex"], 16))
             want = get_unique_id_from_table_properties_model(
-                bytes.fromhex(case["db_id_hex"]),
-                bytes.fromhex(case["session_hex"]),
+                _fromhex_strict(case["db_id_hex"]),
+                _fromhex_strict(case["session_hex"]),
                 int(case["file_number_hex"], 16))
             good = (got == want
                     and got["status_code"] == case["status_code"]
@@ -1094,8 +1114,8 @@ def main():
         for case in cases:
             if case["kind"] == "table_properties":
                 want = get_unique_id_from_table_properties_model(
-                    bytes.fromhex(case["db_id_hex"]),
-                    bytes.fromhex(case["session_hex"]),
+                    _fromhex_strict(case["db_id_hex"]),
+                    _fromhex_strict(case["session_hex"]),
                     int(case["file_number_hex"], 16))
                 good = (want["status_code"] == case["status_code"]
                         and want["status_message"]
