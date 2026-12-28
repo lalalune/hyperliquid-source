@@ -233,6 +233,8 @@ class Insn:
 def signed(val, bits):
     if type(val) is not int or type(bits) is not int:
         raise ValueError('signed requires exact int val/bits')
+    if bits < 1 or not 0 <= val < (1 << bits):
+        raise ValueError('signed value outside declared width')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
