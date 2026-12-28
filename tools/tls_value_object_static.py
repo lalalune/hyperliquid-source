@@ -106,6 +106,31 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -345,8 +370,8 @@ def body_record(data, start, end, want_sha, extents):
                                           + section['size']):
             offset = section['offset'] + (start
                                            - section['address'])
-    return {'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+    return {'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
 
 
@@ -396,8 +421,8 @@ def exports(data, role):
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel',
          '--no-show-raw-insn',
-         '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+         '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
@@ -409,8 +434,8 @@ def disasm_rows(data, start, end):
         name = tmp.name
     try:
         text = subprocess.run(
-            ['objdump', '-d', '--start-address', hex(start),
-             '--stop-address', hex(end), name],
+            ['objdump', '-d', '--start-address', _hex_strict(start),
+             '--stop-address', _hex_strict(end), name],
             check=True, capture_output=True, text=True).stdout
     finally:
         Path(name).unlink()
@@ -473,7 +498,7 @@ def resolve_slots(data):
         check(slot in relocs, f'no relocation for {slot:#x}')
         typ, sym, add = relocs[slot]
         check(typ == 8, f'slot {slot:#x} not RELATIVE')
-        got[hex(slot)] = hex(add)
+        got[_hex_strict(slot)] = _hex_strict(add)
         check(add == want,
               f'slot {slot:#x} -> {add:#x}, want {want:#x}')
     return got
@@ -489,8 +514,8 @@ def vtable_record(data):
         check(typ == 8, f'vtable slot {slot:#x} not RELATIVE')
         check(add == want,
               f'vtable[{i}] -> {add:#x}, want {want:#x}')
-        entries.append(hex(add))
-    return {'static': hex(VTABLE_VA), 'entries': entries,
+        entries.append(_hex_strict(add))
+    return {'static': _hex_strict(VTABLE_VA), 'entries': entries,
             'methods': ['clone', 'unpark_then_release',
                         'unpark', 'release']}
 
@@ -511,7 +536,7 @@ def locations_record(data):
             '<QQII', read(va, data, 24))
         check((flen, ln, cl) == (len(PARK_RS_PATH), line, col),
               f'Location {role} fields drift')
-        out[role] = {'static': hex(va),
+        out[role] = {'static': _hex_strict(va),
                      'file': PARK_RS_PATH,
                      'line': line, 'col': col}
     return out
@@ -523,8 +548,8 @@ def messages_record(data):
         raw = read(text_va, data, len(text))
         check(raw.decode() == text,
               f'message {role} drift')
-        out[role] = {'lea_target': hex(lea_va),
-                     'text_va': hex(text_va),
+        out[role] = {'lea_target': _hex_strict(lea_va),
+                     'text_va': _hex_strict(text_va),
                      'text': text}
     return out
 
@@ -628,9 +653,9 @@ def rel32_census(data, target):
                          'call' if buf[i] == 0xE8 else 'jmp'))
     kept = _verified_sites(data, cand, f'{target:x}')
     return {
-        'calls': sorted(hex(v) for v, k in kept
+        'calls': sorted(_hex_strict(v) for v, k in kept
                         if k == 'call'),
-        'jmps': sorted(hex(v) for v, k in kept
+        'jmps': sorted(_hex_strict(v) for v, k in kept
                        if k == 'jmp'),
     }
 
@@ -653,9 +678,9 @@ def slot_ref_census(data, slot):
                          else 'jmp'))
     kept = _verified_sites(data, cand, f'{slot:x}')
     return {
-        'calls': sorted(hex(v) for v, k in kept
+        'calls': sorted(_hex_strict(v) for v, k in kept
                         if k == 'call'),
-        'jmps': sorted(hex(v) for v, k in kept
+        'jmps': sorted(_hex_strict(v) for v, k in kept
                        if k == 'jmp'),
     }
 
@@ -684,7 +709,7 @@ def body_structure(data, start, end):
         if mnem == 'call':
             if '*' in ins:
                 m = re.search(r'#\s*([0-9a-f]+)', txt)
-                slot_calls[va] = (hex(int(m.group(1), 16))
+                slot_calls[va] = (_hex_strict(int(m.group(1), 16))
                                   if m else None)
             else:
                 direct_calls.append(va)
@@ -694,12 +719,12 @@ def body_structure(data, start, end):
             if '(' in dst:
                 stores.append(va)
     return {
-        'rets': [hex(v) for v in rets],
-        'backward_targets': [hex(v) for v in sorted(backward)],
-        'lock_sites': [hex(v) for v in locks],
-        'slot_calls': {hex(k): v for k, v in slot_calls.items()},
-        'direct_calls': [hex(v) for v in direct_calls],
-        'stores': [hex(v) for v in stores],
+        'rets': [_hex_strict(v) for v in rets],
+        'backward_targets': [_hex_strict(v) for v in sorted(backward)],
+        'lock_sites': [_hex_strict(v) for v in locks],
+        'slot_calls': {_hex_strict(k): v for k, v in slot_calls.items()},
+        'direct_calls': [_hex_strict(v) for v in direct_calls],
+        'stores': [_hex_strict(v) for v in stores],
     }
 
 
@@ -717,10 +742,10 @@ def rela_refs(data, roles):
         va = starts[role]
         out[role] = {
             'addend_hits': sorted(
-                hex(off) for off, (t, s, a) in relocs.items()
+                _hex_strict(off) for off, (t, s, a) in relocs.items()
                 if a == va),
             'offset_hits': sorted(
-                hex(off) for off, (t, s, a) in relocs.items()
+                _hex_strict(off) for off, (t, s, a) in relocs.items()
                 if off == va),
         }
     return out
@@ -739,7 +764,7 @@ def dispatcher_rows(data):
     out = {}
     for va in DISPATCHER_ROW_VAS:
         check(va in rows, f'dispatcher row {va:#x} lost')
-        out[hex(va)] = rows[va]
+        out[_hex_strict(va)] = rows[va]
     check('64e0f38' in out['0x2ae1f1d'],
           'dispatcher notify call slot drift')
     check('64e01f8' in out['0x2ae2005'],
