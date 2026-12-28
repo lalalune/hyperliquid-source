@@ -71,10 +71,10 @@ def committed_programs(target):
     """Functions whose program and table a verify.py packet committed; one that differs from the node is an error."""
     out = set()
     for script in sorted((ROOT / 'research/work-items').glob('*/verify.py')):
-        text, records = script.read_text(errors='replace'), script.parent / 'records.json'
+        text, records = script.read_text(errors='replace', encoding="utf-8"), script.parent / 'records.json'
         if FROM_OBJECT not in text or AGAINST_NODE not in text or not records.is_file():
             continue
-        for model in json.loads(records.read_text()).get('models', []):
+        for model in json.loads(records.read_text(encoding="utf-8")).get('models', []):
             start = int(model['address'], 16)
             require(program_equal(target, start, model), f'{script.parent.name} {start:#x}: committed program or table differs')
             out.add(start)
@@ -87,8 +87,8 @@ class Registered:
     def __init__(self, section):
         rows, self.files = {}, {}
         for index in ('research/byte-windows.json', 'research/data-windows.json'):
-            top = json.loads((ROOT / index).read_text())
-            for doc in [top] + [json.loads((ROOT / shard).read_text()) for shard in top.get('shards', [])]:
+            top = json.loads((ROOT / index).read_text(encoding="utf-8"))
+            for doc in [top] + [json.loads((ROOT / shard).read_text(encoding="utf-8")) for shard in top.get('shards', [])]:
                 for w in doc.get('data_windows') or []:
                     if w.get('target') == 'node115' and w['section'] == section and not w.get('relocations'):
                         rows[w['address']] = w
@@ -131,7 +131,7 @@ def owners():
     table = {}
     packed = ROOT / OWNERS / 'owners.tsv.gz'
     require(packed.read_bytes()[:2] == b'\x1f\x8b', f'{packed} is a Git LFS pointer: git lfs checkout {OWNERS}/owners.tsv.gz')
-    for text in (gzip.decompress(packed.read_bytes()).decode(), (ROOT / OWNERS / 'owners-patch.tsv').read_text()):
+    for text in (gzip.decompress(packed.read_bytes()).decode(), (ROOT / OWNERS / 'owners-patch.tsv').read_text(encoding="utf-8")):
         head, *lines = [line.split('\t') for line in text.splitlines()]
         for row in (dict(zip(head, line)) for line in lines):
             table[int(row['start_va'], 16)] = row['owner'] or 'unknown'
@@ -265,16 +265,16 @@ def main():
         print(render(still_open(rows)), end='')
         return print(dict(Counter(r[2] for r in rows)), file=sys.stderr)
     if args.all:
-        return args.all.write_text(render(join.rows))
+        return args.all.write_text(render(join.rows), encoding="utf-8")
     text, summary = render(still_open(join.rows)), join.summary()
     if args.write:
-        (HERE / 'open.tsv').write_text(text)
-        (HERE / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+        (HERE / 'open.tsv').write_text(text, encoding="utf-8")
+        (HERE / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n', encoding="utf-8")
     for name, row in summary['all'].items():
         print(f"{name}: {row['functions']} functions, {row['fde_bytes']} FDE bytes, {row['tables']} tables, {row['table_bytes']} table bytes")
-    if (HERE / 'open.tsv').read_text() == text and json.loads((HERE / 'summary.json').read_text()) == summary:
+    if (HERE / 'open.tsv').read_text(encoding="utf-8") == text and json.loads((HERE / 'summary.json').read_text(encoding="utf-8")) == summary:
         return print('open.tsv and summary.json reproduce')
-    old = {line.split('\t')[0]: line.split('\t')[2] for line in (HERE / 'open.tsv').read_text().splitlines()[1:]}
+    old = {line.split('\t')[0]: line.split('\t')[2] for line in (HERE / 'open.tsv').read_text(encoding="utf-8").splitlines()[1:]}
     new = {f'{r[0]:x}': r[2] for r in join.rows}
     moved = Counter((state, new[start]) for start, state in old.items() if new[start] != state)
     moved.update(('equal', s) for start, s in new.items() if s not in EQUAL and start not in old)
