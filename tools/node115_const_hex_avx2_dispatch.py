@@ -60,6 +60,14 @@ def _exact_bytes(data: bytes) -> bytes:
 
 def _read_va(data: bytes, address: int, size: int) -> bytes:
     _exact_bytes(data)
+    # A negative size spelled a huge slice (data[offset:offset-1])
+    # instead of a refused read, and bool/float spellings aliased
+    # native addresses/sizes. Only an exact non-negative address
+    # and a positive exact size name a VA range.
+    if type(address) is not int or address < 0:
+        raise EvidenceError("VA address must be an exact non-negative int")
+    if type(size) is not int or size <= 0:
+        raise EvidenceError("VA read size must be an exact positive int")
     matches = [
         section for section in sections(data)
         if section["type"] != 8
