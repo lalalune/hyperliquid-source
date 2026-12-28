@@ -20,6 +20,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2500,7 +2525,7 @@ def pin_controls(image):
         broken = bytearray(expected)
         broken[-1] ^= 1
         refused = bytes(image.blob[at:at + len(expected)]) != bytes(broken)
-        rows.append((hex(va), what, genuine, refused))
+        rows.append((_hex_strict(va), what, genuine, refused))
     return rows
 
 
@@ -2534,9 +2559,9 @@ def copy_differences(image):
             out.append((first, second, -1, 0, 0, "instruction count", len(ra), len(rb)))
         for index, (x, y) in enumerate(zip(ra, rb)):
             if shape(x, sa) != shape(y, sb):
-                out.append((first, second, index, hex(x.va), hex(y.va), x.op, "-", "-"))
+                out.append((first, second, index, _hex_strict(x.va), _hex_strict(y.va), x.op, "-", "-"))
             elif x.op == "call" and x.target != y.target:
-                out.append((first, second, index, hex(x.va), hex(y.va), "call target", hex(x.target), hex(y.target)))
+                out.append((first, second, index, _hex_strict(x.va), _hex_strict(y.va), "call target", _hex_strict(x.target), _hex_strict(y.target)))
     return out
 
 
@@ -2566,7 +2591,7 @@ def build(image, per_copy, rows_every, mutant_limit):
     for index, row in enumerate(ADVANCE):
         for name in ("advance", "entry", "resolve"):
             start, end, decoded = function_rows(image, row[name])
-            coverage.append((index, name, hex(start), hex(end), end - start, len(decoded), sum(1 for item in decoded if item.va in seen)))
+            coverage.append((index, name, _hex_strict(start), _hex_strict(end), end - start, len(decoded), sum(1 for item in decoded if item.va in seen)))
     probe = {index: list(cases_for(index, 200)) for index in range(4)}
     probe2 = {index: list(cases_for(index, 1200)) for index in range(4)}
     mutants = run_mutants(image, seen, probe, probe2, mutant_limit)
@@ -2600,21 +2625,21 @@ def render(image, per_copy, rows_every, mutant_limit):
     total = sum(counts.values())
     files = {}
     files["cases.tsv"] = "copy\tcase\toutcome\tlabel\tcounter after\tdue after\tstub events\n" + table(
-        (hex(ADVANCE[c]["advance"]), n, k, label, counter, due, e) for c, n, k, label, counter, due, e in rows)
-    files["outcomes.tsv"] = "copy\toutcome\tcases\n" + table((hex(ADVANCE[c]["advance"]), k, outcomes[(c, k)]) for c, k in sorted(outcomes))
+        (_hex_strict(ADVANCE[c]["advance"]), n, k, label, counter, due, e) for c, n, k, label, counter, due, e in rows)
+    files["outcomes.tsv"] = "copy\toutcome\tcases\n" + table((_hex_strict(ADVANCE[c]["advance"]), k, outcomes[(c, k)]) for c, k in sorted(outcomes))
     files["copies.tsv"] = "copy\tfunction\tstart\tend\tbytes\tinstructions\tstepped\n" + table(
-        (hex(ADVANCE[c[0]]["advance"]), c[1]) + c[2:] for c in coverage)
+        (_hex_strict(ADVANCE[c[0]]["advance"]), c[1]) + c[2:] for c in coverage)
     files["callees.tsv"] = "copy\tfamily\tentry helper\tentry resolver\tfinish callee\n" + table(
-        (hex(r["advance"]), r["family"], hex(r["entry"]), hex(r["resolve"]), hex(r["finish"])) for r in ADVANCE)
-    files["stubs.tsv"] = "address\tkind\trole\n" + table((hex(va), kind, what) for va, kind, what in STUB_ROLES)
+        (_hex_strict(r["advance"]), r["family"], _hex_strict(r["entry"]), _hex_strict(r["resolve"]), _hex_strict(r["finish"])) for r in ADVANCE)
+    files["stubs.tsv"] = "address\tkind\trole\n" + table((_hex_strict(va), kind, what) for va, kind, what in STUB_ROLES)
     constants = floats(image)
     files["constants.tsv"] = "constant\taddress\tvalue\n" + table(
-        (name, hex(FLOAT_AT[name]), repr(constants[name])) for name in sorted(FLOAT_AT)) + table(
-        (what, hex(va), expected.hex()) for va, expected, what in BYTE_PINS) + table(
+        (name, _hex_strict(FLOAT_AT[name]), repr(constants[name])) for name in sorted(FLOAT_AT)) + table(
+        (what, _hex_strict(va), expected.hex()) for va, expected, what in BYTE_PINS) + table(
         (name, "default moment", str(harness.default)) for name in ("date add failure",))
     files["copy_differences.tsv"] = "first\tsecond\tindex\tva first\tva second\twhat\tfirst\tsecond\n" + table(copy_differences(image))
     files["mutants.tsv"] = "copy\tfunction\tjcc va\tpatched byte va\tnew byte\tresult\tstage\n" + table(
-        (hex(ADVANCE[c]["advance"]), n, hex(v), hex(a), hex(b), r, s) for c, n, v, a, b, r, s in mutants)
+        (_hex_strict(ADVANCE[c]["advance"]), n, _hex_strict(v), _hex_strict(a), _hex_strict(b), r, s) for c, n, v, a, b, r, s in mutants)
     files["variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(variants)
     files["controls.tsv"] = "control\tdetected\n" + table(controls) + table(
         ("pin %s %s" % (va, what), genuine and refused) for va, what, genuine, refused in pins)
