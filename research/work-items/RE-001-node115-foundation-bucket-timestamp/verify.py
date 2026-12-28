@@ -187,9 +187,9 @@ def main():
         print(f"{r['start']:#x} {r['end']-r['start']} bytes: {summary}")
     for name, content in {"records.json": json.dumps(results, indent=2)+"\n", "rebuilt.hex": body.hex()+"\n"}.items():
         if args.save:
-            (HERE / name).write_text(content)
+            (HERE / name).write_text(content, encoding="utf-8")
         else:
-            require((HERE / name).read_text() == content, "replay differs: " + name)
+            require((HERE / name).read_text(encoding="utf-8") == content, "replay differs: " + name)
     if args.controls:
         image.blob = bytearray(image.blob)
         for va, msg in [(BUCKET+22, "body differs"), (0x464cab, "literal or format template"),
