@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 import fde_extents  # noqa: E402
 
-SPEC = json.loads((HERE / 'functions.json').read_text())
+SPEC = json.loads((HERE / 'functions.json').read_text(encoding="utf-8"))
 NODE = 'artifacts/node/115/hl-node'
 NODE_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 MD = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -144,7 +144,7 @@ def build():
         blob += code
         print('build: %s %d B, %d relocations, sha256 %s' % (name, n, len(rel), sha(code)))
     (HERE / 'ours.bin').write_bytes(blob)
-    (HERE / 'ours.json').write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / 'ours.json').write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
 
 
 def analyze():
@@ -153,7 +153,7 @@ def analyze():
     node, blob, rows, by_size = Elf(data), (HERE / 'ours.bin').read_bytes(), [], dict()
     for a, b in node.ends.items():
         by_size.setdefault(b - a, []).append(a)
-    for f, d in zip(SPEC['functions'], json.loads((HERE / 'ours.json').read_text())):
+    for f, d in zip(SPEC['functions'], json.loads((HERE / 'ours.json').read_text(encoding="utf-8"))):
         a, b = int(f['start'], 16), int(f['end'], 16)
         ours, code, ops = blob[d['offset']:d['offset'] + d['size']], node.read(a, b - a), []
         require(node.ends.get(a) == b, 'not one complete FDE: ' + f['start'])
@@ -185,10 +185,10 @@ def main():
     rec = analyze()
     text = json.dumps(rec, indent=1) + chr(10)
     if '--check' in sys.argv:
-        require((HERE / 'records.json').read_text() == text, 'records.json drift')
+        require((HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json drift')
         print('check: records.json reproduces')
     else:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
     for f in rec['functions']:
         print('%s..%s %d B: raw equal %d, relocation fields %d, relocation-qualified %s, twins %s' % (
             f['start'], f['end'], f['size'], f['raw_equal_bytes'], len(f['relocations']), f['relocation_qualified'], f['masked_equal_twins']))
