@@ -23,6 +23,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1729,9 +1750,9 @@ class Res:
 
     def __init__(self, raw):
         self.raw = bytes(raw)
-        self.code = int.from_bytes(raw[0:2], "little")
-        self.w1 = int.from_bytes(raw[8:16], "little")
-        self.w2 = int.from_bytes(raw[16:24], "little")
+        self.code = _int_from_bytes_strict(raw[0:2], "little", _expected_width=(2))
+        self.w1 = _int_from_bytes_strict(raw[8:16], "little", _expected_width=(8))
+        self.w2 = _int_from_bytes_strict(raw[16:24], "little", _expected_width=(8))
         self.b8 = raw[8]
 
 
@@ -1789,7 +1810,7 @@ class Mem:
 
     def u(self, addr, size):
         at = addr - H
-        return int.from_bytes(self.b[at:at + size], "little")
+        return _int_from_bytes_strict(self.b[at:at + size], "little", _expected_width=(size))
 
     def raw(self, addr, size):
         at = addr - H
@@ -2420,7 +2441,7 @@ def tsv(header, rows):
 def imm_of(row):
     if row.imm_at is None:
         return None
-    return int.from_bytes(row.data[row.imm_at:row.imm_at + row.imm_size], "little")
+    return _int_from_bytes_strict(row.data[row.imm_at:row.imm_at + row.imm_size], "little", _expected_width=(row.imm_size))
 
 
 def arm_rows(image):
@@ -2539,7 +2560,7 @@ def run_battery(image, patches, groups, vec_cases):
 def flow_shape(result):
     status, out, rec, log = result
     shape = tuple(entry[0] for entry in log)
-    return status.split("(")[0], "%#x" % int.from_bytes(out[:2], "little"), shape
+    return status.split("(")[0], "%#x" % _int_from_bytes_strict(out[:2], "little", _expected_width=(2)), shape
 
 
 LANDING_PAD = {"dispatch": 0x50D3E65, "vector-builder": 0x5ACC9D6, "dex-by-name-a": 0x446B055,
@@ -2575,7 +2596,7 @@ def generate(out):
         shape = flow_shape(theirs)
         flows[(case["arm"], prefix) + shape] += 1
         if i < 29 or i % SAMPLE_EVERY == 0:
-            case_rows.append((prefix + "%d.%d" % case["origin"], "%#x" % int.from_bytes(case["action"][:8], "little"),
+            case_rows.append((prefix + "%d.%d" % case["origin"], "%#x" % _int_from_bytes_strict(case["action"][:8], "little", _expected_width=(8)),
                               shape[0], shape[1], "+".join(shape[2]) or "-", digest_of(theirs)))
     vec_rows_out = []
     vm, vholder = build_machine(image)
