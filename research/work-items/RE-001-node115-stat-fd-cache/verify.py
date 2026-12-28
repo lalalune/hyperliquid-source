@@ -43,6 +43,12 @@ def check(data,spec,secs,cies,fdes,rels):
     for expected in spec['imports']+spec['relativeRelocations']:
         require(rels.get(int(expected['slot'],16))==expected,'import/relative relocation identity')
 
+def check_committed_export(packet,out,name='admit-or-close.objdump.txt'):
+    committed=(packet/name).read_text(encoding='utf-8');produced=(out/name).read_text(encoding='utf-8')
+    require(produced==committed,'committed '+name+' differs from the reproduced export')
+    listed=dict(row.split('  ',1)[::-1] for row in (packet/'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
+    require(listed.get(name)==hashlib.sha256(committed.encode('utf-8')).hexdigest(),'committed '+name+' manifest digest')
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--target',type=Path,default=ROOT/'artifacts/node/115/hl-node');ap.add_argument('--objdump',default='objdump');ap.add_argument('--output',type=Path,required=True);args=ap.parse_args()
     spec=json.loads((P/'spec.json').read_text());data=args.target.read_bytes();secs=fde_extents.sections(data);cies,fdes=fde_extents.eh_frame_records(data,secs);rels=relocations(data,secs);check(data,spec,secs,cies,fdes,rels)
@@ -58,10 +64,7 @@ def main():
         # Display path only; no instruction or operand bytes are normalized.
         (out/(row['label']+'.objdump.txt')).write_text(text.replace(str(args.target),'artifacts/node/115/hl-node'),encoding='utf-8',newline='\n')
         results.append({'label':row['label'],'start':hex(start),'end':hex(end),'bytes':len(body),'instructions':len(pairs),'bodySHA256':hashlib.sha256(body).hexdigest(),'dualDecoderBytePairsEqual':True})
-    name='admit-or-close.objdump.txt';committed=(P/name).read_text(encoding='utf-8');produced=(out/name).read_text(encoding='utf-8')
-    require(produced==committed,'committed '+name+' differs from the reproduced export')
-    listed=dict(row.split('  ',1)[::-1] for row in (P/'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
-    require(listed.get(name)==hashlib.sha256(committed.encode('utf-8')).hexdigest(),'committed '+name+' manifest digest')
+    check_committed_export(P,out)
     controls=[]
     def reject(name,change):
         bad=copy.deepcopy(spec);change(bad)
