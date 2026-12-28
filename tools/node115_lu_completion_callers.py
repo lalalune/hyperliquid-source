@@ -45,6 +45,17 @@ MANIFEST digests), and the ten-entry MANIFEST (count updated
 Importing this module mutates nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1648,7 +1659,7 @@ def _check_packet(packet):
         int3s = [row for row in rows if row[2] == "int3"]
         _require(len(int3s) == globals()[int3_key],
                  "%s int3 count is not exact" % name)
-        by_addr = {int(row[0], 16): row[2] for row in rows}
+        by_addr = strict_dict_comp(((int(row[0], 16)), (row[2])) for row in (rows))
         for addr, mnemonic in globals()[sites_key]:
             _require(by_addr.get(addr) == mnemonic,
                      "%s key site is not exact at %#x" % (name, addr))
@@ -1838,7 +1849,7 @@ def check_fde(blob, packet_dir, hex_name, objdump_name, start, end,
         fail(f"{label} int3 {len(int3s)} != {int3_n}")
     if min(a for a, _, _ in instrs) != start:
         fail(f"{label} objdump does not start at FDE start")
-    by_addr = {a: field.split()[0] for a, field, _ in instrs}
+    by_addr = strict_dict_comp(((a), (field.split()[0])) for a, field, _ in (instrs))
     for addr, prefix in key_sites:
         if by_addr.get(addr, "") != prefix:
             fail(f"{label} key site {addr:#x} mnemonic "
