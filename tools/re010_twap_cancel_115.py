@@ -4,6 +4,17 @@ The parser and thirteen execution helpers are selected FDEs. The earlier
 dispatcher and wrapper are read only at the sites required for attribution.
 All addresses are linked virtual addresses. This tool never runs the target.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -361,9 +372,9 @@ class Image:
         self.sections = sections(data)
         _, table = unwind_index(data)
         _, fdes = eh_frame_records(data, self.sections)
-        self.fdes = {f['start']: f for f in fdes}
+        self.fdes = strict_dict_comp(((f['start']), (f)) for f in (fdes))
         demand(len(self.fdes) == len(fdes), 'duplicate FDE starts')
-        self.index = {row['start']: row['fde'] for row in table}
+        self.index = strict_dict_comp(((row['start']), (row['fde'])) for row in (table))
         self.relocations = self._relocations()
 
     def offset(self, va, size=1):
