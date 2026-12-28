@@ -566,7 +566,7 @@ def access_inventory(role, asm):
     reg = STATE_REG[role]
     reads, stores = set(), set()
     for line in asm.splitlines():
-        m = re.match(r'^\s*([0-9a-f]+):\s+(?:[0-9a-f]{2}\s+)+(.*)$', line)
+        m = re.fullmatch(r'^\s*([0-9a-f]+):\s+(?:[0-9a-f]{2}\s+)+(.*)$', line)
         if not m:
             continue
         text = m[2]
