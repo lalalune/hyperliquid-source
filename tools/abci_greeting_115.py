@@ -5,6 +5,17 @@ All coordinates are link-time virtual addresses; windows are selected, not a
 complete disassembly. Input integrity, exact instruction bytes, and bounds are
 checked before reports are written. No captured program is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -1404,8 +1415,7 @@ def _validate_packet(files):
         _hex_cell(row[5], 'unwind landing', allow_empty=True)
         _int(_dec_cell(row[6], 'unwind action'), 'unwind action', 0, _U64)
         _raw_hex_cell(row[7], 'unwind raw')
-    transfer_by_label = {label: (site, target)
-                         for label, site, target in TRANSFERS}
+    transfer_by_label = strict_dict_comp(((label), ((site, target))) for label, site, target in (TRANSFERS))
     function_starts = {start for _, start in FUNCTIONS}
     link_labels = []
     for row in tables['unwind_links.tsv']:
@@ -1608,7 +1618,7 @@ def read_packet(directory):
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),
             'packet directory does not exist')
-    entries = {entry.name: entry for entry in directory.iterdir()}
+    entries = strict_dict_comp(((entry.name), (entry)) for entry in (directory.iterdir()))
     declared = set(_PACKET_HEADERS) | set(_PACKET_JSON)
     # A committed packet also carries README.md + MANIFEST.sha256; the
     # pair is either both present (and the manifest digests are checked)
@@ -1640,7 +1650,7 @@ def read_packet(directory):
         for name, digest in listed.items():
             require(hashlib.sha256(blobs[name]).hexdigest() == digest,
                     'MANIFEST.sha256 digest mismatch: ' + name)
-    files = {name: blobs[name] for name in declared}
+    files = strict_dict_comp(((name), (blobs[name])) for name in (declared))
     _validate_packet(files)
     return files
 
