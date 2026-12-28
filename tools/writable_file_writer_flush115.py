@@ -651,12 +651,14 @@ class AlignedBuffer:
     size / contents (allocation addresses are not modelled)."""
 
     def __init__(self, alignment, capacity=0, cursize=0, data=b""):
-        assert alignment > 0 and (alignment & (alignment - 1)) == 0
+        if not (alignment > 0 and (alignment & (alignment - 1)) == 0):
+            raise AssertionError
         self.alignment = alignment
         self.capacity = capacity
         self.cursize = cursize
         self.data = bytearray(data[:cursize])
-        assert len(self.data) == cursize and cursize <= capacity
+        if not (len(self.data) == cursize and cursize <= capacity):
+            raise AssertionError
 
     def remaining(self):
         return self.capacity - self.cursize
@@ -726,7 +728,8 @@ class AlignedBuffer:
         total = roundup(self.cursize, self.alignment)
         pad = total - self.cursize
         if pad > 0:
-            assert self.cursize + pad <= self.capacity
+            if not (self.cursize + pad <= self.capacity):
+                raise AssertionError
             if len(self.data) < total:
                 self.data.extend(b"\x00" * (total - len(self.data)))
             self.data[self.cursize:total] = bytes([padding]) * pad
@@ -1605,7 +1608,8 @@ def _fde_body_hashes():
     bindings group pins them; the packet's gen_records.py is the
     authority, this is a cross-check)."""
     data = open(_bin_path(), "rb").read()
-    assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
+    if not (hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256):
+        raise AssertionError
     out = {}
     for start, end, key in ((FLUSH_ADDR, FLUSH_FDE_END, "flush"),
                             (COLD_ADDR, COLD_FDE_END, "cold"),
@@ -1828,7 +1832,8 @@ def generate_cases(seed=115):
     cases.extend(_gen_rangesync(rng))
     cases.extend(_gen_write_paths(rng))
     cases.extend(_gen_bindings(rng))
-    assert len(cases) == 2400, len(cases)
+    if not (len(cases) == 2400):
+        raise AssertionError(len(cases))
     return cases
 
 
@@ -1862,7 +1867,8 @@ def _binding_outcome(case):
             if rel.get("relaxation") == "gotpcrelx-mov-lea":
                 # GOTPCRELX relaxation: restore the source MOV (0x8B)
                 # over the linker's relaxed LEA (0x8D).
-                assert zeroed[o - 2] == 0x8D
+                if not (zeroed[o - 2] == 0x8D):
+                    raise AssertionError
                 zeroed[o - 2] = 0x8B
         return {"ok": True,
                 "body_sha256": hashlib.sha256(body).hexdigest(),
@@ -1952,7 +1958,8 @@ def verify_cases(path=None):
     total = 0
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t")
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
@@ -2016,8 +2023,8 @@ def live_engine_check():
         def _check_real(self):
             os.lseek(self.fd, 0, os.SEEK_SET)
             real = os.read(self.fd, self.real_len + 4096)
-            assert real == bytes(self.image), (
-                "real file diverged from model image: %d vs %d bytes"
+            if not (real == bytes(self.image)):
+                raise AssertionError("real file diverged from model image: %d vs %d bytes"
                 % (len(real), len(self.image)))
 
         def close(self):
@@ -2034,8 +2041,10 @@ def live_engine_check():
                                       data=b"hello flush"),
             max_buffer_size=65536, filesize=0)
         s = flush(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert len(f.image) == 11 and bytes(f.image) == b"hello flush"
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (len(f.image) == 11 and bytes(f.image) == b"hello flush"):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "buffered_flush",
                               "bytes": 11, "ok": True})
@@ -2050,9 +2059,12 @@ def live_engine_check():
             perform_data_verification=True,
             buffered_data_with_checksum=True)
         s = flush(state, IO_HIGH)
-        assert s.is_ok(), s
-        assert len(f.image) == 8192, len(f.image)
-        assert bytes(f.image[:5000]) == data
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (len(f.image) == 8192):
+            raise AssertionError(len(f.image))
+        if not (bytes(f.image[:5000]) == data):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "direct_io_flush",
                               "bytes": 5000, "ok": True})
@@ -2064,9 +2076,12 @@ def live_engine_check():
                                                       data=b"hello"),
                             max_buffer_size=65536, seen_error=True)
         s = flush(state, IO_TOTAL)
-        assert not s.is_ok() and s.code == 5, s
-        assert s.summary()["state"] == 1
-        assert len(f.image) == 0 and state.filesize == 0
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (s.summary()["state"] == 1):
+            raise AssertionError
+        if not (len(f.image) == 0 and state.filesize == 0):
+            raise AssertionError
         report["legs"].append({"leg": "seen_error_gate", "ok": True})
         f.close()
         # Leg 4: the RangeSync arm fires on a >1 MiB file and the
@@ -2082,12 +2097,13 @@ def live_engine_check():
                              (1000400, 500400), (1000500, 500500)]),
             perf_level=3)
         s = flush(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.last_sync_size == 1024 * 1024, \
-            state.last_sync_size
-        assert any(e["op"] == "range_sync"
-                   for e in state.events + state.file.events), \
-            state.events
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.last_sync_size == 1024 * 1024):
+            raise AssertionError(state.last_sync_size)
+        if not (any(e["op"] == "range_sync"
+                   for e in state.events + state.file.events)):
+            raise AssertionError(state.events)
         f._check_real()
         report["legs"].append({"leg": "rangesync_arm",
                               "last_sync_size": state.last_sync_size,
