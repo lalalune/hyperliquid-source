@@ -607,7 +607,10 @@ def ring_lookup_model(capacity, head, keys, key):
     else:
         boundary_key = physical[0]
         if boundary_key == key:
-            return 0, first_count
+            pos = first_count
+            while pos > 0 and keys[pos - 1] == key:
+                pos -= 1
+            return 0, pos
         if boundary_key < key:
             start, length, logical_base = 0, len(keys) - first_count, first_count
         else:
@@ -621,7 +624,10 @@ def ring_lookup_model(capacity, head, keys, key):
         remaining -= half
     value = physical[start + index]
     if value == key:
-        return 0, logical_base + index
+        pos = logical_base + index
+        while pos > 0 and keys[pos - 1] == key:
+            pos -= 1
+        return 0, pos
     return 1, logical_base + index + int(value < key)
 
 
