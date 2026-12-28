@@ -490,6 +490,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0x15 and not opsize and not rep and not repne:
+            # 0F 15 UNPCKHPS: the 66-prefixed form (66 0F 15 UNPCKHPD) has its own path below.
+            reg, rm = modrm(True)
+            return finish("unpckhps", ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1609,6 +1613,10 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op == "unpckhps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = (((left >> 64) & MASK[4]) | ((right >> 64) & MASK[4]) << 32
+                                  | ((left >> 96) & MASK[4]) << 64 | ((right >> 96) & MASK[4]) << 96)
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":
