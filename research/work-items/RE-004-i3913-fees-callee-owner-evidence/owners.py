@@ -150,7 +150,7 @@ def controls(node, rows, callers):
 
 
 def main():
-    rows = json.loads((HERE / 'owners.json').read_text())['functions']
+    rows = json.loads((HERE / 'owners.json').read_text(encoding="utf-8"))['functions']
     node = Node()
     callers = node.callers({int(r['address'], 16) for r in rows})
     if '--facts' in sys.argv:  # what check() compares, for writing owners.json
@@ -159,7 +159,7 @@ def main():
             r.update(bytes=node.size[a], locations=node.locations(a), callers=['0x%x' % x for x in sorted(callers[a])])
             if r.get('twin'):
                 r['twin_same_shape'] = shape(node, a) == shape(node, int(r['twin'], 16))
-        (HERE / 'owners.json').write_text(json.dumps({'target_sha256': SHA, 'functions': rows}, indent=1) + '\n')
+        (HERE / 'owners.json').write_text(json.dumps({'target_sha256': SHA, 'functions': rows}, indent=1) + '\n', encoding="utf-8")
     check(node, rows, callers)
     for r in rows:
         print(r['address'], r['bytes'], 'bytes', len(r['callers']), 'callers', len(r['locations']), 'locations', len(r['quoted']), 'quoted ->', r['owner'], '(%s)' % r['strength'])
