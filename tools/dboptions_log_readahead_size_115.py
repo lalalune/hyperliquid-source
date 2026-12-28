@@ -513,8 +513,7 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
     if file_readahead_size is not None:
         file_readahead_size = _qword(file_readahead_size,
                                      "file_readahead_size")
-        if file_readahead_size > 0:
-            cfg.file_readahead_size = file_readahead_size
+        cfg.file_readahead_size = file_readahead_size
     out = DBOptions()
     section = None
     for raw in lines:
