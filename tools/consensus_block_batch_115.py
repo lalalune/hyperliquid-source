@@ -357,6 +357,96 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x64:
+        # AVX512F/VL VPBLENDMQ, the masked
+        # EVEX.128 form (EVEX.NDS.128.66
+        # .0F38.W1 64 /r with writemask
+        # aaa=k1-k7, z=0 merging only,
+        # pp=66, m-mmmm=0F38; P0 low
+        # nibble 0010 fixes the reserved
+        # bits and m-mmmm=0F38, P1 masked
+        # 0x87 == 0x85 fixes EVEX.W=1,
+        # EVEX.U=1 and pp=66 with
+        # EVEX.vvvv the inverted first
+        # source, P2 bits 7:3 = 00001 fix
+        # z=0, L'L=00, EVEX.b=0 and
+        # EVEX.V'=1, aaa=1-7, so the first
+        # source is xmm0-15): the
+        # destination is the ModRM reg
+        # field and the second source the
+        # r/m field, an xmm register or
+        # mem128 (disp8 scaled by 16); the
+        # first source and aaa pack into
+        # cc as src1 | aaa << 12.
+        # Registers above xmm15 (EVEX.R/R'
+        # or B/X extension) are rejected,
+        # as only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), the z=1
+        # zeroing form, wider EVEX.256/512
+        # forms, EVEX.W=0 vpblendmd,
+        # opcode 65 vblendmpd, opcode 66
+        # vpblendmw, m-mmmm=0F (another
+        # instruction), EVEX.b memory
+        # broadcast (m64bcst) and xmm16-31
+        # forms execute natively as
+        # separate variants; EVEX.b
+        # register, pp other than 66,
+        # EVEX.U=0, m-mmmm 00 or 0F3A,
+        # L'L=11, z without a mask, the
+        # reserved EVEX P0 bit, and a
+        # legacy prefix or REX before the
+        # EVEX prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpblendmq register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpblendmq register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpblendmq", ("x", dest), operand, 16,
+                      cc=src | aaa << 12)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -776,6 +866,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1473,6 +1564,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpblendmq":
+            # AVX512F/VL VPBLENDMQ
+            # (EVEX.NDS.128.66.0F38.W1 64 /r,
+            # masked EVEX.128 packed qword
+            # blend, merging only, z=0): a
+            # lane whose writemask bit is
+            # set gets the second source
+            # lane (row.b, the r/m operand)
+            # and a lane whose mask bit is
+            # clear gets the first source
+            # lane (EVEX.vvvv); the old
+            # destination is not read.
+            # row.cc packs src1 (bits 3:0)
+            # and the writemask register
+            # aaa (bits 14:12). Mask bits
+            # above lane 1 are ignored.
+            # Writemask and both sources
+            # are read before the
+            # destination write, so it may
+            # alias either source.
+            # Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(2):
+                chosen = src2 if (writemask >> lane) & 1 else src1
+                result |= ((chosen >> (64 * lane))
+                           & 0xFFFFFFFFFFFFFFFF) << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
