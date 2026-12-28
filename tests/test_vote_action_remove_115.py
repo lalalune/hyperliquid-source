@@ -13,6 +13,8 @@ CENSUS = ROOT / "research/work-items/RE-008-alt-state-decoders/census.py"
 
 class VoteActionRemove(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-vote-action-remove/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'census.json', 'offline.log', 'plan.json', 'rust-toolchain.toml', 'select.py', 'src/bin/vote_maps_probe.rs', 'src/l1_map.rs', 'src/lib.rs'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
