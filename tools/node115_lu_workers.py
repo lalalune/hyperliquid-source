@@ -19,6 +19,34 @@ import subprocess
 import sys
 
 from fde_extents import eh_frame_records
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_DIR = os.path.join(ROOT, "research", "work-items",
@@ -263,7 +291,7 @@ def run_checks(data):
         raw = va_bytes(data, start, end - start)
         with open(os.path.join(PACKET_DIR, name + ".hex"),
                   encoding="utf-8") as f:
-            claimed = bytes.fromhex("".join(f.read().split()))
+            claimed = bytes.fromhex("".join(_split_strict(f.read())))
         if claimed != raw:
             failures.append("hex mismatch: %s" % name)
         with open(os.path.join(PACKET_DIR, name + ".objdump.txt"),
