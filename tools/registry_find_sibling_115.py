@@ -518,7 +518,7 @@ class OptionsMap:
         """0x5d5b300: destroy both strings of every node,
         sized-delete each 0x50-byte node, zero the buckets,
         the first node and the element count."""
-        for node in self._nodes():
+        for node in list(self._nodes()):
             node.key = None
             node.value = None
             node.next = None
