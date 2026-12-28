@@ -56,6 +56,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-first-byte'
@@ -256,10 +281,10 @@ def group_store_census(insns):
         for g in group:
             if disp<=g<disp+size:
                 group[g].append((va,source))
-    return {'group':{hex(g):[[hex(va),src] for va,src in sorted(v)]
+    return {'group':{_hex_strict(g):[[_hex_strict(va),src] for va,src in sorted(v)]
                      for g,v in group.items()},
             'rsp_store_count':rsp_stores,
-            'indirect_store_sites':[hex(v) for v in sorted(indirect_stores)]}
+            'indirect_store_sites':[_hex_strict(v) for v in sorted(indirect_stores)]}
 
 
 def branch_target(mnemonic,ops):
@@ -302,21 +327,21 @@ def segment_scan(insns,rows,name):
         # is the write itself).
         fallthrough=(pred[1].startswith('j') and pred[1] not in ('jmp',)
                      and t is not None and not (lo<=t<hi))
-    return {'entry_branches':[hex(v) for v in entry],
-            'interior_branches':[[hex(v),hex(t)] for v,t in interior],
+    return {'entry_branches':[_hex_strict(v) for v in entry],
+            'interior_branches':[[_hex_strict(v),_hex_strict(t)] for v,t in interior],
             'interior_origins_inside':all(lo<=v<hi for v,t in interior),
-            'window_store_sites':[hex(v) for v in sorted(stores)],
-            'window_indirect_stores':[hex(v) for v in sorted(indirect)],
-            'window_push_pop':[hex(v) for v in sorted(pushes)],
-            'predecessor':{'site':hex(pred[0]),'mnemonic':pred[1],
-                           'target':(hex(branch_target(pred[1],pred[2]))
+            'window_store_sites':[_hex_strict(v) for v in sorted(stores)],
+            'window_indirect_stores':[_hex_strict(v) for v in sorted(indirect)],
+            'window_push_pop':[_hex_strict(v) for v in sorted(pushes)],
+            'predecessor':{'site':_hex_strict(pred[0]),'mnemonic':pred[1],
+                           'target':(_hex_strict(branch_target(pred[1],pred[2]))
                                      if branch_target(pred[1],pred[2]) else None)},
             'fallthrough_entry':fallthrough}
 
 
 def validate_scans(insns,rows):
     census=group_store_census(insns)
-    expected_group={'0x14':[[hex(WRITE_A),'0x1'],[hex(WRITE_B),'0x0']],
+    expected_group={'0x14':[[_hex_strict(WRITE_A),'0x1'],[_hex_strict(WRITE_B),'0x0']],
                     '0x15':[['0x15a3c5e','al']],
                     '0x16':[['0x15a3c55','al']],
                     '0x17':[['0x15a3d14','cl']]}
@@ -325,7 +350,7 @@ def validate_scans(insns,rows):
     scans={}
     for name,seg in SEGMENTS.items():
         scan=segment_scan(insns,rows,name)
-        if scan['entry_branches']!=[hex(v) for v in seg['entry_branches']]:
+        if scan['entry_branches']!=[_hex_strict(v) for v in seg['entry_branches']]:
             raise ValueError(f'segment {name} gating changed')
         if scan['fallthrough_entry']!=seg['fallthrough_entry']:
             raise ValueError(f'segment {name} gating changed')
@@ -372,7 +397,7 @@ def selection_for_block(block):
     block A -> byte 1 -> 'Warn'; block B -> byte 0 -> 'Error'."""
     pointer,length,text=formatter_selection(first_byte_value(block))
     return {'block':block,'flag_byte':FIRST_BYTE[block],
-            'pointer':hex(pointer),'length':length,'text':text.decode('ascii')}
+            'pointer':_hex_strict(pointer),'length':length,'text':text.decode('ascii')}
 
 
 def consumer_trace(data):
@@ -469,8 +494,8 @@ def consumer_trace(data):
                                 'increment':'0x15a3cf8','store_back':'0x15a3d1c',
                                 'initial':'0x15a3cc4'}},
             'first_byte_writes':{
-                'A':{'site':hex(WRITE_A),'instruction':'mov BYTE PTR [rsp+0x14],0x1','value':1},
-                'B':{'site':hex(WRITE_B),'instruction':'mov BYTE PTR [rsp+0x14],0x0','value':0}},
+                'A':{'site':_hex_strict(WRITE_A),'instruction':'mov BYTE PTR [rsp+0x14],0x1','value':1},
+                'B':{'site':_hex_strict(WRITE_B),'instruction':'mov BYTE PTR [rsp+0x14],0x0','value':0}},
             'segment_gates':{
                 'A':{'load':'0x15a3dbf','loads_from':'[rsp+0xc0]',
                      'cmp':'0x15a3edf','entry_jne':'0x15a3ee2',
@@ -490,8 +515,8 @@ def consumer_trace(data):
                      'derived_test':'0x15a3f1f','derived_je':'0x15a3f24'},
                 'B':{'field_cmp':'0x15a4216','field_jne':'0x15a421e',
                      'derived_test':'0x15a4220','derived_je':'0x15a4225'}},
-            'group_lea_sites':[hex(v) for v in LEA_SITES],
-            'callee_call_sites':[hex(v) for v in CALL_SITES]}
+            'group_lea_sites':[_hex_strict(v) for v in LEA_SITES],
+            'callee_call_sites':[_hex_strict(v) for v in CALL_SITES]}
 
 
 def selection_table(data):
@@ -506,7 +531,7 @@ def selection_table(data):
         _,raw_text=read(data,pointer,length)
         if raw_text!=text:
             raise ValueError('selection changed')
-        selections.append({'index':index,'pointer':hex(pointer),'length':length,
+        selections.append({'index':index,'pointer':_hex_strict(pointer),'length':length,
                            'bytes_hex':text.hex(),
                            'sha256':hashlib.sha256(text).hexdigest(),
                            'text':text.decode('ascii')})
@@ -530,8 +555,8 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        entry={'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        entry={'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),
                'bytes':b-a,'sha256':sha,'frames':records}
         owners.append(entry)
     # Callee boundary pin: the callee stores the group pointer value
@@ -546,7 +571,7 @@ def analyze(data):
             'consumer':trace,
             'store_census':census,
             'segments':scans,
-            'callee_call_census':{'direct_e8_sites':[hex(v) for v in CALL_SITES],
+            'callee_call_census':{'direct_e8_sites':[_hex_strict(v) for v in CALL_SITES],
                                   'all_inside_consumer':True,
                                   'binary_wide':True},
             'formatter_selections':selections,
