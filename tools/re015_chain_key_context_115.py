@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Bind chain-name serializer caller FDEs to two 16-byte key literals."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -125,8 +136,7 @@ def extract(data):
             rodata['offset'] + addr - rodata['address'] + 16].hex()}
                            for name, addr in KEYS.items()},
         'direct_callers': rows,
-        'counts_by_serializer': {f'0x{group["serializer_entry"]:x}': len(group['sites'])
-                                 for group in census['direct_callers']},
+        'counts_by_serializer': strict_dict_comp(((f'0x{group["serializer_entry"]:x}'), (len(group['sites']))) for group in (census['direct_callers'])),
         'total_direct_calls': len(rows),
         'limitations': [
             'FDE containment is not a source-function name or owner attribution.',
