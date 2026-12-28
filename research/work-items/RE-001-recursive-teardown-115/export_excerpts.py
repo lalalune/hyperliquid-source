@@ -29,7 +29,7 @@ def main():
             print(proc.stderr, file=sys.stderr)
             return 1
         out = PACKET_DIR / name
-        out.write_text(proc.stdout)
+        out.write_text(proc.stdout, encoding="utf-8")
         print("wrote %s (%d bytes)" % (out, len(proc.stdout)))
     return 0
 
