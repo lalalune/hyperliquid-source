@@ -62,9 +62,9 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value <= MASK64:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    return value
 
 
 def _chunk(name, value):
