@@ -4,8 +4,8 @@
   [#11361](https://github.com/lalalune/hyperliquid-source/issues/11361)).
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-- Source commit / reference commit: written on `origin/main` `33e378f808`, then merged with `7b14c9361d` and checked again there. No
-  external code is used.
+- Source commit / reference commit: written on `origin/main` `33e378f808`, then merged with `7b14c9361d` and checked again there. The
+  whole test run of `hl-node` was repeated after a merge with `d6aa309b71`. No external code is used.
 - Claim status: observation for `observations.txt`, `vectors.txt`, `chains.txt` and `orders.txt`; inference where labelled.
 - Scope included: the replies of `0x0800`, `0x0804`, `0x0806`, `0x0807`, `0x080a`, `0x080f`, `0x0810` and `0x0813`, and of `0x0803` at
   prices beyond 63 bits; the replies of `0x0800`, `0x0801`, `0x0803`, `0x080f` and `0x0813` after orders; the read context of the blocks

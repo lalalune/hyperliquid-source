@@ -192,3 +192,19 @@ a block goes on without an answer: rejected
 a block forgets the accounts of the EVM: rejected
 the EVM is lost after an error of the builder: rejected
 exit 0
+
+After the merge with origin/main d6aa309b71, tree e0cc6a39c8. 2026-12-28, 08:15 to 08:23 UTC, same machine and wrapper.
+
+$ python3 -B research/work-items/RE-011-i3918-node-state-reads/verify.py | diff -u research/work-items/RE-011-i3918-node-state-reads/observations.txt - && echo same
+same
+(run on 6680b96442, the merge with 890fa24b30; the packet and the target are the same since)
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml -- --test-threads=4
+167 suites: 1326 passed, 8 failed, 2 ignored
+- block_actions::tests::state_clocks::only_the_canonical_classes_decode: fails on main too, whose ledgers.rs and test are those of this tree.
+- 2 tests of tests/observe_gossip.rs and 5 of tests/verify_gossip.rs: outside of Linux the tests of these files share 127.0.0.1 and its ports,
+  and four of them ran at once. One at a time all pass:
+$ observe_gossip --test-threads=1
+test result: ok. 4 passed; 0 failed
+$ verify_gossip --test-threads=1
+test result: ok. 13 passed; 0 failed
