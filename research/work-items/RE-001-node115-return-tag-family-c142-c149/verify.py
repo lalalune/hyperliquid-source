@@ -14,13 +14,13 @@ from fde_extents import eh_frame_records
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PACKET = Path(__file__).parent
 OBJ = PACKET / "excerpts.objdump.txt"
-ROWS = json.loads((PACKET / "records.json").read_text())
+ROWS = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
 
 
 def objdump_bytes():
     rows = {}
     pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)")
-    for line in OBJ.read_text().splitlines():
+    for line in OBJ.read_text(encoding="utf-8").splitlines():
         match = pattern.match(line)
         if match:
             rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
