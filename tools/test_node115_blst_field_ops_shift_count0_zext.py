@@ -10,7 +10,7 @@ import node115_blst_field_ops as mod  # noqa: E402
 X = 0x1122334455667788
 
 
-def run(code_hex, reg=0, value=X, cf=0, zf=0):
+def run(code_hex, reg=0, value=0x1122334455667788, cf=0, zf=0):
     cpu = mod.Cpu(bytes.fromhex(code_hex), mod.Memory())
     cpu.regs[reg] = value
     cpu.cf, cpu.zf, cpu.sf, cpu.of = cf, zf, 1, 1
@@ -34,13 +34,13 @@ class ShiftCountZero(unittest.TestCase):
         self.assertEqual((cpu.cf, cpu.zf, cpu.sf, cpu.of), (1, 1, 1, 1))
 
     def test_r64_count_zero_is_unchanged(self):
-        self.assertEqual(run('48c1e000').regs[0], X)
-        self.assertEqual(run('48c1e040').regs[0], X)
+        self.assertEqual(run('48c1e000').regs[0], 0x1122334455667788)
+        self.assertEqual(run('48c1e040').regs[0], 0x1122334455667788)
 
     def test_nonzero_counts_unchanged(self):
         cpu = run('c1e004')
         self.assertEqual((cpu.regs[0], cpu.cf), (0x56677880, 1))
-        self.assertEqual(run('48c1e804').regs[0], X >> 4)
+        self.assertEqual(run('48c1e804').regs[0], 0x1122334455667788 >> 4)
 
 if __name__ == '__main__':
     unittest.main()
