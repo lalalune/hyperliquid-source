@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Digest-bound node115 checkpoint command preparation; never executes the target."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -139,8 +150,7 @@ def analyze(data):
         result['owners'].append({'start': hex(start), 'end': hex(end), 'file_offset': offset,
                                  'bytes': len(body), 'instructions': len(insns),
                                  'sha256': hashlib.sha256(body).hexdigest(), 'fde': frame})
-    result['literals'] = {hex(a): read(a, n)[1].hex() for a, n in
-                          [(0x434739, 14), (0x44f3c9, 18), (0x465a05, 7)]}
+    result['literals'] = strict_dict_comp(((hex(a)), (read(a, n)[1].hex())) for a, n in ([(0x434739, 14), (0x44f3c9, 18), (0x465a05, 7)]))
     return result
 
 
