@@ -19,6 +19,8 @@ class TestU128VecVecOpt(unittest.TestCase):
         self.assertIn("verified 2 windows 740 bytes 673 raw-equal", proc.stdout)
 
     def test_manifest_and_shard(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3906-u128-vec-vec-opt/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'callees.py', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'plan.json'])
         for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
