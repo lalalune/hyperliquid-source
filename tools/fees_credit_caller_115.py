@@ -416,6 +416,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and rep and not repne and not opsize
+            and window[pos] == 0x2B and window[pos + 1] >> 6 != 3):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("movntss", rm, ("x", reg), w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1254,6 +1259,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movntss":
+            self.memory.write(self.address(row.a), 4,
+                              self.xmm[row.b[1]] & 4294967295)
         else:
             self.step_vector(row, op)
         return row.next
