@@ -118,7 +118,7 @@ def replay(selection):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--base":
         selection = select(Path(sys.argv[2]))
-        (HERE / "selection.json").write_text(json.dumps(selection, indent=1) + "\n")
+        (HERE / "selection.json").write_text(json.dumps(selection, indent=1) + "\n", encoding="utf-8")
         for name, value in replay(selection).items():
             (HERE / name).write_bytes(value)
     else:
