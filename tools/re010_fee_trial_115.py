@@ -15,6 +15,31 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -495,7 +520,7 @@ class Image:
         prefix = _bytes(prefix, 'expected pattern')
         require(bool(prefix), 'expected pattern is empty')
         raw = self.read(va, len(prefix), executable)
-        require(raw == prefix, 'unexpected instruction or data pattern at ' + hex(va))
+        require(raw == prefix, 'unexpected instruction or data pattern at ' + _hex_strict(va))
         return raw
 
     def _relocation(self, slot):
@@ -821,11 +846,11 @@ def build(image):
         require(indexed[start]['fde'] == f['fde'] and f['end'] > start, 'FDE/index mismatch')
         body = image.read(start, f['end'] - start, True)
         selected[start] = (role, f)
-        funcs.append([role, hex(start), hex(f['end']), hex(image.offset(start, len(body), True)),
-                      len(body), hex(f['fde']), hex(f['cie']),
-                      '' if f['lsda'] is None else hex(f['lsda']), indexed[start]['index'],
+        funcs.append([role, _hex_strict(start), _hex_strict(f['end']), _hex_strict(image.offset(start, len(body), True)),
+                      len(body), _hex_strict(f['fde']), _hex_strict(f['cie']),
+                      '' if f['lsda'] is None else _hex_strict(f['lsda']), indexed[start]['index'],
                       hashlib.sha256(body).hexdigest()])
-        bodies.append([role, hex(start), hex(image.offset(start, len(body), True)), body.hex()])
+        bodies.append([role, _hex_strict(start), _hex_strict(image.offset(start, len(body), True)), body.hex()])
 
     def selected_owner(va, end):
         found = [(role, f) for role, f in selected.values() if f['start'] <= va < end <= f['end']]
@@ -838,8 +863,8 @@ def build(image):
         context = name.startswith('context_')
         owner = selected_owner(lo, hi)
         require(context or bool(owner), 'window outside selected FDE')
-        windows.append([name, 'context' if context else 'selected', owner, hex(lo), hex(hi),
-                        hex(image.offset(lo, len(data), True)), len(data), data.hex(),
+        windows.append([name, 'context' if context else 'selected', owner, _hex_strict(lo), _hex_strict(hi),
+                        _hex_strict(image.offset(lo, len(data), True)), len(data), data.hex(),
                         hashlib.sha256(data).hexdigest()])
 
     branches = [['name', 'site_va', 'file_offset', 'raw_hex', 'kind', 'fallthrough_va', 'target_va']]
@@ -849,8 +874,8 @@ def build(image):
         require(bool(selected_owner(va, va + n)) and
                 selected_owner(va, va + n) == selected_owner(target, target + 1),
                 'selected branch not contained in its selected FDE')
-        branches.append([name, hex(va), hex(image.offset(va, n, True)), raw[:n].hex(),
-                         kind, hex(va + n), hex(target)])
+        branches.append([name, _hex_strict(va), _hex_strict(image.offset(va, n, True)), raw[:n].hex(),
+                         kind, _hex_strict(va + n), _hex_strict(target)])
 
     edges = [['name', 'scope', 'site_va', 'file_offset', 'instruction_hex', 'kind',
               'slot_va', 'relocation_file_offset', 'relocation_hex', 'target_va', 'target_role']]
@@ -861,8 +886,8 @@ def build(image):
         require(context or bool(selected_owner(va, va + 5)), 'call outside selected FDEs')
         image.read(target, 1, True)
         role = selected[target][0] if target in selected else 'external_or_prior'
-        edges.append([name, 'context' if context else 'selected', hex(va),
-                      hex(image.offset(va, 5, True)), raw.hex(), 'rel32', '', '', '', hex(target), role])
+        edges.append([name, 'context' if context else 'selected', _hex_strict(va),
+                      _hex_strict(image.offset(va, 5, True)), raw.hex(), 'rel32', '', '', '', _hex_strict(target), role])
     for name, va in RIP_CALLS:
         raw = image.read(va, 6, True)
         slot = rip_target(raw, va, b'\xff\x15')
@@ -871,9 +896,9 @@ def build(image):
         context = name.startswith('context_')
         require(context or bool(selected_owner(va, va + 6)), 'slot call outside selected FDEs')
         role = selected[target][0] if target in selected else 'external_or_prior'
-        edges.append([name, 'context' if context else 'selected', hex(va),
-                      hex(image.offset(va, 6, True)), raw.hex(), 'rip_relative_rela',
-                      hex(slot), hex(off), relocation.hex(), hex(target), role])
+        edges.append([name, 'context' if context else 'selected', _hex_strict(va),
+                      _hex_strict(image.offset(va, 6, True)), raw.hex(), 'rip_relative_rela',
+                      _hex_strict(slot), _hex_strict(off), relocation.hex(), _hex_strict(target), role])
 
     # Resolve selected imported comparator and copy symbols from ELF records.
     imports = [['name', 'scope', 'site_va', 'site_file_offset', 'instruction_hex',
@@ -888,9 +913,9 @@ def build(image):
         symbol, index, rela_off, sym_off, name_off = image.dynamic_import(slot)
         require(symbol == expected, 'unexpected imported function')
         imports.append([name, 'context' if name.startswith('context_') else 'selected',
-                        hex(site), hex(image.offset(site, len(raw), True)), raw.hex(), hex(slot),
-                        hex(rela_off), image.data[rela_off:rela_off + 24].hex(), index,
-                        hex(sym_off), image.data[sym_off:sym_off + 24].hex(), hex(name_off), symbol])
+                        _hex_strict(site), _hex_strict(image.offset(site, len(raw), True)), raw.hex(), _hex_strict(slot),
+                        _hex_strict(rela_off), image.data[rela_off:rela_off + 24].hex(), index,
+                        _hex_strict(sym_off), image.data[sym_off:sym_off + 24].hex(), _hex_strict(name_off), symbol])
     image.expect(0x2704a72, bytes.fromhex('ffd1'))
     image.expect(0x27049c3, bytes.fromhex('4889d9'))
 
@@ -930,7 +955,7 @@ def build(image):
         if expected is not None:
             require(target == expected, 'selected table target mismatch')
         image.read(target, 1, True)
-        tables.append([name, i, hex(table), hex(slot), hex(image.offset(slot, 4)), raw.hex(), hex(target)])
+        tables.append([name, i, _hex_strict(table), _hex_strict(slot), _hex_strict(image.offset(slot, 4)), raw.hex(), _hex_strict(target)])
     delayer_field_table = rip_target(image.read(0x1bdd450, 7, True), 0x1bdd450, bytes.fromhex('488d0d'))
     image.expect(0x1bdd457, bytes.fromhex('486304814801c8ffe0'))
     add_table('delayer_delayed_actions_field', delayer_field_table, 0, 7, 0x1bdd460)
@@ -970,8 +995,8 @@ def build(image):
         literal = image.read(ptr, n)
         name = literal.decode('ascii')
         field_names.append(name)
-        fields.append([i, hex(va), hex(image.offset(va, 16)), hex(reloc_off), reloc.hex(),
-                       hex(ptr), n, literal.hex(), name])
+        fields.append([i, _hex_strict(va), _hex_strict(image.offset(va, 16)), _hex_strict(reloc_off), reloc.hex(),
+                       _hex_strict(ptr), n, literal.hex(), name])
     require(field_names == ['perpAddBaseRate', 'perpCrossBaseRate',
                             'spotAddBaseRate', 'spotCrossBaseRate'], 'unexpected field descriptors')
 
@@ -1008,9 +1033,9 @@ def build(image):
                     'unexpected field store')
             record_offset, store_bytes = raw_store[4], raw_store
         require(record_offset == 24 * i, 'unexpected field output order')
-        routes.append([i, field_names[i], hex(arm), hex(duplicate), hex(duplicate_target),
-                       hex(dup_name), hex(missing_name), hex(value_call), hex(callee),
-                       hex(output), hex(record_offset), store_bytes.hex()])
+        routes.append([i, field_names[i], _hex_strict(arm), _hex_strict(duplicate), _hex_strict(duplicate_target),
+                       _hex_strict(dup_name), _hex_strict(missing_name), _hex_strict(value_call), _hex_strict(callee),
+                       _hex_strict(output), _hex_strict(record_offset), store_bytes.hex()])
 
     # The four selected length reads and four scalar result stores bind the
     # 24-byte input records to the physical 8-byte result lanes.
@@ -1033,8 +1058,8 @@ def build(image):
                 'unexpected scalar output store')
         out_disp = out[4]
         require(out_disp == 8 + 8 * lane, 'unexpected result lane position')
-        lane_rows.append([lane, field, field_names[field], hex(site), hex(displacement), raw.hex(),
-                          hex(store), hex(out_disp), out.hex()])
+        lane_rows.append([lane, field, field_names[field], _hex_strict(site), hex(displacement), raw.hex(),
+                          _hex_strict(store), _hex_strict(out_disp), out.hex()])
 
     stores = [['path', 'site_va', 'file_offset', 'instruction_hex', 'record_offset', 'width', 'immediate']]
     layouts = [[], []]
@@ -1043,8 +1068,8 @@ def build(image):
             raw = image.read(site, 7, True)
             off, width, n, imm = decoded_store(raw)
             layouts[which].append((off, width, imm))
-            stores.append(['linked' if which == 0 else 'primary', hex(site),
-                           hex(image.offset(site, n, True)), raw[:n].hex(), hex(off), width,
+            stores.append(['linked' if which == 0 else 'primary', _hex_strict(site),
+                           _hex_strict(image.offset(site, n, True)), raw[:n].hex(), _hex_strict(off), width,
                            '' if imm is None else imm])
     require(layouts[0] == layouts[1] and layouts[0][0] == (0, 8, 1), 'write layouts differ')
 
@@ -1059,9 +1084,9 @@ def build(image):
             stack_off, load_width, n = decoded_stack_load(source)
             store_off, store_width, _, _ = decoded_store(image.read(store_site, 7, True))
             require(stack_off >= 0, 'negative stack source')
-            flow.append(['linked' if which == 0 else 'primary', hex(load_site),
-                         hex(image.offset(load_site, n, True)), source[:n].hex(), hex(stack_off),
-                         load_width, hex(store_site), hex(store_off), store_width])
+            flow.append(['linked' if which == 0 else 'primary', _hex_strict(load_site),
+                         _hex_strict(image.offset(load_site, n, True)), source[:n].hex(), _hex_strict(stack_off),
+                         load_width, _hex_strict(store_site), _hex_strict(store_off), store_width])
 
     # Previously studied state decoder context: decode only the eight actual
     # load/store pairs transferring its staged ActionDelayer into the result.
@@ -1077,16 +1102,16 @@ def build(image):
         stack, output, width = state_copy(load, store)
         require(stack == 0x848 + 16 * i and output == 0x25a0 + 16 * i and
                 width == (8 if i == 7 else 16), 'non-contiguous context state copy')
-        state_copies.append([hex(load_site), hex(image.offset(load_site, 8, True)), load.hex(),
-                             hex(stack), hex(store_site), hex(image.offset(store_site, 7, True)),
-                             store.hex(), hex(output), width])
+        state_copies.append([_hex_strict(load_site), _hex_strict(image.offset(load_site, 8, True)), load.hex(),
+                             _hex_strict(stack), _hex_strict(store_site), _hex_strict(image.offset(store_site, 7, True)),
+                             store.hex(), _hex_strict(output), width])
 
     immediates = [['name', 'site_va', 'instruction_hex', 'value']]
     def immediate(name, site, prefix, width):
         raw = image.read(site, len(prefix) + width, True)
         require(raw.startswith(prefix), 'unexpected immediate opcode')
         val = int.from_bytes(raw[len(prefix):], 'little')
-        immediates.append([name, hex(site), raw.hex(), val])
+        immediates.append([name, _hex_strict(site), raw.hex(), val])
         return val
     immediate('context_delayed_record_copy_size', 0x18efecb, bytes.fromhex('ba'), 4)
     immediate('delayed_vector_record_stride', 0x26846c4, bytes.fromhex('4969df'), 4)
@@ -1120,7 +1145,7 @@ def build(image):
     literals = [['name', 'va', 'file_offset', 'length', 'raw_hex', 'ascii_or_float']]
     def literal(name, va, n, text=''):
         raw = image.read(va, n)
-        literals.append([name, hex(va), hex(image.offset(va, n)), n, raw.hex(), text])
+        literals.append([name, _hex_strict(va), _hex_strict(image.offset(va, n)), n, raw.hex(), text])
         return raw
     delayer_descriptor_va = rip_target(image.read(0x1bde0c9, 7, True), 0x1bde0c9, bytes.fromhex('488d15'))
     delayer_ptr, delayer_off, delayer_rela = image.relative_relocation(delayer_descriptor_va)
@@ -1147,11 +1172,11 @@ def build(image):
     require(descriptor_raw == b'struct DelayedAction with 6 elements', 'unexpected delayed type descriptor')
     descriptors = [['name', 'descriptor_va', 'file_offset', 'rela_file_offset', 'rela_hex',
                     'literal_va', 'length', 'literal_hex', 'literal_ascii'],
-                   ['action_delayer_type', hex(delayer_descriptor_va), hex(image.offset(delayer_descriptor_va, 16)),
-                    hex(delayer_off), delayer_rela.hex(), hex(delayer_ptr), delayer_len,
+                   ['action_delayer_type', _hex_strict(delayer_descriptor_va), _hex_strict(image.offset(delayer_descriptor_va, 16)),
+                    _hex_strict(delayer_off), delayer_rela.hex(), _hex_strict(delayer_ptr), delayer_len,
                     delayer_raw.hex(), delayer_raw.decode('ascii')],
-                   ['context_delayed_type', hex(descriptor_va), hex(image.offset(descriptor_va, 16)),
-                    hex(descriptor_off), descriptor_rela.hex(), hex(descriptor_ptr), descriptor_len,
+                   ['context_delayed_type', _hex_strict(descriptor_va), _hex_strict(image.offset(descriptor_va, 16)),
+                    _hex_strict(descriptor_off), descriptor_rela.hex(), _hex_strict(descriptor_ptr), descriptor_len,
                     descriptor_raw.hex(), descriptor_raw.decode('ascii')]]
     literal('action_type', action_name_va, name_len, action_name)
     wire_va = rip_target(image.read(0x2bcb7a0, 7, True), 0x2bcb7a0, bytes.fromhex('488d05'))
@@ -1191,7 +1216,7 @@ def build(image):
         'table_entries': len(tables) - 1, 'field_descriptors': len(fields) - 1,
         'record_store_sites': len(stores) - 1, 'record_source_sites': len(flow) - 1,
         'context_state_copy_sites': len(state_copies) - 1, 'imported_symbol_sites': len(imports) - 1,
-        'action_type': action_name, 'internal_tag': hex(tag), 'execute_bias': hex(bias),
+        'action_type': action_name, 'internal_tag': _hex_strict(tag), 'execute_bias': _hex_strict(bias),
         'ordinal': ordinal,
         'scope': 'selected static paths; no target execution, full CFG, Rust implementation or equivalence',
     }
