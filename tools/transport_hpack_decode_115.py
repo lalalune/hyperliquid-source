@@ -1531,15 +1531,21 @@ class Machine:
         elif op == "vrndscaleps":
             # AVX512F VRNDSCALEPS (EVEX.128.66.0F3A.W0
             # 08 /r ib, unmasked): round each packed
-            # single-precision lane to an integer
-            # value. row.cc is imm8: bits 1:0 select
-            # nearest-even/floor/ceil/truncate when
-            # bit 2 is 0, bit 2 set selects the
-            # modelled MXCSR default (nearest-even,
-            # no MXCSR modelled), bit 3 (suppress
-            # precision exception) and bits 7:4 do
-            # not change the result (native-verified
-            # for imm8 0x10/0x80/0xFF). A zero result
+            # single-precision lane to a multiple of
+            # 2^-imm8[7:4]. row.cc is imm8: bits 7:4
+            # are the number of fractional bits
+            # retained (0 rounds to an integer),
+            # bits 1:0 select nearest-even/floor/
+            # ceil/truncate when bit 2 is 0, bit 2
+            # set selects the modelled MXCSR default
+            # (nearest-even, no MXCSR modelled), and
+            # bit 3 (suppress precision exception)
+            # does not change the result. Native-
+            # verified: [1.5, 2.5, -0.4, -1.5] with
+            # imm8 0x10 gave [1.5, 2.5, -0.5, -1.5],
+            # imm8 0x81 gave [1.5, 2.5, -0.40234375,
+            # -1.5] and imm8 0xFF gave [1.5, 2.5,
+            # -0.399993896484375, -1.5]. A zero result
             # keeps the input sign, infinities are
             # preserved, and a NaN is quieted with
             # its payload preserved (SNaN 0x7F800001
@@ -1556,24 +1562,33 @@ class Machine:
                 else:
                     value = struct.unpack(
                         "<f", struct.pack("<I", bits))[0]
+                    # Round to a multiple of
+                    # 2^-imm8[7:4]: scaling an f32
+                    # value (held exactly in a Python
+                    # float) by 2**frac and dividing
+                    # the rounded integer back are
+                    # both exact, so no double
+                    # rounding is introduced.
+                    scale = 1 << (row.cc >> 4)
+                    scaled = value * scale
                     if row.cc & 4 or row.cc & 3 == 0:
-                        rounded = round(value)
+                        rounded = round(scaled)
                     elif row.cc & 3 == 1:
-                        rounded = int(value)
-                        if value < rounded:
+                        rounded = int(scaled)
+                        if scaled < rounded:
                             rounded -= 1
                     elif row.cc & 3 == 2:
-                        rounded = int(value)
-                        if value > rounded:
+                        rounded = int(scaled)
+                        if scaled > rounded:
                             rounded += 1
                     else:
-                        rounded = int(value)
+                        rounded = int(scaled)
                     if rounded == 0:
                         lane_bits = bits & 0x80000000
                     else:
                         lane_bits = struct.unpack(
                             "<I", struct.pack(
-                                "<f", float(rounded)))[0]
+                                "<f", rounded / scale))[0]
                 result |= lane_bits << (32 * lane)
             self.xmm[row.a[1]] = result
         elif op == "andpd":
