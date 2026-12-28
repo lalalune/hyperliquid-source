@@ -286,6 +286,8 @@ class StreamingCompress:
         (ret, output_pos): ret is (int)remaining-to-flush, -1 on error,
         0 for empty input."""
         _require_fields(self, *type(self).__slots__)
+        if self._closed:
+            raise ValueError('compress on a closed stream')
         output_pos = 0
         if input_size == 0:
             return 0, 0
@@ -369,6 +371,8 @@ class StreamingUncompress:
         Returns (ret, output_pos): ret is (int)(in.size - in.pos),
         -1 on error, 0 for empty input."""
         _require_fields(self, *type(self).__slots__)
+        if self._closed:
+            raise ValueError('uncompress on a closed stream')
         if input_size == 0:
             return 0, 0
         if input_data is not None:
