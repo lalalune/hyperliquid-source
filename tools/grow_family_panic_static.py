@@ -73,6 +73,26 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -737,7 +757,7 @@ def analyze(data=None):
 
     # Byte pins.
     for site, want, _label in PINS:
-        _off, got = read(site, len(bytes.fromhex(want)))
+        _off, got = read(site, len(_fromhex_strict(want)))
         require(got.hex() == want, f'pinned bytes changed at {site:#x}')
     for site, target, _label in DIRECT_CALL_PINS:
         _off, got = read(site, 5)
@@ -1014,7 +1034,7 @@ def behavioral(data=None):
         data_addr = ctypes.addressof(data_buf)
         streams = {'hash_a': [], 'sibling_hasher': [], 'hash_b': []}
         for seed_index, blob in cases:
-            seed = bytes.fromhex(BEHAVIOR_SEEDS[seed_index])
+            seed = _fromhex_strict(BEHAVIOR_SEEDS[seed_index])
             ctypes.memmove(seed_buf, seed, 16)
             if blob:
                 ctypes.memmove(data_buf, blob, len(blob))
