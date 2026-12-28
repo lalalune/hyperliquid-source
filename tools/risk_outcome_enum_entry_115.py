@@ -26,6 +26,17 @@ Every interpreted result is compared with an independent pure-Python
 reconstruction; deliberately wrong reconstructions and corrupted code bytes
 must be caught.  The capture is never executed and no external program runs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -284,7 +295,7 @@ class Rig:
 
     def __init__(self, image, recs):
         self.image = image
-        self.by_start = {r['start']: r for r in recs}
+        self.by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
         self.inner = {}
         for _, fam, key, ident, null, payloads in ENTRIES:
             for va in (key, ident):
@@ -423,7 +434,7 @@ def make_stubs(rig, entry, fam, key, ident, null, payloads, errors):
         stubs[('slot', va)] = {'invalid_unit': invalid_unit, 'panic_add': panic_add, 'panic_sub': panic_sub,
                                'unreachable': unreachable}[role]
     roles = dict(droles)
-    roles.update({('slot', va): r for va, r in sroles.items()})
+    roles.update(strict_dict_comp(((('slot', va)), (r)) for va, r in (sroles.items())))
     return stubs, roles
 
 
