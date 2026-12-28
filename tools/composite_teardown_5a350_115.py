@@ -280,8 +280,16 @@ def destruct(holder):
 
     tail_size = None
     if chunk_ptr:
-        tail_size = (_qword("chunk_count", _field(holder, "chunk_count", "holder"))
-                     * 8) & MASK64
+        chunk_count = _qword(
+            "chunk_count", _field(holder, "chunk_count", "holder"))
+        # The map at holder+0x00 holds chunk_count pointer slots,
+        # and phase 4 reads free_count of them: a smaller count
+        # freed chunks past the map's capacity and tail-deleted
+        # a truncated map span.
+        if chunk_count < free_count:
+            raise ValueError(
+                "chunk_count is below the chunk slot range")
+        tail_size = (chunk_count * 8) & MASK64
 
     trace = []
     for nodes, buf_begin, buf_size, record_addr in plan:
