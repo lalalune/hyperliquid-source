@@ -9,6 +9,17 @@ machine states with all callees replaced by recording stubs, and compares the
 observable behaviour with an independent pure-Python model.  Nothing is
 executed from the binary: bytes are only read and interpreted.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -939,7 +950,7 @@ def generate(data, text, cases_per_clone=CASES_PER_COPY):
     fields, jcc = set(), set()
     sample = []
     control_ref = []
-    sinks = {a: sink_of(code, a) for a in COPIES}
+    sinks = strict_dict_comp(((a), (sink_of(code, a))) for a in (COPIES))
     for a in COPIES:
         for k in range(cases_per_clone):
             st = make_state(random.Random(k))
@@ -1017,7 +1028,7 @@ def controls(code, sinks, jcc, reference, data):
         offs = find(body, pattern)
         if not offs:
             raise Fail('patch pattern missing: ' + name)
-        patches = {entry + offs[0] + i: b for i, b in enumerate(repl)}
+        patches = strict_dict_comp(((entry + offs[0] + i), (b)) for i, b in (enumerate(repl)))
         k = first_diff_code(PatchedCode(code, patches))
         rows.append((name, 'byte-damage', int(k >= 0), k))
     for off in sorted(jcc):
@@ -1096,7 +1107,7 @@ def write_outputs(out_dir, data, text):
         'decoded_rel32_fields': sorted('%#x' % f for f in fields),
         'executed_conditional_jumps': sorted('%#x' % j for j in jcc),
         'offsets_outside_decoded_fields': sorted('%#x' % i for i in outside),
-        'diff_outside_decoded_fields': {'%#x' % r[0]: r[3] for r in rebase},
+        'diff_outside_decoded_fields': strict_dict_comp((('%#x' % r[0]), (r[3])) for r in (rebase)),
     }
     (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
     (out / 'measure.json').write_text(json.dumps(
