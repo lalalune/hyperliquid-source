@@ -23,6 +23,17 @@ RawVec::reserve, memcpy and the three value serializers as recording contract st
 every byte appended to the Vec, the final capacity and length, the serializer and compound bytes, the result and
 the callee-saved registers. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1145,9 +1156,9 @@ STUBS = (
     ("u256_json", "json_value", 0x29fed00),
     ("bytes_json", "json_value", 0x22f2810),
 )
-ROLE_KIND = {r: k for r, k, _ in STUBS}
+ROLE_KIND = strict_dict_comp(((r), (k)) for r, k, _ in (STUBS))
 ROLE_KIND["error_ctor"] = "error_ctor"
-ROLE_VA = {r: va for r, _, va in STUBS}
+ROLE_VA = strict_dict_comp(((r), (va)) for r, _, va in (STUBS))
 
 # The record, in serialization order: (key, value kind, record offset, how the entry is written)
 FIELDS = (
@@ -1826,7 +1837,7 @@ def all_cases(scale=1.0):
 # ---------------------------------------------------------------- static rows
 def extents(image):
     rows = fde_rows(image, set(CODE))
-    return {va: rows[va][1] for va in CODE}
+    return strict_dict_comp(((va), (rows[va][1])) for va in (CODE))
 
 
 def direct_calls(image, va, end):
@@ -1868,8 +1879,8 @@ def rbx_offsets(insns):
 def body_row(image, ext, va):
     insns = sweep(image, va, ext[va])
     calls = direct_calls(image, va, ext[va])
-    role_of = {v: r for r, v in ROLE_VA.items()}
-    role_of.update({v: NAME[v] for v in CODE})
+    role_of = strict_dict_comp(((v), (r)) for r, v in (ROLE_VA.items()))
+    role_of.update(strict_dict_comp(((v), (NAME[v])) for v in (CODE)))
     names = dict(PANICS)
     names.update({MEMCPY_GOT: "memcpy", ERROR_GOT: "error_ctor", ESCAPE_GOT: "escape_table",
                   HEX_GOT: "hex_digits"})
@@ -2073,7 +2084,7 @@ def generate(out, scale=1.0):
         fail("node #115 digest mismatch")
     image = Image(data)
     ext = extents(image)
-    rows = {va: body_row(image, ext, va) for va in CODE}
+    rows = strict_dict_comp(((va), (body_row(image, ext, va))) for va in (CODE))
     check_static(image, rows)
     cases = all_cases(scale)
     results, bad, m = evaluate(image, cases)
