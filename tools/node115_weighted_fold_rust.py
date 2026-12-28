@@ -3,6 +3,31 @@ First provider result is an explicit register boundary; no helper is substituted
 """
 import sys,hashlib,json
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import weighted_comparison_static as native
@@ -82,11 +107,11 @@ def oracle(binary=native.TARGET):
   try:native.analyze(changed)
   except ValueError as e:rejected=str(e)
   else:raise ValueError('native binding accepted mutation')
-  controls.append({'name':name,'va':hex(va),'old':old,'new':new,'inputs':args,'before':before,'after':after,'binding_rejected':rejected})
+  controls.append({'name':name,'va':_hex_strict(va),'old':old,'new':new,'inputs':args,'before':before,'after':after,'binding_rejected':rejected})
  cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);rows=[]
  for va in sorted(seen):
   ins=image.fetch(va);raw=blob[ins.off:ins.off+ins.size];independent=list(cs.disasm(raw,va));assert len(independent)==1 and independent[0].size==ins.size
-  rows.append({'va':hex(va),'raw_hex':raw.hex(),'size':ins.size})
+  rows.append({'va':_hex_strict(va),'raw_hex':raw.hex(),'size':ins.size})
  return {'inputs':''.join(inputs).encode(),'expected':''.join(expected).encode(),'record':record,'controls':controls,'selected_instructions':rows,'rows':len(stimuli)}
 
 PACKET=ROOT/'research/work-items/RE-014-node115-weighted-fastfold-rust'
