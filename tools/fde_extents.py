@@ -29,6 +29,8 @@ LIMITATIONS = ('An FDE extent is the unwind-described address range, not a valid
 
 
 def uleb(data, pos, end):
+    if type(pos) is not int or type(end) is not int or not 0 <= pos <= end <= len(data):
+        raise ValueError("Truncated or oversized ULEB128")
     result = shift = 0
     while True:
         if pos >= end or shift > 63:
@@ -44,6 +46,8 @@ def uleb(data, pos, end):
 
 
 def sleb(data, pos, end):
+    if type(pos) is not int or type(end) is not int or not 0 <= pos <= end <= len(data):
+        raise ValueError("Truncated or oversized SLEB128")
     result = shift = 0
     while True:
         if pos >= end or shift > 63:
