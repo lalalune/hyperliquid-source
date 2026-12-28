@@ -127,7 +127,10 @@ def walk_slots(slots, identity):
     walk order."""
     # The chain is the documented link list: a dict spelled it
     # as its keys and a string as its characters.
-    if type(slots) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(slots) is not list and type(slots) is not tuple:
         raise ValueError("slots must be an exact list or tuple")
     if not slots:
         raise ValueError("empty chain")
