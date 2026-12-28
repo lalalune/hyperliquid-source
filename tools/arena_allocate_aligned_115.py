@@ -201,6 +201,15 @@ class Arena115:
         # before the unsigned remaining compare.
         needed = _u64(size + pad)
         remaining = _u64(_slot(self, "remaining"), "remaining")
+        if remaining >= needed and needed:
+            # remaining counts the bytes from cursor to the
+            # installed block end: a larger remaining (or an
+            # end below the cursor) would hand out space past
+            # that end. Refuse before any field write; the
+            # slow arm below installs a fresh block instead.
+            end = _u64(_slot(self, "end"), "end")
+            if end < ptr or remaining > end - ptr:
+                raise ValueError("remaining exceeds the block span")
         if remaining < needed:
             return self.slow_allocate(size, consume=1)
         self.cursor = _u64(ptr + needed)
