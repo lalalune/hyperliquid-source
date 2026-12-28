@@ -123,7 +123,7 @@ def main():
  outputs={'comparison.json':json.dumps(result,indent=2)+'\n','original.tsv':'address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins),'candidate.hex':candidate.hex()+'\n','compiler.txt':run(['objdump','-dr','-Mintel','--section='+sec.name,str(WORK/'a.o')]).replace(str(WORK),'work/worker18/dying-cursor')}
  outputs['compiler.txt']='\n'.join(x.rstrip() for x in outputs['compiler.txt'].splitlines())+'\n'
  for n,s in outputs.items():
-  if '--record' in sys.argv:(HERE/n).write_text(s)
-  else:assert (HERE/n).read_text()==s,('record drift',n)
+  if '--record' in sys.argv:(HERE/n).write_text(s, encoding="utf-8")
+  else:assert (HERE/n).read_text(encoding="utf-8")==s,('record drift',n)
  print(logs[0]);print(f'PASS {len(FACTS)} static facts/corruptions; debug/release and 2 failure controls each; target {len(raw)} / candidate {len(candidate)} bytes; {len(relocations)} compiler relocations')
 if __name__=='__main__':main()
