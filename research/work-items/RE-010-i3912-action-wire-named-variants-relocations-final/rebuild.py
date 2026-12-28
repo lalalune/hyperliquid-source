@@ -18,7 +18,7 @@ import extract  # noqa: E402
 
 MARK = "listed in bodies.json"
 REL = "research/work-items/" + HERE.name
-RECORDS = json.loads((HERE / "bodies.json").read_text())["records"]
+RECORDS = json.loads((HERE / "bodies.json").read_text(encoding="utf-8"))["records"]
 ROWS = {hex(r["start"]): {
     "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"],
                "body_sha256": r["source_body_sha256"]},
@@ -51,17 +51,17 @@ def select():
         engine.select(HERE, MARK, 3912, 0, 1 << 63, None, None)
     finally:
         engine.shards = registry
-    chosen = {hex(w["start"]) for w in json.loads((HERE / "previous.json").read_text())["windows"]}
+    chosen = {hex(w["start"]) for w in json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]}
     engine.need(seen == chosen == set(ROWS), "not selected: %s" % sorted(set(ROWS) - chosen))
 
 
 def install():
     """Put the rows on their new bodies; engine.apply then fills them. Inside work/four/land.sh only."""
-    index = json.loads((ROOT / engine.INDEX).read_text())
+    index = json.loads((ROOT / engine.INDEX).read_text(encoding="utf-8"))
     pins, done, out = index["evidence_sha256"], set(), {}
-    old = {r["id"]: r for r in json.loads((HERE / "previous.json").read_text())["windows"]}
+    old = {r["id"]: r for r in json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]}
     for path in sorted({r["shard"] for r in old.values()}, key=lambda p: p == engine.INDEX):
-        text = (ROOT / path).read_text()
+        text = (ROOT / path).read_text(encoding="utf-8")
         doc = index if path == engine.INDEX else json.loads(text)
         for i, w in enumerate(doc["windows"]):
             if w["id"] in old and not w["source"]["path"].startswith("research/work-items/" + HERE.name + "/placed"):
@@ -78,14 +78,14 @@ def install():
         for name in (r["source"]["path"], r["evidence"]):
             digest = engine.sha((ROOT / name).read_bytes())
             engine.need(pins.setdefault(name, digest) == digest, name + ": the index pins other bytes")
-    out.setdefault(engine.INDEX, (index, (ROOT / engine.INDEX).read_text()))
+    out.setdefault(engine.INDEX, (index, (ROOT / engine.INDEX).read_text(encoding="utf-8")))
     for path in sorted(out, key=lambda p: p == engine.INDEX):
         doc, text = out[path]
         lines = text.strip().split("\n")
         indent = len(lines[1]) - len(lines[1].lstrip()) if len(lines) > 1 else None
         style = dict(indent=indent) if indent else dict(separators=(",", ":"))
         new = json.dumps(doc, ensure_ascii=text.isascii(), **style) + ("\n" if text.endswith("\n") else "")
-        (ROOT / path).write_text(new)
+        (ROOT / path).write_text(new, encoding="utf-8")
         if path in pins:
             pins[path] = engine.sha(new.encode())
 
@@ -93,7 +93,7 @@ def install():
 def texts(show=print):
     """Every text that a field of a compiled body leads to in its object is what #115 has behind the filled destination."""
     image, count = engine.Image(), 0
-    ends = {r["start"]: {f[0]: f[3] for f in r["fields"]} for r in json.loads((HERE / "comparison.json").read_text())["records"]}
+    ends = {r["start"]: {f[0]: f[3] for f in r["fields"]} for r in json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))["records"]}
     for r in RECORDS:
         for off, (kind, want) in r["texts"].items():
             got = extract.target_text(image, ends[r["start"]][int(off)], kind)
