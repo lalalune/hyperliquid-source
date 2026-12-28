@@ -381,6 +381,39 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x40:
+        # SSE4.1 VDPPS, VEX.128.66.0F3A.W0 40 /r ib
+        # register-source form: pp=66, m-mmmm=0F3A,
+        # VEX.W=0, VEX.L=0.  Dest xmm is ModRM reg
+        # (VEX.R inverted for xmm8-15), src1 xmm is
+        # VEX.vvvv inverted, src2 is ModRM r/m xmm
+        # (VEX.B inverted for xmm8-15; VEX.X only
+        # extends a SIB index and is ignored for a
+        # register src2, verified natively),
+        # followed by imm8; src1 and imm8 are packed
+        # in cc as src1 | imm8 << 4.  Only the plain
+        # 128-bit register form is accepted: a memory
+        # src2 (m128), VEX.L=1 (256-bit form,
+        # native-valid), VEX.W=1 (ignored natively,
+        # rejected here as a non-canonical encoding),
+        # pp other than 66 (native #UD), m-mmmm
+        # 00/0F (native #UD) or 0F38 (a different
+        # instruction), opcode 41 (vdppd,
+        # native-valid), and a legacy prefix or REX
+        # before the VEX prefix (native #UD) are
+        # rejected.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vdpps memory source at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vdpps", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | (imm8 << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1529,121 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vdpps":
+            # SSE4.1 VDPPS (VEX.128.66.0F3A.W0 40 /r
+            # ib, register source): per lane i, the
+            # product src1[i] * src2[i] (src1 is
+            # VEX.vvvv packed in cc low bits, src2 is
+            # row.b, imm8 in cc >> 4) is included
+            # only when imm8[4+i] is set, otherwise
+            # that lane contributes +0 and its
+            # operands (even NaN or inf * 0) are
+            # ignored.  Each included product is
+            # rounded to single precision
+            # (round-to-nearest-even, overflow to
+            # inf, underflow to denormal or signed
+            # zero), then the products are summed
+            # pairwise, (p0 + p1) + (p2 + p3), each
+            # addition rounded to single precision.
+            # The sum is written to every dest lane
+            # i with imm8[i] set and +0 to the
+            # others.  A NaN product is returned
+            # with an SNaN quieted and sign/payload
+            # preserved (src1 NaN wins over src2
+            # NaN); inf * 0 and inf + -inf give the
+            # indefinite QNaN 0xFFC00000; a zero sum
+            # is -0 only when both pairwise sums
+            # are -0.  Exact integer arithmetic.
+            # Both sources are read before dest is
+            # written, so dest may alias either
+            # source.
+            def _parse(u):
+                e = (u >> 23) & 0xFF
+                f = u & 0x7FFFFF
+                if e == 0xFF:
+                    return ("nan" if f else "inf", u >> 31, f, 0)
+                if e == 0:
+                    return ("fin", u >> 31, f, -149)
+                return ("fin", u >> 31, f | 0x800000, e - 150)
+            def _round(sign, sig, k):
+                # value = sig * 2^k, sig > 0
+                e = sig.bit_length() - 1 + k
+                qe = e - 23 if e > -126 else -149
+                shift = qe - k
+                if shift > 0:
+                    kept = sig >> shift
+                    rem = sig - (kept << shift)
+                    half = 1 << (shift - 1)
+                    if rem > half or (rem == half and kept & 1):
+                        kept += 1
+                else:
+                    kept = sig << (-shift)
+                if e >= -126:
+                    if kept >> 24:
+                        kept >>= 1
+                        e += 1
+                    if e > 127:
+                        return (sign << 31) | 0x7F800000
+                    return ((sign << 31) | ((e + 127) << 23)
+                            | (kept & 0x7FFFFF))
+                return (sign << 31) | kept
+            def _mul(a, b):
+                ta, tb = _parse(a), _parse(b)
+                if ta[0] == "nan":
+                    return a | 0x400000
+                if tb[0] == "nan":
+                    return b | 0x400000
+                if ta[0] == "inf" or tb[0] == "inf":
+                    other = tb if ta[0] == "inf" else ta
+                    if other[0] == "fin" and other[2] == 0:
+                        return 0xFFC00000
+                    return ((ta[1] ^ tb[1]) << 31) | 0x7F800000
+                if ta[2] == 0 or tb[2] == 0:
+                    return (ta[1] ^ tb[1]) << 31
+                return _round(ta[1] ^ tb[1], ta[2] * tb[2],
+                              ta[3] + tb[3])
+            def _add(a, b):
+                ta, tb = _parse(a), _parse(b)
+                if ta[0] == "nan":
+                    return a | 0x400000
+                if tb[0] == "nan":
+                    return b | 0x400000
+                if ta[0] == "inf" or tb[0] == "inf":
+                    if (ta[0] == tb[0] == "inf"
+                            and ta[1] != tb[1]):
+                        return 0xFFC00000
+                    return a if ta[0] == "inf" else b
+                k = ta[3] if ta[3] < tb[3] else tb[3]
+                total = ((ta[2] << (ta[3] - k))
+                         * (-1 if ta[1] else 1)
+                         + (tb[2] << (tb[3] - k))
+                         * (-1 if tb[1] else 1))
+                if total == 0:
+                    if (ta[2] == 0 and tb[2] == 0
+                            and ta[1] and tb[1]):
+                        return 0x80000000
+                    return 0
+                return _round(1 if total < 0 else 0,
+                              -total if total < 0 else total, k)
+            src1_value = self.xmm[row.cc & 15]
+            src2_value = self.xmm[row.b[1]]
+            imm8 = (row.cc >> 4) & 0xFF
+            products = []
+            for i in range(4):
+                if (imm8 >> (4 + i)) & 1:
+                    products.append(_mul(
+                        (src1_value >> (32 * i)) & 0xFFFFFFFF,
+                        (src2_value >> (32 * i)) & 0xFFFFFFFF))
+                else:
+                    products.append(0)
+            total = _add(_add(products[0], products[1]),
+                         _add(products[2], products[3]))
+            result = 0
+            for i in range(4):
+                if (imm8 >> i) & 1:
+                    result |= total << (32 * i)
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
