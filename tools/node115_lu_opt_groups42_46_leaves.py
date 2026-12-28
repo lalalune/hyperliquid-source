@@ -20,6 +20,38 @@ import re
 import struct
 import subprocess
 import sys
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -70,10 +102,10 @@ def strict_lines(path):
 
 
 def objdump_lines(start, end):
-    out = subprocess.run(
+    out = _splitlines_strict(subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % start,
          "--stop-address=%#x" % end, BINARY],
-        capture_output=True, text=True, check=True).stdout.splitlines()
+        capture_output=True, text=True, check=True).stdout)
     # Strip the path-embedding header lines: blank lines + file-format line.
     return [l for l in out if l.strip() and "file format" not in l]
 
@@ -300,7 +332,7 @@ def main():
         total_strict += e["strict_instructions"]
         regen = objdump_lines(start, end)
         with open(txt_path) as f:
-            stored = [l for l in f.read().splitlines()
+            stored = [l for l in _splitlines_strict(f.read())
                       if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regeneration differs" % name)
         ok(fde_starts.get(start) == end, "%s FDE end mismatch" % name)
