@@ -65,6 +65,24 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1736,7 +1754,7 @@ def _ranges_from(obj, out, meta=False, *, data=None):
                     # A 64-bit address needs at most 16 bare hex digits.
                     if (key == "fde" and "start" in obj and "end" in obj
                             and type(v[1]) is str and len(v[1]) > 16
-                            and not v[1].lower().startswith("0x")):
+                            and not _lower_strict(v[1]).startswith("0x")):
                         out.append(_stored_frame_range(obj, data))
                         continue
                     try:
