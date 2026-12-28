@@ -35,6 +35,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, direct_calls
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -128,7 +148,7 @@ def bind(data, fdes):
         if JUMP_TABLE + entry != case:
             raise ValueError(f'jump table entry {index} changed')
         fixed(data, jcc, jcc_bytes)
-        if jcc + 6 + struct.unpack('<i', bytes.fromhex(jcc_bytes)[2:])[0] != block:
+        if jcc + 6 + struct.unpack('<i', _fromhex_strict(jcc_bytes)[2:])[0] != block:
             raise ValueError(f'field {index} duplicate branch changed')
         if rip_target(data, block, b'\x48\x8d\x05', 7) != name_va:
             raise ValueError(f'field {index} name pointer changed')
