@@ -18,14 +18,14 @@ def coordinate(out, line, column, piece, token):
     if content.splitlines()[line-1].index(token)+1 != column:
         raise ValueError(out)
     out.parent.mkdir(exist_ok=True, parents=True)
-    out.write_text(content)
+    out.write_text(content, encoding="utf-8")
     return 'include!("db/src/' + out.name + '")'
 
 
 def calibrate(root, name, shift):
     """Name source files and align the actual panic, indexing and unwrap expressions."""
     main = root / FILES[name]
-    body = main.read_text()
+    body = main.read_text(encoding="utf-8")
     coords = (
         ("db_home.rs", 85, 13, 'panic!("db_home contains db_bundle in path: {shard:?}")', "panic!"),
         ("rocks_db.rs", 58, 49, "DB::open(&options, owner.path()).unwrap()", "unwrap"),
@@ -39,13 +39,13 @@ def calibrate(root, name, shift):
             raise ValueError(file)
         item = coordinate(root / "db/src" / file, line+shift, column, expr, key)
         body = body.replace(expr, item, 1)
-    main.write_text(body)
+    main.write_text(body, encoding="utf-8")
 
 
 def open_profile(root):
     """Also instantiate the family-name map from the open-family-cleanup probe."""
     main = root / "home.rs"
-    body = change(main.read_text(), "pub fn new(home: String) -> Self {",
+    body = change(main.read_text(encoding="utf-8"), "pub fn new(home: String) -> Self {",
                   """pub fn new(home: String) -> Self {
         std::hint::black_box(inv::by_name(std::hint::black_box(Vec::new())));""")
     main.write_text(body + """
@@ -54,13 +54,13 @@ pub mod inv {
         paths.into_iter().enumerate().map(|(i, name)| (name, i)).collect()
     }
 }
-""")
+""", encoding="utf-8")
 
 
 def parent_profile(root):
     """Use the parent expression and observable error users from the parent probe."""
     main = root / "open.rs"
-    body = change(main.read_text(), """if let Some(parent) = Path::new(path).parent() {
+    body = change(main.read_text(encoding="utf-8"), """if let Some(parent) = Path::new(path).parent() {
         parent.to_str().unwrap_or(path)
     } else {
         path
@@ -72,20 +72,20 @@ def parent_profile(root):
                   """pub fn open_directory(dir: String) -> Arc<OwnedDbDir> {
     std::hint::black_box(std::ptr::drop_in_place::<std::io::Error> as *const ());
     std::hint::black_box(anyhow::__private::format_err as fn(std::fmt::Arguments<'_>) -> _);""")
-    main.write_text(body)
+    main.write_text(body, encoding="utf-8")
 
 
 def evm_profile(hub, handles):
     """Compile the EVM allocation in the same library that already allocates the core hub."""
     lib = handles / "handles.rs"
-    lib.write_text(lib.read_text() + """
+    lib.write_text(lib.read_text(encoding="utf-8") + """
 pub fn shared_evm(hub: Hub<hub_ownership::EvmHome>) -> Arc<Hub<hub_ownership::EvmHome>> {
     Arc::new(hub)
 }
-""")
+""", encoding="utf-8")
     source = hub / "hub.rs"
-    source.write_text(change(source.read_text(), "        Arc::new(hub)",
-                             "        hub_handles::shared_evm(hub)"))
+    source.write_text(change(source.read_text(encoding="utf-8"), "        Arc::new(hub)",
+                             "        hub_handles::shared_evm(hub)"), encoding="utf-8")
 
 
 def prepare(folder, case, group):
