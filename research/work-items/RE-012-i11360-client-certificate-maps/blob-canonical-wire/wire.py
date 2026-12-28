@@ -52,9 +52,9 @@ def record(name, lines):
     path = HERE/name
     data = '\n'.join(lines)+'\n'
     if sys.argv[1:] == ['--record']:
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
     else:
-        require(data == path.read_text(), name)
+        require(data == path.read_text(encoding="utf-8"), name)
 
 
 def main():
