@@ -57,9 +57,10 @@ def insertion_sort(pairs):
         if type(pair) is not tuple or len(pair) != 2:
             raise ValueError("element must be an exact (first, second) tuple")
         first, second = pair
-        if type(first) is not int or type(second) is not int:
+        if type(first) is not int or type(second) is not int \
+                or not 0 <= first <= MASK or not 0 <= second <= MASK:
             raise ValueError("qword out of range")
-        out.append((first & MASK, second & MASK))
+        out.append((first, second))
     for i in range(1, len(out)):
         cur = out[i]
         j = i - 1
