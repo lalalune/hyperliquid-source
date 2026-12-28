@@ -27,6 +27,17 @@ This checker establishes, against the pinned capture only:
    decoder (offset +0x1066), behind a shared .got gate function, pinned
    here with its argument setup.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -140,7 +151,7 @@ def read(data,va,n):
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    return {a:(i&0xffffffff,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    return strict_dict_comp(((a), ((i&0xffffffff,v))) for a,i,v in (struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])))
 
 
 def branch_census(data,targets):
@@ -152,7 +163,7 @@ def branch_census(data,targets):
     """
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
-    found={t:{k:[] for k in ('e8','e9','eb','jcc','rip')} for t in targets}
+    found=strict_dict_comp(((t), ({k:[] for k in ('e8','e9','eb','jcc','rip')})) for t in (targets))
     def scan_op(op,kind,size,disp_at,extra=0):
         idx=body.find(op)
         while idx!=-1:
@@ -321,7 +332,7 @@ def fde_record(data,fdes,role,a,b,sha=None):
 
 
 def analyze(data):
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     extents=sorted((f['start'],f['end']) for f in fs)
     rela=relocations(data)
     # Slot bindings relied on by the traces.
@@ -348,7 +359,7 @@ def analyze(data):
         ca=CALLERS[v['caller']]['fde'][0]
         expect_sites(v['fde'][0],[ca+OFF['site2_alt_call'],ca+OFF['alt']+9])
     starts=list(targets)
-    hits={t:[a for a,(ty,v) in rela.items() if v==t] for t in starts}
+    hits=strict_dict_comp(((t), ([a for a,(ty,v) in rela.items() if v==t])) for t in (starts))
     if any(hits.values()):
         raise ValueError('dl route relocation reference appeared')
     eh=next(s for s in sections(data) if s['name']=='.eh_frame')
@@ -409,12 +420,11 @@ def analyze(data):
                            ('helper_slot_fn',HELPER_SLOT_FN)):
         boundary_records.append(fde_record(data,fdes,name,a,b,sha))
     census_out={
-        'decoder_callers':{k:{'e8_call_sites':[hex(s) for s in PARENTS['parent_'+k[-1]]['sites']],
+        'decoder_callers':strict_dict_comp(((k), ({'e8_call_sites':[hex(s) for s in PARENTS['parent_'+k[-1]]['sites']],
                               'e9_jumps':0,'rel8_jumps':0,'conditional_jumps':0,
                               'rip_relative_references':0,'rela_dyn_addends':0,
                               'raw_qword_occurrences':0,'int3_gap_bytes':gaps[k],
-                              'raw_dword_occurrences':([dword_notes[k]] if k in dword_notes else [])}
-                           for k in CALLERS},
+                              'raw_dword_occurrences':([dword_notes[k]] if k in dword_notes else [])})) for k in (CALLERS)),
         'alternates':{k:{'e8_call_sites':[hex(CALLERS[v['caller']]['fde'][0]+OFF['site2_alt_call']),
                                           hex(CALLERS[v['caller']]['fde'][0]+OFF['alt']+9)],
                          'e9_jumps':0,'rel8_jumps':0,'conditional_jumps':0,
