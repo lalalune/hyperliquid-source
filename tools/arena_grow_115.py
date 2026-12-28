@@ -217,7 +217,10 @@ class ArenaGrow:
                  map_size_field=None):
         self.hooks = hooks
         self.map_address = _qword(map_address, "map_address")
-        if type(map_slots) not in (list, tuple):
+        # Identity, not membership: `type(v) in (list, tuple)` compares
+        # with ==, so a class whose metaclass __eq__ always answers True
+        # passed and spelled the operand through its own dunders.
+        if (type(map_slots) is not list and type(map_slots) is not tuple):
             raise ValueError("map_slots is not a slot list: %r"
                              % (map_slots,))
         self.map_slots = [_qword(v, "map slot") for v in map_slots]
