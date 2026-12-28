@@ -351,6 +351,9 @@ def assign(dst, src, events):
     _validate_tree(src_root)
     old_root = _ptr(dst, "root")
     old_last = _ptr(dst, "slot20")
+    _validate_tree(old_root)
+    if isinstance(old_last, Node):
+        _validate_tree(old_last)
     pool = [old_root, None]
     if old_root is None:
         pool = [None, None]
