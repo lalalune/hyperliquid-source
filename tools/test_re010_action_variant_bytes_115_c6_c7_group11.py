@@ -3,11 +3,25 @@ import re010_action_variant_bytes_115 as m
 
 
 class _BufImg:
+    """Code blob mapped at BASE; reads outside it fail the test loudly.
+
+    The previous double ignored `va` entirely and returned the blob
+    prefix for any address, so a decoder reading at the wrong address
+    (or past the end, getting a silently short read) still passed.
+    """
+
+    BASE = 0x1000
+
     def __init__(self, data):
-        self.data = data.ljust(16, b"\x90")
+        self.data = data.ljust(16, bytes([0x90]))
 
     def read(self, va, n):
-        return self.data[:n]
+        offset = va - self.BASE
+        if offset < 0 or n < 0 or offset + n > len(self.data):
+            raise AssertionError(
+                f"read outside image: va={va:#x} n={n} "
+                f"image=[{self.BASE:#x}, {self.BASE + len(self.data):#x})")
+        return self.data[offset:offset + n]
 
 
 class TestGroup11C6C7RegExt(unittest.TestCase):
