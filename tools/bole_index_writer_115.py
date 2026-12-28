@@ -1545,6 +1545,9 @@ class Machine:
 # ---- time words, arithmetic and the specification ----
 
 def to_signed(value):
+    if type(value) is not int:
+        raise ValueError("to_signed requires an exact integer")
+    value &= (1 << 64) - 1
     return value - (1 << 64) if value & SIGN[8] else value
 
 
