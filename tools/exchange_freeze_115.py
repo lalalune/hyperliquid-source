@@ -132,6 +132,7 @@ def evaluate(image,which,outer_tag,tag,height,freeze_target,cadence):
 def model(which,outer_tag,tag,height,target,cadence):
  which=_lane(which);outer_tag=_word(outer_tag,32,'outer tag');height=_word(height,64,'height')
  if tag is not None:tag=_word(tag,32,'freeze tag')
+ if tag not in (None,0,1):raise ValueError('freeze tag must be 0 or 1')
  # The freeze target is read only on the armed (tag == 1) arm,
  # and the secondary cadence only when preparation was not
  # already requested; unread fields stay unread.
