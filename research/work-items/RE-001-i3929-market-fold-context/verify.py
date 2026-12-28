@@ -109,7 +109,7 @@ def register(s, name, key, expected, context):
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "bin", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=16",
@@ -122,10 +122,10 @@ def build(source):
 
 
 base = here.parent
-keys = (base / "RE-010-node115-asset-key-try-fold/keys.rs").read_text().splitlines()
+keys = (base / "RE-010-node115-asset-key-try-fold/keys.rs").read_text(encoding="utf-8").splitlines()
 last, = [i for i, line in enumerate(keys) if line.startswith("pub struct Ex {")]
 context = "\n".join(keys[2:last+1]).replace("tikv_jemallocator::Jemalloc", "std::alloc::System")
-model = (base / "RE-001-node115-perp-asset-fold/probe.rs").read_text()
+model = (base / "RE-001-node115-perp-asset-fold/probe.rs").read_text(encoding="utf-8")
 original = context + "\n" + model
 variant = original.replace("0xdd", "0x24b").replace("+0x7c0", "+0x1330")
 s, parent = 0x58686c0, 0x5b302c0
