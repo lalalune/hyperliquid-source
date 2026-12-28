@@ -50,6 +50,17 @@ private byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -485,7 +496,7 @@ def trace_f1_instance(data, secs, insns, fde):
     # Main loop: the backward conditional jump whose target is the
     # vector load (the scalar tail has its own backward jump, to a
     # byte load; only the main loop's head is a movdqu).
-    by_va = {i.va: i for i in insns}
+    by_va = strict_dict_comp(((i.va), (i)) for i in (insns))
     loops = []
     for insn in insns:
         if insn.mnemonic.startswith("j") and insn.mnemonic != "jmp":
@@ -838,7 +849,7 @@ def analyse(data):
                 continue
             ctext, cinsns = disassemble(snapshot, clo, chi)
             blocks, _edges = build_blocks(cinsns, (clo, chi))
-            block_by_start = {b[0].va: b for b in blocks}
+            block_by_start = strict_dict_comp(((b[0].va), (b)) for b in (blocks))
             involved.append((clo, chi))
             for idx, seq in selected:
                 seq_total += 1
