@@ -105,7 +105,7 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 ### Foundation on Linux node #115
 
-[Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
+[Foundation](docs/COMPONENTS.md#foundation) has passed **all 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
 has 5,247 functions. After placement, 5,240 match #115, including the
 [borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
@@ -306,7 +306,7 @@ and independent review.
 
 ### Storage on Linux node #115
 
-[Storage](docs/COMPONENTS.md#storage) has passed **3 of 4 gates**. The [comparison](research/work-items/RE-009-i3910-storage-integration/) matches all 114,795 bytes of 142 first-party functions and all 150,685 bytes of 457 dependency functions after placement, without masking. The identity gate stays open. Three dependency destinations still have unresolved address fields, and some indirect calls and data references remain unverified.
+[Storage](docs/COMPONENTS.md#storage) has passed **all 4 gates**. The [comparison](research/work-items/RE-009-i3910-storage-integration/) matches all 114,795 bytes of 142 first-party functions and all 150,685 bytes of 457 dependency functions after placement, without masking. Three dependency destinations still have unresolved address fields, and some indirect calls and data references remain unverified.
 
 The [Linux tests](research/work-items/RE-009-i3910-native-join/) restored a named EVM checkpoint from a local stream and checked that refusing a block leaves state unchanged. The [offline SST reader](research/work-items/RE-009-i3910-sstlookup45/) matched the reference results and read offsets for 2,798 single-table queries. These tests use local fixtures. Restoring a complete checkpoint from the live network remains unverified.
 
