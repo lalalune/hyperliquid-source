@@ -17,7 +17,7 @@ MARK = "listed in rows.txt"
 
 def select():
     """The engine selects by owner. It is shown the rows of rows.txt under a mark instead; no owner is written anywhere."""
-    wanted = {int(line.split()[0], 16) for line in (HERE / "rows.txt").read_text().splitlines()}
+    wanted = {int(line.split()[0], 16) for line in (HERE / "rows.txt").read_text(encoding="utf-8").splitlines()}
     registry, seen = engine.shards, set()
 
     def marked():
@@ -35,7 +35,7 @@ def select():
     finally:
         engine.shards = registry
     engine.need(seen == wanted, "no window: %s" % [hex(a) for a in sorted(wanted - seen)])
-    chosen = {w["start"] for w in json.loads((HERE / "previous.json").read_text())["windows"]}
+    chosen = {w["start"] for w in json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]}
     engine.need(chosen == wanted, "not selected: %s" % [hex(a) for a in sorted(wanted - chosen)])
 
 
