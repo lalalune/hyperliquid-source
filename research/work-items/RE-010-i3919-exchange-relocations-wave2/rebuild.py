@@ -156,7 +156,7 @@ def read_source_body(src: dict, sz: int, cache: dict[str, bytes]) -> bytes:
     enc = src.get("encoding", "binary")
     if sp not in cache:
         if enc == "hex":
-            raw_txt = (ROOT / sp).read_text().strip()
+            raw_txt = (ROOT / sp).read_text(encoding="utf-8").strip()
             cache[sp] = bytes.fromhex("".join(raw_txt.split()))
         else:
             cache[sp] = (ROOT / sp).read_bytes()
@@ -171,7 +171,7 @@ def extract_previous() -> dict:
     reg = bp.load_registry(ROOT)
     wins = reg["windows"]
     bj_cache = {
-        p: json.loads((ROOT / "research/work-items" / p / "bindings.json").read_text())
+        p: json.loads((ROOT / "research/work-items" / p / "bindings.json").read_text(encoding="utf-8"))
         for p in SOURCE_PACKETS
     }
     rows = []
@@ -225,7 +225,7 @@ def extract_previous() -> dict:
         "target_sha256": TARGET_SHA256,
         "windows": rows,
     }
-    PREV_PATH.write_text(json.dumps(payload, indent=2) + "\n")
+    PREV_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return payload
 
 
@@ -420,7 +420,7 @@ def run_negative_controls(prev: dict, raw: bytes, secs: dict[str, tuple], fnd_by
 
 def write_manifest() -> None:
     files = sorted(p.name for p in PACKET_DIR.iterdir() if p.is_file() and p.name != "MANIFEST.sha256")
-    MANIFEST_PATH.write_text("\n".join(f"{sha256_bytes((PACKET_DIR / f).read_bytes())}  {f}" for f in files) + "\n")
+    MANIFEST_PATH.write_text("\n".join(f"{sha256_bytes((PACKET_DIR / f).read_bytes())}  {f}" for f in files) + "\n", encoding="utf-8")
 
 
 def build_once(prev: dict, raw: bytes, secs: dict[str, tuple], fnd_by_id: dict[str, dict]) -> tuple[bytes, dict]:
@@ -459,7 +459,7 @@ def main() -> int:
     ap.add_argument("--double-build", action="store_true")
     args = ap.parse_args()
 
-    prev = extract_previous() if args.extract_previous else json.loads(PREV_PATH.read_text())
+    prev = extract_previous() if args.extract_previous else json.loads(PREV_PATH.read_text(encoding="utf-8"))
     raw = TARGET_BIN.read_bytes()
     if sha256_bytes(raw) != TARGET_SHA256:
         raise RuntimeError("Target binary SHA-256 mismatch")
@@ -476,13 +476,13 @@ def main() -> int:
 
     if args.write:
         PLACED_PATH.write_bytes(placed1)
-        COMP_PATH.write_text(json.dumps(comp1, indent=2) + "\n")
+        COMP_PATH.write_text(json.dumps(comp1, indent=2) + "\n", encoding="utf-8")
         write_manifest()
         print("WRITE_PASS", json.dumps(comp1["summary"]))
     if args.check:
         if PLACED_PATH.read_bytes() != placed1:
             raise RuntimeError("placed.bin drift vs fresh build")
-        if COMP_PATH.read_text() != json.dumps(comp1, indent=2) + "\n":
+        if COMP_PATH.read_text(encoding="utf-8") != json.dumps(comp1, indent=2) + "\n":
             raise RuntimeError("comparison.json drift vs fresh build")
         print("CHECK_PASS", json.dumps(comp1["summary"]))
     return 0
