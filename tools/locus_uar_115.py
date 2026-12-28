@@ -43,6 +43,26 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -159,7 +179,7 @@ def table_entry(data, table, index):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = _fromhex_strict(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -168,7 +188,7 @@ def branch(data, site, op, length, target):
     if (type(data) is not bytes or type(site) is not int or type(op) is not str
             or type(length) is not int or type(target) is not int):
         raise ValueError('branch requires exact bytes data, int site/length/target and str op')
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+    if read_va(data, site, len(op) // 2) != _fromhex_strict(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
@@ -187,7 +207,7 @@ def markers(data):
         if got != arm:
             raise ValueError(f'table {MARKER_TABLE:#x} marker {marker:#x} is {got:#x}, not {arm:#x}')
         raw, site, target, kind = WIDE[arm]
-        if read_va(data, arm, len(raw) // 2) != bytes.fromhex(raw):
+        if read_va(data, arm, len(raw) // 2) != _fromhex_strict(raw):
             raise ValueError(f'instruction bytes changed at {arm:#x} ({kind} arm)')
         branch(data, site, 'e9', 5, target)
         out[hex(marker)] = {'arm': hex(arm), 'kind': kind, 'joins': hex(target)}
