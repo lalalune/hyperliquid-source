@@ -15,14 +15,14 @@ FOLDER = ROOT / "research/byte-windows"
 
 def shards():
     for path in sorted(FOLDER.glob("dep-native-libraries-*.json")):
-        raw = path.read_text()
+        raw = path.read_text(encoding="utf-8")
         top = json.loads(raw)
         assert json.dumps(top, separators=(",", ":")) + "\n" == raw
         yield path, top
 
 
 def link():
-    return {r["start"]: r for r in json.loads(LINK.read_text())["records"]}
+    return {r["start"]: r for r in json.loads(LINK.read_text(encoding="utf-8"))["records"]}
 
 
 def build():
@@ -35,22 +35,22 @@ def build():
                 rows.append(dict(id=w["id"], start=w["start"], end=w["end"], symbol=r["symbol"], old_label=w["label"],
                                  label="secp256k1-sys " + r["symbol"]))
     rows.sort(key=lambda r: r["start"])
-    (HERE / "records.json").write_text(json.dumps(dict(records=rows), indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(dict(records=rows), indent=1) + "\n", encoding="utf-8")
 
 
 def apply():
-    rows = {r["id"]: r["label"] for r in json.loads((HERE / "records.json").read_text())["records"]}
+    rows = {r["id"]: r["label"] for r in json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]}
     for path, top in shards():
         hit = [w for w in top["windows"] if w["id"] in rows]
         for w in hit:
             w["label"] = rows[w["id"]]
         if hit:
-            path.write_text(json.dumps(top, separators=(",", ":")) + "\n")
+            path.write_text(json.dumps(top, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def verify():
     names = link()
-    rows = json.loads((HERE / "records.json").read_text())["records"]
+    rows = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
     windows = {w["id"]: w for _, top in shards() for w in top["windows"]}
     for r in rows:
         w, source = windows[r["id"]], names[r["start"]]
