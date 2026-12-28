@@ -117,10 +117,10 @@ def compile_fields(out):
     app = project / "app"
     (app / "src/main.rs").unlink()
     manifest = app / "Cargo.toml"
-    manifest.write_text(manifest.read_text().replace("tikv-jemallocator='=0.6.0'", "")
-                        + "\n[lib]\ncrate-type=['staticlib']\n")
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace("tikv-jemallocator='=0.6.0'", "")
+                        + "\n[lib]\ncrate-type=['staticlib']\n", encoding="utf-8")
     patches = ["[patch.crates-io]"]
-    for package in tomllib.loads((base / "Cargo.lock").read_text())["package"]:
+    for package in tomllib.loads((base / "Cargo.lock").read_text(encoding="utf-8"))["package"]:
         name = package["name"]
         if name in ("app", "fu", "cc", "libc", "shlex", "find-msvc-tools") or name.startswith("tikv-"):
             continue
@@ -135,17 +135,17 @@ def compile_fields(out):
                 if name == "rmp" else
                 ("", "    fn serialize_f64(self, v: f64)", "    #[inline(never)]"))
             path = dest / "src" / ("encode/" + file if file else "encode.rs")
-            code = path.read_text()
+            code = path.read_text(encoding="utf-8")
             check(code.count(tag) == 1, tag)
-            path.write_text(code.replace(tag, hint + "\n" + tag))
+            path.write_text(code.replace(tag, hint + "\n" + tag), encoding="utf-8")
     with (project / "Cargo.toml").open("a") as f:
         f.write("\n" + "\n".join(patches) + "\n")
     lock = project / "Cargo.lock"
     shutil.copyfile(here / "Cargo.lock", lock)
     triple = "x86_64-unknown-linux-gnu"
     for suffix in ("", "xx"):
-        code = (here / "probe.rs").read_text()
-        (app / "src/lib.rs").write_text(re.sub(r"(\w+): f64,", r"\1" + suffix + ": f64,", code))
+        code = (here / "probe.rs").read_text(encoding="utf-8")
+        (app / "src/lib.rs").write_text(re.sub(r"(\w+): f64,", r"\1" + suffix + ": f64,", code), encoding="utf-8")
         subprocess.run(["cargo", "+1.95.0", "build", "--lib", "-p", "app", "--target", triple,
                         "--locked", "--offline", "--release", "-j4", "--quiet",
                         "--manifest-path", project / "Cargo.toml", "--target-dir", out / "target"],
