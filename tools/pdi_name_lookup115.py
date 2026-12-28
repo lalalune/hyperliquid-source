@@ -1137,7 +1137,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--out', type=Path)
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--sweep-count', type=int, default=3000)
