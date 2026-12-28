@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-003: digest-bound node115 bin supply of the priority-prefix byte-fed entries."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -93,7 +104,7 @@ def read(data,va,n):
 
 def relocation_hits(data,targets):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    hits={t:[] for t in targets}
+    hits=strict_dict_comp(((t), ([])) for t in (targets))
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v in hits:
             hits[v].append(a)
@@ -104,7 +115,7 @@ def e8_census(data,targets):
     """One .text pass: {target: [call-site VAs]} for E8 rel32 calls."""
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
-    found={t:[] for t in targets}
+    found=strict_dict_comp(((t), ([])) for t in (targets))
     index=body.find(b'\xe8')
     while index!=-1:
         target=base+index+5+struct.unpack_from('<i',body,index+1)[0]
@@ -258,7 +269,7 @@ def owner_records(data,fdes,role,a,b,sha):
 
 
 def analyze(data):
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     all_specs={**ENTRIES,**{k:v['fde'] for k,v in CALLERS.items()},**{k:v['fde'] for k,v in PARENTS.items()}}
     for role,(a,b,_) in all_specs.items():
         if (a,b) not in fdes:
@@ -278,7 +289,7 @@ def analyze(data):
     for k in ('caller_a','caller_b','caller_c'):
         if census[CALLERS[k]['fde'][0]]!=PARENTS['parent_'+k[-1]]['sites']:
             raise ValueError(f'priority supply {k} parent census changed')
-    raw={hex(s):data.count(struct.pack('<Q',s)) for s in starts}
+    raw=strict_dict_comp(((hex(s)), (data.count(struct.pack('<Q',s)))) for s in (starts))
     if any(raw.values()):
         raise ValueError('priority supply address-as-data reference appeared')
     owners=[]
@@ -289,11 +300,11 @@ def analyze(data):
     for k in ('parent_a','parent_b','parent_c'):
         a,b,sha=PARENTS[k]['fde'];owners.append(owner_records(data,fdes,k,a,b,sha))
     return {'target_sha256':SHA,'owners':owners,'caller_traces':traces,'parents':parents,
-            'census':{'entry_direct_callers':{k:1 for k in ENTRIES},
-                      'caller_direct_callers':{k:2 for k in CALLERS},
+            'census':{'entry_direct_callers':strict_dict_comp(((k), (1)) for k in (ENTRIES)),
+                      'caller_direct_callers':strict_dict_comp(((k), (2)) for k in (CALLERS)),
                       'relocation_references':0,'address_as_data':0},
             'entry_citation':{'packet':'RE-003-node115-priority-prefix',
-                              'body_sha256':{k:ENTRIES[k][2] for k in ENTRIES}},
+                              'body_sha256':strict_dict_comp(((k), (ENTRIES[k][2])) for k in (ENTRIES))},
             'supply_model':{'header_bytes':MARKERS,'error_qword':hex(ERROR_QWORD),
                             'routes':['short_header','error_record','entry','nested']},
             'captured_code_executed':False,'limits':LIMITS}
