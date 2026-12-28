@@ -122,7 +122,7 @@ jem = here.parent / "RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.
 funcs = {}
 with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder)
-    src = base.read_text().split("rows! { nested:")[0]
+    src = base.read_text(encoding="utf-8").split("rows! { nested:")[0]
     src = src.replace("../../RE-001-node115-alt-l1map-rows", str((here.parent / "RE-001-node115-alt-l1map-rows").resolve()))
     src = src.replace("pub fn $name", "#[inline(never)] pub fn $name")
     src += """rows! { nested:
@@ -130,11 +130,11 @@ u64 => Pair<L1Map<u64,[u64;3]>,BTreeMap<Address,String>>;
 Address => Pair<L1Map<u64,[u64;3]>,BTreeMap<Address,String>>;
 }
 """
-    (p / "main.rs").write_text(src)
+    (p / "main.rs").write_text(src, encoding="utf-8")
     rust = ["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "-Copt-level=3",
             "-Coverflow-checks=yes", "--out-dir", str(p)]
     subprocess.run(rust + ["--edition=2021", "--crate-name=tikv_jemallocator", "--crate-type=rlib", str(jem)], check=True)
-    (p / "use.rs").write_text("fn main(){l1map_library::nested()}\n")
+    (p / "use.rs").write_text("fn main(){l1map_library::nested()}\n", encoding="utf-8")
     rust += ["--edition=2024", "-Ccodegen-units=16", "-Csave-temps"]
     subprocess.run(rust + ["--crate-name=l1map_library", "--crate-type=rlib", "-Clinker-plugin-lto",
                            "-Cembed-bitcode=yes", "-Crelocation-model=pic", "--extern",
