@@ -173,7 +173,16 @@ class CachedTombstoneState:
         non-null and set the flag byte. Returns True on a raise."""
         new_max = _qword(new_max, "new_max")
         self.max_seqnum = _qword(self.max_seqnum, "max_seqnum")
-        if new_max <= self.max_seqnum:
+        if new_max < self.max_seqnum:
+            return False
+        if new_max == self.max_seqnum:
+            # Same seqnum can cover a different key: refresh the
+            # cached covering key instead of serving the stale one.
+            if covering_entry is not None:
+                if type(covering_entry) is not bytes:
+                    raise ValueError("covering_entry must be bytes or None")
+                self.covering_key = covering_entry
+                self.has_covering_key = True
             return False
         # Validate the refresh operands before the max store, so a
         # malformed entry cannot leave a raised max behind it.
