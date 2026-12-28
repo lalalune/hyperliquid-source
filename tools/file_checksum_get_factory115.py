@@ -150,6 +150,12 @@ WINDOWS = (
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
     _require_fields('DIGEST', 'hashlib')
+    # Exact bytes only, as in the sibling evidence verifiers:
+    # a bytearray/memoryview/bytes-subclass binary otherwise
+    # authenticates as the pinned node, and a str/list crashes
+    # raw in hashlib instead of refusing.
+    if type(data) is not bytes:
+        raise ValueError('binary data must be exact bytes')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
@@ -180,8 +186,27 @@ def file_offset(secs, va, size):
 
 # --- Singleton getter: model (transliteration) vs reference ---
 
+def _exact_state(state):
+    # The modelled static is a plain dict of a guard byte,
+    # two pointer words and dword counts: a dict subclass
+    # spells fields through its own __getitem__, a bool/float
+    # count aliases/crashes on the increment, and a truthy
+    # non-bool threaded flag selects the plain increment.
+    if type(state) is not dict:
+        raise ValueError('state must be an exact dict')
+    for name in ('guard', 'use_count', 'weak_count',
+                 'live_copies', 'init_runs'):
+        if type(state.get(name)) is not int:
+            raise ValueError('%s must be an exact integer' % name)
+    if type(state.get('threaded')) is not bool:
+        raise ValueError('threaded must be an exact bool')
+    return state
+
+
 def fresh_state(threaded=False):
     """The static storage at load: guard 0, both shared_ptr words 0."""
+    if type(threaded) is not bool:
+        raise ValueError('threaded must be an exact bool')
     return {'guard': 0, 'static_ptr': None, 'static_pi': None,
             'use_count': 0, 'weak_count': 0, 'live_copies': 0,
             'init_runs': 0, 'threaded': threaded}
@@ -190,6 +215,8 @@ def fresh_state(threaded=False):
 def initialised_state(live=0, threaded=False):
     """A state as if init already ran, with ``live`` copies outstanding."""
     _require_fields('fresh_state')
+    if type(live) is not int or live < 0:
+        raise ValueError('live must be an exact non-negative integer')
     state = fresh_state(threaded)
     state['guard'] = 1
     state['static_ptr'] = 'A'
@@ -216,6 +243,7 @@ def defensive_empty_state(threaded=False):
 
 def run_init(state):
     """The init path at 0x61cd670: allocate and wire A and B."""
+    _exact_state(state)
     state['static_ptr'] = 'A'
     state['static_pi'] = 'B'
     state['use_count'] = 1
@@ -233,6 +261,7 @@ def call_getter_model(state):
     addl at 0x61cd64c), and None when no increment runs.
     """
     _require_fields('run_init')
+    _exact_state(state)
     init_ran = False
     if state['guard'] == 0:
         # __cxa_guard_acquire returns nonzero exactly when this call
@@ -258,6 +287,7 @@ def release_copy_model(state):
     can never be the last use while the static lives; use_count
     bottoms out at 1.
     """
+    _exact_state(state)
     if state['live_copies'] <= 0:
         raise ValueError('release with no live copy')
     state['use_count'] -= 1
@@ -267,6 +297,7 @@ def release_copy_model(state):
 
 def call_getter_reference(state):
     """Independent reference: closed form over (initialised, live)."""
+    _exact_state(state)
     if state['static_pi'] is None:
         if state['guard'] == 0:
             return ('A', 'B', 2, True,
@@ -279,6 +310,9 @@ def call_getter_reference(state):
 def run_sequence_model(initial, ops):
     """Run an op sequence ('G' = get, 'R' = release) with the model."""
     _require_fields('call_getter_model', 'release_copy_model')
+    _exact_state(initial)
+    if type(ops) is not str or any(op not in 'GR' for op in ops):
+        raise ValueError('ops must be an exact str of G/R')
     state = dict(initial)
     trace = []
     for op in ops:
@@ -295,6 +329,9 @@ def run_sequence_model(initial, ops):
 def run_sequence_reference(initial, ops):
     """Run the same sequence with the closed-form reference."""
     _require_fields('call_getter_reference')
+    _exact_state(initial)
+    if type(ops) is not str or any(op not in 'GR' for op in ops):
+        raise ValueError('ops must be an exact str of G/R')
     state = dict(initial)
     trace = []
     for op in ops:
