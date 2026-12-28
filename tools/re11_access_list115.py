@@ -1362,6 +1362,7 @@ def setup(m, c):
         put(lst, ITEM * j + 0x10, 8, len(keys))
         lst[ITEM * j + 0x18:ITEM * j + 0x2c] = addr
         for word in keys:
+            if len(word) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             keybuf[kp:kp + 32] = word
             kp += 32
     put(ctx, LIST_PTR, 8, LIST_AT)
