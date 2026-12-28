@@ -256,7 +256,7 @@ def generate(out, data):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)
     args = parser.parse_args()
