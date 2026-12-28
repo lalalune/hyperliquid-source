@@ -528,5 +528,23 @@ def test_zero_qword_bucket_head_and_next_treated_as_null():
         raise AssertionError("bool bucket slot accepted")
 
 
+def test_cyclic_same_bucket_chain_refused_not_hung():
+    # nodes_in_order and the rehash bridge refuse a
+    # non-terminating list; the bucket walk must too, instead
+    # of spinning on a same-bucket cycle forever.
+    table = Table(4)
+    n1 = insert(table, b"a", 1)
+    n2 = insert(table, b"b", 5)
+    n1.next = n2  # cycle n2 -> n1 -> n2, both bucket 1
+    try:
+        find_or_insert(table, b"missing", 9, no_rehash)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic chain accepted")
+    assert table.size == 2
+
+
 if __name__ == "__main__":
+
     _run_all()
