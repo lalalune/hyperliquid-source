@@ -72,7 +72,7 @@ def measure():
     target = image[START + delta:END + delta]
     call = image[CALL + delta:CALL + delta + 5]
     previous = json.loads((HERE.parent / "RE-007-node115-margin-resolver" /
-                           "records.json").read_text())
+                           "records.json").read_text(encoding="utf-8"))
     prior = previous["uncredited_search"]
     require(previous["target_sha256"] == SHA and prior["fde"] == fde and
             prior["target_sha256"] == digest(target), "uncredited resolver helper")
@@ -115,6 +115,6 @@ if __name__ == "__main__":
     for name, content in [("source.hex", code.hex() + "\n"),
                           ("records.json", json.dumps(records, indent=2) + "\n")]:
         if args.write:
-            (HERE / name).write_text(content)
-        require((HERE / name).read_text() == content, f"{name} drift")
+            (HERE / name).write_text(content, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == content, f"{name} drift")
     print(HERE.name, SHA, "two builds, 283/283 raw bytes, four corruptions rejected")
