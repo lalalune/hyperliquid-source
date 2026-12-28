@@ -320,7 +320,10 @@ def _failing_check(db_options, cf_options):
     compaction_style gate first (style <= 1 passes regardless of
     paths), then the cf_paths size test, then the empty-cf_paths
     db_paths size test."""
-    if cf_options["compaction_style"] <= 1:
+    style = cf_options["compaction_style"]
+    if type(style) is not int:
+        raise ValueError("compaction_style must be an exact integer")
+    if style & 0xFF <= 1:
         return 0
     if cf_options["cf_paths_count"] * 0x28 > 0x28:
         return 1
@@ -369,7 +372,10 @@ def check_cf_paths_supported(db_options, cf_options, canary_ok=True,
 
     # 1. compaction_style (+0xe8, u8) <= 1: level or universal ->
     # OK regardless of paths (0x5d8bb6b cmpb; jbe 0x5d8bb97).
-    if cf_options["compaction_style"] <= 1:
+    style = cf_options["compaction_style"]
+    if type(style) is not int:
+        raise ValueError("compaction_style must be an exact integer")
+    if style & 0xFF <= 1:
         return _epilogue(Status.ok())
     # 2. cf_paths byte size > 0x28 (more than one DbPath) ->
     # NotSupported (0x5d8bb74..0x5d8bb8c -> error block 0x5d8bbc8).
