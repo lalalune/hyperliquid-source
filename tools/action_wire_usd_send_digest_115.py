@@ -8,6 +8,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -150,7 +170,7 @@ def word_uint(value: int) -> bytes:
 
 def word_address(value: str) -> bytes:
     _exact(value, str, "address")
-    raw = bytes.fromhex(value.removeprefix("0x"))
+    raw = _fromhex_strict(value.removeprefix("0x"))
     if len(raw) != 20:
         raise ValueError("address must contain exactly 20 bytes")
     return bytes(12) + raw
@@ -210,7 +230,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
+    salt = _fromhex_strict(domain["salt"].removeprefix("0x"))
     if len(salt) != 32:
         raise ValueError("domain salt must contain exactly 32 bytes")
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
@@ -319,7 +339,7 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
     negative = {
         "changed_amount_digest": make_vector({**vector["values"], "amount": "1.26"})["final"]["digest"],
         "changed_chain_id_digest": make_vector({**vector["values"], "domain": {**vector["values"]["domain"], "chainId": 1338}})["final"]["digest"],
-        "changed_prefix_digest": hex0(keccak256(bytes.fromhex("1900") + bytes.fromhex(vector["domain"]["separator"][2:]) + bytes.fromhex(vector["action"]["struct_hash"][2:]))),
+        "changed_prefix_digest": hex0(keccak256(bytes.fromhex("1900") + _fromhex_strict(vector["domain"]["separator"][2:]) + _fromhex_strict(vector["action"]["struct_hash"][2:]))),
     }
     if len(set([vector["final"]["digest"], *negative.values()])) != 4:
         raise ValueError("synthetic mutation controls did not produce distinct digests")
