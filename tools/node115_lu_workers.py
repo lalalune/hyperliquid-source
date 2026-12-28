@@ -19,6 +19,25 @@ import subprocess
 import sys
 
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_DIR = os.path.join(ROOT, "research", "work-items",
@@ -172,11 +191,11 @@ def section_headers(data):
     sections = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        name, typ, flags, addr, offset, size = struct.unpack_from(
+        name, typ, flags, addr, offset, size = _unpack_from_strict(
             "<IIQQQQ", data, off)
         sections.append((name, typ, addr, offset, size))
     str_off = e_shoff + e_shstrndx * e_shentsize
-    _, _, _, _, shstr_off, shstr_size = struct.unpack_from(
+    _, _, _, _, shstr_off, shstr_size = _unpack_from_strict(
         "<IIQQQQ", data, str_off)
     shstr = data[shstr_off:shstr_off + shstr_size]
 
@@ -201,7 +220,7 @@ def census(data):
     while va < end:
         op = blob[i]
         if op in (0xE8, 0xE9):
-            rel = struct.unpack_from("<i", blob, i + 1)[0]
+            rel = _unpack_from_strict("<i", blob, i + 1)[0]
             tgt = va + 5 + rel
             if tgt in EXPECTED_CENSUS:
                 (e8 if op == 0xE8 else e9)[tgt].append(va)
@@ -210,7 +229,7 @@ def census(data):
         elif op in (0x48, 0x4C) and blob[i + 1] == 0x8D:
             modrm = blob[i + 2]
             if (modrm & 0xC7) == 0x05:
-                rel = struct.unpack_from("<i", blob, i + 3)[0]
+                rel = _unpack_from_strict("<i", blob, i + 3)[0]
                 tgt = va + 7 + rel
                 if tgt in EXPECTED_CENSUS:
                     lea[tgt].append(va)
@@ -226,7 +245,7 @@ def census(data):
     _, _, rela_off, rela_size = secs[".rela.dyn"]
     got = []
     for j in range(0, rela_size, 24):
-        r_offset, r_info, r_addend = struct.unpack_from(
+        r_offset, r_info, r_addend = _unpack_from_strict(
             "<QQq", data, rela_off + j)
         if (r_info & 0xFFFFFFFF) == 8 and r_addend in EXPECTED_CENSUS:
             got.append((hex(r_offset), hex(r_addend)))
