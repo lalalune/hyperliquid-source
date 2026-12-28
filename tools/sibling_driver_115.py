@@ -141,6 +141,13 @@ def pre_call(inner, collection, aggregate, hook):
     hook(node, _field(inner, "position"))
     _check_store_key(inner, "counter")
     _check_store_key(inner, "sum")
+    # The hook ran between the reads above and these stores and may
+    # have updated the counter/sum itself; storing the stale
+    # pre-hook values would silently lose its updates. Re-read the
+    # current values and increment those, as the binary's post-call
+    # memory increments do.
+    counter = _exact(_field(inner, "counter"), "inner counter") & MASK64
+    total = _exact(_field(inner, "sum"), "inner sum") & MASK64
     inner["counter"] = (counter + 1) & MASK64
     inner["sum"] = (total + added) & MASK64
     return node
