@@ -70,6 +70,17 @@ Answers, all static and re-derived by analyze() below:
     payload_drop_x5's pad stores 0 into the state word at
     0x5cfc4da before any unwind can reach it.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import hashlib
 import json
@@ -353,7 +364,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = strict_dict_comp(((hex(va)), (expected)) for va, expected in (rows))
     return records
 
 
@@ -409,10 +420,9 @@ def reference_census(data):
     _, fdes, _ = fde_extents(data)
     containing = _fde_lookup(sorted(fdes, key=lambda f: f['start']))
     targets = set(DRAIN_TARGETS.values())
-    found = {t: {'direct_branches': [], 'pointer_occurrences': [],
+    found = strict_dict_comp(((t), ({'direct_branches': [], 'pointer_occurrences': [],
                  'immediate32_occurrences': [],
-                 'relocation_addends': [], 'rip_relative': []}
-             for t in targets}
+                 'relocation_addends': [], 'rip_relative': []})) for t in (targets))
 
     # (a) direct rel32 call/jmp in executable sections
     raw_branch_hits = []
@@ -701,7 +711,7 @@ EXPECTED_LSDA = {
 
 def lsda_tables(data):
     _, fdes, _ = fde_extents(data)
-    by_start = {f['start']: f for f in fdes}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
     records = {}
     for role, want in EXPECTED_LSDA.items():
         start = OWNERS[role][0]
