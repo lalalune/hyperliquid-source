@@ -107,7 +107,11 @@ def verify_cases(text: str) -> int:
         raise ValueError("wrong case columns")
     rows = 0
     for row in reader:
+        if None in row or any(row[name] is None for name in ("start", "end", "base", "index")):
+            raise ValueError(f"malformed case row: {row}")
         values = [int(row[name]) for name in ("start", "end", "base", "index")]
+        if any(row[name] != str(value) for name, value in zip(("start", "end", "base", "index"), values)):
+            raise ValueError(f"non-canonical case integer: {row}")
         if any(value < 0 or value > MAX for value in values):
             raise ValueError(f"value outside u64: {row}")
         expected = evaluate(*values)
