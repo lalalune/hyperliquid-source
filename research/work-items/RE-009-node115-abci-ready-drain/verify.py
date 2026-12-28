@@ -69,7 +69,7 @@ def constants(obj, rec):
 
 def build(src, control=False, secondary=False):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp)/"probe.rs").write_text(src)
+        (Path(tmp)/"probe.rs").write_text(src, encoding="utf-8")
         flags = FLAGS + (["-Ccodegen-units=3"] if secondary else [])
         subprocess.run(["rustc", "+1.95.0", *flags, "probe.rs"], cwd=tmp, check=True)
         units = [d.Object(f.read_bytes()) for f in sorted(Path(tmp).glob("probe.probe.*.o"))]
@@ -194,8 +194,8 @@ def main(args):
     print("RE-009 #3923 Linux node #115", d.SHA)
     print("rustc +1.95.0", *FLAGS, "probe.rs")
     files = [HERE/"probe.rs", ret.PROBE/"alloc.rs", Path("src/node115-base/src/l1_map.rs").resolve()]
-    src = files[0].read_text().replace("../../../src", str(Path("src").resolve()))
-    src = src.replace('include!("../RE-009-node115-abci-round-outcome-map/probe/alloc.rs");', files[1].read_text())
+    src = files[0].read_text(encoding="utf-8").replace("../../../src", str(Path("src").resolve()))
+    src = src.replace('include!("../RE-009-node115-abci-round-outcome-map/probe/alloc.rs");', files[1].read_text(encoding="utf-8"))
     records = build(src)
     require(records == build(src), "repeat build")
     rows, plt = verify(node, records)
