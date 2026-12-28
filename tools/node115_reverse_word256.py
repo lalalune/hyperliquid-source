@@ -109,7 +109,14 @@ def direct_scan(data, text, target=START):
 
 def relocations(data, secs):
     """Read ELF64 Rela records naming this entry as a relative addend."""
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    # A duplicate .rela.dyn/.data.rel.ro section was silently ignored
+    # (next() took the first), so records in the second table never
+    # reached the census. Require exactly one of each.
+    relas = [s for s in secs if s['name'] == '.rela.dyn']
+    ros = [s for s in secs if s['name'] == '.data.rel.ro']
+    if len(relas) != 1 or len(ros) != 1:
+        raise ValueError('expected exactly one .rela.dyn and .data.rel.ro section')
+    rela = relas[0]
     if rela['size'] % 24:
         raise ValueError('invalid Rela size')
     rows = []
@@ -122,7 +129,7 @@ def relocations(data, secs):
                          'addend': addend})
     if [r['slot_va'] for r in rows] != [0x64862f0, 0x6487058]:
         raise ValueError('relocation targets mismatch')
-    ro = next(s for s in secs if s['name'] == '.data.rel.ro')
+    ro = ros[0]
     if not all(ro['address'] <= r['slot_va'] and r['slot_va'] + 8 <= ro['address'] + ro['size'] for r in rows):
         raise ValueError('relocation slot outside data.rel.ro')
     return rows
