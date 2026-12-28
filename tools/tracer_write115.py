@@ -170,9 +170,14 @@ class Trace:
     """A rocksdb::Trace value: ts u64, type u8, payload_map u64, payload."""
 
     def __init__(self, timestamp=0, type_=0, payload_map=0, payload=b""):
-        self.timestamp = timestamp & 0xFFFFFFFFFFFFFFFF
-        self.type = type_ & 0xFF
-        self.payload_map = payload_map & 0xFFFFFFFFFFFFFFFF
+        if type(timestamp) is not int or not 0 <= timestamp <= 0xFFFFFFFFFFFFFFFF \
+                or type(type_) is not int or not 0 <= type_ <= 0xFF \
+                or type(payload_map) is not int \
+                or not 0 <= payload_map <= 0xFFFFFFFFFFFFFFFF:
+            raise ValueError('Trace requires u64 timestamp/payload_map and u8 type')
+        self.timestamp = timestamp
+        self.type = type_
+        self.payload_map = payload_map
         self.payload = _checked_bytes(payload, "payload")
 
     def __eq__(self, other):
