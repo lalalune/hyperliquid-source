@@ -131,6 +131,22 @@ def drain(chunks, label, destroy_size, entry_guard=True):
         raise ValueError("destroy size must be an exact integer")
     if type(entry_guard) is not bool:
         raise ValueError("entry_guard must be an exact bool")
+    # The same element spelled in two chunks would be destroyed
+    # twice; each pending element is destroyed once. Refuse the
+    # repeat before emitting any guard/destroy op. Null slots are
+    # skips, not elements, and may repeat.
+    seen = set()
+    for chunk in chunks:
+        if type(chunk) is not list:
+            raise ValueError("chunk must be an exact list")
+        for element in chunk:
+            if _pointer(element) is None:
+                continue
+            key = ("qword", element & MASK64) if type(element) is int else \
+                ("token", element) if type(element) is str else ("id", id(element))
+            if key in seen:
+                raise ValueError("pending element is duplicated")
+            seen.add(key)
     ops = []
     if entry_guard:
         ops.append(("guard_open", GUARD_OPEN))
