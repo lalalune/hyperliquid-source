@@ -263,6 +263,15 @@ def _unguarded_partition(entries, first, last, pivot):
 def introsort_loop(entries, depth):
     """Faithful __introsort_loop (0x5f053d0) over 16-byte entries."""
     _require_fields('_move_median_to_first', '_unguarded_partition', 'introsort_loop_range', 'make_heap', 'sort_heap')
+    # depth is the exact budget depth_limit spells (-2 only for an
+    # empty range, otherwise >= 0): a negative depth on a long
+    # range decremented away from the zero-depth heap fallback
+    # and left the range only partly partitioned, and a bool
+    # depth aliased a budget of 1.
+    if type(entries) not in (list, tuple) or type(depth) is not int \
+            or depth < -2 or (len(entries) > 16 and depth < 0):
+        raise ValueError("depth must be an exact int >= 0 for a "
+                         "range over 16 entries")
     entries = list(entries)
     first, last = 0, len(entries)
     while last - first > 16:
@@ -282,6 +291,15 @@ def introsort_loop(entries, depth):
 def introsort_loop_range(entries, first, last, depth):
     """__introsort_loop restricted to [first, last) (recursion)."""
     _require_fields('introsort_loop')
+    # first/last are element offsets: negative or inverted
+    # spellings sliced a different range than the caller named
+    # (an inverted range even duplicated entries into the
+    # result), and a last past the list silently clamped.
+    if type(entries) not in (list, tuple) or type(first) is not int \
+            or type(last) is not int \
+            or not 0 <= first <= last <= len(entries):
+        raise ValueError("range must be exact int offsets with "
+                         "0 <= first <= last inside entries")
     sub = introsort_loop(entries[first:last], depth)
     return entries[:first] + sub + entries[last:]
 
