@@ -362,6 +362,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0xFD and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x5A:
+        # AVX512F/VL VCVTPD2PS,
+        # masked EVEX.128
+        # register-source form
+        # (EVEX.128.66.0F.W1 5A
+        # /r with writemask
+        # aaa=k1-k7, merging and
+        # zeroing: pp=66,
+        # m-mmmm=0F, EVEX.W=1,
+        # EVEX.vvvv=1111
+        # reserved; pp=F2 is the
+        # scalar VCVTSD2SS and
+        # EVEX.W=0 with pp=66 is
+        # reserved): dest xmm is
+        # ModRM reg (EVEX.R
+        # inverted for xmm8-15;
+        # EVEX.R' must be 1, in
+        # the 0x11 mask above, so
+        # dest stays in xmm0-15,
+        # the registers modelled
+        # here), source xmm is
+        # ModRM r/m (EVEX.B
+        # inverted for xmm8-15;
+        # EVEX.X=0 would make the
+        # source xmm16-31), and
+        # the writemask register
+        # is EVEX.aaa (k1-k7)
+        # with EVEX.z selecting
+        # zeroing; aaa and z are
+        # packed in cc as
+        # aaa << 12 | z << 15.
+        # Only the masked
+        # register-source form is
+        # accepted (P2 & 0x78 ==
+        # 0x08 with aaa != 0):
+        # the unmasked form
+        # (aaa=0, native-valid),
+        # z with aaa=0 (native
+        # #UD), a memory source
+        # (disp8 scaled by 16),
+        # L'L != 00 (ymm/zmm
+        # source, dest xmm/ymm;
+        # L'L=11 native #UD),
+        # EVEX.R'=0 (dest
+        # xmm16-31), EVEX.X=0
+        # with a register source
+        # (source xmm16-31),
+        # EVEX.b (register form
+        # is {rn-sae}, memory
+        # form is a 1to2
+        # broadcast of one
+        # double), EVEX.V'=0,
+        # EVEX.vvvv != 1111,
+        # EVEX.W=0, pp other than
+        # 66, m-mmmm other than
+        # 0F, another opcode,
+        # reserved EVEX bits
+        # incl. EVEX.U=0, and a
+        # legacy prefix or REX
+        # before EVEX are
+        # rejected (native #UD
+        # for z with aaa=0,
+        # L'L=11, EVEX.V'=0,
+        # EVEX.vvvv != 1111,
+        # EVEX.W=0 with pp=66,
+        # pp=F3/none, m-mmmm
+        # other than 0F, opcode
+        # 5B, reserved bits incl.
+        # EVEX.U=0 and a legacy
+        # prefix or REX; aaa=0,
+        # memory source,
+        # L'L=01/10, EVEX.b
+        # register/memory, pp=F2
+        # scalar form and
+        # xmm16-31 forms execute
+        # natively as separate
+        # variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vcvtpd2ps memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vcvtpd2ps source xmm16-31 at %#x" % va)
+        return finish("vcvtpd2ps", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=(aaa << 12) | (z << 15))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -772,6 +863,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1470,6 +1562,118 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtpd2ps":
+            # AVX512F/VL
+            # VCVTPD2PS,
+            # EVEX.128.66.0F.W1
+            # 5A /r, masked
+            # register source
+            # (aaa=k1-k7 and z
+            # packed in cc as
+            # aaa << 12 | z << 15):
+            # the two packed
+            # doubles of the
+            # source (row.b xmm)
+            # convert to packed
+            # singles in the low
+            # qword of dest
+            # (row.a xmm), one
+            # writemask bit per
+            # dest single lane:
+            # where the mask bit
+            # is set the converted
+            # lane is written,
+            # where it is clear
+            # the old dest single
+            # lane is preserved in
+            # the merging form
+            # (z=0) or zeroed in
+            # the zeroing form
+            # (z=1); writemask
+            # bits above lane 1
+            # are ignored at
+            # EVEX.128, and the
+            # upper qword of dest
+            # is zeroed in both
+            # forms, even with no
+            # mask bit set.
+            # Rounding is
+            # round-to-nearest
+            # even (the modelled
+            # default MXCSR; no
+            # MXCSR state here),
+            # with masked
+            # exceptions: overflow
+            # gives signed
+            # infinity, tiny
+            # results round to a
+            # subnormal single or
+            # signed zero, and a
+            # NaN source (signalling
+            # or quiet) gives a
+            # quiet NaN single with
+            # the sign kept and the
+            # payload truncated to
+            # its top bits.  No
+            # flags affected.
+            # Source and old dest
+            # are read before dest
+            # is written, so dest
+            # may alias the source
+            # (the preserved
+            # merging lane is then
+            # the old dest single
+            # lane, i.e. half of a
+            # source double).
+            # Native-verified
+            # incl. every mask
+            # value 0-7 merging
+            # and zeroing, upper
+            # qword zeroed either
+            # way, mask bits above
+            # lane 1 ignored,
+            # aliasing with the
+            # mask partly on, and
+            # #UD for z with aaa=0,
+            # L'L=11, EVEX.V'=0,
+            # EVEX.vvvv != 1111,
+            # EVEX.W=0 with pp=66,
+            # pp=F3/none, m-mmmm
+            # other than 0F, opcode
+            # 5B, reserved EVEX
+            # bits incl. EVEX.U=0
+            # and a legacy prefix
+            # or REX before EVEX;
+            # aaa=0, memory source,
+            # L'L=01/10, EVEX.b
+            # register/memory, the
+            # pp=F2 scalar form and
+            # xmm16-31 forms execute
+            # natively and are
+            # rejected at decode as
+            # separate variants.
+            _src = self.vector(row.b)
+            _old = self.xmm[row.a[1]]
+            _mask = self.k[(row.cc >> 12) & 7]
+            _out = 0
+            for _i in range(2):
+                if not (_mask >> _i) & 1:
+                    if not row.cc >> 15:
+                        _out |= ((_old >> (32 * _i))
+                                 & 0xFFFFFFFF) << (32 * _i)
+                    continue
+                _bits = (_src >> (64 * _i)) & 0xFFFFFFFFFFFFFFFF
+                _sign = (_bits >> 63) & 1
+                if (_bits >> 52) & 0x7FF == 0x7FF and _bits & 0xFFFFFFFFFFFFF:
+                    _single = (_sign << 31) | 0x7FC00000 | ((_bits >> 29) & 0x3FFFFF)
+                else:
+                    _value = struct.unpack("<d", struct.pack("<Q", _bits))[0]
+                    try:
+                        _single = struct.unpack("<I", struct.pack("<f", _value))[0]
+                    except OverflowError:
+                        _single = (_sign << 31) | 0x7F800000
+                _out |= _single << (32 * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
