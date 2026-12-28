@@ -28,7 +28,7 @@ def off(va):
 def objdump_lines(lo, hi):
     out = subprocess.run(
         ["objdump", "-d", "--start-address=" + hex(lo), "--stop-address=" + hex(hi), NODE],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     lines = []
     for line in out.splitlines():
         m = re.match(r"\s+([0-9a-f]+):\t([0-9a-f ]+)\t(\S.*)", line)
@@ -79,7 +79,7 @@ class TestWaitHelper(unittest.TestCase):
         self.assertEqual(self.data[off(0x63bf761):off(0x63bf761) + 6], bytes.fromhex("41c644246801"))
         # The GOT slot is zero-filled in the file (RELATIVE reloc applied
         # at load); check the relocation entry instead of file bytes.
-        rela = subprocess.run(["readelf", "-rW", NODE], capture_output=True, text=True).stdout
+        rela = subprocess.run(["readelf", "-rW", NODE], capture_output=True, text=True, check=True).stdout
         self.assertTrue(any("64df1e8" in ln and "R_X86_64_RELATIVE" in ln and "63bfa70" in ln
                             for ln in rela.splitlines()))
 
