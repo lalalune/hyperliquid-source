@@ -52,6 +52,8 @@ class FeeOwnerCorrections3Test(unittest.TestCase):
             self.assertEqual(window["component"], rec["owner"])
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fee-owner-corrections-3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'check.py', 'offline.log', 'records.json'])
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ")
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), want, name)
