@@ -12,7 +12,7 @@ SRC = HERE.parents[2] / "src/net-utils/src/rate_config/file.rs"
 def build(work, units, changed=False):
     out = work / ("control" if changed else "valid")
     out.mkdir()
-    reader, source = READER.read_text(), SRC.read_text()
+    reader, source = READER.read_text(encoding="utf-8"), SRC.read_text(encoding="utf-8")
     start = source.rindex("#[inline(never)]", 0, source.index("fn savep<"))
     end = source.index("#[inline(never)]", start + 1)
     writer = source[start:end]
@@ -31,7 +31,7 @@ pub fn load(path: &str) -> anyhow::Result<AlertConfig> {
 }
 """
     model += reader[reader.index("pub mod ext_a"):]
-    (out / "model.rs").write_text(model)
+    (out / "model.rs").write_text(model, encoding="utf-8")
     deps = work / "locked/release/deps"
     args = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
             f"-Ccodegen-units={units}", "-L", f"dependency={deps}", "--out-dir", str(out)]
