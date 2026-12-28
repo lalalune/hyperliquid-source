@@ -127,7 +127,7 @@ def main():
     for j in range(77):
         mutant=bytearray(target);mutant[j]^=1;assert mutant!=placed;rejected+=1
     # A source change to the final detection flag must fail the same full-CFG comparison.
-    bad=out/'bad.rs';bad.write_text((P/'helper.rs').read_text().replace('value.enabled = true','value.enabled = false'))
+    bad=out/'bad.rs';bad.write_text((P/'helper.rs').read_text(encoding="utf-8").replace('value.enabled = true','value.enabled = false'), encoding="utf-8")
     badobj=out/'bad.o';run(['rustc','--edition=2021','--crate-type=lib','--emit=obj','-C','opt-level=3',str(bad),'-o',str(badobj)])
     badraw,badrel=object_body(badobj,'consume')
     try: same=cfg(badraw,0,SOURCE,badrel)==canonical
@@ -136,13 +136,13 @@ def main():
     checks=out/'checks';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(P/'tests.rs'),'-o',str(checks)])
     print(run([str(checks)]).strip())
     report={'target_sha256':SHA,'bodies':bodies,'initializer':{'target_bytes':77,'source_bytes':77,'raw_equal':sum(a==b for a,b in zip(src,target)),'bound_relocations':rs,'equal_after_binding':77},'callback':{'target_bytes':212,'source_bytes':220,'byte_identity':False,'complete_cfg_equal':True,'blocks':len(canonical),'instances':[hex(x) for x in [0x15d2ed0,0x15d8450]],'source_relocations':cr},'negative_controls':{'single_bit_target_mutations':rejected,'compiled_flag_mutant_rejected':True},'two_build_object_sha256':outputs,'rustc':run(['rustc','-Vv']).strip(),'capstone':capstone.__version__,'helpers':{hex(k):hex(v) for k,v in EXPECTED_RELS.items()}}
-    (out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
-    (out/'cfg.json').write_text(json.dumps(canonical,indent=2)+'\n')
+    (out/'result.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+    (out/'cfg.json').write_text(json.dumps(canonical,indent=2)+'\n', encoding="utf-8")
     dumps=[]
     for a,n in [(0x15d31c7,77),(0x15d2ed0,212),(0x15d8450,212),(0x150b78e,22)]:
         dumps.append(f'ELF VA {a:#x}, file offset {im.offset(a):#x}')
         dumps.extend(f'{i.address:08x} {i.bytes.hex():24s} {i.mnemonic} {i.op_str}'.rstrip() for i in MD.disasm(read(a,n),a))
-    (out/'target-disassembly.txt').write_text('\n'.join(dumps)+'\n')
-    (out/'compiler-disassembly.txt').write_text(run(['objdump','-dr','-M','intel',str(out/'initialize-a.o'),str(out/'consume-a.o')]))
+    (out/'target-disassembly.txt').write_text('\n'.join(dumps)+'\n', encoding="utf-8")
+    (out/'compiler-disassembly.txt').write_text(run(['objdump','-dr','-M','intel',str(out/'initialize-a.o'),str(out/'consume-a.o')]), encoding="utf-8")
     print(json.dumps(report,indent=2));print('OUTPUT',out.relative_to(ROOT))
 if __name__=='__main__':main()
