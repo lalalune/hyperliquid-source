@@ -26,6 +26,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-tag-source'
@@ -356,10 +381,10 @@ def call_census(data, targets):
             if tgt in by_va:
                 own = owner(site)
                 role = next((r for r, rng in OWNERS.items() if rng[0] == own), None)
-                found[by_va[tgt]].append({'site': hex(site),
+                found[by_va[tgt]].append({'site': _hex_strict(site),
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
-                                          'owner_start': hex(own) if own else None})
+                                          'owner_start': _hex_strict(own) if own else None})
             idx = blob.find(opcode, idx + 1)
     return found
 
@@ -379,7 +404,7 @@ def rip_relative_refs(data, target):
         while idx != -1:
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == target:
-                found.append({'site': hex(site), 'kind': kind, 'encoding': opcode.hex()})
+                found.append({'site': _hex_strict(site), 'kind': kind, 'encoding': opcode.hex()})
             idx = blob.find(opcode, idx + 1)
     for rex in (b'\x48', b'\x4c'):
         for op in (b'\x8b', b'\x8d'):
@@ -390,7 +415,7 @@ def rip_relative_refs(data, target):
                     site = base + idx
                     if idx + 7 <= len(blob) and \
                             site + 7 + struct.unpack_from('<i', blob, idx + 3)[0] == target:
-                        found.append({'site': hex(site),
+                        found.append({'site': _hex_strict(site),
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
                     idx = blob.find(pat, idx + 1)
@@ -435,8 +460,8 @@ def analyze(data):
             raise ValueError(f'FDE extent mismatch for {role}')
         body = read(data, start, end - start)
         bodies[role] = body
-        owners[role] = {'role': role, 'start': hex(start), 'end': hex(end),
-                        'file_offset': hex(text_sec['offset'] + start - text_sec['address']),
+        owners[role] = {'role': role, 'start': _hex_strict(start), 'end': _hex_strict(end),
+                        'file_offset': _hex_strict(text_sec['offset'] + start - text_sec['address']),
                         'bytes': end - start, 'sha256': hashlib.sha256(body).hexdigest(),
                         'frames': {}}
     # Relied-upon links from the earlier chain packets, re-verified:
@@ -457,7 +482,7 @@ def analyze(data):
                                 'ga_a5_thunk': GA_A5_THUNK[0],
                                 'ga_a5_feeder': GA_A5_FEEDER[0],
                                 'grand_b_caller': GRAND_B_CALLER[0]})
-    expect_tc = [(hex(GA_CALL_SITES[r]), r) for r in
+    expect_tc = [(_hex_strict(GA_CALL_SITES[r]), r) for r in
                  ('ga_a1', 'ga_a2', 'ga_a3', 'ga_a4', 'ga_a5')]
     got_tc = [(s['site'], s['owner']) for s in census['top_caller']]
     if got_tc != expect_tc or any(s['kind'] != 'call' for s in census['top_caller']):
@@ -474,10 +499,10 @@ def analyze(data):
     if census['ga_a3'] != []:
         raise ValueError('ga_a3 unexpectedly has direct call or jump sites')
     if [(s['site'], s['kind'], s['owner']) for s in census['ga_a5']] != \
-            [(hex(THUNK_JUMP_SITE), 'jump', 'ga_a5_thunk')]:
+            [(_hex_strict(THUNK_JUMP_SITE), 'jump', 'ga_a5_thunk')]:
         raise ValueError('ga_a5 call census mismatch')
     if [(s['site'], s['kind'], s['owner']) for s in census['ga_a5_thunk']] != \
-            [(hex(FEEDER_CALL_SITE), 'call', 'ga_a5_feeder')]:
+            [(_hex_strict(FEEDER_CALL_SITE), 'call', 'ga_a5_feeder')]:
         raise ValueError('ga_a5_thunk call census mismatch')
     if [(s['site'], s['owner_start']) for s in census['ga_a5_feeder']] != \
             [('0x3ec1c0c', '0x3ec1b80')]:
@@ -498,7 +523,7 @@ def analyze(data):
     slot_sites = {}
     for role, sites in GB_CALL_SITES.items():
         for site in sites:
-            slot_sites[hex(site)] = role
+            slot_sites[_hex_strict(site)] = role
     got_sites = {r['site']: r for r in slot_refs}
     if set(got_sites) != set(slot_sites):
         raise ValueError('grand_b_caller slot site set mismatch')
@@ -515,8 +540,8 @@ def analyze(data):
         if len(occ[8]) != 1:
             raise ValueError(f'{role} raw occurrence census mismatch')
         fo = occ[8][0]
-        raw[role] = {'eight_byte_file_offsets': [hex(fo)],
-                     'eight_byte_vas': [hex(va_of_offset(data, fo))]}
+        raw[role] = {'eight_byte_file_offsets': [_hex_strict(fo)],
+                     'eight_byte_vas': [_hex_strict(va_of_offset(data, fo))]}
     for role in ('ga_a3', 'ga_a5'):
         occ = raw_occurrences(data, OWNERS[role][0])
         if occ[8] != []:
@@ -568,8 +593,8 @@ def analyze(data):
     return {'target_sha256': TARGET_SHA256,
             'owners': [owners[r] for r in OWNERS],
             'serializer_tag_rule': {'argument': 'third argument (edx)', 'compared_against': 3,
-                                    'byte_if_equal': hex(tag_byte(3)),
-                                    'byte_otherwise': hex(tag_byte(4))},
+                                    'byte_if_equal': _hex_strict(tag_byte(3)),
+                                    'byte_otherwise': _hex_strict(tag_byte(4))},
             'chain_links_reverified': {
                 'top_tag_load': 'the top FDE loads the tag byte at 0x371336c '
                                 'through the container field +0x10 pointer '
@@ -578,10 +603,10 @@ def analyze(data):
                                           'the byte at [arg2+0x11d] at '
                                           '0x38d9c77 (chain-top packet pin, '
                                           're-verified)',
-                'grand_b_caller_slot': {'slot': hex(GRAND_B_CALLER_SLOT),
+                'grand_b_caller_slot': {'slot': _hex_strict(GRAND_B_CALLER_SLOT),
                                         'type': RELA_RELATIVE,
                                         'type_name': 'R_X86_64_RELATIVE',
-                                        'addend': hex(GRAND_B_CALLER[0]),
+                                        'addend': _hex_strict(GRAND_B_CALLER[0]),
                                         'slot_section': '.got'}},
             'caller_census': {
                 'top_caller': census['top_caller'],
@@ -597,7 +622,7 @@ def analyze(data):
                     {'site': r['site'], 'kind': r['kind'], 'encoding': r['encoding'],
                      'owner': slot_sites[r['site']]} for r in slot_refs]},
             'grand_a_tag_provenance': {
-                'ga_a1': {'call_site': hex(GA_CALL_SITES['ga_a1']),
+                'ga_a1': {'call_site': _hex_strict(GA_CALL_SITES['ga_a1']),
                           'container': 'a frame copy of the three-qword '
                                        'sub-struct at the record (second '
                                        'argument) +0x28; its field 0, '
@@ -616,7 +641,7 @@ def analyze(data):
                                     'to the record +0x28/+0x30/+0x38 '
                                     'fields (encoding-scoped store '
                                     'census); the writer is above'},
-                'ga_a2': {'call_site': hex(GA_CALL_SITES['ga_a2']),
+                'ga_a2': {'call_site': _hex_strict(GA_CALL_SITES['ga_a2']),
                           'container': 'a frame copy assembled from the '
                                        'record (second argument) fields '
                                        '+0x60/+0x68/+0x70; the +0x60 '
@@ -630,7 +655,7 @@ def analyze(data):
                                     'to the record +0x60/+0x68/+0x70 '
                                     'fields (encoding-scoped store '
                                     'census); the writer is above'},
-                'ga_a3': {'call_site': hex(GA_CALL_SITES['ga_a3']),
+                'ga_a3': {'call_site': _hex_strict(GA_CALL_SITES['ga_a3']),
                           'container': 'a frame copy of the three-qword '
                                        'sub-struct at the record (first '
                                        'argument) +0x28; its field 0, '
@@ -653,7 +678,7 @@ def analyze(data):
                                     'to the record +0x28/+0x30/+0x38 '
                                     'fields (encoding-scoped store '
                                     'census); the writer is above'},
-                'ga_a4': {'call_site': hex(GA_CALL_SITES['ga_a4']),
+                'ga_a4': {'call_site': _hex_strict(GA_CALL_SITES['ga_a4']),
                           'container': 'a frame copy assembled from the '
                                        'record (second argument) fields '
                                        '+0x60/+0x68/+0x70; the +0x60 '
@@ -667,7 +692,7 @@ def analyze(data):
                                     'to the record +0x60/+0x68/+0x70 '
                                     'fields (encoding-scoped store '
                                     'census); the writer is above'},
-                'ga_a5': {'call_site': hex(GA_CALL_SITES['ga_a5']),
+                'ga_a5': {'call_site': _hex_strict(GA_CALL_SITES['ga_a5']),
                           'container': 'assembled on the frame: field 0 '
                                        'is the address of the frame copy '
                                        'of the third argument field 2 '
@@ -710,7 +735,7 @@ def analyze(data):
                                     'whose writer is above the '
                                     'feeder'}},
             'grand_b_tag_provenance': {
-                'gb_b1': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b1']],
+                'gb_b1': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b1']],
                           'record': 'built on the frame at +0x60 once '
                                     'per loop iteration (fields +0x00=1, '
                                     '+0x10=0xc2, byte +0x18=2, +0x100 '
@@ -723,7 +748,7 @@ def analyze(data):
                                         'and the byte is reloaded '
                                         'through it at every loop head '
                                         '(0x294afb5)'},
-                'gb_b2': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b2']],
+                'gb_b2': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b2']],
                           'record': 'built on the frame at +0xd0 per '
                                     'call site (field +0x10 is 0x97 at '
                                     'site 1, blob-copied at site 2, '
@@ -738,7 +763,7 @@ def analyze(data):
                                         'dword at object +0xa0, itself '
                                         'stored from a staged frame '
                                         'value in the same entry arm'},
-                'gb_b3': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b3']],
+                'gb_b3': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b3']],
                           'record': 'built on the frame at +0x60 per '
                                     'call site (field +0x10 is 0x97 at '
                                     'site 1)',
@@ -754,7 +779,7 @@ def analyze(data):
                                         'written by a 0x98-byte copy '
                                         'into the object in the same '
                                         'entry arm'},
-                'gb_b4': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b4']],
+                'gb_b4': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b4']],
                           'record': 'built on the frame at +0x50 per '
                                     'call site (field +0x00=1; the '
                                     '+0x10 blob is copied from a frame '
@@ -766,7 +791,7 @@ def analyze(data):
                                         'each call block (0x2e09b01, '
                                         '0x2e09f87; count-pinned exactly '
                                         'two loads and two tag stores)'},
-                'gb_b5': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b5']],
+                'gb_b5': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b5']],
                           'record': 'built on the frame at +0x8 '
                                     '(field +0x10 is the constant 0xc4)',
                           'tag_source': 'the wrapper own second '
@@ -779,7 +804,7 @@ def analyze(data):
                                           'occurs exactly once in the '
                                           'file, as a stored qword (see '
                                           'boundary)'},
-                'gb_b6': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b6']],
+                'gb_b6': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b6']],
                           'record': 'built on the frame at +0x8 '
                                     '(field +0x10 is the constant 0xc3)',
                           'tag_source': 'the wrapper own second '
@@ -792,7 +817,7 @@ def analyze(data):
                                           'occurs exactly once in the '
                                           'file, as a stored qword (see '
                                           'boundary)'},
-                'gb_b7': {'call_sites': [hex(s) for s in GB_CALL_SITES['gb_b7']],
+                'gb_b7': {'call_sites': [_hex_strict(s) for s in GB_CALL_SITES['gb_b7']],
                           'record': 'built on the frame at +0x8 '
                                     '(field +0x10 is the constant 0xa8)',
                           'tag_source': 'the wrapper own second '
@@ -923,7 +948,7 @@ def generate(binary, output):
     def record(line):
         off, size = int(line.split()[0], 16), int(line.split()[1], 16)
         raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
-        return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
+        return {'va': _hex_strict(eh['address'] + off), 'bytes_hex': raw.hex()}
 
     exports = {}
     for owner in result['owners']:
@@ -978,7 +1003,7 @@ def generate(binary, output):
                                             read(data, wstart, wend - wstart)))
         else:
             starts = set(decode_export(exports[role], start, end, body))
-        missing = {hex(v) for v in pin_vas[role] if v not in starts}
+        missing = {_hex_strict(v) for v in pin_vas[role] if v not in starts}
         if missing:
             raise ValueError(f'pinned addresses are not instruction starts in {role}: {missing}')
     output = Path(output)
