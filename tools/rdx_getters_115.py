@@ -68,8 +68,15 @@ def _exact_out(out):
     return out
 
 
+def _pinned_mask(name, expected):
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("mask constant is not the pinned width")
+    return expected
+
+
 def _to_signed32(value):
-    value = _exact(value) & MASK32
+    value = _exact(value) & _pinned_mask("MASK32", (1 << 32) - 1)
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -82,7 +89,7 @@ def leaf550(obj):
     _exact_dict(obj, "obj", {"slot68"})
     return _exact(_exact_dict(obj["slot68"], "slot68",
                               {"field_e0"})["field_e0"],
-                  "field_e0") & MASK64
+                  "field_e0") & _pinned_mask("MASK64", (1 << 64) - 1)
 
 
 def leaf560(obj, refresh):
@@ -93,6 +100,11 @@ def leaf560(obj, refresh):
     for the empty list or the first node's payload otherwise.
     """
     _exact_dict(obj, "obj", {"head_first"})
+    # Snapshot the pinned qword mask before refresh runs: a
+    # refresh rebinding MASK64 otherwise decided the empty-list
+    # return (MASK64=0 returned 0, not signed -1) and the
+    # payload width after it returned.
+    mask64 = _pinned_mask("MASK64", (1 << 64) - 1)
     # The pre-refresh head is validated (existence and shape)
     # before refresh runs, so a malformed record cannot run
     # the callee and only then refuse.
@@ -108,10 +120,10 @@ def leaf560(obj, refresh):
     # the result, not the stale pre-refresh reference.
     first = obj["head_first"]
     if first is None:
-        return MASK64
+        return mask64
     _exact_dict(first, "head_first", {"payload"})
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
-    return _exact(first["payload"], "payload") & MASK64
+    return _exact(first["payload"], "payload") & mask64
 
 
 def leaf610_raw(value32):
@@ -147,7 +159,8 @@ def getter_e(outer, out, obj):
     count = _to_signed32(obj["count"])
     # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
     # ptr is only read on the positive arm.
-    out[0] = (_exact(obj["ptr"], "ptr") & MASK64) if count > 0 else 0
+    out[0] = (_exact(obj["ptr"], "ptr") &
+              _pinned_mask("MASK64", (1 << 64) - 1)) if count > 0 else 0
     return 1
 
 
