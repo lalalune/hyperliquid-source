@@ -93,7 +93,7 @@ def run(cmd,**kw):
         p.check_returncode()
     return p
 def build(folder,source):
-    (folder/'entry.rs').write_text(source);(folder/'driver.rs').write_text((HERE/'driver.rs').read_text())
+    (folder/'entry.rs').write_text(source, encoding="utf-8");(folder/'driver.rs').write_text((HERE/'driver.rs').read_text(encoding="utf-8"), encoding="utf-8")
     flags=['rustc','--edition=2024','-O','-C','codegen-units=1','--remap-path-prefix',str(folder)+'=entry-packet']
     run(flags+['--crate-type=lib','--emit=obj',str(folder/'entry.rs'),'-o',str(folder/'entry.o')])
     run(flags+[str(folder/'driver.rs'),'-o',str(folder/'driver')])
@@ -104,7 +104,7 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     version=run(['rustc','--version']).stdout.strip();assert version.startswith('rustc 1.95.0 ')
     cases=fixtures();input_data='\n'.join(c[0] for c in cases)+'\n';expected='\n'.join(c[1] for c in cases)+'\n'
-    source=(HERE/'entry.rs').read_text();(ROOT/'work').mkdir(exist_ok=True)
+    source=(HERE/'entry.rs').read_text(encoding="utf-8");(ROOT/'work').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='entry33-',dir=ROOT/'work') as temp:
         temp=Path(temp);first=temp/'first';second=temp/'different';first.mkdir();second.mkdir()
         obj,exe=build(first,source);obj2,exe2=build(second,source)
@@ -168,9 +168,9 @@ def main():
          'input_sha256':digest(input_data.encode()),'output_sha256':digest(result.encode()),'negative_controls':controls}
         text=json.dumps(report,indent=2,sort_keys=True)+'\n'
         if '--record' in sys.argv:
-            (HERE/'results.json').write_text(text);(HERE/'disassembly.txt').write_text(raw)
+            (HERE/'results.json').write_text(text, encoding="utf-8");(HERE/'disassembly.txt').write_text(raw, encoding="utf-8")
         else:
-            assert (HERE/'results.json').read_text()==text
-            assert (HERE/'disassembly.txt').read_text()==raw
+            assert (HERE/'results.json').read_text(encoding="utf-8")==text
+            assert (HERE/'disassembly.txt').read_text(encoding="utf-8")==raw
         print(f'PASS: {len(cases)} Rust cases; {len(controls)} rejected controls; all {static["target_instructions"]}/{static["source_instructions"]} target/source instructions accounted for; two fresh builds equal')
 if __name__=='__main__':main()
