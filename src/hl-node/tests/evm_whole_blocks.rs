@@ -205,6 +205,7 @@ impl Chain {
         let mut engine = NodeEngine::open_or_restore(ChainName::Mainnet, &dir).unwrap();
         let _ = fs::remove_dir_all(&dir);
         engine.install_evm_system_contracts();
+        engine.set_l1_to_evm(Some(Default::default()));
         Self {
             name: name.to_string(),
             engine,
@@ -243,6 +244,7 @@ impl Chain {
             .unwrap();
         (self.system.native, self.system.erc20) = (Vec::new(), Vec::new());
         self.failed.extend(output.system.failed);
+        assert!(self.engine.l1_to_evm().unwrap().failed.iter().eq(&self.failed), "EE queue at block {number}");
         let block = self.engine.evm_block_at(number).unwrap();
         let mut out = vec![format!(
             "block {} {} {} {} {} {} {}",

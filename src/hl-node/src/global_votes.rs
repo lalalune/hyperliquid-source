@@ -2,7 +2,7 @@
 //! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
 //! same for the IP of a node, `l`, the markets of the main DEX at their open
 //! interest cap (`0x28cf7b7`), the bridge choices `ccc`, `fff`, `BB(L)` and
-//! `BB(o)`, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`. Every other
+//! `BB(o)`, `EE` for failed ERC-20 transfers, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`. Every other
 //! choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
@@ -31,6 +31,7 @@ use exchange::hard_policy::{HardPolicy, hard_policy};
 use global_constants::ChainName;
 use node115_staking::SnapshotStore;
 
+use crate::l1_to_evm::L1ToEvm;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::{put, take};
 
@@ -47,6 +48,8 @@ pub(crate) enum Choice {
     StopWithdrawals(bool),
     /// `BB(o)`: `withdraw3` goes on while it is stopped.
     IgnoreStop(bool),
+    /// EE discards the oldest failure on true and retries it without data on false.
+    ResolveTransfer(bool),
     /// `Z`: a validator is disabled or enabled again.
     DisableValidator(Address, bool),
     /// `aa`: the same for the IP of a node.
@@ -62,6 +65,7 @@ impl Choice {
     pub fn decode(action: &[u8]) -> Option<Self> {
         Some(match GlobalVote::decode(action)? {
             GlobalVote::G(height) => Self::Freeze(height),
+            GlobalVote::EE(discard) => Self::ResolveTransfer(discard),
             GlobalVote::l(assets) => Self::MarketsAtCap(assets.into_iter().collect()),
             GlobalVote::ccc(vote) => Self::DepositWait(vote.t.to_owned()),
             GlobalVote::fff(VoteFff::B) => Self::Reserve(StateR::B),
@@ -81,6 +85,7 @@ impl Choice {
     fn as_vote(&self) -> GlobalVote<'_> {
         match self {
             Self::Freeze(height) => GlobalVote::G(*height),
+            Self::ResolveTransfer(discard) => GlobalVote::EE(*discard),
             Self::MarketsAtCap(assets) => GlobalVote::l(assets.iter().copied().collect()),
             Self::DepositWait(t) => GlobalVote::ccc(VoteBbb { t }),
             Self::Reserve(StateR::B) => GlobalVote::fff(VoteFff::B),
@@ -179,6 +184,7 @@ impl Freeze {
         disabled: &mut DisabledNodes,
         validators: &L1Validators,
         bridge: &mut Bridge2State,
+        transfers: Option<&mut L1ToEvm>,
         chain: ChainName,
         height: u64,
         signer: Address,
@@ -198,6 +204,12 @@ impl Freeze {
             Choice::MarketsAtCap(ref assets) => return set_at_cap(assets).map(|()| None),
             Choice::HardPolicy { n, ref q, ref i } => {
                 return hard_policy(&UpperXx { n, q, i }).map(Some).map_err(|error| error.status());
+            }
+            Choice::ResolveTransfer(discard) => {
+                if let Some(state) = transfers {
+                    state.resolve_failed_transfer(discard);
+                }
+                Ok(())
             }
             Choice::Freeze(freeze) => schedule_freeze(&mut self.height, height, freeze),
             Choice::DisableValidator(validator, on) => Ok(membership(&mut disabled.validators, validator, on)),
@@ -250,7 +262,7 @@ mod tests {
         assert_eq!(Choice::decode(&action).as_ref(), Some(&choice));
         let mut bridge = Bridge2State::new(CHAIN, [0; 20]);
         let policy =
-            state.0.vote(&mut state.1, &validators(), &mut bridge, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"));
+            state.0.vote(&mut state.1, &validators(), &mut bridge, None, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"));
         policy.map(|policy| assert_eq!(policy, None))
     }
 
