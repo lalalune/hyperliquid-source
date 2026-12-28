@@ -93,16 +93,16 @@ def windows(image, stored):
 
 
 def register(image, stored):
-    shard = json.loads(base.SHARD.read_text())
+    shard = json.loads(base.SHARD.read_text(encoding="utf-8"))
     shard["windows"] = [w for w in shard["windows"] if not w["source"]["path"].startswith(REL + "/")]
     added, taken = windows(image, stored), others()
     require(not any(a < w["end"] and w["start"] < b for w in added for a, b in taken), "overlap")
     shard["windows"] += added
-    base.SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
-    index = json.loads(INDEX.read_text())
+    base.SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    index = json.loads(INDEX.read_text(encoding="utf-8"))
     for path in (BODIES, RECORDS):
         index["evidence_sha256"][path] = base.digest((ROOT / path).read_bytes())
-    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     return len(added), sum(w["end"] - w["start"] for w in added)
 
 
@@ -117,7 +117,7 @@ def main():
         builds = build_all(args.build)
         kept, origin, dropped = select(image, builds, others() if args.write else [])
         if not args.write:  # compare the stored functions only: the registry grows
-            starts = set(r["start"] for r in json.loads(document.read_text())["records"])
+            starts = set(r["start"] for r in json.loads(document.read_text(encoding="utf-8"))["records"])
             kept = dict((s, f) for s, f in kept.items() if s in starts)
         found, data = base.records(image, kept, b"")
         packed = base.pack(found)
@@ -126,12 +126,12 @@ def main():
         text = json.dumps(packed, separators=(",", ":")) + "\n"
         if args.write:
             print("not stored:", json.dumps(dropped))
-            document.write_text(text)
+            document.write_text(text, encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            require(document.read_text() == text and bodies.read_bytes() == data, "build differs from stored result")
+            require(document.read_text(encoding="utf-8") == text and bodies.read_bytes() == data, "build differs from stored result")
             print("build reproduces comparison.json and bodies.bin")
-    stored = base.unpack(json.loads(document.read_text()))
+    stored = base.unpack(json.loads(document.read_text(encoding="utf-8")))
     print(json.dumps(base.measure(image, stored, bodies.read_bytes())))
     if args.write:
         print("registered functions, bytes:", *register(image, stored))
