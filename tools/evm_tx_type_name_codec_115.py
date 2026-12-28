@@ -526,6 +526,8 @@ class Machine:
             elif op == 'movd':
                 self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pcmpeqb misaligned m128 source at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
                 for k in range(16):
@@ -533,6 +535,8 @@ class Machine:
                         r |= 0xff << (8 * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pand misaligned m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
             elif op == 'pmulhuw':
                 if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
