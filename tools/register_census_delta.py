@@ -171,7 +171,7 @@ def register(packet):
     # digests for one file; validate the merged map too.
     _evidence({**registry.get("evidence_sha256", {}), **delta_evidence},
               "merged evidence pins")
-    _data_rows(registry, "byte registry index", prefix)
+    data_rows = _data_rows(registry, "byte registry index", prefix)
     kept = [w for w in _rows(inline, "byte registry index")
             if not replaced(w)]
     # Prefix rows may have been moved into shards by shard_byte_windows.py;
@@ -195,7 +195,8 @@ def register(packet):
             # The reader expands only the index's shard list; rows in a
             # nested list would be invisible to replacement and overlap.
             _fail("byte registry shard %s lists nested shards" % shard)
-        _data_rows(doc, "byte registry shard %s" % shard, prefix)
+        data_rows.extend(
+            _data_rows(doc, "byte registry shard %s" % shard, prefix))
         rows = [w for w in _rows(rows, "byte registry shard %s" % shard)
                 if not replaced(w)]
         shard_docs.append((shard_path, doc, rows))
@@ -210,8 +211,26 @@ def register(packet):
             _fail("duplicate window id %s" % row["id"])
         seen_ids.add(row["id"])
 
-    spans = sorted((w["start"], w["end"], w["id"]) for w in kept + shard_rows
-                   if w["target"] == "node115")
+    # Data windows occupy the same node115 address space the
+    # overlap sweep (byte_window_overlaps) judges: a delta code
+    # window overlapping a registered data window was registered
+    # as-is, so the registry the writer produced failed its own
+    # overlap check. Judge data extents (address/size, as the
+    # sweep reads them) alongside the code spans; a malformed
+    # node115 data row cannot prove non-overlap, so it refuses.
+    data_spans = []
+    for row in data_rows:
+        if not isinstance(row, dict) or row.get("target") != "node115":
+            continue
+        address, size = row.get("address"), row.get("size")
+        if type(row.get("id")) is not str or not row["id"] \
+                or type(address) is not int or type(size) is not int \
+                or address < 0 or size <= 0 \
+                or "start" in row or "end" in row:
+            _fail("data window record is malformed: %r" % (row,))
+        data_spans.append((address, address + size, row["id"]))
+    spans = sorted([(w["start"], w["end"], w["id"]) for w in kept + shard_rows
+                    if w["target"] == "node115"] + data_spans)
     starts = [s for s, _, _ in spans]
     # Widest end among spans starting at or before each point: comparing
     # only the immediate neighbours misses a delta window inside a wide
