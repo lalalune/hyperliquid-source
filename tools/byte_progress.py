@@ -5,6 +5,26 @@ import re
 from pathlib import Path
 
 from elf_index import sections
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 def require(ok, message):
@@ -461,7 +481,7 @@ def load_coverage(root, registry_path, components):
         source = evidence(item['source']['path'])
         require(item['source'].get('encoding') in ('binary', 'hex'), 'Unknown excerpt encoding')
         if item['source'].get('encoding') == 'hex':
-            source = bytes.fromhex(source.decode('ascii'))
+            source = _fromhex_strict(source.decode('ascii'))
         begin = item['source'].get('offset', 0)
         require(type(begin) is int and begin >= 0, 'Invalid source excerpt offset')
         require(mode != 'extent-mismatch' or 'length' in item['source'],
@@ -531,7 +551,7 @@ def load_coverage(root, registry_path, components):
         source = evidence(item['source']['path'])
         require(item['source'].get('encoding') in ('binary', 'hex'), 'Unknown excerpt encoding')
         if item['source'].get('encoding') == 'hex':
-            source = bytes.fromhex(source.decode('ascii'))
+            source = _fromhex_strict(source.decode('ascii'))
         begin = item['source'].get('offset', 0)
         length = item['source'].get('length', size)
         require(type(begin) is int and begin >= 0 and type(length) is int and length == size
