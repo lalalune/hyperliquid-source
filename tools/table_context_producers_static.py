@@ -20,6 +20,17 @@ are computed over the same normalized disassembly the exports carry.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import json
@@ -108,7 +119,7 @@ def _census(data, secs, fdes, starts, targets, rows_of):
     text = next(s for s in secs if s["name"] == ".text")
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
-    raw = {t: [] for t in targets}
+    raw = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb"\xe8", blob):
         i = m.start()
         va = va0 + i
@@ -383,7 +394,7 @@ def analyze(data=None):
         "level0_sites": level0,
         "level1_census": level1,
         "intra_family_edges": intra,
-        "frontier_forms": {f"{b:#x}": f for b, (f, _e) in FRONTIER.items()},
+        "frontier_forms": strict_dict_comp(((f"{b:#x}"), (f)) for b, (f, _e) in (FRONTIER.items())),
         "level2_census": level2,
         "pq_funnel": pq,
         "ctx_pointer_stores_0x450": store_records,
