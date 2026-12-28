@@ -241,7 +241,7 @@ def main():
         try:
             scan(json.load(open(rp)))
         except Exception:
-            continue
+            raise
     overlaps = []
     for _, s, e in WINDOWS:
         for r in ranges:
