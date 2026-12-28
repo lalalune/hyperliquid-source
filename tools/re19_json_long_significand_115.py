@@ -137,6 +137,8 @@ def after_dot(data, cursor, coefficient, scale, positive, env):
     # buffer; a cursor at the end names no dot and crashed raw on
     # the byte after it.
     _exact_state(data, cursor, coefficient, scale, positive, allow_end=False)
+    if data[cursor:cursor + 1] != b".":
+        raise ValueError("after_dot cursor must name the decimal point")
     cursor += 1
     if cursor == len(data):
         return ParseError(5, cursor)
