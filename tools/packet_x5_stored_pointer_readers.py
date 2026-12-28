@@ -598,6 +598,14 @@ def analyze(data):
                                 sorted(all_targets), md)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynsym_hits = 0
+    # Refuse a section whose size is not an exact multiple
+    # of the 24-byte entry size: `size // 24` silently
+    # truncates, dropping a trailing partial entry from
+    # the scan. Exact multiples are unchanged.
+    if dynsym['size'] % 24:
+        raise ValueError(
+            "ELF section size %d is not an exact multiple "
+            "of 24-byte entries" % dynsym['size'])
     for i in range(dynsym['size'] // 24):
         val = struct.unpack_from('<Q', data,
                                  dynsym['offset'] + i * 24 + 8)[0]
