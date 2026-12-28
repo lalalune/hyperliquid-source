@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-003: a static three-byte fixture certificate, never captured-code execution."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -92,7 +103,7 @@ def transfer_certificate(prefix):
 
 def analyze(data):
     _, fs, _ = fde_extents(data)
-    frames = {(f['start'], f['end']): f for f in fs}
+    frames = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     relsec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     rels = {}
     for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']]):
@@ -137,7 +148,7 @@ def analyze(data):
                        'bytes': len(body), 'body_sha256': hashlib.sha256(body).hexdigest(),
                        'diagnostic_slot': hex(slot), 'diagnostic_string_va': hex(string_va),
                        'diagnostic_leas': diagnostic_leas, 'frames': raw_frames,
-                       'numeric_gates': [{k:v for k,v in g.items() if k != 'accepted_u8'} | {'accepted_u8_count':len(g['accepted_u8']), 'accepted_u8_range':[0,255]} for g in gates], 'transfers_relative_to_start': {hex(a):hex(b) for a,b in edges.items()}})
+                       'numeric_gates': [{k:v for k,v in g.items() if k != 'accepted_u8'} | {'accepted_u8_count':len(g['accepted_u8']), 'accepted_u8_range':[0,255]} for g in gates], 'transfers_relative_to_start': strict_dict_comp(((hex(a)), (hex(b))) for a,b in (edges.items()))})
     return {'target_sha256': SHA, 'owners': owners, 'prefix_sha256': PREFIX_SHA,
             'input_form': 'non-null cursor p; end p+3; finite item counter <= u64::MAX-3; valid nonaliasing buffers',
             'number_of_three_u8_value_combinations': 256**3,
