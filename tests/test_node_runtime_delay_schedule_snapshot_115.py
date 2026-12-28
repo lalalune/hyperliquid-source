@@ -21,6 +21,8 @@ class DelayScheduleSnapshot(unittest.TestCase):
         cls.records = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-delay-schedule-snapshot/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'experiments.py', 'model-delay-schedule.bin', 'model/Cargo.lock', 'model/Cargo.toml', 'model/base/Cargo.toml', 'model/base/src/lib.rs', 'model/logs/Cargo.toml', 'model/logs/src/lib.rs', 'model/node/Cargo.toml', 'model/node/src/connections.rs', 'model/node/src/main.rs', 'model/node/src/profiled_mutex.rs', 'model/sampler/Cargo.toml', 'model/sampler/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip('*')).read_bytes()
