@@ -376,6 +376,80 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] == 0xFD and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x26:
+        # AVX512DQ VGETMANTPD, the masked EVEX.128
+        # form (EVEX.128.66.0F3A.W1 26 /r ib, pp=66,
+        # m-mmmm=0F3A; P1 exactly 0xFD fixes W=1 and
+        # EVEX.vvvv=1111 reserved, P2 & 0x78 == 0x08
+        # fixes L'L=00, EVEX.b=0, EVEX.V'=1, with
+        # aaa=k1-k7 writemask and z zeroing): the
+        # destination is the ModRM reg field and the
+        # source the r/m field, an xmm register or
+        # mem128 (disp8 scaled by 16), followed by
+        # the imm8 mantissa control; cc packs imm8 |
+        # aaa << 8 | z << 11. Registers above xmm15
+        # (EVEX.R/R' or B/X extension) are rejected,
+        # as only xmm0-15 are modelled; k registers
+        # are added as self.k where absent. The
+        # unmasked form (aaa=0), EVEX.256/512,
+        # broadcast/SAE and xmm16-31 forms execute
+        # natively as separate variants; pp other
+        # than 66, m-mmmm other than 0F3A, W=0,
+        # EVEX.vvvv other than 1111, EVEX.V' = 0,
+        # L'L=11, z without a mask, another opcode,
+        # and a legacy prefix or REX before the EVEX
+        # prefix are native #UD.
+        aaa = window[pos + 2] & 7
+        zeroing = window[pos + 2] >> 7
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vgetmantpd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vgetmantpd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vgetmantpd_masked", ("x", dest), operand, 16, cc=imm8 | aaa << 8 | zeroing << 11)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -782,6 +856,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1445,6 +1520,80 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetmantpd_masked":
+            # AVX512DQ VGETMANTPD masked EVEX.128
+            # (EVEX.128.66.0F3A.W1 26 /r ib, aaa=k1-k7,
+            # z merging/zeroing): extract the mantissa
+            # of each packed double-precision lane;
+            # row.cc packs imm8 | aaa << 8 | z << 11,
+            # imm8[7:4] ignored. imm8[1:0] selects
+            # the interval for the normalised mantissa
+            # m in [1, 2): 0 -> [1, 2); 1 -> m if the
+            # unbiased exponent k is even, m/2 if k is
+            # odd ([0.5, 2)); 2 -> [0.5, 1), m/2;
+            # 3 -> m if m < 1.5 else m/2 ([0.75, 1.5)).
+            # Denormal fraction bits shift up to
+            # normalise. imm8[3:2] sign control:
+            # 0 sign = src sign, 1 sign = 0, 2/3 a
+            # negative nonzero src (incl. -inf) gives
+            # QNaN 0xFFF8000000000000, while -0 gives
+            # -1.0 in mode 2 and +1.0 in mode 3. Zero
+            # and infinity give 1.0 with that sign
+            # rule; NaN is quieted with sign/payload
+            # kept in every sign mode. Writemask per
+            # element: lane i uses mask bit i; set
+            # writes the mantissa lane, clear z=0
+            # (merging) keeps old dest lane, clear
+            # z=1 (zeroing) zeroes it (native old
+            # [111, 222], src [3.0, -6.0], imm8=0:
+            # merging k=1 gave [1.5, 222], k=2 gave
+            # [111, -1.5]; zeroing k=1 gave [1.5, 0],
+            # k=2 gave [0, -1.5]). NaN quieting and
+            # the sign-mode QNaN are suppressed in
+            # masked-off lanes. Source and old dest
+            # are read before dest write (aliasing).
+            src = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            imm = row.cc & 0xFF
+            mask = self.k[(row.cc >> 8) & 7]
+            result = 0
+            for lane in range(2):
+                bits = (src >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                sign = bits >> 63
+                exp = (bits >> 52) & 0x7FF
+                frac = bits & 0x000FFFFFFFFFFFFF
+                sign_mode = (imm >> 2) & 3
+                if exp == 0x7FF and frac:
+                    lane_bits = bits | 0x0008000000000000
+                elif sign and sign_mode >= 2 and (exp or frac):
+                    lane_bits = 0xFFF8000000000000
+                elif exp == 0x7FF or (exp == 0 and frac == 0):
+                    lane_sign = sign if sign_mode in (0, 2) else 0
+                    lane_bits = (lane_sign << 63) | 0x3FF0000000000000
+                else:
+                    if exp:
+                        norm_frac = frac
+                        k_exp = exp - 1023
+                    else:
+                        length = frac.bit_length()
+                        norm_frac = (frac << (53 - length)) & 0x000FFFFFFFFFFFFF
+                        k_exp = length - 1075
+                    norm = imm & 3
+                    if norm == 0:
+                        result_exp = 0x3FF
+                    elif norm == 2:
+                        result_exp = 0x3FE
+                    elif norm == 1:
+                        result_exp = 0x3FF if k_exp % 2 == 0 else 0x3FE
+                    else:
+                        result_exp = 0x3FE if norm_frac >= 0x0008000000000000 else 0x3FF
+                    lane_sign = 0 if sign_mode == 1 else sign
+                    lane_bits = (lane_sign << 63) | (result_exp << 52) | norm_frac
+                if not mask >> lane & 1:
+                    lane_bits = 0 if row.cc >> 11 else (
+                        old >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
