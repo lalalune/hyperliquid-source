@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reproduce selected node-115 DB-root and open-path observations from ELF bytes."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -382,9 +393,9 @@ class Image:
         self.functions = {}
         if frames:
             _, table = unwind_index(data)
-            indexed = {r['start']: r for r in table if r['start'] in {x[1] for x in FUNCTIONS}}
+            indexed = strict_dict_comp(((r['start']), (r)) for r in (table) if (r['start'] in {x[1] for x in FUNCTIONS}))
             _, fdes = eh_frame_records(data, self.sections)
-            selected = {f['start']: f for f in fdes if f['start'] in indexed}
+            selected = strict_dict_comp(((f['start']), (f)) for f in (fdes) if (f['start'] in indexed))
             need(len(indexed) == len(FUNCTIONS) == len(selected), 'missing selected FDE')
             for label, start, end, body_hash in FUNCTIONS:
                 frame = selected[start]
