@@ -189,7 +189,18 @@ def context(im):
     return {hex(k): v for k,v in SITES.items()}
 
 
+EXPECTED_CARGO_TOML_EXACT = ['[workspace]', '', '[package]', 'name = "rate-probe"', 'version = "0.1.0"', 'edition = "2024"', 'license = "MIT"', 'publish = false', '', '[lib]', 'path = "lib.rs"', '', '[dependencies]', 'rustc-hash = "=2.1.0"', 'parking_lot = "=0.12.3"', 'tikv-jemallocator = "=0.6.0"', '', '[profile.release]', 'overflow-checks = true', 'lto = "thin"']
+
+def cargo_toml_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CARGO_TOML_EXACT else 'Cargo.toml'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if cargo_toml_exact_mismatch(open(_exact_dir / 'Cargo.toml').read().splitlines()):
+        raise AssertionError('Cargo.toml exact mismatch')
     sites = context(im)
     objs = inputs(directory)
     chosen = select(im, objs[0])
