@@ -416,6 +416,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x3A and window[pos + 1] == 0x21):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("insertps", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1248,6 +1254,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "insertps":
+            src = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 4))
+            lane = (src >> (32 * (row.target >> 6 & 3))) & MASK[4] \
+                if row.b[0] == "x" else src
+            result = self.xmm[row.a[1]]
+            shift = 32 * (row.target >> 4 & 3)
+            result = (result & ~(MASK[4] << shift)) | lane << shift
+            for index in range(4):
+                if row.target >> index & 1:
+                    result &= ~(MASK[4] << (32 * index))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
