@@ -781,7 +781,7 @@ def check_historical(data94, data115, secs115):
 
 def tsv_bytes(header, rows):
     stream = io.StringIO(newline='')
-    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return stream.getvalue().encode('utf-8')
