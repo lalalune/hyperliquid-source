@@ -40,6 +40,37 @@ import json
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1711,7 +1742,7 @@ def bh_generate(out):
     (out / "blockhash-decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = bh_controls(image, cases)
     (out / "blockhash-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(_join_tsv_strict("\t", (str(x) for x in r)) + "\n" for r in ctl))
     (out / "blockhash-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
@@ -2508,7 +2539,7 @@ def cr_generate(out):
         res = "panic:" + want["panic"][0] if want["panic"] else f"{want['ret']:#04x}"
         child = struct.unpack_from("<Q", want["box"][0x68])[0] if want["box"] else None
         W = want["I"]
-        lines.append("\t".join([
+        lines.append(_join_tsv_strict("\t", [
             c["id"], f"{CR_BODIES[c['op']]:#x}", f"{I['static']:#x}", f"{I['spec']:#x}", f"{H['spec']:#x}", str(n),
             sw(n - 1), sw(n - 2), sw(n - 3), sw(n - 4) if c["op"] == CR_CREATE2 else "-", f"{I['gas']:#x}",
             f"{I['memwords']:#x}", f"{I['base']:#x}", f"{H['cfg_on']:#x}", f"{H['cfg_max']:#x}", f"{H['ovr_on']:#x}",
@@ -2574,7 +2605,7 @@ def cr_generate(out):
                   "default_initcode_limits": ["0xc000", "0x10000"], "old_action_none_tag": f"{CR_OLD_NONE:#x}"},
     }
     (out / "create-frame-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
-    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
+    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + [_join_tsv_strict("\t", r) for r in ctl]
     (out / "create-frame-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
