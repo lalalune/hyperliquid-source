@@ -39,9 +39,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact_qword(value, name):
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > MASK64:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
-    return value & MASK64
+    return value
 
 
 _MISSING = object()
