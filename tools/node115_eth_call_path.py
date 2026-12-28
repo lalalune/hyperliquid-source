@@ -785,7 +785,7 @@ def json_bytes(value):
 
 def tsv_bytes(rows, columns):
     buf = io.StringIO(newline='')
-    writer = csv.DictWriter(buf, columns, delimiter='\t', lineterminator='\n', extrasaction='raise')
+    writer = csv.DictWriter(buf, columns, delimiter='\t', lineterminator='\n', extrasaction='raise', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(rows)
     return buf.getvalue().encode('ascii')
