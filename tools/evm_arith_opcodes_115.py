@@ -305,7 +305,7 @@ def exp_cost(exponent, per_byte):
 
 
 def apply_op(op, st, spec, mut=frozenset()):
-    if type(op) is not int or type(st) is not list or type(spec) is not int or type(mut) is not frozenset:
+    if type(op) is not int or type(st) is not list or type(spec) is not int or type(mut) is not frozenset or not mut <= frozenset(MODEL_MUTANTS):
         raise ValueError('apply_op requires exact int op/spec, list stack and frozenset mut')
     if not 0 <= spec <= 0xff or not 1 <= len(st) <= 3 or any(type(w) is not int or not 0 <= w <= M256 for w in st):
         raise ValueError('apply_op requires exact byte spec and u256 stack words')
@@ -397,6 +397,8 @@ def apply_op(op, st, spec, mut=frozenset()):
 
 def model(c, mut=frozenset()):
     """Expected (result code, new stack length, replaced stack words {index: word}, gas)."""
+    if type(mut) is not frozenset or not mut <= frozenset(MODEL_MUTANTS):
+        raise ValueError('model requires a frozenset of known mutants')
     op, spec, n, st, gas = c["op"], c["spec"], c["n"], c["stack"], c["gas"]
     if (type(op) is not int or not 0 <= op <= 0xff or type(spec) is not int or not 0 <= spec <= 0xff
             or type(n) is not int or type(st) is not list or len(st) != n
