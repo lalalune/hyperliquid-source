@@ -235,6 +235,31 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -1163,7 +1188,7 @@ def run_case(inputs):
     if group == "containers":
         src = _source_with_overrides(inputs["overrides"])
         result = copy_db_options(src)
-        heap_hex = {hex(k): v.hex() for k, v in
+        heap_hex = {_hex_strict(k): v.hex() for k, v in
                     sorted(result["heap"].items())}
         return {
             "image_sha256": result["image_sha256"],
@@ -1190,7 +1215,7 @@ def run_case(inputs):
                     "destroyed": err.destroyed}
         return {"error": None, "destroyed": None}
     if group == "bindings":
-        if inputs["caller_site"] not in {hex(site)
+        if inputs["caller_site"] not in {_hex_strict(site)
                                           for site, _f, _n in CALLERS}:
             raise ValueError('caller_site is not a validated caller')
         # Ledger spelling: empty host_id_hex names the default host.
