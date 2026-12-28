@@ -21,6 +21,17 @@ This tool:
    free-iff-owned rule and that wrong reconstructions and corrupted images are
    rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -86,7 +97,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -787,7 +798,7 @@ def generate(out_dir):
     insn_rows = ['copy\tva\tbytes\top\texecuted_cases']
     copy_rows = ['copy\tstart\tfde_end\tbytes\tform\tinstructions\tshape_sha256\tvariants_slice\tunknown_variant_callee\tlsda']
     _, fdes = eh_frame_records(data)
-    fde_by_start = {f['start']: f for f in fdes}
+    fde_by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
     for copy in COPIES:
         label, start, form, variants_va, err_callee = copy
         end = fde_end(data, start)
@@ -802,7 +813,7 @@ def generate(out_dir):
             raise Fault('duplicate wire names')
         insns = coverage_sweep(img, start, end)
         bias, count, table, rows, default_target = length_switch(img, insns)
-        cache = {i.va: i for i in insns}
+        cache = strict_dict_comp(((i.va), (i)) for i in (insns))
         lsda = fde_by_start[start]['lsda']
         sites = img.call_sites(lsda, start)
         m = Machine(img, copy, end, cache, sites)
