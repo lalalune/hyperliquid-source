@@ -104,7 +104,8 @@ def parse_eh_frame(data):
         if nm(name) == ".eh_frame":
             eh = (addr, offset, size)
             break
-    assert eh is not None
+    if not (eh is not None):
+        raise AssertionError
     eh_addr, eh_off, eh_size = eh
 
     def uleb(p):
