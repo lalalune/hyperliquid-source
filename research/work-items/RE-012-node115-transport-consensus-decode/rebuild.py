@@ -171,16 +171,16 @@ def replay(directory=None, write=False):
     if directory:
         objects = capture(base, directory)
     else:
-        objects = split(bytes.fromhex(paths[0].read_text()), json.loads(paths[2].read_text()))
+        objects = split(bytes.fromhex(paths[0].read_text(encoding="utf-8")), json.loads(paths[2].read_text(encoding="utf-8")))
     placed, rows = build(base.image(), base, objects)
     sources = b"".join(source for source, _ in objects)
     if write:
         base.require(directory is not None, "writing requires a rebuild")
-        paths[0].write_text(sources.hex() + "\n")
-        paths[1].write_text(placed.hex() + "\n")
-        paths[2].write_text(json.dumps(rows, indent=1) + "\n")
-    base.require(rows == json.loads(paths[2].read_text()) and placed == bytes.fromhex(paths[1].read_text())
-                 and sources == bytes.fromhex(paths[0].read_text()), "replay drift")
+        paths[0].write_text(sources.hex() + "\n", encoding="utf-8")
+        paths[1].write_text(placed.hex() + "\n", encoding="utf-8")
+        paths[2].write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    base.require(rows == json.loads(paths[2].read_text(encoding="utf-8")) and placed == bytes.fromhex(paths[1].read_text(encoding="utf-8"))
+                 and sources == bytes.fromhex(paths[0].read_text(encoding="utf-8")), "replay drift")
     base.require(rows["wrapper"]["comparison"]["raw_equal"], "placed code")
     base.require(rows["result_drop"]["comparison"]["relocation_qualified"], "result destructor")
     return rows
