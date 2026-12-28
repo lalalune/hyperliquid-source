@@ -83,9 +83,9 @@ def _u64(value):
     # (e.g. mask a target/key to 0), which no native qword can do.
     if type(value) is not int:
         raise BisectLeafError("value is not an integer: %r" % (value,))
-    # Key ([[record]]) and target are qwords compared unsigned:
-    # read them at 64-bit width, as the byte span already is.
-    return value & MASK64
+    if not 0 <= value <= MASK64:
+        raise BisectLeafError("value is outside the unsigned 64-bit range")
+    return value
 
 
 def _s64(value):
