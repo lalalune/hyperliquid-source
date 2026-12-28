@@ -210,7 +210,18 @@ def rebuild(packet, image, spec, source):
     return bodies, json.dumps(doc, indent=1) + "\n"
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 research/work-items/RE-001-node115-seqmap-debug/verify.py', 'rebuilt twice with identical bodies: 3 distinct functions', 'packet: RE-001-node115-seqmap-debug', 'functions: 5', 'bytes: 684', 'relocation_fields: 35', 'compared_bytes: 544', 'fields_reaching_a_function: 30', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 5', 'rebuilt_callee_differs: 15', 'rejected_byte_flips: 544', 'rejected_shifts: 5', 'PASS', '$ python3 research/work-items/RE-001-node115-seqmap-debug/verify.py --static', 'packet: RE-001-node115-seqmap-debug', 'functions: 5', 'bytes: 684', 'relocation_fields: 35', 'compared_bytes: 544', 'fields_reaching_a_function: 30', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 5', 'rebuilt_callee_differs: 15', 'rejected_byte_flips: 544', 'rejected_shifts: 5', 'PASS', '$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(packet, source="probe.rs"):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     image = Image()
     spec = json.loads((packet / "spec.json").read_text())
     if "--static" not in sys.argv:
