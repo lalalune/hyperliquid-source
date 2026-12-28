@@ -177,15 +177,15 @@ if __name__ == "__main__":
     write = sys.argv[1:2] == ["--write"]
     source = HERE / "compiler.json"
     if write:
-        source.write_text(json.dumps(extract(Path(sys.argv[2])), indent=2, sort_keys=True)+"\n")
+        source.write_text(json.dumps(extract(Path(sys.argv[2])), indent=2, sort_keys=True)+"\n", encoding="utf-8")
     src = json.loads(source.read_bytes())
     if sys.argv[1:2] == ["--built"]:
         require(extract(Path(sys.argv[2])) == src, "compiler replay")
     code, report = replay(src)
     records = json.dumps(report, indent=2, sort_keys=True)+"\n"
     if write:
-        (HERE / "comparison.json").write_text(records)
+        (HERE / "comparison.json").write_text(records, encoding="utf-8")
         (HERE / "placed.bin").write_bytes(code)
     require((HERE / "placed.bin").read_bytes() == code and
-            (HERE / "comparison.json").read_text() == records, "packet drift")
+            (HERE / "comparison.json").read_text(encoding="utf-8") == records, "packet drift")
     print("node #115 connector, 51 instruction checks, 6 callback/helper FDEs, 46 newly placed bytes")
