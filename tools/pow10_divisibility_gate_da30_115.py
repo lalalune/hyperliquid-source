@@ -159,6 +159,16 @@ def pow10_divisibility_gate(out, value, index, context):
     index = _u64(index, "index")
     if type(context) is not GateContext:
         raise TypeError("context must be a GateContext")
+    # Stride/offset/tags are the routine's pinned encoding: a
+    # rebound value read the class byte at the wrong offset or
+    # wrote a tag word the routine never writes.
+    for _name, _expected in (("RECORD_STRIDE", 0x158),
+                             ("CLASS_BYTE_OFFSET", 0x48),
+                             ("TAG_DIVISIBLE", 0x1A2),
+                             ("TAG_NOT_DIVISIBLE", 0x6A)):
+        if type(globals().get(_name)) is not int or \
+                globals().get(_name) != _expected:
+            raise ValueError("%s constant is not pinned" % _name)
     # Re-read each context field at native width on the arm that
     # reads it: __init__ validated the fields once, but mutation
     # after construction could alias a bool/wide count, element
