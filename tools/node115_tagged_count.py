@@ -43,7 +43,7 @@ def verify(data=None):
         matching = [f for f in fdes if (f['start'], f['end']) == (row['start'], row['end'])]
         if matching != [row['fde']]:
             raise ValueError('Exact FDE changed')
-        seg = [s for s in segments if s['flags'] & 4 and s['address'] <= row['start'] and row['end'] <= s['address'] + s['size']]
+        seg = [s for s in segments if s['flags'] & 4 and s['type'] != 8 and s['address'] <= row['start'] and row['end'] <= s['address'] + s['size']]
         if len(seg) != 1:
             raise ValueError('Ambiguous code mapping')
         offset = seg[0]['offset'] + row['start'] - seg[0]['address']
