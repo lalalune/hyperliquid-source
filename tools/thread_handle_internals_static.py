@@ -80,6 +80,17 @@ word PR #3204 pinned; its boundary is closed.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import struct
@@ -439,7 +450,7 @@ class Elf:
             if e < 0:
                 raise ValueError('unterminated section name in .shstrtab')
             return d[o:e].decode()
-        secs = {secname(shdr(i)): shdr(i) for i in range(shnum)}
+        secs = strict_dict_comp(((secname(shdr(i))), (shdr(i))) for i in (range(shnum)))
         dsym = secs['.dynsym']
         if dsym['link'] >= shnum:
             raise ValueError(f"invalid .dynsym sh_link {dsym['link']}")
