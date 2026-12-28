@@ -2257,6 +2257,9 @@ def direct_callers(image, targets):
         target = start_text + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
         if target in wanted:
             owner = bisect.bisect_right(image.starts, start_text + at) - 1
+            if owner < 0:
+                raise ValueError(
+                    "bisect_right owner index is negative: site is before the first FDE start")
             rows.append(("%#x" % (start_text + at), "call" if text[at] == 0xE8 else "jmp", "%#x" % target, "%#x" % image.starts[owner]))
     return sorted(rows)
 
@@ -2272,6 +2275,9 @@ def slot_callers(image):
         slot = start_text + at + 6 + struct.unpack_from("<i", text, at + 2)[0]
         if slot in (SLOT_LOOP, SLOT_CALLEE):
             owner = bisect.bisect_right(image.starts, start_text + at) - 1
+            if owner < 0:
+                raise ValueError(
+                    "bisect_right owner index is negative: site is before the first FDE start")
             rows.append(("%#x" % (start_text + at), hexbits(slot), "%#x" % image.starts[owner]))
     return sorted(rows)
 
