@@ -53,6 +53,8 @@ class FeesOwnerInventoryTest(unittest.TestCase):
             self.inv.check_witness(self.img, {"0x180df90": {"loads": "0x64768d8", "text": "l1/src/spot_meta.rs"}})
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fees-owner-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'inventory.py', 'leads.txt', 'offline.log', 'other-owners.json', 'records.json', 'seeds.json'])
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ")
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), want, name)
