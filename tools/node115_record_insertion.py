@@ -12,6 +12,27 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 from gas_auction_price import decode as context_decode
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -274,9 +295,9 @@ def insertion_model(records, start_index):
     result = list(records)
     for i in range(start_index, n):
         saved = result[i]
-        key = int.from_bytes(saved[:8], 'little')
+        key = _int_from_bytes_strict(saved[:8], 'little', _expected_width=(8))
         j = i
-        while j and int.from_bytes(result[j - 1][:8], 'little') > key:
+        while j and _int_from_bytes_strict(result[j - 1][:8], 'little', _expected_width=(8)) > key:
             result[j] = result[j - 1]
             j -= 1
         result[j] = saved
