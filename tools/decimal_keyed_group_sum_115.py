@@ -85,8 +85,8 @@ def parse_decimal_u64(text):
         digit = byte - 0x30
         if digit < 0 or digit > 9:
             break
-        if value > OVERFLOW_THRESHOLD or (
-            value == OVERFLOW_THRESHOLD and digit > 5
+        if value > 0x1999999999999999 or (
+            value == 0x1999999999999999 and digit > 5
         ):
             return False, None, text[consumed:]
         value = value * 10 + digit
@@ -155,7 +155,7 @@ def keyed_group_sum(key_text, count, groups):
                 # The +0x10 value is read only for a matching
                 # element, so refuse a malformed one only there;
                 # a non-matching element's value stays unread.
-                total = (total + _exact_int(value, "value")) & U64_MAX
+                total = (total + _exact_int(value, "value")) & 0xFFFFFFFFFFFFFFFF
     return True, total
 
 
