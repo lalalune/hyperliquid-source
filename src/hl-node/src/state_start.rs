@@ -80,8 +80,10 @@ pub fn uses() -> impl Iterator<Item = (&'static str, &'static str, Use)> {
     let exchange = |(index, field): (usize, &'static str)| {
         let what = match index {
             1 | 2 | 3 | 15 | 16 | 17 | 19 | 21 | 33 | 34 | 35 => Use::Advanced,
-            // Of `c_staking`, the broadcasters and the signers.
-            6 | 10 | 13 | 38 => Use::Read,
+            // c_staking reads the broadcasters and validator signers.
+            // Only stakes.current_round and jailed_signers.current_round advance.
+            10 => Use::Advanced,
+            6 | 13 | 38 => Use::Read,
             _ => Use::Kept,
         };
         ("exchange", field, what)
@@ -531,6 +533,11 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
             }
             ctx.time = timestamp(out.replay.time_ms)?;
             ctx.time.nanos += started.current_ns;
+            // 0x54838f1..0x5483903 stores the block round at +0x30,
+            // +0xe08 and +0xf28 before testing any begin-block guard.
+            // A file written before the first block keeps its input rounds.
+            state.c_staking.stakes.current_round = round;
+            state.c_staking.jailed_signers.current_round = round;
         }
     }
     (ctx.height, ctx.round) = (height, round);

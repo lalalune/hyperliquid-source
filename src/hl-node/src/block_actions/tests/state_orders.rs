@@ -135,11 +135,9 @@ impl Node {
         let ctx = &state.locus.ctx;
         let (height, round) = (ctx.height + self.blocks, ctx.round + self.blocks);
         state_start::update(&mut state, &self.ledgers, height, round).unwrap();
-        // The begin step of #115 also stores the round in two epoch trackers. hl-node does
-        // not advance the epochs of the file, and keeps `c_staking` as it was.
         if self.blocks > 0 {
-            state.c_staking.stakes.current_round = round;
-            state.c_staking.jailed_signers.current_round = round;
+            assert_eq!(state.c_staking.stakes.current_round, round);
+            assert_eq!(state.c_staking.jailed_signers.current_round, round);
         }
         state
     }
