@@ -156,6 +156,8 @@ def ticker_line(name, count):
     strlen/_M_append."""
     # 0x60708a3..0x60708c3 passes const char* to __snprintf_chk("%s ..."),
     # stopping at the first NUL byte.
+    if type(name) is not str or any(c in name for c in "\n\r\x00"):
+        raise ValueError("ticker name must be exact text without line breaks or NUL")
     line = TICKER_FORMAT % (_c_string(name), _exact(count, "count"))
     raw = line.encode("utf-8")
     if len(raw) <= SNPRINTF_MAX:
