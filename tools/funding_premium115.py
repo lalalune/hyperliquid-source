@@ -378,6 +378,17 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and repne and not opsize and not rep
+            and window[pos] in (0x78, 0x79) and window[pos + 1] >> 6 == 3):
+        vex_op = window[pos]
+        pos += 1
+        reg, rm = modrm(vector=True)
+        if vex_op == 0x78:
+            length = immediate(1) & 0xFF
+            index = immediate(1) & 0xFF
+            return finish("insertq", ("x", reg), rm, w=16,
+                          target=length | index << 8)
+        return finish("insertq", ("x", reg), rm, w=16, target=-1)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1203,6 +1214,19 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "insertq":
+            source = self.xmm[row.b[1]]
+            if row.target >= 0:
+                length = row.target & 255
+                index = (row.target >> 8) & 255
+            else:
+                length = (source >> 64) & 255
+                index = (source >> 72) & 255
+            if length == 0:
+                length = 64
+            dest = self.xmm[row.a[1]] & 18446744073709551615
+            mask = ((1 << length) - 1) << index if index < 64 else 0
+            self.xmm[row.a[1]] = (dest & ~mask) | ((source << index) & mask)
         else:
             self.step_vector(row, op)
         return row.next
