@@ -2258,10 +2258,14 @@ def damage_jobs(image):
         start, code = body_code(image, entry)
         site = slot_sites(start, code, LOOKUP_SLOT)[0]
         mark = code.find(bytes.fromhex("be2b000000"))
+        count_cell = code.find(bytes.fromhex("4983be"))
+        head_cell = code.find(bytes.fromhex("4d8bbe"))
+        if mark < 0 or count_cell < 0 or head_cell < 0:
+            raise EvidenceError("damage-job anchor pattern missing in body of %#x" % entry)
         for delta, what in ((site - 7 + 1, "lea displacement byte"), (site - 8, "lea register byte"), (mark - 26 + 3, "message pointer"),
                             (mark - 19 + 4, "vtable pointer"), (mark - 12 + 5, "location pointer"), (mark + 1, "message length"),
-                            (code.find(bytes.fromhex("4983be")) + 3, "count cell displacement"),
-                            (code.find(bytes.fromhex("4d8bbe")) + 3, "head cell displacement")):
+                            (count_cell + 3, "count cell displacement"),
+                            (head_cell + 3, "head cell displacement")):
             jobs.append((name, entry, delta, what))
     return jobs
 
