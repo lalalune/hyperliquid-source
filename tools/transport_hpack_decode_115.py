@@ -2900,10 +2900,12 @@ class BuildRig(HdrRig):
         for slot, target in ((0x64DF480, F_MALLOC), (0x64DFCA8, F_UTF8), (0x64E24C8, F_METHOD), (0x64DF498, F_ALLOC_FAIL),
                              (0x64DF4C0, 0x1680CAB)):
             m.memory.statics[slot] = target
-            assert relative[slot] == target or slot in (0x64DF4C0,) or relative[slot] == target
+            if not (relative[slot] == target or slot in (0x64DF4C0,) or relative[slot] == target):
+                raise AssertionError
         m.memory.statics[0x64DF508] = FAKE_MEMCPY
         for slot, value in GOT_STATIC.items():
-            assert relative[slot] == value
+            if not (relative[slot] == value):
+                raise AssertionError
             m.memory.statics[slot] = value
         m.slots.update({F_MALLOC: self.malloc, F_UTF8: self.utf8, F_METHOD: self.method, F_ALLOC_FAIL: self.panic,
                         0x1680CAB: self.panic, FAKE_MEMCPY: self.memcpy})
@@ -3143,7 +3145,8 @@ class NameRig(BuildRig):
         m.real = frozenset(set(m.real) | {F_BUILD_NEW, F_PARSE_STR, F_PARSE_PROTO, F_STATUS})
         m.calls.pop(F_BUILD_NEW, None)
         relative = image.relative()
-        assert relative[0x64E24D0] == F_NAME_PARSE
+        if not (relative[0x64E24D0] == F_NAME_PARSE):
+            raise AssertionError
         m.memory.statics[0x64E24D0] = F_NAME_PARSE
         m.slots[F_NAME_PARSE] = self.name_parse
         m.slots[FAKE_NAME_DROP] = self.name_drop
@@ -3312,7 +3315,8 @@ class DropRig(HdrRig):
         m = self.m
         m.real = frozenset(set(m.real) | {F_DROP_HDR, F_DROP_METHOD})
         m.calls.pop(F_DROP_HDR, None)
-        assert image.relative()[0x64DF4A0] == F_FREE
+        if not (image.relative()[0x64DF4A0] == F_FREE):
+            raise AssertionError
         m.memory.statics[0x64DF4A0] = F_FREE
         m.slots[F_FREE] = self.free
 
