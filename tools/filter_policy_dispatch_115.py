@@ -431,7 +431,15 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
+    seen = set()
     while not _is_null_qword(reg):
+        # The parent chain ends at the global registry: a
+        # cycle spelled by mutation (a registry parenting
+        # itself, or a -> b -> a) walked the same libraries
+        # forever on a miss instead of refusing.
+        if id(reg) in seen:
+            raise ValueError("registry parent chain cycles")
+        seen.add(id(reg))
         for lib in reversed(reg.libraries):
             candidates = lib.map_get(type_name)
             if not candidates:
