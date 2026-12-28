@@ -350,6 +350,9 @@ class SharedPtrSlot:
         if _is_null_pointer(_field(self, "control", "slot")):
             return False
         self.control = None
+        # Clear the object half too: leaving it set made the slot
+        # read as half-live, pointing at the released holder.
+        self.object = None
         return True
 
 
