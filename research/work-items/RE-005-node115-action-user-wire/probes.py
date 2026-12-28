@@ -54,8 +54,8 @@ def main():
     expected = capture(oracle)
     path = HERE / "forms.tsv"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(expected)
-    require(path.read_text() == expected, "wire or digest difference")
+        path.write_text(expected, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == expected, "wire or digest difference")
     print("PASS 400 serializations, 200 wrapper outputs", hashlib.sha256(expected.encode()).hexdigest())
 
 
