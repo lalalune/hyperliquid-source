@@ -19,6 +19,17 @@ tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -148,7 +159,7 @@ def lea_census(data, fdes, targets):
         raise ValueError('lea census requires exact bytes data, list fdes '
                          'and distinct exact u64 targets')
     base, code = text(data)
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for m in LEA.finditer(code):
         i = m.start()
         if i + 7 > len(code):
@@ -225,12 +236,11 @@ def bind(data, fdes):
         if read_va(data, va, len(expect)) != expect:
             raise ValueError(f'string at {va:#x} changed')
     rel = relative_relocations(data)
-    lists = {va: name_list(data, rel, va, 4) for va in NAME_LISTS}
+    lists = strict_dict_comp(((va), (name_list(data, rel, va, 4))) for va in (NAME_LISTS))
     if lists != NAME_LISTS:
         raise ValueError('name lists changed')
 
-    callers = {w: [(hex(c), hex(frame(fdes, c))) for c in direct_calls(data, w)]
-               for w in (JSON_WRITER, PACK_WRITER)}
+    callers = strict_dict_comp(((w), ([(hex(c), hex(frame(fdes, c))) for c in direct_calls(data, w)])) for w in ((JSON_WRITER, PACK_WRITER)))
     if callers != {JSON_WRITER: [('0x448afdc', hex(JSON_ITEM))], PACK_WRITER: [('0x448ab8f', hex(PACK_ITEM))]}:
         raise ValueError('writer call census changed')
     refs = lea_census(data, fdes, tuple(KEY_STRINGS.values()))
@@ -247,7 +257,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'field': 'p.p value field l (+0x0, from #6224)',
-        'callers': {hex(w): [{'call': c, 'function': f} for c, f in v] for w, v in callers.items()},
+        'callers': strict_dict_comp(((hex(w)), ([{'call': c, 'function': f} for c, f in v])) for w, v in (callers.items())),
         'layout': {
             '+0x0': 'u32 tag (cmp dword [rdi], 1)',
             '+0x4': 'u32 (both variants)',
@@ -265,7 +275,7 @@ def bind(data, fdes):
             'tag_1': '"I" {"l": u32 +0x4 via %s, "u": +0x8 via %s}' % (hex(U32_PACK), hex(I64_PACK)),
             'other_tag': '"C" u32 +0x4 via %s' % hex(U32_PACK),
         },
-        'name_lists': {hex(va): list(v) for va, v in lists.items()},
+        'name_lists': strict_dict_comp(((hex(va)), (list(v))) for va, v in (lists.items())),
         'reference_census': census,
         'default_skip': 'tag 0 and payload 0x14 (#6224) = {"C": 20}',
         'gates_changed': False,
