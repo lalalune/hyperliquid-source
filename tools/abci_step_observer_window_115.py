@@ -24,6 +24,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -351,9 +376,9 @@ def range_tests():
     a1, b1 = 0xffdf3b645a1cac08, 0xffbe76c8b4395810
     a2, b2 = 0xffff574000000000, 0xfffeae7ffffeae81
     return {
-        'test_1': {'add': hex(a1), 'jbe_bound': hex(b1),
+        'test_1': {'add': _hex_strict(a1), 'jbe_bound': _hex_strict(b1),
                    'kept_open_interval': [signed((b1 - a1 + 1) & mask) - 1, signed(-a1 & mask)]},
-        'test_2': {'add': hex(a2), 'jb_bound': hex(b2),
+        'test_2': {'add': _hex_strict(a2), 'jb_bound': _hex_strict(b2),
                    'kept_half_open_interval': [signed((b2 - a2) & mask), signed(-a2 & mask)]},
     }
 
@@ -400,10 +425,10 @@ def bind(data, fdes):
         fixed(data, eight[2], eight[3])
         base = 'rbp' if rdi_bytes == '4889ef' else 'r14'
         constant = eight[1].startswith('48b8')
-        setters.append({'rdi_from': base, 'rdi_va': hex(rdi_va), 'call_va': hex(call_va),
-                        'flag_store_va': hex(store_va), 'flag': 1,
-                        'field_0': {'va': hex(zero[0]), 'value': 1},
-                        'field_8': {'va': hex(eight[2]),
+        setters.append({'rdi_from': base, 'rdi_va': _hex_strict(rdi_va), 'call_va': _hex_strict(call_va),
+                        'flag_store_va': _hex_strict(store_va), 'flag': 1,
+                        'field_0': {'va': _hex_strict(zero[0]), 'value': 1},
+                        'field_8': {'va': _hex_strict(eight[2]),
                                     'value': 0.5 if constant else 'f64 from the caller stack'}})
     stores = byte_stores(data, 0x25c)
     expected = sorted([0x1548e0a] + [s[3] for s in FLAG_SETTERS] + list(OTHER_FLAG_STORES))
@@ -418,21 +443,21 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'observer_window': {
-            'fde': {'start_va': hex(OBSERVER), 'end_va': hex(OBSERVER_END)},
-            'window': {'start_va': hex(WINDOW_START), 'end_va': hex(WINDOW_END),
+            'fde': {'start_va': _hex_strict(OBSERVER), 'end_va': _hex_strict(OBSERVER_END)},
+            'window': {'start_va': _hex_strict(WINDOW_START), 'end_va': _hex_strict(WINDOW_END),
                        'bytes': len(window), 'sha256': hashlib.sha256(window).hexdigest()},
-            'no_start': 'dword [+0x228] == 0 jumps straight to the rollover at %s' % hex(ROLLOVER),
+            'no_start': 'dword [+0x228] == 0 jumps straight to the rollover at %s' % _hex_strict(ROLLOVER),
             'deadline': {
                 'length': 'f64 [+0x220] passed in xmm0 to slot %s -> %s; result (rax, edx) is '
                           'combined as rax * 1e9 + edx, saturating at i64::MAX, then split '
-                          'back into seconds and nanoseconds' % (hex(SECONDS_SLOT), hex(SECONDS)),
+                          'back into seconds and nanoseconds' % (_hex_strict(SECONDS_SLOT), _hex_strict(SECONDS)),
                 'time_add': 'slot %s -> %s with the start (seconds of day +0x22c, nanoseconds '
                             '+0x230) and the split length; it returns a time and carried seconds'
-                            % (hex(TIME_ADD_SLOT), hex(TIME_ADD)),
+                            % (_hex_strict(TIME_ADD_SLOT), _hex_strict(TIME_ADD)),
                 'range_tests': range_tests(),
                 'days_add': 'carried seconds / 86400 and the start date +0x228 to slot %s -> %s; '
-                            'a zero result fails' % (hex(DAYS_SLOT), hex(DAYS)),
-                'on_failure': {'va': hex(DEADLINE_MAX), 'tuple_va': hex(MAX_TUPLE),
+                            'a zero result fails' % (_hex_strict(DAYS_SLOT), _hex_strict(DAYS)),
+                'on_failure': {'va': _hex_strict(DEADLINE_MAX), 'tuple_va': _hex_strict(MAX_TUPLE),
                                'tuple': list(max_tuple)},
             },
             'compare': 'roll over only when (now date, seconds, nanoseconds) is strictly greater '
@@ -448,38 +473,38 @@ def bind(data, fdes):
                               'sum <= -1e-15 (negative)', 'mean is not finite'],
                 'value': 'numerator / f64(count as u64); numerator is 0.0 when -1e-15 < sum < 0, '
                          'otherwise the sum',
-                'epsilon': {'va': hex(EPSILON), 'value': epsilon},
-                'present_jump_va': hex(MEAN_PRESENT),
+                'epsilon': {'va': _hex_strict(EPSILON), 'value': epsilon},
+                'present_jump_va': _hex_strict(MEAN_PRESENT),
             },
         },
         'constructor': {
-            'fde': {'start_va': hex(CTOR), 'end_va': hex(CTOR_END)},
-            'window': {'start_va': hex(CTOR), 'end_va': hex(CTOR_WINDOW_END),
+            'fde': {'start_va': _hex_strict(CTOR), 'end_va': _hex_strict(CTOR_END)},
+            'window': {'start_va': _hex_strict(CTOR), 'end_va': _hex_strict(CTOR_WINDOW_END),
                        'bytes': len(cwindow), 'sha256': hashlib.sha256(cwindow).hexdigest()},
             'arguments': {'rdi': 'state (returned in rax)', 'esi': 'byte stored at +0x25d',
                           'rdx': 'name pointer', 'rcx': 'name length', 'xmm0': 'f64 (scaled, then +0x218)'},
             'initial': {
-                '+0x220': {'bits': hex(WINDOW_SECONDS_BITS), 'value': window_seconds},
+                '+0x220': {'bits': _hex_strict(WINDOW_SECONDS_BITS), 'value': window_seconds},
                 '+0x1f8': SAMPLE_LIMIT,
                 '+0x25c': 0,
                 '+0x238': FIELD_238,
                 '+0x228/+0x22c': 'clock tuple from slot %s -> %s (window start = construction time)'
-                                 % (hex(PROVIDER_SLOT), hex(PROVIDER)),
+                                 % (_hex_strict(PROVIDER_SLOT), _hex_strict(PROVIDER)),
                 'zeroed': ['+0x0', '+0x10', '+0x40', '+0x50..+0x5f', '+0x60', '+0x70..+0x97',
                            '+0x200..+0x217'],
                 'empty_buffers': {'+0x48': 8, '+0x68': 8},
                 'name': '+0x28 = length, +0x30 = copied buffer, +0x38 = length',
             },
-            'slot': {'va': hex(CTOR_SLOT), 'relative_relocations': [hex(v) for v in ctor_relative],
+            'slot': {'va': _hex_strict(CTOR_SLOT), 'relative_relocations': [_hex_strict(v) for v in ctor_relative],
                      'direct_calls': len(direct), 'slot_calls': len(ctor_calls),
-                     'slot_call_sites': [hex(v) for v, _ in ctor_calls]},
+                     'slot_call_sites': [_hex_strict(v) for v, _ in ctor_calls]},
         },
         'flag_25c': {
-            'byte_store_census': [hex(v) for v in stores],
+            'byte_store_census': [_hex_strict(v) for v in stores],
             'encodings': 'C6 /0 and 88 with mod=10 and disp32 0x25c, optional REX, in .text',
             'constructor_store': '0x1548e0a (value 0)',
             'set_to_1_after_constructor': setters,
-            'not_attributed': [hex(v) for v in OTHER_FLAG_STORES],
+            'not_attributed': [_hex_strict(v) for v in OTHER_FLAG_STORES],
         },
         'gates_changed': False,
     }
