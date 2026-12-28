@@ -49,6 +49,25 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 POLY = 0x82F63B78
 MASK32 = 0xFFFFFFFF
@@ -253,7 +272,7 @@ def extend(crc, data, data_addr=0x1000):
             i += 1
     # Main loop: 16 bytes per round (0x61c2250..0x61c22f9).
     while n - i > 15:
-        w0, w1, w2, w3 = struct.unpack_from("<4I", data, i)
+        w0, w1, w2, w3 = _unpack_from_strict("<4I", data, i)
         x = _slice4(state ^ w0) ^ w1
         x = _slice4(x) ^ w2
         x = _slice4(x) ^ w3
@@ -261,7 +280,7 @@ def extend(crc, data, data_addr=0x1000):
         i += 16
     # Middle loop: 8 bytes per round (0x61c2328..0x61c2385).
     while n - i > 7:
-        w0, w1 = struct.unpack_from("<2I", data, i)
+        w0, w1 = _unpack_from_strict("<2I", data, i)
         x = _slice4(state ^ w0) ^ w1
         state = _slice4(x)
         i += 8
