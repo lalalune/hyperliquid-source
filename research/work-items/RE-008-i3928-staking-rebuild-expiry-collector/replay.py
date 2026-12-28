@@ -72,7 +72,7 @@ def objects(data):
 def symbol(obs,name):
  hits=[x for o in obs if (x:=o.get(name)) is not None];assert len(hits)==1,(name,len(hits));return hits[0]
 def build(text,folder):
- folder.mkdir(parents=True,exist_ok=True);(folder/'probe.rs').write_text(text)
+ folder.mkdir(parents=True,exist_ok=True);(folder/'probe.rs').write_text(text, encoding="utf-8")
  subprocess.run(['rustc',*FLAGS,'probe.rs','-o','libp.a'],cwd=folder,check=True,capture_output=True)
  return objects((folder/'libp.a').read_bytes())
 def decode(body,start):
@@ -136,10 +136,10 @@ def compare(obs,node):
 
 def tests(text,folder,success):
  folder.mkdir(parents=True,exist_ok=True)
- (folder/'probe.rs').write_text(text+'\n'+(HERE/'checks.rs').read_text())
+ (folder/'probe.rs').write_text(text+'\n'+(HERE/'checks.rs').read_text(encoding="utf-8"), encoding="utf-8")
  subprocess.run(['rustc','--edition=2024','--test','-Copt-level=3','-Coverflow-checks=yes','-Ccodegen-units=2','probe.rs','-o','checks'],cwd=folder,check=True,capture_output=True)
  run=subprocess.run([str(folder/'checks'),'--nocapture'],capture_output=True,text=True)
- (folder/'test.log').write_text(run.stdout+run.stderr)
+ (folder/'test.log').write_text(run.stdout+run.stderr, encoding="utf-8")
  assert (run.returncode==0)==success,run.stdout+run.stderr
  return run.returncode
 
@@ -147,7 +147,7 @@ def main():
  os.environ['RUSTUP_TOOLCHAIN']='1.95.0';os.environ['CARGO_BUILD_JOBS']='2'
  OUT.mkdir(parents=True,exist_ok=True)
  version=subprocess.check_output(['rustc','--version'],text=True).strip();assert version.startswith('rustc 1.95.0 ')
- node=Image();text=(HERE/'probe.rs').read_text()
+ node=Image();text=(HERE/'probe.rs').read_text(encoding="utf-8")
  first=compare(build(text,OUT/'build-a'),node)
  assert first==compare(build(text,OUT/'build-b-longer'),node),'path/build drift'
  assert tests(text,OUT/'tests',True)==0
@@ -159,12 +159,12 @@ def main():
  first['controls']['compiled_source_mutations']=3
  first['flags']=FLAGS;first['tools']={'rustc':version,'capstone':capstone.__version__}
  first['input_hashes']={f:sha((HERE/f).read_bytes()) for f in ['probe.rs','checks.rs','inputs.json']}
- output=json.dumps(first,indent=2)+'\n';(OUT/'results.json').write_text(output)
+ output=json.dumps(first,indent=2)+'\n';(OUT/'results.json').write_text(output, encoding="utf-8")
  saved=HERE/'results.json'
- if saved.exists():assert saved.read_text()==output,'saved result drift'
+ if saved.exists():assert saved.read_text(encoding="utf-8")==output,'saved result drift'
  raw='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in decode(node.read(START,SIZE),START)[0])+'\n'
- (OUT/'original.tsv').write_text(raw)
- if (HERE/'original.tsv').exists():assert (HERE/'original.tsv').read_text()==raw
+ (OUT/'original.tsv').write_text(raw, encoding="utf-8")
+ if (HERE/'original.tsv').exists():assert (HERE/'original.tsv').read_text(encoding="utf-8")==raw
  print('PASS: 893-byte complete collector; 865/865 nonrelocation bytes; seven checked bindings.')
  print('PASS: two path-distinct builds, 28000 collector + 1722 partial-iterator cases, three compiled mutations.')
  print('PASS: 865 byte corruptions, 7 operand redirects, 7 wrong addends, 7 wrong symbols, truncated body.')
