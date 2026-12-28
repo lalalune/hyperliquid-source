@@ -22,18 +22,19 @@ class TestElf64ShnXindex(unittest.TestCase):
     def test_extended_e_shnum_zero_uses_sh0_size(self):
         img = _build_elf64(e_shnum=0, e_shstrndx=1, sh0_size=2, sh0_link=0)
         secs = m.sections(img)
-        self.assertIn(".shstrtab", secs)
-        self.assertEqual(secs[".shstrtab"][5], 11)
+        self.assertEqual(secs[".shstrtab"], (1, 3, 0, 0, 64, 11, 0, 0, 1, 0))
+        self.assertEqual(secs[""][5], 2)  # sh0 sh_size carries e_shnum
 
     def test_extended_e_shstrndx_shn_xindex_uses_sh0_link(self):
         img = _build_elf64(e_shnum=2, e_shstrndx=0xFFFF, sh0_size=0, sh0_link=1)
         secs = m.sections(img)
-        self.assertIn(".shstrtab", secs)
+        self.assertEqual(secs[".shstrtab"], (1, 3, 0, 0, 64, 11, 0, 0, 1, 0))
+        self.assertEqual(secs[""][6], 1)  # sh0 sh_link carries e_shstrndx
 
     def test_normal_elf64_headers_unchanged(self):
         img = _build_elf64(e_shnum=2, e_shstrndx=1)
         secs = m.sections(img)
-        self.assertIn(".shstrtab", secs)
+        self.assertEqual(secs[".shstrtab"], (1, 3, 0, 0, 64, 11, 0, 0, 1, 0))
 
 
 if __name__ == "__main__":
