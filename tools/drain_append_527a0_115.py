@@ -232,6 +232,12 @@ def _append_one(trace, dq, value):
         if f_node >= len(dq.slots) or dq.slots[f_node] is None \
                 or f_node + 1 >= len(dq.slots):
             raise ValueError("finish node has no chunk to fill")
+        if dq.slots[f_node + 1] is not None:
+            # The growth chunk goes in the map slot after the
+            # finish node: an occupied slot there held a live
+            # chunk that was silently dropped (no free traced)
+            # when the fresh chunk overwrote its pointer.
+            raise ValueError("growth slot after finish is occupied")
         chunk = _alloc_chunk(trace)
         dq.slots[f_node + 1] = chunk
         trace.append(("store", f_node, f_slot, value))
