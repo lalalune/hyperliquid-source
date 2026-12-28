@@ -488,6 +488,14 @@ def _dynsym_names(secs, data):
     dynstr = all_secs[sh_link]
     str_end = dynstr['offset'] + dynstr['size']
     names = []
+    # Refuse a section whose size is not an exact multiple
+    # of the 24-byte entry size: `size // 24` silently
+    # truncates, dropping a trailing partial entry from
+    # the scan. Exact multiples are unchanged.
+    if dynsym['size'] % 24:
+        raise ValueError(
+            "ELF section size %d is not an exact multiple "
+            "of 24-byte entries" % dynsym['size'])
     for index in range(dynsym['size'] // 24):
         st_name, _info, _other, _shndx, _value, _size = \
             struct.unpack_from('<IBBHQQ', data,
@@ -845,6 +853,10 @@ def analyze(data=None):
         # The addend field of the body's own .rela.dyn record is the
         # only legal qword occurrence of the body address.
         rela = secs['.rela.dyn']
+        if rela['size'] % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % rela['size'])
         index = (slot and [i for i in range(rela['size'] // 24)
                            if struct.unpack_from(
                                '<Q', data, rela['offset'] + i * 24)[0]
