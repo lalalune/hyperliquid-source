@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -426,7 +446,7 @@ def read_va(data, sec_rows, va, size, *, executable=False):
 
 def require_fixed(data, sec_rows, va, expected, *, executable=True):
     if type(expected) is str:
-        expected = bytes.fromhex(_exact_hex(expected))
+        expected = _fromhex_strict(_exact_hex(expected))
     elif type(expected) is bytes and expected:
         pass
     else:
@@ -629,7 +649,7 @@ def operand_rows(data, sec_rows):
         if offset < 0 or size <= 0 or offset + size > length:
             raise ValueError('bad operand specification')
         # Every operand must be covered by a pinned window.
-        if not any(start <= va and va + length <= start + len(bytes.fromhex(raw))
+        if not any(start <= va and va + length <= start + len(_fromhex_strict(raw))
                    for _, _, start, raw in WINDOW_SPECS):
             raise ValueError('operand has no fixed-byte window: ' + label)
         raw = read_va(data, sec_rows, va, length, executable=True)
@@ -643,7 +663,7 @@ def operand_rows(data, sec_rows):
 def reference_rows(data, sec_rows):
     rows = []
     for label, va, expected in REFERENCE_SPECS:
-        if not any(start <= va and va + 7 <= start + len(bytes.fromhex(raw))
+        if not any(start <= va and va + 7 <= start + len(_fromhex_strict(raw))
                    for _, _, start, raw in WINDOW_SPECS):
             raise ValueError('reference has no fixed-byte window: ' + label)
         raw = read_va(data, sec_rows, va, 7, executable=True)
@@ -828,7 +848,7 @@ def collect(data):
             continue
         start = int(va, 16)
         covered = [r for r in unwind if r[0] == role and int(r[3], 16) <= start and
-                   start + len(bytes.fromhex(raw)) <= int(r[4], 16)]
+                   start + len(_fromhex_strict(raw)) <= int(r[4], 16)]
         if len(covered) > 1:
             raise ValueError('ambiguous LSDA witness')
         if covered:
