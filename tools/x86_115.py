@@ -261,8 +261,9 @@ def decode(read, va):
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
         if (width if w is None else w) == 1 and not rex:
-            if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
-                raise EvidenceError("high byte register at %#x" % va)
+            # Without a REX prefix, byte registers 4-7 are AH/CH/DH/BH
+            # for every byte operation, not just MOV; get/put model
+            # them through the ("h", reg) operand form.
             if a and a[0] == "r" and 4 <= a[1] <= 7:
                 a = ("h", a[1] - 4)
             if b and b[0] == "r" and 4 <= b[1] <= 7:
@@ -530,7 +531,7 @@ def decode(read, va):
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
-                raise EvidenceError("high byte register at %#x" % va)
+                rm = ("h", rm[1] - 4)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
@@ -748,6 +749,8 @@ def decode(read, va):
             return finish("movnti", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                rm = ("h", rm[1] - 4)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
