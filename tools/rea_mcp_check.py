@@ -158,7 +158,7 @@ def validate_native_record(record, expected_sha256):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument('--require-ghidra', action='store_true')
     p.add_argument('--native-smoke', action='store_true')
     args = p.parse_args(argv)
