@@ -287,7 +287,8 @@ def encode_varint32(value):
     the emitted bytes are identical to this loop.  Returns the
     1..5 encoded bytes.
     """
-    value &= 0xFFFFFFFF
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFF:
+        raise ValueError("varint32 value must be an exact u32")
     out = bytearray()
     while value >= 0x80:
         out.append((value & 0x7F) | 0x80)
