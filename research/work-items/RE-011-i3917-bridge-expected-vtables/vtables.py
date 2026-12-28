@@ -118,7 +118,7 @@ def registered_elsewhere():
     for f in sorted((ROOT / 'research/data-windows').glob('*.json')):
         if f == SHARD:
             continue
-        d = json.loads(f.read_text())
+        d = json.loads(f.read_text(encoding="utf-8"))
         for w in d.get('data_windows', []) if isinstance(d, dict) else []:
             if isinstance(w, dict) and w.get('target') == 'node115':
                 out.append((w['address'], w['address'] + w['size'], w['id']))
@@ -202,12 +202,12 @@ def main():
     text = json.dumps(records, indent=1) + '\n'
     doc = json.dumps(shard(rows), indent=1) + '\n'
     if args.write:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
         (HERE / 'vtables.bin').write_bytes(blob)
-        SHARD.write_text(doc)
-    if (HERE / 'records.json').read_text() != text or (HERE / 'vtables.bin').read_bytes() != blob:
+        SHARD.write_text(doc, encoding="utf-8")
+    if (HERE / 'records.json').read_text(encoding="utf-8") != text or (HERE / 'vtables.bin').read_bytes() != blob:
         raise ValueError('records.json or vtables.bin differs from the recomputation')
-    if SHARD.read_text() != doc:
+    if SHARD.read_text(encoding="utf-8") != doc:
         raise ValueError('data-window shard differs from the recomputation')
     print('target', ownership.SHA)
     print('ours.elf', records['ours_elf_sha256'], 'rebuilt vtables', len(names))
