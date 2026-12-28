@@ -313,8 +313,8 @@ def names_at(offset, group=None):
     """Names whose map offset is `offset` (optionally in one group)."""
     _pinned_map()
     offset = _offset(offset)
-    if group is not None:
-        _name(group)
+    if group is not None and group not in ('A', 'B', 'C'):
+        raise ValueError('group must be one of A, B, C')
     return sorted(
         name
         for name, (off, _flags, grp) in MAP.items()
@@ -325,7 +325,8 @@ def names_at(offset, group=None):
 def group_entries(group):
     """Names in one group, in initializer (block) order."""
     _pinned_map()
-    _name(group)
+    if group not in ('A', 'B', 'C'):
+        raise ValueError('group must be one of A, B, C')
     return [name for name, (_off, _flags, grp) in MAP.items()
             if grp == group]
 
