@@ -13,6 +13,31 @@ from numeric_selector115_rust import NoExternalMemory
 import u32_varint_reader_static as native
 from fde_extents import eh_frame_records
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -136,7 +161,7 @@ def native_record(data):
         assert hashlib.sha256(body).hexdigest() == digest
         instructions = list(decoder.disasm(body, start))
         assert sum(i.size for i in instructions) == len(body)
-        owners[role] = dict(start=hex(start), end=hex(end), sha256=digest,
+        owners[role] = dict(start=_hex_strict(start), end=_hex_strict(end), sha256=digest,
                             capstone=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip()
                                       for i in instructions])
     relocs = native.relocations(data)
@@ -148,7 +173,7 @@ def native_record(data):
         for role, table in native.COPY_TABLES.items()
     }
     return dict(owners=owners, copies=copies, slow=native.slow_semantics(data),
-                selected_relocations={hex(slot): relocs[slot] for slot in (native.SLOW_SLOT, native.CTOR_SLOT)},
+                selected_relocations={_hex_strict(slot): relocs[slot] for slot in (native.SLOW_SLOT, native.CTOR_SLOT)},
                 constructor_boundary=native.CTOR_BODY.hex())
 
 
