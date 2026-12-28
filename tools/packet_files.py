@@ -7,6 +7,17 @@ and a later packet can replace a row by a better comparison of the same
 function and keep the old row as its `prior_candidate`. None of that is a
 defect of the older packet, so registry files are compared by content.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import json
 from pathlib import Path
 
@@ -184,10 +195,10 @@ def unchanged(file, data):
     live, expected = loads_evidence(live), json.loads(data)
     if name == INDEX:
         return live == expected
-    rows = {row['id']: row for row in live['windows']}
+    rows = strict_dict_comp(((row['id']), (row)) for row in (live['windows']))
     if len(rows) != len(live['windows']) or live['schema_version'] != expected['schema_version']:
         return False
     if any(row['id'] not in rows for row in expected['windows']):
         # A replacement can be registered in the shard of its own packet.
-        rows = {row['id']: row for row in load_registry(ROOT)['windows']}
+        rows = strict_dict_comp(((row['id']), (row)) for row in (load_registry(ROOT)['windows']))
     return all(row['id'] in rows and kept(rows[row['id']], row) for row in expected['windows'])
