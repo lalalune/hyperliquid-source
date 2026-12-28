@@ -474,11 +474,11 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (out_dir / 'frames.txt').write_text(_frames(data))
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8")
+    (out_dir / 'frames.txt').write_text(_frames(data), encoding="utf-8")
     start, end = CALLEE['range']
     name = f'join_callee_full_body_{start:x}_{end:x}_objdump.txt'
-    (out_dir / name).write_text(_body_export(data, start, end))
+    (out_dir / name).write_text(_body_export(data, start, end), encoding="utf-8")
     return records
 
 
