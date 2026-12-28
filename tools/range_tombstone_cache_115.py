@@ -617,6 +617,10 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
     cache = _field(ptr, "cache", "slot object")
     bound_08 = _field(cache, "bound_08", "cache")
     bound_20 = _field(cache, "bound_20", "cache")
+    # Validate the comparator field the record reads before
+    # bumping the refcount, so a malformed comparator cannot
+    # leak a reference with no iterator returned.
+    comparator["plus8"]
     if _is_null_qword(ctrl):
         ctrl = None
     else:
