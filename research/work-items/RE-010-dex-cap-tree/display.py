@@ -14,7 +14,7 @@ spec.loader.exec_module(fmt)
 def model(separate):
     src = generate.source().split('pub fn fixture')[0]
     src = src[:src.index('macro_rules! message')] + src[src.index('const LIMIT_'):]
-    src = src.replace('include!("nested.rs");', (generate.DISPLAY/'nested.rs').read_text())
+    src = src.replace('include!("nested.rs");', (generate.DISPLAY/'nested.rs').read_text(encoding="utf-8"))
     src = src.replace('Failure','L1Error').replace('E342','UnknownPdi')
     # Avoid collapsing usize with u64, and Scale with f64 under ThinLTO.
     decl, rest = src.split('pub enum L1Error {')
@@ -35,7 +35,7 @@ macro_rules! separate_scalar {
 separate_scalar!(Index, usize);
 separate_scalar!(Scale, f64);
 ''')
-    tags = (e.MODEL/'tags.rs').read_text()
+    tags = (e.MODEL/'tags.rs').read_text(encoding="utf-8")
     for k in (126,137,189,192,193,194,265):
         field = re.search('E'+str(k)+r'\([^)]*\)',tags)[0]
         src = src.replace(f'E{k},',field+',').replace(f'E{k}=>',f'E{k}(..)=>')
@@ -50,8 +50,8 @@ impl Display for Vault {
     }
 }''')
     src += tags[tags.index('pub enum Inner'):]
-    src += (HERE/'payload.rs').read_text()
-    debug = (HERE/'format.rs').read_text()
+    src += (HERE/'payload.rs').read_text(encoding="utf-8")
+    debug = (HERE/'format.rs').read_text(encoding="utf-8")
     return src + debug[debug.index('impl core::fmt::Debug'):]
 
 
@@ -67,7 +67,7 @@ def run(cache, nested=None, primitive=None, support_units=None):
     chrono = nested.chrono_deps(cache) if nested else None
     img,rows,targets,lo,end,cases,bad,_ = fmt.target.build(data)
     require((lo,end,cases,bad)==(0x46ef710,0x46f312f,12540,0),'#3912 arm decoder')
-    prior = json.loads((HERE/'error.json').read_text())['matches']
+    prior = json.loads((HERE/'error.json').read_text(encoding="utf-8"))['matches']
     builds = []
     for separate in (False,True,True):
         with tempfile.TemporaryDirectory(dir=e.ROOT/'work') as tmp:
@@ -92,7 +92,7 @@ def run(cache, nested=None, primitive=None, support_units=None):
             require(row['body']==prior[key]['body'],'changed code '+key)
         adapter = records['0x46dd810']['symbol']
         require(e.relas(*funcs[adapter][0])[0][3]==name,'display callee')
-        require(len(body)==end-lo and body==bytes.fromhex((generate.HERE/'rebuilt.hex').read_text()),
+        require(len(body)==end-lo and body==bytes.fromhex((generate.HERE/'rebuilt.hex').read_text(encoding="utf-8")),
                 'independent #3912 body')
         symtab = obj.get_section_by_name('.symtab')
         table = fmt.verify_table(obj,symtab,name,targets,img)
@@ -125,6 +125,6 @@ if __name__ == '__main__':
     result = run(Path(sys.argv[1]).resolve())
     path = HERE/'display.json'
     if sys.argv[2:] == ['--write']:
-        path.write_text(result)
-    require(result==path.read_text(),'display replay')
+        path.write_text(result, encoding="utf-8")
+    require(result==path.read_text(encoding="utf-8"),'display replay')
     print('PASS two builds, 418 table entries, 596 bindings, 26 formatter identities')
