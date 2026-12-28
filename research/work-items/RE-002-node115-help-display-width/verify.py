@@ -97,14 +97,14 @@ def analyze(archives, tmp):
         with tarfile.open(archive, "r:gz") as tar:
             tar.extractall(tmp, filter="data")
         sources[version] = tmp / f"unicode-width-{version}"
-    tables, binding = capture((sources[REFERENCE] / "src/tables.rs").read_text())
+    tables, binding = capture((sources[REFERENCE] / "src/tables.rs").read_text(encoding="utf-8"))
     expected = expected_stream(tables)
     require(len(expected) == (0x110000 - 0x800) * 6, "wrong scalar corpus")
     releases = {}
     for version, source in sources.items():
         unicode_version = re.search(
             r"pub const UNICODE_VERSION:[^=]*=\s*\((\d+),\s*(\d+),\s*(\d+)\)",
-            (source / "src/tables.rs").read_text())
+            (source / "src/tables.rs").read_text(encoding="utf-8"))
         require(unicode_version is not None, "missing generated Unicode version: " + version)
         work = tmp / version
         work.mkdir()
@@ -134,7 +134,7 @@ def main():
     if args.record:
         print(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False))
     else:
-        require(report == json.loads((HERE / "results.json").read_text()), "recorded results changed")
+        require(report == json.loads((HERE / "results.json").read_text(encoding="utf-8")), "recorded results changed")
         print("Verified 19 narrow-width calls, five data tables and six widths per Unicode scalar.")
 
 
