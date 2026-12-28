@@ -26,6 +26,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -62,7 +81,7 @@ def sections(data):
     if e_shoff and (e_shnum == 0 or e_shstrndx == 0xffff):
         if e_shentsize < 64 or e_shoff + e_shentsize > len(data):
             raise ValueError('Invalid or unsupported ELF section table')
-        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff)
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = _unpack_from_strict('<IIQQQQIIQQ', data, e_shoff)
         if e_shnum == 0:
             e_shnum = _sh0_size
         if e_shstrndx == 0xffff:
@@ -70,7 +89,7 @@ def sections(data):
     raw = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        name, typ, flags, addr, offset, size = struct.unpack_from(
+        name, typ, flags, addr, offset, size = _unpack_from_strict(
             '<IIQQQQ', data, off)
         raw.append({'name_idx': name, 'type': typ, 'flags': flags,
                     'address': addr, 'offset': offset, 'size': size})
@@ -189,7 +208,7 @@ def relocations(data):
             continue
         for i in range(sec['size'] // 24):
             off = sec['offset'] + i * 24
-            r_off, r_info, r_add = struct.unpack_from(
+            r_off, r_info, r_add = _unpack_from_strict(
                 '<QQq', data, off)
             out.setdefault(r_off, []).append(
                 (r_info & 0xffffffff, r_info >> 32, r_add))
@@ -206,7 +225,7 @@ def dynsym_names(data):
     names = {}
     for i in range(sym['size'] // 24):
         off = sym['offset'] + i * 24
-        name_idx = struct.unpack_from('<I', data, off)[0]
+        name_idx = _unpack_from_strict('<I', data, off)[0]
         if name_idx:
             end = strtab.index(b'\x00', name_idx)
             names[i] = strtab[name_idx:end].decode()
@@ -276,7 +295,7 @@ def rel32_census(data, targets, extents):
     for i in range(len(raw) - 5):
         op = raw[i]
         if op == 0xE8 or op == 0xE9:
-            rel = struct.unpack_from('<i', raw, i + 1)[0]
+            rel = _unpack_from_strict('<i', raw, i + 1)[0]
             tgt = base + i + 5 + rel
             if tgt in wanted:
                 found[tgt].append(
