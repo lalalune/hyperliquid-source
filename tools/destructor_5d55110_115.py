@@ -105,7 +105,11 @@ class Node:
 def _check_string(field, heap_ids=None):
     if type(field) is not StringField:
         raise ValueError("bad string field")
-    size = field.delete_size()
+    # Dispatch unbound: an instance attribute named delete_size
+    # shadows the method and ran caller code during validation
+    # (an inline field spelled a 777-byte delete; a callback
+    # could mutate already-validated fields before emission).
+    size = StringField.delete_size(field)
     # One heap StringField spelled in two slots (two of the
     # fifteen fields, or a node's str_a/str_b, or a node field
     # and a top-level field) emitted its sized delete twice:
@@ -161,10 +165,10 @@ def _destroy_list(head, deletes, seen):
         kind, node = stack.pop()
         if kind == "after":
             label = _field(node, "label", "node")
-            size = _field(node, "str_b", "node").delete_size()
+            size = StringField.delete_size(_field(node, "str_b", "node"))
             if size is not None:
                 deletes.append(("delete-string-B", label, size))
-            size = _field(node, "str_a", "node").delete_size()
+            size = StringField.delete_size(_field(node, "str_a", "node"))
             if size is not None:
                 deletes.append(("delete-string-A", label, size))
             deletes.append(("delete-node", label, NODE_SIZE))
@@ -211,7 +215,7 @@ def destroy_object(obj):
     _destroy_list(obj["teardown_list"], deletes, seen)
     _destroy_list(obj["inline_list"], deletes, seen)
     for offset in STRING_OFFSETS:
-        size = obj["strings"][offset].delete_size()
+        size = StringField.delete_size(obj["strings"][offset])
         if size is not None:
             deletes.append(("delete-string", "%#x" % offset, size))
     return deletes
